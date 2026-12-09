@@ -1,0 +1,29 @@
+# Testing HandCaster
+
+## Offline checks
+
+From the Ubuntu checkout run `lua5.1 tests/test.lua`, parse each runtime Lua file with `luac5.1 -p`, and run `python3 scripts/package.py`. The suite loads modules in TOC order, drives initialization, editor events and a simulated combat boundary, and checks geometry, overrides, empty layers, character storage and secret-value rendering paths. The packaging script compares every archived file with its source. These checks do not establish live casting, hardware behavior or taint-free gameplay.
+
+A second offline check runs HandCaster buttons through Blizzard's exported secure action dispatch. Run `lua5.1 tests/template.lua /path/to/SecureTemplates.lua` with the Forever or Retail export. Native casts and the frame API are simulated. The check covers both click edges, mouse and keyboard routes, empty combinations, named macros, items, self/focus modifiers and fixed-view clicks.
+
+## First five-minute Forever test
+
+1. Enable HandCaster at character select and enter the world. Open `/handcaster`. Run `/handcaster status` and confirm the client reports interface 16001 and zero overrides on a fresh setup.
+2. Select Tartarus V2. Capture one numbered key and confirm the detected token. Drop a known spell on Base and a different known spell on Shift. Leave Ctrl empty. Cast by key and mouse. Hold your mouse-generated Shift, then Ctrl. Expect the Shift spell followed by no cast.
+3. Map a thumb direction to native Forward. While moving, hold and release Shift, then stop. Repeat while releasing the movement key first. Repeat in combat. Expect exactly one intended cast per press, continuous movement and an immediate stop on release.
+4. Open the editor in combat and change an assignment. Expect a pending message and the current action to remain active until combat ends. Type the same mapped characters into chat and a search field. Expect ordinary text entry.
+5. Turn the HUD off. Check that the original WoW behavior returns. Re-enable it, clear the final assignment, and check restoration again. Report the status line, exact control, modifier, expected and observed result for any failure.
+
+## Complete playtest checklist
+
+- Smoke-test on Forever and Retail. Record version, build, interface and active addons. Check loading, Lua errors, protected-action warnings and optionally the client's taint log.
+- On full, left and right keyboards, configure and use movement and an action in combat. Assign Space in one view and verify it in the others. Native behavior should return for a key omitted by a half.
+- Check all 32 Tartarus zones, wheel directions and click, the thumb button and key 20. Check diagonal signals in both a cardinal-pair setup and a distinct-input setup if the hardware allows. Record actual captured extended-function and numpad tokens.
+- Check all eight exact modifier combinations, duplicate mappings and empty cells. Test key-down and key-up casting settings, modifier changes with an action already held, self-cast and focus-cast settings, and simultaneous versus sequential modifier transitions.
+- Click both active and inactive fixed views. Confirm the shown ability fires. Toggle each view, scale it, move it, adjust its opacity, and switch modes. Check label/icon alignment at small and large HUD scales.
+- Assign a spell, bag item and uniquely named macro. Check tooltips, charges, counts, cooldowns, range and usability in and out of combat. Test a renamed or removed macro. Check duplicate macro names become inert.
+- Move, copy, swap, drag within a layer, and clear across layers. Unsupported drops must leave the original cursor payload intact. Open and cancel input capture without losing keyboard input.
+- Reload, log out and back in, switch character, and re-enter after a disconnect. Device mappings persist account-wide. Abilities stay character-specific.
+- Repeat with another action-bar addon enabled. Test overlapping controls, chat, native restoration and protected-action warnings.
+
+Record each live result as passed, failed or untested. Live client and physical input results are untested in this initial implementation.

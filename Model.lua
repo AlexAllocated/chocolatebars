@@ -1,0 +1,157 @@
+local _, H = ...
+H.layers = {
+    {name="Base",prefix=""}, {name="Shift",prefix="shift-"}, {name="Ctrl",prefix="ctrl-"},
+    {name="Ctrl+Shift",prefix="ctrl-shift-"}, {name="Alt",prefix="alt-"},
+    {name="Alt+Shift",prefix="alt-shift-"}, {name="Alt+Ctrl",prefix="alt-ctrl-"},
+    {name="Alt+Ctrl+Shift",prefix="alt-ctrl-shift-"},
+}
+H.movement = {
+    {"MOVEFORWARD","Forward","Fwd"}, {"MOVEBACKWARD","Backward","Back"},
+    {"STRAFELEFT","Strafe left","SL"}, {"STRAFERIGHT","Strafe right","SR"},
+    {"TURNLEFT","Turn left","TL"}, {"TURNRIGHT","Turn right","TR"},
+    {"JUMP","Jump","Jump"}, {"TOGGLEAUTORUN","Autorun","Run"},
+}
+H.moves = {}
+for _, m in ipairs(H.movement) do H.moves[m[1]] = m end
+H.modKeys = {LSHIFT="SHIFT",RSHIFT="SHIFT",SHIFT="SHIFT",LCTRL="CTRL",RCTRL="CTRL",
+    CTRL="CTRL",LALT="ALT",RALT="ALT",ALT="ALT"}
+function H.layerNow()
+    return 1 + (IsShiftKeyDown() and 1 or 0) + (IsControlKeyDown() and 2 or 0) + (IsAltKeyDown() and 4 or 0)
+end
+local function tableAt(parent,key)
+    if type(parent[key]) ~= "table" then parent[key] = {} end
+    return parent[key]
+end
+function H.openDB(account, character)
+    account = type(account) == "table" and account or {}
+    character = type(character) == "table" and character or {}
+    for _, db in ipairs({account,character}) do
+        if db.version ~= nil and db.version ~= 1 then return nil, "Unknown settings version. HandCaster is paused." end
+    end
+    account.version, character.version = 1, 1
+    if not H.layouts[account.layout] then account.layout = "tartarus" end
+    if account.mode ~= "fixed" then account.mode = "dynamic" end
+    if account.enabled == nil then account.enabled = true end
+    if account.palm == nil then account.palm = false end
+    if account.locked == nil then account.locked = true end
+    if type(account.inactive) ~= "number" then account.inactive = 0.52 end
+    for _, family in ipairs({"keyboard","tartarus"}) do
+        tableAt(tableAt(account,"inputs"),family)
+        tableAt(tableAt(character,"assignments"),family)
+    end
+    tableAt(account,"views")
+    H.db, H.char = account, character
+    return account,character
+end
+function H.viewSettings(layoutID)
+    local settings = H.db.views[layoutID]
+    if not settings then
+        settings = {dynamic={x=0.5,y=0.24,scale=1,opacity=1,background=true},fixed={},shown={[1]=true,[2]=true}}
+        H.db.views[layoutID] = settings
+    end
+    for n = 1,8 do
+        if not settings.fixed[n] then
+            settings.fixed[n] = {x=(n%2==1 and 0.29 or 0.71),y=0.2+0.19*math.floor((n-1)/2),
+                scale=layoutID=="ansi" and 0.7 or 0.85,opacity=1,background=true}
+        end
+    end
+    return settings
+end
+function H.resetPositions()
+    local settings=H.viewSettings(H.db.layout)
+    settings.dynamic.x,settings.dynamic.y=0.5,0.24
+    for n,s in ipairs(settings.fixed) do
+        s.x=n%2==1 and 0.29 or 0.71
+        s.y=0.2+0.19*math.floor((n-1)/2)
+    end
+end
+function H.current()
+    local layout = H.layouts[H.db.layout]
+    return layout,H.db.inputs[layout.family],H.char.assignments[layout.family]
+end
+function H.record(id)
+    local _,_,records = H.current()
+    return tableAt(records,id)
+end
+function H.hasActions(record)
+    if record then
+        for n = 1,8 do if record[n] then return true end end
+    end
+    return false
+end
+local function continuousWheel(input,command)
+    return (input=="MOUSEWHEELUP" or input=="MOUSEWHEELDOWN") and command
+        and command~="TOGGLEAUTORUN" and command~="JUMP"
+end
+function H.map(id,input)
+    local layout,inputs = H.current()
+    if not layout.byID[id] then return nil,"Unknown control." end
+    if input then
+        if input == "BUTTON1" or input == "BUTTON2" then return nil,"Primary mouse buttons are reserved for interacting with WoW." end
+        if continuousWheel(input,H.record(id).move) then return nil,"Held movement needs a key or button with a release event." end
+        local mod = H.modKeys[input]
+        if mod and (H.hasActions(H.record(id)) or H.record(id).move) then return nil,"Clear assignments before choosing a modifier input." end
+        for other,assigned in pairs(inputs) do
+            if other ~= id and assigned == input and not mod then
+                return nil, "Already mapped to "..other..". Clear that input first."
+            end
+        end
+    end
+    inputs[id] = input
+    return true
+end
+function H.put(id,layer,action)
+    local layout,inputs,records = H.current()
+    local device=layout.family=="keyboard" and H.layouts.ansi or layout
+    if not device.byID[id] or not H.layers[layer] then return nil,"Unknown control or layer." end
+    local r = tableAt(records,id)
+    if action and (r.move or H.modKeys[inputs[id] or ""]) then return nil,"Movement and modifier controls are reserved across layers." end
+    r[layer] = action
+    return true
+end
+function H.setMovement(id,command)
+    local layout, inputs = H.current()
+    if not layout.byID[id] or (command and not H.moves[command]) then return nil,"Unknown movement command." end
+    local r = H.record(id)
+    if continuousWheel(inputs[id],command) then return nil,"Held movement needs a key or button with a release event." end
+    if command and (H.hasActions(r) or H.modKeys[inputs[id] or ""]) then return nil,"Clear abilities or choose a non-modifier input first." end
+    r.move = command
+    return true
+end
+function H.transfer(from,fromLayer,to,toLayer,kind)
+    local layout=H.current()
+    local device=layout.family=="keyboard" and H.layouts.ansi or layout
+    if not device.byID[from] or not device.byID[to] or not H.layers[fromLayer] or not H.layers[toLayer] then
+        return nil,"Unknown source or destination."
+    end
+    if from == to and fromLayer == toLayer then return true end
+    local a, b = H.record(from)[fromLayer], H.record(to)[toLayer]
+    if not a then return nil,"The source cell is empty." end
+    if b and kind ~= "swap" then return nil,"The destination is occupied. Choose Swap or clear it first." end
+    local ok, why = H.put(to,toLayer,a)
+    if not ok then return nil,why end
+    if kind ~= "copy" then H.put(from,fromLayer,kind=="swap" and b or nil) end
+    return true
+end
+
+-- Plans contain only visible controls on the selected device. Unclaimed keys produce no overrides.
+function H.bindingPlan(layout,inputs,records)
+    local plan = {}
+    for _, k in ipairs(layout.keys) do
+        local token,r = inputs[k.id],records[k.id]
+        if token and not H.modKeys[token] and r and (r.move or H.hasActions(r)) then
+            for n, layer in ipairs(H.layers) do
+                plan[#plan+1] = {key=layer.prefix:upper()..token,id=k.id,layer=n,move=r.move,action=r[n]}
+            end
+        end
+    end
+    return plan
+end
+function H.changed()
+    if InCombatLockdown() then
+        H.pending = true
+        return "Saved. Applies when combat ends."
+    end
+    local ok,why=H.apply()
+    return ok and "Saved." or ("Unable to apply: "..tostring(why))
+end

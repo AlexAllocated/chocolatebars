@@ -1,0 +1,11 @@
+# Client research
+
+The installed build manifest identified Forever 1.60.1.71346 and Retail 12.1.7.71319. The Forever TOC uses interface 16001 and the Camelot metadata convention seen in QuestTogether and NoPoizen. Retail uses Mainline interface 120107. The status command prints the actual runtime GetBuildInfo result for an in-game check.
+
+Blizzard's matching Forever secure templates implement spell IDs, items, named macros, modifier prefixes in alt-ctrl-shift order, and an explicit empty-string no-action attribute. They consult ActionButtonUseKeyDown. Registering both click edges allows the secure template to select the correct edge. The direct action approach avoids the native slot limit and does not require a bar replacement library or modifier-based action-slot paging. Fixed views preconfigure their secure attributes independently and never own keyboard bindings.
+
+Binding registration, cleanup and protected mouse-button configuration occur outside combat. Keyboard actions use SetOverrideBindingClick. Movement uses SetOverrideBinding. No permanent SetBinding or SaveBindings calls are used. Keyboard input tokens identify what the client received, not which device generated it.
+
+Supported spell cooldown duration objects feed native cooldown widgets directly. Display-count strings feed font strings directly. Optional usability and range decisions check whether the value is secret before branching. Item cooldown numbers are used only when readable. Hardware input delivery, secure execution timing, secret-value behavior in live combat and UI taint still require the live checks.
+
+Sources: [matching Blizzard UI export](https://github.com/reckhou/WoWBlzCode), [secure action code](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_FrameXML/SecureTemplates.lua), [Blizzard action buttons](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_ActionBar/Shared/ActionButton.lua), [spell API](https://github.com/reckhou/WoWBlzCode/blob/main/Forever/BlizzardInterfaceCode/Interface/AddOns/Blizzard_APIDocumentationGenerated/SpellDocumentation.lua), [Razer hardware guide](https://dl.razerzone.com/master-guides/RazerSynapse3/TartarusV2-00000555-en.pdf).
