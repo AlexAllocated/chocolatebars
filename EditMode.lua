@@ -117,7 +117,7 @@ local function handle(v)
     local b=CreateFrame("Frame",nil,v.root,"EditModeSystemSelectionTemplate")
     b:SetAllPoints(v.root)
     b:SetSystem({GetSystemName=function()
-        return "HandCaster  ·  "..H.layouts[H.db.layout].name.."  ·  "..(v.fixed and H.layers[v.fixed].name or "Dynamic")
+        return "HandCaster / "..H.layouts[H.db.layout].name.." / "..(v.fixed and H.layers[v.fixed].name or "Dynamic")
     end})
     b:SetScript("OnMouseDown",function(_,key) if key=="LeftButton" then choose(v) end end)
     b:SetScript("OnDragStart",function() start(v) end)
@@ -126,8 +126,10 @@ local function handle(v)
     local f=CreateFrame("Frame",nil,b,"BackdropTemplate")
     v.tools=f; H.ui.surfaceFrame(f,H.ui.deep); f:SetSize(176,30); f:SetPoint("BOTTOM",b,"TOP",0,3)
     f:SetClampedToScreen(true)
-    for i,op in ipairs({{"←",-1,0},{"→",1,0},{"↑",0,1},{"↓",0,-1}}) do
-        H.ui.button(f,3+(i-1)*26,3,24,24,op[1],function() nudge(v,op[2],op[3]) end)
+    for i,op in ipairs({{6,-1,0},{2,1,0},{0,0,1},{4,0,-1}}) do
+        local b=H.ui.button(f,3+(i-1)*26,3,24,24,"",function() nudge(v,op[2],op[3]) end)
+        local arrow=H.ui.image(b,"Directions",2,2,20,20)
+        H.ui.setDirection(arrow,op[1])
     end
     H.ui.button(f,109,3,64,24,"Undo",function()
         if v.before and not InCombatLockdown() then

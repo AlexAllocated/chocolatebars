@@ -37,6 +37,10 @@ press(tile("K1",2).dropTarget)
 assert(H.record("K1")[2].id==810)
 H.openEditor("K6",1)
 assert(env.categoryName=="HandCaster" and H.editor.body.parent==env.panel and SettingsPanel:IsShown())
+assert(H.editor.device.caption:GetText()=="Tartarus V2" and H.editor.layerChoice.caption:GetText()=="Base")
+for _,button in ipairs({H.editor.device,H.editor.layerChoice}) do
+    assert(button.caret.tex==H.ui.media.."DropdownCaret")
+end
 H.openSpellPicker()
 assert(#H.editor.catalog==2 and H.editor.catalog[1].name=="Flame")
 H.editor.search:SetText("ice"); H.editor.search.scripts.OnTextChanged(H.editor.search)

@@ -34,6 +34,10 @@ function ui.surfaceFrame(f,color)
     f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
     f:SetBackdropColor(unpack(color or ui.deep)); f:SetBackdropBorderColor(unpack(ui.line))
 end
+function ui.setDirection(texture,index)
+    local col,row=index%4,math.floor(index/4)
+    texture:SetTexCoord(col/4,(col+1)/4,row/2,(row+1)/2)
+end
 function ui.button(parent,x,y,w,h,title,fn,style)
     local b=CreateFrame("Button",nil,parent)
     b:SetPoint("TOPLEFT",x,-y); b:SetSize(w,h)
@@ -43,6 +47,13 @@ function ui.button(parent,x,y,w,h,title,fn,style)
     b.bg:ClearAllPoints(); b.bg:SetAllPoints()
     b.edge:ClearAllPoints(); b.edge:SetPoint("BOTTOMLEFT"); b.edge:SetPoint("BOTTOMRIGHT"); b.edge:SetHeight(1)
     b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",5,0); b.caption:SetPoint("BOTTOMRIGHT",-5,0)
+    if style=="dropdown" then
+        b.caret=b:CreateTexture(nil,"ARTWORK")
+        b.caret:SetTexture(ui.media.."DropdownCaret")
+        b.caret:SetSize(12,12); b.caret:SetPoint("RIGHT",-10,0)
+        b.caption:ClearAllPoints()
+        b.caption:SetPoint("TOPLEFT",8,0); b.caption:SetPoint("BOTTOMRIGHT",-28,0)
+    end
     function b:Label(value) self.caption:SetText(value) end
     function b:Tone(active)
         self.selected=active

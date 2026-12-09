@@ -99,7 +99,7 @@ function H.receiveCursor(control,layer)
     pickup=nil
     local applied,err=H.apply()
     if not applied then return nil,tostring(err) end
-    return true,H.actionLabel(action).."  ·  "..layout.byID[control].label.."  ·  "..H.layers[layer].name
+    return true,H.actionLabel(action).." / "..layout.byID[control].label.." / "..H.layers[layer].name
 end
 
 function H.learnedSpells()

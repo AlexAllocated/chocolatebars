@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1-dev
+
+Dropdowns and Edit Mode nudges now draw their arrows as textures. HUD and editor labels use plain-text separators that display with the WoW UI font.
+
 ## 0.2.0-dev
 
 - Drag spells from a Blizzard action bar directly onto the HUD. HandCaster copies the assignment and restores the original bar slot when the pickup emptied it.

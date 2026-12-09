@@ -78,8 +78,7 @@ function H.placeTile(b,deck,k,size)
     local directions={PADN=0,PADNE=1,PADE=2,PADSE=3,PADS=4,PADSW=5,PADW=6,PADNW=7,UP=0,RIGHT=2,DOWN=4,LEFT=6}
     b.dir=directions[k.id]
     if b.dir then
-        local col,row=b.dir%4,math.floor(b.dir/4)
-        b.arrow:SetTexCoord(col/4,(col+1)/4,row/2,(row+1)/2)
+        H.ui.setDirection(b.arrow,b.dir)
         local shift=k.id:match("^PAD") and size*.19 or 0
         local angle=b.dir*math.pi/4
         b.arrow:ClearAllPoints(); b.arrow:SetPoint("CENTER",-math.sin(angle)*shift,-math.cos(angle)*shift)
@@ -136,7 +135,7 @@ local function tooltip(b)
     if b.key.pair and input=="Unmapped" then
         GameTooltip:AddLine("Paired direction when the device sends both cardinals.",.78,.8,.8,true)
     end
-    GameTooltip:AddLine("Drop an action here  ·  Right-click to edit",.82,.74,.58)
+    GameTooltip:AddLine("Drop an action here. Right-click to edit.",.82,.74,.58)
     GameTooltip:Show()
 end
 local artFiles={tartarus="TartarusV2",ansi="KeyboardFull",left="KeyboardLeft",right="KeyboardRight"}
@@ -228,7 +227,7 @@ function H.refreshHUD(force)
             local layer=v.fixed or active
             local isActive=layer==active
             local alpha=isActive and 1 or H.live.inactive
-            v.title:SetText(H.layers[layer].name.."   ·   "..(H.live.layout.family=="tartarus" and "Tartarus" or "Keyboard"))
+            v.title:SetText(H.layers[layer].name.." / "..(H.live.layout.family=="tartarus" and "Tartarus" or "Keyboard"))
             v.rail:SetWidth(v.title:GetStringWidth()+16); v.indicator:SetAlpha(isActive and 1 or .3)
             v.title:SetTextColor(unpack(isActive and H.ui.gold or H.ui.muted))
             v.rail:SetAlpha(alpha); v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)

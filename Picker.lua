@@ -16,7 +16,7 @@ local function update()
         if spell then b.icon:SetTexture(spell.icon); b.name:SetText(spell.name); b.rank:SetText(spell.detail) end
     end
     E.previous:SetEnabled(E.spellPage>1); E.next:SetEnabled(E.spellPage<pages)
-    E.pageText:SetText(#list==0 and "No learned spells match." or ("%d spells   ·   %d / %d"):format(#list,E.spellPage,pages))
+    E.pageText:SetText(#list==0 and "No learned spells match." or ("%d spells - Page %d of %d"):format(#list,E.spellPage,pages))
 end
 local function assign(b)
     if not b.spell then return end
@@ -58,6 +58,6 @@ function H.openSpellPicker()
     if not E.picker then build() end
     E.catalog=H.learnedSpells(); E.spellPage=1
     local layout=H.layouts[H.db.layout]
-    E.pickerTitle:SetText("Choose spell  ·  "..ui.controlName(layout.byID[E.id],layout.family))
+    E.pickerTitle:SetText("Choose spell / "..ui.controlName(layout.byID[E.id],layout.family))
     E.picker:Show(); E.search:SetText(""); E.search:SetFocus(); update()
 end

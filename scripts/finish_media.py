@@ -63,7 +63,13 @@ def mark():
         d.rounded_rectangle((x,y,x+13,y+14),3,fill="#d0b789",outline="#f0dcad",width=1)
     save(im.resize((128,128),Image.Resampling.LANCZOS),"Mark")
 
+def dropdown_caret():
+    im=Image.new("RGBA",(64,64))
+    ImageDraw.Draw(im).polygon([(6,20),(13,13),(32,32),(51,13),(58,20),(32,46)],fill="#e2ded4")
+    save(im.resize((32,32),Image.Resampling.LANCZOS),"DropdownCaret")
+
 def controls():
+    dropdown_caret()
     arrows=Image.new("RGBA",(256,128))
     d=ImageDraw.Draw(arrows)
     for i in range(8):
