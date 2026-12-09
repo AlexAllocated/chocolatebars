@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0-dev
+
+- Drag spells from a Blizzard action bar directly onto the HUD. HandCaster copies the assignment and restores the original bar slot when the pickup emptied it.
+- Configure HandCaster inside the Blizzard AddOns settings page. Select a physical key, bind an input, drop an action, or search learned spells. Wide keyboard layouts use the full page width.
+- Move each HUD view in Blizzard Edit Mode. Drag the complete device, snap to the grid, nudge by one unit or undo a move. Positions can follow the active Blizzard layout.
+- Replace the flat HUD diagrams with original rendered hardware, including sculpted keys, a ribbed wheel, a directional rocker, an angled thumb actuator and a removable palm support.
+
 ## 0.1.0-dev
 
 Initial private development build. Includes a complete Tartarus V2 diagram, full and split ANSI keyboard views, eight modifier layers, configurable fixed and dynamic displays, spell/item/macro assignments, native movement, and temporary binding ownership. Input mappings persist across characters. Each character keeps its own abilities.

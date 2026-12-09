@@ -23,11 +23,15 @@ function H.makeTile(parent,secure)
     face:SetAllPoints()
     face:EnableMouse(false)
     b.face = face
-    b.border = texture(face,"BACKGROUND",.29,.36,.41,1)
-    b.fill = texture(face,"BORDER",.11,.14,.17,1)
-    b.fill:ClearAllPoints()
-    b.fill:SetPoint("TOPLEFT",1,-1)
-    b.fill:SetPoint("BOTTOMRIGHT",-1,1)
+    b.cap=face:CreateTexture(nil,"BACKGROUND")
+    b.cap:SetAllPoints()
+    b.rim=face:CreateTexture(nil,"BORDER")
+    b.rim:SetAllPoints(); b.rim:SetTexture(media.."KeyRim")
+    b.rim:Hide()
+    b.arrow=face:CreateTexture(nil,"ARTWORK"); b.arrow:SetTexture(media.."Directions"); b.arrow:Hide()
+    b.wideRim=CreateFrame("Frame",nil,face,"BackdropTemplate")
+    b.wideRim:SetAllPoints(); b.wideRim:SetBackdrop({edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
+    b.wideRim:SetBackdropBorderColor(unpack(H.ui.gold)); b.wideRim:EnableMouse(false); b.wideRim:Hide()
     b.icon = face:CreateTexture(nil,"ARTWORK")
     b.icon:SetPoint("CENTER")
     b.icon:SetTexCoord(.07,.93,.07,.93)
@@ -47,7 +51,9 @@ function H.makeTile(parent,secure)
     legend:SetAllPoints()
     legend:EnableMouse(false)
     legend:SetFrameLevel(b.recharge:GetFrameLevel()+2)
-    b.legend = font(legend,10,"BOTTOMLEFT",2,1)
+    b.legend = font(legend,11,"CENTER",0,1)
+    b.legendPlate=legend:CreateTexture(nil,"BACKGROUND")
+    b.legendPlate:SetColorTexture(.035,.035,.04,.86)
     b.count = font(legend,11,"TOPRIGHT",-2,-1)
     b.symbol = font(legend,12,"CENTER",0,2)
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square","ADD")
@@ -57,11 +63,65 @@ function H.placeTile(b,deck,k,size)
     b:ClearAllPoints()
     b:SetPoint("TOPLEFT",deck,"TOPLEFT",k.x*size,-k.y*size)
     b:SetSize(k.w*size,k.h*size)
-    local iconSize = math.max(6,math.min(k.w*size-3,k.h*size-3,size-2))
+    local iconSize = math.max(6,math.min(k.w*size-7,k.h*size-7,size-5))
     b.icon:SetSize(iconSize,iconSize)
     b.legend:SetFont(STANDARD_TEXT_FONT,math.max(8,math.min(11,k.h*size*.45)),"OUTLINE")
-    b.legend:SetText(k.label)
+    b.cap:SetTexture(media..(k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"))
+    local short={BACKSPACE="Bksp",PRINTSCREEN="Prt",SCROLLLOCK="Scr",PAGEUP="PgU",PAGEDOWN="PgD",NUMPADENTER="Ent",WC="Mid",WU="Up",WD="Dn"}
+    short.PAUSE="Pau"; short.HOME="Hm"
+    b.keyLabel=size<33 and short[k.id] or nil
+    b.keyLabel=b.keyLabel or k.label
+    b.legend:SetText(b.keyLabel)
+    b.legendPlate:ClearAllPoints()
+    b.legendPlate:SetPoint("BOTTOMLEFT",2,2)
+    b.legendPlate:SetSize(math.min(k.w*size-4,5+#b.keyLabel*6),13)
+    local directions={PADN=0,PADNE=1,PADE=2,PADSE=3,PADS=4,PADSW=5,PADW=6,PADNW=7,UP=0,RIGHT=2,DOWN=4,LEFT=6}
+    b.dir=directions[k.id]
+    if b.dir then
+        local col,row=b.dir%4,math.floor(b.dir/4)
+        b.arrow:SetTexCoord(col/4,(col+1)/4,row/2,(row+1)/2)
+        local shift=k.id:match("^PAD") and size*.19 or 0
+        local angle=b.dir*math.pi/4
+        b.arrow:ClearAllPoints(); b.arrow:SetPoint("CENTER",-math.sin(angle)*shift,-math.cos(angle)*shift)
+        local aSize=math.min(k.w,k.h)*size*.82; b.arrow:SetSize(aSize,aSize)
+    end
+    b.wheel=k.id=="WU" or k.id=="WC" or k.id=="WD"
+    b.wide=k.w>1.8*k.h or k.h>1.8*k.w
     b:Show()
+end
+
+function H.styleTile(b,action,move,selected,lit)
+    b.rim:SetShown((selected or lit) and not b.wide)
+    b.wideRim:SetShown((selected or lit) and b.wide)
+    local useArrow=b.dir~=nil and not action and not move
+    b.arrow:SetShown(useArrow); b.legend:SetShown(not useArrow)
+    b.cap:SetShown(not b.baked)
+    b.cap:SetVertexColor(unpack(move and {.70,.94,.91} or {1,1,1}))
+    b.legend:ClearAllPoints()
+    if action or move then b.legend:SetPoint("BOTTOMLEFT",4,2)
+    else b.legend:SetPoint("CENTER",0,1) end
+    b.legend:SetTextColor(unpack(selected and H.ui.gold or action and H.ui.ink or {.79,.78,.75}))
+    b.legendPlate:ClearAllPoints()
+    if b.wheel and not action then b.legendPlate:SetPoint("CENTER")
+    else b.legendPlate:SetPoint("BOTTOMLEFT",2,2) end
+    b.legendPlate:SetShown(action~=nil or b.wheel)
+    b.symbol:SetText(move and move[3] or "")
+end
+
+local dropActive
+local function receive(b,fixed)
+    local layer=fixed or H.layerNow()
+    local ok,msg=H.receiveCursor(b.key.id,layer)
+    H.feedback(msg,ok)
+    H.refreshDropTargets(true)
+end
+function H.refreshDropTargets(force)
+    local active=H.live and not InCombatLockdown() and GetCursorInfo()~=nil or false
+    if active==dropActive and not force then return end
+    dropActive=active
+    for _,v in ipairs(views) do
+        for _,b in ipairs(v.tiles) do b.dropTarget:SetShown(active and v.root:IsShown() and b:IsShown()) end
+    end
 end
 
 local function tooltip(b)
@@ -76,9 +136,22 @@ local function tooltip(b)
     if b.key.pair and input=="Unmapped" then
         GameTooltip:AddLine("Paired direction when the device sends both cardinals.",.78,.8,.8,true)
     end
-    GameTooltip:AddLine("Right-click to configure.",.7,.72,.74)
+    GameTooltip:AddLine("Drop an action here  ·  Right-click to edit",.82,.74,.58)
     GameTooltip:Show()
 end
+local artFiles={tartarus="Tartarus",ansi="KeyboardFull",left="KeyboardLeft",right="KeyboardRight"}
+function H.makeDeviceArt(deck)
+    return {palm=deck:CreateTexture(nil,"BACKGROUND",nil,-2),shell=deck:CreateTexture(nil,"BACKGROUND",nil,-1)}
+end
+function H.deviceArt(deck,art,layout,units,palm,visible)
+    art.shell:ClearAllPoints(); art.shell:SetPoint("TOPLEFT",deck,"TOPLEFT")
+    art.shell:SetSize(layout.width*units,layout.height*units)
+    art.shell:SetTexture(media..artFiles[H.db.layout]); art.shell:SetShown(visible)
+    art.palm:ClearAllPoints(); art.palm:SetPoint("TOPLEFT",deck,"TOPLEFT")
+    art.palm:SetSize(layout.width*units,(layout.height+(layout.palmHeight or 0))*units)
+    art.palm:SetTexture(media.."Palm"); art.palm:SetShown(visible and palm and layout.palmHeight~=nil)
+end
+
 local function makeView()
     local root = CreateFrame("Frame",nil,UIParent)
     root:SetMovable(true)
@@ -92,7 +165,10 @@ local function makeView()
     v.shell = deck:CreateTexture(nil,"BACKGROUND",nil,-1)
     local header = CreateFrame("Button",nil,root)
     header:SetPoint("TOPLEFT"); header:SetPoint("TOPRIGHT"); header:SetHeight(20)
-    v.rail = texture(header,"BACKGROUND",.09,.16,.18,.92)
+    v.rail = texture(header,"BACKGROUND",.075,.073,.08,.88)
+    v.rail:ClearAllPoints(); v.rail:SetPoint("LEFT"); v.rail:SetSize(136,18)
+    v.indicator=header:CreateTexture(nil,"ARTWORK")
+    v.indicator:SetPoint("LEFT",3,0); v.indicator:SetSize(2,12); v.indicator:SetColorTexture(.86,.70,.44,1)
     v.title = font(header,12,"LEFT",7,0)
     header:RegisterForDrag("LeftButton")
     header:SetScript("OnDragStart",function()
@@ -121,9 +197,7 @@ local function makeView()
         local x,y=v.ghost:GetCenter()
         v.ghost:Hide()
         if InCombatLockdown() then return end
-        v.settings.x,v.settings.y=x/UIParent:GetWidth(),y/UIParent:GetHeight()
-        root:ClearAllPoints()
-        root:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x/v.settings.scale,y/v.settings.scale)
+        H.saveViewPosition(v,x,y)
     end)
     header:SetScript("OnClick",function() H.openEditor(nil,v.fixed) end)
     return v
@@ -143,13 +217,7 @@ local function paintTile(b,layer,force)
     local mod=H.modKeys[input or ""] or (not input and b.key.role)
     local mask=layer-1
     local on=mod=="SHIFT" and mask%2==1 or mod=="CTRL" and math.floor(mask/2)%2==1 or mod=="ALT" and mask>=4
-    if move then
-        b.fill:SetColorTexture(.09,.24,.25,1); b.symbol:SetText(move[3])
-    elseif mod and on then
-        b.fill:SetColorTexture(.1,.42,.38,1); b.symbol:SetText("")
-    else
-        b.fill:SetColorTexture(.11,.14,.17,1); b.symbol:SetText("")
-    end
+    H.styleTile(b,a,move,false,on)
 end
 function H.refreshHUD(force)
     if not H.live then return end
@@ -160,8 +228,9 @@ function H.refreshHUD(force)
             local layer=v.fixed or active
             local isActive=layer==active
             local alpha=isActive and 1 or H.live.inactive
-            v.title:SetText(H.live.layout.name.."   /   "..H.layers[layer].name)
-            v.title:SetTextColor(isActive and .52 or .74,isActive and 1 or .78,.88)
+            v.title:SetText(H.layers[layer].name.."   ·   "..(H.live.layout.family=="tartarus" and "Tartarus" or "Keyboard"))
+            v.rail:SetWidth(v.title:GetStringWidth()+16); v.indicator:SetAlpha(isActive and 1 or .3)
+            v.title:SetTextColor(unpack(isActive and H.ui.gold or H.ui.muted))
             v.rail:SetAlpha(alpha); v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
             for i=1,#H.live.layout.keys do
                 local b=v.tiles[i]
@@ -179,16 +248,8 @@ local function setupView(v,layout,s,fixed)
     deck:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+20)
     root:SetScale(s.scale); root:SetAlpha(s.opacity)
-    root:ClearAllPoints()
-    root:SetPoint("CENTER",UIParent,"BOTTOMLEFT",s.x*UIParent:GetWidth()/s.scale,s.y*UIParent:GetHeight()/s.scale)
-    v.palm:ClearAllPoints(); v.palm:SetAllPoints(deck)
-    v.palm:SetTexture(media.."Palm")
-    v.palm:SetShown(layout.family=="tartarus" and H.db.palm and s.background)
-    v.shell:ClearAllPoints(); v.shell:SetPoint("TOPLEFT",deck,"TOPLEFT")
-    v.shell:SetSize(layout.width*unit,layout.height*unit)
-    if layout.family=="tartarus" then v.shell:SetTexture(media.."Tartarus")
-    else v.shell:SetColorTexture(.065,.085,.105,.95) end
-    v.shell:SetShown(s.background)
+    H.anchorView(v)
+    H.deviceArt(deck,v,layout,unit,H.db.palm,s.background)
     for i,k in ipairs(layout.keys) do
         local b=v.tiles[i]
         if not b then
@@ -198,16 +259,33 @@ local function setupView(v,layout,s,fixed)
             b:HookScript("OnClick",function(self,button,down)
                 if button=="RightButton" and not down then H.openEditor(self.key.id,v.fixed or H.layerNow()) end
             end)
+            local function place() receive(b,v.fixed) end
+            b:SetScript("OnReceiveDrag",place)
+            local target=CreateFrame("Button",nil,b)
+            target:SetAllPoints(b); target:SetFrameLevel(b.recharge:GetFrameLevel()+5)
+            target:RegisterForClicks("LeftButtonUp"); target:RegisterForDrag("LeftButton")
+            target:SetScript("OnReceiveDrag",place); target:SetScript("OnClick",place)
+            target:SetScript("OnEnter",function()
+                b.rim:Show()
+                GameTooltip:SetOwner(target,"ANCHOR_RIGHT")
+                GameTooltip:SetText("Drop onto "..H.ui.controlName(b.key,H.live.layout.family))
+                local layer=v.fixed or H.layerNow()
+                GameTooltip:AddLine(H.layers[layer].name,.9,.76,.52)
+                if not v.fixed and layer~=1 then GameTooltip:AddLine("Release modifiers to drop on Base.",.85,.84,.79) end
+                GameTooltip:Show()
+            end)
+            target:SetScript("OnLeave",function() b.rim:Hide(); GameTooltip:Hide() end)
+            target:Hide(); b.dropTarget=target
             v.tiles[i]=b
         end
-        b.key=k
+        b.key=k; b.baked=s.background
         b.displayLayer=nil
         local r=H.live.records[k.id] or {}
         for n,layer in ipairs(H.layers) do H.setAction(b,layer.prefix,r[fixed or n]) end
         H.placeTile(b,deck,k,unit)
     end
     for i=#layout.keys+1,#v.tiles do v.tiles[i]:Hide() end
-    root:Show()
+    root:Show(); H.editView(v)
 end
 function H.hideHUD()
     wipe(rangeTiles)
@@ -228,6 +306,7 @@ function H.layoutHUD(layout,settings)
     end
     for i=used+1,#views do views[i].root:Hide() end
     H.refreshHUD(true)
+    H.refreshDropTargets(true)
 end
 
 function H.refreshRange()
@@ -242,4 +321,16 @@ function H.refreshRange()
         end
         if tint=="far" then tile.icon:SetVertexColor(1,.42,.38) else tile.icon:SetVertexColor(1,1,1) end
     end
+end
+
+function H.applyAppearance()
+    if InCombatLockdown() then H.pending=true; return end
+    if not H.live then return end
+    H.live.inactive=H.db.inactive
+    for _,v in ipairs(views) do
+        if v.root:IsShown() then
+            v.root:SetScale(v.settings.scale); v.root:SetAlpha(v.settings.opacity); H.anchorView(v)
+        end
+    end
+    H.refreshHUD(false)
 end

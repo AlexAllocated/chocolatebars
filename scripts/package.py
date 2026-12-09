@@ -7,7 +7,7 @@ toc = root / "HandCaster.toc"
 lines = toc.read_text().splitlines()
 version = next(line.split(": ", 1)[1] for line in lines if line.startswith("## Version: "))
 files = [toc, *(root / line for line in lines if line and not line.startswith("#")),
-         root / "Media" / "Tartarus.tga", root / "Media" / "Palm.tga", root / "README.md",
+         *sorted((root / "Media").glob("*.tga")), root / "README.md",
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
 dest = root / "dist" / f"HandCaster-{version}.zip"
 dest.parent.mkdir(exist_ok=True)

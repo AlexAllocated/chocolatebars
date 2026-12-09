@@ -25,31 +25,16 @@ function H.macro(name)
     return m and not m.duplicate and m or nil
 end
 
-function H.cursorAction()
-    local kind,id,book,spellID = GetCursorInfo()
-    if kind == "spell" then
-        if not spellID and C_SpellBook and C_SpellBook.GetSpellBookItemInfo and type(id)=="number" then
-            local bank = type(book)=="number" and book or (Enum and Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player)
-            if bank then
-                local info = C_SpellBook.GetSpellBookItemInfo(id,bank)
-                spellID = info and info.spellID
-            end
-        end
-        if type(spellID)=="number" and spellID > 0 then return {kind="spell",id=spellID} end
-    elseif kind == "item" and type(id)=="number" then return {kind="item",id=id}
-    elseif kind == "macro" then
-        local name = GetMacroInfo(id)
-        if name and H.macro(name) then return {kind="macro",id=name} end
-        return nil,"Give this macro a unique name first."
-    end
-    return nil,"Drag a spellbook spell, inventory item, or existing macro here."
-end
-
 function H.actionLabel(a)
     if not a then return "Empty" end
     if a.kind=="spell" then return C_Spell.GetSpellName(a.id) or ("Spell "..a.id) end
     if a.kind=="item" then return C_Item.GetItemNameByID(a.id) or ("Item "..a.id) end
     return tostring(a.id)
+end
+function H.actionIcon(a)
+    if a.kind=="spell" then return C_Spell.GetSpellTexture(a.id) or 134400 end
+    if a.kind=="item" then return C_Item.GetItemIconByID(a.id) or 134400 end
+    local m=H.macro(a.id); return m and m.icon or 134400
 end
 local function secureValue(a)
     if not a then return end

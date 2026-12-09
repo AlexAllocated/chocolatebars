@@ -1,274 +1,376 @@
 local _,H=...
-local E={layer=1,keys={},notice=""}
+local ui=H.ui
+local E={layer=1,tab="controls",keys={},notice=""}
 H.editor=E
 local refresh
-local function label(parent,x,y,width,size)
-    local s=parent:CreateFontString(nil,"OVERLAY","GameFontHighlightSmall")
-    s:SetPoint("TOPLEFT",x,-y); s:SetWidth(width); s:SetJustifyH("LEFT")
-    s:SetFont(STANDARD_TEXT_FONT,size or 12,"")
-    return s
+local W,HEIGHT=720,474
+
+local function anchor(f,parent,x,y,w,h)
+    f:ClearAllPoints(); f:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
+    if w then f:SetSize(w,h) end
 end
-local function button(parent,x,y,width,title,fn)
-    local b=CreateFrame("Button",nil,parent,"UIPanelButtonTemplate")
-    b:SetSize(width,24); b:SetPoint("TOPLEFT",x,-y); b:SetText(title)
-    b:SetScript("OnClick",fn)
-    return b
+local function say(msg)
+    E.notice=msg or ""
+    if E.status then E.status:SetText(E.notice) end
 end
-local function say(msg) E.notice=msg or ""; refresh() end
-local function save(ok,msg)
-    if ok then say(H.changed()) else say(msg) end
+function H.feedback(msg,ok)
+    if E.panel and E.panel:IsShown() and SettingsPanel and SettingsPanel:IsShown() then say(msg); refresh(); return end
+    if not E.toast then
+        E.toast=CreateFrame("Frame",nil,UIParent,"BackdropTemplate")
+        E.toast:SetSize(360,34); E.toast:SetPoint("TOP",0,-115); E.toast:SetFrameStrata("DIALOG")
+        ui.surfaceFrame(E.toast,ui.deep)
+        E.toastText=ui.text(E.toast,8,0,344,34,14,ui.ink,"","CENTER")
+    end
+    E.toastText:SetText(msg); E.toastText:SetTextColor(unpack(ok and ui.gold or {1,.62,.51}))
+    E.toast:Show()
+    E.toastVersion=(E.toastVersion or 0)+1
+    local serial=E.toastVersion
+    C_Timer.After(3,function() if serial==E.toastVersion then E.toast:Hide() end end)
 end
-local function cancelCapture()
-    if E.capture then E.capture:Hide(); E.capture:EnableKeyboard(false) end
+local function closePopup()
+    if E.popup then E.popup:Hide() end
+    if E.picker then E.picker:Hide() end
 end
-local function selectKey(id)
-    E.id=id; E.proposal=nil; E.confirm=nil; E.notice=""; cancelCapture()
+local function selected(id)
+    E.id=id; E.confirm=nil; say("")
+end
+local function saved(ok,why)
+    say(ok and H.changed() or why); refresh()
 end
 local function drop(id)
-    local a,msg=H.cursorAction()
-    if not a then say(msg); return end
-    local ok,why=H.put(id,E.layer,a)
-    if ok then ClearCursor(); selectKey(id) end
-    save(ok,why)
+    local ok,msg=H.receiveCursor(id,E.layer)
+    if ok then selected(id) end
+    say(msg); refresh()
 end
-local function cycle(values,value)
-    for i,v in ipairs(values) do if v==value then return values[i%#values+1] end end
-    return values[1]
-end
-local function currentSettings()
+local function view()
     local p=H.viewSettings(H.db.layout)
-    return H.db.mode=="dynamic" and p.dynamic or p.fixed[E.layer],p
+    return H.db.mode=="fixed" and p.fixed[E.layer] or p.dynamic,p
 end
-local function beginCapture()
-    if InCombatLockdown() then say("Input capture is available after combat."); return end
-    E.proposal=nil; E.confirm=nil
-    E.capture:Show(); E.capture:EnableKeyboard(true)
-    E.capture:SetPropagateKeyboardInput(false)
-    local focus=GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()
-    if focus and focus.ClearFocus then focus:ClearFocus() end
+local function selectTab(tab)
+    closePopup(); E.tab=tab; E.confirm=nil; E.transfer=nil; say(""); refresh()
 end
-local function proposal(value)
-    if not value or value=="UNKNOWN" then cancelCapture(); say("WoW could not identify that input."); return end
-    cancelCapture()
-    E.proposal=value:upper()
-    say("Detected "..E.proposal..". Confirm to map this control. Assigning an action takes over all eight chords.")
-end
-local function validateTransfer()
-    if not E.transfer then return end
-    if E.transfer.family~=H.layouts[H.db.layout].family then E.transfer=nil end
-end
-local function transfer(kind)
-    if E.transfer then
-        local source=E.transfer
-        local ok,why=H.transfer(source.id,source.layer,E.id,E.layer,source.kind)
-        if ok then E.transfer=nil end
-        save(ok,why)
-    elseif H.record(E.id)[E.layer] then
-        E.transfer={id=E.id,layer=E.layer,kind=kind,family=H.layouts[H.db.layout].family}
-        say("Select a destination control and layer, then press Apply "..kind..".")
-    else say("Select a cell with an assigned action first.") end
-end
-local function confirmClear(kind)
-    if E.confirm~=kind then
-        E.confirm=kind; say("Press again to clear "..(kind=="layer" and "this layer across the device." or "this control's input, movement and all actions.")); return
+
+local function menu(button,items)
+    closePopup()
+    if not E.popup then
+        E.popup=CreateFrame("Button",nil,E.body); E.popup:SetAllPoints(); E.popup:SetFrameLevel(E.body:GetFrameLevel()+45)
+        E.popup:SetScript("OnClick",closePopup)
+        E.menuBox=ui.box(E.popup,0,0,232,40,ui.deep); E.menuBox:SetClampedToScreen(true)
+        E.menuRows={}
     end
+    local box=E.menuBox
+    box:ClearAllPoints()
+    local h=#items*27+8
+    if button:GetBottom() and E.body:GetBottom() and button:GetBottom()-E.body:GetBottom()<h then
+        box:SetPoint("BOTTOMLEFT",button,"TOPLEFT",0,3)
+    else box:SetPoint("TOPLEFT",button,"BOTTOMLEFT",0,-3) end
+    box:SetSize(218,h)
+    for i,item in ipairs(items) do
+        local b=E.menuRows[i]
+        if not b then
+            b=ui.button(box,4,4+(i-1)*27,210,26,"",function(self) closePopup(); self.pick() end,"quiet")
+            E.menuRows[i]=b
+        end
+        b:Label(item[1]); b.pick=item[2]; b:Tone(item[3]); b:Show()
+    end
+    for i=#items+1,#E.menuRows do E.menuRows[i]:Hide() end
+    E.popup:Show()
+end
+local function deviceMenu(b)
+    local items={}
+    for _,id in ipairs(H.layoutOrder) do
+        items[#items+1]={H.layouts[id].name,function()
+            if H.layouts[H.db.layout].family~=H.layouts[id].family then E.transfer=nil end
+            H.db.layout=id; selected(H.layouts[id].keys[1].id); saved(true)
+        end,id==H.db.layout}
+    end
+    menu(b,items)
+end
+local function layerMenu(b)
+    local items={}
+    for n,l in ipairs(H.layers) do
+        items[#items+1]={l.name,function() E.layer=n; E.confirm=nil; say(""); refresh() end,n==E.layer}
+    end
+    menu(b,items)
+end
+local function movementMenu(b)
+    local r=H.record(E.id)
+    local items={{"Ability key",function() saved(H.setMovement(E.id,nil)) end,not r.move}}
+    for _,m in ipairs(H.movement) do
+        items[#items+1]={m[2],function() saved(H.setMovement(E.id,m[1])) end,r.move==m[1]}
+    end
+    menu(b,items)
+end
+local function startTransfer(kind)
+    E.transfer={kind=kind,id=E.id,layer=E.layer}
+    say("Select the destination key and layer, then choose Apply "..kind.."."); refresh()
+end
+local function clearGroup(kind)
+    if E.confirm~=kind then E.confirm=kind; say("Choose the same command again to confirm."); return end
     E.confirm=nil
     local _,inputs,records=H.current()
     if kind=="layer" then for _,r in pairs(records) do r[E.layer]=nil end
     else inputs[E.id]=nil; records[E.id]=nil end
-    save(true)
+    saved(true)
 end
-local function buildCapture(f)
-    local c=CreateFrame("Frame",nil,UIParent,"BackdropTemplate")
-    E.capture=c
-    c:SetAllPoints(UIParent); c:SetFrameStrata("TOOLTIP"); c:EnableMouse(true); c:EnableMouseWheel(true)
-    c:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8"}); c:SetBackdropColor(.025,.045,.055,.92)
-    local prompt=c:CreateFontString(nil,"OVERLAY","GameFontNormalLarge")
-    prompt:SetPoint("CENTER",0,30); prompt:SetText("Press the input for this physical control")
-    local desc=c:CreateFontString(nil,"OVERLAY","GameFontHighlight")
-    desc:SetPoint("TOP",prompt,"BOTTOM",0,-12)
-    desc:SetText("Press a single key, side button, or wheel direction. Configure modifier layers separately.")
-    local cancel=CreateFrame("Button",nil,c,"UIPanelButtonTemplate")
-    cancel:SetSize(100,24); cancel:SetPoint("TOP",desc,"BOTTOM",0,-18); cancel:SetText("Cancel"); cancel:SetScript("OnClick",cancelCapture)
-    c:SetScript("OnKeyDown",function(_,key)
-        local focused=GetCurrentKeyBoardFocus and GetCurrentKeyBoardFocus()
-        if focused then cancelCapture(); return end
-        proposal(key)
-    end)
-    c:SetScript("OnMouseDown",function(_,which)
-        local mapped=({MiddleButton="BUTTON3",Button4="BUTTON4",Button5="BUTTON5"})[which]
-        if not mapped then local n=which:match("^Button(%d+)$"); mapped=n and ("BUTTON"..n) end
-        if mapped then proposal(mapped) end
-    end)
-    c:SetScript("OnMouseWheel",function(_,delta) if delta~=0 then proposal(delta>0 and "MOUSEWHEELUP" or "MOUSEWHEELDOWN") end end)
-    c:Hide()
-    f:HookScript("OnHide",cancelCapture)
-end
-local function build()
-    local f=CreateFrame("Frame","HandCasterEditor",UIParent,"BackdropTemplate")
-    E.frame=f
-    f:SetSize(840,572); f:SetPoint("CENTER"); f:SetFrameStrata("DIALOG")
-    f:SetClampedToScreen(true); f:SetMovable(true); f:EnableMouse(true)
-    f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
-    f:SetBackdropColor(.055,.074,.089,.98); f:SetBackdropBorderColor(.29,.44,.48)
-    local top=CreateFrame("Frame",nil,f)
-    top:SetPoint("TOPLEFT"); top:SetPoint("TOPRIGHT"); top:SetHeight(35); top:EnableMouse(true)
-    top:RegisterForDrag("LeftButton")
-    top:SetScript("OnDragStart",function() f:StartMoving() end)
-    top:SetScript("OnDragStop",function() f:StopMovingOrSizing() end)
-    label(top,16,9,250,18):SetText("HandCaster")
-    local close=CreateFrame("Button",nil,top,"UIPanelCloseButton")
-    close:SetPoint("RIGHT",-5,0); close:SetScript("OnClick",function() f:Hide() end)
-    tinsert(UISpecialFrames,"HandCasterEditor")
-    E.deviceButtons={}
-    for i,id in ipairs(H.layoutOrder) do
-        E.deviceButtons[i]=button(f,14+(i-1)*150,39,146,H.layouts[id].name,function()
-            H.db.layout=id; selectKey(H.layouts[id].keys[1].id); validateTransfer(); save(true)
-        end)
-    end
-    E.mode=button(f,618,39,206,"",function()
-        H.db.mode=H.db.mode=="dynamic" and "fixed" or "dynamic"; save(true)
-    end)
-    E.layerButtons={}
-    for i,l in ipairs(H.layers) do
-        E.layerButtons[i]=button(f,14+(i-1)*102,72,98,l.name,function()
-            E.layer=i; E.confirm=nil; E.notice=""; refresh()
-        end)
-    end
-    E.deck=CreateFrame("Frame",nil,f)
-    E.deck:SetPoint("TOP",f,"TOP",0,-104)
-    E.selection=label(f,16,303,810,14)
-    E.mapping=button(f,14,329,113,"Capture input",beginCapture)
-    E.confirmInput=button(f,131,329,110,"Confirm input",function()
-        if E.proposal then
-            local ok,why=H.map(E.id,E.proposal)
-            if ok then E.proposal=nil end
-            save(ok,why)
+local function more(b)
+    local items={}
+    if E.transfer then items[#items+1]={"Cancel "..E.transfer.kind,function() E.transfer=nil; say(""); refresh() end} end
+    if H.record(E.id)[E.layer] then
+        for _,kind in ipairs({"copy","move","swap"}) do
+            items[#items+1]={kind:gsub("^%l",string.upper).." assignment",function() startTransfer(kind) end}
         end
-    end)
-    button(f,245,329,102,"Clear input",function() E.proposal=nil; save(H.map(E.id,nil)) end)
-    E.move=button(f,352,329,160,"",function()
-        local keys={false}
-        for _,m in ipairs(H.movement) do keys[#keys+1]=m[1] end
-        save(H.setMovement(E.id,cycle(keys,H.record(E.id).move or false) or nil))
-    end)
-    button(f,517,329,112,"Reset control",function() confirmClear("control") end)
-    button(f,634,329,107,"Clear layer",function() confirmClear("layer") end)
-    E.drop=button(f,14,362,188,"Drop action here",function() drop(E.id) end)
-    E.drop:SetScript("OnReceiveDrag",function() drop(E.id) end)
-    button(f,206,362,110,"Clear action",function() save(H.put(E.id,E.layer,nil)) end)
-    E.transferButtons={}
-    for i,kind in ipairs({"copy","move","swap"}) do
-        E.transferButtons[i]=button(f,321+(i-1)*100,362,96,kind,function() transfer(kind) end)
+        items[#items+1]={"Remove ability",function() saved(H.put(E.id,E.layer,nil)) end}
     end
-    button(f,625,362,116,"Cancel transfer",function() E.transfer=nil; say("") end)
-    E.detail=label(f,16,397,808,12)
-    E.enabled=button(f,14,431,105,"",function() H.db.enabled=not H.db.enabled; save(true) end)
-    E.lock=button(f,123,431,128,"",function() H.db.locked=not H.db.locked; save(true) end)
-    E.palm=button(f,255,431,128,"",function() H.db.palm=not H.db.palm; save(true) end)
-    E.visible=button(f,387,431,151,"",function()
-        if H.db.mode=="fixed" then
-            local _,p=currentSettings(); p.shown[E.layer]=not p.shown[E.layer]; save(true)
-        end
-    end)
-    E.bg=button(f,542,431,138,"",function()
-        local s=currentSettings(); s.background=not s.background; save(true)
-    end)
-    button(f,684,431,140,"Reset positions",function()
-        H.resetPositions(); save(true)
-    end)
-    E.scale=button(f,14,462,150,"",function()
-        local s=currentSettings(); s.scale=cycle({0.55,0.7,0.85,1,1.15,1.3,1.5},s.scale); save(true)
-    end)
-    E.opacity=button(f,168,462,150,"",function()
-        local s=currentSettings(); s.opacity=cycle({0.4,0.6,0.8,1},s.opacity); save(true)
-    end)
-    E.inactive=button(f,322,462,184,"",function()
-        H.db.inactive=cycle({0.35,0.52,0.7,0.85,1},H.db.inactive); save(true)
-    end)
-    E.status=label(f,16,506,808,13)
-    E.status:SetTextColor(.64,.92,.87)
-    buildCapture(f)
+    items[#items+1]={"Clear input binding",function() saved(H.map(E.id,nil)) end}
+    items[#items+1]={"Reset this control",function() clearGroup("control") end}
+    items[#items+1]={"Clear this layer",function() clearGroup("layer") end}
+    menu(b,items)
 end
 
-refresh=function()
-    if not E.frame or not E.frame:IsShown() then return end
-    local layout,inputs,records=H.current()
-    if not layout.byID[E.id] then E.id=layout.keys[1].id end
-    local k=layout.byID[E.id]
-    local r=records[E.id] or {}
-    local s,p=currentSettings()
-    E.frame:SetScale(math.min(1,UIParent:GetWidth()/854,UIParent:GetHeight()/586))
-    for i,id in ipairs(H.layoutOrder) do E.deviceButtons[i]:SetEnabled(id~=H.db.layout) end
-    for i,b in ipairs(E.layerButtons) do b:SetEnabled(i~=E.layer) end
-    E.mode:SetText(H.db.mode=="dynamic" and "View: changing device" or "View: simultaneous layers")
-    local size=math.min(806/layout.width,192/layout.height)
-    E.deck:SetSize(layout.width*size,layout.height*size)
-    for i,key in ipairs(layout.keys) do
+local function cancelCapture()
+    if E.capture then E.capture:EnableKeyboard(false); E.capture:Hide() end
+end
+H.cancelCapture=cancelCapture
+local function capture()
+    if InCombatLockdown() then say("Capture an input after combat."); return end
+    closePopup()
+    E.proposal=nil
+    E.captureTitle:SetText("Press the physical input")
+    E.captureHint:SetText("Use a key, wheel direction, or extra mouse button.")
+    E.confirmInput:Hide(); E.retry:Hide(); E.capture:Show()
+    E.capture:EnableKeyboard(true); E.capture:SetPropagateKeyboardInput(false)
+end
+local function propose(token)
+    if not token or token=="UNKNOWN" then E.captureHint:SetText("WoW could not identify that input. Try another."); return end
+    E.proposal=token:upper()
+    E.capture:EnableKeyboard(false)
+    E.captureTitle:SetText(E.proposal)
+    E.captureHint:SetText("Use this input for "..ui.controlName(H.layouts[H.db.layout].byID[E.id],H.layouts[H.db.layout].family).."?")
+    E.confirmInput:Show(); E.retry:Show()
+end
+local function makeCapture()
+    local c=CreateFrame("Frame",nil,E.body); E.capture=c
+    c:SetAllPoints(); c:SetFrameLevel(E.body:GetFrameLevel()+55); c:EnableMouse(true); c:EnableMouseWheel(true)
+    ui.rect(c,0,0,W,HEIGHT,{.035,.035,.04,.88})
+    local card=ui.box(c,170,150,380,172,ui.deep)
+    E.captureTitle=ui.text(card,18,18,344,37,21,ui.gold,"","CENTER")
+    E.captureHint=ui.text(card,18,60,344,40,13,ui.ink,"","CENTER")
+    ui.button(card,16,121,98,32,"Cancel",cancelCapture,"quiet")
+    E.retry=ui.button(card,121,121,108,32,"Try again",capture)
+    E.confirmInput=ui.button(card,236,121,128,32,"Use this input",function()
+        local ok,why=H.map(E.id,E.proposal)
+        if ok then cancelCapture(); saved(true) else E.captureHint:SetText(why) end
+    end,"primary")
+    c:SetScript("OnKeyDown",function(_,key) if not E.proposal then propose(key) end end)
+    c:SetScript("OnMouseDown",function(_,key)
+        local n=key=="MiddleButton" and 3 or tonumber(key:match("^Button(%d+)$"))
+        if n and n>=3 and not E.proposal then propose("BUTTON"..n) end
+    end)
+    c:SetScript("OnMouseWheel",function(_,n) if n~=0 and not E.proposal then propose(n>0 and "MOUSEWHEELUP" or "MOUSEWHEELDOWN") end end)
+    c:Hide()
+end
+
+local function updateCanvas(layout,records)
+    local wide=layout.width>12
+    local width,height=wide and 704 or 408,wide and 217 or 295
+    anchor(E.canvas,E.controls,0,0,width,height)
+    E.canvasArt:SetSize(width,height)
+    local palm=layout.palmHeight or 0
+    local units=math.min((width-22)/layout.width,(height-18)/(layout.height+palm))
+    E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER"); E.deck:SetSize(layout.width*units,(layout.height+palm)*units)
+    H.deviceArt(E.deck,E.art,layout,units,palm>0,true)
+    for i,k in ipairs(layout.keys) do
         local b=E.keys[i]
         if not b then
-            b=H.makeTile(E.deck,false)
+            b=H.makeTile(E.deck,false); E.keys[i]=b
             b:SetScript("OnClick",function(self)
-                if GetCursorInfo() then drop(self.key.id)
-                else selectKey(self.key.id); refresh() end
+                if GetCursorInfo() then drop(self.key.id) else selected(self.key.id); refresh() end
             end)
             b:SetScript("OnReceiveDrag",function(self) drop(self.key.id) end)
+            b:SetScript("OnEnter",function(self)
+                local l,ins,rs=H.current()
+                local a=rs[self.key.id] and rs[self.key.id][E.layer]
+                GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
+                GameTooltip:SetText(ui.controlName(self.key,l.family))
+                GameTooltip:AddLine(H.layers[E.layer].name.."  ·  "..(a and H.actionLabel(a) or "Empty"),.90,.76,.52)
+                GameTooltip:AddLine(ins[self.key.id] or "Input unbound",.76,.75,.72)
+                GameTooltip:Show()
+            end)
+            b:SetScript("OnLeave",function() GameTooltip:Hide() end)
             b:RegisterForDrag("LeftButton")
             b:SetScript("OnDragStart",function(self)
-                if not GetCursorInfo() and H.record(self.key.id)[E.layer] then
-                    E.dragSource=self.key.id
-                end
+                if not GetCursorInfo() and H.record(self.key.id)[E.layer] then E.dragSource=self.key.id end
             end)
-            b:SetScript("OnDragStop",function(self)
-                local from=E.dragSource
-                E.dragSource=nil
-                if not from then return end
-                for _,dest in ipairs(E.keys) do
-                    if dest:IsShown() and MouseIsOver(dest) then
-                        local ok,why=H.transfer(from,E.layer,dest.key.id,E.layer,"swap")
-                        if ok then selectKey(dest.key.id) end
-                        save(ok,why)
-                        break
+            b:SetScript("OnDragStop",function()
+                local from=E.dragSource; E.dragSource=nil
+                if from then
+                    for _,dest in ipairs(E.keys) do
+                        if dest:IsShown() and MouseIsOver(dest) then saved(H.transfer(from,E.layer,dest.key.id,E.layer,"swap")); break end
                     end
                 end
             end)
-            E.keys[i]=b
         end
-        b.key=key; H.placeTile(b,E.deck,key,size)
-        local rec=records[key.id] or {}
-        H.paintAction(b,rec[E.layer])
-        b.symbol:SetText(rec.move and H.moves[rec.move][3] or "")
-        if key.id==E.id then b.border:SetColorTexture(.43,1,.83,1); b.fill:SetColorTexture(.12,.32,.30,1)
-        else b.border:SetColorTexture(.28,.36,.40,1); b.fill:SetColorTexture(.11,.14,.17,1) end
+        b.key=k; H.placeTile(b,E.deck,k,units)
+        local r=records[k.id] or {}
+        H.paintAction(b,r[E.layer]); b.baked=true
+        H.styleTile(b,r[E.layer],H.moves[r.move],k.id==E.id,false)
     end
     for i=#layout.keys+1,#E.keys do E.keys[i]:Hide() end
-    E.selection:SetText(k.label.."   /   "..H.layers[E.layer].name.."     Input: "..(inputs[k.id] or "unmapped").."     Action: "..H.actionLabel(r[E.layer]))
-    E.confirmInput:SetEnabled(E.proposal~=nil)
-    E.move:SetText("Move: "..(r.move and H.moves[r.move][2] or "none"))
-    E.enabled:SetText(H.db.enabled and "HUD: on" or "HUD: off")
-    E.lock:SetText(H.db.locked and "Position: locked" or "Position: unlocked")
-    E.palm:SetEnabled(layout.family=="tartarus"); E.palm:SetText(H.db.palm and "Palm rest: on" or "Palm rest: off")
-    E.visible:SetEnabled(H.db.mode=="fixed"); E.visible:SetText(p.shown[E.layer] and "Layer view: shown" or "Layer view: hidden")
-    E.bg:SetText(s.background and "Housing: shown" or "Housing: hidden")
-    E.scale:SetText(("View size: %.0f%%"):format(s.scale*100))
-    E.opacity:SetText(("View opacity: %.0f%%"):format(s.opacity*100))
-    E.inactive:SetText(("Inactive opacity: %.0f%%"):format(H.db.inactive*100))
-    local detail=k.pair and "Map a unique diagonal input, or leave it unmapped when the pad sends its two cardinal inputs." or
-        "Map the physical input, then drop a spell, item, or macro on its cell. Unlock positions to drag a HUD header."
-    E.detail:SetText(detail)
-    for i,kind in ipairs({"copy","move","swap"}) do
-        local active=E.transfer and E.transfer.kind==kind
-        E.transferButtons[i]:SetEnabled(not E.transfer or active)
-        E.transferButtons[i]:SetText(active and "Apply "..kind or kind:gsub("^%l",string.upper))
+    if wide then
+        anchor(E.inspector,E.controls,0,225,704,110)
+        anchor(E.keyTitle,E.inspector,12,4,180,28)
+        anchor(E.drop,E.inspector,12,38,206,54)
+        anchor(E.choose,E.inspector,228,38,142,32)
+        anchor(E.mapping,E.inspector,382,38,145,32)
+        anchor(E.role,E.inspector,538,38,150,32)
+        anchor(E.more,E.inspector,555,4,128,26)
+        E.inputLabel:Hide(); E.roleLabel:Hide()
+    else
+        anchor(E.inspector,E.controls,420,0,284,295)
+        anchor(E.keyTitle,E.inspector,14,10,176,31)
+        anchor(E.more,E.inspector,190,12,82,25)
+        anchor(E.drop,E.inspector,14,53,256,54)
+        anchor(E.choose,E.inspector,14,116,256,32)
+        E.inputLabel:Show(); anchor(E.inputLabel,E.inspector,14,163,255,19)
+        anchor(E.mapping,E.inspector,14,185,256,32)
+        E.roleLabel:Show(); anchor(E.roleLabel,E.inspector,14,232,255,19)
+        anchor(E.role,E.inspector,14,255,256,30)
     end
-    E.status:SetText(E.notice~="" and E.notice or "An assigned input reserves every modifier combination. Empty layers do nothing.")
 end
-function H.openEditor(id,layer)
-    if not H.db then return end
-    if not E.frame then build() end
-    if id then selectKey(id) end
-    if layer then E.layer=layer end
-    E.frame:Show(); refresh()
+
+local function toggleRow(f,y,name,detail,fn)
+    ui.text(f,16,y,224,23,15,ui.ink,name)
+    ui.text(f,16,y+22,238,28,12,ui.muted,detail)
+    local b=ui.button(f,246,y+4,90,28,"",fn,"quiet")
+    return b
+end
+local function slider(f,y,title,min,max,step,get,set)
+    local label=ui.text(f,16,y,232,21,14,ui.ink,title)
+    local value=ui.text(f,242,y,75,21,13,ui.gold,"","RIGHT")
+    local s=CreateFrame("Slider",nil,f)
+    s:SetPoint("TOPLEFT",17,-y-25); s:SetSize(302,17); s:SetOrientation("HORIZONTAL")
+    s:SetMinMaxValues(min,max); s:SetValueStep(step); s:SetObeyStepOnDrag(true)
+    ui.rect(s,0,7,302,3,ui.line)
+    local thumb=s:CreateTexture(nil,"ARTWORK"); thumb:SetSize(12,15); thumb:SetColorTexture(unpack(ui.gold)); s:SetThumbTexture(thumb)
+    s:SetScript("OnValueChanged",function(_,v)
+        value:SetText(("%d%%"):format(math.floor(v*100+.5)))
+        if not E.syncSliders then set(v) end
+    end)
+    return function() E.syncSliders=true; s:SetValue(get()); value:SetText(("%d%%"):format(get()*100+.5)); E.syncSliders=false end
+end
+local function buildAppearance()
+    local f=E.appearance
+    local left=ui.box(f,0,0,348,321,ui.deep); local right=ui.box(f,358,0,346,321,ui.deep)
+    ui.text(left,16,8,310,30,18,ui.gold,"Device display")
+    E.mode=toggleRow(left,46,"Layer presentation","One changing device or fixed layer views.",function(b)
+        menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end},{"Separate layers",function() H.db.mode="fixed"; saved(true) end}})
+    end)
+    E.visible=toggleRow(left,105,"Show selected layer","Applies to separate layer views.",function()
+        local _,p=view(); p.shown[E.layer]=not p.shown[E.layer]; saved(true)
+    end)
+    E.bg=toggleRow(left,164,"Device artwork","Show the physical housing behind the keys.",function() local s=view(); s.background=not s.background; saved(true) end)
+    E.palm=toggleRow(left,223,"Palm rest","Extend the Tartarus palm support.",function() H.db.palm=not H.db.palm; saved(true) end)
+    E.enabled=ui.button(left,16,281,150,27,"",function() H.db.enabled=not H.db.enabled; saved(true) end)
+    ui.text(right,16,8,310,30,18,ui.gold,"Position & scale")
+    E.sliders={
+        slider(right,47,"View size",.5,1.5,.05,function() return view().scale end,function(v) view().scale=v; H.applyAppearance() end),
+        slider(right,105,"View opacity",.3,1,.05,function() return view().opacity end,function(v) view().opacity=v; H.applyAppearance() end),
+        slider(right,163,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,function(v) H.db.inactive=v; H.applyAppearance() end)}
+    ui.button(right,16,223,186,33,"Move in Edit Mode",function() H.openEditMode() end,"primary")
+    ui.button(right,209,223,116,33,"Reset positions",function() H.resetEditPositions(); saved(true) end)
+    E.lock=ui.button(right,16,271,309,29,"",function() H.db.locked=not H.db.locked; saved(true) end,"quiet")
+end
+local function build(panel)
+    local root=CreateFrame("Frame",nil,panel); E.body=root; E.frame=panel
+    root:SetPoint("TOP",panel,"TOP",0,-4); root:SetSize(W,HEIGHT)
+    ui.image(root,"Panel",0,0,W,HEIGHT,"BACKGROUND")
+    ui.image(root,"Mark",12,9,38,38)
+    ui.text(root,61,8,325,40,23,ui.ink,"HandCaster")
+    E.controlTab=ui.button(root,456,10,118,36,"Controls",function() selectTab("controls") end,"quiet")
+    E.appearanceTab=ui.button(root,580,10,130,36,"Appearance",function() selectTab("appearance") end,"quiet")
+    ui.rect(root,8,54,704,1,ui.line)
+    ui.text(root,10,66,56,28,13,ui.muted,"Device")
+    E.device=ui.button(root,66,65,218,30,"",deviceMenu)
+    ui.text(root,320,66,48,28,13,ui.muted,"Layer")
+    E.layerChoice=ui.button(root,372,65,180,30,"",layerMenu)
+    E.assigned=ui.text(root,559,65,149,30,12,ui.muted,"","RIGHT")
+    E.controls=CreateFrame("Frame",nil,root); anchor(E.controls,root,8,108,704,336)
+    E.appearance=CreateFrame("Frame",nil,root); anchor(E.appearance,root,8,108,704,336)
+    E.canvas=ui.box(E.controls,0,0,408,295,ui.deep)
+    E.canvasArt=ui.image(E.canvas,"Panel",0,0,408,295,"BACKGROUND"); E.canvasArt:SetVertexColor(.66,.69,.73)
+    E.deck=CreateFrame("Frame",nil,E.canvas); E.art=H.makeDeviceArt(E.deck)
+    E.inspector=ui.box(E.controls,420,0,284,295,ui.deep)
+    E.keyTitle=ui.text(E.inspector,14,10,175,31,20,ui.gold)
+    E.more=ui.button(E.inspector,190,12,82,25,"Options",more,"quiet")
+    E.drop=CreateFrame("Button",nil,E.inspector,"BackdropTemplate"); ui.surfaceFrame(E.drop,ui.surface)
+    E.drop:SetScript("OnReceiveDrag",function() drop(E.id) end)
+    E.drop:RegisterForDrag("LeftButton")
+    E.drop:SetScript("OnClick",function() if GetCursorInfo() then drop(E.id) else H.openSpellPicker() end end)
+    E.dropIcon=ui.image(E.drop,"Mark",8,8,36,36)
+    E.dropName=ui.text(E.drop,52,5,142,26,14,ui.ink)
+    E.dropHint=ui.text(E.drop,52,29,148,19,11,ui.muted)
+    E.choose=ui.button(E.inspector,14,116,256,32,"Choose spell",function()
+        if E.transfer then
+            local t=E.transfer; local ok,why=H.transfer(t.id,t.layer,E.id,E.layer,t.kind)
+            if ok then E.transfer=nil end
+            saved(ok,why)
+        else H.openSpellPicker() end
+    end,"primary")
+    E.inputLabel=ui.text(E.inspector,0,0,200,20,12,ui.muted,"Physical input")
+    E.mapping=ui.button(E.inspector,14,185,256,32,"Bind input",capture)
+    E.roleLabel=ui.text(E.inspector,0,0,200,20,12,ui.muted,"Control type")
+    E.role=ui.button(E.inspector,14,255,256,30,"",movementMenu)
+    E.status=ui.text(root,12,443,696,28,12,ui.muted)
+    buildAppearance(); makeCapture()
+end
+refresh=function()
+    if not E.body or not E.panel:IsShown() then return end
+    local layout,inputs,records=H.current()
+    local k=layout.byID[E.id] or layout.keys[1]; E.id=k.id
+    E.body:SetScale(math.min(1.18,math.max(.1,(E.panel:GetWidth()-8)/W),math.max(.1,(E.panel:GetHeight()-8)/HEIGHT)))
+    E.controls:SetShown(E.tab=="controls"); E.appearance:SetShown(E.tab=="appearance")
+    E.controlTab:Tone(E.tab=="controls"); E.appearanceTab:Tone(E.tab=="appearance")
+    E.device:Label(layout.name.."  ▾"); E.layerChoice:Label(H.layers[E.layer].name.."  ▾")
+    local used=0
+    for _,key in ipairs(layout.keys) do local r=records[key.id]; if r and (r.move or r[E.layer]) then used=used+1 end end
+    E.assigned:SetText(used.." / "..#layout.keys.." assigned")
+    if E.tab=="controls" then
+        updateCanvas(layout,records)
+        local r=records[k.id] or {}; local a=r[E.layer]
+        E.keyTitle:SetText(ui.controlName(k,layout.family))
+        local reserved=r.move or H.modKeys[inputs[k.id] or ""]
+        E.choose:SetEnabled(not reserved); E.drop:SetEnabled(not reserved)
+        E.dropName:SetText(a and H.actionLabel(a) or r.move and H.moves[r.move][2] or reserved and "Modifier" or "Drop an ability")
+        E.dropHint:SetText(reserved and "All modifier layers" or a and H.layers[E.layer].name or "From your bar or spellbook")
+        E.dropIcon:SetTexture(a and H.actionIcon(a) or ui.media.."Mark")
+        E.choose:Label(E.transfer and ("Apply "..E.transfer.kind) or "Choose spell")
+        E.mapping:Label(inputs[k.id] and ("Rebind  ·  "..inputs[k.id]) or "Bind input")
+        E.role:Label(r.move and H.moves[r.move][2] or "Ability key")
+    else
+        local s,p=view()
+        E.mode:Label(H.db.mode=="fixed" and "Separate" or "Changing")
+        E.visible:SetEnabled(H.db.mode=="fixed"); ui.toggle(E.visible,p.shown[E.layer],H.db.mode=="fixed")
+        ui.toggle(E.bg,s.background,true)
+        E.palm:SetEnabled(layout.family=="tartarus"); ui.toggle(E.palm,H.db.palm,layout.family=="tartarus")
+        E.enabled:Label(H.db.enabled and "HUD enabled" or "HUD disabled")
+        E.lock:Label(H.db.locked and "HUD headers locked" or "HUD headers draggable")
+        for _,sync in ipairs(E.sliders) do sync() end
+    end
+    E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drop directly onto a key, or select one and choose a learned spell." or "Edit Mode moves each visible layer view independently."))
 end
 H.refreshEditor=refresh
-H.cancelCapture=cancelCapture
+function H.registerEditor()
+    local panel=CreateFrame("Frame"); E.panel=panel
+    panel:SetScript("OnShow",function() if not E.body then build(panel) end; refresh() end)
+    panel:SetScript("OnSizeChanged",refresh)
+    panel:SetScript("OnHide",function() cancelCapture(); closePopup(); E.dragSource=nil; E.transfer=nil end)
+    E.category=Settings.RegisterCanvasLayoutCategory(panel,"HandCaster")
+    Settings.RegisterAddOnCategory(E.category)
+end
+function H.openEditor(id,layer)
+    if not E.category then return end
+    if id then selected(id); E.tab="controls" end
+    if layer then E.layer=layer end
+    Settings.OpenToCategory(E.category:GetID()); refresh()
+end

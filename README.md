@@ -1,35 +1,35 @@
 # HandCaster
 
-Your abilities. At your fingertips.
+HandCaster places your abilities on a rendered Tartarus V2 or ANSI keyboard. Choose the full keyboard or either hand region. The keyboard views share the same assignments.
 
-HandCaster puts your WoW abilities where they sit on your physical keypad or keyboard. The private 0.1 development build targets WoW Forever and includes Retail loading metadata. Choose a Tartarus V2, a full 104-key US ANSI keyboard, or either keyboard half. Both halves share assignments with the full keyboard.
+## Assign your first spell
 
-## Map your first ability
+1. Outside combat, pick up a spell from a Blizzard action bar and drop it directly on a HandCaster key. If you used Shift to unlock the source bar, release Shift before dropping to assign the Base layer. The highlight and tooltip identify the receiving control and layer. The spell should remain on the original bar.
+2. Right-click that HUD key to open **Settings → AddOns → HandCaster**. Select **Bind input**, press the physical key or wheel direction, and confirm the detected input. The HUD icon can also be clicked without a physical binding.
+3. Select **Shift** in the layer menu and assign a second ability. Hold Shift in gameplay to see that assignment. A mouse programmed to emit Shift works the same way.
 
-1. Enable HandCaster in the character-select AddOns list. Open **HandCaster** in WoW Settings or type **/handcaster**. **/hc** also works when available.
-2. Select a device and click a physical control on the diagram. Choose **Capture input**, press the corresponding key without layer modifiers, then **Confirm input**. For a mouse modifier mapped through Synapse, use the modifier WoW receives.
-3. Choose **Base** and drag a known spell from your spellbook onto the cell. Select **Shift** and repeat with a different spell. Items from your bags and uniquely named macros from the macro window work the same way. Assignments can also be clicked without mapping a physical input.
-4. Close the editor. Hold Shift to see the second spell. Right-click a HUD key to edit it again. Typing **/handcaster status** shows the loaded build, active device, and installed override count.
+**Choose spell** opens a searchable list of active, learned spells inside Blizzard Settings. This works without dragging or opening the spellbook. Spellbook spells, bag items and uniquely named macros can also be dropped on the HUD, the settings diagram or the assignment card. A reserved movement or modifier key will explain why it cannot receive an ability.
 
-An input becomes reserved when it has an action or movement command. An empty layer on a reserved ability key does nothing. Clearing the last action, clearing the input, or turning the HUD off releases its temporary bindings. HandCaster does not inspect or save your WoW keybindings.
+## Configure the HUD
 
-## Movement and views
+Open the native AddOns page with **/handcaster** or **/hc** when available. **/handcaster status** reports the client build, device, mode and override count.
 
-Click the **Move** selector to cycle through native movement commands. A movement control serves all eight modifier combinations. Configure both cardinal controls when a Tartarus diagonal emits two keys. A distinct diagonal signal can have its own assignment. Wheel ticks are unsuitable for sustained movement.
+**Controls** selects the device, layer and physical control. Use the control type menu for native movement. **Options** contains copy, move, swap, remove and reset operations. To transfer an assignment, choose the operation, select a destination key and layer, then apply it.
 
-Use **View** to switch between a changing device and simultaneous layers. Select a layer and toggle **Layer view** to add or remove its fixed view. Size, opacity, and housing visibility apply to the selected view. Unlock **Position**, drag a HUD header, and lock again. Click a fixed-view icon to use the action it shows. Changing views preserves assignments.
+**Appearance** controls the layer presentation, artwork, optional palm rest, size and opacity. To move a view, open **Esc → Edit Mode** or **Move in Edit Mode**. Select and drag anywhere on the HandCaster device, even with its ordinary header locked. Separate layer views can each be moved. The selection toolbar provides one-unit nudges and Undo. Positions are kept for the active Blizzard layout when available. Closing Edit Mode keeps the positions.
 
-Use **Copy**, **Move**, or **Swap**, select the destination control and layer, then press **Apply**. Within the same editor layer, drag one assigned cell onto another to swap them. Whole-layer clearing and control reset require a second click. Combat edits stay pending until combat ends.
+The player chooses all hardware mappings and assignments. HandCaster does not import native bindings or scan other action bars. An assigned physical input reserves its eight modifier combinations. Unassigned layers on that input are silent. Clearing its last assignment releases its temporary overrides. Device mappings are account-wide and ability assignments are character-specific.
 
-## Installation and development
+## Development
 
-The Windows development links for Forever and Retail point to the same Ubuntu checkout at `/home/alx/code/HandCaster`. For a standalone install, extract the private package so the client sees `Interface/AddOns/HandCaster/HandCaster.toc`. Restart WoW if a running client does not discover the newly added folder.
+The private Forever and Retail installs link to the Ubuntu checkout at `/home/alx/code/HandCaster`. Existing installs can load a development update with **/reload**.
 
-Run from that checkout in Ubuntu:
+Run in Ubuntu:
 
 ```sh
 lua5.1 tests/test.lua
+lua5.1 tests/interactions.lua
 python3 scripts/package.py
 ```
 
-The textures are original and ship ready to use. Regenerate them with `python3 scripts/art.py` using Pillow. See [the live test checklist](docs/TESTING.md) and [input behavior](docs/KEYBINDINGS.md) in the source repository.
+Runtime textures ship in the addon. To rebuild the original device artwork, run `python3 scripts/art.py` with Blender, Lua 5.1 and Pillow available. Set `BLENDER` to the Linux Blender executable when using a portable install. [Live test checklist](docs/TESTING.md) · [Keybindings](docs/KEYBINDINGS.md)

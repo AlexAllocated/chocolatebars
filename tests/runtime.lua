@@ -1,11 +1,13 @@
 -- Minimal WoW interface for checking HandCaster's lifecycle and protected write boundary.
 local env={frames={},overrides={},events={},messages={},timers={},mods=0,combat=false}
+env.all={}
 local noop=function() end
 local methods={}
 local object={__index=function(_,k) return methods[k] end}
 local function frame(kind,name,parent,template)
     local f=setmetatable({kind=kind,name=name,parent=parent,scripts={},attrs={},shown=true,level=1,
         protected=template=="SecureActionButtonTemplate",width=1920,height=1080,scale=1},object)
+    f.index=#env.all+1; env.all[f.index]=f
     if kind=="Button" or kind=="Frame" or kind=="Cooldown" then env.frames[#env.frames+1]=f end
     if name then _G[name]=f end
     return f
@@ -16,7 +18,7 @@ end
 function methods:SetAttribute(k,v) writable(self); self.attrs[k]=v end
 function methods:GetAttribute(k) return self.attrs[k] end
 function methods:RegisterForClicks(...) writable(self); self.clicks={...} end
-function methods:CreateTexture() return frame("Texture",nil,self) end
+function methods:CreateTexture(_,layer,_,level) local f=frame("Texture",nil,self); f.drawLayer=layer; f.sublevel=level; return f end
 function methods:CreateFontString() return frame("Text",nil,self) end
 function methods:SetScript(k,fn) self.scripts[k]=fn end
 function methods:HookScript(k,fn)
@@ -27,8 +29,8 @@ function methods:SetSize(w,h) writable(self); self.width=w; self.height=h end
 function methods:SetWidth(w) self.width=w end
 function methods:SetHeight(h) self.height=h end
 function methods:SetScale(v) writable(self); self.scale=v end
-function methods:SetPoint(...) writable(self); self.point={...} end
-function methods:ClearAllPoints() writable(self) end
+function methods:SetPoint(...) writable(self); self.point={...}; self.points=self.points or {}; self.points[#self.points+1]=self.point end
+function methods:ClearAllPoints() writable(self); self.points={}; self.allPoints=nil end
 function methods:GetWidth() return self.width end
 function methods:GetHeight() return self.height end
 function methods:GetName() return self.name end
@@ -37,10 +39,15 @@ function methods:SetFrameLevel(v) self.level=v end
 function methods:GetText() return self.text end
 function methods:SetText(v) self.text=v end
 function methods:SetTexture(v) self.tex=v end
-function methods:SetEnabled(v) self.enabled=v end
+function methods:SetEnabled(v)
+    local change=self.enabled~=v
+    self.enabled=v
+    local fn=self.scripts[v and "OnEnable" or "OnDisable"]
+    if change and fn then fn(self) end
+end
 function methods:EnableKeyboard(v) self.keyboard=v end
 function methods:SetShown(v) writable(self); self.shown=v end
-function methods:Show() self:SetShown(true) end
+function methods:Show() local hidden=not self.shown; self:SetShown(true); if hidden and self.scripts.OnShow then self.scripts.OnShow(self) end end
 function methods:Hide()
     self:SetShown(false)
     if self.scripts.OnHide then self.scripts.OnHide(self) end
@@ -52,6 +59,25 @@ for _,k in ipairs({"SetFont","SetTexCoord","SetColorTexture","SetTextColor","Set
     "SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
     "EnableMouse","EnableMouseWheel","SetHighlightTexture","SetMovable","SetClampedToScreen","SetFrameStrata",
     "RegisterForDrag","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetAlpha","SetPropagateKeyboardInput"}) do methods[k]=noop end
+function methods:SetColorTexture(...) self.color={...} end
+function methods:SetTextColor(...) self.textColor={...} end
+function methods:SetFont(_,size,outline) self.fontSize=size; self.outline=outline end
+function methods:SetAllPoints(target) self.allPoints=target or self.parent end
+function methods:SetVertexColor(...) self.tint={...} end
+function methods:SetTexCoord(...) self.texCoord={...} end
+function methods:SetAlpha(alpha) self.alpha=alpha end
+function methods:SetJustifyH(align) self.align=align end
+function methods:SetBackdropColor(...) self.backdropColor={...} end
+function methods:SetBackdropBorderColor(...) self.borderColor={...} end
+function methods:GetStringWidth() return #(self.text or "")*6 end
+function methods:SetValue(v) self.value=v; if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self,v) end end
+function methods:GetBottom() return 70 end
+function methods:GetEffectiveScale() return self.scale end
+function methods:ShowHighlighted() self.selected=false; self:Show() end
+function methods:ShowSelected() self.selected=true; self:Show() end
+function methods:SetSystem(system) self.system=system end
+for _,name in ipairs({"SetJustifyV","SetOrientation","SetMinMaxValues","SetValueStep","SetObeyStepOnDrag","SetThumbTexture",
+    "SetAutoFocus","SetFontObject","SetMaxLetters","ClearFocus","SetFocus"}) do methods[name]=noop end
 CreateFrame=frame
 UIParent=frame("Frame","UIParent"); UIParent:SetSize(1440,900)
 STANDARD_TEXT_FONT="font"; UISpecialFrames={}; SlashCmdList={}; tinsert=table.insert
@@ -68,6 +94,43 @@ function IsShiftKeyDown() return env.mods%2==1 end
 function IsControlKeyDown() return math.floor(env.mods/2)%2==1 end
 function IsAltKeyDown() return env.mods>=4 end
 function UnitExists() return true end
+SettingsPanel=frame("Frame","SettingsPanel"); SettingsPanel:Hide()
+Settings={RegisterCanvasLayoutCategory=function(panel,name)
+    env.panel=panel; env.categoryName=name; panel:SetSize(720,510); panel:Hide()
+    return {GetID=function() return 55 end}
+end,RegisterAddOnCategory=noop,OpenToCategory=function(id) assert(id==55); SettingsPanel:Show(); env.panel:Show() end}
+EventRegistry={callbacks={},RegisterCallback=function(self,event,cb,owner) self.callbacks[event]=function(...) cb(owner,...) end end}
+env.hooks={}
+function hooksecurefunc(target,key,fn)
+    if type(target)=="string" then env.hooks[target]=key else env.hooks[key]=fn end
+end
+function PickupAction() end
+Enum={SpellBookSpellBank={Player=0,Pet=1},SpellBookItemType={Spell=1},EditModeLayoutType={Preset=0,Account=1,Character=2}}
+EditModeManagerFrame=frame("Frame",nil,UIParent)
+EditModeManagerFrame.Grid={gridSpacing=20}
+function EditModeManagerFrame:IsEditModeActive() return env.editActive end
+function EditModeManagerFrame:IsSnapEnabled() return env.snap end
+function EditModeManagerFrame:GetActiveLayoutInfo() return env.nativeLayout end
+function GetCursorPosition() return env.pointerX or 500, env.pointerY or 350 end
+C_ActionBar={HasAction=function(slot) return env.slots[slot]~=nil end}
+env.slots={}
+function GetActionInfo(slot) local a=env.slots[slot]; if a then return a.kind,a.id end end
+function PlaceAction(slot)
+    assert(not InCombatLockdown()); assert(not env.slots[slot],"occupied source")
+    assert(env.picked); env.slots[slot]=env.picked; env.picked=nil; env.cursor=nil
+end
+function env.pick(slot,payload,copy)
+    env.picked=assert(env.slots[slot]); env.cursor=payload
+    if not copy then env.slots[slot]=nil end
+    env.hooks.PickupAction(slot,copy); env.event("CURSOR_CHANGED")
+end
+C_SpellBook={GetNumSpellBookSkillLines=function() return 1 end,
+    GetSpellBookSkillLineInfo=function() return {itemIndexOffset=0,numSpellBookItems=3,name="Magic"} end,
+    GetSpellBookItemInfo=function(slot)
+        if slot==1 then return {spellID=810,name="Flame",itemType=1,iconID=111,subName="Rank 2"} end
+        if slot==2 then return {spellID=811,name="Passive",itemType=1,isPassive=true} end
+        if slot==3 then return {spellID=812,name="Ice",itemType=1,iconID=112,subName=""} end
+    end}
 function GetBuildInfo() return "1.60.1","71346","",16001 end
 function GetNumMacros() return 1,1 end
 Constants={MacroConsts={MAX_ACCOUNT_MACROS=138}}

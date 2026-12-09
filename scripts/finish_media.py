@@ -1,0 +1,86 @@
+"""Bake the UI's leather, anodized-metal and enamel surfaces into WoW textures."""
+from pathlib import Path
+import math
+import random
+from PIL import Image, ImageDraw
+
+MEDIA=Path(__file__).resolve().parents[1]/"Media"
+rng=random.Random(249)
+
+def material(size, base, relief=9, grain=2):
+    w,h=size
+    out=Image.new("RGBA",size)
+    pixels=[]
+    for y in range(h):
+        for x in range(w):
+            light=relief*(0.65-y/h)-2*(x/w-.38)**2 + grain*rng.uniform(-1,1)
+            pixels.append(tuple(max(0,min(255,round(v+light))) for v in base)+(255,))
+    out.putdata(pixels)
+    return out
+
+def save(im,name):
+    im.save(MEDIA/(name+".tga"))
+
+def rounded(im,xy,r,col,outline=None,width=1):
+    ImageDraw.Draw(im).rounded_rectangle(xy,r,fill=col,outline=outline,width=width)
+
+def cap():
+    im=Image.new("RGBA",(128,128)); mask=Image.new("L",im.size)
+    rounded(im,(2,4,125,127),14,"#101319")
+    rounded(im,(2,2,125,123),13,"#42464a")
+    rounded(im,(5,4,122,119),11,"#14171c")
+    rounded(im,(8,6,119,111),10,"#73706a")
+    rounded(mask,(10,8,117,108),9,255)
+    im.paste(material(im.size,(43,45,48),19,1.6),(0,0),mask)
+    ImageDraw.Draw(im).line([(17,11),(109,11)],fill="#626061",width=1)
+    save(im,"Keycap")
+    rim=Image.new("RGBA",im.size)
+    rounded(rim,(3,3,124,121),13,None,"#f2ca7b",5)
+    rounded(rim,(8,8,119,116),10,None,(220,175,91,90),3)
+    save(rim,"KeyRim")
+
+def roller():
+    im=Image.new("RGBA",(128,64))
+    rounded(im,(2,2,125,62),10,"#17191c","#65615a",2)
+    for x in range(8,121):
+        glint=round(22+26*math.sin(math.pi*(x-7)/114)**1.5)
+        ImageDraw.Draw(im).line((x,6,x,58),fill=(glint,glint+1,glint+4))
+    for y in (10,22,34,46): ImageDraw.Draw(im).line((10,y,118,y),fill="#232529",width=2)
+    save(im,"Roller")
+
+def compass():
+    im=Image.new("RGBA",(128,128))
+    rounded(im,(5,5,122,122),28,"#111419","#56544e",3)
+    rounded(im,(11,8,116,110),23,"#292c30","#44464a",3)
+    save(im,"PadKey")
+
+def mark():
+    im=Image.new("RGBA",(96,96))
+    d=ImageDraw.Draw(im)
+    d.polygon([(48,3),(85,25),(85,68),(48,91),(11,68),(11,25)],fill="#211f20",outline="#c2a774",width=4)
+    d.line([(18,63),(18,29),(48,11),(78,29)],fill="#856b48",width=2)
+    for x,y in [(32,28),(50,28),(32,48),(50,48)]:
+        d.rounded_rectangle((x,y,x+13,y+14),3,fill="#d0b789",outline="#f0dcad",width=1)
+    save(im.resize((128,128),Image.Resampling.LANCZOS),"Mark")
+
+def controls():
+    arrows=Image.new("RGBA",(256,128))
+    d=ImageDraw.Draw(arrows)
+    for i in range(8):
+        a=i*math.pi/4
+        outline=[(0,-17),(14,-2),(5,-2),(5,15),(-5,15),(-5,-2),(-14,-2)]
+        d.polygon([(32+i%4*64+x*math.cos(a)-y*math.sin(a),32+i//4*64+x*math.sin(a)+y*math.cos(a)) for x,y in outline],fill="#e2ded4")
+    save(arrows,"Directions")
+    for active in [False,True]:
+        im=Image.new("RGBA",(128,64))
+        d=ImageDraw.Draw(im)
+        d.rounded_rectangle((3,5,125,59),27,fill="#aa8a55" if active else "#38383d",outline="#d0b17a" if active else "#59585b",width=3)
+        x=94 if active else 34
+        d.ellipse((x-19,13,x+19,51),fill="#f0e4cb" if active else "#a7a6a8")
+        save(im,"ToggleOn" if active else "ToggleOff")
+
+def main():
+    cap(); roller(); compass(); mark(); controls()
+    save(material((256,256),(29,28,31),12,1.5),"Panel")
+
+if __name__=="__main__": main()

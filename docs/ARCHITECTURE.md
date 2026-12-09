@@ -8,4 +8,10 @@ Out of combat the addon snapshots desired settings, installs one owner’s overr
 
 Modifier events repaint icons without rewriting secure attributes. Cooldown, inventory and usability events are coalesced within a frame. One timer checks range only for visible assigned spells with a target and queries a repeated spell once per tick. Rendering uses preallocated views and control frames. Combat edits are written to desired settings, and applied at PLAYER_REGEN_ENABLED.
 
-The editor captures input only while its modal is visible. It accepts explicit spellbook, inventory and macro cursor payloads. An unsupported payload stays on the cursor. Saved macros are addressed by unique name. Missing, renamed or duplicate macros are inert until corrected.
+The editor captures input only while its modal is visible. The native Blizzard AddOns category embeds the device editor and a searchable spell picker. It accepts explicit action bar, spellbook, inventory and macro cursor payloads. An unsupported payload stays on the cursor. Saved macros are addressed by unique name. Missing, renamed or duplicate macros are inert until corrected.
+
+The HUD installs ordinary drop targets above its secure buttons only while the player is carrying a payload outside combat. A post-hook remembers the single native PickupAction source for the lifetime of that cursor. A successful drop restores an emptied source before committing the assignment. Occupied, changed or unidentifiable sources cannot be overwritten.
+
+Blizzard Edit Mode notifications activate native selection frames for visible views. Drag updates run only for the selected view outside combat. Positions use the active layout identity and normalized screen coordinates. No Blizzard layout or registered system is modified. The startup layout continues to use pre-existing HandCaster positions until the player moves a view.
+
+Offline Blender artwork is baked from the actual Lua control geometry. The HUD draws the matching housing texture and puts live spell icons, control legends and cooldown widgets over the baked keycaps. The editor and HUD use the same art and placements.

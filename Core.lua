@@ -59,24 +59,14 @@ local function registerCommands()
     if available then SLASH_HANDCASTER2="/hc" end
     SlashCmdList.HANDCASTER=slash
 end
-local function registerSettings()
-    if not Settings or not Settings.RegisterCanvasLayoutCategory then return end
-    local panel=CreateFrame("Frame")
-    local open=CreateFrame("Button",nil,panel,"UIPanelButtonTemplate")
-    open:SetSize(180,26); open:SetPoint("TOPLEFT",16,-20); open:SetText("Open HandCaster")
-    open:SetScript("OnClick",function()
-        if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
-        H.openEditor()
-    end)
-    local cat=Settings.RegisterCanvasLayoutCategory(panel,"HandCaster")
-    Settings.RegisterAddOnCategory(cat)
-end
 local function start()
     if not H.db or H.started then return end
     H.started=true
     H.reindexMacros()
+    H.watchPickups()
     registerCommands()
-    registerSettings()
+    H.registerEditor()
+    H.registerEditMode()
     H.apply()
     if not H.char.welcomed then
         message("Type /handcaster to choose a device and map your first control.")
@@ -88,6 +78,7 @@ local function start()
 end
 local function onEvent(_,event,name)
     if event=="ADDON_LOADED" then
+        if name=="Blizzard_EditMode" and H.started then H.attachEditManager() end
         if name~=addon then return end
         local a,c=H.openDB(HandCasterDB,HandCasterCharacterDB)
         if not a then message(c); return end
@@ -95,10 +86,13 @@ local function onEvent(_,event,name)
         if IsLoggedIn() then start() end
     elseif event=="PLAYER_LOGIN" then start()
     elseif H.started then
-        if event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(false)
+        if event=="EDIT_MODE_LAYOUTS_UPDATED" then C_Timer.After(0,H.layoutSwitched)
+        elseif event=="CURSOR_CHANGED" then H.cursorChanged()
+        elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(false)
         elseif event=="PLAYER_REGEN_DISABLED" then
-            H.stopDragging(); H.cancelCapture()
+            H.stopDragging(); H.cancelCapture(); H.endEditing(); H.refreshDropTargets(true)
         elseif event=="PLAYER_REGEN_ENABLED" then
+            H.refreshDropTargets(true)
             if H.pending then H.apply(); H.editor.notice="Combat ended. Settings applied."; H.refreshEditor() end
         elseif event=="UPDATE_MACROS" then
             if not macroQueued then
@@ -112,7 +106,7 @@ local function onEvent(_,event,name)
 end
 frame:SetScript("OnEvent",onEvent)
 for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
-    "MODIFIER_STATE_CHANGED","UPDATE_MACROS","SPELLS_CHANGED","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
+    "EDIT_MODE_LAYOUTS_UPDATED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_MACROS","SPELLS_CHANGED","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
     "SPELL_UPDATE_USABLE","ACTIONBAR_UPDATE_USABLE","BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","PLAYER_TARGET_CHANGED",
     "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD"}) do
     if not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(event) then frame:RegisterEvent(event) end

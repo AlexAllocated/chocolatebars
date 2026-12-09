@@ -57,12 +57,15 @@ function H.viewSettings(layoutID)
     end
     return settings
 end
+function H.defaultPosition(layer)
+    if not layer then return 0.5,0.24 end
+    return layer%2==1 and 0.29 or 0.71,0.2+0.19*math.floor((layer-1)/2)
+end
 function H.resetPositions()
     local settings=H.viewSettings(H.db.layout)
-    settings.dynamic.x,settings.dynamic.y=0.5,0.24
+    settings.dynamic.x,settings.dynamic.y=H.defaultPosition()
     for n,s in ipairs(settings.fixed) do
-        s.x=n%2==1 and 0.29 or 0.71
-        s.y=0.2+0.19*math.floor((n-1)/2)
+        s.x,s.y=H.defaultPosition(n)
     end
 end
 function H.current()

@@ -2,14 +2,22 @@
 
 ## Offline checks
 
-From the Ubuntu checkout run `lua5.1 tests/test.lua`, parse each runtime Lua file with `luac5.1 -p`, and run `python3 scripts/package.py`. The suite loads modules in TOC order, drives initialization, editor events and a simulated combat boundary, and checks geometry, overrides, empty layers, character storage and secret-value rendering paths. The packaging script compares every archived file with its source. These checks do not establish live casting, hardware behavior or taint-free gameplay.
+From the Ubuntu checkout run `lua5.1 tests/test.lua` and `lua5.1 tests/interactions.lua`, parse each runtime Lua file with `luac5.1 -p`, and run `python3 scripts/package.py`. The suite loads modules in TOC order, drives initialization, editor events and a simulated combat boundary, and checks geometry, overrides, empty layers, character storage and secret-value rendering paths. The packaging script compares every archived file with its source. These checks do not establish live casting, hardware behavior or taint-free gameplay.
 
 A second offline check runs HandCaster buttons through Blizzard's exported secure action dispatch. Run `lua5.1 tests/template.lua /path/to/SecureTemplates.lua` with the Forever or Retail export. Native casts and the frame API are simulated. The check covers both click edges, mouse and keyboard routes, empty combinations, named macros, items, self/focus modifiers and fixed-view clicks.
+
+## Verify the 0.2 interaction changes
+
+1. Reload Forever. Open **Settings → AddOns → HandCaster** directly from Blizzard's settings sidebar. Select a keypad control, then a full keyboard control. The inspector should reflow and remain inside Settings.
+2. Outside combat drag a spell from a Blizzard action bar onto an empty HUD key, with the editor closed. Release the bar-unlock modifier before dropping for Base. Verify the icon appears in HandCaster and remains in the original bar slot. Repeat on a fixed Shift view. A movement key should reject the drop with feedback.
+3. Open **Choose spell**, search for a learned ability and select it. Test a different rank where available. Check the spellbook, inventory and macro drop paths too.
+4. Open **Esc → Edit Mode**, select the whole device, drag and release. Test grid snapping, arrow nudges and Undo. Move only the Shift view in simultaneous mode. Close and reopen Edit Mode, reload and switch between two Blizzard layouts. Verify independent positions and avoid moving unrelated UI.
+5. Repeat on Retail. Note any blocked-action messages, exact source and destination, active modifier and the first Lua error.
 
 ## First five-minute Forever test
 
 1. Enable HandCaster at character select and enter the world. Open `/handcaster`. Run `/handcaster status` and confirm the client reports interface 16001 and zero overrides on a fresh setup.
-2. Select Tartarus V2. Capture one numbered key and confirm the detected token. Drop a known spell on Base and a different known spell on Shift. Leave Ctrl empty. Cast by key and mouse. Hold your mouse-generated Shift, then Ctrl. Expect the Shift spell followed by no cast.
+2. Select Tartarus V2. Choose Bind input on one numbered key and confirm the detected token. Drop a known spell on Base and a different known spell on Shift. Leave Ctrl empty. Cast by key and mouse. Hold your mouse-generated Shift, then Ctrl. Expect the Shift spell followed by no cast.
 3. Map a thumb direction to native Forward. While moving, hold and release Shift, then stop. Repeat while releasing the movement key first. Repeat in combat. Expect exactly one intended cast per press, continuous movement and an immediate stop on release.
 4. Open the editor in combat and change an assignment. Expect a pending message and the current action to remain active until combat ends. Type the same mapped characters into chat and a search field. Expect ordinary text entry.
 5. Turn the HUD off. Check that the original WoW behavior returns. Re-enable it, clear the final assignment, and check restoration again. Report the status line, exact control, modifier, expected and observed result for any failure.
@@ -26,4 +34,4 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 - Reload, log out and back in, switch character, and re-enter after a disconnect. Device mappings persist account-wide. Abilities stay character-specific.
 - Repeat with another action-bar addon enabled. Test overlapping controls, chat, native restoration and protected-action warnings.
 
-Record each live result as passed, failed or untested. Live client and physical input results are untested in this initial implementation.
+Record each live result as passed, failed or untested. The 0.2 drop, Settings and Edit Mode paths have offline integration coverage. A live playtest is still required for client input, taint and hardware behavior.
