@@ -139,7 +139,7 @@ local function tooltip(b)
     GameTooltip:AddLine("Drop an action here  ·  Right-click to edit",.82,.74,.58)
     GameTooltip:Show()
 end
-local artFiles={tartarus="Tartarus",ansi="KeyboardFull",left="KeyboardLeft",right="KeyboardRight"}
+local artFiles={tartarus="TartarusV2",ansi="KeyboardFull",left="KeyboardLeft",right="KeyboardRight"}
 function H.makeDeviceArt(deck)
     return {palm=deck:CreateTexture(nil,"BACKGROUND",nil,-2),shell=deck:CreateTexture(nil,"BACKGROUND",nil,-1)}
 end
@@ -149,7 +149,7 @@ function H.deviceArt(deck,art,layout,units,palm,visible)
     art.shell:SetTexture(media..artFiles[H.db.layout]); art.shell:SetShown(visible)
     art.palm:ClearAllPoints(); art.palm:SetPoint("TOPLEFT",deck,"TOPLEFT")
     art.palm:SetSize(layout.width*units,(layout.height+(layout.palmHeight or 0))*units)
-    art.palm:SetTexture(media.."Palm"); art.palm:SetShown(visible and palm and layout.palmHeight~=nil)
+    art.palm:SetTexture(media.."TartarusPalm"); art.palm:SetShown(visible and palm and layout.palmHeight~=nil)
 end
 
 local function makeView()
