@@ -41,9 +41,11 @@ end
 emptyCap(tile("1")); press(tile("1"),"OnEnter")
 assert(GameTooltip:GetText()=="ACTIONBUTTON1" and exact("1","ACTIONBUTTON1") and not env.overrides["1"])
 for _,cmd in ipairs({"MULTIACTIONBAR7BUTTON12","BONUSACTIONBUTTON3","EXTRAACTIONBUTTON1","SHAPESHIFTBUTTON4",
-        "CLICK MultiBarBottomLeftButton12:LeftButton","CLICK ActionButton11:LeftButton"}) do
+        "CLICK MultiBarBottomLeftButton12:LeftButton","CLICK ActionButton11:LeftButton",
+        "ACTIONPAGE1","ACTIONPAGE6","PREVIOUSACTIONPAGE","NEXTACTIONPAGE"}) do
     SetBinding("SHIFT-1",cmd); env.event("UPDATE_BINDINGS"); held(2)
-    emptyCap(tile("1")); H.openEditor("1",2)
+    emptyCap(tile("1")); press(tile("1"),"OnEnter"); assert(GameTooltip:GetText()==cmd and exact("SHIFT-1",cmd))
+    H.openEditor("1",2)
     local editorKey
     for _,b in ipairs(E.keys) do if b:IsShown() and b.key.id=="1" then editorKey=b; break end end
     emptyCap(assert(editorKey))
@@ -52,7 +54,7 @@ end
 drop("1",810)
 assert(tile("1").displayAction.id==810 and tile("1").legendPlate:IsShown() and exact("SHIFT-1",nil))
 held(1); emptyCap(tile("1")); assert(exact("1","ACTIONBUTTON1"))
-SetBinding("SHIFT-2","NEXTACTIONPAGE"); env.event("UPDATE_BINDINGS"); held(2); glyph("2","NEXTACTIONPAGE"); held(1)
+SetBinding("SHIFT-2","TOGGLEACTIONBARLOCK"); env.event("UPDATE_BINDINGS"); held(2); glyph("2","TOGGLEACTIONBARLOCK"); held(1)
 local run,sheath=glyph("R","TOGGLEAUTORUN"),glyph("Z","TOGGLESHEATH")
 assert(run~=sheath)
 press(tile("Z"),"OnEnter"); assert(GameTooltip:GetText()=="Sheathe/Unsheathe")

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.20-dev
+
+- Keys for numbered action pages, Next Action Page and Previous Action Page now use the empty keycap appearance on the HUD and Settings diagram.
+
 ## 0.2.19-dev
 
 - Keys bound to WoW action-bar slots use the empty keycap appearance on the HUD and Settings diagram. Hover the key to see its binding.

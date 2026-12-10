@@ -157,7 +157,7 @@ function H.styleTile(b,action,command,selected,lit,binding)
     local move=H.moves[command]
     b.displayMove=move
     b.displayBinding=binding -- Keep the real shortcut available to the tooltip.
-    if binding and H.isActionBarSlot(binding) then binding=nil end
+    if binding and H.isActionBarSlotOrPage(binding) then binding=nil end
     b.rim:SetShown((selected or lit) and not b.wide)
     b.wideRim:SetShown((selected or lit) and b.wide)
     local direction

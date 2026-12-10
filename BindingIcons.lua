@@ -52,13 +52,14 @@ for i,row in ipairs(H.bindingGlyphs) do
     names[row[1]]=i-1
     for command in row[2]:gmatch("%S+") do cells[command]=i-1 end
 end
-local slotCommands={ACTIONBUTTON=true,BONUSACTIONBUTTON=true,EXTRAACTIONBUTTON=true,SHAPESHIFTBUTTON=true}
+local numberedBarCommands={ACTIONPAGE=true,ACTIONBUTTON=true,BONUSACTIONBUTTON=true,EXTRAACTIONBUTTON=true,SHAPESHIFTBUTTON=true}
 local slotFrames={ActionButton=true,BonusActionButton=true,ExtraActionButton=true,OverrideActionBarButton=true,
     PetActionButton=true,PossessButton=true,StanceButton=true}
-function H.isActionBarSlot(command)
+function H.isActionBarSlotOrPage(command)
+    if cells[command]==names.bar then return true end
     local frame=command:match("^CLICK (%w-)%d+:[^:]+$")
     if frame then return slotFrames[frame] or frame:match("^MultiBar%w+Button$")~=nil end
-    return slotCommands[command:match("^([A-Z]+)%d+$")] or command:match("^MULTIACTIONBAR%d+BUTTON%d+$")~=nil
+    return numberedBarCommands[command:match("^([A-Z]+)%d+$")] or command:match("^MULTIACTIONBAR%d+BUTTON%d+$")~=nil
 end
 
 function H.showBindingIcon(texture,command)
@@ -75,7 +76,7 @@ function H.showBindingIcon(texture,command)
     end
     local cell=cells[command]
     if not cell then
-        if H.isActionBarSlot(command) or command:match("^ACTIONPAGE%d+$") then cell=names.bar
+        if H.isActionBarSlotOrPage(command) then cell=names.bar
         elseif command:match("^[A-Z]+VIEW%d+$") then cell=names.view
         elseif command:match("^HOUSING_") then cell=names.house
         else cell=names.shortcut end
