@@ -2,6 +2,7 @@
 ## Interface-Camelot: 16001
 ## Interface-Mainline: 120107
 ## Title: ChocolateBars
+## IconTexture: Interface\AddOns\chocolatebars\Media\AddonIcon.tga
 ## Notes: Keyboard and Razer Tartarus action bars with modifier layers and stance-specific mappings.
 ## Author: Chev
 ## Version: 0.7.2-dev
