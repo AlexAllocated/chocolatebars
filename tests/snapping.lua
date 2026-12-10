@@ -55,7 +55,7 @@ local titlePitch=36*base.layout.dockPitch
 local silent=#env.sounds
 titleDrag(side,base.barX+titlePitch,base.barY)
 assert(side.dockParent==base and not base.arrange:IsShown() and side.arrange:IsShown() and tail.arrange:IsShown())
-titleRelease(side); sound("BarJoin"); assert(#env.sounds==silent+1)
+titleRelease(side); sound("BarJoin-v3"); assert(#env.sounds==silent+1)
 assert(not side.header.scripts.OnClick and not base.header.scripts.OnClick)
 assert(not base.settingsButton:IsShown() and side.settingsButton:IsShown() and tail.settingsButton:IsShown())
 local chosen; local openEditor=H.openEditor
@@ -67,7 +67,7 @@ env.mods=0; env.event("MODIFIER_STATE_CHANGED"); H.openEditor=openEditor
 assert(base.header:GetWidth()>base.title:GetStringWidth()+60)
 titleDrag(base,base.barX+43,base.barY+15); titleRelease(base)
 close(side.barX-base.barX,titlePitch); assert(#env.sounds==silent+1)
-titleDrag(side,side.barX+85,side.barY+65); titleRelease(side); sound("BarBreak")
+titleDrag(side,side.barX+85,side.barY+65); titleRelease(side); sound("BarBreak-v3")
 assert(side.settingsButton:IsShown() and base.settingsButton:IsShown())
 assert(not side.dockParent and side.arrange:IsShown() and base.arrange:IsShown() and #env.sounds==silent+2)
 -- Ctrl overrides another bar's magnet, previews the native grid and saves that same point.

@@ -58,5 +58,6 @@ def write(name,pcm):
 
 if __name__=="__main__":
     sound=fracture()
-    write("BarJoin",sound[::-1])
-    write("BarBreak",sound)
+    # Use a new filename for each mix so an open client can request fresh audio.
+    write("BarJoin-v3",sound[::-1])
+    write("BarBreak-v3",sound)
