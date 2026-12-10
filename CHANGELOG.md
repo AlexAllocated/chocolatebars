@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.19-dev
+
+- Keys bound to WoW action-bar slots use the empty keycap appearance on the HUD and Settings diagram. Hover the key to see its binding.
+
 ## 0.2.18-dev
 
 - HandCaster spell and item keys respect WoW’s Mouseover Cast setting and modifier. Hover a party member and press a buff key to cast on them while keeping your current target.

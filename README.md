@@ -38,7 +38,7 @@ On Base, HandCaster shows directional arrows on your WoW movement keys and prote
 
 While HandCaster is enabled, the Blizzard spellbook highlights eligible spells missing from both the visible HUD and visible Blizzard action buttons. A changing HUD counts the layer currently on screen. In separate layer mode, every shown layer counts. Spells on hidden Blizzard bars, other action-bar pages or the other keyboard half can still glow.
 
-A keyboard ability uses the key's own letter or digit unless you capture a different input. Each layer shows the icon of its exact WoW shortcut, including Autorun, Sheathe/Unsheathe, Toggle UI, bags, maps and targeting commands. Hover a shortcut to see its Blizzard name. A mapped ability takes precedence on its layer. Device input mappings are account-wide and ability assignments are character-specific. Binding a key to movement in WoW temporarily hides its saved Base ability. Changing the movement binding back restores that ability.
+A keyboard ability uses the key's own letter or digit unless you capture a different input. Each layer shows icons for shortcuts such as Autorun, Sheathe/Unsheathe, Toggle UI, bags, maps and targeting commands. Keys bound to action-bar slots use the empty keycap appearance. Hover a shortcut to see its Blizzard name. A mapped ability takes precedence on its layer. Device input mappings are account-wide and ability assignments are character-specific. Binding a key to movement in WoW temporarily hides its saved Base ability. Changing the movement binding back restores that ability.
 
 ## Development
 

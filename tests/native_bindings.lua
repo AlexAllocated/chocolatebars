@@ -33,6 +33,26 @@ local function exact(key,cmd)
     return select(2,H.nativeShortcut(token,n))==cmd
 end
 layout("left")
+-- Bar shortcuts stay bound, but their keycaps use the same layout as empty keys.
+local function emptyCap(b)
+    assert(not b.displayAction and not b.arrow:IsShown() and not b.legendPlate:IsShown())
+    assert(b.legend:IsShown() and b.legend.point[1]=="CENTER" and b.legend:GetText()==b.key.label)
+end
+emptyCap(tile("1")); press(tile("1"),"OnEnter")
+assert(GameTooltip:GetText()=="ACTIONBUTTON1" and exact("1","ACTIONBUTTON1") and not env.overrides["1"])
+for _,cmd in ipairs({"MULTIACTIONBAR7BUTTON12","BONUSACTIONBUTTON3","EXTRAACTIONBUTTON1","SHAPESHIFTBUTTON4",
+        "CLICK MultiBarBottomLeftButton12:LeftButton","CLICK ActionButton11:LeftButton"}) do
+    SetBinding("SHIFT-1",cmd); env.event("UPDATE_BINDINGS"); held(2)
+    emptyCap(tile("1")); H.openEditor("1",2)
+    local editorKey
+    for _,b in ipairs(E.keys) do if b:IsShown() and b.key.id=="1" then editorKey=b; break end end
+    emptyCap(assert(editorKey))
+    assert(E.dropName:GetText()==cmd and E.drop.enabled and not env.overrides["SHIFT-1"])
+end
+drop("1",810)
+assert(tile("1").displayAction.id==810 and tile("1").legendPlate:IsShown() and exact("SHIFT-1",nil))
+held(1); emptyCap(tile("1")); assert(exact("1","ACTIONBUTTON1"))
+SetBinding("SHIFT-2","NEXTACTIONPAGE"); env.event("UPDATE_BINDINGS"); held(2); glyph("2","NEXTACTIONPAGE"); held(1)
 local run,sheath=glyph("R","TOGGLEAUTORUN"),glyph("Z","TOGGLESHEATH")
 assert(run~=sheath)
 press(tile("Z"),"OnEnter"); assert(GameTooltip:GetText()=="Sheathe/Unsheathe")
@@ -72,6 +92,7 @@ assert(not H.record("R")[1] and H.record("C")[1].id==812 and exact("C",nil) and 
 assert(not tile("R").displayBinding); H.setArranging(false)
 layout("right"); glyph("J","OTHER_COMMAND"); glyph("M","TOGGLEWORLDMAP")
 layout("tartarus"); assert(not tile("K1").displayBinding)
+assert(H.map("K2","1") and H.apply()); emptyCap(tile("K2")); assert(exact("1","ACTIONBUTTON1"))
 assert(H.map("K1","F8") and H.apply()); glyph("K1","TOGGLESHEATH")
 assert(H.setMovement("K1","TOGGLEAUTORUN") and H.apply()); glyph("K1","TOGGLEAUTORUN")
 env.bindingSet=2
