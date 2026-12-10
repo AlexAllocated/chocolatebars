@@ -5,7 +5,9 @@ from mathutils import Vector
 ROOT=Path(__file__).resolve().parents[1]
 args=sys.argv[sys.argv.index("--")+1:]
 OUT=Path(args[0]); OUT.mkdir(parents=True,exist_ok=True)
-chocolate=args[1:]==["Chocolate"]
+style=args[1] if len(args)>1 else ""
+wrapped=style=="Chocolate"
+chocolate=style in ("Chocolate","Unwrapped")
 src="""local h={}; assert(loadfile('Layouts.lua'))('HandCaster',h)
 for _,id in ipairs(h.layoutOrder) do local l=h.layouts[id]; for _,k in ipairs(l.keys) do print(id,l.width,l.height,k.id,k.x,k.y,k.w,k.h) end end"""
 layouts={}
@@ -162,8 +164,8 @@ def build(name,w,h,keys):
         outer=[(.58,5.01),(1.35,4.66),(4.69,4.59),(5.43,4.92),(5.55,7.58),(5.32,8.2),(4.90,8.60),(4.08,8.78),(2.04,8.78),(1.22,8.53),(.64,8.08),(.44,7.55)]
         plate("Palm rest frame",outer,0,.30,chassis,.13)
         inset=[(2.98+(x-2.98)*.92,6.66+(y-6.66)*.92) for x,y in outer]
-        plate("Cushion",inset,.24,.28,paper if chocolate else rubber,.19)
-        if chocolate:
+        plate("Cushion",inset,.24,.28,paper if wrapped else rubber,.19)
+        if wrapped:
             edge=[(1.25,5.76),(1.57,5.91),(1.93,5.79),(2.26,6.02),(2.64,5.90),
                   (3.04,6.16),(3.36,6.02),(3.80,6.25),(4.15,6.11),(4.65,6.32)]
             cocoa_seal(3.04,6.70,.84,.528,brass)
@@ -202,15 +204,16 @@ def build(name,w,h,keys):
             poly=[(cx+r*math.cos(a+b),cy+r*math.sin(a+b)) for r,b in [(.32,-.29),(.78,-.34),(.83,0),(.78,.34),(.32,.29)]]
             actuator(plate("Directional rocker",poly,.47,.09,mods,.03),.055,.022)
         disk(cx,cy,.32,.48,.135,caps); disk(cx,cy,.23,.597,.025,well)
-        for i in range(3): plate("Indicator",rounded(5.88+i*.18,2.0,.083,.19,.036),.25,.025,brass,.01)
-        if chocolate:
+        indicator=caps if style=="Unwrapped" else brass
+        for i in range(3): plate("Indicator",rounded(5.88+i*.18,2.0,.083,.19,.036),.25,.025,indicator,.01)
+        if wrapped:
             torn_wrapper([(.18,.66),(.46,.60),(.71,.69),(.96,.50),(1.24,.54),(1.55,.35)],
                          [(1.48,.31),(.40,.44),(.18,.51)],.293,paper,brass)
-        else:
+        elif not chocolate:
             for x,y in [(5.40,.27),(5.40,4.90),(7.76,5.65)]: disk(x,y,.069,.245,.032,screw)
     else:
         perimeter=keyboard_perimeter(keys,.17)
-        if chocolate:
+        if wrapped:
             # Fill the empty left margin below the staggered rows with a
             # folded wrapper corner. The tear never crosses a clickable key.
             right_edge=perimeter[1:1+len(perimeter)//2]
@@ -223,6 +226,8 @@ def build(name,w,h,keys):
             cocoa_seal(.55,h-.66,.53,.326,brass)
             for offset,length in [(.19,1.05),(.25,.95)]:
                 plate("Wrapper crimp",rounded(.14,h-offset,length,.025,.012),.324,.013,paper,.005)
+        elif chocolate:
+            plate("Bare chocolate slab",perimeter,-.11,.38,chassis,.055)
         else:
             plate("Chamfered chassis",perimeter,-.11,.36,chassis,.10)
             plate("Plate insert",keyboard_perimeter(keys,.085),.24,.035,well,.035)

@@ -67,5 +67,6 @@ def bake_devices(prefix=""):
 if __name__=="__main__":
     bake_devices()
     bake_devices("Chocolate")
+    bake_devices("Unwrapped")
     finish_media()
     bake_binding_icons()

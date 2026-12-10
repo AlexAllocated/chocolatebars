@@ -147,7 +147,7 @@ function H.placeTile(b,deck,k,size)
     b.cd:SetCountdownFont(countdownFonts[digitSize]); b.lockout:SetCountdownFont(countdownFonts[digitSize])
     b.legend:SetFont(STANDARD_TEXT_FONT,math.max(8,math.min(11,k.h*size*.45)),"OUTLINE")
     local cap=k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"
-    ui.setHardwareTexture(b.cap,cap)
+    ui.setHardwareTexture(b.cap,cap,"keycaps")
     if b.pressedCap then
         b.keyTravel=math.min(k.w,k.h)*size*.068
         local pressed=b.pressedCap
@@ -163,7 +163,7 @@ function H.placeTile(b,deck,k,size)
                 (k.y-pad)/layout.height,(k.y+k.h+pad)/layout.height)
         else
             pressed:SetAllPoints(b)
-            ui.setHardwareTexture(pressed,cap.."Down")
+            ui.setHardwareTexture(pressed,cap.."Down","keycaps")
             pressed:SetTexCoord(0,1,0,1)
         end
         H.setKeyDepressed(b,false)

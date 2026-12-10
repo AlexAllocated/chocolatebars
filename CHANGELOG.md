@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.9-dev
+
+- Added Unwrapped, a second Chocolate theme with bare molded keyboard rows and a cocoa-colored Tartarus palm rest. The original wrapped Chocolate theme is the default.
+
 ## 0.3.8-dev
 
 - Matched the Chocolate keys more closely to the slab on keyboard and Tartarus layouts. Beveled edges and a softer pressed shade distinguish each piece.

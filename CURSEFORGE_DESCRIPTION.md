@@ -10,7 +10,7 @@ Choose a **Razer Tartarus V2**, both sides of a **QWERTY keyboard**, or just the
 - **Give forms their own keys.** Put Maul on **F** in Bear Form and a heal on **F** in caster form. Modifier layers stay consistent across forms, and you can save separate mappings for each specialization or talent loadout.
 - **Keep movement keys safe.** Your Base movement keys show arrows and reject spell drops. You can still assign an ability to **Shift+W** while **W** keeps you moving.
 - **See what your next press will do.** Keycaps depress as you press them. Spell icons show cooldowns, charges, procs, and range. A queued next-swing attack stays outlined until it fires or you cancel it.
-- **Fit the bars to your UI.** Move and scale each view in Blizzard Edit Mode. Each Edit Mode profile remembers its layout. The default Chocolate theme turns the keys into molded milk-chocolate squares with a torn red wrapper. Choose from eleven themes, including Gruvbox and Gilded.
+- **Fit the bars to your UI.** Move and scale each view in Blizzard Edit Mode. Each Edit Mode profile remembers its layout. The default Chocolate theme turns the keys into molded milk-chocolate squares with a torn red wrapper. Choose **Unwrapped** for a bare chocolate slab, or try one of the other palettes, including Gruvbox and Gilded.
 
 ## Set up your first bar
 

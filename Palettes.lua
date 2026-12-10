@@ -16,9 +16,11 @@ end
 
 -- Palette columns describe the settings panel and the tint of the baked device art.
 -- Gruvbox uses the original dark palette from morhetz/gruvbox.
+local chocolateColors = {"291912", "472d22", "846046", "fff1d9", "ddc4ab", "f5bd80", "f39c9e", "ffffff"}
 local presets = {
     -- Name          Panel     Control   Border    Text      Muted     Accent    Movement  Hardware
-    {"Chocolate",   "291912", "472d22", "846046", "fff1d9", "ddc4ab", "f5bd80", "f39c9e", "ffffff", artwork="Chocolate", description="Molded milk-chocolate keys with dark snap grooves and a torn red wrapper. Cream legends and caramel highlights stand out against the cocoa panels."},
+    {"Chocolate",   colors=chocolateColors, artwork="Chocolate", description="Molded milk-chocolate keys with dark snap grooves and a torn red wrapper. Cream legends and caramel highlights stand out against the cocoa panels."},
+    {"Unwrapped",   colors=chocolateColors, artwork="Unwrapped", keycaps="Chocolate", description="A bare chocolate slab that follows the shape of the keys, with cocoa-colored Tartarus controls and palm rest. Uses the Chocolate theme's cream legends and caramel highlights."},
     {"Gruvbox",     "282828", "3c3836", "665c54", "ebdbb2", "bdae93", "fabd2f", "8ec07c", "ffcb83", description="Warm charcoal panels with cream text, gold highlights and sage green accents."},
     {"Gilded",      "16171b", "29292d", "47423d", "f2e8d6", "b3b0ad", "e6c285", "b3f0e8", "ffffff", id="classic", description="Charcoal panels with warm ivory text, muted gold highlights and pale aqua accents."},
     {"Fjord",       "1e2c3c", "2d4054", "536c80", "e7f1fb", "b8cad9", "88c9ff", "a4e3de", "95cfff", description="Slate blue panels with ice blue highlights and pale teal accents."},
@@ -33,7 +35,8 @@ local presets = {
 local roles = {"deep", "surface", "line", "ink", "muted", "accent", "secondary", "hardware"}
 for _, row in ipairs(presets) do
     local p = {name = row[1], id = row.id or row[1]:lower(), artwork = row.artwork or "", description = row.description, white = {1, 1, 1}}
-    for i, role in ipairs(roles) do p[role] = rgb(row[i+1]) end
+    p.keycaps = row.keycaps or p.artwork
+    for i, role in ipairs(roles) do p[role] = rgb(row.colors and row.colors[i] or row[i+1]) end
     local light = p.id == "parchment"
     -- Key legends always sit on dark hardware, including with the light settings panel.
     p.hudInk = light and rgb("f9f2dd") or p.ink
@@ -79,17 +82,22 @@ end
 -- Keep the basename alongside the texture so a theme change also updates
 -- baked press frames, including a key that is currently held down.
 local artwork = {}
-function ui.setHardwareTexture(texture, name)
-    artwork[texture] = name
-    texture:SetTexture(ui.media..ui.palette.artwork..name)
+function ui.setHardwareTexture(texture, name, kind)
+    kind = kind or "artwork"
+    local source = artwork[texture] or {}
+    source.name, source.kind = name, kind
+    artwork[texture] = source
+    texture:SetTexture(ui.media..ui.palette[kind]..name)
 end
 
 function H.selectTheme(id)
     local palette = ui.themes[id] or defaultPalette
     H.db.theme = palette.id
     if ui.palette == palette then return end
-    if palette.artwork ~= ui.palette.artwork then
-        for texture, name in pairs(artwork) do texture:SetTexture(ui.media..palette.artwork..name) end
+    for texture, source in pairs(artwork) do
+        if palette[source.kind] ~= ui.palette[source.kind] then
+            texture:SetTexture(ui.media..palette[source.kind]..source.name)
+        end
     end
     ui.palette = palette
     for texture in pairs(hardware) do texture:SetDesaturated(palette.id == "monochrome") end
