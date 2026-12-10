@@ -277,9 +277,14 @@ local function buildAppearance()
     E.bg=toggleRow(left,164,"Device artwork","Show the physical housing behind the keys.",function() local s=view(); s.background=not s.background; saved(true) end)
     E.palm=toggleRow(left,223,"Palm rest","Extend the Tartarus palm support.",function() H.db.palm=not H.db.palm; saved(true) end)
     E.enabled=ui.button(left,16,281,150,27,"",function() H.db.enabled=not H.db.enabled; saved(true) end)
+    E.nativeBars=ui.button(left,172,281,160,27,"",function()
+        H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true)
+    end)
     ui.text(right,16,8,310,30,18,ui.gold,"Position & scale")
     E.sliders={
-        slider(right,47,"View size",.5,1.5,.05,function() return view().scale end,function(v) view().scale=v; H.applyAppearance() end),
+        slider(right,47,"View size",H.minViewScale,H.maxViewScale,H.viewScaleStep,
+            function() return H.viewScale(view(),H.db.mode=="fixed" and E.layer or nil) end,
+            function(v) H.setViewScale(view(),H.db.mode=="fixed" and E.layer or nil,v) end),
         slider(right,105,"View opacity",.3,1,.05,function() return view().opacity end,function(v) view().opacity=v; H.applyAppearance() end),
         slider(right,163,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,function(v) H.db.inactive=v; H.applyAppearance() end)}
     ui.button(right,16,223,186,33,"Move in Edit Mode",function() H.openEditMode() end,"primary")
@@ -364,6 +369,8 @@ refresh=function()
         ui.toggle(E.bg,s.background,true)
         E.palm:SetEnabled(layout.family=="tartarus"); ui.toggle(E.palm,H.db.palm,layout.family=="tartarus")
         E.enabled:Label(H.db.enabled and "HUD enabled" or "HUD disabled")
+        E.nativeBars:Label(not H.db.enabled and "Blizzard bars restored" or H.db.hideBlizzardBars and "Show Blizzard bars" or "Hide Blizzard bars")
+        E.nativeBars:SetEnabled(H.db.enabled)
         E.lock:Label(H.db.locked and "HUD headers locked" or "HUD headers draggable")
         for _,sync in ipairs(E.sliders) do sync() end
     end

@@ -32,6 +32,7 @@ function H.openDB(account, character)
     if not H.layouts[account.layout] then account.layout = "tartarus" end
     if account.mode ~= "fixed" then account.mode = "dynamic" end
     if account.enabled == nil then account.enabled = true end
+    if account.hideBlizzardBars == nil then account.hideBlizzardBars = true end
     if account.palm == nil then account.palm = false end
     if account.locked == nil then account.locked = true end
     if type(account.inactive) ~= "number" then account.inactive = 0.52 end

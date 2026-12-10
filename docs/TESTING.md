@@ -9,7 +9,7 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 ## Verify the 0.2 interaction changes
 
 1. Reload Forever. Open **Settings → AddOns → HandCaster** directly from Blizzard's settings sidebar. Select a keypad control, then a full keyboard control. The inspector should reflow and remain inside Settings.
-2. Outside combat drag a spell from a Blizzard action bar onto an empty HUD key, with the editor closed. Release the bar-unlock modifier before dropping for Base. Verify the icon appears in HandCaster and remains in the original bar slot. Repeat on a fixed Shift view. A movement key should reject the drop with feedback. On the full keyboard, drop a spellbook spell on Base F while F has a normal WoW action-bar binding. Press F, remove its final HandCaster ability, and press F again. The first press should cast the dropped spell and the second should activate the original slot.
+2. In Appearance choose **Show Blizzard bars**, then outside combat drag a spell from a Blizzard action bar onto an empty HUD key, with the editor closed. Release the bar-unlock modifier before dropping for Base. Verify the icon appears in HandCaster and remains in the original bar slot. Repeat on a fixed Shift view. A movement key should reject the drop with feedback. On the full keyboard, drop a spellbook spell on Base F while F has a normal WoW action-bar binding. Press F, remove its final HandCaster ability, and press F again. The first press should cast the dropped spell and the second should activate the original slot.
 3. Open **Choose spell**, search for a learned ability and select it. Test a different rank where available. Check the spellbook, inventory and macro drop paths too.
 4. Open **Esc → Edit Mode**, select the whole device, drag and release. Test grid snapping, arrow nudges and Undo. Move only the Shift view in simultaneous mode. Close and reopen Edit Mode, reload and switch between two Blizzard layouts. Verify independent positions and avoid moving unrelated UI.
 5. Repeat on Retail. Note any blocked-action messages, exact source and destination, active modifier and the first Lua error.
@@ -21,6 +21,12 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 3. Map a thumb direction to native Forward. While moving, hold and release Shift, then stop. Repeat while releasing the movement key first. Repeat in combat. Expect exactly one intended cast per press, continuous movement and an immediate stop on release.
 4. Open the editor in combat and change an assignment. Expect a pending message and the current action to remain active until combat ends. Type the same mapped characters into chat and a search field. Expect ordinary text entry.
 5. Turn the HUD off. Check that the original WoW behavior returns. Re-enable it, clear the final assignment, and check restoration again. Report the status line, exact control, modifier, expected and observed result for any failure.
+
+## Action bars and Edit Mode size
+
+On a fresh or upgraded profile, enable HandCaster and verify that the main player bar and enabled multibars disappear. Choose **Show Blizzard bars** with HandCaster running, then hide them again. Disable HandCaster and check that previously disabled Blizzard bars stay disabled. Test a vehicle with its exit control and a quest extra action.
+
+Select a HandCaster view in Edit Mode. Change **Size** and check the percentage, center position, and clickable keys. With separate layers enabled, resize just one. Try Undo, switch layouts, and reload to check persistence.
 
 ## Forms and toggled spells
 

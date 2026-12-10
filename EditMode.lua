@@ -25,33 +25,57 @@ local function profile()
     owner.positions[name]=owner.positions[name] or {}
     return owner.positions[name]
 end
-local function viewKey(v) return H.db.layout..":"..(v.fixed or "dynamic") end
-function H.viewPosition(v)
+H.minViewScale, H.maxViewScale, H.viewScaleStep = .5, 1.5, .05
+
+local function placement(settings,fixed,write)
     local group=profile()
-    return (group and group[viewKey(v)]) or v.settings
+    if not group then return settings end
+    local key=H.db.layout..":"..(fixed or "dynamic")
+    if write and not group[key] then group[key]={x=settings.x,y=settings.y} end
+    return group[key] or settings
+end
+function H.viewPosition(v)
+    return placement(v.settings,v.fixed)
+end
+function H.viewScale(settings,fixed)
+    return placement(settings,fixed).scale or settings.scale
+end
+function H.setViewScale(settings,fixed,value)
+    local p=placement(settings,fixed,true)
+    p.scale=math.min(H.maxViewScale,math.max(H.minViewScale,math.floor(value*100+.5)/100))
+    H.applyAppearance()
 end
 local function anchor(v,x,y)
     local root=v.root
+    local scale=root:GetScale()
     root:ClearAllPoints()
-    root:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x/v.settings.scale,y/v.settings.scale)
+    root:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x/scale,y/scale)
+end
+local function updateTools(v)
+    local scale=v.root:GetScale()
+    v.tools:SetScale(1/scale)
+    v.sizeLabel:SetText(("Size %d%%"):format(math.floor(scale*100+.5)))
+    v.smaller:SetEnabled(scale>H.minViewScale)
+    v.larger:SetEnabled(scale<H.maxViewScale)
+    v.undo:SetEnabled(v.before~=nil)
 end
 function H.anchorView(v)
     local p=H.viewPosition(v)
+    v.root:SetScale(p.scale or v.settings.scale)
     anchor(v,p.x*UIParent:GetWidth(),p.y*UIParent:GetHeight())
+    if v.tools then updateTools(v) end
 end
 function H.saveViewPosition(v,x,y)
-    local group=profile()
-    local nx,ny=x/UIParent:GetWidth(),y/UIParent:GetHeight()
-    if group then group[viewKey(v)]={x=nx,y=ny} else v.settings.x,v.settings.y=nx,ny end
+    local p=placement(v.settings,v.fixed,true)
+    p.x,p.y=x/UIParent:GetWidth(),y/UIParent:GetHeight()
     anchor(v,x,y)
 end
 function H.resetEditPositions()
-    local group=profile()
-    if not group then H.resetPositions(); return end
+    local settings=H.viewSettings(H.db.layout)
     for i=0,8 do
-        local layer=i>0 and i or nil
-        local x,y=H.defaultPosition(layer)
-        group[H.db.layout..":"..(layer or "dynamic")]={x=x,y=y}
+        local fixed=i>0 and i or nil
+        local p=placement(fixed and settings.fixed[fixed] or settings.dynamic,fixed,true)
+        p.x,p.y=H.defaultPosition(fixed)
     end
 end
 local function unselect()
@@ -63,7 +87,7 @@ local function unselect()
 end
 local function choose(v)
     unselect(); edit.selected=v
-    v.handle:ShowSelected(); v.tools:Show()
+    v.handle:ShowSelected(); updateTools(v); v.tools:Show()
 end
 local function cursor()
     local x,y=GetCursorPosition()
@@ -84,7 +108,8 @@ local function coordinates(v,x,y,snap)
             y=h/2+math.floor((y-h/2)/step+.5)*step
         end
     end
-    return clamp(x,v.root:GetWidth()*v.settings.scale,w),clamp(y,v.root:GetHeight()*v.settings.scale,h)
+    local scale=v.root:GetScale()
+    return clamp(x,v.root:GetWidth()*scale,w),clamp(y,v.root:GetHeight()*scale,h)
 end
 local function stop(v,commit)
     local drag=v.drag
@@ -97,11 +122,16 @@ local function stop(v,commit)
         H.saveViewPosition(v,x,y)
     else H.anchorView(v) end
 end
+local function remember(v)
+    local p=H.viewPosition(v)
+    v.before={x=p.x,y=p.y,scale=p.scale}
+    updateTools(v)
+    return p
+end
 local function start(v)
     if InCombatLockdown() then return end
     choose(v)
-    local x,y=cursor(); local p=H.viewPosition(v)
-    v.before={x=p.x,y=p.y}
+    local x,y=cursor(); local p=remember(v)
     v.drag={dx=p.x*UIParent:GetWidth()-x,dy=p.y*UIParent:GetHeight()-y}
     v.handle:SetScript("OnUpdate",function()
         if InCombatLockdown() then stop(v,false); return end
@@ -110,8 +140,13 @@ local function start(v)
 end
 local function nudge(v,dx,dy)
     if InCombatLockdown() then return end
-    local p=H.viewPosition(v); v.before={x=p.x,y=p.y}
+    local p=remember(v)
     H.saveViewPosition(v,coordinates(v,p.x*UIParent:GetWidth()+dx,p.y*UIParent:GetHeight()+dy,false))
+end
+local function resize(v,step)
+    if InCombatLockdown() then return end
+    remember(v)
+    H.setViewScale(v.settings,v.fixed,v.root:GetScale()+step)
 end
 local function handle(v)
     local b=CreateFrame("Frame",nil,v.root,"EditModeSystemSelectionTemplate")
@@ -124,18 +159,25 @@ local function handle(v)
     b:SetScript("OnDragStop",function() stop(v,true) end)
     b:Hide(); v.handle=b
     local f=CreateFrame("Frame",nil,b,"BackdropTemplate")
-    v.tools=f; H.ui.surfaceFrame(f,H.ui.deep); f:SetSize(176,30); f:SetPoint("BOTTOM",b,"TOP",0,3)
+    v.tools=f; H.ui.surfaceFrame(f,H.ui.deep); f:SetSize(315,30); f:SetPoint("BOTTOM",b,"TOP",0,3)
     f:SetClampedToScreen(true)
     for i,op in ipairs({{6,-1,0},{2,1,0},{0,0,1},{4,0,-1}}) do
         local b=H.ui.button(f,3+(i-1)*26,3,24,24,"",function() nudge(v,op[2],op[3]) end)
         local arrow=H.ui.image(b,"Directions",2,2,20,20)
         H.ui.setDirection(arrow,op[1])
     end
-    H.ui.button(f,109,3,64,24,"Undo",function()
+    v.smaller=H.ui.button(f,113,3,24,24,"-",function() resize(v,-H.viewScaleStep) end)
+    v.sizeLabel=H.ui.text(f,138,3,75,24,13,H.ui.ink,"","CENTER")
+    v.larger=H.ui.button(f,214,3,24,24,"+",function() resize(v,H.viewScaleStep) end)
+    v.undo=H.ui.button(f,247,3,64,24,"Undo",function()
         if v.before and not InCombatLockdown() then
-            H.saveViewPosition(v,v.before.x*UIParent:GetWidth(),v.before.y*UIParent:GetHeight()); v.before=nil
+            local p=placement(v.settings,v.fixed,true)
+            p.x,p.y,p.scale=v.before.x,v.before.y,v.before.scale
+            v.before=nil
+            H.anchorView(v)
         end
     end)
+    updateTools(v)
     f:Hide()
 end
 function H.editView(v)
@@ -153,10 +195,23 @@ function H.endEditing()
         if v.handle then v.handle:Hide() end
     end
 end
+local function saveBaseline()
+    local group=profile()
+    edit.baseline=group and CopyTable(group) or nil
+    edit.fallback=nil
+    if not group then
+        local views=H.viewSettings(H.db.layout)
+        edit.fallback={}
+        for n=0,#H.layers do
+            local s=n==0 and views.dynamic or views.fixed[n]
+            edit.fallback[s]={x=s.x,y=s.y,scale=s.scale}
+        end
+    end
+end
 local function enter()
     if InCombatLockdown() then return end
     edit.active=true
-    local group=profile(); edit.baseline=group and CopyTable(group) or nil
+    saveBaseline()
     for v in pairs(edit.handles) do if v.root:IsShown() then H.editView(v) end end
 end
 function H.layoutSwitched()
@@ -171,9 +226,7 @@ end
 function H.registerEditMode()
     EventRegistry:RegisterCallback("EditMode.Enter",enter,H)
     EventRegistry:RegisterCallback("EditMode.Exit",H.endEditing,H)
-    EventRegistry:RegisterCallback("EditMode.SavedLayouts",function()
-        local group=profile(); edit.baseline=group and CopyTable(group) or nil
-    end,H)
+    EventRegistry:RegisterCallback("EditMode.SavedLayouts",saveBaseline,H)
     H.attachEditManager()
 end
 function H.attachEditManager()
@@ -186,8 +239,10 @@ function H.attachEditManager()
         local group=profile()
         if group and edit.baseline then
             wipe(group); for k,p in pairs(edit.baseline) do group[k]=CopyTable(p) end
-            H.layoutSwitched()
+        elseif not group and edit.fallback then
+            for s,p in pairs(edit.fallback) do s.x,s.y,s.scale=p.x,p.y,p.scale end
         end
+        H.layoutSwitched()
     end)
     if m:IsEditModeActive() then enter() end
 end

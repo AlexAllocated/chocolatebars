@@ -251,7 +251,7 @@ local function setupView(v,layout,s,fixed)
     local height=layout.height+((layout.palmHeight and H.db.palm) and layout.palmHeight or 0)
     deck:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+20)
-    root:SetScale(s.scale); root:SetAlpha(s.opacity)
+    root:SetAlpha(s.opacity)
     H.anchorView(v)
     H.deviceArt(deck,v,layout,unit,H.db.palm,s.background)
     for i,k in ipairs(layout.keys) do
@@ -333,7 +333,7 @@ function H.applyAppearance()
     H.live.inactive=H.db.inactive
     for _,v in ipairs(views) do
         if v.root:IsShown() then
-            v.root:SetScale(v.settings.scale); v.root:SetAlpha(v.settings.opacity); H.anchorView(v)
+            v.root:SetAlpha(v.settings.opacity); H.anchorView(v)
         end
     end
     H.refreshHUD(false)

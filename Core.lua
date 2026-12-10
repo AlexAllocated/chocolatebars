@@ -18,6 +18,8 @@ local function apply()
     H.live={layout=layout,inputs=H.effectiveInputs(layout,inputs,records),records=copyRecords(records),inactive=H.db.inactive}
     H.rebind(layout,H.live.inputs,records,H.db.enabled)
     H.layoutHUD(layout,H.viewSettings(H.db.layout))
+    H.watchBlizzardBars()
+    H.showBlizzardBars(not (H.db.enabled and H.db.hideBlizzardBars))
 end
 function H.apply()
     if not H.db then return end
@@ -28,6 +30,7 @@ function H.apply()
         if H.bindingOwner then ClearOverrideBindings(H.bindingOwner) end
         H.boundCount=0
         H.hideHUD(); H.live=nil
+        H.showBlizzardBars(true)
         message("Setup failed and bindings were released. "..tostring(why))
         geterrorhandler()(why)
     end

@@ -82,6 +82,18 @@ EventRegistry.callbacks["EditMode.Enter"]()
 local base,shift
 for v in pairs(H.editMode.handles) do if v.fixed==1 then base=v elseif v.fixed==2 then shift=v end end
 assert(base.handle:IsShown() and shift.handle:IsShown() and H.db.locked)
+-- Edit each fixed view independently and keep the same center, regardless of scale.
+local size=base.root:GetScale()
+press(base.handle,"OnDragStart"); press(base.handle,"OnDragStop")
+press(base.larger); assert(base.root:GetScale()==size+.05 and shift.root:GetScale()==size)
+assert(base.sizeLabel:GetText()=="Size 90%" and base.tools:GetScale()==1/.9)
+press(base.undo); assert(base.root:GetScale()==size and not base.undo.enabled)
+press(base.smaller); local smaller=base.root:GetScale()
+assert(math.abs(smaller-(size-.05))<.00001)
+H.saveViewPosition(base,420,330); assert(H.viewPosition(base).scale==smaller)
+assert(base.root.point[4]==420/smaller and base.root.point[5]==330/smaller)
+H.resetEditPositions(); assert(H.viewPosition(base).scale==smaller)
+env.hooks.RevertAllChanges(); assert(base.root:GetScale()==size)
 local prior=H.viewPosition(base); local other=H.viewPosition(shift)
 env.pointerX=prior.x*1440; env.pointerY=prior.y*900
 press(base.handle,"OnDragStart"); env.pointerX=env.pointerX+107; env.pointerY=env.pointerY+62
@@ -90,17 +102,42 @@ local moved=H.viewPosition(base)
 assert(moved.x~=prior.x and moved.y~=prior.y and other.x==H.viewPosition(shift).x)
 assert(math.abs((moved.x*1440-720)/20-math.floor((moved.x*1440-720)/20+.5))<.00001)
 env.hooks.RevertAllChanges(); assert(H.viewPosition(base).x==prior.x)
-H.saveViewPosition(base,320,287); EventRegistry.callbacks["EditMode.SavedLayouts"]()
-H.saveViewPosition(base,405,395); env.hooks.RevertAllChanges(); assert(H.viewPosition(base).x==320/1440)
+press(base.larger); H.saveViewPosition(base,320,287); EventRegistry.callbacks["EditMode.SavedLayouts"]()
+press(base.smaller); H.saveViewPosition(base,405,395); env.hooks.RevertAllChanges()
+assert(H.viewPosition(base).x==320/1440 and base.root:GetScale()==.9)
 env.editActive=false; EventRegistry.callbacks["EditMode.Exit"](); assert(not base.handle:IsShown())
 env.nativeLayout={layoutName="Solo",layoutType=1}; env.event("EDIT_MODE_LAYOUTS_UPDATED")
-assert(H.viewPosition(base).x==prior.x)
+assert(H.viewPosition(base).x==prior.x and base.root:GetScale()==size)
 env.nativeLayout={layoutName="Raid",layoutType=1}; env.event("EDIT_MODE_LAYOUTS_UPDATED")
-assert(H.viewPosition(base).x==320/1440)
+assert(H.viewPosition(base).x==320/1440 and base.root:GetScale()==.9)
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
 press(shift.handle,"OnDragStart"); env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 assert(not shift.drag and H.pending and not shift.handle:IsShown())
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
+-- Old layouts have position-only entries. The Appearance slider and Edit Mode
+-- should edit the same view while the other hand/layer retains its own scale.
+env.editActive=false; EventRegistry.callbacks["EditMode.Exit"]()
+H.db.mode="dynamic"; H.db.layout="left"; assert(H.apply())
+H.db.positions.Raid["left:dynamic"]={x=.48,y=.28}
+env.event("EDIT_MODE_LAYOUTS_UPDATED")
+local dynamic
+for v in pairs(H.editMode.handles) do if v.root:IsShown() and not v.fixed then dynamic=v end end
+assert(dynamic.root:GetScale()==dynamic.settings.scale)
+H.openEditor("F",1); H.editor.appearanceTab.scripts.OnClick()
+local sizeSlider
+for _,frame in ipairs(env.all) do if frame.kind=="Slider" then sizeSlider=frame; break end end
+sizeSlider:SetValue(1.15); assert(dynamic.root:GetScale()==1.15)
+env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
+dynamic.handle.scripts.OnMouseDown(dynamic.handle,"LeftButton"); press(dynamic.larger)
+assert(dynamic.root:GetScale()==1.2 and H.viewPosition(dynamic).x==.48)
+H.refreshEditor(); assert(sizeSlider.value==1.2)
+H.setViewScale(dynamic.settings,nil,2); assert(not dynamic.larger.enabled and dynamic.root:GetScale()==1.5)
+H.setViewScale(dynamic.settings,nil,.2); assert(not dynamic.smaller.enabled and dynamic.root:GetScale()==.5)
+env.hooks.RevertAllChanges(); assert(dynamic.root:GetScale()==1.15)
+env.nativeLayout=nil; env.event("EDIT_MODE_LAYOUTS_UPDATED")
+press(dynamic.larger); assert(dynamic.settings.scale==1.05)
+env.hooks.RevertAllChanges(); assert(dynamic.root:GetScale()==1 and dynamic.settings.scale==1)
+env.editActive=false; EventRegistry.callbacks["EditMode.Exit"]()
 -- A saved spellbook drop from the old version has a spell but no captured input.
 local account={layout="ansi"}
 local character={assignments={keyboard={F={[1]={kind="spell",id=810}}}}}

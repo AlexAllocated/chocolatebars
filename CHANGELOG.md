@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.6-dev
+
+- Hide Blizzard’s eight standard player action bars while HandCaster is enabled. Use Show Blizzard bars in Appearance to access them again.
+- Resize the selected keyboard, Tartarus, or individual layer view in Edit Mode. Undo, the Appearance size slider, and layout changes use the same saved size.
+
 ## 0.2.5-dev
 
 - Fix a Lua error when Blizzard resizes the HandCaster settings panel during its first open.

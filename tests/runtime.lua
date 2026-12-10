@@ -28,6 +28,10 @@ function methods:RegisterEvent(k) env.events[k]=self end
 function methods:SetSize(w,h) writable(self); self.width=w; self.height=h end
 function methods:SetWidth(w) self.width=w end
 function methods:SetHeight(h) self.height=h end
+function methods:GetParent() return self.parent end
+function methods:SetParent(parent) writable(self); self.parent=parent end
+function methods:IsVisible() return self:IsShown() and (not self.parent or self.parent:IsVisible()) end
+function methods:GetScale() return self.scale end
 function methods:SetScale(v) writable(self); self.scale=v end
 function methods:SetPoint(...) writable(self); self.point={...}; self.points=self.points or {}; self.points[#self.points+1]=self.point end
 function methods:ClearAllPoints() writable(self); self.points={}; self.allPoints=nil end
