@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2-dev
+
+- Clicking a key now depresses it on the HUD and in the Controls diagram, including empty keys and keys on inactive visible layers.
+
 ## 0.4.1-dev
 
 - Redesigned White Chocolate as ivory tiles with clipped corners, Cookies & Cream as sandwich wafers, and Peanut Butter Chocolate as filled chocolate cups. The flat faces have larger, shadow-free key legends.

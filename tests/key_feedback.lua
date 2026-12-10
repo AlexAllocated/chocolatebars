@@ -122,4 +122,55 @@ for _,layout in ipairs(H.layoutOrder) do
     assert(b.pressedCap.tex==H.ui.media.."Chocolate"..art[layout].."Down")
     assert(not lit(b.key.id,1))
 end
-print("Passed physical key feedback for all printed keys, empty F, simultaneous movement, captures, layers, combat, chat focus, mouse buttons and wheel pulses.")
+local function mouse(surface,button,down)
+    env.downKeys[button]=down
+    local script=down and "OnMouseDown" or "OnMouseUp"
+    surface.scripts[script](surface,button)
+end
+
+-- Direct clicks belong to their target. Modifier changes, keyboard focus
+-- and physical presses on other keys do not move or cancel a mouse hold.
+device("ansi")
+H.db.mode="fixed"; assert(H.apply())
+local base,shift=tile("F",1),tile("F",2)
+mouse(shift,"LeftButton",true)
+assert(lit("F",2) and not lit("F",1))
+assert(shift.pressedCap.alpha==H.live.inactive and shift.face.alpha==shift.pressedCap.alpha)
+env.keyboardFocus={}; tick(); assert(lit("F",2))
+env.keyboardFocus=nil
+env.downKeys.F=true; tick(); assert(lit("F",1) and lit("F",2))
+env.combat=true; modifiers(1)
+mouse(shift,"LeftButton",false); assert(lit("F",2) and not lit("F",1))
+env.downKeys.F=false; tick(); assert(not lit("F",2))
+mouse(shift,"LeftButton",true); env.downKeys.F=true; tick()
+env.downKeys.F=false; tick(); assert(lit("F",2))
+mouse(shift,"RightButton",true); mouse(shift,"LeftButton",false); assert(lit("F",2))
+-- The matching mouse-up can go elsewhere after the pointer leaves the key.
+env.downKeys.RightButton=false; tick(); assert(not lit("F",2))
+env.combat=false; modifiers(0)
+
+-- Empty keys, covered drag targets, and loose keycaps have the same travel.
+local empty=tile("G",1)
+H.db.artwork=false; assert(H.apply())
+mouse(empty,"LeftButton",true); assert(lit("G",1) and not empty.cap:IsShown())
+mouse(empty,"LeftButton",false); assert(not lit("G",1) and empty.cap:IsShown())
+H.setArranging(true); assert(empty.dropTarget:IsShown())
+mouse(empty.dropTarget,"LeftButton",true); tick(); assert(lit("G",1))
+H.setArranging(false); tick(); assert(not lit("G",1))
+env.downKeys.LeftButton=false
+
+-- Reusing a button for another device must not carry the old click with it.
+local first=tile("1",1); mouse(first,"LeftButton",true); device("tartarus")
+assert(tile("K1",1)==first and not lit("K1",1))
+env.downKeys.LeftButton=false
+
+-- Settings is independently clickable even when all HUD views are disabled.
+H.db.enabled=false; H.db.artwork=true; assert(H.apply())
+H.openEditor("K1",1)
+local e=H.editor.keys[1]
+mouse(e,"LeftButton",true); H.refreshEditor(); tick()
+assert(e.depressed and e.pressedCap:IsShown() and e.face:GetScale()==.92)
+assert(e.pressedCap.tex==H.ui.media.."ChocolateTartarusV2Down")
+env.downKeys.LeftButton=false; tick()
+assert(not e.depressed and not e.pressedCap:IsShown() and e.face:GetScale()==1)
+print("Passed physical and mouse press feedback, concurrent holds, inactive layers, off-key releases, combat, arrange targets, artwork, editor selection and device reuse.")

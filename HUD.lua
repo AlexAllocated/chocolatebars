@@ -71,11 +71,10 @@ function H.makeTile(parent,secure)
     legend:SetAllPoints()
     legend:EnableMouse(false)
     legend:SetFrameLevel(b.recharge:GetFrameLevel()+2)
-    if secure then
-        b.pressedCap=b:CreateTexture(nil,"BACKGROUND")
-        b.pressedCap:Hide()
-        b.depressed=false
-    end
+    b.pressedCap=b:CreateTexture(nil,"BACKGROUND")
+    b.pressedCap:Hide()
+    b.depressed=false
+    H.watchKeyClicks(b,b)
     b.activeGlow=legend:CreateTexture(nil,"BACKGROUND",nil,-2)
     b.activeGlow:SetAllPoints(b.icon)
     b.activeGlow:SetTexture("Interface\\Buttons\\CheckButtonHilight")
@@ -127,7 +126,9 @@ function H.setKeyDepressed(tile,down)
     tile.face:SetPoint("CENTER",tile,"CENTER",0,down and -tile.keyTravel/scale or 0)
 end
 
-function H.placeTile(b,deck,k,size)
+function H.placeTile(b,deck,k,size,fixedLayer)
+    if b.key~=k or b.fixedLayer~=fixedLayer then H.resetKeyPress(b) end
+    b.key,b.fixedLayer=k,fixedLayer
     b:ClearAllPoints()
     b:SetPoint("TOPLEFT",deck,"TOPLEFT",k.x*size,-k.y*size)
     b:SetSize(k.w*size,k.h*size)
@@ -149,26 +150,24 @@ function H.placeTile(b,deck,k,size)
     b.legendSize=math.max(8,math.min(11,k.h*size*.45))
     local cap=k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"
     ui.setHardwareTexture(b.cap,cap,"keycaps")
-    if b.pressedCap then
-        b.keyTravel=math.min(k.w,k.h)*size*.068
-        local pressed=b.pressedCap
-        pressed:ClearAllPoints()
-        if b.baked then
-            local layout=H.layouts[H.db.layout]
-            -- The angled Tartarus thumb key projects outside its rectangular hit area.
-            local pad=k.id=="K20" and .15 or 0
-            pressed:SetPoint("TOPLEFT",b,"TOPLEFT",0,pad*size)
-            pressed:SetPoint("BOTTOMRIGHT",b,"BOTTOMRIGHT",0,-pad*size)
-            ui.setHardwareTexture(pressed,artFiles[H.db.layout].."Down")
-            pressed:SetTexCoord(k.x/layout.width,(k.x+k.w)/layout.width,
-                (k.y-pad)/layout.height,(k.y+k.h+pad)/layout.height)
-        else
-            pressed:SetAllPoints(b)
-            ui.setHardwareTexture(pressed,cap.."Down","keycaps")
-            pressed:SetTexCoord(0,1,0,1)
-        end
-        H.setKeyDepressed(b,false)
+    b.keyTravel=math.min(k.w,k.h)*size*.068
+    local pressed=b.pressedCap
+    pressed:ClearAllPoints()
+    if b.baked then
+        local layout=H.layouts[H.db.layout]
+        -- The angled Tartarus thumb key projects outside its rectangular hit area.
+        local pad=k.id=="K20" and .15 or 0
+        pressed:SetPoint("TOPLEFT",b,"TOPLEFT",0,pad*size)
+        pressed:SetPoint("BOTTOMRIGHT",b,"BOTTOMRIGHT",0,-pad*size)
+        ui.setHardwareTexture(pressed,artFiles[H.db.layout].."Down")
+        pressed:SetTexCoord(k.x/layout.width,(k.x+k.w)/layout.width,
+            (k.y-pad)/layout.height,(k.y+k.h+pad)/layout.height)
+    else
+        pressed:SetAllPoints(b)
+        ui.setHardwareTexture(pressed,cap.."Down","keycaps")
+        pressed:SetTexCoord(0,1,0,1)
     end
+    H.setKeyDepressed(b,b.depressed)
     local short={BACKSPACE="Bksp",PRINTSCREEN="Prt",SCROLLLOCK="Scr",PAGEUP="PgU",PAGEDOWN="PgD",NUMPADENTER="Ent",WC="Mid",WU="Up",WD="Dn"}
     short.PAUSE="Pau"; short.HOME="Hm"
     b.keyLabel=size<33 and short[k.id] or nil
@@ -228,7 +227,7 @@ function H.styleTile(b,action,command,selected,lit,binding)
     b.cap:SetShown(not b.baked and not b.depressed)
     local capTint=move and "moveCap" or "hardware"
     ui.tintHardware(b.cap,capTint)
-    if b.pressedCap then ui.tintHardware(b.pressedCap,b.baked and "hardware" or capTint) end
+    ui.tintHardware(b.pressedCap,b.baked and "hardware" or capTint)
     b.legend:ClearAllPoints()
     if action or move or binding then b.legend:SetPoint("BOTTOMLEFT",4,2)
     else b.legend:SetPoint("CENTER",0,1) end
@@ -375,7 +374,7 @@ function H.refreshHUD(force)
             v.rail:SetAlpha(alpha); v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
             for i=1,#H.live.layout.keys do
                 local b=v.tiles[i]
-                b.face:SetAlpha(alpha)
+                b.face:SetAlpha(alpha); b.pressedCap:SetAlpha(alpha)
                 if force or b.displayLayer~=layer or b.displayStance~=stance then paintTile(b,layer,stance,force) end
                 if b.nativeSlot or b.displaySpellID or b.displayItemID then rangeTiles[#rangeTiles+1]=b end
             end
@@ -421,6 +420,7 @@ local function setupView(v,layout,s,fixed,pressInputs)
             local target=CreateFrame("Button",nil,b)
             target:SetAllPoints(b); target:SetFrameLevel(b.recharge:GetFrameLevel()+5)
             H.registerDragTarget(target,b)
+            H.watchKeyClicks(target,b)
             target:RegisterForClicks("LeftButtonUp","RightButtonUp"); target:RegisterForDrag("LeftButton")
             target:SetScript("OnDragStart",function() if H.arranging then H.startAbilityDrag(b) end end)
             target:SetScript("OnDragStop",H.finishAbilityDrag)
@@ -450,7 +450,7 @@ local function setupView(v,layout,s,fixed,pressInputs)
             target:Hide(); b.dropTarget=target
             v.tiles[i]=b
         end
-        b.key=k; b.baked=H.db.artwork; b.fixedLayer=fixed
+        b.baked=H.db.artwork
         b.pressInput=pressInputs[k.id]; b.wheelUntil=0
         b.displayLayer=nil
         local r=H.live.records[k.id] or {}
@@ -466,7 +466,7 @@ local function setupView(v,layout,s,fixed,pressInputs)
             H.setAction(b,layer.prefix,r[shown])
         end
         H.setStanceActions(b,(not fixed or fixed==1) and r.stances or nil,not fixed)
-        H.placeTile(b,deck,k,unit)
+        H.placeTile(b,deck,k,unit,fixed)
     end
     for i=#layout.keys+1,#v.tiles do v.tiles[i]:Hide() end
     root:Show(); H.editView(v)

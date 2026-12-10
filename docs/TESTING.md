@@ -41,7 +41,7 @@ In separate-layer mode, select Shift under **Appearance → Layer settings** and
 
 ## HUD key presses
 
-Leave F empty in the full keyboard view. Hold F and W together, then release each separately. Check that each cap sinks while held and rises on release. The W arrow should travel with the cap, W should still move, and F should retain its WoW binding. Hold Shift and repeat with an assigned Shift+F. Watch the icon, label, and cooldown move together. In separate-layer mode only the active view should depress. Repeat with device artwork hidden. Repeat while typing in chat, on each keyboard half and with a captured Tartarus key and wheel binding.
+Leave F empty in the full keyboard view. Hold F and W together, then release each separately. Check that each cap sinks while held and rises on release. The W arrow should travel with the cap, W should still move, and F should retain its WoW binding. Hold Shift and repeat with an assigned Shift+F. Watch the icon, label, and cooldown move together. In separate-layer mode a physical key should depress on the active view. Click and hold a key on an inactive visible view, drag the pointer off it, and release. Check the same gesture on an empty HUD key and in the Controls diagram. Hold a key on the keyboard and click its cap, then release the two inputs separately. The cap should rise after the last release. Repeat with device artwork hidden. Repeat while typing in chat, on each keyboard half and with a captured Tartarus key and wheel binding.
 
 ## Spellbook placement highlights
 

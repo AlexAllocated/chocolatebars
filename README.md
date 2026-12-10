@@ -36,7 +36,7 @@ Hover a setting, dropdown option or slider label to see what it changes and wher
 
 Open the native AddOns page with **/chocolatebars**. Existing **/handcaster** and **/hc** shortcuts still work when available. **/chocolatebars status** reports the client build, device, mode and override count.
 
-Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and label move with it and rise on release. Empty keyboard keys such as **F** show the same motion. Tartarus controls follow their captured inputs. Simultaneous presses appear independently, and typing in a text field suppresses the effect.
+Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and label move with it and rise on release. Click and hold a HUD key or a key in the Controls diagram to see the same motion, including on empty keys and inactive visible layers. Tartarus controls follow their captured inputs. Simultaneous presses appear independently. Typing in a text field suppresses keyboard feedback.
 
 A theme-colored outline marks the spell WoW reports as queued or currently casting. For a next-swing attack such as Maul, the outline lasts until the attack fires or you cancel it.
 

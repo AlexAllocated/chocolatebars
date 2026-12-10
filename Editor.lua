@@ -370,7 +370,8 @@ local function updateCanvas(layout,inputs,records,stance)
             b:SetScript("OnDragStart",H.startAbilityDrag)
             b:SetScript("OnDragStop",H.finishAbilityDrag)
         end
-        b.key=k; b.input=inputs[k.id]; b.displayLayer=E.layer; b.fixedLayer=E.layer; b.baked=H.db.artwork; H.placeTile(b,E.deck,k,units)
+        b.input=inputs[k.id]; b.displayLayer=E.layer; b.baked=H.db.artwork
+        H.placeTile(b,E.deck,k,units,E.layer)
         local r=records[k.id]
         b.displayStance=stance
         b.displayAction=H.cellAction(r,E.layer,stance)

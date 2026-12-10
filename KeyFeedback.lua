@@ -31,19 +31,70 @@ local function isDown(token)
     return IsKeyDown(token,true)
 end
 
-local function showPress(tile,down)
-    if tile.depressed~=down then
-        H.setKeyDepressed(tile,down)
+-- Physical inputs follow the active layer. A mouse press belongs to the
+-- surface that received it, including an inactive fixed view or the editor.
+local clicked={}
+local function refreshPress(tile)
+    local down=tile.inputDown or false
+    if not down then
+        for _,surface in pairs(clicked) do
+            if surface.pressTile==tile then down=true; break end
+        end
+    end
+    if tile.depressed~=down then H.setKeyDepressed(tile,down) end
+end
+
+local function showInput(tile,down)
+    if tile.inputDown==down then return end
+    tile.inputDown=down
+    refreshPress(tile)
+end
+
+local function releaseMouse(surface,button)
+    if clicked[button]~=surface then return end
+    clicked[button]=nil
+    refreshPress(surface.pressTile)
+    observer:SetShown(activeView~=nil or next(clicked)~=nil)
+end
+
+local function pressMouse(surface,button)
+    if clicked[button] then releaseMouse(clicked[button],button) end
+    clicked[button]=surface
+    refreshPress(surface.pressTile)
+    observer:Show()
+end
+
+local function clearSurface(surface)
+    for button,owner in pairs(clicked) do
+        if owner==surface then releaseMouse(surface,button) end
     end
 end
 
+function H.watchKeyClicks(surface,tile)
+    surface.pressTile=tile
+    surface:HookScript("OnMouseDown",pressMouse)
+    surface:HookScript("OnMouseUp",releaseMouse)
+    surface:HookScript("OnHide",clearSurface)
+end
+
+function H.resetKeyPress(tile)
+    clearSurface(tile)
+    if tile.dropTarget then clearSurface(tile.dropTarget) end
+    showInput(tile,false)
+end
+
 local function sample()
+    -- Dragging away or hiding an overlay can redirect its mouse-up event.
+    for button,surface in pairs(clicked) do
+        if not IsMouseButtonDown(button) or not surface:IsVisible() then releaseMouse(surface,button) end
+    end
+    if not activeView then return end
     local typing=GetCurrentKeyBoardFocus()
     local now=GetTime()
     for i=1,#H.live.layout.keys do
         local tile=activeView.tiles[i]
         local down=not typing and (now<tile.wheelUntil or isDown(tile.pressInput)) or false
-        showPress(tile,down)
+        showInput(tile,down)
     end
 end
 
@@ -61,11 +112,11 @@ function H.trackPressedView(view,layer)
         if activeView then
             for _,tile in ipairs(activeView.tiles) do
                 tile.wheelUntil=0
-                showPress(tile,false)
+                showInput(tile,false)
             end
         end
         activeView,activeLayer=view,layer
-        observer:SetShown(view~=nil)
+        observer:SetShown(view~=nil or next(clicked)~=nil)
     end
     if view then sample() end
 end
@@ -78,7 +129,7 @@ function H.flashWheelKey(id,layer)
         local tile=activeView.tiles[i]
         if tile.key.id==id then
             tile.wheelUntil=GetTime()+.12
-            showPress(tile,true)
+            showInput(tile,true)
             return
         end
     end
