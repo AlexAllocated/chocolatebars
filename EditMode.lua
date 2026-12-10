@@ -135,22 +135,22 @@ local function handle(v)
     b:SetScript("OnMouseDown",function(_,key) if key=="LeftButton" then choose(v) end end)
     b:SetScript("OnDragStart",function() start(v) end)
     b:SetScript("OnDragStop",function() stop(v,true) end)
-    H.ui.help(b,"Move ChocolateBars","Drag this view to position it in the active Blizzard Edit Mode profile. Select it for fine movement, size controls and Undo. Each widget has its own placement.")
+    H.ui.help(b,"Move ChocolateBars","Drag this slab to position it in the active Blizzard Edit Mode profile. Select it for fine movement, size controls and Undo. Each slab has its own placement.")
     b:Hide(); v.handle=b
     local f=CreateFrame("Frame",nil,b,"BackdropTemplate")
     v.tools=f; H.ui.surfaceFrame(f,"deep"); f:SetSize(315,30); f:SetPoint("BOTTOM",b,"TOP",0,3)
     f:SetClampedToScreen(true)
     for i,op in ipairs({{6,-1,0,"left"},{2,1,0,"right"},{0,0,1,"up"},{4,0,-1,"down"}}) do
         local b=H.ui.button(f,3+(i-1)*26,3,24,24,"",function() nudge(v,op[2],op[3]) end)
-        H.ui.help(b,"Nudge "..op[4],"Move this view one UI unit "..op[4].." in the current Edit Mode profile. Use repeated clicks for precise placement or drag the view for larger moves.")
+        H.ui.help(b,"Nudge "..op[4],"Move this slab one UI unit "..op[4].." in the current Edit Mode profile. Use repeated clicks for precise placement or drag the slab for larger moves.")
         local arrow=H.ui.image(b,"Directions",2,2,20,20)
         H.ui.setDirection(arrow,op[1],"secondary")
     end
     v.smaller=H.ui.button(f,113,3,24,24,"-",function() resize(v,-H.viewScaleStep) end)
-    H.ui.help(v.smaller,"Decrease view size","Shrink this view by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The minimum size is 50%.")
+    H.ui.help(v.smaller,"Decrease slab size","Shrink this slab by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The minimum size is 50%.")
     v.sizeLabel=H.ui.text(f,138,3,75,24,13,"ink","","CENTER")
     v.larger=H.ui.button(f,214,3,24,24,"+",function() resize(v,H.viewScaleStep) end)
-    H.ui.help(v.larger,"Increase view size","Enlarge this view by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The maximum size is 150%.")
+    H.ui.help(v.larger,"Increase slab size","Enlarge this slab by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The maximum size is 150%.")
     v.undo=H.ui.button(f,247,3,64,24,"Undo",function()
         if v.before and not InCombatLockdown() then
             local p=placement(v.settings,true)
@@ -159,7 +159,7 @@ local function handle(v)
             H.anchorView(v)
         end
     end,nil,function()
-        return v.before and "Restore the position and size this view had before your most recent drag, nudge or resize in Edit Mode." or "Move or resize this view in Edit Mode to enable Undo for the most recent adjustment."
+        return v.before and "Restore the position and size this slab had before your most recent drag, nudge or resize in Edit Mode." or "Move or resize this slab in Edit Mode to enable Undo for the most recent adjustment."
     end)
     updateTools(v)
     f:Hide()

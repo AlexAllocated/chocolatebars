@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3-dev
+
+- ChocolateBars calls its configurable HUD displays slabs. Open the Slabs tab to group layers, adjust slab size and opacity, or position a slab in Edit Mode.
+
 ## 0.6.2-dev
 
 - Key tooltips show the bound spell’s localized rank on the HUD, in Arrange mode and in the Controls keyboard or Tartarus diagram.
@@ -10,8 +14,8 @@
 
 ## 0.6.0-dev
 
-- Added a Widgets tab. Base and unassigned layers share the permanent Base widget. Additional widgets can own one or more exact modifier layers and display a chosen default while inactive.
-- Widget position and size follow each Blizzard Edit Mode profile. Existing changing and separate displays migrate with their placements and assignments.
+- Added a Slabs tab. Base and unassigned layers share the permanent Base slab. Additional slabs can own one or more exact modifier layers and display a chosen default while inactive.
+- Slab position and size follow each Blizzard Edit Mode profile. Existing changing and separate displays migrate with their placements and assignments.
 
 ## 0.5.5-dev
 

@@ -61,7 +61,7 @@ end
 local function slash(msg)
     if msg:lower():match("^%s*status%s*$") then
         local version,build,_,interface=GetBuildInfo()
-        message(("%s (%s), interface %s. Layout: %s. Widgets: %d. Overrides: %d. Pending edits: %s."):format(
+        message(("%s (%s), interface %s. Layout: %s. Slabs: %d. Overrides: %d. Pending edits: %s."):format(
             version,build,interface,H.layouts[H.db.layout].name,#H.viewSettings(H.db.layout).widgets,H.boundCount or 0,tostring(not not H.pending)))
     else H.openEditor() end
 end

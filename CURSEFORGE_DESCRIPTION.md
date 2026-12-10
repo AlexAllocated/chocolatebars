@@ -1,12 +1,12 @@
 # ChocolateBars
 
-ChocolateBars replaces WoW’s action bars with a layout that mirrors the keys under your hand. Put a spell on **F** and that’s where you’ll see its icon and cooldown. Hold Shift and your **Shift+F** spell appears on the widget assigned to Shift.
+ChocolateBars replaces WoW’s action bars with a layout that mirrors the keys under your hand. Put a spell on **F** and that’s where you’ll see its icon and cooldown. Hold Shift and your **Shift+F** spell appears on the slab assigned to Shift.
 
 Choose a **Razer Tartarus V2**, both sides of a **QWERTY keyboard**, or just the **left or right half**. The keyboard views show the letters and number row and share your assignments, so you can switch to a smaller view without rebuilding your bars.
 
 ## What you can do
 
-- **Build up to eight layers.** Use Shift, Ctrl, Alt, and their combinations. Keep them on the Base widget or group them across several widgets. For example, place Shift and Ctrl together on a second HUD.
+- **Build up to eight layers.** Use Shift, Ctrl, Alt, and their combinations. Keep them on the Base slab or group them across several slabs. For example, place Shift and Ctrl together on a second slab.
 - **Give forms their own keys.** Put Maul on **F** in Bear Form and a heal on **F** in caster form. Modifier layers stay consistent across forms, and you can save separate mappings for each specialization or talent loadout.
 - **Keep movement keys safe.** Your Base movement keys show arrows and reject spell drops. You can still assign an ability to **Shift+W** while **W** keeps you moving.
 - **See what your next press will do.** Keycaps depress as you press them. Spell icons show cooldowns, charges, procs, and range. A queued next-swing attack stays outlined until it fires or you cancel it.

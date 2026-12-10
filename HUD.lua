@@ -376,7 +376,7 @@ local function makeView()
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     header:SetScript("OnClick",function() H.openEditor(nil,v.displayLayer) end)
-    ui.help(header,"ChocolateBars settings","Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls for mappings, Widgets for layer groups and placement, and Appearance for flavors and wrappers.")
+    ui.help(header,"ChocolateBars settings","Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls for mappings, Slabs for layer groups and placement, and Appearance for flavors and wrappers.")
     return v
 end
 local function paintTile(b,layer,stance,force)

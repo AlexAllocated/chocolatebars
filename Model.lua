@@ -136,7 +136,7 @@ function H.widgetHome(group,w)
     for n=2,#H.layers do if H.ownsLayer(group,w,n) then return n end end
 end
 function H.widgetName(index)
-    return index==1 and "Base widget" or "Widget "..index
+    return index==1 and "Base slab" or "Slab "..index
 end
 local summaryOrder={1,2,3,5,4,6,7,8}
 function H.widgetLayers(group,w)
@@ -144,7 +144,7 @@ function H.widgetLayers(group,w)
     for _,n in ipairs(summaryOrder) do
         if H.ownsLayer(group,w,n) then names[#names+1]=H.layers[n].name end
     end
-    if #names==0 then return "Choose layers","Assign a modifier layer to show this widget on the HUD." end
+    if #names==0 then return "Choose layers","Assign a modifier layer to show this slab on the HUD." end
     local full=table.concat(names,", ")
     local brief=#names<=2 and full or (names[1]..", "..names[2].." + "..(#names-2).." more")
     return brief,"Displays "..full.."."
