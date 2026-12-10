@@ -7,8 +7,8 @@ from PIL import Image, ImageDraw, ImageOps
 from bar_edges import ROOT, MEDIA, NAMES, SCALE, catalog, load, px
 from wrapper_stamps import wrapper_inks
 
-# Upper atlas strip: left cuff | full wrapped number row | mirrored right cuff.
-# Lower strip: a single contoured Tartarus header, in the device coordinate system.
+# Each pair of rows holds the keyboard header and the contoured Tartarus header.
+# The lower pair exposes the chocolate beneath the paper at the open ends.
 W, H = 1024, 128
 LEFT, END = 96, 896
 RESAMPLE = Image.Resampling.LANCZOS
@@ -37,6 +37,20 @@ def print_field(paper, ink):
     raise ValueError("No legible paper tone for the chosen wrapper ink")
 
 
+def torn_edge(distance, edge):
+    # Distance runs inward from the exposed end in key units. The foil exits
+    # the top before the outer gutter, leaving the corner of the mold visible.
+    profile = ((.16,-.18),(.25,.0),(.31,.23),(.36,.25),(.39,.40),(.45,.38),
+               (.50,.56),(.57,.61),(.63,.75),(.67,.72),(.76,.87),(.85,.92),(1,1))
+    if distance <= profile[0][0]:
+        return -H
+    for (a, low), (b, high) in zip(profile, profile[1:]):
+        if distance <= b:
+            t = (distance-a)/(b-a)
+            return round(edge*(low+(high-low)*t))
+    return edge
+
+
 def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink):
     # Take the whole number row including its molded gutter. The new row has
     # no legends. Only its bottom bevels peek out from under the silver lining.
@@ -46,6 +60,10 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink):
     cells = row.resize((count*SCALE, H), RESAMPLE)
     strip.paste(cells, (LEFT, 0))
     strip.paste(cells.crop((0,0,px(columns-count),H)), (LEFT+count*SCALE,0))
+    torn = strip.copy()
+    # The keypad samples a sliver of chocolate outside the first square.
+    margin = bare.crop((px(seam)-12,px(first_y-.0325),px(seam),px(first_y+.9675)))
+    torn.paste(margin.resize((12,H),RESAMPLE),(LEFT-12,0))
     paper = sleeve.getpixel((px(.19), px(1.75)))
     sheen = -.006 if ink[0]>128 else .042
     field = print_field(paper,ink)
@@ -90,12 +108,27 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink):
                 glint=sin(x*.089+dy*.41)+.65*cos(x*.24-dy*.51)
                 value=round(202+24*glint) if dy<foil else 126
                 draw.point((x,edge+dy),fill=(max(0,value-8),value,min(255,value+5),255))
+        # Only the terminal cells of a five- or twelve-key run sample this
+        # version. Copy the existing foil lip onto the rising paper edge.
+        distance = min(u, abs(5-u), abs(count-u))
+        tip = torn_edge(distance, edge)
+        if tip >= edge:
+            torn.paste(strip.crop((x,0,x+1,H)),(x,0))
+        elif tip + foil >= 0:
+            if tip > 1:
+                torn.paste(strip.crop((x,0,x+1,tip-1)),(x,0))
+            lip = strip.crop((x,edge-1,x+1,edge+foil+1))
+            torn.paste(lip,(x,tip-1))
+    return strip, torn
+
+
+def keyboard_atlas(strip):
     atlas=Image.new("RGBA",(W,H))
     cuff=strip.crop((0,0,LEFT,H))
     atlas.paste(cuff)
-    atlas.paste(strip.crop((LEFT,0,end,H)).resize((END-LEFT,H),RESAMPLE),(LEFT,0))
+    atlas.paste(strip.crop((LEFT,0,strip.width,H)).resize((END-LEFT,H),RESAMPLE),(LEFT,0))
     atlas.paste(ImageOps.mirror(cuff).resize((W-END,H),RESAMPLE),(END,0))
-    return atlas,strip
+    return atlas
 
 
 def pad_header(strip, pad):
@@ -135,11 +168,13 @@ def bake():
     for flavor,bare in flavors.items():
         body=load(bare,NAMES["ansi"],(px(w),px(h)))
         sleeve=load(flavor,NAMES["left"],(px(lw),px(lh)))
-        strip,native=keyboard_header(body,sleeve,seam,keys[0][1],count,columns,ends,inks[flavor])
+        normal,torn=keyboard_header(body,sleeve,seam,keys[0][1],count,columns,ends,inks[flavor])
         pad=load(bare,NAMES["tartarus"],(px(pw),px(ph)))
-        atlas=Image.new("RGBA",(W,2*H))
-        atlas.paste(strip,(0,0)); atlas.paste(pad_header(native,pad),(0,H))
-        atlas.save(MEDIA/(flavor+"WrapperHeader.tga"))
+        atlas=Image.new("RGBA",(W,4*H))
+        for i,strip in enumerate((normal,torn)):
+            atlas.paste(keyboard_atlas(strip),(0,2*i*H))
+            atlas.paste(pad_header(strip,pad),(0,(2*i+1)*H))
+        atlas.save(MEDIA/(flavor+"WrapperHeaderEnds.tga"))
     # Render the horizontal roll at four times atlas size for antialiased spiral ends.
     svg = ROOT / "scripts" / "art" / "foil-roll.svg"
     png = subprocess.check_output(["rsvg-convert", "-z", "4", str(svg)])

@@ -166,8 +166,8 @@ def check_keyboard_wrapper(flavors,dimensions,keys):
 
 def check_wrapper_headers(inks,columns):
     for flavor, ink in inks.items():
-        with Image.open(ROOT/"Media"/(flavor+"WrapperHeader.tga")) as image:
-            assert image.size==(1024,256)
+        with Image.open(ROOT/"Media"/(flavor+"WrapperHeaderEnds.tga")) as image:
+            assert image.size==(1024,512)
             for col in range(columns):
                 x=round(96+800*(col+.5)/columns)
                 # The title and lock are printed in the upper field. The
@@ -179,6 +179,16 @@ def check_wrapper_headers(inks,columns):
                 strip=[image.getpixel((x,y)) for y in range(75,126)]
                 assert any(min(p[:3])>145 and max(p[:3])-min(p[:3])<=15 for p in strip), (flavor,"foil")
                 assert strip[-1][3]>230 and strip[-1][:3]!=image.getpixel((x,45))[:3], (flavor,"molded square")
+            # The open edge uncovers the top of the outer square. The rising
+            # foil meets the original paper field one key farther in.
+            for end,direction in ((0,1),(5,-1),(12,-1)):
+                for distance,paper_y,bare_y in ((.12,None,8),(.52,25,70),(.9,60,None)):
+                    x=round(96+800*(end+direction*distance)/columns)
+                    if paper_y is not None:
+                        assert image.getpixel((x,paper_y))==image.getpixel((x,256+paper_y)), (flavor,"torn paper field")
+                    if bare_y is not None:
+                        plain=image.getpixel((x,256+bare_y))
+                        assert plain[3]>240 and plain!=image.getpixel((x,bare_y)), (flavor,"exposed molded square")
             # The right-hand lock is printed over the added chocolate columns.
             for x in (832,849,867,886):
                 for y in (28,48,62):

@@ -343,7 +343,9 @@ function H.makeDeviceArt(deck)
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,1)
         art[name]:SetTexture(media.."FoilRoll")
     end
+    art.rollLeft:SetTexCoord(0,.125,0,1)
     art.rollBody:SetTexCoord(.125,.875,0,1)
+    art.rollRight:SetTexCoord(.875,1,0,1)
     art.leftStamp=deck:CreateTexture(nil,"BACKGROUND",nil,1)
     art.rightStamp=deck:CreateTexture(nil,"BACKGROUND",nil,1)
     return art
@@ -370,7 +372,8 @@ local function styleCaption(v)
     local right=keyboard and (v.joinRight and seam+l.dockPitch or
         on and v.wrappedRight and l.wrapWidth-.021 or seam+l.dockPitch+.12) or 5.68
     local lockX=right-(on and keyboard and v.wrappedRight and seam+.319 or .43)
-    local textX=math.max(left+.12,seam+.14)*u
+    if on and v.tornRight then lockX=right-1.20 end
+    local textX=math.max(left+(on and v.tornLeft and 1.05 or .12),seam+.14)*u
     local room=(v.joinRight and right*u-5 or lockX*u-lock:GetWidth()/2-2-gear:GetWidth()-4)-textX-8
     local label=v.layerLabel or "Base"
     if v.captionMode~=on then
@@ -396,43 +399,67 @@ local function styleCaption(v)
     lock:SetPoint("CENTER",v.deck,"TOPLEFT",lockX*u,center+inkY)
     lock:SetShown(not v.joinRight); gear:SetShown(not v.joinRight)
     title:SetWidth(0); title:SetText(label)
-    if title:GetStringWidth()>room then title:SetWidth(room) end
+    if title:GetStringWidth()>room then title:SetWidth(math.max(1,room)) end
     ui.paint(title,"SetTextColor",on and "wrapperInk" or (v.activeCaption and "hudAccent" or "hudMuted"))
     ui.paint(v.indicator,"SetColorTexture",on and "wrapperInk" or "hudAccent")
     v.indicator:SetAlpha(v.activeCaption and 1 or .3)
+end
+
+local function headerTears(art)
+    local leftContinues=art.joinLeft and art.leftBar and art.leftBar.wrapped
+    local rightContinues=art.joinRight and art.rightBar and art.rightBar.wrapped
+    return not (art.wrappedLeft or leftContinues),not (art.wrappedRight or rightContinues)
 end
 
 local function placeWrapperHeader(art,palette)
     local l,u=art.layout,art.units
     local on=art.showArtwork and art.wrapped
     art.paperHeader=on
-    local path=ui.media..palette.artwork.."WrapperHeader"
+    local path=ui.media..palette.artwork.."WrapperHeaderEnds"
     if art.headerPath~=path then
         art.headerPath=path
         for _,part in ipairs({art.headerPaper,art.leftFlap,art.rightFlap}) do part:SetTexture(path) end
     end
     art.headerPaper:SetShown(on)
     local keyboard=l.family=="keyboard"
-    art.leftFlap:SetShown(on and keyboard and not art.joinLeft)
-    art.rightFlap:SetShown(on and keyboard and not art.joinRight)
+    local tornLeft,tornRight=headerTears(art)
+    art.tornLeft,art.tornRight=tornLeft,tornRight
+    art.leftFlap:SetShown(on and keyboard and (art.wrappedLeft or tornLeft))
+    art.rightFlap:SetShown(on and (not keyboard or art.wrappedRight or tornRight))
+    local top=-H.wrapperHeaderHeight
     if on and keyboard then
         local x=l.seam
-        local top=-H.wrapperHeaderHeight
-        local left=art.wrappedLeft and .021 or x-.12
         local columns=art.wrappedRight and l.wrapWidth-2*x-l.bottomStagger or l.dockPitch
         local full=H.layouts.ansi
-        local atlasColumns=full.wrapWidth-2*full.seam
-        local right=art.wrappedRight and l.wrapWidth-.021 or x+columns+.12
-        region(art.headerPaper,art.deck,x,top,columns,1,u)
-        art.headerPaper:SetTexCoord(96/1024,(96+800*columns/atlasColumns)/1024,0,.5)
-        region(art.leftFlap,art.deck,left,top,x-left,1,u)
-        art.leftFlap:SetTexCoord(art.wrappedLeft and 0 or 86/1024,96/1024,0,.5)
-        region(art.rightFlap,art.deck,x+columns,top,right-x-columns,1,u)
-        if art.wrappedRight then art.rightFlap:SetTexCoord(896/1024,1,0,.5)
-        else art.rightFlap:SetTexCoord(96/1024,86/1024,0,.5) end
+        local origin=96/1024
+        local cell=(800/1024)/(full.wrapWidth-2*full.seam)
+        local first=tornLeft and 1 or 0
+        local last=tornRight and columns-1 or columns
+        region(art.headerPaper,art.deck,x+first,top,last-first,1,u)
+        art.headerPaper:SetTexCoord(origin+cell*first,origin+cell*last,0,.25)
+        if tornLeft then
+            region(art.leftFlap,art.deck,x,top,1,1,u)
+            art.leftFlap:SetTexCoord(origin,origin+cell,.5,.75)
+        elseif art.wrappedLeft then
+            region(art.leftFlap,art.deck,.021,top,x-.021,1,u)
+            art.leftFlap:SetTexCoord(0,origin,0,.25)
+        end
+        if tornRight then
+            region(art.rightFlap,art.deck,x+last,top,1,1,u)
+            art.rightFlap:SetTexCoord(origin+cell*last,origin+cell*columns,.5,.75)
+        elseif art.wrappedRight then
+            region(art.rightFlap,art.deck,x+columns,top,l.wrapWidth-.021-x-columns,1,u)
+            art.rightFlap:SetTexCoord(896/1024,1,0,.25)
+        end
     elseif on then
-        region(art.headerPaper,art.deck,0,-H.wrapperHeaderHeight,l.width,1.68,u)
-        art.headerPaper:SetTexCoord(0,1,.5,1)
+        -- The two ends of the sloping keypad roof can tear independently.
+        local half=l.width/2
+        region(art.headerPaper,art.deck,0,top,half,1.68,u)
+        region(art.rightFlap,art.deck,half,top,half,1.68,u)
+        local leftRow=tornLeft and .75 or .25
+        local rightRow=tornRight and .75 or .25
+        art.headerPaper:SetTexCoord(0,.5,leftRow,leftRow+.25)
+        art.rightFlap:SetTexCoord(.5,1,rightRow,rightRow+.25)
     end
     if art.header then styleCaption(art) end
 end
@@ -459,25 +486,11 @@ local function placeHems(art)
         else tex:SetTexCoord(u1,u2,bottom and .75 or .5,bottom and 1 or .75) end
     end
 end
-local function foilRollCaps(art)
-    -- Adjacent rolled wrappers meet on a plain section of the cylinder. A break
-    -- in the paper exposes a spiral at the end of each continuous run.
-    local left=art.joinLeft and art.leftBar and art.leftBar.wrapped or false
-    local right=art.joinRight and art.rightBar and art.rightBar.wrapped or false
-    if art.rollJoinsLeft~=left then
-        art.rollJoinsLeft=left
-        art.rollLeft:SetTexCoord(left and .125 or 0,left and .126 or .125,0,1)
-    end
-    if art.rollJoinsRight~=right then
-        art.rollJoinsRight=right
-        art.rollRight:SetTexCoord(right and .874 or .875,right and .875 or 1,0,1)
-    end
-end
-
 local function placeFoilRoll(art)
     local l=art.layout
     local visible=art.showArtwork and art.wrapped and l.family=="keyboard"
-    art.rollLeft:SetShown(visible); art.rollBody:SetShown(visible); art.rollRight:SetShown(visible)
+    art.rollBody:SetShown(visible)
+    art.rollLeft:SetShown(visible and art.wrappedLeft); art.rollRight:SetShown(visible and art.wrappedRight)
     if not visible then return end
     local seam=l.seam+l.bottomStagger
     local last=l.keys[#l.keys]
@@ -485,9 +498,10 @@ local function placeFoilRoll(art)
     local finish=art.joinRight and seam+l.dockPitch or (art.wrappedRight and l.wrapWidth-.64 or last.x+last.w+.17)
     local y,cap=l.height-rollOverlap,.50
     region(art.rollLeft,art.deck,start,y,cap,rollHeight,art.units)
-    region(art.rollBody,art.deck,start+cap,y,finish-start-2*cap,rollHeight,art.units)
+    local bodyStart=start+(art.wrappedLeft and cap or 0)
+    local bodyEnd=finish-(art.wrappedRight and cap or 0)
+    region(art.rollBody,art.deck,bodyStart,y,bodyEnd-bodyStart,rollHeight,art.units)
     region(art.rollRight,art.deck,finish-cap,y,cap,rollHeight,art.units)
-    foilRollCaps(art)
 end
 
 function H.paintBarEnds(art,palette)
@@ -555,11 +569,16 @@ function H.updateWrapHems()
     for _,v in ipairs(views) do
         if v.root:IsShown() and v.endPath and (v.leftBar or v.rightBar) then
             local left,right=v,v
-            while left.leftBar do left=left.leftBar end
-            while right.rightBar do right=right.rightBar end
-            local hem=v.showArtwork and left.wrappedLeft and right.wrappedRight
+            while left.leftBar and left.leftBar.wrapped do left=left.leftBar end
+            while right.rightBar and right.rightBar.wrapped do right=right.rightBar end
+            local hem=v.showArtwork and v.wrapped and left.wrappedLeft and right.wrappedRight
             v.topHem:SetShown(hem); v.bottomHem:SetShown(hem)
-            if v.rollBody:IsShown() then foilRollCaps(v) end
+            if v.paperHeader then
+                local tornLeft,tornRight=headerTears(v)
+                if v.tornLeft~=tornLeft or v.tornRight~=tornRight then
+                    placeWrapperHeader(v,ui.paletteFor(v.deck))
+                end
+            end
         end
     end
 end

@@ -106,7 +106,7 @@ for i,palette in ipairs(ui.themeOrder) do
                     sameColor(button.seal.tint,palette.wrapperInk)
                     sameColor(button.sealHighlight.tint,palette.wrapperInk)
                 end
-                assert(view.title.outline=="" and view.headerPaper.tex==ui.media..palette.artwork.."WrapperHeader")
+                assert(view.title.outline=="" and view.headerPaper.tex==ui.media..palette.artwork.."WrapperHeaderEnds")
             end
         end
         assert(held.depressed and held.pressedCap:IsShown() and H.live==activeSnapshot and env.overrides.F.target==binding and not H.pending)

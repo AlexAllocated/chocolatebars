@@ -39,7 +39,7 @@ local function checkView(v,id,name,wrapped)
     assert(v.settingsButton.seal:IsShown()==paper)
     color(v.settingsButton.icon.tint,paper and p.wrapperInk or p.hudInk)
     if paper then
-        assert(v.headerPaper.tex==ui.media..p.artwork.."WrapperHeader")
+        assert(v.headerPaper.tex==ui.media..p.artwork.."WrapperHeaderEnds")
         color(v.title.textColor,p.wrapperInk)
     end
     local b=v.tiles[1]
