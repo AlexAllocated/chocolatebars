@@ -201,7 +201,8 @@ function GetNumBindings()
 end
 function GetBinding(i)
     local name=bindingNames[i]
-    return name,"BINDING_HEADER_MISC",unpack(env.movementBindings[name])
+    local category=env.bindingCategories and env.bindingCategories[name] or "BINDING_HEADER_MISC"
+    return name,category,unpack(env.movementBindings[name])
 end
 function GetBindingKey(command) return unpack(env.movementBindings[command] or {}) end
 function GetBindingAction(key,overrides,context)

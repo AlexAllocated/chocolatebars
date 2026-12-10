@@ -24,6 +24,13 @@ local function bagItems()
     return rows
 end
 
+local function bindingCategoryName(category)
+    if type(category)~="string" then return nil end
+    -- A literal addon category may share its name with a frame or namespace.
+    local localized=_G[category]
+    return type(localized)=="string" and localized or category
+end
+
 local function keyBindings()
     local rows={}
     for i=1,GetNumBindings() do
@@ -31,7 +38,7 @@ local function keyBindings()
         if command and command~="" then
             local custom=C_KeyBindings.GetCustomBindingType(i)
             local keys=first and (second and first.." / "..second or first) or second or ""
-            rows[#rows+1]={id=command,name=GetBindingName(command),group=_G[category or ""] or category,
+            rows[#rows+1]={id=command,name=GetBindingName(command),group=bindingCategoryName(category),
                 detail=custom and "Use WoW Keybindings" or keys~="" and keys or "Unbound",disabled=custom~=nil}
         end
     end

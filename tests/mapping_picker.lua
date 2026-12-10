@@ -8,6 +8,10 @@ env.movementBindings={TOGGLESHEATH={"Z","F8"},TOGGLEUI={"ALT-Z"},TOGGLEAUTORUN={
 for i=1,14 do env.movementBindings["ACTIONBUTTON"..i]={} end
 env.bindingLabels={TOGGLESHEATH="Sheathe/Unsheathe",TOGGLEUI="Toggle User Interface",
     TOGGLEAUTORUN="Toggle Auto Run",TOGGLECURRENCY="Currency",MOVEFORWARD="Move Forward"}
+-- An addon's literal binding category can also be the name of its global namespace.
+_G.PickerTestAddon={}
+_G.BINDING_HEADER_MOVEMENT="Movement Keys"
+env.bindingCategories={TOGGLESHEATH="PickerTestAddon",MOVEFORWARD="BINDING_HEADER_MOVEMENT",TOGGLECURRENCY={}}
 env.bindingContexts={HOUSING_TOGGLEEDITOR="housing"}; env.customBindings={CUSTOM_VOICE=true}
 env.bags[0]={{itemID=77,stackCount=3,iconFileID=120}}; env.bags[5]={{itemID=77,stackCount=2,iconFileID=120},{itemID=88,stackCount=1,iconFileID=222}}
 env.bags[-1]={{itemID=99,stackCount=4,iconFileID=101}}
@@ -45,6 +49,9 @@ search(""); assert(not E.mappingRows[1]:IsShown() and E.pageText:GetText()=="No 
 press(E.mappingTabs[4]); assert(#E.catalog==22 and E.next.enabled and E.previous.enabled==false)
 press(E.next); assert(E.previous.enabled)
 assert(search("CUSTOM_VOICE").option.disabled)
+assert(search("pickertestaddon").option.id=="TOGGLESHEATH")
+assert(search("movement keys").option.id=="MOVEFORWARD")
+assert(not search("table:").option)
 search("currency"); assert(E.mappingPage==1 and row.option.detail=="Unbound" and row.icon.tex==H.ui.media.."Bindings")
 -- Picking a native command replaces the selected HandCaster mapping. Another layer survives.
 env.bindingSet=2

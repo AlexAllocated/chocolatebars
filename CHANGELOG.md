@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.21-dev
+
+- Fixed a crash opening Choose Mapping → Key Bindings when a category name resolves to a Lua table. Commands remain searchable when category text is unavailable.
+
 ## 0.2.20-dev
 
 - Keys for numbered action pages, Next Action Page and Previous Action Page now use the empty keycap appearance on the HUD and Settings diagram.
