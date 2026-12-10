@@ -1,5 +1,5 @@
 local _, H = ...
-local names = {"MainActionBar", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarRight",
+H.playerBarNames = {"MainActionBar", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarRight",
     "MultiBarLeft", "MultiBar5", "MultiBar6", "MultiBar7"}
 local holders = {}
 local watchedMain
@@ -8,7 +8,7 @@ local mainVisibility = "[vehicleui][canexitvehicle][overridebar][possessbar][sha
 -- Blizzard continues to manage the bars' own shown state, anchors and slots.
 -- A separate parent controls visibility without replacing their state drivers.
 function H.showBlizzardBars(show)
-    for _, name in ipairs(names) do
+    for _, name in ipairs(H.playerBarNames) do
         local bar = _G[name]
         if bar then
             local holder = holders[bar]

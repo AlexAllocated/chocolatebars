@@ -334,6 +334,18 @@ local function setupView(v,layout,s,fixed)
     for i=#layout.keys+1,#v.tiles do v.tiles[i]:Hide() end
     root:Show(); H.editView(v)
 end
+function H.forEachVisibleHUDAction(visit)
+    for _,v in ipairs(views) do
+        if v.root:IsVisible() then
+            for _,tile in ipairs(v.tiles) do
+                if tile.displayAction and tile:IsVisible() then
+                    local alpha=tile.face:GetEffectiveAlpha()
+                    if H.public(alpha) and alpha>0 then visit(tile.displayAction) end
+                end
+            end
+        end
+    end
+end
 function H.hideHUD()
     wipe(rangeTiles)
     for _,v in ipairs(views) do v.root:Hide() end

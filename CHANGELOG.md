@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.9-dev
+
+- The Blizzard spellbook highlights eligible spells missing from the on-screen HandCaster layers and visible Blizzard action buttons. Hidden bars and inactive pages no longer suppress the glow.
+
 ## 0.2.8-dev
 
 - Replace the Arrange button label with opposing arrows that become a gold checkmark while arranging abilities.

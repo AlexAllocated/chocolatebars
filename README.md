@@ -24,6 +24,8 @@ HandCaster hides Blizzard action bars 1–8 by default. **Show Blizzard bars** b
 
 HandCaster recognizes your WoW movement bindings on visible keyboard keys and captured Tartarus inputs. Directional movement shows an arrow beside the key label. By default, movement carries through all eight layers and the key rejects ability drops. Enable **Appearance → Modified movement keys** to assign an ability to a modified chord such as Shift+W. Base W stays protected, and each unassigned modifier combination still moves.
 
+While HandCaster is enabled, the Blizzard spellbook highlights eligible spells missing from both the visible HUD and visible Blizzard action buttons. A changing HUD counts the layer currently on screen. In separate layer mode, every shown layer counts. Spells on hidden Blizzard bars, other action-bar pages or the other keyboard half can still glow.
+
 A keyboard ability uses the key's own letter or digit unless you capture a different input. Ordinary ability keys reserve all eight combinations, with empty layers silent. Device input mappings are account-wide and ability assignments are character-specific. If a WoW rebind puts movement on an assigned key, HandCaster keeps the saved ability and shows it again when that chord is available.
 
 ## Development
@@ -38,6 +40,7 @@ lua5.1 tests/interactions.lua
 lua5.1 tests/blizzard_bars.lua
 lua5.1 tests/movement.lua
 lua5.1 tests/arrange.lua
+lua5.1 tests/spellbook.lua
 python3 scripts/package.py
 ```
 

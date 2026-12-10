@@ -29,6 +29,12 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 3. Change a WoW movement binding to an already assigned visible key. Check the HUD and Settings diagram immediately. Change the binding back and verify the ability returns. Repeat with a captured Tartarus input and each keyboard half.
 4. Hover over the two-arrow HUD icon to check its tooltip, then click it. Drag to an empty key, then swap two occupied keys. Start a Base drag and hold Shift before dropping. Try dropping outside the HUD or onto a protected movement key. Confirm the original assignment survives both canceled drops. Click the gold checkmark and confirm the arrows return, then click the moved spell to cast. In separate views, drag between Base and Shift. Repeat on Forever and Retail.
 
+## Spellbook placement highlights
+
+Open the Blizzard spellbook with a learned spell assigned only to a hidden Blizzard bar. The spell should glow. Drop it onto a visible HandCaster key to clear the glow. Switch modifier layers in changing mode, then show and hide fixed layers and switch keyboard halves. In each case, check the spell against the keys currently on screen. Show a Blizzard bar containing the same spell, then hide it or page away. Repeat on Forever with an older spell rank and on Retail with a passive spell.
+
+To exercise the actual Blizzard glow code offline, run `lua5.1 tests/spellbook.lua /path/to/Blizzard_SpellBookItem.lua /path/to/ActionButtonUtilOverrides.lua` with each client's exported files.
+
 ## Action bars and Edit Mode size
 
 On a fresh or upgraded profile, enable HandCaster and verify that the main player bar and enabled multibars disappear. Choose **Show Blizzard bars** with HandCaster running, then hide them again. Disable HandCaster and check that previously disabled Blizzard bars stay disabled. Test a vehicle with its exit control and a quest extra action.

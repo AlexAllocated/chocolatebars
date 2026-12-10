@@ -78,6 +78,7 @@ function methods:SetBackdropBorderColor(...) self.borderColor={...} end
 function methods:GetStringWidth() return #(self.text or "")*6 end
 function methods:SetValue(v) self.value=v; if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self,v) end end
 function methods:GetBottom() return 70 end
+function methods:GetEffectiveAlpha() return (self.alpha or 1)*(self.parent and self.parent:GetEffectiveAlpha() or 1) end
 function methods:GetEffectiveScale() return self.scale end
 function methods:ShowHighlighted() self.selected=false; self:Show() end
 function methods:ShowSelected() self.selected=true; self:Show() end

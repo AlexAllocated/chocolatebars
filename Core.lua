@@ -8,7 +8,7 @@ local function apply()
     local layout,inputs,records=H.current()
     if H.live and (layout~=H.live.layout or not H.db.enabled) then H.setArranging(false) end
     local effective=H.effectiveInputs(layout,inputs,records)
-    H.live={layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records),
+    H.live={enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records),
         inactive=H.db.inactive,allowModifiedMovement=H.db.allowModifiedMovement}
     H.rebind(layout,H.live.inputs,H.live.records,H.db.enabled)
     H.layoutHUD(layout,H.viewSettings(H.db.layout))
@@ -28,6 +28,7 @@ function H.apply()
         message("Setup failed and bindings were released. "..tostring(why))
         geterrorhandler()(why)
     end
+    H.refreshSpellBook()
     return ok,why
 end
 local function refreshSoon(refreshSettings)
@@ -68,6 +69,7 @@ local function start()
     registerCommands()
     H.registerEditor()
     H.registerEditMode()
+    H.attachSpellBook()
     H.apply()
     if not H.char.welcomed then
         message("Type /handcaster to choose a device and map your first control.")
@@ -79,6 +81,7 @@ local function start()
 end
 local function onEvent(_,event,name)
     if event=="ADDON_LOADED" then
+        if name=="Blizzard_PlayerSpells" and H.started then H.attachSpellBook() end
         if name=="Blizzard_EditMode" and H.started then H.attachEditManager() end
         if name=="Blizzard_ActionBar" and H.started then H.refreshForms(); H.apply() end
         if name~=addon then return end
@@ -92,7 +95,7 @@ local function onEvent(_,event,name)
         elseif event=="CURSOR_CHANGED" then H.cursorChanged()
         elseif event=="UPDATE_BINDINGS" then
             if H.refreshMovementBindings() then H.apply(); H.refreshEditor() end
-        elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(false)
+        elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(false); H.refreshSpellBook()
         elseif event=="PLAYER_REGEN_DISABLED" then
             H.setArranging(false); H.stopDragging(); H.cancelCapture(); H.endEditing()
         elseif event=="PLAYER_REGEN_ENABLED" then
