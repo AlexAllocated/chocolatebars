@@ -91,7 +91,8 @@ local function removeOffLayer()
     local cursor=H.cursorPayload()
     H.cancelAbilityDrag()
     if not from.id or (cursor and not H.sameCursorPayload(from.cursor,cursor)) or not currentSource(from) then return end
-    local ok,msg=H.assignAbility(from.id,from.layer,nil,from.stance)
+    local replacement=H.vacatedCellValue(from.records[from.id],from.layer,from.stance)
+    local ok,msg=H.assignAbility(from.id,from.layer,replacement,from.stance)
     if ok then
         local layout=H.current()
         msg="Removed "..H.actionLabel(from.action).." from "..H.layerName(from.layer,from.stance).." "..layout.byID[from.id].label.."."
@@ -169,12 +170,12 @@ function H.dropAbilityOn(tile,releaseLayer)
     local layer=tile.fixedLayer or tile.widget.routes[releaseLayer or H.layerNow()]
     local stance=layer==1 and (tile.fixedLayer and tile.displayStance or H.currentStance()) or 0
     if from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
+    local swapped=H.cellAction(records[tile.key.id],layer,stance)~=nil
     local ok,why=H.canAssign(layout,inputs,records,from.id,from.layer)
     if ok then
         ok,why=H.transferAbility(from.id,from.layer,tile.key.id,layer,"swap",from.stance,stance)
     end
     if ok then
-        local swapped=H.cellAction(H.record(from.id),from.layer,from.stance)~=nil
         local verb=swapped and "Swapped" or "Moved"
         local function cell(id,n,form) return H.layerName(n,form).." "..layout.byID[id].label end
         why=verb.." "..cell(from.id,from.layer,from.stance)..(swapped and " with " or " to ")..cell(tile.key.id,layer,stance).."."

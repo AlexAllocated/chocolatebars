@@ -247,17 +247,24 @@ local function more(b)
                 items[#items+1]={kind:gsub("^%l",string.upper).." assignment",function() startTransfer(kind) end,help=transferHelp[kind]}
             end
         end
-        items[#items+1]={E.selectedAction and "Remove ability" or "Remove saved ability",function() local _,msg=H.assignAbility(E.id,E.layer,nil,stance); say(msg); refresh() end,
-            help=stance~=0 and "Leave this key empty in the selected stance, including when Default Base has an ability. Use default Base restores inheritance."
-                or "Remove the saved ability from this key on the selected layer. A previously cleared WoW shortcut must be reassigned in Keybindings to use it again."}
+        if stance==0 then
+            items[#items+1]={E.selectedAction and "Remove ability" or "Remove saved ability",function()
+                local _,msg=H.assignAbility(E.id,E.layer,nil,stance); say(msg); refresh()
+            end,help="Remove the saved ability from this key on the selected layer. A previously cleared WoW shortcut must be reassigned in Keybindings to use it again."}
+        end
     end
-    if stance~=0 and record.stances and record.stances[stance]~=nil then
-        items[#items+1]={"Use default Base",function()
-            local _,msg=H.commitAssignments({{E.id,record.stances[stance] and 1 or nil}},function()
-                record.stances[stance]=nil; return true
-            end)
-            say(msg); refresh()
-        end,help="Remove this stance override so the key follows its Default Base assignment, including future changes to Base."}
+    if stance~=0 then
+        local override=record.stances and record.stances[stance]
+        if override~=nil then
+            items[#items+1]={"Remove stance override",function()
+                local _,msg=H.assignAbility(E.id,1,nil,stance); say(msg); refresh()
+            end,help="Restore the ability on Default Base for this key. The stance follows future changes to Default Base. If Base is empty, the key becomes empty."}
+        end
+        if record[1] and override~=false then
+            items[#items+1]={"Leave empty in this stance",function()
+                local _,msg=H.assignAbility(E.id,1,false,stance); say(msg); refresh()
+            end,help="Hide the Default Base ability on this key in the selected stance. Remove the stance override to use Default Base again."}
+        end
     end
     items[#items+1]={"Clear input binding",function()
         local _,msg=H.commitAssignments(assignedCells(E.id,record),function() return H.map(E.id,nil) end)
@@ -865,7 +872,7 @@ refresh=function()
         local hint=a and H.layers[E.layer].name or "From your bar or spellbook"
         if stance~=0 then
             local variant=r and r.stances and r.stances[stance]
-            hint=variant~=nil and "Stance override" or "Uses default Base"
+            hint=variant==false and "Empty in this stance" or variant and "Stance override" or "Uses default Base"
         end
         E.dropHint:SetText(move and "Movement protected" or binding and "Drop to replace shortcut" or modifier and "All modifier layers" or hint)
         if move and move.direction then

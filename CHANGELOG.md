@@ -2,6 +2,8 @@
 
 ## 0.7.2-dev
 
+- Removing a stance override in Key mappings or dragging it away in Arrange restores the current Default Base ability. Choose **Leave empty in this stance** to hide the inherited ability.
+
 - Native shortcut symbols and movement arrows now fit inside the same molded keytops as mapped spell icons.
 
 - Added cheesecake-swirled Brownie and white chocolate Macadamia flavors with molded keytops, fitted action icons and ingredient stamps.

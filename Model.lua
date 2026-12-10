@@ -215,6 +215,13 @@ function H.cellAction(record,layer,stance)
     end
     return record[layer]
 end
+-- Dragging away an inherited ability hides it in that stance. Vacating an
+-- override instead removes its entry, revealing the current Default Base.
+function H.vacatedCellValue(record,layer,stance)
+    if record and layer==1 and stance and stance~=0 and record[1]
+        and (not record.stances or record.stances[stance]==nil) then return false end
+    return nil
+end
 local function hasStanceAction(record)
     if record and record.stances then
         for stance,action in pairs(record.stances) do
@@ -310,10 +317,15 @@ function H.put(id,layer,action,stance)
     end
     local scoped=layer==1 and stance and stance~=0
     if scoped and not H.stanceNames[stance] then return nil,"This stance is no longer available." end
+    if action==false and not scoped then return nil,"Only a stance can hide an inherited ability." end
     local record=tableAt(records,id)
     if action and layer==1 and H.moves[record.move] and H.moves[record.move].utility then record.move=nil end
     if scoped then
-        tableAt(record,"stances")[stance]=action or false
+        if action~=nil then
+            tableAt(record,"stances")[stance]=action
+        elseif record.stances then
+            record.stances[stance]=nil
+        end
     else
         record[layer]=action
     end
@@ -350,9 +362,11 @@ function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance)
         local ok, why = H.canAssign(layout, inputs, records, from, fromLayer)
         if not ok then return nil, why end
     end
+    local replacement=H.vacatedCellValue(records[from],fromLayer,fromStance)
+    if kind=="swap" and b then replacement=b end
     local ok, why = H.put(to,toLayer,a,toStance)
     if not ok then return nil,why end
-    if kind ~= "copy" then H.put(from,fromLayer,kind=="swap" and b or nil,fromStance) end
+    if kind ~= "copy" then return H.put(from,fromLayer,replacement,fromStance) end
     return true
 end
 

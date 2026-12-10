@@ -176,7 +176,7 @@ end
 function H.assignAbility(id,layer,action,stance)
     local _,_,records=H.current()
     local ownsChord=action or H.cellAction(records[id],layer,stance)
-    return H.commitAssignments({{id,ownsChord and layer,new=action~=nil}},function() return H.put(id,layer,action,stance) end)
+    return H.commitAssignments({{id,ownsChord and layer,new=not not action}},function() return H.put(id,layer,action,stance) end)
 end
 
 function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance)

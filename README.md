@@ -36,7 +36,7 @@ During a vehicle, possession or override page, assigned keys that replaced main-
 
 Enter a learned stance or form, release your modifiers, and drop an ability onto a Base key outside combat. For example, put an ability on **F** in Bear Form. Leaving Bear Form restores the default **F** assignment. Shift+F and the other modifier layers are shared across stances.
 
-In **Settings → AddOns → ChocolateBars → Key mappings**, select **Base** and open the stance dropdown beside it. Choose a learned form to edit it directly, **Default Base** to edit what forms inherit, or **Follow current stance** to edit the form you enter. In a stance, **Options → Remove ability** empties just that stance’s key. **Options → Use default Base** restores inheritance. Stance changes take effect on HUD clicks and keyboard presses during combat.
+In **Settings → AddOns → ChocolateBars → Key mappings**, select **Base** and open the stance dropdown beside it. Choose a learned form to edit it directly, **Default Base** to edit what forms inherit, or **Follow current stance** to edit the form you enter. **Options → Remove stance override** restores the current Default Base ability for that key, as does dragging the override away in Arrange. **Leave empty in this stance** hides the Base ability for that form. Stance changes take effect on HUD clicks and keyboard presses during combat.
 
 ## Configure the HUD
 

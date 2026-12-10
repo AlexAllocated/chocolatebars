@@ -72,7 +72,7 @@ Put a spell or item on cooldown and toggle **Show Numbers for Cooldowns** under 
 
 ## Stance-specific Base keys
 
-Assign different abilities to Default Base F and Bear Form F, plus a third to Shift+F. Change forms before and during combat. Check the icon, spellbook glow, keypress and mouse click in each form. In separate bars, hold Shift and click the Base bar. Remove Bear Form’s assignment and check the empty key, then use **Use default Base** to restore inheritance. Repeat with a remapped keyboard key and another learned stance. Reload to check persistence.
+Assign different abilities to Default Base F and Bear Form F, plus a third to Shift+F. Change forms before and during combat. Check the icon, spellbook glow, keypress and mouse click in each form. In separate bars, hold Shift and click the Base bar. Choose **Remove stance override** for Bear Form and verify F shows and casts the Default Base ability. Change Default Base F and verify Bear follows it. Choose **Leave empty in this stance**, check that F is empty in Bear, then remove that override to restore inheritance again. Repeat with a remapped keyboard key and another learned stance. Reload to check persistence.
 
 ## Queued spell highlight
 

@@ -194,7 +194,7 @@ assert(H.put("F",1,{kind="item",id=77},3402))
 assert(H.put("F",1,{kind="macro",id="Buff"},3401))
 assert(H.put("G",1,{kind="spell",id=7011},3401))
 assert(H.put("H",1,{kind="spell",id=8501}))
-assert(H.put("H",1,nil,3402))
+assert(H.put("H",1,false,3402))
 assert(H.apply())
 local function tile(id,fixed)
     for v in pairs(H.editMode.handles) do
@@ -231,6 +231,17 @@ env.stanceSlot=1; env.widgetLayout(H,true); assert(H.apply())
 env.mods=1; env.event("MODIFIER_STATE_CHANGED")
 verify(tile("F",1),false,"item","item:77")
 verify(tile("F",2),false,"spell",7001)
+-- Removing the item override stages the restored Base spell in combat and
+-- both native click paths pick it up once the secure buttons are rebuilt.
+env.mods=0; env.event("MODIFIER_STATE_CHANGED")
+env.combat=true; env.event("PLAYER_REGEN_DISABLED")
+assert(H.assignAbility("F",1,nil,3402))
+verify(env.overrides.F.target,true,"item","item:77")
+verify(tile("F",1),false,"item","item:77")
+env.combat=false; env.event("PLAYER_REGEN_ENABLED")
+verify(env.overrides.F.target,true,"spell",8501)
+verify(tile("F",1),false,"spell",8501)
+assert(H.assignAbility("F",1,{kind="item",id=77},3402))
 -- Mix Shift and Ctrl on a secondary widget. Mouse clicks use the
 -- shown layer even on the dimmed widget, including Base stance actions.
 local group=H.viewSettings(H.db.layout)
