@@ -61,7 +61,7 @@ end
 local function slash(msg)
     if msg:lower():match("^%s*status%s*$") then
         local version,build,_,interface=GetBuildInfo()
-        message(("%s (%s), interface %s. Layout: %s. Slabs: %d. Overrides: %d. Pending edits: %s."):format(
+        message(("%s (%s), interface %s. Layout: %s. Bars: %d. Overrides: %d. Pending edits: %s."):format(
             version,build,interface,H.layouts[H.db.layout].name,#H.viewSettings(H.db.layout).widgets,H.boundCount or 0,tostring(not not H.pending)))
     else H.openEditor() end
 end
@@ -137,6 +137,7 @@ local function onEvent(_,event,name,...)
         elseif event=="UPDATE_BINDINGS" then
             H.refreshMouseoverCasting()
             if H.refreshNativeBindings() then H.apply(); H.refreshEditor() end
+        elseif event=="UI_SCALE_CHANGED" or event=="DISPLAY_SIZE_CHANGED" then H.queueLayoutRefresh()
         elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(true); H.refreshSpellBook(); H.refreshEditor()
         elseif event=="PLAYER_REGEN_DISABLED" then
             H.refreshMappingPicker(event); H.setArranging(false); H.cancelCapture(); H.endEditing()
@@ -169,7 +170,7 @@ local function onEvent(_,event,name,...)
 end
 frame:SetScript("OnEvent",onEvent)
 for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
-    "EDIT_MODE_LAYOUTS_UPDATED","PLAYER_SPECIALIZATION_CHANGED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","SPELL_TEXT_UPDATE","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
+    "EDIT_MODE_LAYOUTS_UPDATED","UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED","PLAYER_SPECIALIZATION_CHANGED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","SPELL_TEXT_UPDATE","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
     "UPDATE_SHAPESHIFT_FORM","UPDATE_SHAPESHIFT_FORMS","ACTIONBAR_UPDATE_STATE","CURRENT_SPELL_CAST_CHANGED","SPELL_UPDATE_ICON",
     "SPELL_UPDATE_USABLE","ACTIONBAR_UPDATE_USABLE","BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","PLAYER_TARGET_CHANGED",
     "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD","LOSS_OF_CONTROL_ADDED","LOSS_OF_CONTROL_UPDATE",

@@ -20,7 +20,7 @@ end
 local function mods(n) env.mods=n-1; env.event("MODIFIER_STATE_CHANGED") end
 H.openEditor(); click(E.widgetTab)
 local base=g.widgets[1]
-assert(#g.widgets==1 and E.widgetTitle:GetText()=="Base slab" and not E.widgetRemove:IsEnabled())
+assert(#g.widgets==1 and E.widgetTitle:GetText()=="Base bar" and not E.widgetRemove:IsEnabled())
 click(E.widgetAdd)
 local side=g.widgets[2]
 assert(not view(side) and not E.widgetMove:IsEnabled() and not E.widgetLayers[1]:IsEnabled())
@@ -75,4 +75,4 @@ H.db.layout="right"; assert(H.apply())
 assert(#H.viewSettings("right").widgets==1 and H.viewSettings("right").widgets[1].home==1)
 H.db.layout="left"; assert(H.apply())
 assert(view(g.widgets[2]).displayLayer==2)
-print("Passed Base fallback, mixed slab layers, exact chords, shared bindings, drops, themes, ownership transfer, combat deferral, removal, reload and profile placement.")
+print("Passed Base fallback, mixed bar layers, exact chords, shared bindings, drops, themes, ownership transfer, combat deferral, removal, reload and profile placement.")

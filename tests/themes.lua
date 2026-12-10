@@ -151,8 +151,10 @@ for _,palette in ipairs(ui.themeOrder) do
         for layout,name in pairs({ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="TartarusV2"}) do
             H.db.layout=layout
             assert(H.apply()); H.refreshEditor()
-            assert(views[1].shell.tex==prefix..name and E.art.shell.tex==prefix..name)
-            assert(views[1].tiles[1].pressedCap.tex==prefix..name.."Down")
+            local body=layout=="right" and ui.media..palette.bare or prefix
+            assert(views[1].shell.tex==body..name and E.art.shell.tex==body..name)
+            assert(not not views[1].wrappedRight==(layout=="right" and wrapped))
+            assert(views[1].tiles[1].pressedCap.tex==body..name.."Down")
             if layout=="tartarus" then
                 assert(views[1].palm:IsShown() and views[1].palm.tex==prefix.."TartarusPalm")
                 assert(E.art.palm:IsShown() and E.art.palm.tex==views[1].palm.tex)

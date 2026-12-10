@@ -183,7 +183,7 @@ local function layerMenu(b)
     local items={}
     for n,l in ipairs(H.layers) do
         local gesture=n==1 and "when no modifier is held" or ("while holding "..l.name)
-        local purpose=E.tab=="appearance" and "Choose the flavor and wrapper used by every slab showing this layer."
+        local purpose=E.tab=="appearance" and "Choose the flavor and wrapper used by every bar showing this layer."
             or "Select a control on the diagram to edit its assignment on this layer."
         items[#items+1]={l.name,function() E.layer=n; E.confirm=nil; say(""); refresh() end,n==E.layer,
             help="This layer is active "..gesture..". "..purpose}
@@ -382,10 +382,13 @@ local function updateCanvas(layout,inputs,records,stance)
     anchor(E.canvas,E.controls,0,0,width,height)
     E.canvasArt:SetSize(width,height)
     local deviceHeight=H.deviceHeight(layout)
-    local units=math.min((width-22)/layout.width,(height-18)/deviceHeight)
-    E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER"); E.deck:SetSize(layout.width*units,deviceHeight*units)
+    local bar=H.barForLayer(H.viewSettings(H.db.layout),E.layer)
+    local side=H.wrapSide(bar,H.db.layout)
+    local previewWidth=layout.width+(H.db.artwork and side~="left" and 1.10 or 0)
+    local units=math.min((width-22)/previewWidth,(height-18)/deviceHeight)
+    E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER"); E.deck:SetSize(previewWidth*units,deviceHeight*units)
     ui.showDeviceLayer(E.deck,E.layer)
-    H.deviceArt(E.deck,E.art,layout,units)
+    H.deviceArt(E.deck,E.art,layout,units,bar)
     for i,k in ipairs(layout.keys) do
         local b=E.keys[i]
         if not b then
@@ -523,17 +526,17 @@ local function buildAppearance()
         ui.helpLabel(label,button)
         return ui.help(button,title,help)
     end
-    E.layerFlavor=layerChoice(67,"Flavor override",themeMenu,"Choose a flavor for this layer on every device and character. Slabs use the flavor of the layer they display. Use global flavor follows the global setting.")
-    E.layerWrapper=layerChoice(94,"Wrapper override",wrapperMenu,"Choose Wrapped or Unwrapped for this layer, independently of its flavor. Use global wrapper follows the global setting. Slabs switch wrappers as their displayed layer changes. Turning off Device artwork hides the wrapper and preserves this choice.")
-    E.inactiveSlider=slider(global,inactiveOpacityY,"Inactive slab opacity",.2,1,.05,function() return H.db.inactive end,
+    E.layerFlavor=layerChoice(67,"Flavor override",themeMenu,"Choose a flavor for this layer on every device and character. Bars use the flavor of the layer they display. Use global flavor follows the global setting.")
+    E.layerWrapper=layerChoice(94,"Wrapper override",wrapperMenu,"Choose Wrapped or Unwrapped for this layer, independently of its flavor. Use global wrapper follows the global setting. Bars switch wrappers as their displayed layer changes. Turning off Device artwork hides the wrapper and preserves this choice.")
+    E.inactiveSlider=slider(global,inactiveOpacityY,"Inactive bar opacity",.2,1,.05,function() return H.db.inactive end,
         function(v) H.db.inactive=v; H.applyAppearance() end,
-        "Dim slabs when the current modifier combination is outside their assigned layers. Each slab's own opacity still applies.")
-    ui.button(layer,16,145,314,30,"Configure slabs",function() selectTab("slabs") end,nil,
-        "Choose which slabs display each layer. Position, size and opacity belong to the slab.")
+        "Dim bars when the current modifier combination is outside their assigned layers. Each bar's own opacity still applies.")
+    ui.button(layer,16,145,314,30,"Configure bars",function() selectTab("bars") end,nil,
+        "Choose which bars display each layer. Position, size and opacity belong to the bar.")
     ui.text(positions,16,4,314,26,17,"accent","Edit Mode layout")
     ui.text(positions,16,30,314,19,12,"muted","Positions for this device in the current profile.")
-    ui.button(positions,16,54,169,29,"Move in Edit Mode",function() H.openEditMode() end,"primary","Open Blizzard Edit Mode outside combat. Select and drag a ChocolateBars slab to move it, or use its Size buttons. Position and size are saved with the active Edit Mode profile.")
-    ui.button(positions,194,54,136,29,"Reset positions",function() H.resetEditPositions(); saved(true) end,nil,"Immediately return every slab for this device to their default positions in the current Edit Mode profile. Their sizes and key mappings are preserved.")
+    ui.button(positions,16,54,169,29,"Move in Edit Mode",function() H.openEditMode() end,"primary","Open Blizzard Edit Mode outside combat. Select and drag a ChocolateBars bar to move it, or use its Size buttons. Position and size are saved with the active Edit Mode profile.")
+    ui.button(positions,194,54,136,29,"Reset positions",function() H.resetEditPositions(); saved(true) end,nil,"Immediately return every bar for this device to their default positions in the current Edit Mode profile. Their sizes and key mappings are preserved.")
 end
 local pageSize=5
 local function selectedWidget()
@@ -545,11 +548,11 @@ local function buildWidgets()
     local f=E.widgets
     local list=ui.box(f,0,0,256,366,"deep")
     local d=ui.box(f,266,0,438,366,"deep"); E.widgetDetails=d
-    ui.text(list,12,8,128,29,18,"accent","HUD slabs")
-    E.widgetAdd=ui.button(list,148,9,96,26,"Add slab",function()
+    ui.text(list,12,8,128,29,18,"accent","HUD bars")
+    E.widgetAdd=ui.button(list,148,9,96,26,"Add bar",function()
         H.addWidget(H.db.layout)
         E.widgetIndex=#H.viewSettings(H.db.layout).widgets; saved(true)
-    end,"primary","Add a slab, choose its layers, then place it in Edit Mode. Slabs share your existing mappings.")
+    end,"primary","Add a bar, choose its layers, then place it in Edit Mode. Bars share your existing mappings.")
     E.widgetRows={}
     for i=1,pageSize do
         local row=ui.button(list,12,46+(i-1)*49,232,44,"",function(self)
@@ -560,15 +563,15 @@ local function buildWidgets()
     end
     E.widgetPrev=ui.button(list,12,316,108,28,"Previous",function()
         E.widgetIndex=math.max(1,E.widgetIndex-pageSize); refresh()
-    end,nil,"Show the preceding page of slabs.")
+    end,nil,"Show the preceding page of bars.")
     E.widgetNext=ui.button(list,136,316,108,28,"Next",function()
         local _,g=selectedWidget(); E.widgetIndex=math.min(#g.widgets,E.widgetIndex+pageSize); refresh()
-    end,nil,"Show the next page of slabs.")
+    end,nil,"Show the next page of bars.")
     E.widgetTitle=ui.text(d,14,7,240,30,18,"accent")
     E.widgetRemove=ui.button(d,320,8,104,25,"Remove",function()
         local _,g=selectedWidget(); H.removeWidget(g,E.widgetIndex); saved(true)
-    end,"quiet","Return all its layers to the Base slab and remove this display. Your spells and bindings stay available.")
-    E.widgetLayerLabel=ui.text(d,14,45,408,22,14,"ink","Layers on this slab")
+    end,"quiet","Return all its layers to the Base bar and remove this display. Your spells and bindings stay available.")
+    E.widgetLayerLabel=ui.text(d,14,45,408,22,14,"ink","Layers on this bar")
     E.widgetLayers={}
     for n,layer in ipairs(H.layers) do
         E.widgetLayers[n]=ui.button(d,14+((n-1)%2)*208,70+math.floor((n-1)/2)*27,202,25,layer.name,function()
@@ -576,9 +579,9 @@ local function buildWidgets()
             if H.toggleWidgetLayer(g,w,n) then saved(true) end
         end,"quiet",function()
             local w,g=selectedWidget()
-            if n==1 then return "Base always belongs to the Base slab." end
-            if w==g.widgets[1] then return "Unassigned layers appear here. Select "..layer.name.." to return it to the Base slab." end
-            return "Select "..layer.name.." to move it here. Deselect it to return it to the Base slab."
+            if n==1 then return "Base always belongs to the Base bar." end
+            if w==g.widgets[1] then return "Unassigned layers appear here. Select "..layer.name.." to return it to the Base bar." end
+            return "Select "..layer.name.." to move it here. Deselect it to return it to the Base bar."
         end)
         local b=E.widgetLayers[n]
         b.check=b:CreateTexture(nil,"ARTWORK")
@@ -592,22 +595,34 @@ local function buildWidgets()
         local items={}
         for n,l in ipairs(H.layers) do
             if H.ownsLayer(g,w,n) then items[#items+1]={l.name,function() w.home=n; saved(true) end,n==w.home,
-                help="Display "..l.name.." when none of this slab's modifier layers is active."} end
+                help="Display "..l.name.." when none of this bar's modifier layers is active."} end
         end
         menu(button,items)
     end,"dropdown","Choose the layer shown while another modifier combination is active. Mouse clicks and drops use the layer shown.")
     ui.helpLabel(label,E.widgetHome)
     E.viewSliders=CreateFrame("Frame",nil,d); anchor(E.viewSliders,d,0,220,346,101)
     E.widgetSliders={
-        slider(E.viewSliders,0,"Slab size",H.minViewScale,H.maxViewScale,H.viewScaleStep,
+        slider(E.viewSliders,0,"Bar size",H.minViewScale,H.maxViewScale,H.viewScaleStep,
             function() local w=selectedWidget(); return H.viewScale(w) end,
             function(v) local w=selectedWidget(); H.setViewScale(w,v) end,
-            "Scale this slab and its key labels, icons and cooldowns in the current Edit Mode profile."),
-        slider(E.viewSliders,48,"Slab opacity",.3,1,.05,function() local w=selectedWidget(); return w.opacity end,
+            "Scale this bar and its key labels, icons and cooldowns in the current Edit Mode profile. Joined bars resize together."),
+        slider(E.viewSliders,48,"Bar opacity",.3,1,.05,function() local w=selectedWidget(); return w.opacity end,
             function(v) local w=selectedWidget(); w.opacity=v; H.applyAppearance() end,
-            "Adjust this slab's opacity on all its layers. Inactive opacity can dim it further.")}
+            "Adjust this bar's opacity on all its layers. Inactive opacity can dim it further.")}
+    local ends=ui.text(d,212,324,94,29,13,"ink","Wrapper ends")
+    E.wrapSide=ui.button(d,309,324,115,29,"",function(button)
+        local w=selectedWidget()
+        local choices={}
+        for _,side in ipairs({"left","right","both"}) do
+            local label=side:gsub("^%l",string.upper)
+            choices[#choices+1]={label,function() w.wrapSide=side; saved(true) end,H.wrapSide(w,H.db.layout)==side,
+                help="Wrap "..(side=="both" and "both ends" or "the "..side.." end").." when the displayed layer uses a wrapper."}
+        end
+        menu(button,choices)
+    end,"dropdown","Choose the wrapped ends of this bar. Both connects the cuffs with thin top and bottom folds. Joined edges uncover automatically. The right-hand keyboard starts wrapped on the right.")
+    ui.helpLabel(ends,E.wrapSide)
     E.widgetMove=ui.button(d,14,324,190,29,"Move in Edit Mode",function() local w=selectedWidget(); H.openEditMode(w) end,"primary",
-        "Open Blizzard Edit Mode and select this slab to drag, nudge or resize it in the current profile.")
+        "Open Edit Mode and drag this bar near either side of another to snap their rows together. Drag the attached bar away to separate it.")
 end
 local function refreshWidgets()
     local w,g=selectedWidget()
@@ -625,7 +640,7 @@ local function refreshWidgets()
     E.widgetPrev:SetShown(start>0); E.widgetNext:SetShown(start+pageSize<#g.widgets)
     local base=w==g.widgets[1]
     E.widgetRemove:SetEnabled(not base)
-    E.widgetLayerLabel:SetText(base and "Base and layers without another slab" or "Layers on this slab")
+    E.widgetLayerLabel:SetText(base and "Base and layers without another bar" or "Layers on this bar")
     E.widgetTitle:SetText(H.widgetName(E.widgetIndex))
     for n,b in ipairs(E.widgetLayers) do
         local owned=H.ownsLayer(g,w,n)
@@ -633,6 +648,7 @@ local function refreshWidgets()
         b.check:SetShown(owned)
     end
     local home=H.widgetHome(g,w)
+    E.wrapSide:Label((H.wrapSide(w,H.db.layout):gsub("^%l",string.upper)))
     E.widgetMove:SetEnabled(home~=nil and H.db.enabled)
     E.widgetHome:SetEnabled(not base and home~=nil)
     E.widgetHome:Label(home and H.layers[home].name or "Choose layers")
@@ -646,7 +662,7 @@ local function build(panel)
     ui.paint(ui.image(root,"Mark",12,9,38,38),"SetVertexColor","accent")
     ui.text(root,61,8,325,40,23,"ink","ChocolateBars")
     E.controlTab=ui.button(root,352,10,112,36,"Controls",function() selectTab("controls") end,"quiet","Select a device key, layer and stance to edit its assignment. Use this tab to choose abilities, transfer them between keys or capture physical inputs.")
-    E.widgetTab=ui.button(root,470,10,104,36,"Slabs",function() selectTab("slabs") end,"quiet","Create HUD slabs, choose their layers and adjust each slab's size, opacity and Edit Mode placement.")
+    E.widgetTab=ui.button(root,470,10,104,36,"Bars",function() selectTab("bars") end,"quiet","Create HUD bars, choose their layers and adjust each bar's size, opacity and Edit Mode placement.")
     E.appearanceTab=ui.button(root,580,10,130,36,"Appearance",function() selectTab("appearance") end,"quiet","Choose the device, mapping scope, artwork and global visibility. Set flavor and wrapper overrides for individual layers.")
     ui.rect(root,8,54,704,1,"line")
     local selectors=CreateFrame("Frame",nil,root); E.controlSelectors=selectors
@@ -722,8 +738,8 @@ refresh=function()
     if not E.ready or not E.panel:IsShown() then return end
     local layout,inputs,records=H.current()
     local k=layout.byID[E.id] or layout.keys[1]; E.id=k.id
-    E.controlSelectors:SetShown(E.tab=="controls"); E.controls:SetShown(E.tab=="controls"); E.appearance:SetShown(E.tab=="appearance"); E.widgets:SetShown(E.tab=="slabs")
-    E.controlTab:Tone(E.tab=="controls"); E.appearanceTab:Tone(E.tab=="appearance"); E.widgetTab:Tone(E.tab=="slabs")
+    E.controlSelectors:SetShown(E.tab=="controls"); E.controls:SetShown(E.tab=="controls"); E.appearance:SetShown(E.tab=="appearance"); E.widgets:SetShown(E.tab=="bars")
+    E.controlTab:Tone(E.tab=="controls"); E.appearanceTab:Tone(E.tab=="appearance"); E.widgetTab:Tone(E.tab=="bars")
     E.device:Label(layout.name); E.layerChoice:Label(H.layers[E.layer].name)
     inputs=H.effectiveInputs(layout,inputs,records)
     local resolved=H.resolveRecords(layout,inputs,records)
@@ -763,7 +779,7 @@ refresh=function()
         end
         E.choose:Label(E.transfer and ("Apply "..E.transfer.kind) or "Choose Mapping")
         E.mapping:Label(inputs[k.id] and ("Rebind / "..inputs[k.id]) or "Bind input")
-    elseif E.tab=="slabs" then
+    elseif E.tab=="bars" then
         refreshWidgets()
     else
         E.theme:Label(ui.palette.name)

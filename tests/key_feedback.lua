@@ -119,7 +119,7 @@ for _,layout in ipairs(H.layoutOrder) do
     device(layout)
     local b=tile(H.live.layout.keys[1].id,1)
     local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="TartarusV2"}
-    assert(b.pressedCap.tex==H.ui.media.."Chocolate"..art[layout].."Down")
+    assert(b.pressedCap.tex==H.ui.media..(layout=="right" and "Unwrapped" or "Chocolate")..art[layout].."Down")
     assert(not lit(b.key.id,1))
 end
 local function mouse(surface,button,down)

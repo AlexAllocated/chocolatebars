@@ -328,19 +328,98 @@ function H.refreshKeyTooltip()
     if hoveredKey.dropTarget then tooltip(hoveredKey) else dropTooltip(hoveredKey) end
 end
 function H.makeDeviceArt(deck)
-    return {palm=deck:CreateTexture(nil,"BACKGROUND",nil,-2),shell=deck:CreateTexture(nil,"BACKGROUND",nil,-1)}
+    local art={deck=deck,palm=deck:CreateTexture(nil,"BACKGROUND",nil,-2)}
+    for _,name in ipairs({"shell","rightShell","cutLeft","endRight","topHem","bottomHem"}) do
+        art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,name:find("Hem") and 0 or -1)
+    end
+    return art
 end
 function H.deviceHeight(layout)
     return layout.height+(H.db.artwork and H.db.palm and layout.palmHeight or 0)
 end
-function H.deviceArt(deck,art,layout,units)
-    ui.tintHardware(art.shell,"hardware"); ui.tintHardware(art.palm,"hardware")
-    art.shell:ClearAllPoints(); art.shell:SetPoint("TOPLEFT",deck,"TOPLEFT")
-    art.shell:SetSize(layout.width*units,layout.height*units)
-    ui.setHardwareTexture(art.shell,artFiles[H.db.layout]); art.shell:SetShown(H.db.artwork)
-    art.palm:ClearAllPoints(); art.palm:SetPoint("TOPLEFT",deck,"TOPLEFT")
-    art.palm:SetSize(layout.width*units,(layout.height+(layout.palmHeight or 0))*units)
+local function region(tex,deck,x,y,w,h,units)
+    tex:ClearAllPoints(); tex:SetPoint("TOPLEFT",deck,"TOPLEFT",x*units,-y*units)
+    tex:SetSize(w*units,h*units)
+end
+local function placeHems(art)
+    local l=art.layout
+    local width=l.width+1.10
+    local height=l.height+(art.hemPalm and l.palmHeight or 0)
+    for row,tex in ipairs({art.topHem,art.bottomHem}) do
+        local bottom=row==2
+        local start,finish=0,width
+        local u1,u2=.5,1
+        if l.family=="keyboard" and (art.joinLeft or art.joinRight) then
+            local offset=bottom and l.bottomStagger or 0
+            local cuffSpan=2*l.seam+l.bottomStagger -- The rotated outer sleeve spans both row insets.
+            start=art.joinLeft and (l.seam+offset) or .021
+            finish=art.joinRight and (l.seam+offset+l.dockPitch)
+                or (cuffSpan+(bottom and l.bottomColumns or l.dockPitch)-.021)
+            -- Sample a straight crimp inside the original cuff so the hem
+            -- runs continuously across the joined, staggered chocolate.
+            u1,u2=.6,.605
+        end
+        region(tex,art.deck,start,bottom and height/2 or 0,finish-start,height/2,art.units)
+        if art.hemPalm then tex:SetTexCoord(0,1,bottom and .5 or 0,bottom and 1 or .5)
+        else tex:SetTexCoord(u1,u2,bottom and .75 or .5,bottom and 1 or .75) end
+    end
+end
+function H.paintBarEnds(art,palette)
+    local name=ui.media..palette.artwork..artFiles[art.layoutID].."Ends"
+    if art.endPath~=name then
+        art.endPath=name
+        art.cutLeft:SetTexture(name); art.endRight:SetTexture(name)
+    end
+    local hem=art.hemPalm and (ui.media..palette.artwork.."TartarusPalmHems") or name
+    if art.hemPath~=hem then
+        art.hemPath=hem
+        art.topHem:SetTexture(hem); art.bottomHem:SetTexture(hem)
+    end
+    local right=art.joinRight or art.wrappedRight
+    art.shell:SetShown(art.showArtwork and not art.joinLeft)
+    art.cutLeft:SetShown(art.showArtwork and art.joinLeft)
+    art.rightShell:SetShown(art.showArtwork and not right)
+    art.endRight:SetShown(art.showArtwork and right)
+    if art.joinRight then art.endRight:SetTexCoord(.5,1,0,.5) else art.endRight:SetTexCoord(0,.5,.5,1) end
+    local both=art.showArtwork and art.wrappedLeft and art.wrappedRight
+    art.topHem:SetShown(both); art.bottomHem:SetShown(both)
+end
+function H.setBarJoins(art,left,right)
+    left,right=not not left,not not right
+    if art.joinLeft~=left or art.joinRight~=right then
+        ui.setBarEnds(art.deck,art,art.side,left,right)
+        placeHems(art)
+    end
+end
+function H.deviceArt(deck,art,layout,units,settings)
+    art.deck,art.layout,art.layoutID,art.units=deck,layout,H.db.layout,units
+    art.showArtwork=H.db.artwork
+    art.hemPalm=layout.palmHeight and H.db.palm
+    local half=layout.width/2
+    for _,t in ipairs({art.shell,art.cutLeft}) do region(t,deck,0,0,half,layout.height,units) end
+    region(art.rightShell,deck,half,0,half,layout.height,units)
+    region(art.endRight,deck,half,0,half+1.10,layout.height,units)
+    art.shell:SetTexCoord(0,.5,0,1); art.rightShell:SetTexCoord(.5,1,0,1)
+    art.cutLeft:SetTexCoord(0,.5,0,.5)
+    for _,t in ipairs({art.shell,art.rightShell}) do
+        ui.tintHardware(t,"hardware"); ui.setHardwareTexture(t,artFiles[H.db.layout])
+    end
+    ui.tintHardware(art.palm,"hardware")
+    region(art.palm,deck,0,0,layout.width,layout.height+(layout.palmHeight or 0),units)
     ui.setHardwareTexture(art.palm,"TartarusPalm"); art.palm:SetShown(H.db.artwork and H.db.palm and layout.palmHeight~=nil)
+    ui.setBarEnds(deck,art,H.wrapSide(settings,H.db.layout),false,false)
+    H.paintBarEnds(art,ui.paletteFor(deck)); placeHems(art)
+end
+function H.updateWrapHems()
+    for _,v in ipairs(views) do
+        if v.root:IsShown() and v.endPath and (v.leftBar or v.rightBar) then
+            local left,right=v,v
+            while left.leftBar do left=left.leftBar end
+            while right.rightBar do right=right.rightBar end
+            local hem=v.showArtwork and left.wrappedLeft and right.wrappedRight
+            v.topHem:SetShown(hem); v.bottomHem:SetShown(hem)
+        end
+    end
 end
 
 local function makeView()
@@ -353,8 +432,7 @@ local function makeView()
     local deck = CreateFrame("Frame",nil,root)
     deck:SetPoint("TOPLEFT",0,-20)
     v.deck = deck
-    v.palm = deck:CreateTexture(nil,"BACKGROUND",nil,-2)
-    v.shell = deck:CreateTexture(nil,"BACKGROUND",nil,-1)
+    for name,part in pairs(H.makeDeviceArt(deck)) do v[name]=part end
     local header = CreateFrame("Button",nil,root)
     v.header = header
     header:SetPoint("TOPLEFT",0,-1); header:SetSize(136,18)
@@ -376,7 +454,7 @@ local function makeView()
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     header:SetScript("OnClick",function() H.openEditor(nil,v.displayLayer) end)
-    ui.help(header,"ChocolateBars settings","Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls for mappings, Slabs for layer groups and placement, and Appearance for flavors and wrappers.")
+    ui.help(header,"ChocolateBars settings","Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls for mappings, Bars for layer groups and placement, and Appearance for flavors and wrappers.")
     return v
 end
 local function paintTile(b,layer,stance,force)
@@ -414,6 +492,8 @@ function H.refreshHUD(force)
             v.header:SetWidth(v.title:GetStringWidth()+16); v.indicator:SetAlpha(isActive and 1 or .3)
             ui.paint(v.title,"SetTextColor",isActive and "hudAccent" or "hudMuted")
             v.rail:SetAlpha(alpha); v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
+            v.rightShell:SetAlpha(alpha); v.cutLeft:SetAlpha(alpha); v.endRight:SetAlpha(alpha)
+            v.topHem:SetAlpha(alpha); v.bottomHem:SetAlpha(alpha)
             for i=1,#H.live.layout.keys do
                 local b=v.tiles[i]
                 b.face:SetAlpha(alpha); b.pressedCap:SetAlpha(alpha)
@@ -422,6 +502,7 @@ function H.refreshHUD(force)
             end
         end
     end
+    H.updateWrapHems()
     H.trackPressedView(activeView,active)
     if force then H.refreshKeyTooltip() end
 end
@@ -445,8 +526,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
     deck:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+20)
     root:SetAlpha(s.opacity)
-    H.anchorView(v)
-    H.deviceArt(deck,v,layout,unit)
+    H.deviceArt(deck,v,layout,unit,s)
     for i,k in ipairs(layout.keys) do
         local b=v.tiles[i]
         if not b then
@@ -535,6 +615,7 @@ function H.layoutHUD(layout,settings)
         end
     end
     for i=used+1,#views do H.releaseEditView(views[i]); views[i].root:Hide() end
+    H.positionBars()
     H.refreshHUD(true)
     H.refreshDropTargets(true)
     H.updateArrangeButtons()
@@ -550,8 +631,9 @@ function H.applyAppearance()
     H.live.inactive=H.db.inactive
     for _,v in ipairs(views) do
         if v.root:IsShown() then
-            v.root:SetAlpha(v.settings.opacity); H.anchorView(v)
+            v.root:SetAlpha(v.settings.opacity)
         end
     end
+    H.positionBars(true)
     H.refreshHUD(false)
 end

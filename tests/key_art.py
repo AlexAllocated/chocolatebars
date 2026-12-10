@@ -174,6 +174,38 @@ def check_keyboard_wrapper(flavors,dimensions,keys):
                 tip_x=round(36*(x-.15))
                 assert press_mask.crop((tip_x-1,py-1,tip_x+2,py+2)).getextrema()[1]<=5, f"{flavor}/{layout} decorative key presses"
 
+def check_docking(flavors, dimensions, keys):
+    for flavor,_ in flavors:
+        for device,name in layouts.items():
+            width,height=dimensions[device]
+            with Image.open(ROOT/"Media"/(flavor+name+"Ends.tga")) as atlas:
+                alpha=atlas.getchannel("A")
+            cw,ch=alpha.width//2,alpha.height//2
+            split=width/2
+            def sample(cell,x,y):
+                if cell==0: u=x/split
+                elif cell==3: u=x/(width+1.10)
+                else: u=(x-split)/(width+1.10-split)
+                return alpha.getpixel(((cell%2)*cw+int(cw*u),(cell//2)*ch+int(ch*y/height)))
+            if device=="tartarus":
+                assert sample(1,width+.05,height*.45)>210
+                continue
+            pitch=10 if device=="ansi" else 5
+            for y in sorted({k[3] for k in keys[device]}):
+                row=[k for k in keys[device] if k[3]==y]
+                start=min(k[2] for k in row)-.0325
+                end=start+pitch
+                mid=y+.48
+                assert sample(0,start-.06,mid)<20 and sample(0,start+.06,mid)>230, (flavor,device,"left join")
+                assert sample(1,end-.06,mid)>230 and sample(1,end+.06,mid)<20, (flavor,device,"right join")
+                actual=start+len(row)
+                assert sample(2,actual+.25,mid)>220, (flavor,device,"right cuff")
+                for _,_,x,_,kw,kh in row:
+                    assert sample(3,x+kw/2,y+kh/2)==0, (flavor,device,"wrapper covers a key")
+            for edge in (range(13),range(ch-13,ch)):
+                for u in (.24,.47,.60):
+                    assert max(alpha.getpixel((cw+int(cw*u),ch+j)) for j in edge)>120, (flavor,device,"hem")
+
 def check():
     dimensions, keys, flavors = {}, {}, {}
     wrappers = []
@@ -224,11 +256,12 @@ def check():
                     band={"StrawberryKeycap":"Strawberry","VanillaKeycap":"Vanilla"}.get(basename,"Cocoa")
                     check_neapolitan_color(image,(18,19 if pressed else 17),band,name)
                 check_face(image, (18,19 if pressed else 17), (36,36), light_band_inks if basename in ("StrawberryKeycap","VanillaKeycap") else base_inks, name)
+    check_docking(wrappers,dimensions,keys)
     check_keyboard_wrapper(wrappers,dimensions,keys)
     check_wrapper_stamps(wrappers,dimensions)
     check_marshmallow_press()
     check_espresso_press()
-    print("Verified the trimmed bare keyboard edges, covered top square, continuous sleeve, bean contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
+    print("Verified the interlocking row seams, right cuffs, wrapper hems, trimmed bare keyboard edges, covered top square, continuous sleeve, bean contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
 
 if __name__ == "__main__":
     check()

@@ -85,10 +85,10 @@ function H.defaultPosition(slot)
     if not slot then return .5,.24 end
     return slot%2==1 and .29 or .71, .2+.19*(math.floor((slot-1)/2)%4)
 end
-local function makeWidget(id,slot,layoutID,home,old)
+local function makeWidget(id,slot,home,old)
     local x,y=H.defaultPosition(slot)
     local widget={id=id,slot=slot,home=home,x=x,y=y,
-        scale=slot and (layoutID=="ansi" and .7 or .85) or 1,opacity=1}
+        scale=1,opacity=1}
     for _,key in ipairs({"x","y","scale","opacity"}) do
         if old and type(old[key])=="number" then widget[key]=old[key] end
     end
@@ -102,12 +102,12 @@ function H.migrateWidgets(account,layoutID,separate)
         local shown=old.shown or {true,true}
         for n=1,#H.layers do
             if n==1 or shown[n] then
-                group.widgets[#group.widgets+1]=makeWidget(n,n,layoutID,n,old.fixed and old.fixed[n])
+                group.widgets[#group.widgets+1]=makeWidget(n,n,n,old.fixed and old.fixed[n])
                 if n~=1 then group.owners[n]=n end
             end
         end
     else
-        group.widgets[1]=makeWidget("dynamic",nil,layoutID,1,old.dynamic)
+        group.widgets[1]=makeWidget("dynamic",nil,1,old.dynamic)
     end
     -- Preserve the placement keys already saved in account, character and preset profiles.
     account.views[layoutID]=group
@@ -123,7 +123,7 @@ function H.addWidget(layoutID)
     for _,widget in ipairs(group.widgets) do occupied[widget.slot or 1]=true end
     local slot=2
     while occupied[slot] do slot=slot+1 end
-    local widget=makeWidget("widget"..id,slot,layoutID)
+    local widget=makeWidget("widget"..id,slot)
     group.widgets[#group.widgets+1]=widget
     return widget
 end
@@ -135,8 +135,14 @@ function H.widgetHome(group,w)
     if w.home and H.ownsLayer(group,w,w.home) then return w.home end
     for n=2,#H.layers do if H.ownsLayer(group,w,n) then return n end end
 end
+function H.wrapSide(settings,layoutID)
+    return settings and settings.wrapSide or (layoutID=="right" and "right" or "left")
+end
+function H.barForLayer(group,layer)
+    for _,w in ipairs(group.widgets) do if H.ownsLayer(group,w,layer) then return w end end
+end
 function H.widgetName(index)
-    return index==1 and "Base slab" or "Slab "..index
+    return index==1 and "Base bar" or "Bar "..index
 end
 local summaryOrder={1,2,3,5,4,6,7,8}
 function H.widgetLayers(group,w)
@@ -144,7 +150,7 @@ function H.widgetLayers(group,w)
     for _,n in ipairs(summaryOrder) do
         if H.ownsLayer(group,w,n) then names[#names+1]=H.layers[n].name end
     end
-    if #names==0 then return "Choose layers","Assign a modifier layer to show this slab on the HUD." end
+    if #names==0 then return "Choose layers","Assign a modifier layer to show this bar on the HUD." end
     local full=table.concat(names,", ")
     local brief=#names<=2 and full or (names[1]..", "..names[2].." + "..(#names-2).." more")
     return brief,"Displays "..full.."."
@@ -160,6 +166,12 @@ end
 function H.removeWidget(group,index)
     if index<=1 or not group.widgets[index] then return end
     local id=table.remove(group.widgets,index).id
+    for _,w in ipairs(group.widgets) do
+        if w.dockTo==id then w.dockTo,w.dockSide=nil,nil end
+    end
+    for layoutID,g in pairs(H.db.views) do
+        if g==group then H.editProfiles.removeBar(layoutID,id); break end
+    end
     for n,owner in pairs(group.owners) do if owner==id then group.owners[n]=nil end end
 end
 function H.resetPositions()

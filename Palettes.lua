@@ -218,9 +218,26 @@ local function repaintDevice(group)
     local palette=ui.themes[H.db.layerThemes[layer]] or ui.palette
     local wrapped=H.db.layerWrappers[layer]
     if wrapped==nil then wrapped=H.db.wrapped end
-    return repaint(group,palette,wrapped)
+    local art=group.ends
+    if not art then return repaint(group,palette,wrapped) end
+    local left=wrapped and art.side~="right" and not art.joinLeft
+    local right=wrapped and art.side~="left" and not art.joinRight
+    local changed=repaint(group,palette,left)
+    if changed or group.endsDirty or art.wrappedLeft~=left or art.wrappedRight~=right then
+        art.wrappedLeft,art.wrappedRight=left,right
+        group.endsDirty=nil
+        H.paintBarEnds(art,palette)
+    end
+    return changed
 end
 
+function ui.setBarEnds(deck,art,side,joinLeft,joinRight)
+    local group=groupFor(deck)
+    if group.ends==art and art.side==side and art.joinLeft==joinLeft and art.joinRight==joinRight then return end
+    group.ends=art; group.endsDirty=true
+    art.side,art.joinLeft,art.joinRight=side,joinLeft,joinRight
+    repaintDevice(group)
+end
 function ui.showDeviceLayer(root,layer)
     local group=owners[root]
     group.layer=layer
@@ -232,6 +249,7 @@ local function refreshThemes()
     for _,group in ipairs(devices) do
         changed=repaintDevice(group) or changed
     end
+    if H.updateWrapHems then H.updateWrapHems() end
     if changed and H.refreshKeyFonts then H.refreshKeyFonts() end
 end
 

@@ -35,7 +35,10 @@ local function keyboardLayout(id, name, side)
         end
     end
     for _, k in ipairs(keys) do k.x = k.x - minX + padding + sleeveWidth end
+    local seam=keys[1].x-gap/2 -- Halfway through the gutter between neighboring caps.
     H.layouts[id] = {name=name, family="keyboard", keys=keys,
+        seam=seam,bottomStagger=typingRows[#typingRows].offset,
+        dockPitch=side and 5 or 10, bottomColumns=side=="right" and 2 or side=="left" and 5 or 7,
         width=maxX-minX+2*padding+sleeveWidth, height=#typingRows-gap+2*padding}
 end
 keyboardLayout("ansi","Full ANSI keyboard")
@@ -61,7 +64,7 @@ for _, dir in ipairs(compass) do
         dir[4] and {pair={"PAD"..dir[4],"PAD"..dir[5]}} or nil)
 end
 key(pad,"K20","20",5.88,5.36,1.73,0.94)
-H.layouts.tartarus = {name="Tartarus V2",family="tartarus",keys=pad,width=8.15,height=6.64,palmHeight=2.28}
+H.layouts.tartarus = {name="Tartarus V2",family="tartarus",keys=pad,dockPitch=8.15,width=8.15,height=6.64,palmHeight=2.28}
 H.familyLayouts = {keyboard=H.layouts.ansi, tartarus=H.layouts.tartarus}
 for _, layout in pairs(H.layouts) do
     layout.byID = {}

@@ -1,8 +1,14 @@
 # Changelog
 
+## 0.7.0-dev
+
+- New bars start at 100% on every device. Existing saved sizes carry over.
+- The Bars tab lets each display wrap its left end, right end, or both ends. The right-hand keyboard defaults to the right. Thin folds connect two exterior cuffs along the top and bottom.
+- Drag a bar near either end of another in Edit Mode to snap them together. The rows align at the same scale and the facing ends reveal chocolate. Connections follow the active Edit Mode profile.
+
 ## 0.6.3-dev
 
-- ChocolateBars calls its configurable HUD displays slabs. Open the Slabs tab to group layers, adjust slab size and opacity, or position a slab in Edit Mode.
+- ChocolateBars calls its configurable HUD displays bars. Open the Bars tab to group layers, adjust bar size and opacity, or position a bar in Edit Mode.
 
 ## 0.6.2-dev
 
@@ -14,8 +20,8 @@
 
 ## 0.6.0-dev
 
-- Added a Slabs tab. Base and unassigned layers share the permanent Base slab. Additional slabs can own one or more exact modifier layers and display a chosen default while inactive.
-- Slab position and size follow each Blizzard Edit Mode profile. Existing changing and separate displays migrate with their placements and assignments.
+- Added a Bars tab. Base and unassigned layers share the permanent Base bar. Additional bars can own one or more exact modifier layers and display a chosen default while inactive.
+- Bar position and size follow each Blizzard Edit Mode profile. Existing changing and separate displays migrate with their placements and assignments.
 
 ## 0.5.5-dev
 
@@ -70,7 +76,7 @@
 
 ## 0.3.8-dev
 
-- Matched the Chocolate keys more closely to the slab on keyboard and Tartarus layouts. Beveled edges and a softer pressed shade distinguish each piece.
+- Matched the Chocolate keys more closely to the bar on keyboard and Tartarus layouts. Beveled edges and a softer pressed shade distinguish each piece.
 
 ## 0.3.7-dev
 

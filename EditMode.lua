@@ -9,11 +9,27 @@ H.minViewScale, H.maxViewScale, H.viewScaleStep = .5, 1.5, .05
 function H.viewPosition(v)
     return placement(v.settings)
 end
+local function scaleOwner(settings)
+    local group=H.viewSettings(H.db.layout)
+    local current=settings
+    local seen={}
+    while H.widgetHome(group,current) do
+        local position=placement(current)
+        local parentID=position.dockTo
+        if not parentID or (position.dockSide~=-1 and position.dockSide~=1) then break end
+        seen[current.id]=true
+        local parent
+        for _,w in ipairs(group.widgets) do if w.id==parentID then parent=w; break end end
+        if not parent or seen[parent.id] or not H.widgetHome(group,parent) then break end
+        current=parent
+    end
+    return current
+end
 function H.viewScale(settings)
-    return placement(settings).scale or settings.scale
+    return placement(scaleOwner(settings)).scale
 end
 function H.setViewScale(settings,value)
-    local p=placement(settings,true)
+    local p=placement(scaleOwner(settings),true)
     p.scale=math.min(H.maxViewScale,math.max(H.minViewScale,math.floor(value*100+.5)/100))
     H.applyAppearance()
 end
@@ -22,6 +38,12 @@ local function anchor(v,x,y)
     local scale=root:GetScale()
     root:ClearAllPoints()
     root:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x/scale,y/scale)
+end
+local function sizeHandle(v)
+    local extra=not v.rightBar and H.db.artwork and v.side~="left" and 1.10*v.units or 0
+    v.handle:ClearAllPoints()
+    v.handle:SetPoint("TOPLEFT",v.root,"TOPLEFT")
+    v.handle:SetPoint("BOTTOMRIGHT",v.root,"BOTTOMRIGHT",extra,0)
 end
 local function updateTools(v)
     local scale=v.root:GetScale()
@@ -32,22 +54,92 @@ local function updateTools(v)
     v.undo:SetEnabled(v.before~=nil)
     H.ui.refreshHelp()
 end
-function H.anchorView(v)
-    local p=H.viewPosition(v)
-    v.root:SetScale(p.scale or v.settings.scale)
-    anchor(v,p.x*UIParent:GetWidth(),p.y*UIParent:GetHeight())
-    if v.tools then updateTools(v) end
+-- Each profile stores a directed attachment to a stable bar ID. Resolve the
+-- chain from its stationary anchor so a resolution or scale change keeps the
+-- key pitch exact. Hidden members fall back to their last free placement.
+function H.positionBars(saveFallback)
+    if InCombatLockdown() or not H.live then return end
+    local byID={}
+    local ordered=H.viewSettings(H.db.layout).widgets
+    local w,h=UIParent:GetWidth(),UIParent:GetHeight()
+    for v in pairs(edit.handles) do
+        v.leftBar,v.rightBar,v.dockRoot,v.dockParent=nil,nil,nil,nil
+        if v.root:IsShown() and v.layout==H.live.layout then byID[v.settings.id]=v end
+    end
+    local visiting={}
+    local function resolve(v)
+        if v.dockRoot then return end
+        visiting[v]=true
+        local p=placement(v.settings)
+        local drag=v.drag
+        local parent,side=byID[p.dockTo],p.dockSide
+        v.barX,v.barY,v.barScale=p.x*w,p.y*h,p.scale
+        if drag then
+            parent,side=drag.target,drag.side
+            v.barX,v.barY=drag.x,drag.y
+        end
+        if parent and not visiting[parent] and (side==1 or side==-1) then
+            resolve(parent)
+            local left,right=v,parent
+            if side==1 then left,right=parent,v end
+            if not left.rightBar and not right.leftBar then
+                left.rightBar,right.leftBar=right,left
+                v.dockRoot,v.dockParent=parent.dockRoot,parent
+                v.barScale=parent.barScale
+                v.barX=parent.barX+side*v.layout.dockPitch*v.units*v.barScale
+                v.barY=parent.barY
+            end
+        end
+        v.dockRoot=v.dockRoot or v
+        visiting[v]=nil
+    end
+    for _,settings in ipairs(ordered) do
+        local v=byID[settings.id]
+        if v then resolve(v) end
+    end
+    for _,v in pairs(byID) do
+        if not v.leftBar and v.rightBar then
+            local last=v
+            while last.rightBar do last=last.rightBar end
+            local half=v.root:GetWidth()*v.barScale/2
+            local allowance=H.db.artwork and last.side~="left" and 1.10*last.units*last.barScale or 0
+            local lo,hi=v.barX-half,last.barX+half+allowance
+            local dx=0
+            if hi-lo<=w then dx=math.max(-lo,math.min(w-hi,0)) end
+            local bar=v
+            while bar do bar.barX=bar.barX+dx; bar=bar.rightBar end
+        end
+    end
+    for _,v in pairs(byID) do
+        local extra=H.db.artwork and v.side~="left" and 1.10*v.units or 0
+        if v.root.SetClampRectInsets then v.root:SetClampRectInsets(0,extra,0,0) end
+        if not v.leftBar and not v.rightBar then
+            local half=v.root:GetWidth()*v.barScale/2
+            v.barX=math.max(half,math.min(w-half-extra*v.barScale,v.barX))
+        end
+        v.root:SetClampedToScreen(not (v.leftBar or v.rightBar))
+        v.root:SetScale(v.barScale); anchor(v,v.barX,v.barY)
+        H.setBarJoins(v,v.leftBar,v.rightBar)
+        if saveFallback and v.dockParent then
+            local p=placement(v.settings,true)
+            p.x,p.y=v.barX/w,v.barY/h
+        end
+        if v.tools then sizeHandle(v); updateTools(v) end
+    end
+    H.updateWrapHems()
 end
 function H.saveViewPosition(v,x,y)
     local p=placement(v.settings,true)
     p.x,p.y=x/UIParent:GetWidth(),y/UIParent:GetHeight()
-    anchor(v,x,y)
+    p.dockTo,p.dockSide=nil,nil
+    H.positionBars(true)
 end
 function H.resetEditPositions()
     local settings=H.viewSettings(H.db.layout)
     for _,w in ipairs(settings.widgets) do
         local p=placement(w,true)
         p.x,p.y=H.defaultPosition(w.slot)
+        p.dockTo,p.dockSide=nil,nil
     end
 end
 local function unselect()
@@ -83,25 +175,66 @@ local function coordinates(v,x,y,snap)
     local scale=v.root:GetScale()
     return clamp(x,v.root:GetWidth()*scale,w),clamp(y,v.root:GetHeight()*scale,h)
 end
+local function snapTarget(v,x,y)
+    if IsAltKeyDown() then return end
+    local best,side,distance
+    local freeScale=placement(v.settings).scale
+    for other in pairs(edit.handles) do
+        if other~=v and other.root:IsShown() and other.layout==v.layout and other.barX then
+            local ancestor=other
+            while ancestor and ancestor~=v do ancestor=ancestor.dockParent end
+            if not ancestor then
+                local pitch=v.layout.dockPitch*v.units*other.barScale
+                local delta=math.abs(other.barScale-freeScale)
+                local reach=18*other.barScale+v.root:GetWidth()*delta/2
+                local rise=16*other.barScale+v.root:GetHeight()*delta/2
+                for _,sign in ipairs({-1,1}) do
+                    local port,inside=other.rightBar,v.leftBar
+                    if sign==-1 then port,inside=other.leftBar,v.rightBar end
+                    local dx,dy=x-(other.barX+pitch*sign),y-other.barY
+                    local d=dx*dx+dy*dy
+                    if (not port or port==v) and (not inside or inside==v.dockParent)
+                        and math.abs(dx)<=reach and math.abs(dy)<=rise and (not distance or d<distance) then
+                        best,side,distance=other,sign,d
+                    end
+                end
+            end
+        end
+    end
+    return best,side
+end
+local function dragPosition(v,commit)
+    local drag=v.drag
+    local x,y=cursor()
+    x,y=x+drag.dx,y+drag.dy
+    local target,side=snapTarget(v,x,y)
+    x,y=coordinates(v,x,y,commit and not target)
+    if drag.x==x and drag.y==y and drag.target==target and drag.side==side then return false end
+    drag.x,drag.y,drag.target,drag.side=x,y,target,side
+    return true
+end
 local function stop(v,commit)
     local drag=v.drag
     if not drag then return end
-    v.drag=nil; v.handle:SetScript("OnUpdate",nil)
-    if InCombatLockdown() then H.pending=true; return end
+    v.handle:SetScript("OnUpdate",nil)
+    if InCombatLockdown() then v.drag=nil; H.pending=true; return end
     if commit then
-        local x,y=cursor()
-        x,y=coordinates(v,x+drag.dx,y+drag.dy,true)
-        H.saveViewPosition(v,x,y)
-    else H.anchorView(v) end
+        dragPosition(v,true)
+        local p=placement(v.settings,true)
+        p.x,p.y=drag.x/UIParent:GetWidth(),drag.y/UIParent:GetHeight()
+        p.dockTo,p.dockSide=drag.target and drag.target.settings.id,drag.side
+    end
+    v.drag=nil; H.positionBars(commit)
 end
 function H.releaseEditView(v)
     if edit.selected==v then unselect() end
     if v.drag then stop(v,false) end
     v.before=nil
 end
-local function remember(v)
-    local p=H.viewPosition(v)
-    v.before={x=p.x,y=p.y,scale=p.scale}
+local function remember(v,owner)
+    owner=owner or v.settings
+    local p=placement(owner)
+    v.before={owner=owner,x=p.x,y=p.y,scale=p.scale,dockTo=p.dockTo,dockSide=p.dockSide}
     updateTools(v)
     return p
 end
@@ -109,57 +242,59 @@ local function start(v)
     if InCombatLockdown() then return end
     choose(v)
     if GameTooltip:GetOwner()==v.handle then GameTooltip:Hide() end
-    local x,y=cursor(); local p=remember(v)
-    v.drag={dx=p.x*UIParent:GetWidth()-x,dy=p.y*UIParent:GetHeight()-y}
+    local x,y=cursor(); remember(v)
+    v.drag={dx=v.barX-x,dy=v.barY-y,x=v.barX,y=v.barY,target=v.dockParent,side=placement(v.settings).dockSide}
     v.handle:SetScript("OnUpdate",function()
         if InCombatLockdown() then stop(v,false); return end
-        local px,py=cursor(); anchor(v,coordinates(v,px+v.drag.dx,py+v.drag.dy,false))
+        if dragPosition(v,false) then H.positionBars() end
     end)
 end
 local function nudge(v,dx,dy)
     if InCombatLockdown() then return end
-    local p=remember(v)
-    H.saveViewPosition(v,coordinates(v,p.x*UIParent:GetWidth()+dx,p.y*UIParent:GetHeight()+dy,false))
+    local root=v.dockRoot or v
+    remember(v,root.settings)
+    H.saveViewPosition(root,coordinates(root,root.barX+dx,root.barY+dy,false))
 end
 local function resize(v,step)
     if InCombatLockdown() then return end
-    remember(v)
+    remember(v,scaleOwner(v.settings))
     H.setViewScale(v.settings,v.root:GetScale()+step)
 end
 local function handle(v)
     local b=CreateFrame("Frame",nil,v.root,"EditModeSystemSelectionTemplate")
-    b:SetAllPoints(v.root)
+    v.handle=b; sizeHandle(v)
     b:SetSystem({GetSystemName=function()
         return "ChocolateBars / "..H.layouts[H.db.layout].name.." / "..v.widgetName
     end})
     b:SetScript("OnMouseDown",function(_,key) if key=="LeftButton" then choose(v) end end)
     b:SetScript("OnDragStart",function() start(v) end)
     b:SetScript("OnDragStop",function() stop(v,true) end)
-    H.ui.help(b,"Move ChocolateBars","Drag this slab to position it in the active Blizzard Edit Mode profile. Select it for fine movement, size controls and Undo. Each slab has its own placement.")
-    b:Hide(); v.handle=b
+    H.ui.help(b,"Move ChocolateBars","Drag near either end of another ChocolateBars bar to snap them together. Move the anchor bar to move the group. Pull an attached bar away to separate it. Hold Alt to place freely. Use the toolbar for size, fine movement and Undo.")
+    b:Hide()
     local f=CreateFrame("Frame",nil,b,"BackdropTemplate")
     v.tools=f; H.ui.surfaceFrame(f,"deep"); f:SetSize(315,30); f:SetPoint("BOTTOM",b,"TOP",0,3)
     f:SetClampedToScreen(true)
     for i,op in ipairs({{6,-1,0,"left"},{2,1,0,"right"},{0,0,1,"up"},{4,0,-1,"down"}}) do
         local b=H.ui.button(f,3+(i-1)*26,3,24,24,"",function() nudge(v,op[2],op[3]) end)
-        H.ui.help(b,"Nudge "..op[4],"Move this slab one UI unit "..op[4].." in the current Edit Mode profile. Use repeated clicks for precise placement or drag the slab for larger moves.")
+        H.ui.help(b,"Nudge "..op[4],"Move this bar one UI unit "..op[4].." in the current Edit Mode profile. Use repeated clicks for precise placement or drag the bar for larger moves.")
         local arrow=H.ui.image(b,"Directions",2,2,20,20)
         H.ui.setDirection(arrow,op[1],"secondary")
     end
     v.smaller=H.ui.button(f,113,3,24,24,"-",function() resize(v,-H.viewScaleStep) end)
-    H.ui.help(v.smaller,"Decrease slab size","Shrink this slab by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The minimum size is 50%.")
+    H.ui.help(v.smaller,"Decrease bar size","Shrink this bar by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The minimum size is 50%.")
     v.sizeLabel=H.ui.text(f,138,3,75,24,13,"ink","","CENTER")
     v.larger=H.ui.button(f,214,3,24,24,"+",function() resize(v,H.viewScaleStep) end)
-    H.ui.help(v.larger,"Increase slab size","Enlarge this slab by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The maximum size is 150%.")
+    H.ui.help(v.larger,"Increase bar size","Enlarge this bar by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The maximum size is 150%.")
     v.undo=H.ui.button(f,247,3,64,24,"Undo",function()
         if v.before and not InCombatLockdown() then
-            local p=placement(v.settings,true)
+            local p=placement(v.before.owner,true)
             p.x,p.y,p.scale=v.before.x,v.before.y,v.before.scale
+            p.dockTo,p.dockSide=v.before.dockTo,v.before.dockSide
             v.before=nil
-            H.anchorView(v)
+            H.positionBars(true)
         end
     end,nil,function()
-        return v.before and "Restore the position and size this slab had before your most recent drag, nudge or resize in Edit Mode." or "Move or resize this slab in Edit Mode to enable Undo for the most recent adjustment."
+        return v.before and "Restore the position and size this bar had before your most recent drag, nudge or resize in Edit Mode." or "Move or resize this bar in Edit Mode to enable Undo for the most recent adjustment."
     end)
     updateTools(v)
     f:Hide()
@@ -188,7 +323,7 @@ local function saveBaseline()
         local views=H.viewSettings(H.db.layout)
         edit.fallback={}
         for _,s in ipairs(views.widgets) do
-            edit.fallback[s]={x=s.x,y=s.y,scale=s.scale}
+            edit.fallback[s]={x=s.x,y=s.y,scale=s.scale,dockTo=s.dockTo,dockSide=s.dockSide}
         end
     end
 end
@@ -213,8 +348,8 @@ function H.layoutSwitched()
     if switched then unselect() end
     for v in pairs(edit.handles) do
         if switched then stop(v,false); v.before=nil end
-        if v.root:IsShown() and not v.drag then H.anchorView(v) end
     end
+    H.positionBars()
     if switched and edit.active then saveBaseline() end
     H.refreshEditor()
 end
@@ -268,7 +403,7 @@ function H.attachEditManager()
         if group and group==edit.baselineGroup and edit.baseline then
             wipe(group); for k,p in pairs(edit.baseline) do group[k]=CopyTable(p) end
         elseif not group and edit.fallback then
-            for s,p in pairs(edit.fallback) do s.x,s.y,s.scale=p.x,p.y,p.scale end
+            for s,p in pairs(edit.fallback) do s.x,s.y,s.scale=p.x,p.y,p.scale; s.dockTo,s.dockSide=p.dockTo,p.dockSide end
         end
         unselect()
         for v in pairs(edit.handles) do stop(v,false); v.before=nil end

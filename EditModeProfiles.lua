@@ -88,6 +88,22 @@ function P.placement(settings,write)
     return p
 end
 
+function P.removeBar(layoutID,id)
+    local prefix=layoutID..":"
+    local function detach(group)
+        group[prefix..id]=nil
+        for key,p in pairs(group) do
+            if type(key)=="string" and key:sub(1,#prefix)==prefix and p.dockTo==id then
+                p.dockTo,p.dockSide=nil,nil
+            end
+        end
+    end
+    for _,owner in ipairs({H.db,H.char}) do
+        for _,group in pairs(owner.positions or {}) do detach(group) end
+    end
+    if waiting then detach(waiting) end
+end
+
 -- Blizzard mutates named layout records in place on Save. Track their previous
 -- names so a rename carries its placements and a deleted name can start fresh.
 function P.observeCatalog(saved)
