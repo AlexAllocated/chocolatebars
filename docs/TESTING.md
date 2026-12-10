@@ -67,6 +67,10 @@ Put a spell or item on cooldown and toggle **Show Numbers for Cooldowns** under 
 
 Assign different abilities to Default Base F and Bear Form F, plus a third to Shift+F. Change forms before and during combat. Check the icon, spellbook glow, keypress and mouse click in each form. In separate views, hold Shift and click the fixed Base view. Remove Bear Form’s assignment and check the empty key, then use **Use default Base** to restore inheritance. Repeat with a captured Tartarus key and another learned stance. Reload to check persistence.
 
+## Queued spell highlight
+
+On a client where Maul queues for the next melee swing, assign it to a HandCaster key. While auto-attacking a training dummy, queue it after a swing and release the key. Check that the icon keeps its outline until the next swing. Queue it again and cancel before the swing to check that the outline clears immediately. Try a macro that WoW resolves to the same spell, and switch to an empty modifier layer while the attack is queued.
+
 ## Forms and toggled spells
 
 Assign Bear Form once. Press the bound key to enter the form and verify the active icon. After the global cooldown, press the same key to leave the form. Repeat with HUD clicks, then change form using Blizzard’s buttons and check that the HUD follows. Test a second learned form and a different modifier layer.

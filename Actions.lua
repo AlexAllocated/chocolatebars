@@ -199,6 +199,12 @@ local function itemPresentation(tile,id)
     local usable = C_Item.IsUsableItem(id)
     if public(usable) and usable == false then tile.icon:SetDesaturated(true) end
 end
+function H.updateCurrentSpell(tile)
+    local current=false
+    if tile.displaySpellID then current=C_Spell.IsCurrentSpell(tile.displaySpellID) end
+    tile.currentSpellBorder:SetAlphaFromBoolean(current)
+end
+
 function H.paintAction(tile,a)
     tile.displaySpellID=nil
     tile.activeGlow:SetAlpha(0)
@@ -208,10 +214,10 @@ function H.paintAction(tile,a)
     tile.count:SetText("")
     tile.cd:Clear()
     tile.recharge:Clear()
-    if not a then return end
-    if a.kind=="spell" then spellPresentation(tile,a.id)
-    elseif a.kind=="item" then itemPresentation(tile,a.id)
-    elseif a.kind=="macro" then
+    local kind=a and a.kind
+    if kind=="spell" then spellPresentation(tile,a.id)
+    elseif kind=="item" then itemPresentation(tile,a.id)
+    elseif kind=="macro" then
         local m = H.macro(a.id)
         if m then
             local spell = GetMacroSpell and GetMacroSpell(m.index)
@@ -224,4 +230,5 @@ function H.paintAction(tile,a)
             tile.icon:SetTexture(m.icon or 134400)
         else tile.icon:SetTexture(134400); tile.icon:SetDesaturated(true) end
     end
+    H.updateCurrentSpell(tile)
 end

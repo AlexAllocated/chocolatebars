@@ -296,7 +296,7 @@ function GetShapeshiftForm() return env.stanceSlot or 0 end
 function GetNumShapeshiftForms() return 0 end
 C_Spell={GetBaseSpell=function(id) return id end,GetOverrideSpell=function(id) return id end,
     GetSpellSubtext=function() return "" end,GetSpellIDForSpellIdentifier=function() return nil end,
-    IsActiveSpell=function() return false end,GetSpellName=function(id) return "Spell "..id end,GetSpellTexture=function() return 42 end,
+    IsCurrentSpell=function() return false end,IsActiveSpell=function() return false end,GetSpellName=function(id) return "Spell "..id end,GetSpellTexture=function() return 42 end,
     GetSpellDisplayCount=function() return secret end,GetSpellChargeDuration=function() return {} end,
     GetSpellCooldownDuration=function() return {} end,IsSpellUsable=function() return secret end,
     IsSpellInRange=function() return secret end}

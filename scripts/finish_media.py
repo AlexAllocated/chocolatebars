@@ -39,6 +39,15 @@ def cap():
     rounded(rim,(8,8,119,116),10,None,(255,255,255,90),3)
     save(rim,"KeyRim")
 
+def current_spell_border():
+    # Leave the center clear for spell artwork and cooldown digits. Dark keylines
+    # keep the tinted edge visible against both bright and dark icons.
+    im=Image.new("RGBA",(128,128))
+    rounded(im,(0,0,127,127),9,None,(12,12,12,235),3)
+    rounded(im,(3,3,124,124),7,None,"white",7)
+    rounded(im,(10,10,117,117),3,None,(12,12,12,185),2)
+    save(im.resize((64,64),Image.Resampling.LANCZOS),"CurrentSpellBorder")
+
 def roller():
     im=Image.new("RGBA",(128,64))
     rounded(im,(2,2,125,62),10,"#17191c","#65615a",2)
@@ -118,7 +127,7 @@ def controls():
     save(thumb,"ToggleThumb")
 
 def main():
-    cap(); roller(); compass(); mark(); controls()
+    cap(); current_spell_border(); roller(); compass(); mark(); controls()
     save(material((256,256),(29,28,31),12,1.5),"Panel")
     pressed_caps()
 

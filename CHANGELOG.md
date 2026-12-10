@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.25-dev
+
+- Spell icons now show a theme-colored outline while WoW reports them as queued or casting. Next-swing attacks keep the outline until they fire or are canceled. Spell macros use the same indicator.
+
 ## 0.2.24-dev
 
 - Added ten account-wide color themes for the HUD and settings, including Gruvbox, Classic, and the light Parchment palette. Pick a theme under **Appearance → Global settings** to apply it immediately.

@@ -2,12 +2,12 @@ local _, H = ...
 local ui = H.ui
 local unit = 36
 local views = {}
-local cooldownFrames={}
+local allTiles={}
 local countdownFonts={}
 local countdownSetting="countdownForCooldowns"
 local function updateCooldownNumbers()
     local hide=CVarCallbackRegistry:GetCVarValueBool(countdownSetting)~=true
-    for _,cooldown in ipairs(cooldownFrames) do cooldown:SetHideCountdownNumbers(hide) end
+    for _,tile in ipairs(allTiles) do tile.cd:SetHideCountdownNumbers(hide) end
 end
 function H.watchCooldownNumbers()
     CVarCallbackRegistry:SetCVarCachable(countdownSetting)
@@ -59,7 +59,6 @@ function H.makeTile(parent,secure)
             cd:SetDrawEdge(true)
             cd:SetHideCountdownNumbers(true)
         else
-            cooldownFrames[#cooldownFrames+1]=cd
             cd:SetHideCountdownNumbers(CVarCallbackRegistry:GetCVarValueBool(countdownSetting)~=true)
         end
         b[field] = cd
@@ -73,19 +72,32 @@ function H.makeTile(parent,secure)
         b.pressedCap:Hide()
         b.depressed=false
     end
-    b.activeGlow=legend:CreateTexture(nil,"BACKGROUND",nil,-1)
+    b.activeGlow=legend:CreateTexture(nil,"BACKGROUND",nil,-2)
     b.activeGlow:SetAllPoints(b.icon)
     b.activeGlow:SetTexture("Interface\\Buttons\\CheckButtonHilight")
     b.activeGlow:SetBlendMode("ADD")
     b.activeGlow:SetAlpha(0)
+    b.currentSpellBorder=legend:CreateTexture(nil,"BACKGROUND",nil,-1)
+    b.currentSpellBorder:SetAllPoints(b.icon)
+    b.currentSpellBorder:SetTexture(media.."CurrentSpellBorder")
+    ui.paint(b.currentSpellBorder,"SetVertexColor","hudAccent")
+    b.currentSpellBorder:SetAlpha(0)
     b.legend = font(legend,11,"CENTER",0,1)
     b.legendPlate=legend:CreateTexture(nil,"BACKGROUND")
     ui.paint(b.legendPlate,"SetColorTexture","plate")
     b.count = font(legend,11,"TOPRIGHT",-2,-1)
     b.symbol = font(legend,12,"CENTER",0,2)
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square","ADD")
+    allTiles[#allTiles+1]=b
     return b
 end
+
+function H.refreshCurrentSpells()
+    for _,tile in ipairs(allTiles) do
+        if tile.displaySpellID and tile:IsVisible() then H.updateCurrentSpell(tile) end
+    end
+end
+
 function H.setKeyDepressed(tile,down)
     tile.depressed=down
     tile.pressedCap:SetShown(down)

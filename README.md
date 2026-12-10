@@ -24,6 +24,8 @@ Open the native AddOns page with **/handcaster** or **/hc** when available. **/h
 
 Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and label move with it and rise on release. Empty keyboard keys such as **F** show the same motion. Tartarus controls follow their captured inputs. Simultaneous presses appear independently, and typing in a text field suppresses the effect.
 
+A theme-colored outline marks the spell WoW reports as queued or currently casting. For a next-swing attack such as Maul, the outline lasts until the attack fires or you cancel it.
+
 To rearrange abilities on the HUD, click the two-arrow **Arrange abilities** icon beside the device title. Left-drag an ability onto an empty key to move it, or onto another ability to swap them. In a changing view, start dragging on the source layer, then hold or release modifiers before dropping on the destination. In separate layer views, drag directly between the two views. Click the gold checkmark to resume casting by mouse. You can also drag between keys on the Settings diagram.
 
 **Controls** selects the device, layer and physical control. To assign movement, use **Choose Mapping → Key Bindings**. Controls with a movement override from an earlier version retain it. **Options → Use WoW binding** releases that override. **Options** contains copy, move, swap, remove and reset operations. To transfer an assignment, choose the operation, select a destination key and layer, then apply it.
@@ -59,6 +61,7 @@ lua5.1 tests/movement.lua
 lua5.1 tests/native_bindings.lua
 lua5.1 tests/mapping_picker.lua
 lua5.1 tests/key_feedback.lua
+lua5.1 tests/queued_spells.lua
 lua5.1 tests/arrange.lua
 lua5.1 tests/spellbook.lua
 lua5.1 tests/stances.lua
