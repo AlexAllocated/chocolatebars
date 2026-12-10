@@ -143,10 +143,12 @@ def build(name,w,h,keys):
     if chocolate:
         chassis=material("Dark chocolate slab",(.066,.019,.008),0,.43,190)
         well=material("Snap grooves",(.073,.024,.012),0,.47)
-        caps=material("Tempered milk chocolate",(.235,.070,.023),0,.35,210)
-        mods=material("Molded cocoa buttons",(.18,.055,.019),0,.36)
+        # The keys and slab are cast from the same chocolate. A slight lift
+        # on the faces leaves the bevels and snap grooves to separate pieces.
+        caps=material("Tempered chocolate",(.084,.025,.010),0,.43,210)
+        mods=material("Molded cocoa buttons",(.079,.023,.010),0,.43)
         brass=material("Warm foil",(.80,.67,.47),.72,.34)
-        rubber=material("Dark cocoa",(.135,.048,.023),0,.36)
+        rubber=material("Dark cocoa",(.075,.022,.010),0,.44)
         paper=material("Cherry red wrapper",(.36,.042,.052),.04,.46,140)
     else:
         chassis=material("Graphite anodized aluminum",(.066,.077,.093),.74,.34,160)
@@ -238,10 +240,11 @@ def build(name,w,h,keys):
         for obj,depth,travel in strokes:
             obj.location.z-=depth
             obj.location.y-=travel
+        pressed_tint=.78 if chocolate else .56
         for surface in (caps,mods,rubber):
             base=surface.node_tree.nodes.get("Principled BSDF").inputs["Base Color"]
             r,g,b,a=base.default_value
-            base.default_value=(r*.56,g*.56,b*.56,a)
+            base.default_value=(r*pressed_tint,g*pressed_tint,b*pressed_tint,a)
         sc.render.filepath=str(OUT/(name+"Down.png"))
         bpy.ops.render.render(write_still=True)
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.8-dev
+
+- Matched the Chocolate keys more closely to the slab on keyboard and Tartarus layouts. Beveled edges and a softer pressed shade distinguish each piece.
+
 ## 0.3.7-dev
 
 - Chocolate is the new default theme. Keyboard and Tartarus views have molded chocolate pieces, deep grooves, and red-and-foil wrapper artwork. Held keys sink into the bar.
