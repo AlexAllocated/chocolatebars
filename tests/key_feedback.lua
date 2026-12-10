@@ -105,7 +105,7 @@ local reused=env.overrides.F8.target
 reused.scripts.OnClick(reused,"LeftButton",true); assert(not lit("WU",1))
 env.downKeys.F8=true; tick(); assert(lit("WU",1))
 -- Rebuilding during a press transfers the visual to the correct artwork and shape.
-H.viewSettings("tartarus").dynamic.background=false; assert(H.apply())
+H.db.artwork=false; assert(H.apply())
 env.downKeys.F10=true; env.downKeys.UP=true; tick()
 for id,asset in pairs({K1="KeycapDown",PADN="PadKeyDown",WU="RollerDown"}) do
     local b=tile(id,1)
@@ -114,8 +114,9 @@ for id,asset in pairs({K1="KeycapDown",PADN="PadKeyDown",WU="RollerDown"}) do
 end
 wipe(env.downKeys); tick()
 assert(not lit("K1",1) and not lit("WU",1) and not lit("PADN",1))
+H.db.artwork=true
 for _,layout in ipairs(H.layoutOrder) do
-    H.viewSettings(layout).dynamic.background=true; device(layout)
+    device(layout)
     local b=tile(H.live.layout.keys[1].id,1)
     local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="TartarusV2"}
     assert(b.pressedCap.tex==H.ui.media..art[layout].."Down")

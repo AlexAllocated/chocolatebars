@@ -38,9 +38,23 @@ for _,diag in ipairs({"PADNW","PADNE","PADSE","PADSW"}) do
 end
 local unknown={version=2}
 check(not H.openDB(unknown,{})); eq(unknown.version,2)
+-- Upgrade the active view's old artwork choice without touching placement or opacity.
+local legacy={dynamic={background=false,scale=.75},fixed={{background=true,opacity=.6},{background=false}},shown={true,true}}
+for _,case in ipairs({{"dynamic",true,false},{"fixed",true,true},{"fixed",false,false}}) do
+    local account={layout="left",mode=case[1],views={left=CopyTable(legacy),tartarus=CopyTable(legacy)}}
+    account.views.left.shown[1]=case[2]
+    check(H.openDB(account,{})); eq(account.artwork,case[3])
+    for _,v in pairs(account.views) do
+        eq(v.dynamic.background,nil); eq(v.fixed[1].background,nil); eq(v.fixed[2].background,nil)
+        eq(v.dynamic.scale,.75); eq(v.fixed[1].opacity,.6)
+    end
+    account.artwork=not case[3]; account.layout="right"
+    check(H.openDB(account,{})); eq(account.artwork,not case[3])
+    eq(H.viewSettings("right").dynamic.background,nil)
+end
 SLASH_OTHER1="/hc"
 env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
-check(SlashCmdList.HANDCASTER); eq(SLASH_HANDCASTER2,nil); eq(H.boundCount,0)
+check(H.db.artwork); check(SlashCmdList.HANDCASTER); eq(SLASH_HANDCASTER2,nil); eq(H.boundCount,0)
 check(H.macro("Buff")); eq(H.macro("Buff").index,139)
 local a,b={kind="spell",id=42},{kind="spell",id=99}
 local item,macro={kind="item",id=44},{kind="macro",id="Buff"}

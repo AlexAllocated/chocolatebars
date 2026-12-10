@@ -241,10 +241,10 @@ local function updateCanvas(layout,inputs,records,stance)
     local width,height=wide and 704 or 408,wide and 217 or 295
     anchor(E.canvas,E.controls,0,0,width,height)
     E.canvasArt:SetSize(width,height)
-    local palm=layout.palmHeight or 0
-    local units=math.min((width-22)/layout.width,(height-18)/(layout.height+palm))
-    E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER"); E.deck:SetSize(layout.width*units,(layout.height+palm)*units)
-    H.deviceArt(E.deck,E.art,layout,units,palm>0,true)
+    local deviceHeight=H.deviceHeight(layout)
+    local units=math.min((width-22)/layout.width,(height-18)/deviceHeight)
+    E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER"); E.deck:SetSize(layout.width*units,deviceHeight*units)
+    H.deviceArt(E.deck,E.art,layout,units)
     for i,k in ipairs(layout.keys) do
         local b=E.keys[i]
         if not b then
@@ -271,11 +271,11 @@ local function updateCanvas(layout,inputs,records,stance)
             b:SetScript("OnDragStart",H.startAbilityDrag)
             b:SetScript("OnDragStop",H.finishAbilityDrag)
         end
-        b.key=k; b.input=inputs[k.id]; b.displayLayer=E.layer; b.fixedLayer=E.layer; H.placeTile(b,E.deck,k,units)
+        b.key=k; b.input=inputs[k.id]; b.displayLayer=E.layer; b.fixedLayer=E.layer; b.baked=H.db.artwork; H.placeTile(b,E.deck,k,units)
         local r=records[k.id]
         b.displayStance=stance
         b.displayAction=H.cellAction(r,E.layer,stance)
-        H.paintAction(b,b.displayAction); b.baked=true
+        H.paintAction(b,b.displayAction)
         H.styleTile(b,b.displayAction,E.layer==1 and r and r.move,k.id==E.id,false,H.cellBinding(r,E.layer))
     end
     for i=#layout.keys+1,#E.keys do E.keys[i]:Hide() end
@@ -298,13 +298,13 @@ local function updateCanvas(layout,inputs,records,stance)
     end
 end
 
-local function toggleRow(f,y,name,detail,fn)
-    ui.text(f,16,y,224,23,15,ui.ink,name)
-    ui.text(f,16,y+22,238,28,12,ui.muted,detail)
-    return ui.button(f,246,y+4,90,28,"",fn,"quiet")
+local function toggleRow(parent,y,title,fn)
+    local button=ui.button(parent,16,y,316,30,"",fn,"quiet")
+    ui.text(button,0,0,258,30,14,ui.ink,title)
+    return button
 end
 local function slider(f,y,title,min,max,step,get,set)
-    local label=ui.text(f,16,y,232,21,14,ui.ink,title)
+    ui.text(f,16,y,232,21,14,ui.ink,title)
     local value=ui.text(f,242,y,75,21,13,ui.gold,"","RIGHT")
     local s=CreateFrame("Slider",nil,f)
     s:SetPoint("TOPLEFT",17,-y-25); s:SetSize(302,17); s:SetOrientation("HORIZONTAL")
@@ -315,33 +315,55 @@ local function slider(f,y,title,min,max,step,get,set)
         value:SetText(("%d%%"):format(math.floor(v*100+.5)))
         if not E.syncSliders then set(v) end
     end)
-    return function() E.syncSliders=true; s:SetValue(get()); value:SetText(("%d%%"):format(get()*100+.5)); E.syncSliders=false end
+    return function()
+        E.syncSliders=true
+        local v=get()
+        s:SetValue(v); value:SetText(("%d%%"):format(math.floor(v*100+.5)))
+        E.syncSliders=false
+    end
 end
 local function buildAppearance()
     local f=E.appearance
-    local left=ui.box(f,0,0,348,321,ui.deep); local right=ui.box(f,358,0,346,321,ui.deep)
-    ui.text(left,16,8,310,30,18,ui.gold,"Device & controls")
-    E.mode=toggleRow(left,39,"Layer presentation","One changing device or fixed layer views.",function(b)
-        menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end},{"Separate layers",function() H.db.mode="fixed"; saved(true) end}})
-    end)
-    E.visible=toggleRow(left,98,"Show selected layer","Applies to separate layer views.",function()
-        local _,p=view(); p.shown[E.layer]=not p.shown[E.layer]; saved(true)
-    end)
-    E.bg=toggleRow(left,157,"Device artwork","Show the physical housing behind the keys.",function() local s=view(); s.background=not s.background; saved(true) end)
-    E.palm=toggleRow(left,216,"Palm rest","Extend the Tartarus palm support.",function() H.db.palm=not H.db.palm; saved(true) end)
-    E.enabled=ui.button(left,16,281,150,27,"",function() H.db.enabled=not H.db.enabled; saved(true) end)
-    E.nativeBars=ui.button(left,172,281,160,27,"",function()
+    local global=ui.box(f,0,0,348,366,ui.deep)
+    local layer=ui.box(f,358,0,346,244,ui.deep)
+    local positions=ui.box(f,358,254,346,112,ui.deep)
+    ui.text(global,16,8,316,32,18,ui.gold,"Global settings")
+    ui.text(global,16,48,111,28,14,ui.ink,"Device")
+    E.appearanceDevice=ui.button(global,130,48,202,28,"",deviceMenu,"dropdown")
+    ui.text(global,16,84,111,28,14,ui.ink,"Layer display")
+    E.mode=ui.button(global,130,84,202,28,"",function(b)
+        menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end,H.db.mode=="dynamic"},
+            {"Separate layers",function() H.db.mode="fixed"; saved(true) end,H.db.mode=="fixed"}})
+    end,"dropdown")
+    ui.rect(global,16,123,316,1,ui.line)
+    E.bg=toggleRow(global,134,"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end)
+    E.palm=toggleRow(global,169,"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end)
+    ui.rect(global,16,269,316,1,ui.line)
+    E.enabled=toggleRow(global,280,"HandCaster HUD",function() H.db.enabled=not H.db.enabled; saved(true) end)
+    E.nativeBars=toggleRow(global,317,"Show Blizzard bars",function()
         H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true)
     end)
-    ui.text(right,16,8,310,30,18,ui.gold,"Position & scale")
+
+    E.viewTitle=ui.text(layer,16,8,314,32,18,ui.gold)
+    E.viewLayerLabel=ui.text(layer,16,48,105,28,14,ui.ink,"Layer")
+    E.viewLayerChoice=ui.button(layer,130,48,200,28,"",layerMenu,"dropdown")
+    E.sharedViewHint=ui.text(layer,16,48,314,28,13,ui.muted,"One changing view for all modifier layers.")
+    E.visible=toggleRow(layer,84,"Show this layer",function()
+        local _,p=view(); p.shown[E.layer]=not p.shown[E.layer]; saved(true)
+    end)
+    E.viewSliders=CreateFrame("Frame",nil,layer)
     E.sliders={
-        slider(right,47,"View size",H.minViewScale,H.maxViewScale,H.viewScaleStep,
+        slider(E.viewSliders,0,"View size",H.minViewScale,H.maxViewScale,H.viewScaleStep,
             function() return H.viewScale(view(),H.db.mode=="fixed" and E.layer or nil) end,
             function(v) H.setViewScale(view(),H.db.mode=="fixed" and E.layer or nil,v) end),
-        slider(right,120,"View opacity",.3,1,.05,function() return view().opacity end,function(v) view().opacity=v; H.applyAppearance() end),
-        slider(right,193,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,function(v) H.db.inactive=v; H.applyAppearance() end)}
-    ui.button(right,16,275,186,33,"Move in Edit Mode",function() H.openEditMode() end,"primary")
-    ui.button(right,209,275,116,33,"Reset positions",function() H.resetEditPositions(); saved(true) end)
+        slider(E.viewSliders,57,"View opacity",.3,1,.05,function() return view().opacity end,
+            function(v) view().opacity=v; H.applyAppearance() end),
+        slider(global,212,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,
+            function(v) H.db.inactive=v; H.applyAppearance() end)}
+    ui.text(positions,16,7,314,28,17,ui.gold,"Edit Mode layout")
+    ui.text(positions,16,37,314,23,12,ui.muted,"Positions for this device in the current profile.")
+    ui.button(positions,16,68,169,30,"Move in Edit Mode",function() H.openEditMode() end,"primary")
+    ui.button(positions,194,68,136,30,"Reset positions",function() H.resetEditPositions(); saved(true) end)
 end
 local function build(panel)
     local root=CreateFrame("Frame",nil,panel); E.body=root; E.frame=panel
@@ -352,14 +374,16 @@ local function build(panel)
     E.controlTab=ui.button(root,456,10,118,36,"Controls",function() selectTab("controls") end,"quiet")
     E.appearanceTab=ui.button(root,580,10,130,36,"Appearance",function() selectTab("appearance") end,"quiet")
     ui.rect(root,8,54,704,1,ui.line)
-    ui.text(root,10,66,56,28,13,ui.muted,"Device")
-    E.device=ui.button(root,66,65,218,30,"",deviceMenu,"dropdown")
-    ui.text(root,320,66,48,28,13,ui.muted,"Layer")
-    E.layerChoice=ui.button(root,372,65,180,30,"",layerMenu,"dropdown")
-    E.stanceChoice=ui.button(root,559,65,149,30,"",stanceMenu,"dropdown")
-    E.assigned=ui.text(root,559,65,149,30,12,ui.muted,"","RIGHT")
+    local selectors=CreateFrame("Frame",nil,root); E.controlSelectors=selectors
+    selectors:SetAllPoints(root)
+    ui.text(selectors,10,66,56,28,13,ui.muted,"Device")
+    E.device=ui.button(selectors,66,65,218,30,"",deviceMenu,"dropdown")
+    ui.text(selectors,320,66,48,28,13,ui.muted,"Layer")
+    E.layerChoice=ui.button(selectors,372,65,180,30,"",layerMenu,"dropdown")
+    E.stanceChoice=ui.button(selectors,559,65,149,30,"",stanceMenu,"dropdown")
+    E.assigned=ui.text(selectors,559,65,149,30,12,ui.muted,"","RIGHT")
     E.controls=CreateFrame("Frame",nil,root); anchor(E.controls,root,8,108,704,336)
-    E.appearance=CreateFrame("Frame",nil,root); anchor(E.appearance,root,8,108,704,336)
+    E.appearance=CreateFrame("Frame",nil,root); anchor(E.appearance,root,8,67,704,366)
     E.canvas=ui.box(E.controls,0,0,408,295,ui.deep)
     E.canvasArt=ui.image(E.canvas,"Panel",0,0,408,295,"BACKGROUND"); E.canvasArt:SetVertexColor(.66,.69,.73)
     E.deck=CreateFrame("Frame",nil,E.canvas); E.art=H.makeDeviceArt(E.deck)
@@ -396,7 +420,7 @@ refresh=function()
     if not E.ready or not E.panel:IsShown() then return end
     local layout,inputs,records=H.current()
     local k=layout.byID[E.id] or layout.keys[1]; E.id=k.id
-    E.controls:SetShown(E.tab=="controls"); E.appearance:SetShown(E.tab=="appearance")
+    E.controlSelectors:SetShown(E.tab=="controls"); E.controls:SetShown(E.tab=="controls"); E.appearance:SetShown(E.tab=="appearance")
     E.controlTab:Tone(E.tab=="controls"); E.appearanceTab:Tone(E.tab=="appearance")
     E.device:Label(layout.name); E.layerChoice:Label(H.layers[E.layer].name)
     inputs=H.effectiveInputs(layout,inputs,records)
@@ -435,17 +459,23 @@ refresh=function()
         E.choose:Label(E.transfer and ("Apply "..E.transfer.kind) or "Choose Mapping")
         E.mapping:Label(inputs[k.id] and ("Rebind / "..inputs[k.id]) or "Bind input")
     else
-        local s,p=view()
-        E.mode:Label(H.db.mode=="fixed" and "Separate" or "Changing")
-        E.visible:SetEnabled(H.db.mode=="fixed"); ui.toggle(E.visible,p.shown[E.layer],H.db.mode=="fixed")
-        ui.toggle(E.bg,s.background,true)
-        E.palm:SetEnabled(layout.family=="tartarus"); ui.toggle(E.palm,H.db.palm,layout.family=="tartarus")
-        E.enabled:Label(H.db.enabled and "HUD enabled" or "HUD disabled")
-        E.nativeBars:Label(not H.db.enabled and "Blizzard bars restored" or H.db.hideBlizzardBars and "Show Blizzard bars" or "Hide Blizzard bars")
-        E.nativeBars:SetEnabled(H.db.enabled)
+        local _,p=view()
+        local fixed=H.db.mode=="fixed"
+        E.appearanceDevice:Label(layout.name)
+        E.mode:Label(fixed and "Separate layers" or "Changing device")
+        E.viewTitle:SetText(fixed and "Layer settings" or "Shared view settings")
+        E.sharedViewHint:SetShown(not fixed); E.viewLayerLabel:SetShown(fixed); E.viewLayerChoice:SetShown(fixed)
+        E.viewLayerChoice:Label(H.layers[E.layer].name)
+        E.visible:SetShown(fixed); ui.toggle(E.visible,p.shown[E.layer],true)
+        anchor(E.viewSliders,E.viewSliders:GetParent(),0,fixed and 126 or 91,346,106)
+        ui.toggle(E.bg,H.db.artwork,true)
+        local canShowPalm=layout.family=="tartarus" and H.db.artwork
+        E.palm:SetEnabled(canShowPalm); ui.toggle(E.palm,H.db.palm,canShowPalm)
+        ui.toggle(E.enabled,H.db.enabled,true)
+        E.nativeBars:SetEnabled(H.db.enabled); ui.toggle(E.nativeBars,not H.db.enabled or not H.db.hideBlizzardBars,H.db.enabled)
         for _,sync in ipairs(E.sliders) do sync() end
     end
-    E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drag between keys to move or swap abilities, or select a key to choose its mapping." or "Edit Mode moves each visible layer view independently."))
+    E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drag between keys to move or swap abilities, or select a key to choose its mapping." or ""))
 end
 H.refreshEditor=refresh
 function H.registerEditor()

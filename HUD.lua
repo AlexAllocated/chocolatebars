@@ -229,13 +229,16 @@ end
 function H.makeDeviceArt(deck)
     return {palm=deck:CreateTexture(nil,"BACKGROUND",nil,-2),shell=deck:CreateTexture(nil,"BACKGROUND",nil,-1)}
 end
-function H.deviceArt(deck,art,layout,units,palm,visible)
+function H.deviceHeight(layout)
+    return layout.height+(H.db.artwork and H.db.palm and layout.palmHeight or 0)
+end
+function H.deviceArt(deck,art,layout,units)
     art.shell:ClearAllPoints(); art.shell:SetPoint("TOPLEFT",deck,"TOPLEFT")
     art.shell:SetSize(layout.width*units,layout.height*units)
-    art.shell:SetTexture(media..artFiles[H.db.layout]); art.shell:SetShown(visible)
+    art.shell:SetTexture(media..artFiles[H.db.layout]); art.shell:SetShown(H.db.artwork)
     art.palm:ClearAllPoints(); art.palm:SetPoint("TOPLEFT",deck,"TOPLEFT")
     art.palm:SetSize(layout.width*units,(layout.height+(layout.palmHeight or 0))*units)
-    art.palm:SetTexture(media.."TartarusPalm"); art.palm:SetShown(visible and palm and layout.palmHeight~=nil)
+    art.palm:SetTexture(media.."TartarusPalm"); art.palm:SetShown(H.db.artwork and H.db.palm and layout.palmHeight~=nil)
 end
 
 local function makeView()
@@ -310,12 +313,12 @@ end
 local function setupView(v,layout,s,fixed,pressInputs)
     local root,deck=v.root,v.deck
     v.settings,v.fixed=s,fixed
-    local height=layout.height+((layout.palmHeight and H.db.palm) and layout.palmHeight or 0)
+    local height=H.deviceHeight(layout)
     deck:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+20)
     root:SetAlpha(s.opacity)
     H.anchorView(v)
-    H.deviceArt(deck,v,layout,unit,H.db.palm,s.background)
+    H.deviceArt(deck,v,layout,unit)
     for i,k in ipairs(layout.keys) do
         local b=v.tiles[i]
         if not b then
@@ -360,7 +363,7 @@ local function setupView(v,layout,s,fixed,pressInputs)
             target:Hide(); b.dropTarget=target
             v.tiles[i]=b
         end
-        b.key=k; b.baked=s.background; b.fixedLayer=fixed
+        b.key=k; b.baked=H.db.artwork; b.fixedLayer=fixed
         b.pressInput=pressInputs[k.id]; b.wheelUntil=0
         b.displayLayer=nil
         local r=H.live.records[k.id] or {}

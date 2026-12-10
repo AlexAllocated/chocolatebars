@@ -45,7 +45,7 @@ local binding=env.overrides.F.target
 H.openEditor("F",1); H.editor.appearanceTab.scripts.OnClick()
 H.editor.nativeBars.scripts.OnClick()
 assert(MainActionBar:IsVisible() and not MultiBar7:IsVisible() and not driver and env.overrides.F.target==binding)
-assert(H.editor.nativeBars.caption:GetText()=="Hide Blizzard bars")
+assert(H.editor.nativeBars.switch.tex==H.ui.media.."ToggleOn")
 H.editor.nativeBars.scripts.OnClick(); assert(not MainActionBar:IsVisible() and driver)
 
 -- A Blizzard attachment controls the bar until it detaches. Later-loaded bars

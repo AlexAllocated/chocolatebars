@@ -33,6 +33,10 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 
 Enable **Mouseover Cast** in WoW’s Combat settings and choose **None** for its modifier. Target one player, hover a different friendly party frame, and press a HandCaster buff key. Verify the hovered player receives the buff and your selected target stays the same. Move the pointer off the frame and repeat to check normal targeting. Try a hostile spell over an enemy and a friendly unit. Repeat in combat. With Shift set as the mouseover modifier, check a spell assigned on the Shift layer. Disable Mouseover Cast and verify normal targeting resumes.
 
+## Global and layer appearance
+
+In separate-layer mode, select Shift under **Appearance → Layer settings** and change its opacity. Verify Base keeps its opacity. Toggle **Device artwork** under **Global settings** and check both layers, the Controls diagram, another device and another Edit Mode profile. Switch to **Changing device** and verify the shared view has one size and opacity. Reload and check the artwork preference again.
+
 ## HUD key presses
 
 Leave F empty in the full keyboard view. Hold F and W together, then release each separately. Check that each cap sinks while held and rises on release. The W arrow should travel with the cap, W should still move, and F should retain its WoW binding. Hold Shift and repeat with an assigned Shift+F. Watch the icon, label, and cooldown move together. In separate-layer mode only the active view should depress. Repeat with device artwork hidden. Repeat while typing in chat, on each keyboard half and with a captured Tartarus key and wheel binding.

@@ -14,6 +14,30 @@ local function tableAt(parent,key)
     if type(parent[key]) ~= "table" then parent[key] = {} end
     return parent[key]
 end
+local function migrateArtwork(account)
+    if type(account.artwork)=="boolean" then return end
+    local active=account.views[account.layout]
+    local source=type(active)=="table" and active.dynamic
+    if account.mode=="fixed" and type(active)=="table" and type(active.fixed)=="table" then
+        source=active.fixed[1] or source
+        for layer=1,#H.layers do
+            if type(active.shown)=="table" and active.shown[layer] and active.fixed[layer] then
+                source=active.fixed[layer]; break
+            end
+        end
+    end
+    account.artwork=not (type(source)=="table" and source.background==false)
+    for _,device in pairs(account.views) do
+        if type(device)=="table" then
+            if type(device.dynamic)=="table" then device.dynamic.background=nil end
+            if type(device.fixed)=="table" then
+                for _,layer in pairs(device.fixed) do
+                    if type(layer)=="table" then layer.background=nil end
+                end
+            end
+        end
+    end
+end
 function H.openDB(account, character)
     account = type(account) == "table" and account or {}
     character = type(character) == "table" and character or {}
@@ -35,19 +59,20 @@ function H.openDB(account, character)
         tableAt(tableAt(character,"assignments"),family)
     end
     tableAt(account,"views")
+    migrateArtwork(account)
     H.db, H.char = account, character
     return account,character
 end
 function H.viewSettings(layoutID)
     local settings = H.db.views[layoutID]
     if not settings then
-        settings = {dynamic={x=0.5,y=0.24,scale=1,opacity=1,background=true},fixed={},shown={[1]=true,[2]=true}}
+        settings = {dynamic={x=0.5,y=0.24,scale=1,opacity=1},fixed={},shown={[1]=true,[2]=true}}
         H.db.views[layoutID] = settings
     end
     for n = 1,8 do
         if not settings.fixed[n] then
             settings.fixed[n] = {x=(n%2==1 and 0.29 or 0.71),y=0.2+0.19*math.floor((n-1)/2),
-                scale=layoutID=="ansi" and 0.7 or 0.85,opacity=1,background=true}
+                scale=layoutID=="ansi" and 0.7 or 0.85,opacity=1}
         end
     end
     return settings

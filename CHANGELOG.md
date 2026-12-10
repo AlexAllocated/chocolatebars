@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.22-dev
+
+- Device artwork is now account-wide across HUD layers, devices and Edit Mode profiles. Upgrading takes the artwork choice from the active device’s changing view or first visible fixed layer.
+- Appearance groups global controls, view-specific controls and Edit Mode placement tools separately. The Controls diagram follows the artwork setting.
+
 ## 0.2.21-dev
 
 - Fixed a crash opening Choose Mapping → Key Bindings when a category name resolves to a Lua table. Commands remain searchable when category text is unavailable.

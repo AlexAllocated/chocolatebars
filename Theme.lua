@@ -88,6 +88,6 @@ function ui.toggle(b,state,enabled)
         b.switch=b:CreateTexture(nil,"ARTWORK"); b.switch:SetPoint("RIGHT",-4,0); b.switch:SetSize(40,20)
         b.caption:Hide(); b.bg:Hide(); b.edge:Hide()
     end
-    b.switch:SetTexture(ui.media..(state and enabled and "ToggleOn" or "ToggleOff"))
+    b.switch:SetTexture(ui.media..(state and "ToggleOn" or "ToggleOff"))
     b:SetAlpha(enabled and 1 or .35)
 end
