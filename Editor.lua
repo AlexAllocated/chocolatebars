@@ -24,7 +24,7 @@ local transferHelp={
     swap="Pick a destination key and layer, then choose Apply swap. Occupied cells exchange abilities. An empty destination receives the source ability.",
 }
 local inputHelp="Capture the physical key, wheel direction or extra mouse button that WoW receives for this control. The captured input applies across its modifier layers and is shared across characters for this device family."
-local replaceHelp="Assigning an ability permanently clears the WoW shortcut on the same key and modifier combination. Restore that shortcut in WoW Keybindings if you want it back."
+local replaceHelp="Replacing a mapped ability puts the previous ability on your cursor. Place it on another key or press Escape. Assigning an ability permanently clears the WoW shortcut on the same key and modifier combination. Restore that shortcut in WoW Keybindings if you want it back."
 
 local function anchor(f,parent,x,y,w,h)
     f:ClearAllPoints(); f:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
@@ -390,11 +390,11 @@ local function updateCanvas(layout,inputs,records,stance)
             b=H.makeTile(E.deck,false); E.keys[i]=b
             b:SetScript("OnClick",function(self)
                 if H.dropAbilityOn(self) then return end
-                if GetCursorInfo() then drop(self.key.id) else selected(self.key.id); refresh() end
+                if H.hasDropPayload() then drop(self.key.id) else selected(self.key.id); refresh() end
             end)
             H.registerDragTarget(b,b)
             b:SetScript("OnReceiveDrag",function(self)
-                if not H.dropAbilityOn(self) and GetCursorInfo() then drop(self.key.id) end
+                if not H.dropAbilityOn(self) and H.hasDropPayload() then drop(self.key.id) end
             end)
             ui.help(b,function(key) return ui.controlName(key.key,H.layouts[H.db.layout].family) end,keyHelp)
             b:RegisterForDrag("LeftButton")
@@ -673,7 +673,7 @@ local function build(panel)
     H.registerDragTarget(E.drop,E.drop)
     H.registerDragSurface(E.drop)
     E.drop:SetScript("OnReceiveDrag",function(self)
-        if not H.dropAbilityOn(self) and GetCursorInfo() then drop(E.id) end
+        if not H.dropAbilityOn(self) and H.hasDropPayload() then drop(E.id) end
     end)
     E.drop:RegisterForDrag("LeftButton")
     ui.help(E.drop,"Selected assignment",function()
@@ -683,7 +683,7 @@ local function build(panel)
     end)
     E.drop:SetScript("OnClick",function(self)
         if H.dropAbilityOn(self) then return end
-        if GetCursorInfo() then drop(E.id) else H.openMappingPicker() end
+        if H.hasDropPayload() then drop(E.id) else H.openMappingPicker() end
     end)
     E.dropIcon=ui.image(E.drop,"Mark",8,8,36,36)
     E.dropName=ui.text(E.drop,52,5,142,26,14,"ink")
@@ -793,7 +793,10 @@ function H.registerEditor()
         refresh()
     end)
     panel:SetScript("OnSizeChanged",resizePanel)
-    panel:SetScript("OnHide",function() cancelCapture(); closePopup(); H.cancelAbilityDrag(); E.transfer=nil end)
+    panel:SetScript("OnHide",function()
+        cancelCapture(); closePopup(); E.transfer=nil
+        if not H.displacedAbility(H.cursorPayload()) then H.cancelAbilityDrag() end
+    end)
     E.category=Settings.RegisterCanvasLayoutCategory(panel,"ChocolateBars")
     Settings.RegisterAddOnCategory(E.category)
 end

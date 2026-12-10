@@ -10,7 +10,7 @@ function H.registerDragSurface(frame)
 end
 
 -- Pick up a copy using the same APIs as the spellbook and collection panels.
--- ChocolateBars's saved assignment stays in its cell until the edit succeeds.
+-- These calls give both internal drags and displaced abilities a native cursor.
 local function pickUp(action)
     local kind,id=action.kind,action.id
     if kind=="spell" then C_Spell.PickupSpell(id)
@@ -49,6 +49,16 @@ end
 function H.isDraggingAbility()
     return drag~=nil
 end
+-- A displaced mapping has no source key. Its saved identity matters when
+-- the client supplies a mount spell or cannot pick up a missing macro.
+function H.displacedAbility(cursor)
+    if drag and not drag.id and (H.sameCursorPayload(drag.cursor,cursor) or (not drag.cursor and not cursor)) then
+        return drag.action
+    end
+end
+function H.hasDropPayload()
+    return GetCursorInfo()~=nil or (drag~=nil and not drag.id and not drag.cursor)
+end
 function H.cancelAbilityDrag()
     if not drag then return end
     local cursor=drag.cursor
@@ -80,7 +90,7 @@ local function removeOffLayer()
     end
     local cursor=H.cursorPayload()
     H.cancelAbilityDrag()
-    if (cursor and not H.sameCursorPayload(from.cursor,cursor)) or not currentSource(from) then return end
+    if not from.id or (cursor and not H.sameCursorPayload(from.cursor,cursor)) or not currentSource(from) then return end
     local ok,msg=H.assignAbility(from.id,from.layer,nil,from.stance)
     if ok then
         local layout=H.current()
@@ -128,11 +138,7 @@ local function showMissingIcon(action)
     missingIcon.icon:SetTexture(H.actionIcon(action)); missingIcon:Show()
 end
 
-function H.startAbilityDrag(tile)
-    if drag or InCombatLockdown() or GetCursorInfo() or not tile.displayAction then return end
-    local _,_,records=H.current()
-    local from={layout=H.db.layout,records=records,id=tile.key.id,layer=tile.displayLayer,stance=tile.displayStance or 0,action=tile.displayAction}
-    if not currentSource(from) then return end
+local function beginCarry(from)
     GameTooltip:Hide()
     pcall(pickUp,from.action)
     from.cursor=H.cursorPayload()
@@ -142,8 +148,19 @@ function H.startAbilityDrag(tile)
     H.refreshDropTargets()
 end
 
+function H.carryDisplacedAbility(action)
+    beginCarry({action=action})
+end
+
+function H.startAbilityDrag(tile)
+    if drag or InCombatLockdown() or GetCursorInfo() or not tile.displayAction then return end
+    local _,_,records=H.current()
+    local from={layout=H.db.layout,records=records,id=tile.key.id,layer=tile.displayLayer,stance=tile.displayStance or 0,action=tile.displayAction}
+    if currentSource(from) then beginCarry(from) end
+end
+
 function H.dropAbilityOn(tile,releaseLayer)
-    if not drag then return false end
+    if not drag or not drag.id then return false end
     local from,cursor=drag,H.cursorPayload()
     H.cancelAbilityDrag()
     if (from.cursor or cursor) and not H.sameCursorPayload(from.cursor,cursor) then return true end
@@ -168,7 +185,7 @@ function H.dropAbilityOn(tile,releaseLayer)
 end
 
 function H.finishAbilityDrag()
-    if not drag then return end
+    if not drag or not drag.id then return end
     local released,layer=drag,H.layerNow()
     -- OnReceiveDrag can arrive first. Only act on the topmost target once.
     C_Timer.After(0,function()

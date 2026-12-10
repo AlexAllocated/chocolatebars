@@ -425,7 +425,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
             end)
             local function place()
                 if H.dropAbilityOn(b) then return end
-                if GetCursorInfo() then receive(b) end
+                if H.hasDropPayload() then receive(b) end
             end
             b:SetScript("OnReceiveDrag",place)
             local target=CreateFrame("Button",nil,b)

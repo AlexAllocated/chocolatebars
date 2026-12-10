@@ -35,14 +35,19 @@ local function tile(key)
     end
     error("Missing HUD key "..key)
 end
-local function drop(b,id)
+C_Spell.PickupSpell=function(id) env.cursor={"spell",0,0,id} end
+local function drop(b,id,displaced)
     env.cursor={"spell",0,0,id}; env.event("CURSOR_CHANGED")
     press(b,"OnReceiveDrag")
+    if displaced then
+        assert(env.cursor and env.cursor[4]==displaced)
+        H.cancelAbilityDrag()
+    end
     assert(not env.cursor)
 end
 drop(tile("F").dropTarget,810); assert(H.record("F")[1].id==810)
 form(1); assert(tile("F").displayAction.id==810)
-drop(tile("F").dropTarget,812)
+drop(tile("F").dropTarget,812,810)
 assert(H.record("F").stances[bear].id==812 and H.record("F")[1].id==810)
 assert(tile("F").displayStance==bear and tile("F").displayAction.id==812)
 local reported={}
@@ -59,12 +64,14 @@ assert(E.selectedAction.id==812 and E.dropHint:GetText()=="Stance override")
 menu(E.stanceChoice,"Cat Form")
 assert(E.selectedAction.id==810 and E.dropHint:GetText()=="Uses default Base")
 H.openMappingPicker(); press(E.mappingRows[2])
-assert(H.record("F").stances[cat].id==812)
+assert(H.record("F").stances[cat].id==812 and env.cursor[4]==810)
+press(tile("H").dropTarget)
+assert(H.record("H").stances[bear].id==810 and not env.cursor)
 menu(E.more,"Remove ability")
 assert(H.record("F").stances[cat]==false and not E.selectedAction)
 form(2); assert(not tile("F").displayAction)
 menu(E.more,"Use default Base"); assert(tile("F").displayAction.id==810)
-menu(E.stanceChoice,"Default Base"); drop(E.drop,820)
+menu(E.stanceChoice,"Default Base"); drop(E.drop,820,810)
 assert(H.record("F")[1].id==820 and tile("F").displayAction.id==820)
 form(1); assert(E.selectedAction.id==820 and tile("F").displayAction.id==812)
 menu(E.stanceChoice,"Follow current stance"); assert(E.selectedAction.id==812)
@@ -111,7 +118,6 @@ assert(env.routedButton(env.overrides.F9.target,"LeftButton",false)=="HCForm"..b
 form(0); assert(not tile("K1").displayAction and env.routedButton(env.overrides.F9.target,"LeftButton",false)=="LeftButton")
 -- A world right-click removes only the page from which the drag started,
 -- even when the player changes form while holding the native cursor.
-C_Spell.PickupSpell=function(id) env.cursor={"spell",0,0,id} end
 assert(H.assignAbility("K1",1,{kind="spell",id=820},0))
 form(2); H.setArranging(true); press(tile("K1").dropTarget,"OnDragStart")
 assert(env.cursor[4]==812); form(0); env.event("GLOBAL_MOUSE_DOWN","RightButton")

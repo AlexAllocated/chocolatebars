@@ -42,6 +42,49 @@ end
 local function held(n) env.mods=n-1; env.event("MODIFIER_STATE_CHANGED") end
 
 assert(not key("F").dropTarget:IsShown())
+-- Drop a fresh spellbook spell with arrangement locked. The destination is
+-- committed immediately and the old spell is available for the next click.
+local function dropOn(id,script) press(key(id).dropTarget,script) end
+assert(H.assignAbility("I",1,ice))
+assert(H.assignAbility("P",1,{kind="item",id=117}))
+assert(H.assignAbility("U",1,{kind="macro",id="Heal"}))
+nativeCursor("spell",1,"spell")
+local timer,queued=C_Timer.After,{}
+C_Timer.After=function(_,fn) queued[#queued+1]=fn end
+dropOn("I","OnReceiveDrag")
+assert(assigned("I").id==810 and env.cursor[4]==812 and not H.arranging)
+dropOn("I"); assert(assigned("I").id==810 and env.cursor[4]==812)
+C_Timer.After=timer; for _,fn in ipairs(queued) do fn() end
+dropOn("I"); assert(assigned("I").id==812 and env.cursor[4]==810)
+dropOn("I"); assert(assigned("I").id==810 and env.cursor[4]==812)
+dropOn("W"); assert(not assigned("W") and env.cursor[4]==812)
+local apply=H.apply
+H.apply=function() H.apply=apply; return nil,"Rebuild failed." end
+dropOn("P"); assert(assigned("P").id==117 and env.cursor[4]==812)
+dropOn("P"); assert(assigned("P").id==812 and env.cursor[1]=="item" and env.cursor[2]==117)
+dropOn("U"); assert(assigned("U").id==117 and env.cursor[1]=="macro")
+dropOn("Y"); assert(assigned("Y").id=="Heal" and not env.cursor and not H.isDraggingAbility())
+nativeCursor("spell",0,0,810); dropOn("I")
+assert(assigned("I").id==810 and not env.cursor and not H.isDraggingAbility())
+
+-- Restore a moved Blizzard source slot, then carry the outgoing ChocolateBars
+-- mapping. Discarding it must leave both bars as they were after the drop.
+local source={kind="spell",id=821}
+env.slots[9]=source; env.pick(9,{"spell",0,0,821})
+dropOn("I","OnReceiveDrag")
+assert(env.slots[9]==source and assigned("I").id==821 and env.cursor[4]==810)
+rightClick(); assert(assigned("I").id==821 and not env.cursor)
+
+-- The picker uses the same handoff. Closing Settings still allows placement
+-- on the HUD, including a saved macro the client can't put on its own cursor.
+assert(H.assignAbility("O",1,{kind="macro",id="Missing"}))
+H.openEditor("O",1); H.openMappingPicker(); press(H.editor.mappingRows[1])
+assert(assigned("O").kind=="spell" and H.hasDropPayload() and not env.cursor)
+H.editor.panel:Hide(); dropOn("T")
+assert(assigned("T").kind=="macro" and assigned("T").id=="Missing" and not H.hasDropPayload())
+nativeCursor("spell",0,0,822); dropOn("I"); escape()
+assert(assigned("I").id==822 and not env.cursor)
+
 local button=view().arrange
 assert(button.icon.tex==H.ui.media.."Arrange" and button.icon.texCoord[1]==0)
 press(button,"OnEnter"); assert(GameTooltip:GetText()=="Arrange abilities" and GameTooltip:IsShown())
@@ -139,4 +182,4 @@ press(editorKey("L"),"OnDragStart"); assert(not env.cursor and H.isDraggingAbili
 rightClick(); assert(not assigned("L",2) and not H.isDraggingAbility())
 press(view(1).arrange); start("H",1); H.db.layout="tartarus"; assert(H.apply())
 assert(not H.arranging and H.char.assignments.keyboard.H[1].id==810 and not H.record("K1")[1])
-print("Passed native arrange cursors, moves and swaps, off-layer right-click removal, protected drops, Escape and combat interruption.")
+print("Passed spellbook and picker swaps, chained placements, occupied-drop rollback, native arrange cursors, moves and swaps, off-layer right-click removal, protected drops, Escape and combat interruption.")

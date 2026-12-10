@@ -76,10 +76,16 @@ ctrlLaunch:flyoutPre("LeftButton",false)
 assert(panel:IsShown() and panel:GetParent()==ctrlAnchor)
 ctrlLaunch:flyoutPre("LeftButton",false)
 env.combat=false; env.mods=0; env.event("MODIFIER_STATE_CHANGED")
+local previous
 for _,a in ipairs({{"equipmentset","Fishing","equipmentset","Fishing"},{"item",71,"toy",71},{"mount",21,"spell",521}}) do
     env.cursor={a[1],a[2]}; assert(H.receiveCursor("G",1))
     local b=env.overrides.G.target
     assert(b.attrs["*type1"]==a[3] and b.attrs["*"..a[3].."1"]==a[4])
+    if previous then
+        assert(H.displacedAbility(H.cursorPayload())==previous)
+        H.cancelAbilityDrag()
+    end
+    previous=H.record("G")[1]
 end
 -- Arrange uses collection pickup APIs for their real cursor payloads.
 C_EquipmentSet.PickupEquipmentSet=function(id) env.cursor={"equipmentset",id} end

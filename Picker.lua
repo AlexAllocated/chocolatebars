@@ -157,7 +157,7 @@ local function assign(row,replace)
             for _,item in ipairs(bagItems()) do if item.id==row.id then carried=true; break end end
             if not carried then why="This item is no longer in your bags." end
         end
-        if not why then ok,why=H.assignAbility(target.id,target.layer,{kind=row.kind or t.id,id=row.id},target.stance) end
+        if not why then ok,why=H.placeAbility(target.id,target.layer,{kind=row.kind or t.id,id=row.id},target.stance) end
     end
     if slots then
         E.replaceRow=row; E.replaceTitle:SetText(row.name)
@@ -165,7 +165,7 @@ local function assign(row,replace)
         E.search:ClearFocus(); E.slotPrompt:Show()
     elseif ok then
         E.picker:Hide()
-        E.notice=t.id=="binding" and why or (row.name.." assigned to "..target.label..".")
+        E.notice=why
         H.refreshEditor()
     else
         E.slotPrompt:Hide(); reload(); E.pickerHint:SetText(why or "Could not save the mapping.")

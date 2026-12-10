@@ -14,6 +14,8 @@ A second offline check runs ChocolateBars buttons through Blizzard's exported se
 4. Open **Esc → Edit Mode**, select the whole device, drag and release. Test grid snapping, arrow nudges and Undo. Move only the widget assigned Shift. Close and reopen Edit Mode, reload and switch between two Blizzard layouts. Verify independent positions and avoid moving unrelated UI.
 5. Repeat on Retail. Note any blocked-action messages, exact source and destination, active modifier and the first Lua error.
 
+Drop a different spellbook ability onto an occupied HUD key with Arrange locked. The old ability should appear on the cursor. Click a second occupied key, then an empty key, and cast all three assignments. Repeat in Controls with Choose Mapping. Try a protected movement key mid-swap and confirm you can still place the carried ability elsewhere.
+
 ## First five-minute Forever test
 
 1. Enable ChocolateBars at character select and enter the world. Open `/chocolatebars`. Run `/chocolatebars status` and confirm the client reports interface 16001 and zero overrides on a fresh setup.

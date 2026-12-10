@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1-dev
+
+- Dropping or choosing an ability on an occupied key puts the displaced ability on the cursor. Click another key to continue the swap or press Escape to discard it.
+
 ## 0.6.0-dev
 
 - Added a Widgets tab. Base and unassigned layers share the permanent Base widget. Additional widgets can own one or more exact modifier layers and display a chosen default while inactive.

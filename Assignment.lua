@@ -264,11 +264,47 @@ function H.assignNative(id,layer,command,replace)
     return true,chord.." bound to "..GetBindingName(command).." in WoW."
 end
 
+-- External drops and picker choices have no source key to receive the old
+-- mapping. Keep it on the cursor only after bindings and settings commit.
+local lastDrop
+function H.placeAbility(control,layer,action,stance,fromCursor)
+    if InCombatLockdown() then return nil,"Place abilities after combat." end
+    if not fromCursor and (GetCursorInfo() or H.isDraggingAbility()) then
+        return nil,"Place or cancel the ability on your cursor first."
+    end
+    local layout,_,records=H.current()
+    local previous=H.cellAction(records[control],layer,stance)
+    local ok,why=H.assignAbility(control,layer,action,stance)
+    if not ok then return nil,why end
+
+    if fromCursor then
+        H.cancelAbilityDrag()
+        if GetCursorInfo() then ClearCursor() end
+        pickup=nil
+    end
+    if previous and (previous.kind~=action.kind or previous.id~=action.id) then
+        H.carryDisplacedAbility(previous)
+        -- A receive-drag and click for the same release must not swap it back.
+        local notice="Place "..H.actionLabel(previous).." on another key, or press Escape."
+        local drop={control=control,layer=layer,stance=stance,action=previous,notice=notice}
+        lastDrop=drop
+        C_Timer.After(0,function() if lastDrop==drop then lastDrop=nil end end)
+        return true,notice
+    end
+    local input=H.live and H.live.inputs[control]
+    if layout.family=="keyboard" and input then
+        return true,H.actionLabel(action).." assigned to "..H.layers[layer].prefix:upper()..input..(stance~=0 and (" in "..H.stanceNames[stance]) or "").."."
+    end
+    return true,H.actionLabel(action).." / "..layout.byID[control].label.." / "..H.layerName(layer,stance)
+end
+
 -- The secure cast button is never used as a click-to-place target while carrying an action.
 function H.receiveCursor(control,layer,stance)
     if InCombatLockdown() then return nil,"Drop actions after combat." end
     local cursor=H.cursorPayload()
-    if not cursor then return nil,"Pick up a spell, item, or macro first." end
+    local source=pickup and H.sameCursorPayload(pickup.cursor,cursor) and pickup
+    local carried=not source and H.displacedAbility(cursor)
+    if not carried and not cursor then return nil,"Pick up a spell, item, or macro first." end
     local layout,inputs,records=H.current()
     if not layout.byID[control] or not H.layers[layer] then return nil,"Select a visible control first." end
     stance=layer==1 and (stance or H.currentStance()) or 0
@@ -276,14 +312,18 @@ function H.receiveCursor(control,layer,stance)
     local allowed,why=H.canAssign(layout,inputs,records,control,layer)
     if not allowed then return nil,why end
 
-    local source=pickup and H.sameCursorPayload(pickup.cursor,cursor) and pickup
+    if carried then
+        if lastDrop and lastDrop.action==carried and lastDrop.control==control and lastDrop.layer==layer and lastDrop.stance==stance then
+            return true,lastDrop.notice
+        end
+        return H.placeAbility(control,layer,carried,stance,true)
+    end
     local action,reason=cursorAction(cursor)
     local supported=cursor.kind=="action" or cursor.kind=="spell" or cursor.kind=="item" or cursor.kind=="macro" or H.collectionTypes[cursor.kind]
     if not action and source and source.copy and supported then action=slotAction(source.slot) end
     if not action and not (source and supported and not source.copy) then
         return nil,reason or "This action cannot be copied. Choose a learned spell in the editor."
     end
-    local restored=false
     if source and not source.copy then
         local existing=slotAction(source.slot)
         local occupied=C_ActionBar.HasAction(source.slot)
@@ -297,19 +337,11 @@ function H.receiveCursor(control,layer,stance)
             if GetCursorInfo() or not existing or (action and action.kind~=existing.kind) then
                 return nil,"Could not confirm the source action. Choose the spell from the editor."
             end
-            action,restored=existing,true
+            action=existing
         end
     end
     if not action then return nil,"This action cannot be copied." end
-    local ok,why=H.assignAbility(control,layer,action,stance)
-    if not ok then return nil,why end
-    if not restored then ClearCursor() end
-    pickup=nil
-    local input=H.live.inputs[control]
-    if layout.family=="keyboard" and input then
-        return true,H.actionLabel(action).." assigned to "..H.layers[layer].prefix:upper()..input..(stance~=0 and (" in "..H.stanceNames[stance]) or "").."."
-    end
-    return true,H.actionLabel(action).." / "..layout.byID[control].label.." / "..H.layerName(layer,stance)
+    return H.placeAbility(control,layer,action,stance,true)
 end
 
 function H.learnedSpells()
