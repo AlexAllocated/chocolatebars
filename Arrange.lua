@@ -75,5 +75,5 @@ function H.setArranging(enabled)
     H.arranging=enabled
     H.refreshDropTargets(true)
     H.updateArrangeButtons()
-    if enabled then H.feedback("Drag abilities between keys. Click the checkmark to finish.",true) end
+    if enabled then H.feedback("Drag abilities between keys. Click the open padlock to finish.",true) end
 end

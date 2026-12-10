@@ -96,17 +96,27 @@ def dropdown_caret():
     save(im.resize((32,32),Image.Resampling.LANCZOS),"DropdownCaret")
 
 def arrange_icon():
-    # Two 32px cells: opposing arrows to arrange, a checkmark to finish.
-    scale=4
-    atlas=Image.new("RGBA",(64*scale,32*scale))
-    draw=ImageDraw.Draw(atlas)
-    def polygon(points,offset=0):
-        draw.polygon([((x+offset)*scale,y*scale) for x,y in points],fill="white")
-    arrow=[(2,7),(20,7),(20,2),(30,9),(20,16),(20,11),(2,11)]
-    polygon(arrow)
-    polygon([(32-x,32-y) for x,y in arrow])
-    polygon([(3,17),(7,13),(13,19),(25,5),(29,9),(13,27)],32)
-    save(atlas.resize((64,32),Image.Resampling.LANCZOS),"Arrange")
+    # Bake each silhouette separately so its transparent edge survives atlas filtering.
+    atlas=Image.new("RGBA",(64,32))
+    for cell,unlocked in enumerate((False,True)):
+        mask=Image.new("L",(128,128))
+        draw=ImageDraw.Draw(mask)
+        body_x=12 if unlocked else 20
+        shackle_x=56 if unlocked else 32
+        shackle_y=6 if unlocked else 10
+        middle=shackle_y+32
+        draw.arc((shackle_x,shackle_y,shackle_x+64,shackle_y+64),180,360,fill=255,width=16)
+        draw.rectangle((shackle_x,middle,shackle_x+15,68),fill=255)
+        draw.rectangle((shackle_x+49,middle,shackle_x+64,middle+4 if unlocked else 68),fill=255)
+
+        draw.rounded_rectangle((body_x,60,body_x+88,116),radius=12,fill=255)
+        center=body_x+44
+        draw.ellipse((center-10,72,center+10,92),fill=0)
+        draw.rectangle((center-5,84,center+5,102),fill=0)
+        icon=Image.new("RGBA",(32,32),"white")
+        icon.putalpha(mask.resize(icon.size,Image.Resampling.LANCZOS))
+        atlas.paste(icon,(cell*32,0))
+    save(atlas,"Arrange")
 
 def controls():
     dropdown_caret()

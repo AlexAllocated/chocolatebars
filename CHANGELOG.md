@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.4-dev
+
+- The Arrange abilities button shows a closed padlock during normal play and an open padlock while dragging abilities.
+
 ## 0.3.3-dev
 
 - Added hover help throughout HandCaster Settings, Choose Mapping, input capture and Edit Mode. Tooltips explain scope, what each choice changes, and why a control is unavailable.

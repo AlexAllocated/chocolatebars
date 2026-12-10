@@ -303,8 +303,8 @@ local function makeView()
     arrange.icon=arrange:CreateTexture(nil,"ARTWORK")
     arrange.icon:SetTexture(media.."Arrange"); arrange.icon:SetSize(16,16); arrange.icon:SetPoint("CENTER")
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
-        if H.arranging then return "Click to finish arranging and resume casting by mouse. The moves and swaps you made are already saved." end
-        return "Outside combat and Edit Mode, click to arrange the HUD. Drag an ability to an empty key to move it, or onto another ability to swap them. Click the checkmark to finish."
+        if H.arranging then return "Click the open padlock to lock abilities in place and resume casting by mouse. The moves and swaps you made are already saved." end
+        return "Click the closed padlock outside combat and Edit Mode to unlock ability arrangement. Drag an ability to an empty key to move it, or onto another ability to swap them."
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     header:SetScript("OnClick",function() H.openEditor(nil,v.fixed) end)
