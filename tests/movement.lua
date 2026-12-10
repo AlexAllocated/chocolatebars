@@ -21,6 +21,7 @@ local function held(layer) env.mods=layer-1; env.event("MODIFIER_STATE_CHANGED")
 local function arrow(b,command)
     local move=H.moves[command]
     assert(b.displayMove==move and not b.displayAction and b.arrow:IsShown() and b.legend:IsShown())
+    assert(b.legend.point[1]=="TOPRIGHT" and not b.legendPlate:IsShown())
     local col,row=move.direction%4,math.floor(move.direction/4)
     assert(b.arrow.tex==H.ui.media.."Directions")
     assert(table.concat(b.arrow.texCoord,",")==table.concat({col/4,(col+1)/4,row/2,(row+1)/2},","))

@@ -17,6 +17,7 @@ end
 local function glyph(id,command)
     local b=tile(id)
     assert(b.displayBinding==command and b.arrow.tex==H.ui.media.."Bindings" and b.arrow:IsShown())
+    assert(b.legend.point[1]=="TOPRIGHT" and not b.legendPlate:IsShown())
     return table.concat(b.arrow.texCoord,",")
 end
 local function press(b,event) b.scripts[event or "OnClick"](b) end
@@ -52,7 +53,7 @@ for _,cmd in ipairs({"MULTIACTIONBAR7BUTTON12","BONUSACTIONBUTTON3","EXTRAACTION
     assert(E.dropName:GetText()==cmd and E.drop.enabled and not env.overrides["SHIFT-1"])
 end
 drop("1",810)
-assert(tile("1").displayAction.id==810 and tile("1").legendPlate:IsShown() and exact("SHIFT-1",nil))
+assert(tile("1").displayAction.id==810 and not tile("1").legendPlate:IsShown() and tile("1").legend.point[1]=="TOPRIGHT" and exact("SHIFT-1",nil))
 held(1); emptyCap(tile("1")); assert(exact("1","ACTIONBUTTON1"))
 SetBinding("SHIFT-2","TOGGLEACTIONBARLOCK"); env.event("UPDATE_BINDINGS"); held(2); glyph("2","TOGGLEACTIONBARLOCK"); held(1)
 local run,sheath=glyph("R","TOGGLEAUTORUN"),glyph("Z","TOGGLESHEATH")

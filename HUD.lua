@@ -1,6 +1,7 @@
 local _, H = ...
 local ui = H.ui
 local unit = 36
+local hotkeyFace = NumberFontNormalSmallGray:GetFont()
 local views = {}
 local allTiles={}
 local countdownFonts={}
@@ -94,8 +95,9 @@ function H.makeTile(parent,secure)
     end
     b.legend = font(legend,11,"CENTER",0,1)
     b.legendPlate=legend:CreateTexture(nil,"BACKGROUND")
+    b.legendPlate:SetPoint("CENTER")
     ui.paint(b.legendPlate,"SetColorTexture","plate")
-    b.count = font(legend,11,"TOPRIGHT",-2,-1)
+    b.count = font(legend,11,"BOTTOMRIGHT",-2,2)
     b.symbol = font(legend,12,"CENTER",0,2)
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square","ADD")
     allTiles[#allTiles+1]=b
@@ -147,6 +149,7 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     end
     b.cd:SetCountdownFont(countdownFonts[digitSize]); b.lockout:SetCountdownFont(countdownFonts[digitSize])
     b.legendSize=math.max(8,math.min(11,k.h*size*.45))
+    b.hotkeySize=math.max(7,math.min(9,math.floor(k.h*size*.32+.5)))
     local cap=k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"
     b.band=ui.keyBand(k.id)
     ui.paint(b.symbol,"SetTextColor",b.band and "lightKeySecondary" or "keySecondary")
@@ -174,8 +177,6 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b.keyLabel=size<33 and short[k.id] or nil
     b.keyLabel=b.keyLabel or k.label
     b.legend:SetText(b.keyLabel)
-    b.legendPlate:ClearAllPoints()
-    b.legendPlate:SetPoint("BOTTOMLEFT",2,2)
     b.legendPlate:SetSize(math.min(k.w*size-4,5+#b.keyLabel*6),13)
     local directions={PADN=0,PADNE=1,PADE=2,PADSE=3,PADS=4,PADSW=5,PADW=6,PADNW=7,UP=0,RIGHT=2,DOWN=4,LEFT=6}
     b.dir=directions[k.id]
@@ -184,27 +185,30 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b.arrow:ClearAllPoints(); b.arrow:SetPoint("CENTER",-math.sin(angle)*shift,-math.cos(angle)*shift)
     local arrowSize=math.min(k.w,k.h)*size*.82; b.arrow:SetSize(arrowSize,arrowSize)
     b.wheel=k.id=="WU" or k.id=="WC" or k.id=="WD"
+    b.count:ClearAllPoints()
+    b.count:SetPoint(b.wheel and "BOTTOMLEFT" or "BOTTOMRIGHT",b.wheel and 2 or -2,2)
     b.wide=k.w>1.8*k.h or k.h>1.8*k.w
     b:Show()
 end
 
-local function printFont(text,size,plain)
-    if text.printSize==size and text.plainPrint==plain then return end
-    if plain and not text.plainPrint then
-        text.originalShadowX,text.originalShadowY=text:GetShadowOffset()
-        text:SetShadowOffset(0,0)
-    elseif text.plainPrint and not plain then
-        text:SetShadowOffset(text.originalShadowX,text.originalShadowY)
-    end
-    text:SetFont(STANDARD_TEXT_FONT,size,plain and "" or "OUTLINE")
-    text.printSize,text.plainPrint=size,plain
+local function printFont(text,size,plain,hotkey)
+    if text.printSize==size and text.plainPrint==plain and text.hotkeyFont==hotkey then return end
+    if text.originalShadowX==nil then text.originalShadowX,text.originalShadowY=text:GetShadowOffset() end
+    if plain or hotkey then text:SetShadowOffset(0,0)
+    else text:SetShadowOffset(text.originalShadowX,text.originalShadowY) end
+    text:SetFont(hotkey and hotkeyFace or STANDARD_TEXT_FONT,size,plain and "" or "OUTLINE")
+    text.printSize,text.plainPrint,text.hotkeyFont=size,plain,hotkey
 end
 
 local function updateKeyFonts(b)
     if not b.legendSize then return end
     local palette=ui.paletteFor(b)
-    local plain=palette.plainPrint and not b.legendPlate:IsShown()
-    printFont(b.legend,b.legendSize+(plain and 1 or 0),plain)
+    if b.cornerLegend then
+        printFont(b.legend,b.hotkeySize,false,true)
+    else
+        local plain=palette.plainPrint and not b.legendPlate:IsShown()
+        printFont(b.legend,b.legendSize+(plain and 1 or 0),plain)
+    end
     printFont(b.symbol,12,palette.plainPrint)
 end
 
@@ -231,17 +235,19 @@ function H.styleTile(b,action,command,selected,lit,binding)
     local capTint=move and "moveCap" or "hardware"
     ui.tintHardware(b.cap,capTint)
     ui.tintHardware(b.pressedCap,b.baked and "hardware" or capTint)
+    b.cornerLegend=action~=nil or move~=nil or binding~=nil
     b.legend:ClearAllPoints()
-    if action or move or binding then b.legend:SetPoint("BOTTOMLEFT",4,2)
-    else b.legend:SetPoint("CENTER",0,1) end
-    local plate = action~=nil or move~=nil or binding~=nil or b.wheel
-    local legendRole = selected and keyAccent or (b.band and "lightKeyInk" or "keyInk")
-    if plate then legendRole = selected and "hudAccent" or action and "hudInk" or "hudMuted" end
+    local legendRole
+    if b.cornerLegend then
+        b.legend:SetPoint("TOPRIGHT",-3,-3)
+        legendRole="hotkeyInk"
+    else
+        b.legend:SetPoint("CENTER",0,1)
+        legendRole=selected and keyAccent or (b.band and "lightKeyInk" or "keyInk")
+        if b.wheel then legendRole=selected and "hudAccent" or "hudMuted" end
+    end
     ui.paint(b.legend,"SetTextColor",legendRole)
-    b.legendPlate:ClearAllPoints()
-    if b.wheel and not action and not move and not binding then b.legendPlate:SetPoint("CENTER")
-    else b.legendPlate:SetPoint("BOTTOMLEFT",2,2) end
-    b.legendPlate:SetShown(plate)
+    b.legendPlate:SetShown(b.wheel and not b.cornerLegend)
     updateKeyFonts(b)
     b.symbol:SetText(move and not direction and move[3] or "")
 end

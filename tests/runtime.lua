@@ -75,7 +75,8 @@ function methods:SetColorTexture(...) self.color={...} end
 function methods:SetTextColor(...) self.textColor={...} end
 function methods:GetShadowOffset() return self.shadowX or 1,self.shadowY or -1 end
 function methods:SetShadowOffset(x,y) self.shadowX,self.shadowY=x,y end
-function methods:SetFont(_,size,outline) self.fontSize=size; self.outline=outline end
+function methods:SetFont(file,size,outline) self.fontFile=file; self.fontSize=size; self.outline=outline end
+function methods:GetFont() return self.fontFile,self.fontSize,self.outline end
 function methods:SetAllPoints(target) self.allPoints=target or self.parent end
 function methods:SetVertexColor(...) self.tint={...} end
 function methods:SetDesaturated(value) self.desaturated=value end
@@ -106,6 +107,8 @@ for _,name in ipairs({"SetJustifyV","SetOrientation","SetMinMaxValues","SetValue
     "SetAutoFocus","SetFontObject","SetMaxLetters","ClearFocus","SetFocus"}) do methods[name]=noop end
 CreateFrame=frame
 UIParent=frame("Frame","UIParent"); UIParent:SetSize(1440,900)
+NumberFontNormalSmallGray=CreateFont("NumberFontNormalSmallGray")
+NumberFontNormalSmallGray:SetFont("number-font",12,"OUTLINE")
 STANDARD_TEXT_FONT="font"; UISpecialFrames={}; SlashCmdList={}; tinsert=table.insert
 DEFAULT_CHAT_FRAME={AddMessage=function(_,s) env.messages[#env.messages+1]=s end}
 function wipe(t) for k in pairs(t) do t[k]=nil end; return t end

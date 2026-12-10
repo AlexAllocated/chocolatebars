@@ -17,7 +17,7 @@ local function translucent(color, alpha)
     return {color[1], color[2], color[3], alpha}
 end
 
--- The HUD uses dark plates for occupied legends and prints empty legends directly on the chocolate.
+-- Each flavor supplies the ink for legends printed directly on the chocolate.
 local presets = {
     {id="chocolate", lightWrapperInk=true, name="Milk Chocolate", artwork="Chocolate", bare="Unwrapped",
         swatches={"4d2b20","b45254"},
@@ -115,6 +115,7 @@ for _, row in ipairs(presets) do
     p.chocolateColor, p.wrapperColor = rgb(row.swatches[1]), rgb(row.swatches[2])
     for i, role in ipairs(roles) do p[role] = rgb(row.colors[i]) end
     p.wrapperInk=row.lightWrapperInk and lightInk or darkInk
+    p.hotkeyInk = rgb("dedede")
     p.hudInk = p.ink
     p.hudMuted = mix(p.muted, p.ink, .50)
     p.hudAccent = p.accent

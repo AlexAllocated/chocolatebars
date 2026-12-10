@@ -2,6 +2,8 @@
 
 ## 0.7.2-dev
 
+- Mapped keys use small upper-right hotkey labels. Stack and charge counts sit in the lower corner, and empty keys keep their centered lettering.
+
 - Cookies & Cream has smooth vanilla keytops and a thin biscuit seam. The scattered crumbs are gone from the keys and the chocolate between them.
 
 - Open Settings with the gear beside the Arrange lock. Snapped groups share both buttons at the right end. While unlocked, drag any title strip to reposition its bar. Hold Ctrl to follow Blizzard’s global grid. Detaching a bar plays a recording of dark chocolate breaking. Snapping it back plays the same crack two semitones higher.
