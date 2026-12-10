@@ -328,12 +328,16 @@ local function build(panel)
     E.role=ui.button(E.inspector,14,255,256,30,"",movementMenu)
     E.status=ui.text(root,12,443,696,28,12,ui.muted)
     buildAppearance(); makeCapture()
+    E.ready=true
+end
+local function resizePanel(_,width,height)
+    if not E.ready then return end
+    E.body:SetScale(math.min(1.18,math.max(.1,(width-8)/W),math.max(.1,(height-8)/HEIGHT)))
 end
 refresh=function()
-    if not E.body or not E.panel:IsShown() then return end
+    if not E.ready or not E.panel:IsShown() then return end
     local layout,inputs,records=H.current()
     local k=layout.byID[E.id] or layout.keys[1]; E.id=k.id
-    E.body:SetScale(math.min(1.18,math.max(.1,(E.panel:GetWidth()-8)/W),math.max(.1,(E.panel:GetHeight()-8)/HEIGHT)))
     E.controls:SetShown(E.tab=="controls"); E.appearance:SetShown(E.tab=="appearance")
     E.controlTab:Tone(E.tab=="controls"); E.appearanceTab:Tone(E.tab=="appearance")
     E.device:Label(layout.name); E.layerChoice:Label(H.layers[E.layer].name)
@@ -368,8 +372,12 @@ end
 H.refreshEditor=refresh
 function H.registerEditor()
     local panel=CreateFrame("Frame"); E.panel=panel
-    panel:SetScript("OnShow",function() if not E.body then build(panel) end; refresh() end)
-    panel:SetScript("OnSizeChanged",refresh)
+    panel:SetScript("OnShow",function(self)
+        if not E.body then build(self) end
+        resizePanel(self,self:GetWidth(),self:GetHeight())
+        refresh()
+    end)
+    panel:SetScript("OnSizeChanged",resizePanel)
     panel:SetScript("OnHide",function() cancelCapture(); closePopup(); E.dragSource=nil; E.transfer=nil end)
     E.category=Settings.RegisterCanvasLayoutCategory(panel,"HandCaster")
     Settings.RegisterAddOnCategory(E.category)

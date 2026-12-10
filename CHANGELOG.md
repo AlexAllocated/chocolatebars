@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.5-dev
+
+- Fix a Lua error when Blizzard resizes the HandCaster settings panel during its first open.
+
 ## 0.2.4-dev
 
 - Assigned shapeshifts and stances use Blizzard's native form button for keyboard presses and HUD clicks. WoW supplies the form list, current icon and active highlight.

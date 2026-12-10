@@ -35,7 +35,34 @@ H.db.mode="fixed"; H.changed()
 env.cursor={"spell",1,0,810}; env.event("CURSOR_CHANGED")
 press(tile("K1",2).dropTarget)
 assert(H.record("K1")[2].id==810)
-H.openEditor("K6",1)
+-- Blizzard can deliver the settings panel's pending size change while
+-- SetBackdrop is still constructing the canvas on the very first open.
+local panel=env.panel
+local function resizePanel(width,height)
+    panel:SetSize(width,height)
+    panel.scripts.OnSizeChanged(panel,width,height)
+end
+local surfaceFrame=H.ui.surfaceFrame
+local resizedDuringBuild=false
+H.ui.surfaceFrame=function(frame,color)
+    if frame.parent==H.editor.controls and not H.editor.canvas then
+        resizedDuringBuild=true
+        resizePanel(608,430)
+        H.refreshEditor()
+    end
+    surfaceFrame(frame,color)
+end
+local hudKey=tile("K6",1)
+hudKey.scripts.OnClick(hudKey,"RightButton",false)
+H.ui.surfaceFrame=surfaceFrame
+assert(resizedDuringBuild and H.editor.id=="K6" and H.editor.layer==1)
+local body,firstKey=H.editor.body,H.editor.keys[1]
+assert(body.scale==math.min((608-8)/720,(430-8)/474) and #H.editor.keys==32)
+resizePanel(800,568)
+assert(body.scale==math.min((800-8)/720,(568-8)/474))
+panel:Hide(); SettingsPanel:Hide()
+Settings.OpenToCategory(H.editor.category:GetID())
+assert(H.editor.body==body and H.editor.keys[1]==firstKey and H.editor.id=="K6")
 assert(env.categoryName=="HandCaster" and H.editor.body.parent==env.panel and SettingsPanel:IsShown())
 assert(H.editor.device.caption:GetText()=="Tartarus V2" and H.editor.layerChoice.caption:GetText()=="Base")
 for _,button in ipairs({H.editor.device,H.editor.layerChoice}) do
