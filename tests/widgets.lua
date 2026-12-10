@@ -20,6 +20,7 @@ end
 local function mods(n) env.mods=n-1; env.event("MODIFIER_STATE_CHANGED") end
 H.openEditor(); click(E.widgetTab)
 local base=g.widgets[1]
+click(E.layoutPage)
 assert(#g.widgets==1 and E.widgetTitle:GetText()=="Base bar" and not E.widgetRemove:IsEnabled())
 click(E.widgetAdd)
 local side=g.widgets[2]
@@ -54,18 +55,18 @@ H.saveViewPosition(view(side),360,270); H.setViewScale(side,1.25)
 click(E.widgetAdd); local third=g.widgets[3]
 click(E.widgetLayers[3])
 assert(side.home==2 and g.owners[3]==third.id and view(side).displayLayer==2)
-click(E.widgetRows[1]); click(E.widgetLayers[3])
+click(E.widgetRows[1]); click(E.layoutPage); click(E.widgetLayers[3])
 assert(not view(third) and not g.owners[3])
 mods(3); assert(view(base).displayLayer==3)
 -- Pending ownership changes are applied after combat, along with their secure routes.
 mods(2); env.combat=true; env.event("PLAYER_REGEN_DISABLED")
-click(E.widgetRows[3]); click(E.widgetLayers[2])
+click(E.widgetRows[3]); click(E.layoutPage); click(E.widgetLayers[2])
 assert(H.pending and view(side).displayLayer==2 and not view(third))
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
 assert(not view(side) and view(third).displayLayer==2)
 click(E.widgetRemove)
 assert(#g.widgets==2 and not g.owners[2] and view(base).displayLayer==2)
-click(E.widgetRows[2]); click(E.widgetLayers[2])
+click(E.widgetRows[2]); click(E.layoutPage); click(E.widgetLayers[2])
 local position=H.viewPosition(view(side))
 assert(position.x==.25 and position.y==.3 and position.scale==1.25)
 local saved,character=CopyTable(H.db),CopyTable(H.char)

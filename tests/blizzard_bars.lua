@@ -67,10 +67,10 @@ assert(not driver and not MultiBar7:IsVisible())
 assert(exit:GetParent()==MainActionBar and exit:IsVisible() and exit.point==exitPoint)
 for _,name in ipairs(names) do assert(_G[name]:GetParent()==parent,name) end
 
--- The Appearance button can restore the bars without disabling assigned keys.
+-- The General setting can restore the bars without disabling assigned keys.
 H.db.enabled=true; H.db.layout="ansi"; assert(H.put("F",1,{kind="spell",id=810})); assert(H.apply())
 local binding=env.overrides.F.target
-H.openEditor("F",1); H.editor.appearanceTab.scripts.OnClick()
+H.openEditor("F",1); H.editor.generalTab.scripts.OnClick()
 H.editor.nativeBars.scripts.OnClick()
 assert(MainActionBar:IsVisible() and not MultiBar7:IsVisible() and not driver and env.overrides.F.target==binding)
 assert(H.editor.nativeBars.switch.tex==H.ui.media.."ToggleOn")

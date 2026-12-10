@@ -549,7 +549,7 @@ end
 function H.setBarJoins(art,left,right)
     left,right=not not left,not not right
     if art.joinLeft~=left or art.joinRight~=right then
-        ui.setBarEnds(art.deck,art,art.side,left,right)
+        ui.setBarEnds(art.deck,art,art.styleBar,left,right)
         placeHems(art)
     end
 end
@@ -578,7 +578,7 @@ function H.deviceArt(deck,art,layout,units,settings)
     region(art.palm,deck,0,0,layout.width,layout.height+(layout.palmHeight or 0),units)
     if H.layouts.tartarus then ui.setHardwareTexture(art.palm,"TartarusPalm") end
     art.palm:SetShown(H.db.artwork and H.db.palm and layout.palmHeight~=nil)
-    ui.setBarEnds(deck,art,H.wrapSide(settings,H.db.layout),false,false)
+    ui.setBarEnds(deck,art,settings,false,false)
     H.paintBarEnds(art,ui.paletteFor(deck)); placeHems(art)
 end
 function H.updateWrapHems()
@@ -645,7 +645,8 @@ local function makeView()
         local layer=H.layerNow()
         local member=v
         while member and member.displayLayer~=layer do member=member.leftBar end
-        H.openEditor(nil,member and layer or v.displayLayer)
+        local bar=member or v
+        H.openEditor(nil,bar.displayLayer,bar.settings)
     end)
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
         if H.arranging then return "Click the open padlock to finish arranging bars and abilities and resume casting by mouse. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end

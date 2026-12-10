@@ -50,7 +50,8 @@ H.openEditor("F",1)
 H.openMappingPicker("spell")
 local spellIcon=E.mappingRows[1].icon
 local spellTexture=spellIcon.tex
-click(E.appearanceTab)
+click(E.widgetTab); click(E.defaults)
+local flavor,paper=E.styleRows.theme.choice,E.styleRows.wrapped.choice
 local function tile(view,id)
     for _,key in ipairs(view.tiles) do if key.key.id==id then return key end end
 end
@@ -68,7 +69,7 @@ env.combat=true
 
 for i,palette in ipairs(ui.themeOrder) do
     local previousWrapper=H.db.wrapped
-    click(E.theme)
+    click(flavor)
     local row=E.menuRows[i]
     assert(row.caption:GetText()==palette.name)
     local rows=math.ceil(#flavors/2)
@@ -78,7 +79,7 @@ for i,palette in ipairs(ui.themeOrder) do
     sameColor(row.swatches.wrapperColor.color,palette.wrapperColor)
     sameColor(row.swatches.accent.color,palette.accent)
     click(row)
-    assert(H.db.theme==palette.id and ui.palette==palette and E.theme.caption:GetText()==palette.name)
+    assert(H.db.theme==palette.id and ui.palette==palette and flavor.caption:GetText()==palette.name)
     assert(H.live==activeSnapshot and env.overrides.F.target==binding and not H.pending and held.depressed)
     sameColor(E.inspector.backdropColor,palette.deep)
     sameColor(E.keyTitle.textColor,palette.accent)
@@ -86,8 +87,8 @@ for i,palette in ipairs(ui.themeOrder) do
     sameColor(E.pickerTitle.textColor,palette.ink)
     assert(H.db.wrapped==previousWrapper)
     for _,wrapped in ipairs({false,true,false}) do
-        click(E.wrapper); click(E.menuRows[wrapped and 1 or 2])
-        assert(H.db.wrapped==wrapped and H.db.theme==palette.id and E.wrapper.caption:GetText()==(wrapped and "Wrapped" or "Unwrapped"))
+        click(paper); click(E.menuRows[wrapped and 1 or 2])
+        assert(H.db.wrapped==wrapped and H.db.theme==palette.id and paper.caption:GetText()==(wrapped and "Wrapped" or "Unwrapped"))
         local art=ui.media..(wrapped and palette.artwork or palette.bare)
         for _,view in ipairs(views) do
             assert(view.shell.tex==art.."TypingKeysFull" and view.palm.tex==art.."TartarusPalm")
@@ -133,14 +134,14 @@ for i,palette in ipairs(ui.themeOrder) do
     end
 end
 env.combat=false
-click(E.theme); click(E.menuRows[1])
-click(E.appearanceDevice)
+click(flavor); click(E.menuRows[1])
+click(E.device)
 assert(not E.menuRows[1].swatches.accent:IsShown())
 assert(E.menuBox:GetWidth()==218 and E.menuRows[2].point[2]==4 and E.menuRows[2].point[3]==-31)
 assert(not E.menuRows[#flavors]:IsShown())
 click(E.menuRows[1])
 assert(H.db.layout=="tartarus" and ui.palette==ui.themes.chocolate)
-click(E.bg); click(E.controlTab)
+click(E.generalTab); click(E.bg); click(E.controlTab)
 H.openEditor("WC",1)
 assert(H.assignAbility("WC",1,{kind="spell",id=810}))
 H.refreshEditor()

@@ -66,6 +66,7 @@ function H.openDB(account, character)
     for layer,wrapped in pairs(layerWrappers) do
         if not H.layers[layer] or type(wrapped)~="boolean" then layerWrappers[layer]=nil end
     end
+    tableAt(account,"layerEnds")
     tableAt(account,"views")
     migrateArtwork(account,previousLayout)
     -- Carry the old fixed-layer positions forward before retiring account.mode.
@@ -142,8 +143,21 @@ function H.widgetHome(group,w)
     if w.home and H.ownsLayer(group,w,w.home) then return w.home end
     for n=2,#H.layers do if H.ownsLayer(group,w,n) then return n end end
 end
-function H.wrapSide(settings,layoutID)
-    return settings and settings.wrapSide or (layoutID=="right" and "right" or "left")
+-- Existing saves already use these three scopes. Missing fields follow the next
+-- scope; false is an explicit unwrapped choice.
+H.layerStyleFields={theme="layerThemes",wrapped="layerWrappers",wrapSide="layerEnds"}
+function H.styleValue(field,bar,layer)
+    local value=layer and H.db[H.layerStyleFields[field]][layer]
+    if value~=nil then return value,"layer" end
+    if bar and bar[field]~=nil then return bar[field],"bar" end
+    value=H.db[field]
+    if field=="wrapSide" and not value then value="auto" end
+    return value,"defaults"
+end
+function H.wrapSide(bar,layoutID,layer)
+    local side=H.styleValue("wrapSide",bar,layer)
+    if side=="left" or side=="right" or side=="both" then return side end
+    return layoutID=="right" and "right" or "left"
 end
 function H.barForLayer(group,layer)
     for _,w in ipairs(group.widgets) do if H.ownsLayer(group,w,layer) then return w end end

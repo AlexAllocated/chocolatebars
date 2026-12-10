@@ -57,50 +57,59 @@ env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(not next(H.db.layerThemes) and not next(H.db.layerWrappers))
 local spell={kind="spell",id=810}
 assert(H.put("F",1,spell) and H.apply())
-H.openEditor("F",1); click(E.appearanceTab)
+H.openEditor("F",1); click(E.widgetTab)
+local flavor=E.styleRows.theme.choice
+local paper=E.styleRows.wrapped.choice
+local function inspect(layer)
+    local group=H.viewSettings(H.db.layout)
+    H.openEditor(nil,layer,H.barForLayer(group,layer))
+end
+local function shared(field,value)
+    click(E.defaults); choose(field,value)
+end
 local base,shift=view(1),view(2)
 env.downKeys.F=true; H.refreshHUD(false)
 local held=key(base.tiles,"F")
 local snapshot,route,spellIcon=H.live,env.overrides.F.target,held.icon.tex
 env.combat=true
-choose(E.viewLayerChoice,"Shift")
-assert(E.layerWrapper.caption:GetText()=="Use global wrapper" and E.layerFlavor.caption:GetText()=="Use global flavor")
-choose(E.layerWrapper,"Unwrapped")
+inspect(2)
+assert(paper.caption:GetText()=="Wrapped" and E.styleRows.theme.source:GetText()=="From shared defaults")
+choose(paper,"Unwrapped")
 checkView(shift,"chocolate","TypingKeysFull",false); checkView(base,"chocolate","TypingKeysFull",true)
 assert(H.db.layerWrappers[2]==false and not H.db.layerThemes[2])
-choose(E.layerFlavor,"Ruby Chocolate")
-assert(E.layerFlavor.caption:GetText()=="Ruby Chocolate" and H.db.layerThemes[2]=="ruby")
+choose(flavor,"Ruby Chocolate")
+assert(flavor.caption:GetText()=="Ruby Chocolate" and H.db.layerThemes[2]=="ruby")
 checkView(base,"chocolate","TypingKeysFull",true); checkView(shift,"ruby","TypingKeysFull",false)
 color(key(base.tiles,"W").arrow.tint,ui.themes.chocolate.keySecondary)
-choose(E.theme,"Red Velvet")
+shared(flavor,"Red Velvet")
 checkView(base,"redvelvet","TypingKeysFull",true); checkView(shift,"ruby","TypingKeysFull",false)
 color(E.keyTitle.textColor,ui.themes.redvelvet.accent)
 assert(held.icon.tex==spellIcon and held.depressed and held.pressedCap:IsShown())
 assert(H.live==snapshot and env.overrides.F.target==route and not H.pending)
-click(E.controlTab)
+click(E.controlTab); choose(E.layerChoice,"Shift")
 assert(E.art.shell.tex==ui.media.."RubyBareTypingKeysFull")
 color(key(E.keys,"G").legend.textColor,ui.themes.ruby.keyInk)
-click(E.appearanceTab)
-choose(E.layerWrapper,"Wrapped")
-choose(E.wrapper,"Unwrapped")
+click(E.widgetTab); inspect(2)
+choose(paper,"Wrapped")
+shared(paper,"Unwrapped")
 checkView(base,"redvelvet","TypingKeysFull",false); checkView(shift,"ruby","TypingKeysFull",true)
 -- Either preference can match the current global setting and still be pinned.
-choose(E.layerFlavor,"Red Velvet"); choose(E.theme,"Dark Chocolate")
+inspect(2); choose(flavor,"Red Velvet"); shared(flavor,"Dark Chocolate")
 checkView(shift,"redvelvet","TypingKeysFull",true)
-choose(E.layerFlavor,"Use global flavor")
-assert(not H.db.layerThemes[2] and E.layerFlavor.caption:GetText()=="Use global flavor")
+inspect(2); choose(flavor,"Use Bar 2")
+assert(not H.db.layerThemes[2] and flavor.caption:GetText()=="Dark Chocolate")
 checkView(shift,"dark","TypingKeysFull",true)
-choose(E.layerWrapper,"Use global wrapper")
-assert(H.db.layerWrappers[2]==nil and E.layerWrapper.caption:GetText()=="Use global wrapper")
+choose(paper,"Use Bar 2")
+assert(H.db.layerWrappers[2]==nil and paper.caption:GetText()=="Unwrapped")
 checkView(shift,"dark","TypingKeysFull",false)
 env.combat=false
 env.widgetLayout(H,false); assert(H.apply()); H.refreshEditor()
-assert(E.viewLayerChoice:IsVisible() and E.layerFlavor:IsVisible())
+assert(E.styleTarget:IsVisible() and flavor:IsVisible())
 local ids={"mint","neapolitan","ube","pretzel","espresso","peppermintbark","coconut","redvelvet"}
 local wrappers={true,false,true,nil,false,nil,true,true}
 for i,id in ipairs(ids) do
-    choose(E.viewLayerChoice,H.layers[i].name); choose(E.layerFlavor,ui.themes[id].name)
-    if wrappers[i]~=nil then choose(E.layerWrapper,wrappers[i] and "Wrapped" or "Unwrapped") end
+    choose(E.styleTarget,H.layers[i].name.." layer"); choose(flavor,ui.themes[id].name)
+    if wrappers[i]~=nil then choose(paper,wrappers[i] and "Wrapped" or "Unwrapped") end
 end
 local changing=view(nil)
 env.combat=true; snapshot=H.live
@@ -109,19 +118,19 @@ for mask=0,7 do
     checkView(changing,ids[mask+1],"TypingKeysFull",wrappers[mask+1])
     assert(key(changing.tiles,"F").depressed and ui.palette.id=="dark" and H.live==snapshot and not H.pending)
 end
-choose(E.layerFlavor,"Use global flavor"); ids[8]="dark"
+choose(flavor,"Use Base bar"); ids[8]="dark"
 checkView(changing,"dark","TypingKeysFull",true)
-choose(E.layerWrapper,"Use global wrapper"); wrappers[8]=nil
-choose(E.wrapper,"Wrapped"); checkView(changing,"dark","TypingKeysFull",true)
+choose(paper,"Use Base bar"); wrappers[8]=nil
+shared(paper,"Wrapped"); checkView(changing,"dark","TypingKeysFull",true)
 env.combat=false; env.mods=0; env.downKeys.F=false
 -- The same eight choices follow the device and survive switching display modes and logging in.
-choose(E.appearanceDevice,"Tartarus V2"); click(E.palm); env.widgetLayout(H,true,true)
+choose(E.device,"Tartarus V2"); click(E.generalTab); click(E.palm); env.widgetLayout(H,true,true)
 assert(H.apply())
 for i,id in ipairs(ids) do checkView(view(i),id,"TartarusV2",wrappers[i]); assert(view(i).palm:IsShown()) end
 click(E.bg)
 for i,id in ipairs(ids) do checkView(view(i),id,"TartarusV2",wrappers[i]); assert(not view(i).shell:IsShown()) end
-choose(E.viewLayerChoice,"Shift"); choose(E.layerWrapper,"Wrapped"); wrappers[2]=true
-choose(E.wrapper,"Unwrapped")
+inspect(2); choose(paper,"Wrapped"); wrappers[2]=true
+shared(paper,"Unwrapped")
 for i,id in ipairs(ids) do checkView(view(i),id,"TartarusV2",wrappers[i]) end
 local saved=CopyTable(H.db)
 H.openDB(saved,{}); assert(H.apply())

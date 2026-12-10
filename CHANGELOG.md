@@ -2,6 +2,8 @@
 
 ## 0.7.2-dev
 
+- Blizzard AddOn Settings now opens on Bars. Preview the shared appearance, customize a whole bar or one layer, and see where its flavor, wrapper and wrap ends come from. The HUD gear opens the displayed layer. Mapping scope is in Key mappings, and visibility and artwork are in General.
+
 - On fresh installs, the Base bar starts at the bottom center of the screen, in the usual main action bar position.
 
 - On every keyboard, the right wrapper now picks up the light from the title strip and shades toward the bottom.

@@ -43,10 +43,10 @@ local function choose(button,id)
     click(option)
     assert(H.db.layout==id and H.live.layout==H.layouts[id])
 end
-choose(E.device,"left"); checkBottomCenter()
-click(E.appearanceTab)
+click(E.widgetTab); choose(E.device,"left"); checkBottomCenter()
+click(E.generalTab)
 assert(not E.palm)
-choose(E.appearanceDevice,"right"); checkBottomCenter()
+click(E.widgetTab); choose(E.device,"right"); checkBottomCenter()
 -- Each wrapped right cuff continues the stripe phase of its keyboard.
 H.selectTheme("peppermintbark")
 for _,id in ipairs(H.layoutOrder) do

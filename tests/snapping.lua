@@ -40,8 +40,8 @@ side.header.scripts.OnLeave(side.header)
 H.layers[2].name=shiftName; H.refreshHUD()
 
 H.openEditor(); local E=H.editor; E.widgetTab.scripts.OnClick()
-E.widgetRows[2].scripts.OnClick(E.widgetRows[2]); E.wrapSide.scripts.OnClick(E.wrapSide)
-E.menuRows[3].scripts.OnClick(E.menuRows[3])
+E.widgetRows[2].scripts.OnClick(E.widgetRows[2]); local ends=E.styleRows.wrapSide.choice; ends.scripts.OnClick(ends)
+E.menuRows[5].scripts.OnClick(E.menuRows[5])
 assert(child.wrapSide=="both" and side.wrappedLeft and side.wrappedRight and side.topHem:IsShown() and side.bottomHem:IsShown())
 assert(not side.tornLeft and not side.tornRight and side.rollLeft:IsShown() and side.rollRight:IsShown())
 -- Title dragging also works before Blizzard's Edit Mode selection handles exist.
@@ -65,11 +65,11 @@ assert(side.dockParent==base and not base.arrange:IsShown() and side.arrange:IsS
 titleRelease(side); sound("BarJoin-Foley02"); assert(#env.sounds==silent+1)
 assert(not side.header.scripts.OnClick and not base.header.scripts.OnClick)
 assert(not base.settingsButton:IsShown() and side.settingsButton:IsShown() and tail.settingsButton:IsShown())
-local chosen; local openEditor=H.openEditor
-H.openEditor=function(_,layer) chosen=layer end
-side.settingsButton.scripts.OnClick(); assert(chosen==1)
+local chosen,chosenBar; local openEditor=H.openEditor
+H.openEditor=function(_,layer,bar) chosen,chosenBar=layer,bar end
+side.settingsButton.scripts.OnClick(); assert(chosen==1 and chosenBar==base.settings)
 env.mods=1; env.event("MODIFIER_STATE_CHANGED")
-side.settingsButton.scripts.OnClick(); assert(chosen==2)
+side.settingsButton.scripts.OnClick(); assert(chosen==2 and chosenBar==side.settings)
 env.mods=0; env.event("MODIFIER_STATE_CHANGED"); H.openEditor=openEditor
 assert(base.header:GetWidth()>base.title:GetStringWidth()+60)
 titleDrag(base,base.barX+43,base.barY+15); titleRelease(base)

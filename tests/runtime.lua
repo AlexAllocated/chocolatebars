@@ -12,6 +12,7 @@ local function frame(kind,name,parent,template)
     if name then _G[name]=f end
     return f
 end
+function methods:EnableMouse(value) self.mouseEnabled=value end
 local function writable(f)
     if f.protected and env.combat then error("protected write in combat") end
 end
@@ -69,7 +70,7 @@ function methods:SetCooldownFromDurationObject(v) self.duration=v end
 function methods:Clear() self.duration=nil end
 for _,k in ipairs({"SetWordWrap","SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
     "SetStatusBarTexture","SetStatusBarColor","SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
-    "EnableMouse","EnableMouseWheel","SetHighlightTexture","SetClampedToScreen","SetFrameStrata",
+    "EnableMouseWheel","SetHighlightTexture","SetClampedToScreen","SetFrameStrata",
     "RegisterForDrag","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
 function methods:SetColorTexture(...) self.color={...} end
 function methods:SetTextColor(...) self.textColor={...} end

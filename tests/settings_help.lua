@@ -79,7 +79,7 @@ local function walk(root)
     for _,f in ipairs(env.all) do
         local p=f
         while p and p~=root do p=p:GetParent() end
-        if p and f:IsVisible() and f~=E.popup and (f.kind=="Button" or f.kind=="EditBox" or f.kind=="Slider") then
+        if p and f:IsVisible() and f.mouseEnabled~=false and f~=E.popup and (f.kind=="Button" or f.kind=="EditBox" or f.kind=="Slider") then
             hover(f); leave(f)
         end
     end
@@ -99,7 +99,7 @@ local function search(term)
 end
 
 walk(E.body)
-menu(E.device); menu(E.layerChoice); menu(E.stanceChoice)
+menu(E.scope); menu(E.layerChoice); menu(E.stanceChoice)
 menu(E.more,"Vehicle / possession slot"); walk(E.menuBox); click(E.popup)
 menu(E.more,"Copy assignment"); assert(hover(E.choose):find("empty destination",1,true))
 menu(E.more,"Cancel copy")
@@ -129,16 +129,18 @@ H.db.layout="tartarus"; H.apply(); H.openEditor("K1",1); H.openMappingPicker("bi
 assert(E.bindInput:IsVisible() and hover(E.bindInput):find("Capture",1,true))
 walk(E.picker); E.picker:Hide()
 
-click(E.appearanceTab)
+click(E.widgetTab)
 for _,layout in ipairs(H.layoutOrder) do
-    menu(E.appearanceDevice,H.layouts[layout].name)
-    walk(E.appearance); menu(E.viewLayerChoice)
-    click(E.widgetTab); walk(E.widgets); click(E.appearanceTab)
+    menu(E.device,H.layouts[layout].name)
+    click(E.defaults); walk(E.widgets)
+    menu(E.styleRows.theme.choice); menu(E.styleRows.wrapped.choice); menu(E.styleRows.wrapSide.choice)
+    click(E.widgetRows[1]); walk(E.widgets); menu(E.styleTarget,"Shift layer"); menu(E.styleHost)
+    click(E.layoutPage); walk(E.widgets)
 end
-menu(E.theme); menu(E.layerFlavor); menu(E.layerWrapper); menu(E.wrapper); menu(E.scope)
-assert(hover(E.palm):find("Select Tartarus",1,true))
-click(E.enabled); assert(not E.nativeBars:IsEnabled() and hover(E.nativeBars):find("Enable ChocolateBars HUD",1,true))
-click(E.enabled)
+click(E.generalTab); walk(E.general)
+assert(not E.palm:IsEnabled() and hover(E.palm):find("Tartarus",1,true))
+click(E.enabled); assert(not E.nativeBars:IsEnabled()); hover(E.nativeBars)
+click(E.enabled); click(E.controlTab); menu(E.scope)
 local label
 for _,f in ipairs(env.all) do
     if f:GetParent()==E.scope:GetParent() and f.text=="Mappings" then label=f end
@@ -147,9 +149,9 @@ assert(label and label.mouseMotion and hover(label,E.scope):find("Shared is sele
 leave(label)
 hover(E.scope); GameTooltip:SetOwner(UIParent,"ANCHOR_RIGHT"); E.scope.scripts.OnLeave(E.scope)
 assert(GameTooltip:IsShown() and GameTooltip:GetOwner()==UIParent); GameTooltip:Hide()
-hover(E.scope); hover(E.theme); E.scope.scripts.OnLeave(E.scope)
-assert(GameTooltip:IsShown() and GameTooltip:GetOwner()==E.theme)
-E.theme:Hide(); assert(not GameTooltip:IsShown()); E.theme:Show()
+hover(E.scope); hover(E.layerChoice); E.scope.scripts.OnLeave(E.scope)
+assert(GameTooltip:IsShown() and GameTooltip:GetOwner()==E.layerChoice)
+E.layerChoice:Hide(); assert(not GameTooltip:IsShown()); E.layerChoice:Show()
 
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
 for v in pairs(H.editMode.handles) do

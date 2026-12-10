@@ -220,15 +220,18 @@ end
 
 local function repaintDevice(group)
     local layer=group.layer
-    local palette=ui.themes[H.db.layerThemes[layer]] or ui.palette
-    local wrapped=H.db.layerWrappers[layer]
-    if wrapped==nil then wrapped=H.db.wrapped end
     local art=group.ends
+    local bar=art and art.styleBar
+    local palette=ui.themes[H.styleValue("theme",bar,layer)] or ui.palette
+    local wrapped=H.styleValue("wrapped",bar,layer)
     if not art then return repaint(group,palette,wrapped) end
-    local left=wrapped and art.side~="right" and not art.joinLeft
-    local right=wrapped and art.side~="left" and not art.joinRight
+    local side=H.wrapSide(bar,art.layoutID,layer)
+    local sideChanged=art.side~=side
+    art.side=side
+    local left=wrapped and side~="right" and not art.joinLeft
+    local right=wrapped and side~="left" and not art.joinRight
     local changed=repaint(group,palette,left)
-    if changed or group.endsDirty or art.wrapped~=wrapped or art.wrappedLeft~=left or art.wrappedRight~=right then
+    if changed or sideChanged or group.endsDirty or art.wrapped~=wrapped or art.wrappedLeft~=left or art.wrappedRight~=right then
         art.wrapped,art.wrappedLeft,art.wrappedRight=wrapped,left,right
         group.endsDirty=nil
         H.paintBarEnds(art,palette)
@@ -236,11 +239,11 @@ local function repaintDevice(group)
     return changed
 end
 
-function ui.setBarEnds(deck,art,side,joinLeft,joinRight)
+function ui.setBarEnds(deck,art,bar,joinLeft,joinRight)
     local group=groupFor(deck)
-    if group.ends==art and art.side==side and art.joinLeft==joinLeft and art.joinRight==joinRight then return end
-    group.ends=art; group.endsDirty=true
-    art.side,art.joinLeft,art.joinRight=side,joinLeft,joinRight
+    group.endsDirty=group.ends~=art or art.styleBar~=bar or art.joinLeft~=joinLeft or art.joinRight~=joinRight
+    group.ends=art
+    art.styleBar,art.joinLeft,art.joinRight=bar,joinLeft,joinRight
     repaintDevice(group)
 end
 function ui.showDeviceLayer(root,layer)
@@ -264,21 +267,27 @@ function H.selectTheme(id)
     refreshThemes()
 end
 
-function H.selectLayerTheme(layer,id)
-    if not H.layers[layer] or (id and not ui.themes[id]) then return end
-    H.db.layerThemes[layer]=id
-    refreshThemes()
-end
-
-function H.selectWrapper(wrapped,layer)
-    if wrapped~=nil and type(wrapped)~="boolean" then return end
+function H.setStyle(field,bar,layer,value)
     if layer then
-        if not H.layers[layer] then return end
-        H.db.layerWrappers[layer]=wrapped
-    elseif wrapped~=nil then
-        H.db.wrapped=wrapped
-    else
+        H.db[H.layerStyleFields[field]][layer]=value
+    elseif bar then
+        bar[field]=value
+    elseif field=="theme" then
+        H.selectTheme(value)
         return
+    else
+        H.db[field]=value
     end
     refreshThemes()
+    if field=="wrapSide" then
+        if InCombatLockdown() then H.pending=true else H.positionBars() end
+    end
+end
+
+function H.selectLayerTheme(layer,id)
+    if H.layers[layer] and (id==nil or ui.themes[id]) then H.setStyle("theme",nil,layer,id) end
+end
+function H.selectWrapper(wrapped,layer)
+    if wrapped~=nil and type(wrapped)~="boolean" then return end
+    if layer and H.layers[layer] or not layer and wrapped~=nil then H.setStyle("wrapped",nil,layer,wrapped) end
 end

@@ -43,7 +43,7 @@ assert(dynamic.settings.scale==1)
 raw={activeLayout=4,layouts={raid,personal}}
 env.event("EDIT_MODE_LAYOUTS_UPDATED")
 check(dynamic,.42,.52,.8)
-H.openEditor(); H.editor.widgetTab.scripts.OnClick()
+H.openEditor(); H.editor.widgetTab.scripts.OnClick(); H.editor.layoutPage.scripts.OnClick()
 local sizeSlider
 for _,f in ipairs(env.all) do if f.kind=="Slider" and f:GetParent()==H.editor.viewSliders then sizeSlider=f; break end end
 raw.activeLayout=5; env.event("EDIT_MODE_LAYOUTS_UPDATED")

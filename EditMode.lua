@@ -41,8 +41,15 @@ local function anchor(v,x,y)
     root:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x/scale,y/scale)
 end
 local function rightOverhang(v)
-    if v.rightBar or not v.showArtwork or v.side=="left" then return 0 end
-    return (v.layout.wrapWidth-v.layout.width)*v.units
+    if v.rightBar or not v.showArtwork then return 0 end
+    -- Leave room for a right cuff on any displayed layer before combat locks
+    -- the frame geometry. Modifier changes then only repaint the artwork.
+    for _,layer in ipairs(v.routes) do
+        if H.wrapSide(v.settings,v.layoutID,layer)~="left" then
+            return (v.layout.wrapWidth-v.layout.width)*v.units
+        end
+    end
+    return 0
 end
 local function sizeHandle(v)
     local extra=rightOverhang(v)
@@ -207,7 +214,7 @@ local function coordinates(v,x,y,snap)
         local pitch=v.layout.dockPitch*v.units
         while left.leftBar and left.leftBar.dockParent==left do left=left.leftBar; low=low+pitch end
         while right.rightBar and right.rightBar.dockParent==right do right=right.rightBar; high=high+pitch end
-        if right.showArtwork and right.side~="left" then high=high+(right.layout.wrapWidth-right.layout.width)*right.units end
+        high=high+rightOverhang(right)
         local halfHeight=v.root:GetHeight()*scale/2
         return gridCoordinate(x,ox,step,low*scale,w-high*scale),
             gridCoordinate(y,oy,step,halfHeight,h-halfHeight)
