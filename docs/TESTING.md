@@ -31,7 +31,7 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 
 ## HUD key presses
 
-Leave F empty in the full keyboard view. Hold F and W together, then release each separately. Check that each key lights for the duration of its press, W still moves and F retains its WoW binding. Hold Shift and repeat with an assigned Shift+F. In separate-layer mode only the active view should light. Repeat while typing in chat, on each keyboard half and with a captured Tartarus key and wheel binding.
+Leave F empty in the full keyboard view. Hold F and W together, then release each separately. Check that each cap sinks while held and rises on release. The W arrow should travel with the cap, W should still move, and F should retain its WoW binding. Hold Shift and repeat with an assigned Shift+F. Watch the icon, label, and cooldown move together. In separate-layer mode only the active view should depress. Repeat with device artwork hidden. Repeat while typing in chat, on each keyboard half and with a captured Tartarus key and wheel binding.
 
 ## Spellbook placement highlights
 

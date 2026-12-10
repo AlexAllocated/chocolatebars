@@ -20,7 +20,7 @@ In **Settings → AddOns → HandCaster → Controls**, select **Base** and open
 
 Open the native AddOns page with **/handcaster** or **/hc** when available. **/handcaster status** reports the client build, device, mode and override count.
 
-Press a key to light its keycap on the active HUD layer. An empty keyboard key such as **F** lights without an assignment. Tartarus controls follow their captured inputs. Simultaneous presses light independently, and typing in a text field suppresses the highlights.
+Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and label move with it and rise on release. Empty keyboard keys such as **F** show the same motion. Tartarus controls follow their captured inputs. Simultaneous presses appear independently, and typing in a text field suppresses the effect.
 
 To rearrange abilities on the HUD, click the two-arrow **Arrange abilities** icon beside the device title. Left-drag an ability onto an empty key to move it, or onto another ability to swap them. In a changing view, start dragging on the source layer, then hold or release modifiers before dropping on the destination. In separate layer views, drag directly between the two views. Click the gold checkmark to resume casting by mouse. You can also drag between keys on the Settings diagram.
 

@@ -54,6 +54,23 @@ def compass():
     rounded(im,(11,8,116,110),23,"#292c30","#44464a",3)
     save(im,"PadKey")
 
+def pressed_caps():
+    # With the housing hidden, draw the stationary socket and a shallow
+    # key skirt. The bright lower edge and dark upper wall face opposite ways.
+    for name,height,radius in [("Keycap",128,14),("PadKey",128,28),("Roller",64,10)]:
+        im=Image.new("RGBA",(128,height))
+        rounded(im,(2,2,125,height-2),radius,"#101317","#525457",2)
+        rounded(im,(5,4,122,height-4),radius-2,"#0a0c10")
+        top=14 if height==128 else 8
+        rounded(im,(9,top,118,height-7),radius-4,"#525456")
+        mask=Image.new("L",im.size)
+        rounded(mask,(10,top+2,117,height-10),radius-5,255)
+        im.paste(material(im.size,(31,34,38),9,1),(0,0),mask)
+        if name=="Roller":
+            for y in (15,26,37,48):
+                ImageDraw.Draw(im).line((13,y,114,y),fill="#15171a",width=2)
+        save(im,name+"Down")
+
 def mark():
     im=Image.new("RGBA",(96,96))
     d=ImageDraw.Draw(im)
@@ -102,5 +119,6 @@ def controls():
 def main():
     cap(); roller(); compass(); mark(); controls()
     save(material((256,256),(29,28,31),12,1.5),"Panel")
+    pressed_caps()
 
 if __name__=="__main__": main()

@@ -14,6 +14,7 @@ function H.watchCooldownNumbers()
 end
 local rangeTiles, rangeStates = {}, {}
 local media = "Interface\\AddOns\\HandCaster\\Media\\"
+local artFiles={tartarus="TartarusV2",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
 local function texture(parent,layer,r,g,b,a)
     local t = parent:CreateTexture(nil,layer)
     t:SetAllPoints()
@@ -31,7 +32,7 @@ function H.makeTile(parent,secure)
     local b = CreateFrame("Button",nil,parent,secure and "SecureActionButtonTemplate" or nil)
     if secure then H.initSecureButton(b) end
     local face = CreateFrame("Frame",nil,b)
-    face:SetAllPoints()
+    face:SetPoint("CENTER",b,"CENTER")
     face:EnableMouse(false)
     b.face = face
     b.cap=face:CreateTexture(nil,"BACKGROUND")
@@ -66,13 +67,9 @@ function H.makeTile(parent,secure)
     legend:EnableMouse(false)
     legend:SetFrameLevel(b.recharge:GetFrameLevel()+2)
     if secure then
-        b.pressGlow=legend:CreateTexture(nil,"ARTWORK",nil,-1)
-        b.pressGlow:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
-        b.pressGlow:SetAllPoints(b.face)
-        b.pressGlow:SetBlendMode("ADD")
-        b.pressGlow:SetVertexColor(1,.78,.43,.9)
-        b.pressGlow:Hide()
-        b.pressLit=false
+        b.pressedCap=b:CreateTexture(nil,"BACKGROUND")
+        b.pressedCap:Hide()
+        b.depressed=false
     end
     b.activeGlow=legend:CreateTexture(nil,"BACKGROUND",nil,-1)
     b.activeGlow:SetAllPoints(b.icon)
@@ -87,10 +84,22 @@ function H.makeTile(parent,secure)
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square","ADD")
     return b
 end
+function H.setKeyDepressed(tile,down)
+    tile.depressed=down
+    tile.pressedCap:SetShown(down)
+    tile.cap:SetShown(not tile.baked and not down)
+    -- Move only the decorative frame. Its children share one transform, so
+    -- cooldown digits, arrows, counts and labels stay registered to the icon.
+    local scale=down and .92 or 1
+    tile.face:SetScale(scale)
+    tile.face:SetPoint("CENTER",tile,"CENTER",0,down and -tile.keyTravel/scale or 0)
+end
+
 function H.placeTile(b,deck,k,size)
     b:ClearAllPoints()
     b:SetPoint("TOPLEFT",deck,"TOPLEFT",k.x*size,-k.y*size)
     b:SetSize(k.w*size,k.h*size)
+    b.face:SetSize(k.w*size,k.h*size)
     local iconSize = math.max(6,math.min(k.w*size-7,k.h*size-7,size-5))
     b.icon:SetSize(iconSize,iconSize)
     -- Font size is in local keycap units. The native countdown inherits the
@@ -103,7 +112,28 @@ function H.placeTile(b,deck,k,size)
     end
     b.cd:SetCountdownFont(countdownFonts[digitSize])
     b.legend:SetFont(STANDARD_TEXT_FONT,math.max(8,math.min(11,k.h*size*.45)),"OUTLINE")
-    b.cap:SetTexture(media..(k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"))
+    local cap=k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"
+    b.cap:SetTexture(media..cap)
+    if b.pressedCap then
+        b.keyTravel=math.min(k.w,k.h)*size*.068
+        local pressed=b.pressedCap
+        pressed:ClearAllPoints()
+        if b.baked then
+            local layout=H.layouts[H.db.layout]
+            -- The angled Tartarus thumb key projects outside its rectangular hit area.
+            local pad=k.id=="K20" and .15 or 0
+            pressed:SetPoint("TOPLEFT",b,"TOPLEFT",0,pad*size)
+            pressed:SetPoint("BOTTOMRIGHT",b,"BOTTOMRIGHT",0,-pad*size)
+            pressed:SetTexture(media..artFiles[H.db.layout].."Down")
+            pressed:SetTexCoord(k.x/layout.width,(k.x+k.w)/layout.width,
+                (k.y-pad)/layout.height,(k.y+k.h+pad)/layout.height)
+        else
+            pressed:SetAllPoints(b)
+            pressed:SetTexture(media..cap.."Down")
+            pressed:SetTexCoord(0,1,0,1)
+        end
+        H.setKeyDepressed(b,false)
+    end
     local short={BACKSPACE="Bksp",PRINTSCREEN="Prt",SCROLLLOCK="Scr",PAGEUP="PgU",PAGEDOWN="PgD",NUMPADENTER="Ent",WC="Mid",WU="Up",WD="Dn"}
     short.PAUSE="Pau"; short.HOME="Hm"
     b.keyLabel=size<33 and short[k.id] or nil
@@ -132,7 +162,7 @@ function H.styleTile(b,action,command,selected,lit)
     if move then direction=move.direction elseif not action and b.displayLayer==1 then direction=b.dir end
     if direction then H.ui.setDirection(b.arrow,direction) end
     b.arrow:SetShown(direction~=nil); b.legend:SetShown(move~=nil or direction==nil)
-    b.cap:SetShown(not b.baked)
+    b.cap:SetShown(not b.baked and not b.depressed)
     b.cap:SetVertexColor(unpack(move and {.70,.94,.91} or {1,1,1}))
     b.legend:ClearAllPoints()
     if action or move then b.legend:SetPoint("BOTTOMLEFT",4,2)
@@ -191,7 +221,6 @@ local function tooltip(b)
     GameTooltip:AddLine(b.displayMove and "Movement protected. Right-click to edit." or "Drop an action here. Right-click to edit.",.82,.74,.58)
     GameTooltip:Show()
 end
-local artFiles={tartarus="TartarusV2",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
 function H.makeDeviceArt(deck)
     return {palm=deck:CreateTexture(nil,"BACKGROUND",nil,-2),shell=deck:CreateTexture(nil,"BACKGROUND",nil,-1)}
 end

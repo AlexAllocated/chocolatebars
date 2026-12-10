@@ -32,9 +32,8 @@ local function isDown(token)
 end
 
 local function showPress(tile,down)
-    if tile.pressLit~=down then
-        tile.pressLit=down
-        tile.pressGlow:SetShown(down)
+    if tile.depressed~=down then
+        H.setKeyDepressed(tile,down)
     end
 end
 

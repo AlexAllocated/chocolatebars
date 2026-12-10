@@ -1,5 +1,5 @@
 """Run with Linux Blender in background mode. Bake hardware against the live Lua layout."""
-import bpy, math, subprocess, sys
+import bpy, json, math, subprocess, sys
 from pathlib import Path
 from mathutils import Vector
 ROOT=Path(__file__).resolve().parents[1]
@@ -10,6 +10,8 @@ layouts={}
 for row in subprocess.check_output(["lua5.1","-"],input=src,text=True,cwd=ROOT).splitlines():
     name,w,h,key,x,y,kw,kh=row.split()
     layouts.setdefault(name,[float(w),float(h),[]])[2].append((key,*map(float,(x,y,kw,kh))))
+
+(OUT/"layouts.json").write_text(json.dumps(layouts))
 
 def material(name,rgb,metal,rough,grain=0):
     m=bpy.data.materials.new(name); m.use_nodes=True
@@ -96,6 +98,9 @@ def keyboard_perimeter(keys, margin):
 
 def build(name,w,h,keys):
     sc=scene(name,w,h)
+    strokes=[]
+    def actuator(obj,depth=.21,travel=.065):
+        strokes.append((obj,depth,travel))
     chassis=material("Graphite anodized aluminum",(.066,.077,.093),.74,.34,160)
     well=material("Recessed switch plate",(.018,.020,.024),.38,.45)
     caps=material("Charcoal PBT",(.041,.048,.059),.14,.36,115)
@@ -122,16 +127,16 @@ def build(name,w,h,keys):
                     a=math.radians(-15)
                     xy=[(cx+(px-cx)*math.cos(a)-(py-cy)*math.sin(a),cy+(px-cx)*math.sin(a)+(py-cy)*math.cos(a))
                         for px,py in rounded(x+.04,y+.07,kw-.08,kh-.14,.20)]
-                    plate("Angled thumb actuator",xy,.28,.29,mods,.075)
-                else: keycap(x,y,kw,kh,caps)
-            elif key=="THUMB": plate("Thumb switch",rounded(x,y,kw,kh,.32),.28,.23,mods,.09)
+                    actuator(plate("Angled thumb actuator",xy,.28,.29,mods,.075),.20,.045)
+                else: actuator(keycap(x,y,kw,kh,caps))
+            elif key=="THUMB": actuator(plate("Thumb switch",rounded(x,y,kw,kh,.32),.28,.23,mods,.09),.17,.045)
         plate("Wheel channel",rounded(4.76,3.39,.79,1.42,.23),.28,.035,well,.06)
         center=4.09
         for i in range(23):
             y=3.46+i*.056
             arch=math.sqrt(max(0,1-((y-center)/.69)**2))
             half=.275+.055*arch
-            plate("Wheel knurl",rounded(5.15-half,y,half*2,.047,.018),.31,.10+.39*arch,rubber,.011)
+            actuator(plate("Wheel knurl",rounded(5.15-half,y,half*2,.047,.018),.31,.10+.39*arch,rubber,.011),.09,.028)
         for x in (4.75,5.52):
             plate("Wheel guide",rounded(x,3.60,.035,.94,.012),.29,.11,chassis,.008)
         cx,cy=6.78,4.21
@@ -140,7 +145,7 @@ def build(name,w,h,keys):
         for i in range(8):
             a=i*math.pi/4
             poly=[(cx+r*math.cos(a+b),cy+r*math.sin(a+b)) for r,b in [(.32,-.29),(.78,-.34),(.83,0),(.78,.34),(.32,.29)]]
-            plate("Directional rocker",poly,.47,.09,mods,.03)
+            actuator(plate("Directional rocker",poly,.47,.09,mods,.03),.055,.022)
         disk(cx,cy,.32,.48,.135,caps); disk(cx,cy,.23,.597,.025,well)
         for i in range(3): plate("Indicator",rounded(5.88+i*.18,2.0,.083,.19,.036),.25,.025,brass,.01)
         for x,y in [(5.40,.27),(5.40,4.90),(7.76,5.65)]: disk(x,y,.069,.245,.032,screw)
@@ -149,12 +154,24 @@ def build(name,w,h,keys):
         plate("Chamfered chassis",perimeter,-.11,.36,chassis,.10)
         plate("Plate insert",keyboard_perimeter(keys,.085),.24,.035,well,.035)
         for key,x,y,kw,kh in keys:
-            keycap(x,y,kw,kh,caps)
+            actuator(keycap(x,y,kw,kh,caps))
             if key in ("F","J"):
-                plate("Homing ridge",rounded(x+kw*.34,y+kh*.71,kw*.32,.033,.015),.602,.019,caps,.008)
+                actuator(plate("Homing ridge",rounded(x+kw*.34,y+kh*.71,kw*.32,.033,.015),.602,.019,caps,.008))
         for x,y in (perimeter[0],perimeter[1],perimeter[len(perimeter)//2],perimeter[len(perimeter)//2+1]):
             disk(x+(.085 if x<w/2 else -.085),y+(.085 if y<h/2 else -.085),.044,.246,.025,screw)
     bpy.ops.render.render(write_still=True)
+    if strokes:
+        # Bake the same camera and stationary housing at the bottom of the stroke.
+        # The HUD samples only the rectangle of each held control.
+        for obj,depth,travel in strokes:
+            obj.location.z-=depth
+            obj.location.y-=travel
+        for surface in (caps,mods,rubber):
+            base=surface.node_tree.nodes.get("Principled BSDF").inputs["Base Color"]
+            r,g,b,a=base.default_value
+            base.default_value=(r*.56,g*.56,b*.56,a)
+        sc.render.filepath=str(OUT/(name+"Down.png"))
+        bpy.ops.render.render(write_still=True)
 
 for name,(w,h,keys) in layouts.items(): build(name,w,h,keys)
 build("Palm",8.15,8.92,[])

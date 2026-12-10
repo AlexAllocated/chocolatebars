@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.16-dev
+
+- Pressed keys sink into the keyboard or Tartarus housing. Icons, cooldowns, arrows and legends follow the stroke. The simplified keycaps also show a recessed face when device artwork is hidden.
+
 ## 0.2.15-dev
 
 - Light held keys on the active HUD layer, including empty keyboard keys, movement, abilities and captured Tartarus inputs. HandCaster wheel bindings flash briefly when triggered.
