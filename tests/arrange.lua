@@ -103,8 +103,14 @@ assert(not env.overrides.F and env.overrides.G.target.attrs["*spell1"]==810)
 
 -- Pin the source on mouse-down and resolve the release layer independently.
 start("G"); held(2); release("G","J")
-assert(assigned("G")==ice and assigned("J",2)==flame and not assigned("G",2))
-start("J"); held(1); release("J","J")
+assert(not assigned("G") and assigned("J",2)==flame and H.displacedAbility(H.cursorPayload())==ice)
+-- Click a third key, keep the chain through an identical explicit mapping,
+-- then finish on an empty key. No placement backfills the original source.
+held(1); dropOn("W"); assert(env.cursor[4]==ice.id)
+dropOn("P"); assert(assigned("P").id==ice.id and env.cursor[4]==ice.id)
+dropOn("U"); assert(assigned("U").id==ice.id and env.cursor[1]=="item")
+dropOn("N"); assert(assigned("N").id==117 and not H.isDraggingAbility() and not env.cursor and not assigned("G"))
+held(2); start("J"); held(1); release("J","J")
 assert(assigned("J")==flame and not assigned("J",2))
 start("J"); release("J","W"); assert(assigned("J")==flame and not assigned("W"))
 start("J"); release("J",nil); assert(assigned("J")==flame and env.cursor[4]==flame.id)
@@ -163,7 +169,7 @@ release("J","K"); assert(not H.arranging and not assigned("K")); EventRegistry.c
 -- Each fixed HUD has its own destination layer, independent of physical modifiers.
 env.widgetLayout(H,true); assert(H.apply()); press(view(1).arrange)
 start("J",1); release("J","G",1,2)
-assert(not assigned("J") and assigned("G",2)==ice and assigned("G")==ice)
+assert(not assigned("J") and assigned("G",2)==ice and not assigned("G"))
 assert(view(1).arrange.icon.texCoord[1]==.5 and view(2).arrange.icon.texCoord[1]==.5)
 press(view(2).arrange)
 assert(view(1).arrange.icon.texCoord[1]==0 and view(2).arrange.icon.texCoord[1]==0)
@@ -178,7 +184,43 @@ press(editorKey("L"),"OnDragStart"); env.mouseFoci={}; press(editorKey("L"),"OnD
 press(H.editor.drop); assert(assigned("G",2)==ice and not assigned("L",2))
 press(editorKey("G"),"OnDragStart"); H.editor.canvas.mouseOver=true; rightClick()
 H.editor.canvas.mouseOver=false; assert(assigned("G",2)==ice and H.isDraggingAbility())
-rightClick(); assert(not assigned("G",2) and assigned("G")==ice and not env.cursor)
+rightClick(); assert(not assigned("G",2) and not assigned("G") and not env.cursor)
+-- The Settings Swap command uses the same cursor handoff and ignores a
+-- second receive/click from the same release, including fallback-only macros.
+assert(H.assignAbility("G",2,flame) and H.assignAbility("L",2,{kind="macro",id="Missing"}))
+H.openEditor("G",2); press(H.editor.more)
+for _,row in ipairs(H.editor.menuRows) do
+    if row:IsVisible() and row.caption:GetText()=="Swap assignment" then press(row); break end
+end
+assert(H.editor.transfer and H.editor.transfer.kind=="swap"); press(editorKey("L"))
+local queued={}
+C_Timer.After=function(_,fn) queued[#queued+1]=fn end
+nativeCursor("item",117); press(H.editor.choose)
+assert(assigned("G",2)==flame and assigned("L",2).id=="Missing" and env.cursor[2]==117 and H.editor.transfer)
+ClearCursor(); env.event("CURSOR_CHANGED"); press(H.editor.choose)
+assert(not assigned("G",2) and assigned("L",2)==flame and H.displacedAbility(nil).id=="Missing")
+press(editorKey("L"),"OnReceiveDrag"); assert(assigned("L",2)==flame and H.displacedAbility(nil).id=="Missing")
+C_Timer.After=timer; for _,fn in ipairs(queued) do fn() end
+press(editorKey("B")); assert(assigned("B",2).id=="Missing" and not H.hasDropPayload())
+
+-- A failed commit restores both occupied keys without handing out a copy.
+assert(H.assignAbility("G",2,ice)); H.refreshEditor()
+press(editorKey("G"),"OnDragStart"); assert(env.cursor[4]==ice.id)
+H.apply=function() H.apply=apply; return nil,"Rebuild failed." end
+press(editorKey("L"),"OnReceiveDrag")
+assert(assigned("G",2).id==ice.id and assigned("L",2).id==flame.id and not H.isDraggingAbility() and not env.cursor)
+
+-- Both native drop events can fire for one release. The second must leave
+-- the replaced spell on the cursor, and Escape discards only that spell.
+H.refreshEditor()
+press(editorKey("G"),"OnDragStart")
+local queued={}
+C_Timer.After=function(_,fn) queued[#queued+1]=fn end
+press(editorKey("L"),"OnReceiveDrag"); press(editorKey("G"),"OnDragStop"); press(editorKey("L"))
+assert(not assigned("G",2) and assigned("L",2).id==ice.id and env.cursor[4]==flame.id)
+C_Timer.After=timer; for _,fn in ipairs(queued) do fn() end
+escape(); assert(not assigned("G",2) and assigned("L",2).id==ice.id and not env.cursor)
+
 -- A macro that has since disappeared is still removable.
 assert(H.assignAbility("L",2,{kind="macro",id="Missing"})); H.refreshEditor()
 press(editorKey("L"),"OnDragStart"); assert(not env.cursor and H.isDraggingAbility())

@@ -2,7 +2,7 @@
 
 ## 0.7.2-dev
 
-- Dropping onto an inherited stance ability sets an override. Only an assignment saved on the destination page triggers an automatic swap.
+- Dropping onto an inherited stance ability sets an override. Replacing an explicit assignment puts its ability on your cursor, including when dragging from another key or using **Swap assignment** in Settings. Click a key to place it or press Escape to discard it.
 
 - Removing a stance override in Key mappings or dragging it away in Arrange restores the current Default Base ability. Choose **Leave empty in this stance** to hide the inherited ability.
 

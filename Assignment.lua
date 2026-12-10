@@ -179,11 +179,32 @@ function H.assignAbility(id,layer,action,stance)
     return H.commitAssignments({{id,ownsChord and layer,new=not not action}},function() return H.put(id,layer,action,stance) end)
 end
 
+local lastDrop
+local function carryReplacement(control,layer,stance,previous)
+    H.carryDisplacedAbility(previous)
+    -- A receive-drag and click for the same release must not swap it back.
+    local notice="Place "..H.actionLabel(previous).." on another key, or press Escape."
+    local drop={control=control,layer=layer,stance=stance,action=previous,notice=notice}
+    lastDrop=drop
+    C_Timer.After(0,function() if lastDrop==drop then lastDrop=nil end end)
+    return true,notice
+end
+
 function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance)
+    fromStance=fromLayer==1 and fromStance or 0
+    toStance=toLayer==1 and toStance or 0
     if from==to and fromLayer==toLayer and fromStance==toStance then return true,"Saved." end
+    local _,_,records=H.current()
+    local previous=kind=="swap" and H.savedCellValue(records[to],toLayer,toStance)
+    if previous then
+        if InCombatLockdown() then return nil,"Swap abilities after combat." end
+        if GetCursorInfo() or H.isDraggingAbility() then return nil,"Place or cancel the ability on your cursor first." end
+    end
     local cells={{to,toLayer,new=true}}
     if kind~="copy" then cells[#cells+1]={from,fromLayer} end
-    return H.commitAssignments(cells,function() return H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance) end)
+    local ok,why=H.commitAssignments(cells,function() return H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance) end)
+    if ok and previous then return carryReplacement(to,toLayer,toStance,previous) end
+    return ok,why
 end
 
 -- A picker command is saved in the same binding set and context as Blizzard's
@@ -264,9 +285,6 @@ function H.assignNative(id,layer,command,replace)
     return true,chord.." bound to "..GetBindingName(command).." in WoW."
 end
 
--- External drops and picker choices have no source key to receive the old
--- mapping. Keep it on the cursor only after bindings and settings commit.
-local lastDrop
 function H.placeAbility(control,layer,action,stance,fromCursor)
     if InCombatLockdown() then return nil,"Place abilities after combat." end
     if not fromCursor and (GetCursorInfo() or H.isDraggingAbility()) then
@@ -274,6 +292,7 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
     end
     local layout,_,records=H.current()
     local previous=H.savedCellValue(records[control],layer,stance)
+    local carryingReplacement=fromCursor and H.displacedAbility(H.cursorPayload())
     local ok,why=H.assignAbility(control,layer,action,stance)
     if not ok then return nil,why end
 
@@ -282,14 +301,8 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
         if GetCursorInfo() then ClearCursor() end
         pickup=nil
     end
-    if previous and (previous.kind~=action.kind or previous.id~=action.id) then
-        H.carryDisplacedAbility(previous)
-        -- A receive-drag and click for the same release must not swap it back.
-        local notice="Place "..H.actionLabel(previous).." on another key, or press Escape."
-        local drop={control=control,layer=layer,stance=stance,action=previous,notice=notice}
-        lastDrop=drop
-        C_Timer.After(0,function() if lastDrop==drop then lastDrop=nil end end)
-        return true,notice
+    if previous and (carryingReplacement or previous.kind~=action.kind or previous.id~=action.id) then
+        return carryReplacement(control,layer,stance,previous)
     end
     local input=H.live and H.live.inputs[control]
     if layout.family=="keyboard" and input then

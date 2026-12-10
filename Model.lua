@@ -361,17 +361,16 @@ function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance)
         return nil,"This stance is no longer available."
     end
     if from == to and fromLayer == toLayer and fromStance==toStance then return true end
-    local a,b=H.cellAction(records[from],fromLayer,fromStance),H.cellAction(records[to],toLayer,toStance)
+    local a=H.cellAction(records[from],fromLayer,fromStance)
     if not a then return nil,"The source cell is empty." end
     if kind~="swap" and H.savedCellValue(records[to],toLayer,toStance) then
         return nil,"The destination is occupied. Choose Swap or clear it first."
     end
-    if kind == "swap" and b then
+    if kind == "swap" then
         local ok, why = H.canAssign(layout, inputs, records, from, fromLayer)
         if not ok then return nil, why end
     end
     local replacement=H.vacatedCellValue(records[from],fromLayer,fromStance)
-    if kind=="swap" and b then replacement=b end
     local ok, why = H.put(to,toLayer,a,toStance)
     if not ok then return nil,why end
     if kind ~= "copy" then return H.put(from,fromLayer,replacement,fromStance) end

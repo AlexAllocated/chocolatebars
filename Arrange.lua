@@ -166,19 +166,16 @@ function H.dropAbilityOn(tile,releaseLayer)
     H.cancelAbilityDrag()
     if (from.cursor or cursor) and not H.sameCursorPayload(from.cursor,cursor) then return true end
     if not tile or not tile:IsVisible() or not currentSource(from) then return true end
-    local layout,inputs,records=H.current()
+    local layout=H.current()
     local layer=tile.fixedLayer or tile.widget.routes[releaseLayer or H.layerNow()]
     local stance=layer==1 and (tile.fixedLayer and tile.displayStance or H.currentStance()) or 0
     if from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
-    local swapped=not not H.savedCellValue(records[tile.key.id],layer,stance)
-    local ok,why=H.canAssign(layout,inputs,records,from.id,from.layer)
+    local ok,why=H.transferAbility(from.id,from.layer,tile.key.id,layer,"swap",from.stance,stance)
     if ok then
-        ok,why=H.transferAbility(from.id,from.layer,tile.key.id,layer,swapped and "swap" or "move",from.stance,stance)
-    end
-    if ok then
-        local verb=swapped and "Swapped" or "Moved"
-        local function cell(id,n,form) return H.layerName(n,form).." "..layout.byID[id].label end
-        why=verb.." "..cell(from.id,from.layer,from.stance)..(swapped and " with " or " to ")..cell(tile.key.id,layer,stance).."."
+        if not H.isDraggingAbility() then
+            local function cell(id,n,form) return H.layerName(n,form).." "..layout.byID[id].label end
+            why="Moved "..cell(from.id,from.layer,from.stance).." to "..cell(tile.key.id,layer,stance).."."
+        end
         H.refreshEditor()
     end
     H.feedback(why,ok)
@@ -204,5 +201,5 @@ function H.setArranging(enabled)
     H.arranging=enabled
     H.refreshDropTargets(true)
     H.updateArrangeButtons()
-    if enabled then H.feedback("Drag a title to move its bar. Drag an ability to move or swap it.",true) end
+    if enabled then H.feedback("Drag a title to move its bar. Drag an ability to move it. Replaced abilities go on your cursor.",true) end
 end

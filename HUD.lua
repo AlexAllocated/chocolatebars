@@ -361,7 +361,7 @@ local function tooltip(b)
     end
     ui.tooltipLine(b.displayMove and "Movement protected. Right-click to edit." or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.","hudAccent")
     if H.arranging and a and not b.displayMove then
-        ui.tooltipLine("Click to use. Drag to move or swap.", "hudMuted")
+        ui.tooltipLine("Click to use. Drag to move. Replaced abilities go on your cursor.", "hudMuted")
     end
     GameTooltip:Show()
 end
@@ -700,8 +700,8 @@ local function makeView()
         H.openEditor(nil,bar.displayLayer,bar.settings)
     end)
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
-        if H.arranging then return "Click an ability to use it, or drag it to move or swap it. Click the open padlock to lock the bars and abilities in place. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
-        return "Click the closed padlock outside combat and Edit Mode to unlock arrangement. Drag a title bar to move it. Drag an ability to an empty key to move it, or onto another ability to swap them. Drag off the layer and right-click to remove it."
+        if H.arranging then return "Click an ability to use it, or drag it to move it. A replaced ability goes on your cursor. Click the open padlock to lock the bars and abilities in place. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
+        return "Click the closed padlock outside combat and Edit Mode to unlock arrangement. Drag a title bar to move it. Drag an ability to move it. If you replace an explicit mapping, click another key to place the ability now on your cursor. Drag off the layer and right-click to remove it."
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     ui.help(header,function()

@@ -16,7 +16,7 @@ Choose the **full QWERTY keyboard**, **left-hand keyboard**, or **right-hand key
 
 1. Type `/chocolatebars` and choose your keyboard layout.
 2. Outside combat, drag a spell from your spellbook onto an on-screen key. **Choose Mapping** also lets you browse macros, bag items, mounts, toys, equipment sets, spell flyouts, and WoW key bindings.
-3. Click the **padlock** beside the device title to rearrange abilities. Drag onto an empty key to move, onto an occupied key to swap, or off the layer and right-click to remove. Escape cancels the drag.
+3. Click the **padlock** beside the device title to rearrange abilities. Drag an ability to move it. If you replace a mapped ability, it goes on your cursor. Click a key to place it or press Escape to discard it. To remove an assignment, drag it off the layer and right-click.
 
 Blizzard’s main action bars are hidden by default. Enable **Appearance → Show Blizzard bars** to see them alongside ChocolateBars or copy a spell from one. Assigning an ability to a key replaces the WoW shortcut for that exact key combination. If you later remove the ability, you can restore the old shortcut in Blizzard Keybindings.
 

@@ -21,7 +21,7 @@ local scopeHelp={
 local transferHelp={
     copy="Pick an empty key or a stance key that inherits Default Base, then choose Apply copy. Both keys will have the source ability.",
     move="Pick an empty key or a stance key that inherits Default Base, then choose Apply move. Moving a stance override away restores Default Base on its source key.",
-    swap="Pick a destination key and layer, then choose Apply swap. Occupied cells exchange abilities. An empty destination receives the source ability.",
+    swap="Pick a destination key and layer, then choose Apply swap. The source ability moves there. If you replace an explicit mapping, its ability goes on your cursor. Click another key to place it or press Escape to discard it.",
 }
 local inputHelp="Capture the physical key, wheel direction or extra mouse button that WoW receives for this control. The captured input applies across its modifier layers and is shared across characters for this device family."
 local replaceHelp="Replacing an explicitly mapped ability puts the previous ability on your cursor. Place it on another key or press Escape. Dropping onto an inherited stance ability sets an override and leaves Default Base in place. Assigning an ability permanently clears the WoW shortcut on the same key and modifier combination. Restore that shortcut in WoW Keybindings if you want it back."
@@ -341,7 +341,7 @@ local function keyHelp(key)
     if subtext then display=display.." ("..subtext..")" end
     local detail=reservedHelp(H.modKeys[key.input],move)
     if not detail then
-        detail=a and "Drag to another key to move this ability, or onto an occupied key to swap. Right-click off the layer to remove it. Press Escape to cancel."
+        detail=a and "Drag to move this ability. If you replace an explicit mapping, click another key to place the ability now on your cursor. Right-click off the layer to remove a dragged ability."
             or "Select this key to choose a mapping, or drop an ability here from your spellbook or action bar."
         if key.displayBinding then detail=detail.." Dropping an ability clears this WoW shortcut." end
     end
@@ -896,7 +896,7 @@ refresh=function()
         E.nativeBars:SetEnabled(H.db.enabled); ui.toggle(E.nativeBars,not H.db.enabled or not H.db.hideBlizzardBars,H.db.enabled)
         E.inactiveSlider()
     end
-    E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drag between keys to move or swap abilities, or select a key to choose its mapping." or ""))
+    E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drag an ability to move it, or select a key to choose its mapping." or ""))
     ui.refreshHelp()
 end
 H.refreshEditor=refresh
