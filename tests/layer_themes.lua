@@ -32,10 +32,11 @@ local function checkView(v,id,name,wrapped)
     assert(v.shell.tex==ui.media..prefix..name and v.palm.tex==ui.media..prefix.."TartarusPalm")
     color(v.indicator.color,p.hudAccent)
     local b=v.tiles[1]
-    assert(b.cap.tex==ui.media..p.artwork.."Keycap")
-    assert(b.pressedCap.tex==ui.media..(b.baked and (prefix..name.."Down") or (p.artwork.."KeycapDown")))
+    local cap=p.bandedKeys and "StrawberryKeycap" or "Keycap"
+    assert(b.cap.tex==ui.media..p.artwork..cap)
+    assert(b.pressedCap.tex==ui.media..(b.baked and (prefix..name.."Down") or (p.artwork..cap.."Down")))
     color(b.currentSpellBorder.tint,p.hudAccent)
-    color(b.legend.textColor,p.keyInk)
+    color(b.legend.textColor,p.lightKeyInk)
     assert(b.legend.outline==(p.plainPrint and "" or "OUTLINE"))
 end
 env.movementBindings={MOVEFORWARD={"W"}}
@@ -83,7 +84,7 @@ checkView(shift,"dark","TypingKeysFull",false)
 env.combat=false
 choose(E.mode,"Changing device")
 assert(E.viewLayerChoice:IsVisible() and E.layerFlavor:IsVisible())
-local ids={"mint","ruby","smores","honeycomb","pistachio","wafer","birthdaycake","redvelvet"}
+local ids={"mint","neapolitan","ube","pretzel","espresso","peppermintbark","coconut","redvelvet"}
 local wrappers={true,false,true,nil,false,nil,true,true}
 for i,id in ipairs(ids) do
     choose(E.viewLayerChoice,H.layers[i].name); choose(E.layerFlavor,ui.themes[id].name)

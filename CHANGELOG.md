@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.1-dev
+
+- Added Ube White Chocolate, Chocolate-Dipped Pretzel, Neapolitan, Espresso Truffle, Peppermint Bark and Toasted Coconut to all keyboard layouts and Tartarus.
+- Wrapped bars now have a folded silver foil lining with bright ridges and shadowed creases. The same foil appears along the wrapped Tartarus palm rest seam.
+- Neapolitan’s strawberry, vanilla and cocoa bands carry through to pressed keys and individual keycaps. Espresso Truffle exposes more crema when a key goes down.
+
 ## 0.5.0-dev
 
 - Added S'mores, Honeycomb Crunch, Ruby Chocolate, Pistachio Praline, Chocolate Wafer, Birthday Cake and Red Velvet to every device layout, including wrapped, unwrapped and individual keycaps.

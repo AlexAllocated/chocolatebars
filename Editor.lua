@@ -111,9 +111,16 @@ local function menu(button,items,columns)
     local rows=math.ceil(#items/columns)
     local h=rows*27+8
     local side=(button==E.layerFlavor or button==E.layerWrapper) and "RIGHT" or "LEFT"
-    if button:GetBottom() and E.body:GetBottom() and button:GetBottom()-E.body:GetBottom()<h then
+    local buttonBottom,bodyBottom=button:GetBottom(),E.body:GetBottom()
+    local below=buttonBottom and bodyBottom and buttonBottom-bodyBottom
+    if not below or below>=h+3 then
+        box:SetPoint("TOP"..side,button,"BOTTOM"..side,0,-3)
+    elseif E.body:GetHeight()-below-button:GetHeight()>=h+3 then
         box:SetPoint("BOTTOM"..side,button,"TOP"..side,0,3)
-    else box:SetPoint("TOP"..side,button,"BOTTOM"..side,0,-3) end
+    else
+        -- Keep taller flavor menus inside Settings when neither side has room.
+        box:SetPoint("BOTTOM"..side,button,"BOTTOM"..side,0,4-below)
+    end
     local width=items[1] and items[1].palette and 252 or 218
     box:SetSize(width*columns,h)
     for i,item in ipairs(items) do

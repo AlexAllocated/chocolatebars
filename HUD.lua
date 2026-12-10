@@ -97,7 +97,6 @@ function H.makeTile(parent,secure)
     ui.paint(b.legendPlate,"SetColorTexture","plate")
     b.count = font(legend,11,"TOPRIGHT",-2,-1)
     b.symbol = font(legend,12,"CENTER",0,2)
-    ui.paint(b.symbol,"SetTextColor","keySecondary")
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square","ADD")
     allTiles[#allTiles+1]=b
     return b
@@ -149,7 +148,9 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b.cd:SetCountdownFont(countdownFonts[digitSize]); b.lockout:SetCountdownFont(countdownFonts[digitSize])
     b.legendSize=math.max(8,math.min(11,k.h*size*.45))
     local cap=k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"
-    ui.setHardwareTexture(b.cap,cap,"keycaps")
+    b.band=ui.keyBand(k.id)
+    ui.paint(b.symbol,"SetTextColor",b.band and "lightKeySecondary" or "keySecondary")
+    ui.setHardwareTexture(b.cap,cap,"keycaps",b.band)
     b.keyTravel=math.min(k.w,k.h)*size*.068
     local pressed=b.pressedCap
     pressed:ClearAllPoints()
@@ -164,7 +165,7 @@ function H.placeTile(b,deck,k,size,fixedLayer)
             (k.y-pad)/layout.height,(k.y+k.h+pad)/layout.height)
     else
         pressed:SetAllPoints(b)
-        ui.setHardwareTexture(pressed,cap.."Down","keycaps")
+        ui.setHardwareTexture(pressed,cap.."Down","keycaps",b.band)
         pressed:SetTexCoord(0,1,0,1)
     end
     H.setKeyDepressed(b,b.depressed)
@@ -220,9 +221,10 @@ function H.styleTile(b,action,command,selected,lit,binding)
     b.wideRim:SetShown((selected or lit) and b.wide)
     local direction
     if move then direction=move.direction elseif not action and not binding and b.displayLayer==1 then direction=b.dir end
-    if binding then H.showBindingIcon(b.arrow,binding,"keyAccent")
+    local keyAccent=b.band and "lightKeyAccent" or "keyAccent"
+    if binding then H.showBindingIcon(b.arrow,binding,keyAccent)
     elseif direction then
-        b.arrow:SetTexture(media.."Directions"); H.ui.setDirection(b.arrow,direction,"keySecondary")
+        b.arrow:SetTexture(media.."Directions"); H.ui.setDirection(b.arrow,direction,b.band and "lightKeySecondary" or "keySecondary")
     end
     b.arrow:SetShown(direction~=nil or binding~=nil); b.legend:SetShown(move~=nil or direction==nil)
     b.cap:SetShown(not b.baked and not b.depressed)
@@ -233,7 +235,7 @@ function H.styleTile(b,action,command,selected,lit,binding)
     if action or move or binding then b.legend:SetPoint("BOTTOMLEFT",4,2)
     else b.legend:SetPoint("CENTER",0,1) end
     local plate = action~=nil or move~=nil or binding~=nil or b.wheel
-    local legendRole = selected and "keyAccent" or "keyInk"
+    local legendRole = selected and keyAccent or (b.band and "lightKeyInk" or "keyInk")
     if plate then legendRole = selected and "hudAccent" or action and "hudInk" or "hudMuted" end
     ui.paint(b.legend,"SetTextColor",legendRole)
     b.legendPlate:ClearAllPoints()

@@ -23,7 +23,7 @@ local function readable(palette,fg,bg)
 end
 
 local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butter Chocolate","Cookies & Cream","Caramel Chocolate","Mint Chocolate","Chocolate Orange","Chocolate Cherry",
-    "S'mores","Honeycomb Crunch","Ruby Chocolate","Pistachio Praline","Chocolate Wafer","Birthday Cake","Red Velvet"}
+    "S'mores","Honeycomb Crunch","Ruby Chocolate","Pistachio Praline","Chocolate Wafer","Birthday Cake","Red Velvet","Ube White Chocolate","Chocolate-Dipped Pretzel","Neapolitan","Espresso Truffle","Peppermint Bark","Toasted Coconut"}
 assert(ui.palette.name==flavors[1] and ui.themeOrder[1]==ui.palette and #ui.themeOrder==#flavors)
 for i,palette in ipairs(ui.themeOrder) do
     assert(palette.name==flavors[i])
@@ -70,8 +70,9 @@ for i,palette in ipairs(ui.themeOrder) do
     click(E.theme)
     local row=E.menuRows[i]
     assert(row.caption:GetText()==palette.name)
-    assert(row.point[2]==(i<=8 and 4 or 256) and row.point[3]==-4-((i-1)%8)*27)
-    assert(E.menuBox:GetHeight()==224 and E.menuBox:GetWidth()==504)
+    local rows=math.ceil(#flavors/2)
+    assert(row.point[2]==(i<=rows and 4 or 256) and row.point[3]==-4-((i-1)%rows)*27)
+    assert(E.menuBox:GetHeight()==rows*27+8 and E.menuBox:GetWidth()==504)
     sameColor(row.swatches.chocolateColor.color,palette.chocolateColor)
     sameColor(row.swatches.wrapperColor.color,palette.wrapperColor)
     sameColor(row.swatches.accent.color,palette.accent)
@@ -97,7 +98,8 @@ for i,palette in ipairs(ui.themeOrder) do
         end
         assert(held.depressed and held.pressedCap:IsShown() and H.live==activeSnapshot and env.overrides.F.target==binding and not H.pending)
     end
-    sameColor(tile(views[1],"W").arrow.tint,palette.keySecondary)
+    sameColor(tile(views[1],"W").arrow.tint,palette.lightKeySecondary)
+    sameColor(tile(views[1],"1").legend.textColor,palette.lightKeyInk)
     local empty=tile(views[1],"G").legend
     sameColor(empty.textColor,palette.keyInk)
     local plain=palette.plainPrint
@@ -127,15 +129,17 @@ assert(not first.baked and first.cap:IsShown() and first.cap.tex==ui.media.."Cho
 sameColor(first.cap.tint,ui.palette.hardware)
 for _,palette in ipairs(ui.themeOrder) do
     H.selectTheme(palette.id)
-    for id,cap in pairs({K1="Keycap",PADN="PadKey",WC="Roller"}) do
+    local firstCap=palette.bandedKeys and "StrawberryKeycap" or "Keycap"
+    local secondCap=palette.bandedKeys and "VanillaKeycap" or "Keycap"
+    for id,cap in pairs({K1=firstCap,K6=secondCap,THUMB=secondCap,K13="Keycap",PADN="PadKey",WC="Roller"}) do
         local control=tile(views[1],id)
         assert(control.cap.tex==ui.media..palette.artwork..cap)
         assert(control.pressedCap.tex==ui.media..palette.artwork..cap.."Down")
     end
-    assert(first.cap.tex==ui.media..palette.artwork.."Keycap")
+    assert(first.cap.tex==ui.media..palette.artwork..firstCap)
     for _,wrapped in ipairs({true,false}) do
         H.db.wrapped=wrapped; H.selectTheme(palette.id)
-        assert(first.cap.tex==ui.media..palette.artwork.."Keycap")
+        assert(first.cap.tex==ui.media..palette.artwork..firstCap)
     end
 end
 H.db.artwork=true; H.db.palm=true
@@ -159,4 +163,4 @@ for _,palette in ipairs(ui.themeOrder) do
         assert(restored.theme==palette.id and restored.wrapped==wrapped and ui.palette==palette)
     end
 end
-print("Passed sixteen chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")
+print("Passed twenty-two chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")

@@ -80,6 +80,30 @@ local presets = {
         swatches={"8c4a53","c5b7a9"},
         colors={"2c1920","452a32","845762","fff1e4","e2c9bc","f5b9b5","f5dfbe"},
         print={"fffbef","fffcf4","fff9ed"}, description="Crimson cocoa cake squares with cream-cheese frosting along the cut edge and an ivory wrapper."},
+    {id="ube", name="Ube White Chocolate", artwork="Ube", plainPrint=true,
+        swatches={"66508f","b9babe"},
+        colors={"251c31","3c2d4c","755987","fff4ef","e4cedf","e2b8ff","fce3bf"},
+        print={"fff8ed","fffaf2","fff6ef"}, description="Deep violet ube squares with a shaved lavender corner, ivory lettering and brushed silver paper."},
+    {id="pretzel", name="Chocolate-Dipped Pretzel", artwork="Pretzel", plainPrint=true,
+        swatches={"6b5148","c0a480"},
+        colors={"29211b","413328","796149","fff4dc","decab0","f6ca85","f2d7ae"},
+        print={"fff9e7","fffbef","fff9e9"}, description="Two golden pretzel loops emerge from a diagonal milk chocolate dip. The wrapper is bakery parchment."},
+    {id="neapolitan", name="Neapolitan", artwork="Neapolitan", plainPrint=true, bandedKeys=true,
+        swatches={"d8b1b9","8caba8"},
+        colors={"292028","43343b","7a6570","fff4e8","dfced2","ffc4cf","c9eadb"},
+        print={"fff9eb","fffcf1","fff7e9"}, description="Bands of strawberry, vanilla and cocoa run across the device. The lettering changes with each band, even on loose keys."},
+    {id="espresso", name="Espresso Truffle", artwork="Espresso", plainPrint=true,
+        swatches={"52504b","ba7246"},
+        colors={"211b1c","382b29","6b5145","fff2df","dbc5ae","edb88d","f5d7a8"},
+        print={"fff5e3","fff9ee","fff5e7"}, description="Bittersweet espresso domes in copper foil. Press a key to expose more of the crema crescent."},
+    {id="peppermintbark", name="Peppermint Bark", artwork="PeppermintBark", plainPrint=true,
+        swatches={"d9d6d2","c34a50"},
+        colors={"2c2024","493038","7d5863","fff6e9","e2cdd1","ffbdc3","cfecda"},
+        print={"321924","3c1724","262129"}, description="Ivory bark over bittersweet chocolate with candy-cane chips on the snapped edge and striped peppermint paper."},
+    {id="coconut", name="Toasted Coconut", artwork="Coconut", plainPrint=true,
+        swatches={"685650","789a83"},
+        colors={"21271f","343d32","63765d","fff4dd","d6dbca","d3e8ad","f5d6a0"},
+        print={"fff9e9","fffcf3","fff9ed"}, description="Rounded dark chocolate shells with a snowy coconut center and toasted fibers along the cut edge. The wrapper is sage green."},
 }
 local roles = {"deep", "surface", "line", "ink", "muted", "accent", "secondary"}
 for _, row in ipairs(presets) do
@@ -94,6 +118,10 @@ for _, row in ipairs(presets) do
     p.keyInk = row.print and rgb(row.print[1]) or p.hudMuted
     p.keyAccent = row.print and rgb(row.print[2]) or p.hudAccent
     p.keySecondary = row.print and rgb(row.print[3]) or p.hudSecondary
+    p.bandedKeys=row.bandedKeys
+    p.lightKeyInk=row.bandedKeys and rgb("30172a") or p.keyInk
+    p.lightKeyAccent=row.bandedKeys and rgb("3a1429") or p.keyAccent
+    p.lightKeySecondary=row.bandedKeys and rgb("302020") or p.keySecondary
     p.rail = translucent(mix(p.deep, rgb("09090a"), .36), .92)
     p.plate = translucent(rgb("101012"), .90)
     p.highlight = translucent(p.hudAccent, .2)
@@ -110,6 +138,13 @@ for _, row in ipairs(presets) do
     ui.themes[p.id] = p
     ui.themeOrder[#ui.themeOrder+1] = p
 end
+-- Shared by the renderer, loose keycaps and legends. Unlisted controls are cocoa.
+local iceCreamBands={THUMB="Vanilla"}
+for key in ("1234567890"):gmatch(".") do iceCreamBands[key]="Strawberry" end
+for key in ("QWERTYUIOP"):gmatch(".") do iceCreamBands[key]="Vanilla" end
+for i=1,10 do iceCreamBands["K"..i]=i<=5 and "Strawberry" or "Vanilla" end
+function ui.keyBand(id) return iceCreamBands[id] end
+
 local defaultPalette = ui.themes.chocolate
 ui.palette = defaultPalette
 
@@ -147,16 +182,18 @@ function ui.tintHardware(texture,role)
     ui.paint(texture,"SetVertexColor",role)
 end
 
-local function prefix(palette,wrapped,loose)
-    return (loose or wrapped) and palette.artwork or palette.bare
+local function hardwarePath(palette,wrapped,source)
+    local prefix=(source.loose or wrapped) and palette.artwork or palette.bare
+    local band=source.loose and palette.bandedKeys and source.band
+    return ui.media..prefix..(band or "")..source.name
 end
 
-function ui.setHardwareTexture(texture,name,kind)
+function ui.setHardwareTexture(texture,name,kind,band)
     local group=groupFor(texture)
     local source=group.art[texture] or {}
-    source.name,source.loose=name,kind=="keycaps"
+    source.name,source.loose,source.band=name,kind=="keycaps",band
     group.art[texture]=source
-    texture:SetTexture(ui.media..prefix(group.palette,group.wrapped,source.loose)..name)
+    texture:SetTexture(hardwarePath(group.palette,group.wrapped,source))
 end
 
 local function repaint(group,palette,wrapped)
@@ -165,7 +202,7 @@ local function repaint(group,palette,wrapped)
     group.palette,group.wrapped=palette,wrapped
     for texture,source in pairs(group.art) do
         if changed or not source.loose then
-            texture:SetTexture(ui.media..prefix(palette,wrapped,source.loose)..source.name)
+            texture:SetTexture(hardwarePath(palette,wrapped,source))
         end
     end
     if changed then

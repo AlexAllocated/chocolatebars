@@ -25,6 +25,12 @@ recipes={
     "Wafer": ((.090,.043,.025),(.058,.025,.014),(.113,.182,.285),.50),
     "BirthdayCake": ((.47,.330,.212),(.84,.695,.505),(.235,.14,.43),.54),
     "RedVelvet": ((.135,.024,.029),(.132,.015,.024),(.62,.449,.303),.61),
+    "Ube": ((.077,.024,.116),(.056,.009,.113),(.46,.47,.52),.55),
+    "Pretzel": ((.065,.026,.014),(.059,.019,.008),(.52,.317,.12),.51),
+    "Neapolitan": ((.072,.026,.015),(.064,.024,.014),(.16,.34,.31),.53),
+    "Espresso": ((.017,.008,.006),(.021,.011,.009),(.46,.153,.057),.37),
+    "PeppermintBark": ((.19,.09,.055),(.85,.73,.59),(.46,.025,.045),.54),
+    "Coconut": ((.068,.033,.021),(.052,.022,.015),(.113,.246,.148),.47),
 }
 
 # Each ring defines an inset, a height and the material of the exposed side.
@@ -42,6 +48,12 @@ layer_profiles={
                      (.077,.470,"filling"),(.093,.525,"face"),(.10,.552,"face")],
     "RedVelvet": [(0,.28,"edge"),(.035,.36,"edge"),(.070,.395,"edge"),(.125,.45,"filling"),
                   (.128,.487,"face"),(.157,.553,"face")],
+    "Ube": [(0,.28,"edge"),(.025,.358,"edge"),(.097,.513,"face"),(.125,.56,"face")],
+    "Pretzel": [(0,.28,"edge"),(.024,.372,"edge"),(.065,.492,"face"),(.085,.535,"face")],
+    "Neapolitan": [(0,.28,"face"),(.028,.35,"face"),(.092,.51,"face"),(.12,.548,"face")],
+    "Espresso": [(0,.28,"edge"),(.023,.34,"edge"),(.066,.397,"filling"),(.11,.473,"face"),(.16,.53,"face")],
+    "PeppermintBark": [(0,.28,"edge"),(.025,.382,"edge"),(.059,.425,"filling"),(.09,.53,"face")],
+    "Coconut": [(0,.28,"edge"),(.033,.34,"edge"),(.059,.396,"filling"),(.155,.452,"filling"),(.18,.51,"face"),(.20,.55,"face")],
 }
 layer_colors={
     "Smores": ((.38,.177,.065),(.76,.625,.415)),
@@ -51,12 +63,20 @@ layer_colors={
     "Wafer": ((.116,.048,.017),(.51,.288,.133)),
     "BirthdayCake": ((.445,.226,.098),(.59,.375,.190)),
     "RedVelvet": ((.127,.020,.025),(.80,.65,.45)),
+    "Ube": ((.056,.013,.095),(.50,.26,.68)),
+    "Pretzel": ((.11,.040,.014),(.53,.201,.036)),
+    "Neapolitan": ((.09,.034,.017),(.71,.54,.35)),
+    "Espresso": ((.025,.011,.008),(.52,.277,.114)),
+    "PeppermintBark": ((.053,.024,.015),(.53,.38,.247)),
+    "Coconut": ((.070,.034,.016),(.83,.68,.47)),
 }
-src="""local h={}; assert(loadfile('Layouts.lua'))('HandCaster',h)
-for _,id in ipairs(h.layoutOrder) do local l=h.layouts[id]; for _,k in ipairs(l.keys) do print(id,l.width,l.height,k.id,k.x,k.y,k.w,k.h) end end"""
+src="""local h={}; assert(loadfile('Layouts.lua'))('HandCaster',h); assert(loadfile('Palettes.lua'))('HandCaster',h)
+for _,id in ipairs(h.layoutOrder) do local l=h.layouts[id]; for _,k in ipairs(l.keys) do print(id,l.width,l.height,k.id,k.x,k.y,k.w,k.h,h.ui.keyBand(k.id) or "Cocoa") end end"""
 layouts={}
+key_bands={}
 for row in subprocess.check_output(["lua5.1","-"],input=src,text=True,cwd=ROOT).splitlines():
-    name,w,h,key,x,y,kw,kh=row.split()
+    name,w,h,key,x,y,kw,kh,band=row.split()
+    key_bands[key]=band
     layouts.setdefault(name,[float(w),float(h),[]])[2].append((key,*map(float,(x,y,kw,kh))))
 
 (OUT/"layouts.json").write_text(json.dumps(layouts))
@@ -94,6 +114,26 @@ def flavor_surface(surface,base_color):
         element=elements[0] if i==0 else elements.new(position)
         element.position=position; element.color=(*color,1)
     link(pattern.outputs["Fac"],ramp.inputs["Fac"])
+    link(ramp.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
+
+def stripe_material(surface, axis, stops, repeat=False):
+    """Cut planar bands from ingredient or paper colors, in board coordinates."""
+    nodes=surface.node_tree.nodes
+    link=surface.node_tree.links.new
+    projection=nodes.new("ShaderNodeVectorMath")
+    projection.operation="DOT_PRODUCT"
+    projection.inputs[1].default_value=axis
+    link(nodes.new("ShaderNodeTexCoord").outputs["Object"],projection.inputs[0])
+    value=projection.outputs["Value"]
+    if repeat:
+        cycle=nodes.new("ShaderNodeMath"); cycle.operation="FRACT"
+        link(value,cycle.inputs[0]); value=cycle.outputs[0]
+    ramp=nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.interpolation="CONSTANT"
+    elements=ramp.color_ramp.elements; elements.remove(elements[1])
+    for i,(position,color) in enumerate(stops):
+        element=elements[0] if i==0 else elements.new(position)
+        element.position=position; element.color=(*color,1)
+    link(value,ramp.inputs["Fac"])
     link(ramp.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
 
 def rounded(x,y,w,h,r):
@@ -186,6 +226,18 @@ def layered_outline(x,y,w,h,inset):
             outline[14:14]=piping
         return outline
     top=y+h*inset
+    if flavor=="Pretzel":
+        # The diagonal dip crosses the back of two open dough loops.
+        points=[(.02,.275),(.94,.15),(.99,.18),(1,.86),(.94,.96),(.85,1),(.12,1),(.035,.94),(0,.84),(0,.31)]
+        return [(left+kw*px,top+kh*py) for px,py in points]
+    if flavor=="PeppermintBark":
+        points=[(.02,.03),(.27,.045),(.41,.018),(.58,.042),(.65,0),(.76,.067),(.85,.035),
+                (.92,.13),(.99,.10),(.976,.28),(1,.39),(.98,.75),(.995,.91),(.93,.974),
+                (.66,.96),(.46,1),(.18,.973),(.04,.99),(0,.82),(.02,.53),(0,.27)]
+        return [(left+kw*px,top+kh*py) for px,py in points]
+    if flavor=="Ube": return ivory_outline(left,top,kw,kh)
+    if flavor in ("Espresso","Coconut"):
+        return cup_outline(left,y+h*inset*.33,kw,kh+h*.48*inset,.58 if flavor=="Espresso" else .65,0)
     if flavor=="Ruby": return tablet_outline(left,top,kw,kh,.18)
     if flavor=="Honeycomb": return ivory_outline(left,top,kw,kh)
     if flavor=="Pistachio": return cup_outline(left,top,kw,kh,.75,0)
@@ -201,6 +253,17 @@ def candy_sprinkles(spots,z,scale=1,parent=None):
         obj=plate("Candy sprinkle",pts,z,.012*scale,mat,.004*scale)
         if parent is not None: obj.parent=parent
 
+def pretzel_loop(parent,x,y,w,h,points,dough):
+    curve=bpy.data.curves.new("Twisted dough","CURVE")
+    curve.dimensions="3D"; curve.resolution_u=6; curve.bevel_depth=.055*min(w,h); curve.bevel_resolution=3
+    strand=curve.splines.new("BEZIER"); strand.bezier_points.add(len(points)-1)
+    for vertex,(px,py) in zip(strand.bezier_points,points):
+        vertex.co=(x+w*px,-(y+h*py),.442)
+        vertex.handle_left_type=vertex.handle_right_type="AUTO"
+    strand.use_cyclic_u=True
+    obj=bpy.data.objects.new("Baked pretzel loop",curve)
+    bpy.context.collection.objects.link(obj); obj.data.materials.append(dough); obj.parent=parent
+
 def finish_layered_key(obj,x,y,w,h,filling,edge):
     if flavor=="Smores":
         # The graham stays rigid. Flatten the marshmallow and spread the upper
@@ -213,6 +276,32 @@ def finish_layered_key(obj,x,y,w,h,filling,edge):
             for px,py in layered_outline(x,y,w,h,inset):
                 compressed.data[index].co=(px,-py,z)
                 index+=1
+    elif flavor=="Ube":
+        shave=[(.62,.126),(.713,.126),(.875,.288),(.875,.407)]
+        plate("Lavender cut face",[(x+w*px,y+h*py) for px,py in shave],.56,.012,filling,.004).parent=obj
+    elif flavor=="Pretzel":
+        pretzel_loop(obj,x,y,w,h,[(.11,.34),(.104,.165),(.184,.09),(.33,.086),(.467,.182),(.54,.32),(.34,.36)],filling)
+        pretzel_loop(obj,x,y,w,h,[(.46,.305),(.54,.154),(.69,.068),(.83,.066),(.907,.14),(.88,.24),(.69,.3)],filling)
+    elif flavor=="Espresso":
+        # The downstroke pulls the front lip back to uncover more crema.
+        obj.shape_key_add(name="Basis")
+        pressed=obj.shape_key_add(name="Exposed espresso crema")
+        sides=len(layered_outline(x,y,w,h,0))
+        for i,vertex in enumerate(pressed.data):
+            if i//sides>=2:
+                front=max(0,min(1,(-vertex.co.y-y)/h-.42))/.58
+                retreat=(.155,.086,.024)[i//sides-2]
+                vertex.co.y+=h*retreat*front*front
+    elif flavor=="PeppermintBark":
+        red=bpy.data.materials.get("Peppermint chips") or material("Peppermint chips",(.59,.018,.031),0,.52)
+        for px,py,dx,dy in [(.20,.15,.065,.031),(.72,.14,.052,.035),(.846,.23,.035,.045),(.83,.82,.039,.030),(.16,.79,.045,.037)]:
+            shard=[(px-dx,py),(px+.1*dx,py-dy),(px+dx,py-.3*dy),(px+.6*dx,py+dy)]
+            plate("Candy cane shard",[(x+w*u,y+h*v) for u,v in shard],.53,.012,red,.002).parent=obj
+    elif flavor=="Coconut":
+        toast=bpy.data.materials.get("Toasted fibers") or material("Toasted fibers",(.42,.205,.072),0,.58)
+        for px,py in [(.32,.81),(.43,.828),(.53,.811),(.63,.818)]:
+            tip=[(px-.028,py+.017),(px-.014,py-.001),(px+.027,py-.013),(px+.005,py+.008)]
+            plate("Coconut fiber",[(x+w*u,y+h*v) for u,v in tip],.453,.008,toast,.002).parent=obj
     elif flavor=="Honeycomb":
         # A snapped amber corner with three cells, clear of the letter field.
         cut=[(.60,.108),(.718,.108),(.891,.281),(.891,.403)]
@@ -280,6 +369,8 @@ def molded_key(x,y,w,h,face,edge,filling):
             obj.data.materials.append(surface)
         for side in range(sides):
             band_surface=surface
+            if flavor=="Espresso" and surface==filling and rings[band][0][side][1]<y+h*.64:
+                band_surface=edge
             if flavor=="ChocolateOrange" and surface==filling and side>=16:
                 band_surface=edge  # Zest follows the curved peel only.
             if flavor=="ChocolateCherry" and surface==filling and rings[band][0][side][1]<y+h*.48:
@@ -289,12 +380,46 @@ def molded_key(x,y,w,h,face,edge,filling):
         finish_layered_key(obj,x,y,w,h,filling,edge)
     return obj
 
-def torn_wrapper(edge,outer,z,paper,foil):
-    # The two polygons share the outside contour. The foil peeks out along
-    # the torn edge, as on the ChocolateBars emblem.
-    plate("Exposed foil",edge+outer,z,.028,foil,.009)
-    inset=[(x-.075,y+.08) for x,y in edge]
-    plate("Torn red paper",inset+outer,z+.028,.022,paper,.009)
+def crumpled_foil(rim,hem,z):
+    # Alternating high and low ridges catch the studio lights even at HUD scale.
+    # Split each panel on a diagonal to create long creases and small bright tips.
+    silver=[material("Silver foil",(.64,.69,.74),.82,.27),
+            material("Silver in shadow",(.31,.36,.42),.85,.36),
+            material("Bright silver fold",(.85,.88,.92),.77,.21)]
+    verts=[]; triangles=[]; tones=[]
+    for segment in range(len(rim)-1):
+        ax,ay=rim[segment]; bx,by=rim[segment+1]
+        steps=max(1,round(math.hypot(bx-ax,by-ay)/.18))
+        for step in range(steps+int(segment==len(rim)-2)):
+            t=step/steps
+            rx,ry=ax+(bx-ax)*t,ay+(by-ay)*t
+            hx=hem[segment][0]*(1-t)+hem[segment+1][0]*t
+            hy=hem[segment][1]*(1-t)+hem[segment+1][1]*t
+            index=len(verts)//3
+            ridge=(.33,.63,.51,.43,.70)[index%5]
+            width=math.hypot(hx-rx,hy-ry)
+            verts.extend([(rx,-ry,z+.006),
+                          (rx+(hx-rx)*ridge,-(ry+(hy-ry)*ridge),z+width*(.34 if index%2 else .09)),
+                          (hx,-hy,z+.020)])
+            if index:
+                a=index*3-3
+                triangles.extend([(a,a+1,a+3),(a+1,a+4,a+3),(a+1,a+2,a+5),(a+1,a+5,a+4)])
+                tones.extend(((0,2,1,0),(1,0,2,0),(0,1,0,2))[index%3])
+    mesh=bpy.data.meshes.new("Crumpled foil"); mesh.from_pydata(verts,[],triangles); mesh.update()
+    sheet=bpy.data.objects.new("Folded silver lining",mesh); bpy.context.collection.objects.link(sheet)
+    for mat in silver: mesh.materials.append(mat)
+    for poly,tone in zip(mesh.polygons,tones):
+        if poly.normal.z<0: poly.flip()
+        poly.material_index=tone
+
+def torn_wrapper(edge,outer,z,paper,pad=False):
+    # Cut back the paper to leave enough exposed metal for the folds to read.
+    if pad:
+        hem=[(x,y-(.045,.090,.114,.074,.083,.026)[i]) for i,(x,y) in enumerate(edge)]
+    else:
+        hem=[(max(.104,x-(.19,.16,.21)[i%3]),y) for i,(x,y) in enumerate(edge)]
+    plate("Torn wrapper paper",hem+outer,z,.050,paper,.009)
+    crumpled_foil(edge,hem,z+.030)
 
 def cocoa_seal(cx,cy,size,z,foil):
     # Two gold lobes leave the crooked crease of a cacao bean in the paper.
@@ -362,6 +487,26 @@ def palm_imprint(surface,detail,cy=7.03,scale=1):
         stroke([(-.73,.32),(.36,.45),(.76,.15),(.69,-.37),(.28,-.51),(-.71,-.13)],True,angular=True)
         stroke([(-.62,.13),(.31,.24),(.69,.03)])
         stroke([(-.61,-.05),(.26,.05),(.62,-.16)])
+    elif flavor=="Ube":
+        stroke([(-.82,.22),(-.52,-.21),(.09,-.42),(.64,-.30),(.78,-.03),(.42,.29),(-.28,.45)],True)
+        for x,y in [(-.42,.04),(.03,-.08),(.44,-.12)]: stroke([(x-.07,y-.045),(x+.03,y+.025)])
+    elif flavor=="Pretzel":
+        stroke([(-.59,.32),(-.75,-.20),(-.44,-.46),(-.17,-.32),(.38,.25),(.52,.37)])
+        stroke([(.59,.32),(.75,-.20),(.44,-.46),(.17,-.32),(-.38,.25),(-.52,.37)])
+        stroke([(-.60,.33),(0,.52),(.60,.33)])
+    elif flavor=="Neapolitan":
+        stroke([(-.72,-.33),(.72,-.33),(.72,.33),(-.72,.33)],True,angular=True)
+        for x in (-.24,.24): stroke([(x,-.33),(x,.33)])
+    elif flavor=="Espresso":
+        stroke([(-.53,.44),(-.67,-.08),(-.26,-.50),(.37,-.48),(.60,-.18),(.41,.31),(-.07,.52)],True)
+        stroke([(-.40,.33),(-.24,.10),(.06,.02),(.25,-.25),(.38,-.37)])
+    elif flavor=="PeppermintBark":
+        stroke([(-.35,.56),(.28,-.27),(.23,-.57),(-.08,-.61),(-.33,-.34)])
+        stroke([(-.17,.65),(.45,-.21),(.42,-.67),(.06,-.83),(-.29,-.72),(-.48,-.40)])
+        for x,y in [(-.22,.43),(-.02,.16),(.18,-.12)]: stroke([(x,y),(x+.12,y+.11)])
+    elif flavor=="Coconut":
+        stroke([(-.77,-.12),(-.55,.30),(0,.54),(.55,.30),(.77,-.12)])
+        stroke([(-.77,-.12),(-.40,-.31),(0,-.36),(.44,-.29),(.77,-.12),(.40,.03),(0,.08),(-.42,.02)],True)
     elif flavor=="WhiteChocolate":
         for i in range(5):
             angle=i*2*math.pi/5
@@ -456,6 +601,21 @@ def build(name,w,h,keys):
     rubber=material("Chocolate trim",trim_rgb,0,.44)
     for surface,color in [(chassis,slab),(well,well_rgb),(caps,face),(mods,mod_rgb),(rubber,trim_rgb)]:
         flavor_surface(surface,color)
+    faces={"Cocoa":caps}
+    if flavor=="Neapolitan":
+        strawberry=(.69,.235,.307)
+        vanilla=(.83,.658,.442)
+        faces["Strawberry"]=material("Strawberry chocolate",strawberry,0,roughness,210)
+        faces["Vanilla"]=material("Vanilla chocolate",vanilla,0,roughness,210)
+        # Follow the stagger of the finger rows. Each actual key uses its solid band.
+        pad=name=="tartarus"
+        axis=(.13/8 if pad else 0,-1/8,0)
+        seams=(1.97,2.98) if pad else (1.167,2.167)
+        for surface in (chassis,well):
+            stops=[(0,tuple(v*.77 for v in strawberry)),(seams[0]/8,tuple(v*.78 for v in vanilla)),(seams[1]/8,slab)]
+            stripe_material(surface,axis,stops)
+    def key_face(key):
+        return faces.get(key_bands[key],caps)
     edge=caps
     filling=caps
     if flavor in layer_colors:
@@ -479,7 +639,17 @@ def build(name,w,h,keys):
         edge=material("Cherry couverture",(.084,.025,.029),0,.54)
         filling=material("Ruby cherry cordial",(.37,.023,.048),0,.36)
     brass=material("Warm foil",(.80,.67,.47),.72,.34)
-    paper=material("Wrapper paper",wrapper_color,.04,.46,140)
+    paper_metal={"Ube":.68,"Espresso":.66}.get(flavor,.04)
+    paper=material("Wrapper paper",wrapper_color,paper_metal,.40 if paper_metal>.5 else .46,140)
+    if flavor=="PeppermintBark":
+        stripe_material(paper,(1.65,-1.1,0),[(0,wrapper_color),(.43,(.84,.76,.59)),(.89,(.76,.35,.34))],repeat=True)
+    if flavor=="Ube":
+        grain=paper.node_tree.nodes.get("Noise Texture")
+        coords=paper.node_tree.nodes.new("ShaderNodeTexCoord")
+        stretch=paper.node_tree.nodes.new("ShaderNodeVectorMath"); stretch.operation="MULTIPLY"
+        stretch.inputs[1].default_value=(.21,2.8,1)
+        paper.node_tree.links.new(coords.outputs["Object"],stretch.inputs[0])
+        paper.node_tree.links.new(stretch.outputs["Vector"],grain.inputs["Vector"])
     if name=="Palm":
         outer=[(.58,5.01),(1.35,4.66),(4.69,4.59),(5.43,4.92),(5.55,7.58),(5.32,8.2),(4.90,8.60),(4.08,8.78),(2.04,8.78),(1.22,8.53),(.64,8.08),(.44,7.55)]
         plate("Palm rest frame",outer,0,.30,chassis,.13)
@@ -494,7 +664,7 @@ def build(name,w,h,keys):
             edge=[(1.25,5.76),(1.57,5.91),(1.93,5.79),(2.26,6.02),(2.64,5.90),
                   (3.04,6.16),(3.36,6.02),(3.80,6.25),(4.15,6.11),(4.65,6.32)]
             cocoa_seal(3.04,6.70,.84,.528,brass)
-            plate("Fold in the wrapper",edge+[(x,y+.09) for x,y in reversed(edge)],.522,.016,brass,.007)
+            crumpled_foil(edge,[(x,y+.11+.035*(i%2)) for i,(x,y) in enumerate(edge)],.526)
         if wrapped and flavor=="BirthdayCake":
             candy_sprinkles([(1.22,6.6,.77),(1.40,7.72,-.42),(1.87,8.13,.3),(2.59,8.25,-.76),
                 (3.48,8.24,.42),(4.37,8.0,-.22),(4.70,7.55,.85),(4.83,6.81,-.12)],.523,2.0)
@@ -516,7 +686,7 @@ def build(name,w,h,keys):
                     cx,cy=x+kw/2,y+kh/2
                     a=math.radians(-15)
                     if flavor in layer_profiles:
-                        keycap=molded_key(x+.04,y+.07,kw-.08,kh-.14,caps,edge,filling)
+                        keycap=molded_key(x+.04,y+.07,kw-.08,kh-.14,key_face(key),edge,filling)
                         pivot=Matrix.Translation((cx,-cy,0))
                         keycap.matrix_world=pivot @ Matrix.Rotation(-a,4,"Z") @ pivot.inverted()
                     else:
@@ -524,10 +694,10 @@ def build(name,w,h,keys):
                             for px,py in rounded(x+.04,y+.07,kw-.08,kh-.14,.20)]
                         keycap=plate("Angled thumb actuator",xy,.28,.29,mods,.075)
                     actuator(keycap,.20,.045)
-                else: actuator(molded_key(x,y,kw,kh,caps,edge,filling))
+                else: actuator(molded_key(x,y,kw,kh,key_face(key),edge,filling))
             elif key=="THUMB":
                 if flavor in layer_profiles:
-                    switch=molded_key(x,y,kw,kh,caps,edge,filling)
+                    switch=molded_key(x,y,kw,kh,key_face(key),edge,filling)
                 else:
                     switch=plate("Thumb switch",rounded(x,y,kw,kh,.32),.28,.23,mods,.09)
                 actuator(switch,.17,.045)
@@ -552,7 +722,7 @@ def build(name,w,h,keys):
         for i in range(3): plate("Indicator",rounded(5.88+i*.18,2.0,.083,.19,.036),.25,.025,indicator,.01)
         if wrapped:
             torn_wrapper([(.18,.66),(.46,.60),(.71,.69),(.96,.50),(1.24,.54),(1.55,.35)],
-                         [(1.48,.31),(.40,.44),(.18,.51)],.293,paper,brass)
+                         [(1.48,.31),(.40,.44),(.18,.51)],.293,paper,pad=True)
             if flavor=="BirthdayCake":
                 candy_sprinkles([(.46,.493,-.4),(.70,.51,.2)],.344,.74)
     else:
@@ -566,7 +736,7 @@ def build(name,w,h,keys):
             torn_wrapper([(.11,1.49),(.36,1.83),(.29,1.98),(.57,2.20),(.50,2.35),
                           (.78,2.69),(.72,2.86),(.91,3.10),(.88,3.23),(1.23,3.58),
                           (1.15,3.73),(1.40,4.09),(1.41,h-.09)],
-                         [(.10,h-.09)],.271,paper,brass)
+                         [(.10,h-.09)],.271,paper)
             cocoa_seal(.55,h-.66,.53,.326,brass)
             if flavor=="BirthdayCake":
                 candy_sprinkles([(.18,2.27,.7),(.31,2.58,-.4),(.23,3.04,.14),(.49,3.22,-.35),
@@ -576,19 +746,23 @@ def build(name,w,h,keys):
         else:
             plate("Bare chocolate slab",perimeter,-.11,.38,chassis,.055)
         for key,x,y,kw,kh in keys:
-            actuator(molded_key(x,y,kw,kh,caps,edge,filling))
+            actuator(molded_key(x,y,kw,kh,key_face(key),edge,filling))
     bpy.ops.render.render(write_still=True)
     if strokes:
         # Bake the same camera and stationary housing at the bottom of the stroke.
         # The HUD samples only the rectangle of each held control.
         for obj,depth,travel in strokes:
             if obj.data.shape_keys:
-                obj.data.shape_keys.key_blocks["Compressed marshmallow"].value=1
+                obj.data.shape_keys.key_blocks[1].value=1
                 depth=.135
+                if flavor=="Espresso":
+                    # Keep the crema above the deck and within the cropped hit area.
+                    depth,travel=.050,.034
+            if flavor=="Coconut": depth=min(depth,.095)
             obj.location.z-=depth
             obj.location.y-=travel
         pressed_tint=.78
-        for surface in (caps,mods,rubber):
+        for surface in (*faces.values(),mods,rubber):
             base=surface.node_tree.nodes.get("Principled BSDF").inputs["Base Color"]
             if base.is_linked:
                 for element in base.links[0].from_node.color_ramp.elements:
