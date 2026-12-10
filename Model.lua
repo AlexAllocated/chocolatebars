@@ -207,19 +207,25 @@ function H.record(id)
     local _,_,records = H.current()
     return tableAt(records,id)
 end
--- A missing stance entry inherits Base. False explicitly empties the key.
-function H.cellAction(record,layer,stance)
+-- A drop displaces only what is saved on the destination page. A missing
+-- stance entry inherits Default Base for display and casting.
+function H.savedCellValue(record,layer,stance)
     if not record then return end
-    if layer==1 and record.stances and record.stances[stance]~=nil then
-        return record.stances[stance] or nil
+    if layer==1 and stance and stance~=0 then
+        return record.stances and record.stances[stance]
     end
     return record[layer]
+end
+function H.cellAction(record,layer,stance)
+    local saved=H.savedCellValue(record,layer,stance)
+    if saved~=nil then return saved or nil end -- false explicitly empties the key
+    return record and record[layer]
 end
 -- Dragging away an inherited ability hides it in that stance. Vacating an
 -- override instead removes its entry, revealing the current Default Base.
 function H.vacatedCellValue(record,layer,stance)
     if record and layer==1 and stance and stance~=0 and record[1]
-        and (not record.stances or record.stances[stance]==nil) then return false end
+        and H.savedCellValue(record,layer,stance)==nil then return false end
     return nil
 end
 local function hasStanceAction(record)
@@ -357,7 +363,9 @@ function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance)
     if from == to and fromLayer == toLayer and fromStance==toStance then return true end
     local a,b=H.cellAction(records[from],fromLayer,fromStance),H.cellAction(records[to],toLayer,toStance)
     if not a then return nil,"The source cell is empty." end
-    if b and kind ~= "swap" then return nil,"The destination is occupied. Choose Swap or clear it first." end
+    if kind~="swap" and H.savedCellValue(records[to],toLayer,toStance) then
+        return nil,"The destination is occupied. Choose Swap or clear it first."
+    end
     if kind == "swap" and b then
         local ok, why = H.canAssign(layout, inputs, records, from, fromLayer)
         if not ok then return nil, why end

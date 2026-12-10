@@ -273,7 +273,7 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
         return nil,"Place or cancel the ability on your cursor first."
     end
     local layout,_,records=H.current()
-    local previous=H.cellAction(records[control],layer,stance)
+    local previous=H.savedCellValue(records[control],layer,stance)
     local ok,why=H.assignAbility(control,layer,action,stance)
     if not ok then return nil,why end
 

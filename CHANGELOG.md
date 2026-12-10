@@ -2,6 +2,8 @@
 
 ## 0.7.2-dev
 
+- Dropping onto an inherited stance ability sets an override. Only an assignment saved on the destination page triggers an automatic swap.
+
 - Removing a stance override in Key mappings or dragging it away in Arrange restores the current Default Base ability. Choose **Leave empty in this stance** to hide the inherited ability.
 
 - Native shortcut symbols and movement arrows now fit inside the same molded keytops as mapped spell icons.

@@ -170,10 +170,10 @@ function H.dropAbilityOn(tile,releaseLayer)
     local layer=tile.fixedLayer or tile.widget.routes[releaseLayer or H.layerNow()]
     local stance=layer==1 and (tile.fixedLayer and tile.displayStance or H.currentStance()) or 0
     if from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
-    local swapped=H.cellAction(records[tile.key.id],layer,stance)~=nil
+    local swapped=not not H.savedCellValue(records[tile.key.id],layer,stance)
     local ok,why=H.canAssign(layout,inputs,records,from.id,from.layer)
     if ok then
-        ok,why=H.transferAbility(from.id,from.layer,tile.key.id,layer,"swap",from.stance,stance)
+        ok,why=H.transferAbility(from.id,from.layer,tile.key.id,layer,swapped and "swap" or "move",from.stance,stance)
     end
     if ok then
         local verb=swapped and "Swapped" or "Moved"

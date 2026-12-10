@@ -19,12 +19,12 @@ local scopeHelp={
     blizzard="Follow the talent loadout's Use Shared Action Bars choice. Shared loadouts use the specialization's mappings. A loadout with its own action bars gets its own ChocolateBars assignments.",
 }
 local transferHelp={
-    copy="Pick an empty destination key and layer, then choose Apply copy. Both keys will have the source ability.",
-    move="Pick an empty destination key and layer, then choose Apply move. The ability moves there and the source cell becomes empty.",
+    copy="Pick an empty key or a stance key that inherits Default Base, then choose Apply copy. Both keys will have the source ability.",
+    move="Pick an empty key or a stance key that inherits Default Base, then choose Apply move. Moving a stance override away restores Default Base on its source key.",
     swap="Pick a destination key and layer, then choose Apply swap. Occupied cells exchange abilities. An empty destination receives the source ability.",
 }
 local inputHelp="Capture the physical key, wheel direction or extra mouse button that WoW receives for this control. The captured input applies across its modifier layers and is shared across characters for this device family."
-local replaceHelp="Replacing a mapped ability puts the previous ability on your cursor. Place it on another key or press Escape. Assigning an ability permanently clears the WoW shortcut on the same key and modifier combination. Restore that shortcut in WoW Keybindings if you want it back."
+local replaceHelp="Replacing an explicitly mapped ability puts the previous ability on your cursor. Place it on another key or press Escape. Dropping onto an inherited stance ability sets an override and leaves Default Base in place. Assigning an ability permanently clears the WoW shortcut on the same key and modifier combination. Restore that shortcut in WoW Keybindings if you want it back."
 
 local function anchor(f,parent,x,y,w,h)
     f:ClearAllPoints(); f:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
