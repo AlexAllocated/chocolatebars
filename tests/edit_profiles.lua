@@ -13,7 +13,7 @@ local raid={layoutType=types.Account,layoutName="Raid"}
 local personal={layoutType=types.Character,layoutName="Raid"}
 local raw
 C_EditMode={GetLayouts=function() return raw end}
-HandCasterDB={layout="left",positions={Raid={["left:dynamic"]={x=.42,y=.52}},
+HandCasterDB={layout="left",locked=false,positions={Raid={["left:dynamic"]={x=.42,y=.52}},
     ["preset:1"]={["left:dynamic"]={x=.15,y=.25,scale=1.1}}}}
 env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
 local function view(fixed)
@@ -31,6 +31,7 @@ local function set(v,x,y,scale)
     H.setViewScale(v.settings,v.fixed,scale)
 end
 local dynamic=view()
+assert(H.db.locked==nil and not dynamic.header.scripts.OnDragStart and not dynamic.header.scripts.OnDragStop)
 -- An appearance edit before layout data arrives must not leak to other profiles
 -- or overwrite the active profile's already-saved coordinates.
 H.setViewScale(dynamic.settings,nil,.8)
@@ -56,12 +57,17 @@ EditModePresetLayoutManager={presetLayoutInfo=preset}
 env.event("ADDON_LOADED","Blizzard_EditMode")
 raw.activeLayout=4; env.event("PLAYER_SPECIALIZATION_CHANGED","player")
 check(dynamic,.42,.52,.8); assert(sizeSlider.value==.8)
--- Profile changes cancel an ordinary header drag before it can write into the new profile.
-H.db.locked=false; local header=dynamic.title:GetParent()
-header.scripts.OnDragStart(header); assert(dynamic.moving and dynamic.ghost:IsShown())
+-- Switching profiles during an Edit Mode drag cancels its unsaved placement.
+env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
+local handle=dynamic.handle
+handle.scripts.OnDragStart(handle)
+env.pointerX=680; handle.scripts.OnUpdate(handle)
+assert(dynamic.drag)
 raw.activeLayout=5; env.event("EDIT_MODE_LAYOUTS_UPDATED")
-assert(not dynamic.moving and not dynamic.ghost:IsShown()); header.scripts.OnDragStop(header); check(dynamic,.7,.61,1.3)
-raw.activeLayout=4; env.event("EDIT_MODE_LAYOUTS_UPDATED")
+assert(not dynamic.drag and not handle.scripts.OnUpdate)
+handle.scripts.OnDragStop(handle); check(dynamic,.7,.61,1.3)
+raw.activeLayout=4; env.event("EDIT_MODE_LAYOUTS_UPDATED"); check(dynamic,.42,.52,.8)
+env.editActive=false; EventRegistry.callbacks["EditMode.Exit"]()
 H.db.mode="fixed"; H.apply()
 local base,shift=view(1),view(2)
 set(base,.32,.44,.65); set(shift,.68,.57,1.4)

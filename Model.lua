@@ -34,7 +34,7 @@ function H.openDB(account, character)
     account.allowModifiedMovement=nil
     if account.hideBlizzardBars == nil then account.hideBlizzardBars = true end
     if account.palm == nil then account.palm = false end
-    if account.locked == nil then account.locked = true end
+    account.locked = nil -- Retire the old HUD header drag preference.
     if type(account.inactive) ~= "number" then account.inactive = 0.52 end
     for _, family in ipairs({"keyboard","tartarus"}) do
         tableAt(tableAt(account,"inputs"),family)

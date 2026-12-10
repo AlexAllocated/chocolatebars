@@ -197,7 +197,6 @@ end
 
 local function makeView()
     local root = CreateFrame("Frame",nil,UIParent)
-    root:SetMovable(true)
     root:SetClampedToScreen(true)
     root:SetFrameStrata("MEDIUM")
     local v = {root=root, tiles={}}
@@ -207,9 +206,9 @@ local function makeView()
     v.palm = deck:CreateTexture(nil,"BACKGROUND",nil,-2)
     v.shell = deck:CreateTexture(nil,"BACKGROUND",nil,-1)
     local header = CreateFrame("Button",nil,root)
-    header:SetPoint("TOPLEFT"); header:SetPoint("TOPRIGHT"); header:SetHeight(20)
+    v.header = header
+    header:SetPoint("TOPLEFT",0,-1); header:SetSize(136,18)
     v.rail = texture(header,"BACKGROUND",.075,.073,.08,.88)
-    v.rail:ClearAllPoints(); v.rail:SetPoint("LEFT"); v.rail:SetSize(136,18)
     v.indicator=header:CreateTexture(nil,"ARTWORK")
     v.indicator:SetPoint("LEFT",3,0); v.indicator:SetSize(2,12); v.indicator:SetColorTexture(.86,.70,.44,1)
     v.title = font(header,12,"LEFT",7,0)
@@ -224,42 +223,8 @@ local function makeView()
     arrange:SetScript("OnEnter",arrangeTooltip)
     arrange:SetScript("OnLeave",function() GameTooltip:Hide() end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
-    header:RegisterForDrag("LeftButton")
-    header:SetScript("OnDragStart",function()
-        if H.db.locked or InCombatLockdown() then return end
-        -- A separate drag surface can safely disappear if combat starts mid-drag.
-        if not v.ghost then
-            local ghost=CreateFrame("Frame",nil,UIParent,"BackdropTemplate")
-            ghost:SetFrameStrata("DIALOG")
-            ghost:SetMovable(true)
-            ghost:SetClampedToScreen(true)
-            ghost:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=2})
-            ghost:SetBackdropColor(.09,.28,.28,.45); ghost:SetBackdropBorderColor(.44,.9,.8)
-            font(ghost,14,"CENTER",0,0):SetText("Release to place")
-            v.ghost=ghost
-        end
-        local ghost=v.ghost
-        local ratio=root:GetEffectiveScale()/UIParent:GetEffectiveScale()
-        local x,y=root:GetCenter()
-        ghost:SetSize(root:GetWidth()*ratio,root:GetHeight()*ratio)
-        ghost:ClearAllPoints(); ghost:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x*ratio,y*ratio)
-        ghost:Show(); ghost:StartMoving(); v.moving=true
-    end)
-    header:SetScript("OnDragStop",function()
-        if not v.moving then return end
-        v.ghost:StopMovingOrSizing(); v.moving=false
-        local x,y=v.ghost:GetCenter()
-        v.ghost:Hide()
-        if InCombatLockdown() then return end
-        H.saveViewPosition(v,x,y)
-    end)
     header:SetScript("OnClick",function() H.openEditor(nil,v.fixed) end)
     return v
-end
-function H.stopDragging()
-    for _,v in ipairs(views) do
-        if v.moving then v.ghost:StopMovingOrSizing(); v.ghost:Hide(); v.moving=false end
-    end
 end
 local function paintTile(b,layer,stance,force)
     local id=b.key.id
@@ -284,7 +249,7 @@ function H.refreshHUD(force)
             local isActive=layer==active
             local alpha=isActive and 1 or H.live.inactive
             v.title:SetText(H.layerName(layer,stance).." / "..(H.live.layout.family=="tartarus" and "Tartarus" or "Keyboard"))
-            v.rail:SetWidth(v.title:GetStringWidth()+16); v.indicator:SetAlpha(isActive and 1 or .3)
+            v.header:SetWidth(v.title:GetStringWidth()+16); v.indicator:SetAlpha(isActive and 1 or .3)
             v.title:SetTextColor(unpack(isActive and H.ui.gold or H.ui.muted))
             v.rail:SetAlpha(alpha); v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
             for i=1,#H.live.layout.keys do

@@ -313,11 +313,10 @@ local function buildAppearance()
         slider(right,47,"View size",H.minViewScale,H.maxViewScale,H.viewScaleStep,
             function() return H.viewScale(view(),H.db.mode=="fixed" and E.layer or nil) end,
             function(v) H.setViewScale(view(),H.db.mode=="fixed" and E.layer or nil,v) end),
-        slider(right,105,"View opacity",.3,1,.05,function() return view().opacity end,function(v) view().opacity=v; H.applyAppearance() end),
-        slider(right,163,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,function(v) H.db.inactive=v; H.applyAppearance() end)}
-    ui.button(right,16,223,186,33,"Move in Edit Mode",function() H.openEditMode() end,"primary")
-    ui.button(right,209,223,116,33,"Reset positions",function() H.resetEditPositions(); saved(true) end)
-    E.lock=ui.button(right,16,271,309,29,"",function() H.db.locked=not H.db.locked; saved(true) end,"quiet")
+        slider(right,120,"View opacity",.3,1,.05,function() return view().opacity end,function(v) view().opacity=v; H.applyAppearance() end),
+        slider(right,193,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,function(v) H.db.inactive=v; H.applyAppearance() end)}
+    ui.button(right,16,275,186,33,"Move in Edit Mode",function() H.openEditMode() end,"primary")
+    ui.button(right,209,275,116,33,"Reset positions",function() H.resetEditPositions(); saved(true) end)
 end
 local function build(panel)
     local root=CreateFrame("Frame",nil,panel); E.body=root; E.frame=panel
@@ -423,7 +422,6 @@ refresh=function()
         E.enabled:Label(H.db.enabled and "HUD enabled" or "HUD disabled")
         E.nativeBars:Label(not H.db.enabled and "Blizzard bars restored" or H.db.hideBlizzardBars and "Show Blizzard bars" or "Hide Blizzard bars")
         E.nativeBars:SetEnabled(H.db.enabled)
-        E.lock:Label(H.db.locked and "HUD headers locked" or "HUD headers draggable")
         for _,sync in ipairs(E.sliders) do sync() end
     end
     E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drag between keys to move or swap abilities, or select a key to choose a spell." or "Edit Mode moves each visible layer view independently."))

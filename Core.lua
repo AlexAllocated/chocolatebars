@@ -102,7 +102,7 @@ local function onEvent(_,event,name)
             if H.refreshMovementBindings() then H.apply(); H.refreshEditor() end
         elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(false); H.refreshSpellBook()
         elseif event=="PLAYER_REGEN_DISABLED" then
-            H.setArranging(false); H.stopDragging(); H.cancelCapture(); H.endEditing()
+            H.setArranging(false); H.cancelCapture(); H.endEditing()
         elseif event=="PLAYER_REGEN_ENABLED" then
             H.refreshDropTargets(true)
             if H.pending then H.apply(); H.editor.notice="Combat ended. Settings applied."; H.refreshEditor() end

@@ -81,7 +81,7 @@ env.editActive=true; env.snap=true
 EventRegistry.callbacks["EditMode.Enter"]()
 local base,shift
 for v in pairs(H.editMode.handles) do if v.fixed==1 then base=v elseif v.fixed==2 then shift=v end end
-assert(base.handle:IsShown() and shift.handle:IsShown() and H.db.locked)
+assert(base.handle:IsShown() and shift.handle:IsShown())
 -- Edit each fixed view independently and keep the same center, regardless of scale.
 local size=base.root:GetScale()
 press(base.handle,"OnDragStart"); press(base.handle,"OnDragStop")
@@ -106,6 +106,9 @@ press(base.larger); H.saveViewPosition(base,320,287); EventRegistry.callbacks["E
 press(base.smaller); H.saveViewPosition(base,405,395); env.hooks.RevertAllChanges()
 assert(H.viewPosition(base).x==320/1440 and base.root:GetScale()==.9)
 env.editActive=false; EventRegistry.callbacks["EditMode.Exit"](); assert(not base.handle:IsShown())
+assert(not shift.header.scripts.OnDragStart and not shift.header.scripts.OnDragStop)
+assert(shift.header:GetWidth()==shift.title:GetStringWidth()+16)
+press(shift.header); assert(H.editor.layer==2 and SettingsPanel:IsShown())
 env.nativeLayout={layoutName="Solo",layoutType=1}; env.event("EDIT_MODE_LAYOUTS_UPDATED")
 assert(H.viewPosition(base).x==prior.x and base.root:GetScale()==size)
 env.nativeLayout={layoutName="Raid",layoutType=1}; env.event("EDIT_MODE_LAYOUTS_UPDATED")

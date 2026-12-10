@@ -63,7 +63,7 @@ function methods:SetCooldownFromDurationObject(v) self.duration=v end
 function methods:Clear() self.duration=nil end
 for _,k in ipairs({"SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
     "SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
-    "EnableMouse","EnableMouseWheel","SetHighlightTexture","SetMovable","SetClampedToScreen","SetFrameStrata",
+    "EnableMouse","EnableMouseWheel","SetHighlightTexture","SetClampedToScreen","SetFrameStrata",
     "RegisterForDrag","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
 function methods:SetColorTexture(...) self.color={...} end
 function methods:SetTextColor(...) self.textColor={...} end
@@ -80,9 +80,6 @@ function methods:SetValue(v) self.value=v; if self.scripts.OnValueChanged then s
 function methods:GetBottom() return 70 end
 function methods:GetEffectiveAlpha() return (self.alpha or 1)*(self.parent and self.parent:GetEffectiveAlpha() or 1) end
 function methods:SetHideCountdownNumbers(hide) self.hideCountdownNumbers=hide end
-function methods:GetCenter() return self.point[4] or 0,self.point[5] or 0 end
-function methods:StartMoving() self.moving=true end
-function methods:StopMovingOrSizing() self.moving=false end
 function methods:GetEffectiveScale() return self.scale*(self.parent and self.parent:GetEffectiveScale() or 1) end
 function CreateFont(name) return frame("Font",name) end
 function methods:SetCountdownFont(name)

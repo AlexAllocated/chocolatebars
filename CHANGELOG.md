@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.13-dev
+
+- Move HUD views through Blizzard Edit Mode. Removed the header drag gesture and its lock toggle from Appearance. Clicking a device title opens HandCaster settings.
+
 ## 0.2.12-dev
 
 - Configure Modified movement keys separately for each modifier layer. Turn it off to show ordinary key labels and accept ability drops. Turning it back on restores movement and preserves the assigned abilities.

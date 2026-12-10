@@ -192,10 +192,7 @@ end
 function H.layoutSwitched()
     local switched=profiles.refresh()
     if InCombatLockdown() then H.pending=true; return end
-    if switched then
-        H.stopDragging()
-        unselect()
-    end
+    if switched then unselect() end
     for v in pairs(edit.handles) do
         if switched then stop(v,false); v.before=nil end
         if v.root:IsShown() and not v.drag then H.anchorView(v) end
