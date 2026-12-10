@@ -1,8 +1,10 @@
 """Bake independently composable ends from the addon's original Blender renders."""
 from pathlib import Path
 import subprocess
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
-from wrapper_outline import keyboard_lip
+from statistics import median
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+from wrapper_stamps import print_field, wrapper_inks
+from wrapper_outline import PEPPERMINT_FREQUENCY, keyboard_lip, keyboard_paper_edge
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "Media"
@@ -55,7 +57,35 @@ def rails(body, paper):
     return result
 
 
-def keyboard_ends(bare, wrapped, keys, extra, mold, match_left_sleeve):
+def right_sleeve(wrapped, lip, header_tone):
+    # Measure the broad light falloff on uninterrupted paper. Pair samples four
+    # candy-stripe repeats apart so printed stripes and small sprinkles do not
+    # become part of the lighting correction.
+    separation=px(4/PEPPERMINT_FREQUENCY[1])
+    center=(wrapped.height-1-separation)//2
+    differences=[[],[],[]]
+    for y in range(center-px(.10),center+px(.10)+1):
+        for x in range(px(.12),px(.42)+1):
+            upper,lower=wrapped.getpixel((x,y)),wrapped.getpixel((x,y+separation))
+            for channel in range(3):
+                differences[channel].append(upper[channel]-lower[channel])
+    slopes=[median(d)/separation for d in differences]
+    ramp=Image.new("RGB",(1,wrapped.height))
+    ramp.putdata([tuple(round(128+offset+(2*y-wrapped.height+1)*s) for offset,s in zip(header_tone,slopes))
+                  for y in range(wrapped.height)])
+    # Reverse the light before turning the cuff. The mask keeps it off the
+    # foil and molded squares. Grain, crimp lines and print keep their positions.
+    colored=ImageChops.add(wrapped.convert("RGB"),ramp.resize(wrapped.size),offset=-128)
+    colored.putalpha(wrapped.getchannel("A"))
+    mask=Image.new("L",wrapped.size)
+    hem=[(px(x),px(y)) for x,y in keyboard_paper_edge(lip)]
+    ImageDraw.Draw(mask).polygon([(0,0),(hem[0][0],0),*hem,(hem[-1][0],wrapped.height),
+                                  (0,wrapped.height)],fill=255)
+    relit=Image.composite(colored,wrapped,mask.filter(ImageFilter.GaussianBlur(.7)))
+    return relit.transpose(Image.Transpose.ROTATE_180)
+
+
+def keyboard_ends(bare, wrapped, keys, extra, mold, match_left_sleeve, header_tone):
     rows = {}
     for x,y,w,h in keys:
         rows.setdefault(y, []).append((x,w))
@@ -64,13 +94,12 @@ def keyboard_ends(bare, wrapped, keys, extra, mold, match_left_sleeve):
     joined = Image.new("RGBA", (bare.width+extra, bare.height))
     right = joined.copy()
     right.paste(bare)
-    # Turn the torn paper half a turn to put the broad fold at the upper right.
-    sleeve=wrapped.transpose(Image.Transpose.ROTATE_180)
     first_y, first_row = rows[0]
     margin = .17+.009  # The chassis rim plus the Blender sleeve overhang.
     top = first_y-margin
     bottom = max(y+h for _,y,_,h in keys)+margin
     lip = keyboard_lip(top,bottom,first_row[0][0])
+    sleeve = right_sleeve(wrapped,lip,header_tone)
     mask = Image.new("L",wrapped.size)
     # Keep the original foil bevel and its narrow cast shadow at the cut.
     contour = [(px(x+.027),px(y)) for x,y in lip]
@@ -152,10 +181,14 @@ def pad_ends(bare, sleeve, extra):
 
 def bake():
     flavors, layouts = catalog()
+    inks = wrapper_inks()
     for flavor,plain in flavors.items():
         w,h,_,_ = layouts["left"]
         sleeve = load(flavor,NAMES["left"],(px(w),px(h)))
         paper = sleeve.getpixel((px(.19),px(1.75)))
+        # Carry the title strip's ink-contrast adjustment into the adjoining gradient.
+        exposure=print_field(paper,inks[flavor])
+        header_tone=[c*(exposure-1) for c in paper[:3]]
         full_w,full_h,_,_ = layouts["ansi"]
         mold = load(plain,NAMES["ansi"],(px(full_w),px(full_h)))
         for layout,name in NAMES.items():
@@ -165,7 +198,7 @@ def bake():
             wrapped = load(flavor,name,size)
             extra = px(wrap_width)-size[0]
             joined,right = (pad_ends(bare,sleeve,extra) if layout=="tartarus"
-                            else keyboard_ends(bare,wrapped,keys,extra,mold,layout=="left"))
+                            else keyboard_ends(bare,wrapped,keys,extra,mold,layout=="left",header_tone))
             split = round(size[0]/2)
             both = right.copy()
             both.paste(wrapped.crop((0,0,split,size[1])),(0,0))

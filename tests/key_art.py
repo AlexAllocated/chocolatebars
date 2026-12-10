@@ -1,10 +1,14 @@
 """Check the rendered chocolate, wrapper and lettering at the HUD’s native key size."""
 import math
 import subprocess
+import sys
+from statistics import median
 from pathlib import Path
-from PIL import Image, ImageChops, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from wrapper_outline import PEPPERMINT_FREQUENCY, keyboard_lip, keyboard_paper_edge
 layouts = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft", "right": "TypingKeysRight", "tartarus": "TartarusV2"}
 source = """
 local H={}
@@ -95,7 +99,7 @@ def check_neapolitan_color(image,center,band,label):
     else:
         assert g<145 and r>=b, f"{label} lost its cocoa band"
 
-def check_wrapper_stamps(flavors,dimensions,inks):
+def check_wrapper_stamps(flavors,dimensions,inks,wrap_widths):
     silhouettes=set()
     for flavor,_ in flavors:
         with Image.open(ROOT/"Media"/(flavor+"WrapperStamp.tga")) as im:
@@ -114,11 +118,21 @@ def check_wrapper_stamps(flavors,dimensions,inks):
             with Image.open(ROOT/"Media"/(flavor+file+".tga")) as body:
                 box=tuple(round(n*f) for n,f in zip((cx-side/2,cy-side/2,cx+side/2,cy+side/2),(body.width/w,body.height/h)*2))
                 paper=body.convert("RGBA").crop(box).resize((pixels,pixels),Image.Resampling.LANCZOS)
+            papers=[paper]
+            if not palm:
+                width=wrap_widths[layout]
+                with Image.open(ROOT/"Media"/(flavor+file+"Ends.tga")) as atlas:
+                    cw,ch=atlas.width//2,atlas.height//2
+                    cx,cy=width-.62,.621
+                    box=(round(cw*(cx-side/2-w/2)/(width-w/2)),ch+round(ch*(cy-side/2)/h),
+                         round(cw*(cx+side/2-w/2)/(width-w/2)),ch+round(ch*(cy+side/2)/h))
+                    papers.append(atlas.crop(box).resize((pixels,pixels),Image.Resampling.LANCZOS))
             ink=stamp.resize(paper.size,Image.Resampling.LANCZOS)
-            printed=Image.alpha_composite(paper,ink)
-            contrast=sorted(ratio(luminance(printed.getpixel((x,y))[:3]),luminance(paper.getpixel((x,y))[:3]))
-                            for y in range(pixels) for x in range(pixels) if ink.getpixel((x,y))[3]>235)
-            assert len(contrast)>35 and contrast[len(contrast)//20]>=3, (flavor,layout,"stamp ink",min(contrast))
+            for paper in papers:
+                printed=Image.alpha_composite(paper,ink)
+                contrast=sorted(ratio(luminance(printed.getpixel((x,y))[:3]),luminance(paper.getpixel((x,y))[:3]))
+                                for y in range(pixels) for x in range(pixels) if ink.getpixel((x,y))[3]>235)
+                assert len(contrast)>35 and contrast[len(contrast)//20]>=3, (flavor,layout,"stamp ink",min(contrast))
 
 def check_keyboard_wrapper(flavors,dimensions,keys):
     # Sample the gutter beside the first key of all four rows at native HUD size.
@@ -275,14 +289,28 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
                 return exterior.getpixel((int(cw*(x-split)/(wrap_width-split)),ch+int(ch*y/height)))
             def original_rgb(x,y):
                 return original.getpixel((int(original.width*x/width),int(original.height*y/height)))
-            # The original foil and wrapper stock rotate to form the right cuff. Stamps are layered upright.
-            for x,y in ((.20,.38),(.23,1.55),(.28,2.49),(.48,3.92),(.62,3.70),(.72,3.86)):
-                # Average a small patch so the paper detail survives atlas resampling.
-                offsets=(-.035,0,.035)
-                pairs=[(original_rgb(x+dx,y+dy),right_rgb(wrap_width-x-dx,height-y-dy))
-                       for dx in offsets for dy in offsets]
-                error=max(abs(sum(left[i]-right[i] for left,right in pairs))/len(pairs) for i in range(3))
-                assert error<18, (flavor,device,"mirrored sleeve",x,y,error)
+            # The silhouette turns half a turn, but the light still falls from
+            # top to bottom. An integer print repeat compares like stock on Peppermint.
+            gradients=[]
+            for read in (original_rgb,lambda x,y:right_rgb(wrap_width-x,y)):
+                deltas=[[],[],[]]
+                for xx in range(14,42,2):
+                    for yy in range(25,45,2):
+                        x,y=xx/100,yy/100
+                        upper,lower=read(x,y),read(x,y+4/PEPPERMINT_FREQUENCY[1])
+                        for c in range(3):
+                            deltas[c].append(upper[c]-lower[c])
+                gradients.append([median(channel) for channel in deltas])
+            assert min(gradients[1])>0 and max(abs(a-b) for a,b in zip(*gradients))<5,(flavor,device,"right paper gradient",gradients)
+            if device=="left":
+                # Exclude only the printed paper and its antialiased boundary
+                # from the half-turn comparison of foil and broken chocolate.
+                top=keys[device][0][3]-.179
+                bottom=max(k[3]+k[5] for k in keys[device])+.179
+                hem=keyboard_paper_edge(keyboard_lip(top,bottom,keys[device][0][2]))
+                line=[(round(cw*(wrap_width-x-.07-split)/(wrap_width-split)),round(ch*(1-y/height))) for x,y in hem]
+                nonpaper=Image.new("L",(cw,ch))
+                ImageDraw.Draw(nonpaper).polygon([(0,0),(0,ch),(line[0][0],ch),*line,(line[-1][0],0)],fill=255)
 
             row_positions=sorted({k[3] for k in keys[device]})
             for index,y in enumerate(row_positions):
@@ -312,7 +340,11 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
                     y0=int(ch*(y+.10)/height); y1=int(ch*(y+.84)/height)
                     shown=exterior.crop((x0,ch+y0,cw,ch+y1))
                     reference=opposite.crop((x0,y0,cw,y1))
-                    assert shown.tobytes()==reference.tobytes(),(flavor,"asymmetric sleeve fragments",y)
+                    mask=nonpaper.crop((x0,y0,cw,y1))
+                    difference=ImageChops.difference(shown,reference)
+                    error=Image.composite(difference,Image.new("RGB",shown.size),mask).getextrema()
+                    # Filtering the newly lit paper into a neighboring foil texel may round a channel by one.
+                    assert max(high for _,high in error)<=1,(flavor,"asymmetric foil or chocolate fragments",y,error)
                 for dx in (.18,.47,.77):
                     x=actual-1+dx
                     if x<split: continue  # The original left texture draws this part.
@@ -396,7 +428,7 @@ def check():
     check_wrapper_headers(wrapper_inks,round(wrap_widths["ansi"]-2*(keys["ansi"][0][2]-.0325)))
     check_docking(wrappers,dimensions,keys,wrap_widths)
     check_keyboard_wrapper(wrappers,dimensions,keys)
-    check_wrapper_stamps(wrappers,dimensions,wrapper_inks)
+    check_wrapper_stamps(wrappers,dimensions,wrapper_inks,wrap_widths)
     check_foil_roll()
     check_marshmallow_press()
     check_espresso_press()

@@ -1,5 +1,15 @@
 """The torn foil contour shared by the Blender sleeve and the mirrored keyboard end."""
 
+import math
+
+PEPPERMINT_FREQUENCY = (1.65, 1.10)
+
+
+def keyboard_paper_edge(lip):
+    # The colored paper stops here. The remaining strip up to the lip is silver foil.
+    return [(x-.103-.025*math.sin(i*1.3),y) for i,(x,y) in enumerate(lip)]
+
+
 def keyboard_lip(top,bottom,first_key):
     edge_x=first_key-.32
     # The first stretch runs in the gap between the hidden chocolate square

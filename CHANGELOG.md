@@ -2,6 +2,8 @@
 
 ## 0.7.2-dev
 
+- On every keyboard, the right wrapper now picks up the light from the title strip and shades toward the bottom.
+
 - Peppermint Bark carries its red and cream candy stripes across the title strip and into the side cuffs on all three keyboards.
 
 - The first distribution includes the full ANSI keyboard and its left- and right-hand views. Players upgrading from a Tartarus layout start on the full keyboard and retain their saved keypad data.

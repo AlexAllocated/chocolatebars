@@ -4,7 +4,7 @@ from pathlib import Path
 from mathutils import Matrix, Vector
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
-from wrapper_outline import keyboard_lip
+from wrapper_outline import PEPPERMINT_FREQUENCY, keyboard_lip, keyboard_paper_edge
 args=sys.argv[sys.argv.index("--")+1:]
 OUT=Path(args[0]); OUT.mkdir(parents=True,exist_ok=True)
 flavor=args[1]
@@ -420,7 +420,7 @@ def keyboard_wrapper(top,bottom,first_key,paper):
     # A fitted sleeve covers the top, side and bottom of the new chocolate rim.
     left=.021
     lip=keyboard_lip(top,bottom,first_key)
-    hem=[(x-.103-.025*math.sin(i*1.3),y) for i,(x,y) in enumerate(lip)]
+    hem=keyboard_paper_edge(lip)
     paper_top=.643
     # Carry the paper down the outside wall and lay its lip over the molded tops.
     plate("Sleeve side fold",rounded(left,top,.048,bottom-top,.022),
@@ -640,7 +640,7 @@ def build(name,w,h,keys):
     paper_colors=[wrapper_color]
     if flavor=="PeppermintBark":
         paper_colors.extend([(.84,.76,.59),(.76,.35,.34)])
-        stripe_material(paper,(1.65,-1.1,0),list(zip((0,.43,.89),paper_colors)),repeat=True)
+        stripe_material(paper,(PEPPERMINT_FREQUENCY[0],-PEPPERMINT_FREQUENCY[1],0),list(zip((0,.43,.89),paper_colors)),repeat=True)
     if flavor=="Ube":
         grain=paper.node_tree.nodes.get("Noise Texture")
         coords=paper.node_tree.nodes.new("ShaderNodeTexCoord")

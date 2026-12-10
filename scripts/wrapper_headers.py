@@ -5,36 +5,14 @@ from random import Random
 import subprocess
 from PIL import Image, ImageDraw, ImageOps
 from bar_edges import ROOT, MEDIA, NAMES, SCALE, catalog, load, px
-from wrapper_stamps import wrapper_inks
+from wrapper_stamps import print_field, shade, wrapper_inks
+from wrapper_outline import PEPPERMINT_FREQUENCY
 
 # Each pair of rows holds the keyboard header and the contoured Tartarus header.
 # The lower pair exposes the chocolate beneath the paper at the open ends.
 W, H = 1024, 128
 LEFT, END = 96, 896
 RESAMPLE = Image.Resampling.LANCZOS
-
-
-def shade(color, factor):
-    return tuple(max(0, min(255, round(c*factor))) for c in color[:3]) + (255,)
-
-
-def luminance(color):
-    srgb = [c/255 for c in color[:3]]
-    linear = [v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4 for v in srgb]
-    return sum(v*w for v,w in zip(linear,(.2126,.7152,.0722)))
-
-
-def print_field(paper, ink):
-    # Adjust the paper beneath the print just enough for small lettering. Allow
-    # for the slight variation in brightness across the metallic wrapper texture.
-    ink_light = luminance(ink)+.05
-    light_ink = ink_light>.5
-    for step in range(100):
-        factor = 1 + (-step if light_ink else step)/100
-        stock = luminance(shade(paper,factor*(1.015 if light_ink else .985)))+.05
-        if (ink_light/stock if light_ink else stock/ink_light) >= 4.65:
-            return factor
-    raise ValueError("No legible paper tone for the chosen wrapper ink")
 
 
 def torn_edge(distance, edge):
@@ -55,7 +33,7 @@ def peppermint_paper(sleeve, ink):
     # Sample a full stripe repeat from the printed side sleeve. Using the mold's
     # board-space projection carries its actual colors and stripe widths onto the top.
     sample_x, start_y = .20, 1.55
-    pitch_x, pitch_y = 1.65, 1.10
+    pitch_x, pitch_y = PEPPERMINT_FREQUENCY
     colors = [sleeve.getpixel((px(sample_x),px(start_y+t/(256*pitch_y)))) for t in range(256)]
     # Leave room for the Lanczos filter at the boundary between red and white.
     colors = [shade(c,1.04*print_field(c,ink)) for c in colors]
@@ -78,6 +56,7 @@ def header_cycles(u,count):
 
 
 def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff_starts=None, stagger=0):
+    pitch_x, pitch_y = PEPPERMINT_FREQUENCY
     # Take the whole number row including its molded gutter. The new row has
     # no legends. Only its bottom bevels peek out from under the silver lining.
     row = bare.crop((px(seam), px(first_y-.0325), px(seam)+count*SCALE, px(first_y+.9675)))
@@ -144,18 +123,18 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff
                 frac=(x+.5)/LEFT
                 world_x=.021+frac*(seam-.021)
                 right_x=.021+frac*(seam+stagger-.021)
-                phase=1.65*world_x
+                phase=pitch_x*world_x
                 for device,start in cuff_starts.items():
                     # Ease the stripe spacing across the fold so it meets the center
                     # print at the inner seam and the rotated side sleeve at the outside.
-                    outer=.43-1.1*sleeve.height/SCALE
-                    inner=outer-1.65*(seam+stagger)
-                    shift=(1.65*seam+header_cycles(start,count)-inner+.5)%1-.5
-                    right_phase=outer-1.65*right_x+frac*shift
+                    outer=.43-pitch_y*sleeve.height/SCALE
+                    inner=outer-pitch_x*(seam+stagger)
+                    shift=(pitch_x*seam+header_cycles(start,count)-inner+.5)%1-.5
+                    right_phase=outer-pitch_x*right_x+frac*shift
                     right=pattern(column.copy(),right_phase,edge,foil,True,paper)
                     right_cuffs[device].paste(right,(LEFT-1-x,0))
             else:
-                phase=1.65*seam+header_cycles(u,count)
+                phase=pitch_x*seam+header_cycles(u,count)
             strip.paste(pattern(column,phase,edge,foil,x<LEFT,paper),(x,0))
         # Only the terminal cells of a five- or twelve-key run sample this
         # version. Copy the existing foil lip onto the rising paper edge.

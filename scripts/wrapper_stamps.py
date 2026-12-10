@@ -6,10 +6,34 @@ from xml.etree import ElementTree as ET
 
 from PIL import Image
 
-from bar_edges import MEDIA, ROOT
+ROOT = Path(__file__).resolve().parents[1]
+MEDIA = ROOT / "Media"
 
 SVG = "http://www.w3.org/2000/svg"
 SOURCE = Path(__file__).parent / "art" / "wrapper-stamps.svg"
+
+
+def shade(color, factor):
+    return tuple(max(0, min(255, round(c*factor))) for c in color[:3]) + (255,)
+
+
+def luminance(color):
+    srgb = [c/255 for c in color[:3]]
+    linear = [v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4 for v in srgb]
+    return sum(v*w for v,w in zip(linear,(.2126,.7152,.0722)))
+
+
+def print_field(paper, ink):
+    # Adjust the paper beneath the print just enough for small lettering. Allow
+    # for the slight variation in brightness across the metallic wrapper texture.
+    ink_light = luminance(ink)+.05
+    light_ink = ink_light>.5
+    for step in range(100):
+        factor = 1 + (-step if light_ink else step)/100
+        stock = luminance(shade(paper,factor*(1.015 if light_ink else .985)))+.05
+        if (ink_light/stock if light_ink else stock/ink_light) >= 4.65:
+            return factor
+    raise ValueError("No legible paper tone for the chosen wrapper ink")
 
 
 def wrapper_inks():
