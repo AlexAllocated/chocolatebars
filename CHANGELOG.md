@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1-dev
+
+- Redesigned White Chocolate as ivory tiles with clipped corners, Cookies & Cream as sandwich wafers, and Peanut Butter Chocolate as filled chocolate cups. The flat faces have larger, shadow-free key legends.
+- Added Mint Chocolate, Chocolate Orange, and Chocolate Cherry for all keyboard and Tartarus layouts. All three support wrapped, unwrapped, and individual keycap views.
+- The six new key designs have matching ingredient marks embossed on their unwrapped Tartarus palm rests.
+
 ## 0.4.0-dev
 
 - Milk Chocolate is the default flavor. Added Dark Chocolate, White Chocolate, Peanut Butter Chocolate, Cookies & Cream, and Caramel Chocolate across all keyboard and Tartarus layouts.

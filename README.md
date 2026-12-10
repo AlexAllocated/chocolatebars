@@ -50,7 +50,7 @@ In **Appearance → Global settings**, device artwork applies to every layer, ke
 
 ChocolateBars uses Blizzard’s **Options → Action Bars → Show Numbers for Cooldowns** setting. Changing it updates the HUD immediately. Countdown digits scale with their own layer, including when a profile switch restores its size.
 
-Under **Settings → AddOns → ChocolateBars → Appearance → Global settings**, choose a **Flavor** and a **Wrapper**. Milk Chocolate with its red wrapper is the default. The other flavors are Dark Chocolate, White Chocolate, Peanut Butter Chocolate, Cookies & Cream, and Caramel Chocolate. Choose **Unwrapped** to expose the bare slab. Both choices apply to every character, device and layer. Turning off Device artwork leaves individual keys in the selected flavor. On upgrade, Chocolate becomes wrapped Milk Chocolate, and Unwrapped and the retired color palettes become unwrapped Milk Chocolate.
+Under **Settings → AddOns → ChocolateBars → Appearance → Global settings**, choose a **Flavor** and a **Wrapper**. Milk Chocolate with its red wrapper is the default. The other flavors are Dark Chocolate, White Chocolate, Peanut Butter Chocolate, Cookies & Cream, Caramel Chocolate, Mint Chocolate, Chocolate Orange, and Chocolate Cherry. Choose **Unwrapped** to expose the bare slab. Both choices apply to every character, device and layer. Turning off Device artwork leaves individual keys in the selected flavor. On upgrade, Chocolate becomes wrapped Milk Chocolate, and Unwrapped and the retired color palettes become unwrapped Milk Chocolate.
 
 ChocolateBars hides Blizzard action bars 1–8 by default. **Show Blizzard bars** brings them back while ChocolateBars is running, and disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
@@ -71,6 +71,7 @@ lua5.1 tests/test.lua
 lua5.1 tests/interactions.lua
 lua5.1 tests/settings_help.lua
 lua5.1 tests/themes.lua
+python3 tests/key_art.py
 lua5.1 tests/blizzard_bars.lua
 lua5.1 tests/movement.lua
 lua5.1 tests/native_bindings.lua

@@ -146,7 +146,7 @@ function H.placeTile(b,deck,k,size)
         countdownFonts[digitSize]=name
     end
     b.cd:SetCountdownFont(countdownFonts[digitSize]); b.lockout:SetCountdownFont(countdownFonts[digitSize])
-    b.legend:SetFont(STANDARD_TEXT_FONT,math.max(8,math.min(11,k.h*size*.45)),"OUTLINE")
+    b.legendSize=math.max(8,math.min(11,k.h*size*.45))
     local cap=k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"
     ui.setHardwareTexture(b.cap,cap,"keycaps")
     if b.pressedCap then
@@ -188,6 +188,29 @@ function H.placeTile(b,deck,k,size)
     b:Show()
 end
 
+local function printFont(text,size,plain)
+    if text.printSize==size and text.plainPrint==plain then return end
+    if plain and not text.plainPrint then
+        text.originalShadowX,text.originalShadowY=text:GetShadowOffset()
+        text:SetShadowOffset(0,0)
+    elseif text.plainPrint and not plain then
+        text:SetShadowOffset(text.originalShadowX,text.originalShadowY)
+    end
+    text:SetFont(STANDARD_TEXT_FONT,size,plain and "" or "OUTLINE")
+    text.printSize,text.plainPrint=size,plain
+end
+
+local function updateKeyFonts(b)
+    if not b.legendSize then return end
+    local plain=ui.palette.plainPrint and not b.legendPlate:IsShown()
+    printFont(b.legend,b.legendSize+(plain and 1 or 0),plain)
+    printFont(b.symbol,12,ui.palette.plainPrint)
+end
+
+function H.refreshKeyFonts()
+    for _,b in ipairs(allTiles) do updateKeyFonts(b) end
+end
+
 function H.styleTile(b,action,command,selected,lit,binding)
     local move=H.moves[command]
     b.displayMove=move
@@ -217,6 +240,7 @@ function H.styleTile(b,action,command,selected,lit,binding)
     if b.wheel and not action and not move and not binding then b.legendPlate:SetPoint("CENTER")
     else b.legendPlate:SetPoint("BOTTOMLEFT",2,2) end
     b.legendPlate:SetShown(plate)
+    updateKeyFonts(b)
     b.symbol:SetText(move and not direction and move[3] or "")
 end
 

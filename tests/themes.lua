@@ -22,9 +22,13 @@ local function readable(palette,fg,bg)
     assert((math.max(a,b)+.05)/(math.min(a,b)+.05)>=4.5, palette.name.." "..fg.." on "..bg)
 end
 
-local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butter Chocolate","Cookies & Cream","Caramel Chocolate"}
+local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butter Chocolate","Cookies & Cream","Caramel Chocolate","Mint Chocolate","Chocolate Orange","Chocolate Cherry"}
 assert(ui.palette.name==flavors[1] and ui.themeOrder[1]==ui.palette and #ui.themeOrder==#flavors)
-for i,palette in ipairs(ui.themeOrder) do assert(palette.name==flavors[i]) end
+for i,palette in ipairs(ui.themeOrder) do
+    assert(palette.name==flavors[i])
+    assert(H.openDB({theme=palette.id},{}).wrapped==true)
+    assert(H.openDB({theme=palette.id,wrapped=false},{}).wrapped==false)
+end
 for _,save in ipairs({{version=1},{theme="chocolate"},{theme="unwrapped"},{theme="classic"},{theme="gruvbox"}}) do
     local wrapped=save.theme==nil or save.theme=="chocolate"
     local action={kind="spell",id=810}
@@ -91,7 +95,13 @@ for i,palette in ipairs(ui.themeOrder) do
         assert(held.depressed and held.pressedCap:IsShown() and H.live==activeSnapshot and env.overrides.F.target==binding and not H.pending)
     end
     sameColor(tile(views[1],"W").arrow.tint,palette.keySecondary)
-    sameColor(tile(views[1],"G").legend.textColor,palette.keyInk)
+    local empty=tile(views[1],"G").legend
+    sameColor(empty.textColor,palette.keyInk)
+    local plain=palette.plainPrint
+    assert(empty.outline==(plain and "" or "OUTLINE") and empty.fontSize==(plain and 12 or 11))
+    local dx,dy=empty:GetShadowOffset()
+    assert(dx==(plain and 0 or 1) and dy==(plain and 0 or -1))
+    assert(held.legend.outline=="OUTLINE" and held.legend.fontSize==11)
     sameColor(held.legend.textColor,palette.hudInk)
     assert(not spellIcon.desaturated)
     sameColor(spellIcon.tint,palette.white); assert(spellIcon.tex==spellTexture)
@@ -144,4 +154,4 @@ for _,palette in ipairs(ui.themeOrder) do
         assert(restored.theme==palette.id and restored.wrapped==wrapped and ui.palette==palette)
     end
 end
-print("Passed six chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")
+print("Passed nine chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")

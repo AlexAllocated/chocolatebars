@@ -73,6 +73,8 @@ for _,k in ipairs({"SetFont","SetTexCoord","SetColorTexture","SetTextColor","Set
     "RegisterForDrag","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
 function methods:SetColorTexture(...) self.color={...} end
 function methods:SetTextColor(...) self.textColor={...} end
+function methods:GetShadowOffset() return self.shadowX or 1,self.shadowY or -1 end
+function methods:SetShadowOffset(x,y) self.shadowX,self.shadowY=x,y end
 function methods:SetFont(_,size,outline) self.fontSize=size; self.outline=outline end
 function methods:SetAllPoints(target) self.allPoints=target or self.parent end
 function methods:SetVertexColor(...) self.tint={...} end

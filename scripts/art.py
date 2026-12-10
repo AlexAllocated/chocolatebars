@@ -67,7 +67,7 @@ def bake_devices(flavor,wrapped):
             chocolate_keycaps(folder,layouts,flavor)
 
 if __name__=="__main__":
-    for flavor in ("Chocolate","DarkChocolate","WhiteChocolate","PeanutButter","CookiesCream","Caramel"):
+    for flavor in ("Chocolate","DarkChocolate","WhiteChocolate","PeanutButter","CookiesCream","Caramel","MintChocolate","ChocolateOrange","ChocolateCherry"):
         for wrapped in (True,False):
             bake_devices(flavor,wrapped)
     finish_media()

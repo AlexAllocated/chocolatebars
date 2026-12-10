@@ -24,27 +24,39 @@ local presets = {
         swatches={"2b1e1c","744563"},
         colors={"1d1519","33252a","765465","fff1e4","d7bec9","e6adc2","f2c88b"},
         description="Deep bittersweet chocolate with a berry-colored wrapper."},
-    {id="white", name="White Chocolate", artwork="WhiteChocolate",
-        swatches={"cbbca6","5c9487"},
+    {id="white", name="White Chocolate", artwork="WhiteChocolate", plainPrint=true,
+        swatches={"d8d4cd","5c9486"},
         colors={"1c2924","304037","607b69","fff4d8","d3d8c4","f5dda6","a6ddbc"},
-        print={"392921","543617","234a3a"}, description="Ivory chocolate with dark lettering and a green wrapper."},
-    {id="peanutbutter", name="Peanut Butter Chocolate", artwork="PeanutButter",
-        swatches={"a36d42","c27048"},
+        print={"2e2118","332316","19372c"}, description="Ivory tiles with one hand-cut corner, golden bevels and cocoa lettering. The wrapper is green."},
+    {id="peanutbutter", name="Peanut Butter Chocolate", artwork="PeanutButter", plainPrint=true,
+        swatches={"cfad8b","c37047"},
         colors={"2c2017","493222","87623e","fff1d6","dfc5a4","ffbe78","f1dc94"},
-        print={"29190e","38200d","382414"}, description="Toasted peanut butter swirled into the chocolate, with an orange wrapper."},
-    {id="cookiescream", name="Cookies & Cream", artwork="CookiesCream",
-        swatches={"c7c3bc","5485a5"},
+        print={"281710","301d0f","332011"}, description="Smooth peanut butter centers in fluted chocolate cups, with an orange wrapper."},
+    {id="cookiescream", name="Cookies & Cream", artwork="CookiesCream", plainPrint=true,
+        swatches={"484240","5485a5"},
         colors={"1d222a","303845","58697c","f5f1e9","c5cfd9","adcff2","ead6b8"},
-        print={"252831","283f58","263d53"}, description="Cream-colored chocolate studded with dark cookie crumbs, with a blue wrapper."},
+        print={"fff3d9","fff5e5","e5f4ff"}, description="Dark cocoa wafers with a thin vanilla filling and cream lettering. The wrapper is blue."},
     {id="caramel", name="Caramel Chocolate", artwork="Caramel",
         swatches={"724424","bb8750"},
         colors={"2b1a16","473029","805a43","fff2db","dec0a6","f4bb64","ffc99b"},
         print={"fff6e3","ffedd0","ffe9c7"}, description="Golden caramel ribbons across the cocoa squares, with an amber wrapper."},
+    {id="mint", name="Mint Chocolate", artwork="MintChocolate", plainPrint=true,
+        swatches={"514846","397c67"},
+        colors={"182722","293c34","547663","f0f6e9","bfd6c6","b0e9c4","a6e3d5"},
+        print={"ebffed","f4ffea","d5ffea"}, description="Dark chocolate layered over a cool mint filling, with a peppermint-green wrapper."},
+    {id="orange", name="Chocolate Orange", artwork="ChocolateOrange", plainPrint=true,
+        swatches={"705248","ce7843"},
+        colors={"291d19","433029","80573d","fff2e3","dec5b2","ffbd80","ffdc9c"},
+        print={"fffcf2","fffef7","fffcf0"}, description="Chocolate segments with curved edges of candied orange peel and a tangerine wrapper."},
+    {id="cherry", name="Chocolate Cherry", artwork="ChocolateCherry", plainPrint=true,
+        swatches={"6f4f55","ae4053"},
+        colors={"2a1920","432a34","805263","fff0e9","dec0c7","ffbbc7","ffdbcd"},
+        print={"fff9f8","fffaf5","fff8fc"}, description="Heart-shaped chocolate bonbons with a ruby cherry filling and a deep cherry-red wrapper."},
 }
 local roles = {"deep", "surface", "line", "ink", "muted", "accent", "secondary"}
 for _, row in ipairs(presets) do
     local p = {name=row.name, id=row.id, artwork=row.artwork, bare=row.bare or row.artwork.."Bare",
-        description=row.description, white={1,1,1}, hardware={1,1,1}}
+        description=row.description, plainPrint=row.plainPrint or false, white={1,1,1}, hardware={1,1,1}}
     p.chocolateColor, p.wrapperColor = rgb(row.swatches[1]), rgb(row.swatches[2])
     for i, role in ipairs(roles) do p[role] = rgb(row.colors[i]) end
     p.hudInk = p.ink
@@ -109,6 +121,7 @@ function H.selectTheme(id)
     end
     ui.palette = palette
     if changed then
+        if H.refreshKeyFonts then H.refreshKeyFonts() end
         for method, widgets in pairs(regions) do
             for widget, role in pairs(widgets) do
                 widget[method](widget, unpack(palette[role]))
