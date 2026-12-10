@@ -302,8 +302,6 @@ local function start(v,surface)
         choose(v)
     elseif not H.arranging or H.isDraggingAbility() or GetCursorInfo() then
         return
-    else
-        v.suppressTitleClick=true
     end
     if GameTooltip:GetOwner()==surface then GameTooltip:Hide() end
     local x,y=cursor(); remember(v)
@@ -317,6 +315,8 @@ function H.enableTitleDrag(v,enabled)
     if v.titleDraggable==enabled then return end
     v.titleDraggable=enabled
     local header=v.header
+    header:EnableMouse(enabled)
+    if header.SetMouseMotionEnabled then header:SetMouseMotionEnabled(true) end
     if enabled then
         header:RegisterForDrag("LeftButton")
         header:SetScript("OnDragStart",function() start(v,header) end)

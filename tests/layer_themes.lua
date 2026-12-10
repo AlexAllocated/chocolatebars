@@ -33,6 +33,8 @@ local function checkView(v,id,name,wrapped)
     local paper=wrapped and H.db.artwork
     color(v.indicator.color,paper and p.wrapperInk or p.hudAccent)
     assert(v.headerPaper:IsShown()==paper and v.arrange.seal:IsShown()==paper)
+    assert(v.settingsButton.seal:IsShown()==paper)
+    color(v.settingsButton.icon.tint,paper and p.wrapperInk or p.hudInk)
     if paper then
         assert(v.headerPaper.tex==ui.media..p.artwork.."WrapperHeader")
         color(v.title.textColor,p.wrapperInk)

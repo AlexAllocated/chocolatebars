@@ -46,7 +46,9 @@ local function keyboardLayout(id, name, side, paddingColumns)
         width=maxX-minX+2*padding+sleeveWidth, height=#typingRows-gap+2*padding}
 end
 keyboardLayout("ansi","Full ANSI keyboard",nil,1)
-keyboardLayout("left","Left-hand keyboard","left",1.5)
+-- Every left-hand row has five keys. Opposite row insets add to the bottom
+-- row's stagger, placing their outermost key edges equally far from the two sleeves.
+keyboardLayout("left","Left-hand keyboard","left",typingRows[#typingRows].offset)
 keyboardLayout("right","Right-hand keyboard","right",2.5)
 
 local pad = {}

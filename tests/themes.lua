@@ -96,6 +96,8 @@ for i,palette in ipairs(ui.themeOrder) do
             sameColor(tile(view,"F").pressedCap.tint,palette.hardware)
             sameColor(view.indicator.color,wrapped and palette.wrapperInk or palette.hudAccent)
             assert(view.headerPaper:IsShown()==wrapped and view.arrange.seal:IsShown()==wrapped)
+            assert(view.settingsButton.seal:IsShown()==wrapped)
+            sameColor(view.settingsButton.icon.tint,wrapped and palette.wrapperInk or palette.hudInk)
             assert(view.rail:IsShown()~=wrapped and view.arrange.rail:IsShown()~=wrapped)
             if wrapped then
                 sameColor(view.title.textColor,palette.wrapperInk); sameColor(view.arrange.icon.tint,palette.wrapperInk)

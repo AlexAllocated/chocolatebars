@@ -41,7 +41,6 @@ assert(child.wrapSide=="both" and side.wrappedLeft and side.wrappedRight and sid
 H.setArranging(true)
 local function titleDrag(v,x,y)
     env.pointerX,env.pointerY=v.barX,v.barY
-    v.header.scripts.OnMouseDown(v.header,"LeftButton")
     v.header.scripts.OnDragStart(v.header)
     assert(v.drag and v.drag.surface==v.header)
     env.pointerX,env.pointerY=x,y
@@ -57,16 +56,19 @@ local silent=#env.sounds
 titleDrag(side,base.barX+titlePitch,base.barY)
 assert(side.dockParent==base and not base.arrange:IsShown() and side.arrange:IsShown() and tail.arrange:IsShown())
 titleRelease(side); sound("BarJoin"); assert(#env.sounds==silent+1)
-local opens=0; local openEditor=H.openEditor
-H.openEditor=function() opens=opens+1 end
-side.header.scripts.OnClick(side.header)
-assert(opens==0)
-side.header.scripts.OnMouseDown(side.header,"LeftButton"); side.header.scripts.OnClick(side.header)
-assert(opens==1); H.openEditor=openEditor
+assert(not side.header.scripts.OnClick and not base.header.scripts.OnClick)
+assert(not base.settingsButton:IsShown() and side.settingsButton:IsShown() and tail.settingsButton:IsShown())
+local chosen; local openEditor=H.openEditor
+H.openEditor=function(_,layer) chosen=layer end
+side.settingsButton.scripts.OnClick(); assert(chosen==1)
+env.mods=1; env.event("MODIFIER_STATE_CHANGED")
+side.settingsButton.scripts.OnClick(); assert(chosen==2)
+env.mods=0; env.event("MODIFIER_STATE_CHANGED"); H.openEditor=openEditor
 assert(base.header:GetWidth()>base.title:GetStringWidth()+60)
 titleDrag(base,base.barX+43,base.barY+15); titleRelease(base)
 close(side.barX-base.barX,titlePitch); assert(#env.sounds==silent+1)
 titleDrag(side,side.barX+85,side.barY+65); titleRelease(side); sound("BarBreak")
+assert(side.settingsButton:IsShown() and base.settingsButton:IsShown())
 assert(not side.dockParent and side.arrange:IsShown() and base.arrange:IsShown() and #env.sounds==silent+2)
 -- Ctrl overrides another bar's magnet, previews the native grid and saves that same point.
 env.snap=false; env.mods=2
@@ -104,8 +106,13 @@ close(H.viewPosition(side).x,saved.x); close(H.viewPosition(side).y,saved.y)
 H.saveViewPosition(base,410,405); H.saveViewPosition(side,880,595); H.saveViewPosition(tail,1110,650)
 H.setViewScale(child,.75); assert(side.barScale==.75)
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
--- The left-hand right sleeve loses one decorative column while the playable pitch stays five keys.
-close(H.layouts.right.wrapWidth-H.layouts.left.wrapWidth,1)
+-- Each real row ends as far inside the right sleeve as the opposite row begins on the left.
+local leftKeys=H.layouts.left.keys
+for row=0,3 do
+    local last=leftKeys[row*5+5]
+    local oppositeFirst=leftKeys[(3-row)*5+1]
+    close(H.layouts.left.wrapWidth-last.x-last.w,oppositeFirst.x)
+end
 close(H.layouts.left.dockPitch,5)
 local pitch=36*H.layouts.left.dockPitch
 drag(side,base.barX+pitch+6,base.barY-4)

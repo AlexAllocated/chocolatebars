@@ -55,7 +55,7 @@ def rails(body, paper):
     return result
 
 
-def keyboard_ends(bare, wrapped, keys, extra, mold):
+def keyboard_ends(bare, wrapped, keys, extra, mold, match_left_sleeve):
     rows = {}
     for x,y,w,h in keys:
         rows.setdefault(y, []).append((x,w))
@@ -64,8 +64,8 @@ def keyboard_ends(bare, wrapped, keys, extra, mold):
     joined = Image.new("RGBA", (bare.width+extra, bare.height))
     right = joined.copy()
     right.paste(bare)
-    # Turn the paper, bean stamp and foil half a turn for a wide upper-right tear. Everything visible
-    # through the tear is lit from the same direction as the playable row.
+    # Turn the torn paper and bean half a turn to put the broad fold at the upper right.
+    sleeve=wrapped.transpose(Image.Transpose.ROTATE_180)
     first_y, first_row = rows[0]
     margin = .17+.009  # The chassis rim plus the Blender sleeve overhang.
     top = first_y-margin
@@ -107,10 +107,17 @@ def keyboard_ends(bare, wrapped, keys, extra, mold):
         joined.paste(section,(start,top))
         # Extend the real mold at its original pitch. Sampling the same
         # row preserves the flavor's face, bevel, and horizontal gutters.
-        padding = mold.crop((start+SCALE,top,start+6*SCALE,bottom))
-        for x in range(start+last, right.width, padding.width):
-            right.paste(padding,(x,top))
-    right.paste(wrapped.transpose(Image.Transpose.ROTATE_180),(right.width-wrapped.width,0),
+        if match_left_sleeve:
+            # The opposite row's first gutter lines up with this row's last gutter.
+            # Copy its actual exposed chocolate fragments, all outside the last key.
+            x=start+last
+            span=right.width-x
+            right.paste(sleeve.crop((sleeve.width-span,top,sleeve.width,bottom)),(x,top))
+        else:
+            padding = mold.crop((start+SCALE,top,start+6*SCALE,bottom))
+            for x in range(start+last, right.width, padding.width):
+                right.paste(padding,(x,top))
+    right.paste(sleeve,(right.width-wrapped.width,0),
                 mask.transpose(Image.Transpose.ROTATE_180))
     return joined,right
 
@@ -158,7 +165,7 @@ def bake():
             wrapped = load(flavor,name,size)
             extra = px(wrap_width)-size[0]
             joined,right = (pad_ends(bare,sleeve,extra) if layout=="tartarus"
-                            else keyboard_ends(bare,wrapped,keys,extra,mold))
+                            else keyboard_ends(bare,wrapped,keys,extra,mold,layout=="left"))
             split = round(size[0]/2)
             both = right.copy()
             both.paste(wrapped.crop((0,0,split,size[1])),(0,0))

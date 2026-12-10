@@ -153,7 +153,8 @@ E.theme:Hide(); assert(not GameTooltip:IsShown()); E.theme:Show()
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
 for v in pairs(H.editMode.handles) do
     if v.root:IsShown() then
-        assert(hover(v.header):find("AddOn Settings",1,true)); hover(v.arrange)
+        assert(hover(v.header):find("drag",1,true)); hover(v.arrange)
+        assert(hover(v.settingsButton):find("AddOn Settings",1,true))
         hover(v.handle); v.handle.scripts.OnMouseDown(v.handle,"LeftButton")
         walk(v.tools); assert(hover(v.undo):find("enable Undo",1,true))
         click(v.larger); assert(GameTooltip.detail:find("before your most recent",1,true)); break

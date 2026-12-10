@@ -351,7 +351,7 @@ local function region(tex,deck,x,y,w,h,units)
 end
 local function styleCaption(v)
     local on=v.paperHeader
-    local header,lock,title=v.header,v.arrange,v.title
+    local header,lock,gear,title=v.header,v.arrange,v.settingsButton,v.title
     local l=v.layout
     local u=v.units
     local keyboard=l.family=="keyboard"
@@ -361,14 +361,18 @@ local function styleCaption(v)
         on and v.wrappedRight and l.wrapWidth-.021 or seam+l.dockPitch+.12) or 5.68
     local lockX=right-(on and keyboard and v.wrappedRight and seam+.319 or .43)
     local textX=math.max(left+.12,seam+.14)*u
-    local room=(v.joinRight and right*u-5 or lockX*u-lock:GetWidth()/2-4)-textX-8
+    local room=(v.joinRight and right*u-5 or lockX*u-lock:GetWidth()/2-2-gear:GetWidth()-4)-textX-8
     local label=v.layerLabel or "Base"
     if v.captionMode~=on then
         v.captionMode=on
         header:ClearAllPoints(); lock:ClearAllPoints()
-        v.rail:SetShown(not on); lock.rail:SetShown(not on); lock.highlight:SetShown(not on)
-        lock.seal:SetShown(on); lock.sealHighlight:SetShown(on)
-        lock.icon:SetSize(on and 12 or 16,on and 12 or 16)
+        v.rail:SetShown(not on)
+        for _,button in ipairs({lock,gear}) do
+            button.rail:SetShown(not on); button.highlight:SetShown(not on)
+            button.seal:SetShown(on); button.sealHighlight:SetShown(on)
+            button.icon:SetSize(on and 12 or 16,on and 12 or 16)
+        end
+        ui.paint(gear.icon,"SetVertexColor",on and "wrapperInk" or "hudInk")
         printFont(title,12,on)
         paintLock(v)
     end
@@ -380,7 +384,7 @@ local function styleCaption(v)
     title:SetPoint("LEFT",header,"LEFT",textX-left*u+8,inkY)
     v.indicator:SetPoint("LEFT",header,"LEFT",textX-left*u+3,inkY)
     lock:SetPoint("CENTER",v.deck,"TOPLEFT",lockX*u,center+inkY)
-    lock:SetShown(not v.joinRight)
+    lock:SetShown(not v.joinRight); gear:SetShown(not v.joinRight)
     title:SetWidth(0); title:SetText(label)
     if title:GetStringWidth()>room then title:SetWidth(room) end
     ui.paint(title,"SetTextColor",on and "wrapperInk" or (v.activeCaption and "hudAccent" or "hudMuted"))
@@ -504,6 +508,24 @@ function H.updateWrapHems()
     end
 end
 
+local function titleButton(root,header,icon)
+    local button=CreateFrame("Button",nil,root)
+    button:SetFrameLevel(header:GetFrameLevel()+1)
+    button:SetSize(24,20)
+    button.rail=texture(button,"BACKGROUND","rail")
+    button.highlight=texture(button,"HIGHLIGHT","highlight")
+    button.seal=button:CreateTexture(nil,"BACKGROUND")
+    button.sealHighlight=button:CreateTexture(nil,"HIGHLIGHT")
+    for _,stamp in ipairs({button.seal,button.sealHighlight}) do
+        stamp:SetTexture(media.."WrapperSeal"); stamp:SetPoint("CENTER")
+        ui.paint(stamp,"SetVertexColor","wrapperInk")
+    end
+    button.seal:SetSize(21,21); button.sealHighlight:SetSize(24,24)
+    button.icon=button:CreateTexture(nil,"ARTWORK")
+    button.icon:SetTexture(media..icon); button.icon:SetSize(16,16); button.icon:SetPoint("CENTER")
+    return button
+end
+
 local function makeView()
     local root = CreateFrame("Frame",nil,UIParent)
     root:SetClampedToScreen(true)
@@ -514,7 +536,7 @@ local function makeView()
     local deck = CreateFrame("Frame",nil,root)
     v.deck = deck
     for name,part in pairs(H.makeDeviceArt(deck)) do v[name]=part end
-    local header = CreateFrame("Button",nil,root)
+    local header = CreateFrame("Frame",nil,root)
     v.header = header
     header:SetSize(136,18)
     v.rail = texture(header,"BACKGROUND","rail")
@@ -522,35 +544,27 @@ local function makeView()
     v.indicator:SetPoint("LEFT",3,0); v.indicator:SetSize(2,12); ui.paint(v.indicator,"SetColorTexture","hudAccent")
     v.title = font(header,12,"LEFT",8,0)
     v.title:SetJustifyH("LEFT"); v.title:SetWordWrap(false)
-    local arrange=CreateFrame("Button",nil,root)
-    v.arrange=arrange
-    arrange:SetFrameLevel(header:GetFrameLevel()+1)
-    arrange:SetSize(24,20)
-    arrange.rail=texture(arrange,"BACKGROUND","rail")
-    arrange.highlight=texture(arrange,"HIGHLIGHT","highlight")
-    arrange.seal=arrange:CreateTexture(nil,"BACKGROUND")
-    arrange.sealHighlight=arrange:CreateTexture(nil,"HIGHLIGHT")
-    for _,stamp in ipairs({arrange.seal,arrange.sealHighlight}) do
-        stamp:SetTexture(media.."WrapperSeal"); stamp:SetPoint("CENTER")
-        ui.paint(stamp,"SetVertexColor","wrapperInk")
-    end
-    arrange.seal:SetSize(21,21); arrange.sealHighlight:SetSize(24,24)
-    arrange.icon=arrange:CreateTexture(nil,"ARTWORK")
-    arrange.icon:SetTexture(media.."Arrange"); arrange.icon:SetSize(16,16); arrange.icon:SetPoint("CENTER")
+    local arrange=titleButton(root,header,"Arrange")
+    local gear=titleButton(root,header,"SettingsGear")
+    v.arrange,v.settingsButton=arrange,gear
+    gear:SetPoint("RIGHT",arrange,"LEFT",-2,0)
+    ui.help(gear,"ChocolateBars settings","Open ChocolateBars in Blizzard AddOn Settings. For a snapped group, the gear selects the active layer if it belongs to the group, or the layer shown on this bar.")
+    gear:SetScript("OnClick",function()
+        local layer=H.layerNow()
+        local member=v
+        while member and member.displayLayer~=layer do member=member.leftBar end
+        H.openEditor(nil,member and layer or v.displayLayer)
+    end)
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
         if H.arranging then return "Click the open padlock to finish arranging bars and abilities and resume casting by mouse. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
         return "Click the closed padlock outside combat and Edit Mode to unlock arrangement. Drag a title bar to move it. Drag an ability to an empty key to move it, or onto another ability to swap them. Drag off the layer and right-click to remove it."
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
-    header:SetScript("OnMouseDown",function() v.suppressTitleClick=false end)
-    header:SetScript("OnClick",function()
-        if not v.suppressTitleClick then H.openEditor(nil,v.displayLayer) end
-    end)
     ui.help(header,function()
         return v.layerLabel or "ChocolateBars settings"
     end,function()
-        if H.arranging then return "Drag the title bar to move this bar. Drag the anchor to move its group or pull an attached bar away to break it off. Hold Ctrl to snap to the global Edit Mode grid. Click to open AddOn Settings." end
-        return "Click the title bar to open ChocolateBars in Blizzard AddOn Settings. Unlock Arrange to drag bars by their titles."
+        if H.arranging then return "Drag the title bar to move this bar. Drag the anchor to move its group or pull an attached bar away to break it off. Hold Ctrl to snap to the global Edit Mode grid." end
+        return "Unlock Arrange with the padlock to drag bars by their titles."
     end)
     return v
 end
@@ -590,7 +604,7 @@ function H.refreshHUD(force)
                 v.layerLabel,v.activeCaption=label,isActive
                 styleCaption(v)
             end
-            v.header:SetAlpha(alpha); v.arrange:SetAlpha(alpha)
+            v.header:SetAlpha(alpha); v.arrange:SetAlpha(alpha); v.settingsButton:SetAlpha(alpha)
             v.headerPaper:SetAlpha(alpha); v.leftFlap:SetAlpha(alpha); v.rightFlap:SetAlpha(alpha)
             v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
             v.rightShell:SetAlpha(alpha); v.cutLeft:SetAlpha(alpha); v.endRight:SetAlpha(alpha)

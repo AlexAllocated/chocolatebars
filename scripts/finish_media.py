@@ -118,9 +118,24 @@ def arrange_icon():
         atlas.paste(icon,(cell*32,0))
     save(atlas,"Arrange")
 
+def settings_icon():
+    mask=Image.new("L",(128,128))
+    draw=ImageDraw.Draw(mask)
+    teeth=[]
+    for tooth in range(8):
+        for fraction,radius in ((-.5,43),(-.30,43),(-.22,57),(.22,57),(.30,43)):
+            angle=(tooth+fraction)*math.pi/4
+            teeth.append((64+radius*math.cos(angle),64+radius*math.sin(angle)))
+    draw.polygon(teeth,fill=255)
+    draw.ellipse((45,45,83,83),fill=0)
+    icon=Image.new("RGBA",(32,32),"white")
+    icon.putalpha(mask.resize(icon.size,Image.Resampling.LANCZOS))
+    save(icon,"SettingsGear")
+
 def controls():
     dropdown_caret()
     arrange_icon()
+    settings_icon()
     arrows=Image.new("RGBA",(256,128))
     d=ImageDraw.Draw(arrows)
     for i in range(8):

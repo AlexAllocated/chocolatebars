@@ -221,6 +221,12 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
             pitch=sum(k[3]==keys[device][0][3] for k in keys[device])
             with Image.open(ROOT/"Media"/(flavor+name+".tga")) as wrapped:
                 original=wrapped.convert("RGB")
+                if device=="left":
+                    native=wrapped.resize((round(width*80),round(height*80)),Image.Resampling.LANCZOS)
+                    shell=Image.new("RGBA",(round(wrap_width*80),native.height))
+                    shell.paste(native.transpose(Image.Transpose.ROTATE_180),(shell.width-native.width,0))
+                    opposite=shell.crop((round(native.width/2),0,shell.width,shell.height))
+                    opposite=opposite.resize((cw,ch),Image.Resampling.LANCZOS).convert("RGB")
             with Image.open(ROOT/"Media"/(bare_flavor+name+".tga")) as raw:
                 # Compare the same rendered key after the end atlas's two resolution changes.
                 native=raw.resize((round(width*80),round(height*80)),Image.Resampling.LANCZOS)
@@ -254,6 +260,14 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
                 # The last playable key still uses its original mold. Past it,
                 # visible full decorative cells repeat the actual flavor artwork.
                 assert sample(2,wrap_width-.12,mid)>240, (flavor,device,"short wrapper row")
+                if device=="left":
+                    # Compare the entire decorative strip with the opposite sleeve, including
+                    # the exposed bevels near the last key. Skip the resampled row boundaries.
+                    x0=int(cw*(actual+.10-split)/(wrap_width-split))
+                    y0=int(ch*(y+.10)/height); y1=int(ch*(y+.84)/height)
+                    shown=exterior.crop((x0,ch+y0,cw,ch+y1))
+                    reference=opposite.crop((x0,y0,cw,y1))
+                    assert shown.tobytes()==reference.tobytes(),(flavor,"asymmetric sleeve fragments",y)
                 for dx in (.18,.47,.77):
                     x=actual-1+dx
                     if x<split: continue  # The original left texture draws this part.
