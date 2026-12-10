@@ -1,0 +1,23 @@
+# ChocolateBars
+
+ChocolateBars replaces WoW’s action bars with a layout that mirrors the keys under your hand. Put a spell on **F** and that’s where you’ll see its icon and cooldown. In the changing view, hold Shift and your **Shift+F** spell appears in that same spot.
+
+Choose a **Razer Tartarus V2**, both sides of a **QWERTY keyboard**, or just the **left or right half**. The keyboard views show the letters and number row and share your assignments, so you can switch to a smaller view without rebuilding your bars.
+
+## What you can do
+
+- **Build up to eight layers.** Use Shift, Ctrl, Alt, and their combinations. Show one layout that changes as you hold modifiers, or keep several layers visible side by side.
+- **Give forms their own keys.** Put Maul on **F** in Bear Form and a heal on **F** in caster form. Modifier layers stay consistent across forms, and you can save separate mappings for each specialization or talent loadout.
+- **Keep movement keys safe.** Your Base movement keys show arrows and reject spell drops. You can still assign an ability to **Shift+W** while **W** keeps you moving.
+- **See what your next press will do.** Keycaps depress as you press them. Spell icons show cooldowns, charges, procs, and range. A queued next-swing attack stays outlined until it fires or you cancel it.
+- **Fit the bars to your UI.** Move and scale each view in Blizzard Edit Mode. Each Edit Mode profile remembers its layout. Choose from ten color themes, including Gruvbox.
+
+## Set up your first bar
+
+1. Type `/chocolatebars` and choose your device. On a Tartarus, select a control, click **Bind input**, and press the physical key.
+2. Outside combat, drag a spell from your spellbook onto an on-screen key. **Choose Mapping** also lets you browse macros, bag items, mounts, toys, equipment sets, spell flyouts, and WoW key bindings.
+3. Click the **padlock** beside the device title to rearrange abilities. Drag onto an empty key to move, onto an occupied key to swap, or off the layer and right-click to remove. Escape cancels the drag.
+
+Blizzard’s main action bars are hidden by default. Enable **Appearance → Show Blizzard bars** to see them alongside ChocolateBars or copy a spell from one. Assigning an ability to a key replaces the WoW shortcut for that exact key combination. If you later remove the ability, you can restore the old shortcut in Blizzard Keybindings.
+
+**For WoW Retail and WoW Forever.**
