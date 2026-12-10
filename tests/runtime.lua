@@ -323,4 +323,15 @@ function env.event(id,...)
     local f=assert(env.events[id],id)
     f.scripts.OnEvent(f,id,...)
 end
+-- Build the two legacy arrangements through the same saved-data migration used on upgrade.
+function env.widgetLayout(H,separate,all)
+    local shown={true,true}
+    if all then for n=1,8 do shown[n]=true end end
+    H.db.views[H.db.layout]={shown=shown}
+    H.migrateWidgets(H.db,H.db.layout,separate)
+end
+function env.legacyWidgetID(view)
+    local id=view.settings.id
+    return type(id)=="number" and id or nil
+end
 return env

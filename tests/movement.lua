@@ -136,7 +136,7 @@ assert(H.map("PADW","F10") and H.put("PADW",3,first))
 assert(H.setMovement("PADW","STRAFELEFT") and H.apply())
 arrow(tile("PADW",1),"STRAFELEFT"); assert(env.overrides.F10.move=="STRAFELEFT" and not env.overrides["SHIFT-F10"])
 assert(env.overrides["CTRL-F10"].target.attrs["*spell1"]==810)
-H.db.mode="fixed"; H.changed()
+env.widgetLayout(H,true); H.changed()
 normalKey(tile("K1",2)); normalKey(tile("PADW",2))
 H.openEditor("K1",2); normalKey(editorKey("PADW"))
 normalKey(tile("PADN",2)); assert(tile("PADN",1).arrow:IsShown())
@@ -154,7 +154,7 @@ assert(tile("K1",2).displayAction.id==810 and env.overrides["SHIFT-UP"].target.a
 arrow(tile("K1",1),"MOVEFORWARD")
 
 -- Each modifier layer takes an independent action and releases its own override when cleared.
-layout("ansi"); H.db.mode="dynamic"; assert(H.apply())
+layout("ansi"); env.widgetLayout(H,false); assert(H.apply())
 for n=2,#H.layers do
     held(n)
     if n==2 or n==3 then assert(tile("W",n).displayAction) else normalKey(tile("W",n)) end

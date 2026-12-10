@@ -32,7 +32,7 @@ local function isDown(token)
 end
 
 -- Physical inputs follow the active layer. A mouse press belongs to the
--- surface that received it, including an inactive fixed view or the editor.
+-- surface that received it, including an inactive widget or the editor.
 local clicked={}
 local function refreshPress(tile)
     local down=tile.inputDown or false

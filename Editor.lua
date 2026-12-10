@@ -12,10 +12,6 @@ local deviceChoices={
     left="Show the left-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
     right="Show the right-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
 }
-local modeHelp={
-    dynamic="Use one HUD at one position and size. Holding Shift, Ctrl or Alt changes the assignments shown on that device. Releasing the modifiers returns to Base.",
-    fixed="Give each modifier layer its own HUD. Choose which layers to show and set their size, opacity and Edit Mode position independently.",
-}
 local scopeHelp={
     shared="Use one set of assignments for this character across specializations and talent loadouts. Each device family still has its own keys.",
     spec="Keep a separate set of assignments for each specialization. A specialization starts with a copy of this character's Shared mappings and remembers subsequent edits.",
@@ -71,10 +67,6 @@ local function drop(id)
     local ok,msg=H.receiveCursor(id,E.layer,H.editorStance())
     if ok then selected(id) end
     say(msg); refresh()
-end
-local function view()
-    local p=H.viewSettings(H.db.layout)
-    return H.db.mode=="fixed" and p.fixed[E.layer] or p.dynamic,p
 end
 local function selectTab(tab)
     closePopup(); E.tab=tab; E.confirm=nil; E.transfer=nil; say(""); refresh()
@@ -191,7 +183,7 @@ local function layerMenu(b)
     local items={}
     for n,l in ipairs(H.layers) do
         local gesture=n==1 and "when no modifier is held" or ("while holding "..l.name)
-        local purpose=E.tab=="appearance" and "Choose its flavor and wrapper overrides. In Separate layers you can also adjust its visibility, size and opacity."
+        local purpose=E.tab=="appearance" and "Choose the flavor and wrapper used by every widget showing this layer."
             or "Select a control on the diagram to edit its assignment on this layer."
         items[#items+1]={l.name,function() E.layer=n; E.confirm=nil; say(""); refresh() end,n==E.layer,
             help="This layer is active "..gesture..". "..purpose}
@@ -488,10 +480,6 @@ local function buildAppearance()
     E.theme.caption:SetJustifyH("LEFT")
     E.wrapper=dropdownRow("Wrapper",wrapperMenu,"Choose the default wrapper for every character and device. Layers set to Use global wrapper follow this choice. With Device artwork off, only the keycaps are visible and your wrapper choice is saved.")
     E.appearanceDevice=dropdownRow("Device",deviceMenu,deviceHelp)
-    E.mode=dropdownRow("Layer display",function(b)
-        menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end,H.db.mode=="dynamic",help=modeHelp.dynamic},
-            {"Separate layers",function() H.db.mode="fixed"; saved(true) end,H.db.mode=="fixed",help=modeHelp.fixed}})
-    end,"Choose one HUD that follows your modifier keys, or give each layer a separate HUD that you can place and scale in Edit Mode.")
     E.scope=dropdownRow("Mappings",function(b)
         local rows={}
         for _,id in ipairs({"shared","spec","loadout","blizzard"}) do
@@ -525,7 +513,7 @@ local function buildAppearance()
     E.viewTitle=ui.text(layer,16,8,314,32,18,"accent")
     E.viewLayerLabel=ui.text(layer,16,40,104,25,14,"ink","Layer")
     E.viewLayerChoice=ui.button(layer,131,40,199,25,"",layerMenu,"dropdown")
-    ui.help(E.viewLayerChoice,"Layer","Select Base or a modifier combination to edit its flavor and wrapper. In Separate layers, the visibility, size and opacity controls also apply to the selected layer.")
+    ui.help(E.viewLayerChoice,"Layer","Select Base or a modifier combination to edit its flavor and wrapper.")
     ui.helpLabel(E.viewLayerLabel,E.viewLayerChoice)
     local function layerChoice(y,title,choose,help)
         local label=ui.text(layer,16,y,112,25,13,"ink",title)
@@ -533,34 +521,120 @@ local function buildAppearance()
         ui.helpLabel(label,button)
         return ui.help(button,title,help)
     end
-    E.layerFlavor=layerChoice(67,"Flavor override",themeMenu,"Choose a flavor for this layer on every device and character. Separate HUDs show their own flavors. The changing HUD switches flavor with your modifiers. Use global flavor follows the global setting.")
-    E.layerWrapper=layerChoice(94,"Wrapper override",wrapperMenu,"Choose Wrapped or Unwrapped for this layer, independently of its flavor. Use global wrapper follows the global setting. The changing HUD switches wrappers with your modifiers. Turning off Device artwork hides the wrapper and preserves this choice.")
-    E.sharedViewHint=ui.text(layer,16,121,314,28,13,"muted","Size and opacity are shared by all layers.")
-    E.visible=toggleRow(layer,121,"Show this layer",function()
-        local _,p=view(); p.shown[E.layer]=not p.shown[E.layer]; saved(true)
-    end,"Display the selected layer as its own HUD. Hiding it keeps its assignments usable from the device, but spells on the hidden view no longer count as visible in the spellbook.")
-    E.viewSliders=CreateFrame("Frame",nil,layer)
-    E.sliders={
-        slider(E.viewSliders,0,"View size",H.minViewScale,H.maxViewScale,H.viewScaleStep,
-            function() return H.viewScale(view(),H.db.mode=="fixed" and E.layer or nil) end,
-            function(v) H.setViewScale(view(),H.db.mode=="fixed" and E.layer or nil,v) end,function()
-                local which=H.db.mode=="fixed" and ("the "..H.layers[E.layer].name.." HUD") or "the changing device HUD"
-                return "Scale "..which.." from 50% to 150% in 5% steps, including keys, icons and cooldown numbers. Size is saved for this device and view in the current Edit Mode profile."
-            end),
-        slider(E.viewSliders,57,"View opacity",.3,1,.05,function() return view().opacity end,
-            function(v) view().opacity=v; H.applyAppearance() end,function()
-                local which=H.db.mode=="fixed" and ("the "..H.layers[E.layer].name.." HUD") or "the changing device HUD"
-                return "Set the overall opacity of "..which.." from 30% to 100%. Lower values let more of the world show through the keys and artwork."
-            end),
-        slider(global,inactiveOpacityY,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,
-            function(v) H.db.inactive=v; H.applyAppearance() end,function()
-                local text="Dim separate HUD layers when their modifier combination is inactive. 20% makes them faint and 100% keeps their normal opacity. The active layer keeps its View opacity."
-                return H.db.mode=="fixed" and text or text.." Choose Separate layers under Layer display to see this effect."
-            end)}
+    E.layerFlavor=layerChoice(67,"Flavor override",themeMenu,"Choose a flavor for this layer on every device and character. Widgets use the flavor of the layer they display. Use global flavor follows the global setting.")
+    E.layerWrapper=layerChoice(94,"Wrapper override",wrapperMenu,"Choose Wrapped or Unwrapped for this layer, independently of its flavor. Use global wrapper follows the global setting. Widgets switch wrappers as their displayed layer changes. Turning off Device artwork hides the wrapper and preserves this choice.")
+    E.inactiveSlider=slider(global,inactiveOpacityY,"Inactive widget opacity",.2,1,.05,function() return H.db.inactive end,
+        function(v) H.db.inactive=v; H.applyAppearance() end,
+        "Dim widgets when the current modifier combination is outside their assigned layers. Each widget's own opacity still applies.")
+    ui.button(layer,16,145,314,30,"Configure widgets",function() selectTab("widgets") end,nil,
+        "Choose which widgets display each layer. Position, size and opacity belong to the widget.")
     ui.text(positions,16,4,314,26,17,"accent","Edit Mode layout")
     ui.text(positions,16,30,314,19,12,"muted","Positions for this device in the current profile.")
     ui.button(positions,16,54,169,29,"Move in Edit Mode",function() H.openEditMode() end,"primary","Open Blizzard Edit Mode outside combat. Select and drag a ChocolateBars view to move it, or use its Size buttons. Position and size are saved with the active Edit Mode profile.")
-    ui.button(positions,194,54,136,29,"Reset positions",function() H.resetEditPositions(); saved(true) end,nil,"Immediately return the changing view and every separate layer of this device to their default positions in the current Edit Mode profile. Their sizes and key mappings are preserved.")
+    ui.button(positions,194,54,136,29,"Reset positions",function() H.resetEditPositions(); saved(true) end,nil,"Immediately return every widget for this device to their default positions in the current Edit Mode profile. Their sizes and key mappings are preserved.")
+end
+local pageSize=5
+local function selectedWidget()
+    local group=H.viewSettings(H.db.layout)
+    E.widgetIndex=math.min(math.max(E.widgetIndex or 1,1),math.max(#group.widgets,1))
+    return group.widgets[E.widgetIndex],group
+end
+local function buildWidgets()
+    local f=E.widgets
+    local list=ui.box(f,0,0,256,366,"deep")
+    local d=ui.box(f,266,0,438,366,"deep"); E.widgetDetails=d
+    ui.text(list,12,8,128,29,18,"accent","HUD widgets")
+    E.widgetAdd=ui.button(list,148,9,96,26,"Add widget",function()
+        H.addWidget(H.db.layout)
+        E.widgetIndex=#H.viewSettings(H.db.layout).widgets; saved(true)
+    end,"primary","Add an independent HUD, choose its layers, then place it in Edit Mode. Widgets share your existing mappings.")
+    E.widgetRows={}
+    for i=1,pageSize do
+        local row=ui.button(list,12,46+(i-1)*49,232,44,"",function(self)
+            E.widgetIndex=self.index; say(""); refresh()
+        end,"quiet")
+        row.caption:ClearAllPoints(); row.caption:SetPoint("TOPLEFT",8,-2); row.caption:SetSize(216,20); row.caption:SetJustifyH("LEFT")
+        row.summary=ui.text(row,8,22,216,20,12,"muted"); E.widgetRows[i]=row
+    end
+    E.widgetPrev=ui.button(list,12,316,108,28,"Previous",function()
+        E.widgetIndex=math.max(1,E.widgetIndex-pageSize); refresh()
+    end,nil,"Show the preceding page of widgets.")
+    E.widgetNext=ui.button(list,136,316,108,28,"Next",function()
+        local _,g=selectedWidget(); E.widgetIndex=math.min(#g.widgets,E.widgetIndex+pageSize); refresh()
+    end,nil,"Show the next page of widgets.")
+    E.widgetTitle=ui.text(d,14,7,240,30,18,"accent")
+    E.widgetRemove=ui.button(d,320,8,104,25,"Remove",function()
+        local _,g=selectedWidget(); H.removeWidget(g,E.widgetIndex); saved(true)
+    end,"quiet","Return all its layers to the Base widget and remove this display. Your spells and bindings stay available.")
+    E.widgetLayerLabel=ui.text(d,14,45,408,22,14,"ink","Layers shown in this widget")
+    E.widgetLayers={}
+    for n,layer in ipairs(H.layers) do
+        E.widgetLayers[n]=ui.button(d,14+((n-1)%2)*208,70+math.floor((n-1)/2)*27,202,25,layer.name,function()
+            local w,g=selectedWidget()
+            if H.toggleWidgetLayer(g,w,n) then saved(true) end
+        end,"quiet",function()
+            local w,g=selectedWidget()
+            if n==1 then return "Base always belongs to the Base widget." end
+            if w==g.widgets[1] then return "Unassigned layers appear here. Select "..layer.name.." to return it to the Base widget." end
+            return "Select "..layer.name.." to move it here. Deselect it to return it to the Base widget."
+        end)
+        local b=E.widgetLayers[n]
+        b.check=b:CreateTexture(nil,"ARTWORK")
+        b.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check"); b.check:SetSize(19,19); b.check:SetPoint("LEFT",7,0)
+        b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",30,0); b.caption:SetPoint("BOTTOMRIGHT",-4,0)
+        b.caption:SetJustifyH("LEFT")
+    end
+    local label=ui.text(d,14,185,176,25,14,"ink","Default layer")
+    E.widgetHome=ui.button(d,197,185,225,25,"",function(button)
+        local w,g=selectedWidget()
+        local items={}
+        for n,l in ipairs(H.layers) do
+            if H.ownsLayer(g,w,n) then items[#items+1]={l.name,function() w.home=n; saved(true) end,n==w.home,
+                help="Display "..l.name.." when none of this widget's modifier layers is active."} end
+        end
+        menu(button,items)
+    end,"dropdown","Choose the layer shown while another modifier combination is active. Mouse clicks and drops use the layer shown.")
+    ui.helpLabel(label,E.widgetHome)
+    E.viewSliders=CreateFrame("Frame",nil,d); anchor(E.viewSliders,d,0,220,346,101)
+    E.widgetSliders={
+        slider(E.viewSliders,0,"Widget size",H.minViewScale,H.maxViewScale,H.viewScaleStep,
+            function() local w=selectedWidget(); return H.viewScale(w) end,
+            function(v) local w=selectedWidget(); H.setViewScale(w,v) end,
+            "Scale this widget and its key labels, icons and cooldowns in the current Edit Mode profile."),
+        slider(E.viewSliders,48,"Widget opacity",.3,1,.05,function() local w=selectedWidget(); return w.opacity end,
+            function(v) local w=selectedWidget(); w.opacity=v; H.applyAppearance() end,
+            "Adjust this widget's opacity on all its layers. Inactive opacity can dim it further.")}
+    E.widgetMove=ui.button(d,14,324,190,29,"Move in Edit Mode",function() local w=selectedWidget(); H.openEditMode(w) end,"primary",
+        "Open Blizzard Edit Mode and select this widget to drag, nudge or resize it in the current profile.")
+end
+local function refreshWidgets()
+    local w,g=selectedWidget()
+    local start=math.floor((E.widgetIndex-1)/pageSize)*pageSize
+    for i,row in ipairs(E.widgetRows) do
+        local index=start+i
+        local item=g.widgets[index]
+        row:SetShown(item~=nil)
+        if item then
+            row.index=index; row:Label(H.widgetName(index)); row:Tone(index==E.widgetIndex)
+            local brief,help=H.widgetLayers(g,item)
+            row.summary:SetText(brief); ui.help(row,H.widgetName(index),help)
+        end
+    end
+    E.widgetPrev:SetShown(start>0); E.widgetNext:SetShown(start+pageSize<#g.widgets)
+    local base=w==g.widgets[1]
+    E.widgetRemove:SetEnabled(not base)
+    E.widgetLayerLabel:SetText(base and "Base and layers without another widget" or "Layers shown in this widget")
+    E.widgetTitle:SetText(H.widgetName(E.widgetIndex))
+    for n,b in ipairs(E.widgetLayers) do
+        local owned=H.ownsLayer(g,w,n)
+        b:Tone(owned); b:SetEnabled(n~=1 and (not base or not owned))
+        b.check:SetShown(owned)
+    end
+    local home=H.widgetHome(g,w)
+    E.widgetMove:SetEnabled(home~=nil and H.db.enabled)
+    E.widgetHome:SetEnabled(not base and home~=nil)
+    E.widgetHome:Label(home and H.layers[home].name or "Choose layers")
+    for _,sync in ipairs(E.widgetSliders) do sync() end
 end
 local function build(panel)
     local root=CreateFrame("Frame",nil,panel); E.body=root; E.frame=panel
@@ -569,8 +643,9 @@ local function build(panel)
     ui.image(root,"Panel",0,0,W,HEIGHT,"BORDER"):SetAlpha(.08)
     ui.paint(ui.image(root,"Mark",12,9,38,38),"SetVertexColor","accent")
     ui.text(root,61,8,325,40,23,"ink","ChocolateBars")
-    E.controlTab=ui.button(root,456,10,118,36,"Controls",function() selectTab("controls") end,"quiet","Select a device key, layer and stance to edit its assignment. Use this tab to choose abilities, transfer them between keys or capture physical inputs.")
-    E.appearanceTab=ui.button(root,580,10,130,36,"Appearance",function() selectTab("appearance") end,"quiet","Change the device display, mapping scope and artwork. Select a view to adjust its size and opacity, or open Edit Mode to position it.")
+    E.controlTab=ui.button(root,352,10,112,36,"Controls",function() selectTab("controls") end,"quiet","Select a device key, layer and stance to edit its assignment. Use this tab to choose abilities, transfer them between keys or capture physical inputs.")
+    E.widgetTab=ui.button(root,470,10,104,36,"Widgets",function() selectTab("widgets") end,"quiet","Create HUD widgets, choose their layers and adjust each widget's size, opacity and Edit Mode placement.")
+    E.appearanceTab=ui.button(root,580,10,130,36,"Appearance",function() selectTab("appearance") end,"quiet","Choose the device, mapping scope, artwork and global visibility. Set flavor and wrapper overrides for individual layers.")
     ui.rect(root,8,54,704,1,"line")
     local selectors=CreateFrame("Frame",nil,root); E.controlSelectors=selectors
     selectors:SetAllPoints(root)
@@ -585,6 +660,7 @@ local function build(panel)
     ui.help(E.stanceChoice,"Stance","Choose the Base assignments to edit for this character. Follow the current form, edit Default Base, or select a learned stance. Modifier layers use the same assignments in every stance.")
     E.assigned=ui.text(selectors,559,65,149,30,12,"muted","","RIGHT")
     E.controls=CreateFrame("Frame",nil,root); anchor(E.controls,root,8,108,704,336)
+    E.widgets=CreateFrame("Frame",nil,root); anchor(E.widgets,root,8,67,704,366)
     E.appearance=CreateFrame("Frame",nil,root); anchor(E.appearance,root,8,67,704,366)
     E.canvas=ui.box(E.controls,0,0,408,295,"deep")
     H.registerDragSurface(E.canvas)
@@ -633,7 +709,7 @@ local function build(panel)
     end)
     ui.helpLabel(E.inputLabel,E.mapping)
     E.status=ui.text(root,12,443,696,28,12,"muted")
-    buildAppearance(); makeCapture()
+    buildAppearance(); buildWidgets(); makeCapture()
     E.ready=true
 end
 local function resizePanel(_,width,height)
@@ -644,8 +720,8 @@ refresh=function()
     if not E.ready or not E.panel:IsShown() then return end
     local layout,inputs,records=H.current()
     local k=layout.byID[E.id] or layout.keys[1]; E.id=k.id
-    E.controlSelectors:SetShown(E.tab=="controls"); E.controls:SetShown(E.tab=="controls"); E.appearance:SetShown(E.tab=="appearance")
-    E.controlTab:Tone(E.tab=="controls"); E.appearanceTab:Tone(E.tab=="appearance")
+    E.controlSelectors:SetShown(E.tab=="controls"); E.controls:SetShown(E.tab=="controls"); E.appearance:SetShown(E.tab=="appearance"); E.widgets:SetShown(E.tab=="widgets")
+    E.controlTab:Tone(E.tab=="controls"); E.appearanceTab:Tone(E.tab=="appearance"); E.widgetTab:Tone(E.tab=="widgets")
     E.device:Label(layout.name); E.layerChoice:Label(H.layers[E.layer].name)
     inputs=H.effectiveInputs(layout,inputs,records)
     local resolved=H.resolveRecords(layout,inputs,records)
@@ -685,29 +761,25 @@ refresh=function()
         end
         E.choose:Label(E.transfer and ("Apply "..E.transfer.kind) or "Choose Mapping")
         E.mapping:Label(inputs[k.id] and ("Rebind / "..inputs[k.id]) or "Bind input")
+    elseif E.tab=="widgets" then
+        refreshWidgets()
     else
-        local _,p=view()
-        local fixed=H.db.mode=="fixed"
         E.theme:Label(ui.palette.name)
         E.wrapper:Label(H.db.wrapped and "Wrapped" or "Unwrapped")
         E.appearanceDevice:Label(layout.name)
         E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"])
-        E.mode:Label(fixed and "Separate layers" or "Changing device")
         E.viewTitle:SetText("Layer settings")
-        E.sharedViewHint:SetShown(not fixed)
         local override=ui.themes[H.db.layerThemes[E.layer]]
         E.layerFlavor:Label(override and override.name or "Use global flavor")
         local wrapper=H.db.layerWrappers[E.layer]
         E.layerWrapper:Label(wrapper==nil and "Use global wrapper" or (wrapper and "Wrapped" or "Unwrapped"))
         E.viewLayerChoice:Label(H.layers[E.layer].name)
-        E.visible:SetShown(fixed); ui.toggle(E.visible,p.shown[E.layer],true)
-        anchor(E.viewSliders,E.viewSliders:GetParent(),0,153,346,106)
         ui.toggle(E.bg,H.db.artwork,true)
         local canShowPalm=layout.family=="tartarus" and H.db.artwork
         E.palm:SetEnabled(canShowPalm); ui.toggle(E.palm,H.db.palm,canShowPalm)
         ui.toggle(E.enabled,H.db.enabled,true)
         E.nativeBars:SetEnabled(H.db.enabled); ui.toggle(E.nativeBars,not H.db.enabled or not H.db.hideBlizzardBars,H.db.enabled)
-        for _,sync in ipairs(E.sliders) do sync() end
+        E.inactiveSlider()
     end
     E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drag between keys to move or swap abilities, or select a key to choose its mapping." or ""))
     ui.refreshHelp()

@@ -85,10 +85,8 @@ walk(E.picker); E.picker:Hide()
 click(E.appearanceTab)
 for _,layout in ipairs(H.layoutOrder) do
     menu(E.appearanceDevice,H.layouts[layout].name)
-    for _,mode in ipairs({"Changing device","Separate layers"}) do
-        menu(E.mode,mode); walk(E.appearance)
-        if E.viewLayerChoice:IsVisible() then menu(E.viewLayerChoice) end
-    end
+    walk(E.appearance); menu(E.viewLayerChoice)
+    click(E.widgetTab); walk(E.widgets); click(E.appearanceTab)
 end
 menu(E.theme); menu(E.layerFlavor); menu(E.layerWrapper); menu(E.wrapper); menu(E.scope)
 assert(hover(E.palm):find("Select Tartarus",1,true))

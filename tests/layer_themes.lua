@@ -14,7 +14,7 @@ local function choose(button,name)
 end
 local function view(fixed)
     for v in pairs(H.editMode.handles) do
-        if v.fixed==fixed and v.root:IsVisible() then return v end
+        if env.legacyWidgetID(v)==fixed and v.root:IsVisible() then return v end
     end
     error("Missing view")
 end
@@ -82,7 +82,7 @@ choose(E.layerWrapper,"Use global wrapper")
 assert(H.db.layerWrappers[2]==nil and E.layerWrapper.caption:GetText()=="Use global wrapper")
 checkView(shift,"dark","TypingKeysFull",false)
 env.combat=false
-choose(E.mode,"Changing device")
+env.widgetLayout(H,false); assert(H.apply()); H.refreshEditor()
 assert(E.viewLayerChoice:IsVisible() and E.layerFlavor:IsVisible())
 local ids={"mint","neapolitan","ube","pretzel","espresso","peppermintbark","coconut","redvelvet"}
 local wrappers={true,false,true,nil,false,nil,true,true}
@@ -103,9 +103,7 @@ choose(E.layerWrapper,"Use global wrapper"); wrappers[8]=nil
 choose(E.wrapper,"Wrapped"); checkView(changing,"dark","TypingKeysFull",true)
 env.combat=false; env.mods=0; env.downKeys.F=false
 -- The same eight choices follow the device and survive switching display modes and logging in.
-choose(E.appearanceDevice,"Tartarus V2"); click(E.palm); choose(E.mode,"Separate layers")
-local settings=H.viewSettings("tartarus")
-for i=1,8 do settings.shown[i]=true end
+choose(E.appearanceDevice,"Tartarus V2"); click(E.palm); env.widgetLayout(H,true,true)
 assert(H.apply())
 for i,id in ipairs(ids) do checkView(view(i),id,"TartarusV2",wrappers[i]); assert(view(i).palm:IsShown()) end
 click(E.bg)

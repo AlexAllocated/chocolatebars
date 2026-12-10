@@ -7,13 +7,13 @@ local placement=profiles.placement
 H.minViewScale, H.maxViewScale, H.viewScaleStep = .5, 1.5, .05
 
 function H.viewPosition(v)
-    return placement(v.settings,v.fixed)
+    return placement(v.settings)
 end
-function H.viewScale(settings,fixed)
-    return placement(settings,fixed).scale or settings.scale
+function H.viewScale(settings)
+    return placement(settings).scale or settings.scale
 end
-function H.setViewScale(settings,fixed,value)
-    local p=placement(settings,fixed,true)
+function H.setViewScale(settings,value)
+    local p=placement(settings,true)
     p.scale=math.min(H.maxViewScale,math.max(H.minViewScale,math.floor(value*100+.5)/100))
     H.applyAppearance()
 end
@@ -39,16 +39,15 @@ function H.anchorView(v)
     if v.tools then updateTools(v) end
 end
 function H.saveViewPosition(v,x,y)
-    local p=placement(v.settings,v.fixed,true)
+    local p=placement(v.settings,true)
     p.x,p.y=x/UIParent:GetWidth(),y/UIParent:GetHeight()
     anchor(v,x,y)
 end
 function H.resetEditPositions()
     local settings=H.viewSettings(H.db.layout)
-    for i=0,8 do
-        local fixed=i>0 and i or nil
-        local p=placement(fixed and settings.fixed[fixed] or settings.dynamic,fixed,true)
-        p.x,p.y=H.defaultPosition(fixed)
+    for _,w in ipairs(settings.widgets) do
+        local p=placement(w,true)
+        p.x,p.y=H.defaultPosition(w.slot)
     end
 end
 local function unselect()
@@ -95,6 +94,11 @@ local function stop(v,commit)
         H.saveViewPosition(v,x,y)
     else H.anchorView(v) end
 end
+function H.releaseEditView(v)
+    if edit.selected==v then unselect() end
+    if v.drag then stop(v,false) end
+    v.before=nil
+end
 local function remember(v)
     local p=H.viewPosition(v)
     v.before={x=p.x,y=p.y,scale=p.scale}
@@ -120,18 +124,18 @@ end
 local function resize(v,step)
     if InCombatLockdown() then return end
     remember(v)
-    H.setViewScale(v.settings,v.fixed,v.root:GetScale()+step)
+    H.setViewScale(v.settings,v.root:GetScale()+step)
 end
 local function handle(v)
     local b=CreateFrame("Frame",nil,v.root,"EditModeSystemSelectionTemplate")
     b:SetAllPoints(v.root)
     b:SetSystem({GetSystemName=function()
-        return "ChocolateBars / "..H.layouts[H.db.layout].name.." / "..(v.fixed and H.layers[v.fixed].name or "Dynamic")
+        return "ChocolateBars / "..H.layouts[H.db.layout].name.." / "..v.widgetName
     end})
     b:SetScript("OnMouseDown",function(_,key) if key=="LeftButton" then choose(v) end end)
     b:SetScript("OnDragStart",function() start(v) end)
     b:SetScript("OnDragStop",function() stop(v,true) end)
-    H.ui.help(b,"Move ChocolateBars","Drag this view to position it in the active Blizzard Edit Mode profile. Select it for fine movement, size controls and Undo. Each separate layer has its own placement.")
+    H.ui.help(b,"Move ChocolateBars","Drag this view to position it in the active Blizzard Edit Mode profile. Select it for fine movement, size controls and Undo. Each widget has its own placement.")
     b:Hide(); v.handle=b
     local f=CreateFrame("Frame",nil,b,"BackdropTemplate")
     v.tools=f; H.ui.surfaceFrame(f,"deep"); f:SetSize(315,30); f:SetPoint("BOTTOM",b,"TOP",0,3)
@@ -149,7 +153,7 @@ local function handle(v)
     H.ui.help(v.larger,"Increase view size","Enlarge this view by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The maximum size is 150%.")
     v.undo=H.ui.button(f,247,3,64,24,"Undo",function()
         if v.before and not InCombatLockdown() then
-            local p=placement(v.settings,v.fixed,true)
+            local p=placement(v.settings,true)
             p.x,p.y,p.scale=v.before.x,v.before.y,v.before.scale
             v.before=nil
             H.anchorView(v)
@@ -183,19 +187,25 @@ local function saveBaseline()
     if not group then
         local views=H.viewSettings(H.db.layout)
         edit.fallback={}
-        for n=0,#H.layers do
-            local s=n==0 and views.dynamic or views.fixed[n]
+        for _,s in ipairs(views.widgets) do
             edit.fallback[s]={x=s.x,y=s.y,scale=s.scale}
         end
     end
 end
+local pendingSelection
 local function enter()
     if InCombatLockdown() then return end
     profiles.refresh()
     H.setArranging(false)
     edit.active=true
     saveBaseline()
-    for v in pairs(edit.handles) do if v.root:IsShown() then H.editView(v) end end
+    for v in pairs(edit.handles) do
+        if v.root:IsShown() then
+            H.editView(v)
+            if pendingSelection==v.settings then choose(v) end
+        end
+    end
+    pendingSelection=nil
 end
 function H.layoutSwitched()
     local switched=profiles.refresh()
@@ -266,10 +276,16 @@ function H.attachEditManager()
     end)
     if m:IsEditModeActive() then enter() end
 end
-function H.openEditMode()
+function H.openEditMode(widget)
     if InCombatLockdown() then H.feedback("Open Edit Mode after combat.",false); return end
     if not EditModeManagerFrame and C_AddOns then C_AddOns.LoadAddOn("Blizzard_EditMode") end
     H.attachEditManager()
+    pendingSelection=widget
+    if edit.active and widget then
+        for v in pairs(edit.handles) do
+            if v.root:IsShown() and v.settings==widget then choose(v); pendingSelection=nil; break end
+        end
+    end
     if EditModeManagerFrame then
         if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
         ShowUIPanel(EditModeManagerFrame)

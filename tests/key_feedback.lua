@@ -75,15 +75,15 @@ assert(lit("P",1) and not lit("Q",1) and lit("T",1) and not env.overrides.T)
 device("left"); assert(not lit("Q",1) and lit("T",1))
 device("right"); assert(lit("P",1))
 wipe(env.downKeys); tick(); assert(not lit("P",1))
-device("ansi"); H.db.mode="fixed"; assert(H.apply())
+device("ansi"); env.widgetLayout(H,true); assert(H.apply())
 env.downKeys.F=true; tick(); assert(lit("F",1) and not lit("F",2))
 modifiers(1); assert(not lit("F",1) and lit("F",2))
-modifiers(2); tick(); assert(not lit("F",1) and not lit("F",2)) -- no visible Ctrl view
+modifiers(2); tick(); assert(lit("F",3) and not lit("F",2)) -- unassigned Ctrl appears on the Base widget
 modifiers(0)
 local old=tile("F",1)
 H.db.enabled=false; assert(H.apply()); tick()
 assert(not old.pressedCap:IsShown() and old.face:GetScale()==1 and not next(env.overrides))
-wipe(env.downKeys); H.db.enabled=true; H.db.mode="dynamic"; device("tartarus")
+wipe(env.downKeys); H.db.enabled=true; env.widgetLayout(H,false); device("tartarus")
 assert(H.map("K1","F10") and H.map("WC","BUTTON3") and H.map("PADN","UP") and H.map("K5","BUTTON4"))
 assert(H.map("THUMB","SHIFT") and H.map("WU","MOUSEWHEELUP") and H.put("WU",1,flame) and H.apply())
 env.downKeys.F10=true; env.downKeys.MiddleButton=true; env.downKeys.Button4=true
@@ -131,7 +131,7 @@ end
 -- Direct clicks belong to their target. Modifier changes, keyboard focus
 -- and physical presses on other keys do not move or cancel a mouse hold.
 device("ansi")
-H.db.mode="fixed"; assert(H.apply())
+env.widgetLayout(H,true); assert(H.apply())
 local base,shift=tile("F",1),tile("F",2)
 mouse(shift,"LeftButton",true)
 assert(lit("F",2) and not lit("F",1))

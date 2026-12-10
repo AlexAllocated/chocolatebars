@@ -116,7 +116,7 @@ local selectCast=[[
         return "HCTemporary"
     end
     local rule=self:GetAttribute("hc-stance-rule")
-    if rule then
+    if rule and (not self:GetAttribute("hc-widget") or self:GetEffectiveAttribute("hc-base",button)) then
         local name=SecureCmdOptionParse(rule)
         if name and name~="" then button=name end
     end
@@ -137,7 +137,7 @@ local selectCast=[[
     return button
 ]]
 local clearMouseover=[[self:SetAttribute("unit",nil)]]
-function H.setStanceActions(button,stances,dynamic)
+function H.setStanceActions(button,stances)
     local prior=button.hcStances
     if not stances and not prior then return end
     for id in pairs(prior or {}) do
@@ -149,7 +149,7 @@ function H.setStanceActions(button,stances,dynamic)
             if stances[id]~=nil then
                 local name="HCForm"..id
                 H.setAction(button,"*",stances[id] or nil,"-"..name)
-                conditions[#conditions+1]="["..(dynamic and "nomod," or "").."form:"..slot.."] "..name
+                conditions[#conditions+1]="[form:"..slot.."] "..name
             end
         end
     end
@@ -208,7 +208,7 @@ function H.rebind(layout,inputs,records,enabled,plan)
                 b.wheelLayer=binding.layer
                 b.flyoutAnchor=H.hudAnchor(binding.id,binding.layer)
                 H.setAction(b,"*",binding.action)
-                H.setStanceActions(b,binding.stances,false)
+                H.setStanceActions(b,binding.stances)
             end
             SetOverrideBindingClick(H.bindingOwner,false,binding.key,b:GetName(),"LeftButton")
             H.routeKey(index,binding)

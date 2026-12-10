@@ -40,21 +40,22 @@ for _,diag in ipairs({"PADNW","PADNE","PADSE","PADSW"}) do
     local k=H.layouts.tartarus.byID[diag]
     for _,cardinal in ipairs(k.pair) do check(H.layouts.tartarus.byID[cardinal]) end
 end
-local unknown={version=2}
-check(not H.openDB(unknown,{})); eq(unknown.version,2)
+local unknown={version=3}
+check(not H.openDB(unknown,{})); eq(unknown.version,3)
+check(not H.openDB({},{version=2}))
 -- Upgrade the active view's old artwork choice without touching placement or opacity.
 local legacy={dynamic={background=false,scale=.75},fixed={{background=true,opacity=.6},{background=false}},shown={true,true}}
 for _,case in ipairs({{"dynamic",true,false},{"fixed",true,true},{"fixed",false,false}}) do
-    local account={layout="left",mode=case[1],views={left=CopyTable(legacy),tartarus=CopyTable(legacy)}}
+    local account={version=1,layout="left",mode=case[1],views={left=CopyTable(legacy),tartarus=CopyTable(legacy)}}
     account.views.left.shown[1]=case[2]
     check(H.openDB(account,{})); eq(account.artwork,case[3])
-    for _,v in pairs(account.views) do
-        eq(v.dynamic.background,nil); eq(v.fixed[1].background,nil); eq(v.fixed[2].background,nil)
-        eq(v.dynamic.scale,.75); eq(v.fixed[1].opacity,.6)
-    end
+    check(account.mode==nil); eq(account.version,2); eq(H.char.version,1)
+    local widgets=account.views.left.widgets
+    for _,w in ipairs(widgets) do eq(w.background,nil) end
+    if case[1]=="fixed" then eq(widgets[1].opacity,.6) else eq(widgets[1].scale,.75) end
     account.artwork=not case[3]; account.layout="right"
     check(H.openDB(account,{})); eq(account.artwork,not case[3])
-    eq(H.viewSettings("right").dynamic.background,nil)
+    eq(H.viewSettings("right").widgets[1].background,nil)
 end
 SLASH_OTHER1="/hc"
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
@@ -106,7 +107,7 @@ eq(env.overrides.M.target.attrs["*spell1"],99); eq(env.overrides.N,nil)
 check(not H.map("P","W"))
 H.db.layout="left"; eq(H.record("W")[4],item); eq(H.record("W")[8],macro)
 check(H.map("T","LSHIFT")); check(not H.put("T",1,item))
-H.db.mode="fixed"; local p=H.viewSettings("left"); for n=1,8 do p.shown[n]=true end
+env.widgetLayout(H,true,true)
 H.apply()
 eq(H.boundCount,8)
 local fixed={}
@@ -115,7 +116,7 @@ for _,f in ipairs(env.frames) do
 end
 eq(countKeys(fixed),8)
 eq(fixed[1].attrs["alt-ctrl-shift-spell1"],42); eq(fixed[8].attrs["spell1"],nil); eq(fixed[8].attrs["macro1"],"Buff")
-H.db.mode="dynamic"; H.apply()
+env.widgetLayout(H,false); H.apply()
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 for n=1,8 do env.mods=n-1; env.event("MODIFIER_STATE_CHANGED"); env.event("SPELL_UPDATE_COOLDOWN") end
 env.timers[1]()
@@ -142,9 +143,9 @@ H.db.layout="right"
 check(H.transfer("A",6,"P",7,"move"))
 eq(H.record("A")[6],nil); eq(H.record("P")[7],a)
 local settings=H.viewSettings("right")
-settings.dynamic.scale=1.3; settings.dynamic.x=0.14; settings.shown[6]=true
+settings.widgets[1].scale=1.3; settings.widgets[1].x=0.14
 H.resetPositions()
-eq(settings.dynamic.x,0.5); eq(settings.dynamic.scale,1.3); eq(settings.shown[6],true)
+eq(settings.widgets[1].x,0.5); eq(settings.widgets[1].scale,1.3); check(H.ownsLayer(settings,settings.widgets[1],6))
 H.db.layout="tartarus"; check(H.map("WU","MOUSEWHEELUP"))
 check(not H.setMovement("WU","MOVEFORWARD")); check(H.setMovement("WU","TOGGLEAUTORUN"))
 check(H.setMovement("PADN","MOVEFORWARD")); check(not H.map("PADN","MOUSEWHEELDOWN"))

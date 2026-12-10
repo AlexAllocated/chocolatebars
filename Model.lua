@@ -41,12 +41,11 @@ end
 function H.openDB(account, character)
     account = type(account) == "table" and account or {}
     character = type(character) == "table" and character or {}
-    for _, db in ipairs({account,character}) do
-        if db.version ~= nil and db.version ~= 1 then return nil, "Unknown settings version. ChocolateBars is paused." end
+    if (account.version~=nil and account.version~=1 and account.version~=2)
+        or (character.version~=nil and character.version~=1) then
+        return nil,"Unknown settings version. ChocolateBars is paused."
     end
-    account.version, character.version = 1, 1
     if not H.layouts[account.layout] then account.layout = "tartarus" end
-    if account.mode ~= "fixed" then account.mode = "dynamic" end
     if account.enabled == nil then account.enabled = true end
     account.movementLayers=nil
     account.allowModifiedMovement=nil
@@ -68,6 +67,11 @@ function H.openDB(account, character)
     end
     tableAt(account,"views")
     migrateArtwork(account)
+    for _,layoutID in ipairs(H.layoutOrder) do
+        H.migrateWidgets(account,layoutID,account.mode=="fixed")
+    end
+    account.mode=nil
+    account.version,character.version=2,1
     if type(account.wrapped) ~= "boolean" then
         -- The old Unwrapped theme and retired color palettes had no wrapper.
         account.wrapped = type(account.theme) ~= "string" or H.ui.themes[account.theme] ~= nil
@@ -77,30 +81,89 @@ function H.openDB(account, character)
     H.selectTheme(account.theme)
     return account,character
 end
-function H.viewSettings(layoutID)
-    local settings = H.db.views[layoutID]
-    if not settings then
-        settings = {dynamic={x=0.5,y=0.24,scale=1,opacity=1},fixed={},shown={[1]=true,[2]=true}}
-        H.db.views[layoutID] = settings
-    end
-    for n = 1,8 do
-        if not settings.fixed[n] then
-            settings.fixed[n] = {x=(n%2==1 and 0.29 or 0.71),y=0.2+0.19*math.floor((n-1)/2),
-                scale=layoutID=="ansi" and 0.7 or 0.85,opacity=1}
-        end
-    end
-    return settings
+function H.defaultPosition(slot)
+    if not slot then return .5,.24 end
+    return slot%2==1 and .29 or .71, .2+.19*(math.floor((slot-1)/2)%4)
 end
-function H.defaultPosition(layer)
-    if not layer then return 0.5,0.24 end
-    return layer%2==1 and 0.29 or 0.71,0.2+0.19*math.floor((layer-1)/2)
+local function makeWidget(id,slot,layoutID,home,old)
+    local x,y=H.defaultPosition(slot)
+    local widget={id=id,slot=slot,home=home,x=x,y=y,
+        scale=slot and (layoutID=="ansi" and .7 or .85) or 1,opacity=1}
+    for _,key in ipairs({"x","y","scale","opacity"}) do
+        if old and type(old[key])=="number" then widget[key]=old[key] end
+    end
+    return widget
+end
+function H.migrateWidgets(account,layoutID,separate)
+    local old=account.views[layoutID] or {}
+    if old.widgets then return end
+    local group={widgets={},owners={},nextID=1}
+    if separate then
+        local shown=old.shown or {true,true}
+        for n=1,#H.layers do
+            if n==1 or shown[n] then
+                group.widgets[#group.widgets+1]=makeWidget(n,n,layoutID,n,old.fixed and old.fixed[n])
+                if n~=1 then group.owners[n]=n end
+            end
+        end
+    else
+        group.widgets[1]=makeWidget("dynamic",nil,layoutID,1,old.dynamic)
+    end
+    -- Preserve the placement keys already saved in account, character and preset profiles.
+    account.views[layoutID]=group
+end
+function H.viewSettings(layoutID)
+    return H.db.views[layoutID]
+end
+function H.addWidget(layoutID)
+    local group=H.viewSettings(layoutID)
+    local id=group.nextID
+    group.nextID=id+1
+    local occupied={}
+    for _,widget in ipairs(group.widgets) do occupied[widget.slot or 1]=true end
+    local slot=2
+    while occupied[slot] do slot=slot+1 end
+    local widget=makeWidget("widget"..id,slot,layoutID)
+    group.widgets[#group.widgets+1]=widget
+    return widget
+end
+function H.ownsLayer(group,w,n)
+    return (group.owners[n] or group.widgets[1].id)==w.id
+end
+function H.widgetHome(group,w)
+    if w==group.widgets[1] then return 1 end
+    if w.home and H.ownsLayer(group,w,w.home) then return w.home end
+    for n=2,#H.layers do if H.ownsLayer(group,w,n) then return n end end
+end
+function H.widgetName(index)
+    return index==1 and "Base widget" or "Widget "..index
+end
+local summaryOrder={1,2,3,5,4,6,7,8}
+function H.widgetLayers(group,w)
+    local names={}
+    for _,n in ipairs(summaryOrder) do
+        if H.ownsLayer(group,w,n) then names[#names+1]=H.layers[n].name end
+    end
+    if #names==0 then return "Choose layers","Assign a modifier layer to show this widget on the HUD." end
+    local full=table.concat(names,", ")
+    local brief=#names<=2 and full or (names[1]..", "..names[2].." + "..(#names-2).." more")
+    return brief,"Displays "..full.."."
+end
+function H.toggleWidgetLayer(group,w,n)
+    if n==1 then return false end
+    local former=group.owners[n]
+    if w==group.widgets[1] or former==w.id then group.owners[n]=nil
+    else group.owners[n]=w.id end
+    for _,widget in ipairs(group.widgets) do widget.home=H.widgetHome(group,widget) end
+    return true
+end
+function H.removeWidget(group,index)
+    if index<=1 or not group.widgets[index] then return end
+    local id=table.remove(group.widgets,index).id
+    for n,owner in pairs(group.owners) do if owner==id then group.owners[n]=nil end end
 end
 function H.resetPositions()
-    local settings=H.viewSettings(H.db.layout)
-    settings.dynamic.x,settings.dynamic.y=H.defaultPosition()
-    for n,s in ipairs(settings.fixed) do
-        s.x,s.y=H.defaultPosition(n)
-    end
+    for _,w in ipairs(H.viewSettings(H.db.layout).widgets) do w.x,w.y=H.defaultPosition(w.slot) end
 end
 function H.current()
     local layout = H.layouts[H.db.layout]

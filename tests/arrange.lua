@@ -5,7 +5,7 @@ for file in io.lines("chocolatebars.toc") do
 end
 env.movementBindings={MOVEFORWARD={"W"}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
-H.db.layout="ansi"; H.db.mode="dynamic"
+H.db.layout="ansi"; env.widgetLayout(H,false)
 local function nativeCursor(...)
     assert(not env.cursor and not env.combat)
     env.cursor={...}
@@ -26,7 +26,7 @@ local ice={kind="spell",id=812}
 local function assigned(id,layer) return H.record(id)[layer or 1] end
 assert(H.put("F",1,flame) and H.put("J",2,ice) and H.apply())
 local function view(layer)
-    for v in pairs(H.editMode.handles) do if v.fixed==layer and v.root:IsShown() then return v end end
+    for v in pairs(H.editMode.handles) do if env.legacyWidgetID(v)==layer and v.root:IsShown() then return v end end
     error("Missing view")
 end
 local function key(id,layer)
@@ -116,7 +116,7 @@ press(view().arrange); start("J"); EventRegistry.callbacks["EditMode.Enter"]()
 release("J","K"); assert(not H.arranging and not assigned("K")); EventRegistry.callbacks["EditMode.Exit"]()
 
 -- Each fixed HUD has its own destination layer, independent of physical modifiers.
-H.db.mode="fixed"; assert(H.apply()); press(view(1).arrange)
+env.widgetLayout(H,true); assert(H.apply()); press(view(1).arrange)
 start("J",1); release("J","G",1,2)
 assert(not assigned("J") and assigned("G",2)==ice and assigned("G")==ice)
 assert(view(1).arrange.icon.texCoord[1]==.5 and view(2).arrange.icon.texCoord[1]==.5)

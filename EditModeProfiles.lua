@@ -70,10 +70,10 @@ function P.group()
     if account~=H.db or character~=H.char then P.refresh() end
     return current or waiting
 end
-function P.placement(settings,fixed,write)
+function P.placement(settings,write)
     local group=P.group()
     if not group then return settings end
-    local key=H.db.layout..":"..(fixed or "dynamic")
+    local key=H.db.layout..":"..settings.id
     local p=group[key]
     if group==waiting then
         if not p and not write then return settings end

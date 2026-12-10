@@ -60,6 +60,22 @@ local child=panel.cells[1]
 local _,message=child:flyoutPre("LeftButton",false)
 child:flyoutPost("LeftButton",false,message); assert(not panel:IsShown())
 env.combat=false
+-- Preload the keyboard launcher on the key in the owning widget, even when
+-- its default currently displays Shift and the flyout lives on Ctrl.
+local group=H.viewSettings("left")
+local side=H.addWidget("left")
+H.toggleWidgetLayer(group,side,2); H.toggleWidgetLayer(group,side,3)
+assert(H.put("F",3,{kind="flyout",id=90})); assert(H.apply())
+local ctrlLaunch=env.overrides["CTRL-F"].target.attrs["*clickbutton1"]
+local ctrlAnchor=ctrlLaunch:GetFrameRef("anchor")
+assert(ctrlAnchor.widget.settings==side and ctrlAnchor.key.id=="F" and ctrlAnchor.displayLayer==2)
+env.mods=2; env.event("MODIFIER_STATE_CHANGED")
+assert(ctrlAnchor.displayLayer==3)
+env.combat=true
+ctrlLaunch:flyoutPre("LeftButton",false)
+assert(panel:IsShown() and panel:GetParent()==ctrlAnchor)
+ctrlLaunch:flyoutPre("LeftButton",false)
+env.combat=false; env.mods=0; env.event("MODIFIER_STATE_CHANGED")
 for _,a in ipairs({{"equipmentset","Fishing","equipmentset","Fishing"},{"item",71,"toy",71},{"mount",21,"spell",521}}) do
     env.cursor={a[1],a[2]}; assert(H.receiveCursor("G",1))
     local b=env.overrides.G.target
@@ -101,9 +117,9 @@ function SecureCmdOptionParse(options)
     return parse and parse(options)
 end
 C_Spell.GetSpellIDForSpellIdentifier=function(name) if name=="Test Spell" then return 800 end end
-assert(H.put("G",1,{kind="macro",id="Buff"})); H.db.mode="fixed"; assert(H.apply())
+assert(H.put("G",1,{kind="macro",id="Buff"})); env.widgetLayout(H,true); assert(H.apply())
 local base
-for v in pairs(H.editMode.handles) do if v.fixed==1 then base=v end end
+for v in pairs(H.editMode.handles) do if env.legacyWidgetID(v)==1 then base=v end end
 local g
 for _,b in ipairs(base.tiles) do if b.key.id=="G" then g=b end end
 assert(g.displaySpellID==800); g.scripts.OnEnter(g); assert(GameTooltip.tooltipSpell==800)

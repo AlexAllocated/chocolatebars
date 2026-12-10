@@ -31,7 +31,7 @@ env.pick(12,{"spell",0,0,810}); env.slots[12]={kind="item",id=45}
 press(tile("K5",1).dropTarget)
 assert(env.cursor and env.slots[12].id==45 and not H.record("K5")[1])
 env.cursor=nil; env.event("CURSOR_CHANGED")
-H.db.mode="fixed"; H.changed()
+env.widgetLayout(H,true); H.changed()
 env.cursor={"spell",1,0,810}; env.event("CURSOR_CHANGED")
 press(tile("K1",2).dropTarget)
 assert(H.record("K1")[2].id==810)
@@ -78,8 +78,8 @@ env.cursor={"spell",1,0,0}; press(H.editor.drop,"OnReceiveDrag")
 assert(H.record("K6")[1].id==810 and not env.cursor)
 H.editor.appearanceTab.scripts.OnClick(); assert(H.editor.appearance:IsShown() and not H.editor.controls:IsShown())
 local E=H.editor
-assert(not E.controlSelectors:IsVisible() and E.viewLayerChoice:IsVisible() and E.visible:IsVisible())
-assert(E.bg:GetParent()==E.mode:GetParent() and E.visible:GetParent()~=E.bg:GetParent())
+assert(not E.controlSelectors:IsVisible() and E.viewLayerChoice:IsVisible())
+assert(E.bg:GetParent()==E.scope:GetParent() and E.layerWrapper:GetParent()~=E.bg:GetParent())
 -- Check the actual hitboxes and sibling labels, including the opacity slider.
 local function checkPanelLayout(panel)
     local children={}
@@ -108,28 +108,28 @@ local function menuChoice(button,index)
     press(button); press(E.menuRows[index])
 end
 menuChoice(E.viewLayerChoice,2)
+press(E.widgetTab); press(E.widgetRows[2]); checkPanelLayout(E.widgetDetails)
 local viewSliders={}
 for _,f in ipairs(env.all) do if f.kind=="Slider" and f:GetParent()==E.viewSliders then viewSliders[#viewSliders+1]=f end end
 viewSliders[2]:SetValue(.65)
 local deviceSettings=H.viewSettings("tartarus")
-assert(deviceSettings.fixed[2].opacity==.65 and deviceSettings.fixed[1].opacity==1)
-press(E.visible); assert(not deviceSettings.shown[2] and deviceSettings.shown[1])
-press(E.visible); assert(deviceSettings.shown[2])
-menuChoice(E.viewLayerChoice,1); assert(viewSliders[2].value==1)
-menuChoice(E.viewLayerChoice,2); assert(viewSliders[2].value==.65)
+assert(deviceSettings.widgets[2].opacity==.65 and deviceSettings.widgets[1].opacity==1)
+press(E.widgetLayers[2]); assert(not deviceSettings.owners[2]); press(E.widgetLayers[2]); assert(deviceSettings.owners[2]==2)
+press(E.widgetRows[1]); assert(viewSliders[2].value==1); press(E.widgetRows[2]); assert(viewSliders[2].value==.65)
+press(E.appearanceTab)
 press(E.bg)
 assert(not H.db.artwork and not tile("K1",1).baked and not tile("K1",2).baked)
 assert(not E.palm.enabled and E.viewLayerChoice.caption:GetText()=="Shift")
 press(E.controlTab)
 assert(E.controlSelectors:IsVisible() and not E.art.shell:IsShown() and not E.keys[1].baked)
-press(E.appearanceTab); menuChoice(E.appearanceDevice,2); menuChoice(E.mode,1)
+press(E.appearanceTab); menuChoice(E.appearanceDevice,2)
 checkPanelLayout(E.scope:GetParent())
 checkPanelLayout(E.layerWrapper:GetParent())
-assert(E.viewLayerChoice:IsVisible() and E.layerFlavor:IsVisible() and not E.visible:IsVisible() and E.sharedViewHint:IsVisible())
+assert(E.viewLayerChoice:IsVisible() and E.layerFlavor:IsVisible())
 assert(not tile("1",1).baked and E.viewTitle:GetText()=="Layer settings")
 assert(E.bg.switch.tex==H.ui.media.."ToggleOff")
 press(E.bg); assert(H.db.artwork and tile("1",1).baked)
-menuChoice(E.mode,2); menuChoice(E.appearanceDevice,1); menuChoice(E.viewLayerChoice,1)
+menuChoice(E.appearanceDevice,1); menuChoice(E.viewLayerChoice,1)
 assert(tile("K1",1).baked and tile("K1",2).baked and E.palm.enabled)
 env.combat=true; env.event("PLAYER_REGEN_DISABLED"); press(E.bg)
 assert(H.pending and not H.db.artwork and tile("K1",1).baked and tile("K1",2).baked)
@@ -139,7 +139,7 @@ press(E.bg)
 env.editActive=true; env.snap=true
 EventRegistry.callbacks["EditMode.Enter"]()
 local base,shift
-for v in pairs(H.editMode.handles) do if v.fixed==1 then base=v elseif v.fixed==2 then shift=v end end
+for v in pairs(H.editMode.handles) do if env.legacyWidgetID(v)==1 then base=v elseif env.legacyWidgetID(v)==2 then shift=v end end
 assert(base.handle:IsShown() and shift.handle:IsShown())
 -- Edit each fixed view independently and keep the same center, regardless of scale.
 local size=base.root:GetScale()
@@ -179,22 +179,22 @@ env.combat=false; env.event("PLAYER_REGEN_ENABLED")
 -- Old layouts have position-only entries. The Appearance slider and Edit Mode
 -- should edit the same view while the other hand/layer retains its own scale.
 env.editActive=false; EventRegistry.callbacks["EditMode.Exit"]()
-H.db.mode="dynamic"; H.db.layout="left"; assert(H.apply())
+env.widgetLayout(H,false); H.db.layout="left"; assert(H.apply())
 H.db.positions.Raid["left:dynamic"]={x=.48,y=.28}
 env.event("EDIT_MODE_LAYOUTS_UPDATED")
 local dynamic
-for v in pairs(H.editMode.handles) do if v.root:IsShown() and not v.fixed then dynamic=v end end
+for v in pairs(H.editMode.handles) do if v.root:IsShown() and not env.legacyWidgetID(v) then dynamic=v end end
 assert(dynamic.root:GetScale()==dynamic.settings.scale)
-H.openEditor("F",1); H.editor.appearanceTab.scripts.OnClick()
+H.openEditor("F",1); H.editor.widgetTab.scripts.OnClick()
 local sizeSlider
-for _,frame in ipairs(env.all) do if frame.kind=="Slider" then sizeSlider=frame; break end end
+for _,frame in ipairs(env.all) do if frame.kind=="Slider" and frame:GetParent()==E.viewSliders then sizeSlider=frame; break end end
 sizeSlider:SetValue(1.15); assert(dynamic.root:GetScale()==1.15)
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
 dynamic.handle.scripts.OnMouseDown(dynamic.handle,"LeftButton"); press(dynamic.larger)
 assert(dynamic.root:GetScale()==1.2 and H.viewPosition(dynamic).x==.48)
 H.refreshEditor(); assert(sizeSlider.value==1.2)
-H.setViewScale(dynamic.settings,nil,2); assert(not dynamic.larger.enabled and dynamic.root:GetScale()==1.5)
-H.setViewScale(dynamic.settings,nil,.2); assert(not dynamic.smaller.enabled and dynamic.root:GetScale()==.5)
+H.setViewScale(dynamic.settings,2); assert(not dynamic.larger.enabled and dynamic.root:GetScale()==1.5)
+H.setViewScale(dynamic.settings,.2); assert(not dynamic.smaller.enabled and dynamic.root:GetScale()==.5)
 env.hooks.RevertAllChanges(); assert(dynamic.root:GetScale()==1.15)
 env.nativeLayout=nil; env.event("EDIT_MODE_LAYOUTS_UPDATED")
 press(dynamic.larger); assert(dynamic.settings.scale==1.05)

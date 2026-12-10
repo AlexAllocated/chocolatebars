@@ -41,7 +41,7 @@ end
 env.movementBindings={MOVEFORWARD={"W"}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.db.theme=="chocolate" and H.db.wrapped)
-H.db.layout="ansi"; H.db.mode="fixed"
+H.db.layout="ansi"; env.widgetLayout(H,true)
 assert(H.put("F",1,{kind="spell",id=810}) and H.apply())
 local binding=env.overrides.F.target
 local E=H.editor
@@ -55,7 +55,7 @@ local function tile(view,id)
 end
 local views={}
 for view in pairs(H.editMode.handles) do
-    if view.root:IsVisible() then views[view.fixed]=view end
+    if view.root:IsVisible() then views[env.legacyWidgetID(view)]=view end
 end
 assert(views[1] and views[2])
 local held=tile(views[1],"F")

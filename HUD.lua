@@ -247,8 +247,8 @@ function H.styleTile(b,action,command,selected,lit,binding)
 end
 
 local dropActive
-local function receive(b,fixed)
-    local layer=fixed or H.layerNow()
+local function receive(b)
+    local layer=b.widget.routes[H.layerNow()]
     local ok,msg=H.receiveCursor(b.key.id,layer)
     H.feedback(msg,ok)
     H.refreshDropTargets(true)
@@ -339,8 +339,8 @@ local function makeView()
         return "Click the closed padlock outside combat and Edit Mode to unlock ability arrangement. Drag an ability to an empty key to move it, or onto another ability to swap them. Drag off the layer and right-click to remove it."
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
-    header:SetScript("OnClick",function() H.openEditor(nil,v.fixed) end)
-    ui.help(header,"ChocolateBars settings","Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls to edit assignments, or Appearance to customize the HUD and enter Edit Mode.")
+    header:SetScript("OnClick",function() H.openEditor(nil,v.displayLayer) end)
+    ui.help(header,"ChocolateBars settings","Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls for mappings, Widgets for layer groups and placement, and Appearance for flavors and wrappers.")
     return v
 end
 local function paintTile(b,layer,stance,force)
@@ -367,7 +367,8 @@ function H.refreshHUD(force)
     wipe(rangeTiles)
     for _,v in ipairs(views) do
         if v.root:IsShown() then
-            local layer=v.fixed or active
+            local layer=v.routes[active]
+            v.displayLayer=layer
             ui.showDeviceLayer(v.root,layer)
             local stance=layer==1 and currentStance or 0
             local isActive=layer==active
@@ -393,16 +394,20 @@ function H.refreshHUD(force)
 end
 function H.hudAnchor(id,layer)
     for _,v in ipairs(views) do
-        if v.root:IsShown() and (not v.fixed or v.fixed==layer) then
+        if v.root:IsShown() and v.routes[layer]==layer then
             for _,b in ipairs(v.tiles) do if b:IsShown() and b.key.id==id then return b end end
         end
     end
     for _,v in ipairs(views) do if v.root:IsShown() then return v.root end end
 end
-local function setupView(v,layout,s,fixed,pressInputs)
+local function setupView(v,layout,group,s,index,home,pressInputs)
     local root,deck=v.root,v.deck
-    v.settings,v.fixed=s,fixed
-    ui.showDeviceLayer(root,fixed or H.layerNow())
+    if v.settings~=s then H.releaseEditView(v) end
+    v.settings=s
+    v.widgetName=H.widgetName(index)
+    v.routes={}
+    for n=1,#H.layers do v.routes[n]=H.ownsLayer(group,s,n) and n or home end
+    ui.showDeviceLayer(root,v.routes[H.layerNow()])
     local height=H.deviceHeight(layout)
     deck:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+20)
@@ -416,11 +421,11 @@ local function setupView(v,layout,s,fixed,pressInputs)
             b:SetScript("OnEnter",tooltip)
             b:SetScript("OnLeave",function() GameTooltip:Hide() end)
             b:HookScript("OnClick",function(self,button,down)
-                if button=="RightButton" and not down then H.openEditor(self.key.id,v.fixed or H.layerNow()) end
+                if button=="RightButton" and not down then H.openEditor(self.key.id,v.routes[H.layerNow()]) end
             end)
             local function place()
                 if H.dropAbilityOn(b) then return end
-                if GetCursorInfo() then receive(b,v.fixed) end
+                if GetCursorInfo() then receive(b) end
             end
             b:SetScript("OnReceiveDrag",place)
             local target=CreateFrame("Button",nil,b)
@@ -434,11 +439,11 @@ local function setupView(v,layout,s,fixed,pressInputs)
             target:SetScript("OnClick",function(_,button)
                 if button=="RightButton" then
                     if H.isDraggingAbility() then H.cancelAbilityDrag()
-                    elseif not GetCursorInfo() then H.openEditor(b.key.id,v.fixed or H.layerNow()) end
+                    elseif not GetCursorInfo() then H.openEditor(b.key.id,v.routes[H.layerNow()]) end
                 else place() end
             end)
             target:SetScript("OnEnter",function()
-                local layer=v.fixed or H.layerNow()
+                local layer=v.routes[H.layerNow()]
                 local locked=b.displayMove
                 b.rim:SetShown(not locked)
                 if H.isDraggingAbility() then return end
@@ -449,13 +454,14 @@ local function setupView(v,layout,s,fixed,pressInputs)
                 GameTooltip:SetText(locked and b.displayMove[2] or hint)
                 ui.tooltipLine(locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,"hudAccent")
                 if arranging and b.displayAction then ui.tooltipLine("Drag to move or swap. Right-click off the layer to remove.","hudMuted")
-                elseif not locked and not v.fixed and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
+                elseif not locked and v.routes[1]==1 and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
                 GameTooltip:Show()
             end)
             target:SetScript("OnLeave",function() b.rim:Hide(); GameTooltip:Hide() end)
             target:Hide(); b.dropTarget=target
             v.tiles[i]=b
         end
+        b.widget=v
         b.baked=H.db.artwork
         b.pressInput=pressInputs[k.id]; b.wheelUntil=0
         b.displayLayer=nil
@@ -463,7 +469,8 @@ local function setupView(v,layout,s,fixed,pressInputs)
         b.temporaryIndices={}
         b:SetAttribute("hc-has-temp",nil)
         for n,layer in ipairs(H.layers) do
-            local shown=fixed or n
+            local shown=v.routes[n]
+            b:SetAttribute(layer.prefix.."hc-base1",shown==1)
             local token=H.live.inputs[k.id]
             local owned=r[shown] or (shown==1 and r.hasStanceAction)
             local index=owned and H.specialIndex(token and H.layers[shown].prefix:upper()..token,r.temporarySlots and r.temporarySlots[shown])
@@ -471,8 +478,9 @@ local function setupView(v,layout,s,fixed,pressInputs)
             H.prepareTemporaryClick(b,layer.prefix,index)
             H.setAction(b,layer.prefix,r[shown])
         end
-        H.setStanceActions(b,(not fixed or fixed==1) and r.stances or nil,not fixed)
-        H.placeTile(b,deck,k,unit,fixed)
+        b:SetAttribute("hc-widget",true)
+        H.setStanceActions(b,home==1 and r.stances or nil)
+        H.placeTile(b,deck,k,unit)
     end
     for i=#layout.keys+1,#v.tiles do v.tiles[i]:Hide() end
     root:Show(); H.editView(v)
@@ -497,18 +505,17 @@ end
 function H.layoutHUD(layout,settings)
     local used=0
     local pressInputs=H.pressInputs(layout,H.live.inputs)
-    local function show(s,fixed)
-        used=used+1
-        views[used]=views[used] or makeView()
-        setupView(views[used],layout,s,fixed,pressInputs)
-    end
     if H.db.enabled then
-        if H.db.mode=="dynamic" then show(settings.dynamic)
-        else
-            for n=1,8 do if settings.shown[n] then show(settings.fixed[n],n) end end
+        for i,w in ipairs(settings.widgets) do
+            local home=H.widgetHome(settings,w)
+            if home then
+                used=used+1
+                views[used]=views[used] or makeView()
+                setupView(views[used],layout,settings,w,i,home,pressInputs)
+            end
         end
     end
-    for i=used+1,#views do views[i].root:Hide() end
+    for i=used+1,#views do H.releaseEditView(views[i]); views[i].root:Hide() end
     H.refreshHUD(true)
     H.refreshDropTargets(true)
     H.updateArrangeButtons()

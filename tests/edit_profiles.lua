@@ -17,7 +17,7 @@ HandCasterDB={layout="left",locked=false,positions={Raid={["left:dynamic"]={x=.4
     ["preset:1"]={["left:dynamic"]={x=.15,y=.25,scale=1.1}}}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function view(fixed)
-    for v in pairs(H.editMode.handles) do if v.root:IsShown() and v.fixed==fixed then return v end end
+    for v in pairs(H.editMode.handles) do if v.root:IsShown() and env.legacyWidgetID(v)==fixed then return v end end
     error("Missing view")
 end
 local function near(a,b) return math.abs(a-b)<.000001 end
@@ -28,20 +28,20 @@ local function check(v,x,y,scale)
 end
 local function set(v,x,y,scale)
     H.saveViewPosition(v,x*UIParent:GetWidth(),y*UIParent:GetHeight())
-    H.setViewScale(v.settings,v.fixed,scale)
+    H.setViewScale(v.settings,scale)
 end
 local dynamic=view()
 assert(H.db.locked==nil and not dynamic.header.scripts.OnDragStart and not dynamic.header.scripts.OnDragStop)
 -- An appearance edit before layout data arrives must not leak to other profiles
 -- or overwrite the active profile's already-saved coordinates.
-H.setViewScale(dynamic.settings,nil,.8)
+H.setViewScale(dynamic.settings,.8)
 assert(dynamic.settings.scale==1)
 raw={activeLayout=4,layouts={raid,personal}}
 env.event("EDIT_MODE_LAYOUTS_UPDATED")
 check(dynamic,.42,.52,.8)
-H.openEditor(); H.editor.appearanceTab.scripts.OnClick()
+H.openEditor(); H.editor.widgetTab.scripts.OnClick()
 local sizeSlider
-for _,f in ipairs(env.all) do if f.kind=="Slider" then sizeSlider=f; break end end
+for _,f in ipairs(env.all) do if f.kind=="Slider" and f:GetParent()==H.editor.viewSliders then sizeSlider=f; break end end
 raw.activeLayout=5; env.event("EDIT_MODE_LAYOUTS_UPDATED")
 check(dynamic,.5,.24,1); assert(sizeSlider.value==1)
 set(dynamic,.7,.61,1.3); assert(H.char.positions.Raid["left:dynamic"].scale==1.3)
@@ -68,7 +68,7 @@ assert(not dynamic.drag and not handle.scripts.OnUpdate)
 handle.scripts.OnDragStop(handle); check(dynamic,.7,.61,1.3)
 raw.activeLayout=4; env.event("EDIT_MODE_LAYOUTS_UPDATED"); check(dynamic,.42,.52,.8)
 env.editActive=false; EventRegistry.callbacks["EditMode.Exit"]()
-H.db.mode="fixed"; H.apply()
+env.widgetLayout(H,true); H.apply()
 local base,shift=view(1),view(2)
 set(base,.32,.44,.65); set(shift,.68,.57,1.4)
 raw.activeLayout=5; env.event("EDIT_MODE_LAYOUTS_UPDATED")
@@ -85,7 +85,7 @@ EventRegistry.callbacks["EditMode.Exit"](); env.editActive=false
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 raw.activeLayout=5; env.event("PLAYER_SPECIALIZATION_CHANGED","player")
 check(base,.32,.44,.65); assert(H.pending)
-H.setViewScale(base.settings,1,1.05)
+H.setViewScale(base.settings,1.05)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
 check(base,.24,.35,1.05)
 raw.activeLayout=4; env.event("EDIT_MODE_LAYOUTS_UPDATED")

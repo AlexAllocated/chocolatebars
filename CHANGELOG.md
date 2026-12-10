@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.0-dev
+
+- Added a Widgets tab. Base and unassigned layers share the permanent Base widget. Additional widgets can own one or more exact modifier layers and display a chosen default while inactive.
+- Widget position and size follow each Blizzard Edit Mode profile. Existing changing and separate displays migrate with their placements and assignments.
+
 ## 0.5.5-dev
 
 - Unwrapped keyboards have a narrow chocolate rim around the playable keys. The extra chocolate along the left edge appears only with the wrapper.

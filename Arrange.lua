@@ -149,7 +149,7 @@ function H.dropAbilityOn(tile,releaseLayer)
     if (from.cursor or cursor) and not H.sameCursorPayload(from.cursor,cursor) then return true end
     if not tile or not tile:IsVisible() or not currentSource(from) then return true end
     local layout,inputs,records=H.current()
-    local layer=tile.fixedLayer or releaseLayer or H.layerNow()
+    local layer=tile.fixedLayer or tile.widget.routes[releaseLayer or H.layerNow()]
     local stance=layer==1 and (tile.fixedLayer and tile.displayStance or H.currentStance()) or 0
     if from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
     local ok,why=H.canAssign(layout,inputs,records,from.id,from.layer)

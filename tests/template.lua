@@ -198,7 +198,7 @@ assert(H.put("H",1,nil,3402))
 assert(H.apply())
 local function tile(id,fixed)
     for v in pairs(H.editMode.handles) do
-        if v.root:IsShown() and v.fixed==fixed then
+        if v.root:IsShown() and env.legacyWidgetID(v)==fixed then
             for _,t in ipairs(v.tiles) do if t:IsShown() and t.key.id==id then return t end end
         end
     end
@@ -227,10 +227,30 @@ for _,edge in ipairs({true,false}) do
     end
 end
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
-env.stanceSlot=1; H.db.mode="fixed"; assert(H.apply())
+env.stanceSlot=1; env.widgetLayout(H,true); assert(H.apply())
 env.mods=1; env.event("MODIFIER_STATE_CHANGED")
 verify(tile("F",1),false,"item","item:77")
 verify(tile("F",2),false,"spell",7001)
+-- Mix Shift and Ctrl on a secondary widget. Mouse clicks use the
+-- shown layer even on the dimmed widget, including Base stance actions.
+local group=H.viewSettings(H.db.layout)
+H.toggleWidgetLayer(group,group.widgets[2],3)
+assert(H.put("F",3,{kind="spell",id=7301}))
+assert(H.put("F",5,{kind="spell",id=7501}))
+assert(H.apply())
+env.combat=true
+for n=1,#H.layers do
+    env.mods=n-1; env.event("MODIFIER_STATE_CHANGED")
+    local primary,side=tile("F",1),tile("F",2)
+    local baseShown=(n==2 or n==3) and 1 or n
+    local secondaryShown=n==3 and 3 or 2
+    assert(primary.displayLayer==baseShown and side.displayLayer==secondaryShown)
+    if baseShown==1 then verify(primary,false,"item","item:77")
+    elseif baseShown==5 then verify(primary,false,"spell",7501)
+    else verify(primary,false,nil) end
+    verify(side,false,"spell",secondaryShown==3 and 7301 or 7001)
+end
+env.combat=false; env.mods=1
 assert(H.put("F",1,{kind="spell",id=3401},3402)); assert(H.apply())
 local prior=selections
 click(tile("F",1),false)
@@ -253,7 +273,7 @@ C_Spell.IsSpellHelpful=function(value) return value=="Party Blessing(Rank 1)" or
 C_Spell.IsSpellHarmful=function(value) return value==9102 or value==9103 end
 C_Item.IsHelpfulItem=function(value) return value=="item:77" end
 C_Item.IsHarmfulItem=function() return false end
-env.stanceSlot=0; env.mods=0; H.db.mode="dynamic"
+env.stanceSlot=0; env.mods=0; env.widgetLayout(H,false)
 for layer,a in ipairs({{kind="spell",id=9101},{kind="spell",id=9102},{kind="item",id=77},{kind="macro",id="Buff"}}) do
     assert(H.put("B",layer,a))
 end
@@ -265,7 +285,7 @@ end
 local function checkCast(layer,kind,id,unit)
     env.mods=layer-1; env.event("MODIFIER_STATE_CHANGED")
     local target=assert(env.overrides[H.layers[layer].prefix:upper().."B"]).target
-    local view=assert(tile("B",H.db.mode=="fixed" and layer or nil))
+    local view=assert(tile("B",type(H.viewSettings(H.db.layout).widgets[1].id)=="number" and layer or nil))
     for _,button in ipairs({target,view}) do
         verify(button,button==target,kind,id)
         local result=results[#results]
@@ -301,7 +321,7 @@ hovered="party2"; checkCast(1,"spell",9101,nil)
 env.mouseoverModifier="SHIFT"; mouseover(true); env.event("UPDATE_BINDINGS")
 checkCast(1,"spell",9101,nil)
 hovered="enemy"; checkCast(2,"spell",9102,"mouseover")
-H.db.mode="fixed"; assert(H.apply()); checkCast(2,"spell",9102,"mouseover")
+env.widgetLayout(H,true); assert(H.apply()); checkCast(2,"spell",9102,"mouseover")
 env.mouseoverModifier="NONE"; env.event("UPDATE_BINDINGS")
 hovered="party2"; checkCast(1,"spell",9101,"mouseover")
 print(("Passed %d dispatch scenarios through exported secure template (%s)."):format(count,export))
