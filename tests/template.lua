@@ -13,8 +13,11 @@ local function lookup(f,prefix,name,suffix)
 end
 function GetFrameMetatable() return {__index={GetAttribute=lookup}} end
 local keydown,modified=false,nil
-function GetCVarBool(name) return name=="ActionButtonUseKeyDown" and keydown end
-function IsModifiedClick(name) return name==modified end
+local getCVar=GetCVarBool
+function GetCVarBool(name) return name=="ActionButtonUseKeyDown" and keydown or getCVar(name) end
+function IsModifiedClick(name)
+    return name==modified or (name=="MOUSEOVERCAST" and GetModifiedClick(name)=="SHIFT" and IsShiftKeyDown())
+end
 function UnitCanAttack() return false end
 function UnitCanAssist() return true end
 function SpellCanTargetItem() return false end
@@ -25,7 +28,7 @@ function securecallfunction(fn,...) return fn(...) end
 function RunMacro(name) results[#results+1]={kind="macro",id=name} end
 function SecureCmdItemParse(name) return name end
 C_Item.IsEquippableItem=function() return false end
-function SecureCmdUseItem(name) results[#results+1]={kind="item",id=name} end
+function SecureCmdUseItem(name,bag,slot,unit) results[#results+1]={kind="item",id=name,unit=unit} end
 dofile(export)
 H.reindexMacros()
 local b=CreateFrame("Button",nil,UIParent,"SecureActionButtonTemplate")
@@ -41,7 +44,7 @@ for _,edge in ipairs({true,false}) do
         for _,route in ipairs({"keyboard","mouse"}) do
             local prior=#results
             for _,down in ipairs({true,false}) do
-                SecureActionButton_OnClick(b,"LeftButton",down,route=="keyboard",route=="mouse")
+                env.dispatch(b,"LeftButton",down,route=="keyboard",route=="mouse")
             end
             if expected then
                 assert(#results==prior+1)
@@ -54,13 +57,13 @@ for _,edge in ipairs({true,false}) do
 end
 env.mods=1
 for _,case in ipairs({{"SELFCAST","player"},{"FOCUSCAST","focus"}}) do
-    modified=case[1]; SecureActionButton_OnClick(b,"LeftButton",false,true)
+    modified=case[1]; env.dispatch(b,"LeftButton",false,true)
     assert(results[#results].unit==case[2] and results[#results].id==99); count=count+1
 end
 modified=nil
 for n,l in ipairs(H.layers) do H.setAction(b,l.prefix,cases[2]) end
 for n=1,8 do
-    env.mods=n-1; SecureActionButton_OnClick(b,"LeftButton",false,false,true)
+    env.mods=n-1; env.dispatch(b,"LeftButton",false,false,true)
     assert(results[#results].id==99); count=count+1
 end
 -- Model the pre-existing F -> action-bar slot, dispatching the effective button
@@ -75,7 +78,7 @@ local function pressF(expected)
     local binding=env.overrides.F
     if binding then
         for _,down in ipairs({true,false}) do
-            SecureActionButton_OnClick(binding.target,binding.button,down,true,false)
+            env.dispatch(binding.target,binding.button,down,true,false)
         end
     elseif GetBindingAction("F",false)=="ACTIONBUTTON12" then
         CastSpellByID(env.slots[12].id)
@@ -138,7 +141,7 @@ assert(hud and hud.attrs.clickbutton1==StanceButton2)
 local target=env.overrides.F.target
 assert(target.attrs["*clickbutton1"]==StanceButton2 and not target.attrs["*spell1"])
 local function click(button,keyboard)
-    for _,edge in ipairs({true,false}) do SecureActionButton_OnClick(button,env.routedButton(button,"LeftButton",edge),edge,keyboard,not keyboard) end
+    for _,edge in ipairs({true,false}) do env.dispatch(button,"LeftButton",edge,keyboard,not keyboard) end
 end
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 for _,edge in ipairs({true,false}) do
@@ -233,4 +236,72 @@ local prior=selections
 click(tile("F",1),false)
 assert(selections==prior+1 and activeForm==3401)
 count=count+1
+-- Press a HandCaster key while a different party member is under the cursor.
+-- Feed the secure wrapper's unit into the client's spell/item dispatch, on
+-- both click edges and with changing dispositions during combat.
+local hovered="party2"
+local selected="party1"
+function UnitExists(unit) return unit~="mouseover" or hovered~=nil end
+function UnitHasVehicleUI() return false end
+function UnitCanAssist(_,unit) return unit~="mouseover" or hovered=="party2" end
+function UnitCanAttack(_,unit) return unit=="mouseover" and hovered=="enemy" end
+local getName,getRank,resolve=C_Spell.GetSpellName,C_Spell.GetSpellSubtext,C_Spell.GetSpellIDForSpellIdentifier
+C_Spell.GetSpellName=function(id) return id==9101 and "Party Blessing" or getName(id) end
+C_Spell.GetSpellSubtext=function(id) return id==9101 and "Rank 1" or getRank(id) end
+C_Spell.GetSpellIDForSpellIdentifier=function(name) return name=="Party Blessing(Rank 1)" and 9101 or resolve(name) end
+C_Spell.IsSpellHelpful=function(value) return value=="Party Blessing(Rank 1)" or value==9103 end
+C_Spell.IsSpellHarmful=function(value) return value==9102 or value==9103 end
+C_Item.IsHelpfulItem=function(value) return value=="item:77" end
+C_Item.IsHarmfulItem=function() return false end
+env.stanceSlot=0; env.mods=0; H.db.mode="dynamic"
+for layer,a in ipairs({{kind="spell",id=9101},{kind="spell",id=9102},{kind="item",id=77},{kind="macro",id="Buff"}}) do
+    assert(H.put("B",layer,a))
+end
+assert(H.put("B",1,{kind="spell",id=9103},3401) and H.apply())
+local function mouseover(enabled)
+    env.mouseoverEnabled=enabled
+    CVarCallbackRegistry.callbacks.enableMouseoverCast()
+end
+local function checkCast(layer,kind,id,unit)
+    env.mods=layer-1; env.event("MODIFIER_STATE_CHANGED")
+    local target=assert(env.overrides[H.layers[layer].prefix:upper().."B"]).target
+    local view=assert(tile("B",H.db.mode=="fixed" and layer or nil))
+    for _,button in ipairs({target,view}) do
+        verify(button,button==target,kind,id)
+        local result=results[#results]
+        assert(result.unit==unit,("Expected %s, got %s for %s"):format(tostring(unit),tostring(result.unit),tostring(id)))
+        assert(button:GetAttribute("unit")==nil,"mouseover unit leaked into a later click")
+        if unit=="mouseover" then assert(hovered and hovered~=selected) end
+    end
+end
+mouseover(true)
+env.combat=true; env.event("PLAYER_REGEN_DISABLED")
+for _,edge in ipairs({true,false}) do
+    keydown=edge; hovered="party2"
+    checkCast(1,"spell",9101,"mouseover")
+    checkCast(2,"spell",9102,nil)
+    checkCast(3,"item","item:77","mouseover")
+    checkCast(4,"macro","Buff",nil)
+    hovered="enemy"
+    checkCast(1,"spell",9101,nil)
+    checkCast(2,"spell",9102,"mouseover")
+    hovered=nil; checkCast(1,"spell",9101,nil)
+end
+-- The stance action determines whether the hover is eligible.
+env.stanceSlot=2; env.event("UPDATE_SHAPESHIFT_FORM"); hovered="enemy"
+checkCast(1,"spell",9103,"mouseover")
+env.stanceSlot=0; env.event("UPDATE_SHAPESHIFT_FORM")
+hovered="party2"; modified="SELFCAST"; checkCast(1,"spell",9101,"mouseover")
+hovered="enemy"; checkCast(1,"spell",9101,"player")
+modified="FOCUSCAST"; checkCast(1,"spell",9101,"focus"); modified=nil
+mouseover(false)
+env.combat=false; env.event("PLAYER_REGEN_ENABLED")
+hovered="party2"; checkCast(1,"spell",9101,nil)
+-- A configured mouseover modifier applies to the chosen layer's payload.
+env.mouseoverModifier="SHIFT"; mouseover(true); env.event("UPDATE_BINDINGS")
+checkCast(1,"spell",9101,nil)
+hovered="enemy"; checkCast(2,"spell",9102,"mouseover")
+H.db.mode="fixed"; assert(H.apply()); checkCast(2,"spell",9102,"mouseover")
+env.mouseoverModifier="NONE"; env.event("UPDATE_BINDINGS")
+hovered="party2"; checkCast(1,"spell",9101,"mouseover")
 print(("Passed %d dispatch scenarios through exported secure template (%s)."):format(count,export))

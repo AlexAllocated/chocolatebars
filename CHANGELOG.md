@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.18-dev
+
+- HandCaster spell and item keys respect WoW’s Mouseover Cast setting and modifier. Hover a party member and press a buff key to cast on them while keeping your current target.
+
 ## 0.2.17-dev
 
 - Choose Mapping brings spells, macros, carried bag items and WoW key bindings into one searchable Settings picker. Movement commands use the same picker on keyboard and captured Tartarus inputs.

@@ -63,16 +63,39 @@ end
 -- Virtual button suffixes let Blizzard dispatch the complete action (including
 -- a native stance-button click). The secure wrapper chooses a preloaded suffix
 -- on the physical click, including combat, without rewriting any bindings.
-local stanceHeader
-local selectStance=[[
-    if button=="LeftButton" then
-        local rule=self:GetAttribute("hc-stance-rule")
-        if rule then
-            local name=SecureCmdOptionParse(rule)
-            if name and name~="" then return name end
+local castHeader
+function H.refreshMouseoverCasting()
+    if not castHeader or InCombatLockdown() then return end
+    local modifier=GetCVarBool("enableMouseoverCast") and GetModifiedClick("MOUSEOVERCAST") or nil
+    if modifier~=castHeader:GetAttribute("hc-mouseover") then castHeader:SetAttribute("hc-mouseover",modifier) end
+end
+
+-- Blizzard's checkmouseovercast looks up an action-bar slot. These buttons
+-- cast a spell or item directly. Resolve that payload after selecting its
+-- form and let the secure click handler use the hovered unit for this click.
+local selectCast=[[
+    if button~="LeftButton" then return end
+    local rule=self:GetAttribute("hc-stance-rule")
+    if rule then
+        local name=SecureCmdOptionParse(rule)
+        if name and name~="" then button=name end
+    end
+    local modifier=control:GetAttribute("hc-mouseover")
+    if modifier and (modifier=="NONE" or IsModifiedClick("MOUSEOVERCAST")) and UnitExists("mouseover") then
+        local kind=self:GetEffectiveAttribute("type",button)
+        if kind=="spell" or kind=="item" then
+            local value=self:GetEffectiveAttribute(kind,button)
+            local helpful=kind=="spell" and IsSpellHelpful or IsHelpfulItem
+            local harmful=kind=="spell" and IsSpellHarmful or IsHarmfulItem
+            if value and ((PlayerCanAssist("mouseover") and helpful(value)) or (PlayerCanAttack("mouseover") and harmful(value))) then
+                self:SetAttribute("unit","mouseover")
+                return button,true
+            end
         end
     end
+    return button
 ]]
+local clearMouseover=[[self:SetAttribute("unit",nil)]]
 function H.setStanceActions(button,stances,dynamic)
     local prior=button.hcStances
     if not stances and not prior then return end
@@ -89,15 +112,15 @@ function H.setStanceActions(button,stances,dynamic)
             end
         end
     end
-    if #conditions>0 and not button.hcStanceWrapped then
-        stanceHeader=stanceHeader or CreateFrame("Frame",nil,UIParent,"SecureHandlerBaseTemplate")
-        SecureHandlerWrapScript(button,"OnClick",stanceHeader,selectStance)
-        button.hcStanceWrapped=true
-    end
     button:SetAttribute("hc-stance-rule",#conditions>0 and table.concat(conditions,"; ") or nil)
     button.hcStances=stances
 end
 function H.initSecureButton(b)
+    if not castHeader then
+        castHeader=CreateFrame("Frame",nil,UIParent,"SecureHandlerBaseTemplate")
+        H.refreshMouseoverCasting()
+    end
+    SecureHandlerWrapScript(b,"OnClick",castHeader,selectCast,clearMouseover)
     b:RegisterForClicks("AnyDown","AnyUp")
     b:SetAttribute("checkselfcast",true)
     b:SetAttribute("checkfocuscast",true)

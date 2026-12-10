@@ -114,6 +114,8 @@ function IsKeyDown(token,excludeBindingState)
 end
 function IsMouseButtonDown(name) return env.downKeys[name] or false end
 function GetCurrentKeyBoardFocus() return env.keyboardFocus end
+function GetCVarBool(name) return name=="enableMouseoverCast" and env.mouseoverEnabled or false end
+function GetModifiedClick(name) return name=="MOUSEOVERCAST" and (env.mouseoverModifier or "NONE") or "NONE" end
 function GetTime() return env.now or 0 end
 function IsShiftKeyDown() return env.mods%2==1 end
 function IsControlKeyDown() return math.floor(env.mods/2)%2==1 end
@@ -249,19 +251,44 @@ C_EventUtils={IsEventValid=function() return true end}
 local secret=setmetatable({},{__tostring=function() error("secret formatted") end})
 issecretvalue=function(v) return rawequal(v,secret) end
 -- Execute the addon's secure pre-click body with simulated macro conditions.
-function SecureHandlerWrapScript(button,script,header,body)
+function SecureHandlerWrapScript(button,script,header,body,after)
     assert(not env.combat and script=="OnClick" and not button.securePreClick)
-    local fn=assert(loadstring("return function(self,button,down) "..body.." end"))()
-    setfenv(fn,{SecureCmdOptionParse=function(rule)
+    local scope={control=header,SecureCmdOptionParse=function(rule)
         for condition,name in rule:gmatch("%[([^%]]+)%]%s*(%w+)") do
             local slot=tonumber(condition:match("form:(%d+)"))
             if GetShapeshiftForm()==slot and (not condition:match("nomod") or env.mods==0) then return name end
         end
-    end})
-    button.securePreClick=fn
+    end,
+        IsModifiedClick=function(name) return IsModifiedClick(name) end,
+        UnitExists=function(unit) return UnitExists(unit) end,
+        PlayerCanAssist=function(unit) return UnitCanAssist("player",unit) end,
+        PlayerCanAttack=function(unit) return UnitCanAttack("player",unit) end,
+        IsSpellHelpful=function(value) return C_Spell.IsSpellHelpful(value) end,
+        IsSpellHarmful=function(value) return C_Spell.IsSpellHarmful(value) end,
+        IsHelpfulItem=function(value) return C_Item.IsHelpfulItem(value) end,
+        IsHarmfulItem=function(value) return C_Item.IsHarmfulItem(value) end}
+    local handle={GetAttribute=function(_,name) return button:GetAttribute(name) end,
+        GetEffectiveAttribute=function(_,name,key) return SecureButton_GetModifiedAttribute(button,name,key) end,
+        SetAttribute=function(_,name,value) button.attrs[name]=value end}
+    local function snippet(code)
+        local fn=assert(loadstring("return function(self,button,down) "..code.." end"))()
+        setfenv(fn,scope)
+        return function(_,...) return fn(handle,...) end
+    end
+    button.securePreClick=snippet(body)
+    button.securePostClick=after and snippet(after)
 end
 function env.routedButton(button,name,down)
-    return button.securePreClick and button:securePreClick(name,down) or name
+    if button.securePreClick then
+        local route,message=button:securePreClick(name,down)
+        return route or name,message
+    end
+    return name
+end
+function env.dispatch(button,name,down,keyboard,mouse)
+    local route,message=env.routedButton(button,name,down)
+    SecureActionButton_OnClick(button,route,down,keyboard,mouse)
+    if message~=nil then button:securePostClick(message,route,down) end
 end
 function GetShapeshiftForm() return env.stanceSlot or 0 end
 function GetNumShapeshiftForms() return 0 end

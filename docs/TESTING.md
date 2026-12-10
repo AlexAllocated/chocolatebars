@@ -29,6 +29,10 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 3. Change a WoW movement binding to an already assigned visible key. Check the HUD and Settings diagram immediately. Change the binding back and verify the ability returns. Repeat with a captured Tartarus input and each keyboard half.
 4. Hover over the two-arrow HUD icon to check its tooltip, then click it. Drag to an empty key, then swap two occupied keys. Start a Base drag and hold Shift before dropping. Try dropping outside the HUD or onto a protected movement key. Confirm the original assignment survives both canceled drops. Click the gold checkmark and confirm the arrows return, then click the moved spell to cast. In separate views, drag between Base and Shift. Repeat on Forever and Retail.
 
+## Mouseover casting
+
+Enable **Mouseover Cast** in WoW’s Combat settings and choose **None** for its modifier. Target one player, hover a different friendly party frame, and press a HandCaster buff key. Verify the hovered player receives the buff and your selected target stays the same. Move the pointer off the frame and repeat to check normal targeting. Try a hostile spell over an enemy and a friendly unit. Repeat in combat. With Shift set as the mouseover modifier, check a spell assigned on the Shift layer. Disable Mouseover Cast and verify normal targeting resumes.
+
 ## HUD key presses
 
 Leave F empty in the full keyboard view. Hold F and W together, then release each separately. Check that each cap sinks while held and rises on release. The W arrow should travel with the cap, W should still move, and F should retain its WoW binding. Hold Shift and repeat with an assigned Shift+F. Watch the icon, label, and cooldown move together. In separate-layer mode only the active view should depress. Repeat with device artwork hidden. Repeat while typing in chat, on each keyboard half and with a captured Tartarus key and wheel binding.

@@ -69,6 +69,7 @@ local function start()
     H.refreshNativeBindings()
     H.watchPickups()
     H.watchCooldownNumbers()
+    CVarCallbackRegistry:RegisterCallback("enableMouseoverCast",H.refreshMouseoverCasting,H)
     registerCommands()
     H.registerEditor()
     H.registerEditMode()
@@ -99,11 +100,13 @@ local function onEvent(_,event,name)
             if name=="player" then H.queueLayoutRefresh() end
         elseif event=="CURSOR_CHANGED" then H.cursorChanged()
         elseif event=="UPDATE_BINDINGS" then
+            H.refreshMouseoverCasting()
             if H.refreshNativeBindings() then H.apply(); H.refreshEditor() end
         elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(false); H.refreshSpellBook()
         elseif event=="PLAYER_REGEN_DISABLED" then
             H.refreshMappingPicker(event); H.setArranging(false); H.cancelCapture(); H.endEditing()
         elseif event=="PLAYER_REGEN_ENABLED" then
+            H.refreshMouseoverCasting()
             H.refreshDropTargets(true)
             if H.pending then H.apply(); H.editor.notice="Combat ended. Settings applied."; H.refreshEditor() end
         elseif event=="UPDATE_SHAPESHIFT_FORM" or event=="UPDATE_SHAPESHIFT_FORMS" or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then
