@@ -25,6 +25,10 @@ local function arrow(b,command)
     assert(b.arrow.tex==H.ui.media.."Directions")
     assert(table.concat(b.arrow.texCoord,",")==table.concat({col/4,(col+1)/4,row/2,(row+1)/2},","))
 end
+local function normalKey(b)
+    assert(not b.displayMove and not b.displayAction and not b.arrow:IsShown() and b.legend:IsShown())
+    assert(b.legend:GetText()==b.keyLabel)
+end
 local function editorKey(id)
     for _,b in ipairs(H.editor.keys) do if b.key.id==id and b:IsShown() then return b end end
     error("Missing editor key "..id)
@@ -32,7 +36,17 @@ end
 local first={kind="spell",id=810}
 local second={kind="spell",id=812}
 local E=H.editor
-assert(not H.db.allowModifiedMovement and not next(env.overrides)) -- uncaptured Tartarus
+assert(not next(env.overrides)) -- uncaptured Tartarus
+local account,character=H.db,H.char
+for _,old in ipairs({false,true}) do
+    local migrated=H.openDB({allowModifiedMovement=old},{})
+    assert(migrated.allowModifiedMovement==nil and H.protectsMovement(1))
+    for n=2,#H.layers do assert(H.protectsMovement(n)==not old) end
+    migrated.movementLayers[5]=not migrated.movementLayers[5]
+    H.openDB(CopyTable(migrated),{})
+    for n=2,#H.layers do assert(H.protectsMovement(n)==migrated.movementLayers[n]) end
+end
+H.openDB(account,character)
 layout("ansi")
 for layer,l in ipairs(H.layers) do
     held(layer)
@@ -63,10 +77,19 @@ press(tile("F",1).dropTarget)
 assert(not env.cursor and env.slots[12]==second and H.record("F")[1].id==812)
 assert(not H.transfer("F",1,"W",1,"move") and H.record("F")[1].id==812)
 assert(not H.transfer("F",1,"W",2,"copy"))
-H.openEditor("W",2); assert(not E.choose.enabled); press(E.appearanceTab)
-press(E.modifiedMovement); assert(H.db.allowModifiedMovement)
-press(E.controlTab); assert(E.choose.enabled and E.drop.enabled and E.dropHint:GetText()=="Drop to replace on this layer")
-held(2); arrow(tile("W",2),"MOVEFORWARD")
+H.openEditor("W",1); press(E.appearanceTab)
+assert(not E.modifiedMovement:IsShown() and E.movementHint:GetText():match("Base"))
+press(E.layerChoice); press(E.menuRows[2])
+assert(E.modifiedMovement:IsShown() and E.modifiedMovement.switch.tex==H.ui.media.."ToggleOn")
+press(E.modifiedMovement); assert(not H.protectsMovement(2) and H.protectsMovement(3))
+assert(E.modifiedMovement.switch.tex==H.ui.media.."ToggleOff" and E.movementHint:GetText():match("Shift"))
+press(E.controlTab); assert(E.choose.enabled and E.drop.enabled and E.dropName:GetText()=="Drop an ability")
+assert(E.role.caption:GetText()=="Ability key"); normalKey(editorKey("W"))
+held(2); normalKey(tile("W",2)); normalKey(tile("D",2))
+assert(not env.overrides["SHIFT-W"] and not env.overrides["SHIFT-D"])
+held(3); arrow(tile("W",3),"MOVEFORWARD")
+held(4); arrow(tile("W",4),"MOVEFORWARD")
+held(2)
 env.cursor={"spell",0,0,810}; env.event("CURSOR_CHANGED"); press(tile("W",2).dropTarget)
 assert(H.record("W")[2].id==810 and not env.cursor and not tile("W",2).arrow:IsShown())
 assert(tile("W",2).attrs["shift-spell1"]==810 and env.overrides["SHIFT-W"].target.attrs["*spell1"]==810)
@@ -78,9 +101,12 @@ assert(not E.choose.enabled and H.record("W")[2].id==810 and not tile("W",2).att
 press(editorKey("W"),"OnDragStart"); assert(not H.dropAbilityOn(editorKey("F")))
 press(E.appearanceTab); press(E.modifiedMovement); press(E.controlTab)
 assert(tile("W",2).displayAction.id==810)
+assert(not H.transfer("F",1,"W",3,"copy"))
+H.openEditor("W",3); press(E.appearanceTab); press(E.modifiedMovement); press(E.controlTab)
 assert(H.transfer("F",1,"W",3,"copy") and H.apply())
 assert(env.overrides["CTRL-W"].target.attrs["*spell1"]==812)
 press(E.appearanceTab); press(E.modifiedMovement); press(E.controlTab)
+H.openEditor("W",2); press(E.appearanceTab); press(E.modifiedMovement); press(E.controlTab)
 
 -- Changing WoW's Forward binding masks a previously saved cast and restores the old key.
 local snapshot=H.live
@@ -113,9 +139,34 @@ arrow(tile("PADW",1),"STRAFELEFT"); assert(env.overrides["SHIFT-F10"].move=="STR
 H.db.mode="fixed"; H.changed()
 arrow(tile("K1",2),"MOVEFORWARD")
 H.openEditor("K1",2); press(E.appearanceTab); press(E.modifiedMovement)
+normalKey(tile("K1",2)); normalKey(tile("PADW",2))
+press(E.controlTab); normalKey(editorKey("PADW"))
+assert(tile("PADN",2).arrow:IsShown()) -- unmapped physical direction keeps its device artwork
 env.cursor={"spell",0,0,812}; env.event("CURSOR_CHANGED"); press(tile("K1",2).dropTarget)
 assert(H.record("K1")[2].id==812 and tile("K1",2).attrs.type1=="spell")
 arrow(tile("K1",1),"MOVEFORWARD"); assert(not env.overrides.UP)
-assert(H.put("PADW",3,second) and H.apply() and env.overrides["CTRL-F10"].target)
+assert(not H.put("PADW",3,second))
+assert(H.put("PADW",2,second) and H.apply() and env.overrides["SHIFT-F10"].target)
+assert(H.setMovement("PADW","TURNLEFT")); assert(H.apply())
+assert(tile("PADW",2).displayAction==second and env.overrides["CTRL-F10"].move=="TURNLEFT")
+H.openEditor("K1",2); press(E.appearanceTab)
+env.combat=true; env.event("PLAYER_REGEN_DISABLED"); press(E.modifiedMovement)
+assert(H.pending and H.protectsMovement(2) and tile("K1",2).displayAction.id==812)
+env.combat=false; env.event("PLAYER_REGEN_ENABLED"); arrow(tile("K1",2),"MOVEFORWARD")
+assert(H.record("K1")[2].id==812)
+-- Each exact modifier combination owns its switch, including modifier-only WoW bindings.
+layout("ansi"); H.db.mode="dynamic"; assert(H.apply())
+H.openEditor("W",2); press(E.appearanceTab)
+for n=2,#H.layers do
+    press(E.layerChoice); press(E.menuRows[n]); press(E.modifiedMovement); held(n)
+    if n==2 or n==3 then assert(tile("W",n).displayAction) else normalKey(tile("W",n)) end
+    if n==4 then
+        normalKey(tile("R",n))
+        env.cursor={"spell",0,0,812}; env.event("CURSOR_CHANGED"); press(tile("R",n).dropTarget)
+        assert(env.overrides["CTRL-SHIFT-R"].target.attrs["*spell1"]==812)
+    end
+    for other=1,#H.layers do assert(H.protectsMovement(other)==(other~=n)) end
+    press(E.modifiedMovement); arrow(tile("W",n),"MOVEFORWARD")
+end
 H.db.enabled=false; assert(H.apply() and not next(env.overrides))
-print("Passed native movement recognition, arrows, protected drops, modifier opt-in, rebinds, combat deferral and device switching.")
+print("Passed native movement recognition, arrows, protected drops, independent modifier-layer switches, migration, rebinds, combat deferral and device switching.")

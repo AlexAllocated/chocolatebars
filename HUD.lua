@@ -114,11 +114,13 @@ function H.placeTile(b,deck,k,size)
     b:Show()
 end
 
-function H.styleTile(b,action,move,selected,lit)
+function H.styleTile(b,action,command,selected,lit)
+    local move=H.moves[command]
+    b.displayMove=move
     b.rim:SetShown((selected or lit) and not b.wide)
     b.wideRim:SetShown((selected or lit) and b.wide)
     local direction
-    if move then direction=move.direction elseif not action then direction=b.dir end
+    if move then direction=move.direction elseif not action and command~=false then direction=b.dir end
     if direction then H.ui.setDirection(b.arrow,direction) end
     b.arrow:SetShown(direction~=nil); b.legend:SetShown(move~=nil or direction==nil)
     b.cap:SetShown(not b.baked)
@@ -177,8 +179,7 @@ local function tooltip(b)
     if b.key.pair and input=="Unmapped" then
         GameTooltip:AddLine("Paired direction when the device sends both cardinals.",.78,.8,.8,true)
     end
-    local locked=b.displayMove and H.protectsMovement(b.displayLayer,H.live.allowModifiedMovement)
-    GameTooltip:AddLine(locked and "Movement protected. Right-click to edit." or "Drop an action here. Right-click to edit.",.82,.74,.58)
+    GameTooltip:AddLine(b.displayMove and "Movement protected. Right-click to edit." or "Drop an action here. Right-click to edit.",.82,.74,.58)
     GameTooltip:Show()
 end
 local artFiles={tartarus="TartarusV2",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
@@ -266,12 +267,10 @@ local function paintTile(b,layer,stance,force)
     local a=H.cellAction(r,layer,stance)
     if a~=b.displayAction or (force and a) then H.paintAction(b,a) end
     b.displayLayer,b.displayAction,b.displayStance=layer,a,stance
-    local move=r and H.moves[r.moves[layer]]
-    b.displayMove=move
     local mod=H.modKeys[input or ""] or (not input and b.key.role)
     local mask=layer-1
     local on=mod=="SHIFT" and mask%2==1 or mod=="CTRL" and math.floor(mask/2)%2==1 or mod=="ALT" and mask>=4
-    H.styleTile(b,a,move,false,on)
+    H.styleTile(b,a,r and r.moves[layer],false,on)
 end
 function H.refreshHUD(force)
     if not H.live then return end
@@ -333,7 +332,7 @@ local function setupView(v,layout,s,fixed)
             end)
             target:SetScript("OnEnter",function()
                 local layer=v.fixed or H.layerNow()
-                local locked=b.displayMove and H.protectsMovement(layer,H.live.allowModifiedMovement)
+                local locked=b.displayMove
                 b.rim:SetShown(not locked)
                 if H.isDraggingAbility() then return end
                 GameTooltip:SetOwner(target,"ANCHOR_RIGHT")

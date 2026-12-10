@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.12-dev
+
+- Configure Modified movement keys separately for each modifier layer. Turn it off to show ordinary key labels and accept ability drops. Turning it back on restores movement and preserves the assigned abilities.
+- Migrate the previous global preference to all seven modifier layers. Base movement stays protected.
+
 ## 0.2.11-dev
 
 - Save complete view positions and scales per Blizzard Edit Mode profile, including account, character and preset layouts. Restore placements on manual and specialization-driven switches, and carry them through layout copies and renames.

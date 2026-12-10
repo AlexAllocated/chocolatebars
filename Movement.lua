@@ -41,13 +41,16 @@ function H.refreshMovementBindings()
     return false
 end
 
-function H.protectsMovement(layer,allowModified)
-    return layer==1 or not allowModified
+function H.protectsMovement(layer)
+    return layer==1 or H.db.movementLayers[layer]
 end
 
 function H.movementAt(record,token,layer)
     local native=H.nativeMovement[token]
-    return (record and record.move) or (native and (native[layer] or native[1]))
+    local command=(record and record.move) or (native and (native[layer] or native[1]))
+    -- False marks a movement input rendered as an ordinary key on this layer.
+    -- Nil leaves unassigned physical D-pad directions with their normal artwork.
+    if command then return H.protectsMovement(layer) and command end
 end
 
 -- Snapshot what each key displays and executes. A protected cell can retain
@@ -63,9 +66,8 @@ function H.resolveRecords(layout,inputs,saved)
             for n=1,#H.layers do
                 local action=source and source[n]
                 local move=H.movementAt(source,inputs[id],n)
-                if move and (H.protectsMovement(n,H.db.allowModifiedMovement) or not action) then
-                    record.moves[n]=move
-                else
+                record.moves[n]=move
+                if not move then
                     record[n]=action
                     if n==1 and source and source.stances then
                         for stance,variant in pairs(source.stances) do

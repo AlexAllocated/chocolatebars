@@ -9,7 +9,7 @@ local function apply()
     if H.live and (layout~=H.live.layout or not H.db.enabled) then H.setArranging(false) end
     local effective=H.effectiveInputs(layout,inputs,records)
     H.live={stanceBySlot=H.stanceBySlot,enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records),
-        inactive=H.db.inactive,allowModifiedMovement=H.db.allowModifiedMovement}
+        inactive=H.db.inactive}
     H.rebind(layout,H.live.inputs,H.live.records,H.db.enabled)
     H.layoutHUD(layout,H.viewSettings(H.db.layout))
     H.watchBlizzardBars()

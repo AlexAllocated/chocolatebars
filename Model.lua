@@ -24,7 +24,14 @@ function H.openDB(account, character)
     if not H.layouts[account.layout] then account.layout = "tartarus" end
     if account.mode ~= "fixed" then account.mode = "dynamic" end
     if account.enabled == nil then account.enabled = true end
-    if account.allowModifiedMovement == nil then account.allowModifiedMovement = false end
+    local movementLayers=tableAt(account,"movementLayers")
+    for layer=2,#H.layers do
+        if type(movementLayers[layer])~="boolean" then
+            -- The old switch enabled ability assignments, the new ones enable movement.
+            movementLayers[layer]=not account.allowModifiedMovement
+        end
+    end
+    account.allowModifiedMovement=nil
     if account.hideBlizzardBars == nil then account.hideBlizzardBars = true end
     if account.palm == nil then account.palm = false end
     if account.locked == nil then account.locked = true end
@@ -128,7 +135,7 @@ function H.canAssign(layout, inputs, records, id, layer)
     end
     if H.modKeys[token] then return nil,"This control is reserved for modifiers." end
     local move=H.movementAt(records[id],token,layer)
-    if move and H.protectsMovement(layer,H.db.allowModifiedMovement) then
+    if move then
         return nil,H.moves[move][2].." is protected on "..H.layers[layer].name.."."
     end
     return true
@@ -185,7 +192,12 @@ function H.setMovement(id,command)
     if not layout.byID[id] or (command and not H.moves[command]) then return nil,"Unknown movement command." end
     local r = H.record(id)
     if continuousWheel(inputs[id],command) then return nil,"Held movement needs a key or button with a release event." end
-    if command and (r[1] or hasStanceAction(r) or (not H.db.allowModifiedMovement and H.hasActions(r)) or H.modKeys[inputs[id] or ""]) then return nil,"Clear abilities or choose a non-modifier input first." end
+    if command then
+        if hasStanceAction(r) or H.modKeys[inputs[id]] then return nil,"Clear stance abilities or choose a non-modifier input first." end
+        for n,layer in ipairs(H.layers) do
+            if r[n] and H.protectsMovement(n) then return nil,"Clear the ability on "..layer.name.." before assigning movement." end
+        end
+    end
     r.move = command
     return true
 end
