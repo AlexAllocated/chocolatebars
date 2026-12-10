@@ -355,7 +355,6 @@ local function styleCaption(v)
     local width=l.family=="keyboard" and l.dockPitch or 5.18
     local wide=(width-.32)*v.units-lock:GetWidth()
     local label=v.layerLabel or "Base"
-    local device=v.deviceLabel or (l.family=="keyboard" and "Keyboard" or "Tartarus")
     if v.captionMode~=on then
         v.captionMode=on
         header:ClearAllPoints(); lock:ClearAllPoints()
@@ -373,8 +372,7 @@ local function styleCaption(v)
         header:SetPoint("BOTTOMLEFT",v.deck,"TOPLEFT",0,1)
         lock:SetPoint("LEFT",header,"RIGHT",3,0)
     end
-    title:SetWidth(0); title:SetText(label.." / "..device)
-    if title:GetStringWidth()+16>wide then title:SetText(label) end
+    title:SetWidth(0); title:SetText(label)
     local measured=math.ceil(title:GetStringWidth())
     if measured+16>wide then title:SetWidth(wide-16) end
     header:SetWidth(math.min(wide,measured+16))
@@ -536,7 +534,7 @@ local function makeView()
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     header:SetScript("OnClick",function() H.openEditor(nil,v.displayLayer) end)
     ui.help(header,function()
-        return v.layerLabel and (v.layerLabel.." / "..v.deviceLabel) or "ChocolateBars settings"
+        return v.layerLabel or "ChocolateBars settings"
     end,"Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls for mappings, Bars for layer groups and placement, and Appearance for flavors and wrappers.")
     return v
 end
@@ -615,7 +613,6 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
     -- never needs to reposition the secure keys, including on snapped bars.
     deck:SetPoint("TOPLEFT",0,-headroom); deck:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+headroom)
-    v.deviceLabel=layout.family=="tartarus" and "Tartarus" or "Keyboard"
     root:SetAlpha(s.opacity)
     H.deviceArt(deck,v,layout,unit,s)
     for i,k in ipairs(layout.keys) do
