@@ -150,7 +150,7 @@ local function tooltip(b)
     elseif a and a.kind=="item" then GameTooltip:SetItemByID(a.id)
     else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or b.key.label) end
     local input = H.live.inputs[b.key.id] or "Unmapped"
-    GameTooltip:AddLine(b.key.label.."  /  "..input.."  /  "..H.layers[b.displayLayer].name,.55,.85,.8)
+    GameTooltip:AddLine(b.key.label.."  /  "..input.."  /  "..H.layerName(b.displayLayer,b.displayStance),.55,.85,.8)
     if b.key.pair and input=="Unmapped" then
         GameTooltip:AddLine("Paired direction when the device sends both cardinals.",.78,.8,.8,true)
     end
@@ -237,12 +237,12 @@ function H.stopDragging()
         if v.moving then v.ghost:StopMovingOrSizing(); v.ghost:Hide(); v.moving=false end
     end
 end
-local function paintTile(b,layer,force)
+local function paintTile(b,layer,stance,force)
     local id=b.key.id
     local input,r=H.live.inputs[id],H.live.records[id]
-    local a=r and r[layer]
+    local a=H.cellAction(r,layer,stance)
     if a~=b.displayAction or (force and a) then H.paintAction(b,a) end
-    b.displayLayer,b.displayAction=layer,a
+    b.displayLayer,b.displayAction,b.displayStance=layer,a,stance
     local move=r and H.moves[r.moves[layer]]
     b.displayMove=move
     local mod=H.modKeys[input or ""] or (not input and b.key.role)
@@ -253,20 +253,22 @@ end
 function H.refreshHUD(force)
     if not H.live then return end
     local active=H.layerNow()
+    local currentStance=H.currentStance(H.live.stanceBySlot)
     wipe(rangeTiles)
     for _,v in ipairs(views) do
         if v.root:IsShown() then
             local layer=v.fixed or active
+            local stance=layer==1 and currentStance or 0
             local isActive=layer==active
             local alpha=isActive and 1 or H.live.inactive
-            v.title:SetText(H.layers[layer].name.." / "..(H.live.layout.family=="tartarus" and "Tartarus" or "Keyboard"))
+            v.title:SetText(H.layerName(layer,stance).." / "..(H.live.layout.family=="tartarus" and "Tartarus" or "Keyboard"))
             v.rail:SetWidth(v.title:GetStringWidth()+16); v.indicator:SetAlpha(isActive and 1 or .3)
             v.title:SetTextColor(unpack(isActive and H.ui.gold or H.ui.muted))
             v.rail:SetAlpha(alpha); v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
             for i=1,#H.live.layout.keys do
                 local b=v.tiles[i]
                 b.face:SetAlpha(alpha)
-                if force or b.displayLayer~=layer then paintTile(b,layer,force) end
+                if force or b.displayLayer~=layer or b.displayStance~=stance then paintTile(b,layer,stance,force) end
                 if b.displayAction and b.displayAction.kind=="spell" then rangeTiles[#rangeTiles+1]=b end
             end
         end
@@ -329,6 +331,7 @@ local function setupView(v,layout,s,fixed)
         b.displayLayer=nil
         local r=H.live.records[k.id] or {}
         for n,layer in ipairs(H.layers) do H.setAction(b,layer.prefix,r[fixed or n]) end
+        H.setStanceActions(b,(not fixed or fixed==1) and r.stances or nil,not fixed)
         H.placeTile(b,deck,k,unit)
     end
     for i=#layout.keys+1,#v.tiles do v.tiles[i]:Hide() end

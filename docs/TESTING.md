@@ -41,6 +41,10 @@ On a fresh or upgraded profile, enable HandCaster and verify that the main playe
 
 Select a HandCaster view in Edit Mode. Change **Size** and check the percentage, center position, and clickable keys. With separate layers enabled, resize just one. Try Undo, switch layouts, and reload to check persistence.
 
+## Stance-specific Base keys
+
+Assign different abilities to Default Base F and Bear Form F, plus a third to Shift+F. Change forms before and during combat. Check the icon, spellbook glow, keypress and mouse click in each form. In separate views, hold Shift and click the fixed Base view. Remove Bear Form’s assignment and check the empty key, then use **Use default Base** to restore inheritance. Repeat with a captured Tartarus key and another learned stance. Reload to check persistence.
+
 ## Forms and toggled spells
 
 Assign Bear Form once. Press the bound key to enter the form and verify the active icon. After the global cooldown, press the same key to leave the form. Repeat with HUD clicks, then change form using Blizzard’s buttons and check that the HUD follows. Test a second learned form and a different modifier layer.

@@ -42,16 +42,54 @@ local function secureValue(a)
     if a.kind=="item" then return "item","item","item:"..a.id end
     if a.kind=="macro" and H.macro(a.id) then return "macro","macro",a.id end
 end
-function H.setAction(button,prefix,a)
+function H.setAction(button,prefix,a,suffix)
+    suffix=suffix or "1"
     local kind,attribute,value = secureValue(a)
     local values=button.handCasterActions
     if not values then values={}; button.handCasterActions=values end
-    local old=values[prefix]
+    local old=values[prefix..suffix]
     if old and old.kind==kind and old.value==value then return end
-    if old and old.attribute and old.attribute~=attribute then button:SetAttribute(prefix..old.attribute.."1",nil) end
-    button:SetAttribute(prefix.."type1",kind or "")
-    if attribute then button:SetAttribute(prefix..attribute.."1",value) end
-    values[prefix]={kind=kind,attribute=attribute,value=value}
+    if old and old.attribute and old.attribute~=attribute then button:SetAttribute(prefix..old.attribute..suffix,nil) end
+    button:SetAttribute(prefix.."type"..suffix,kind or "")
+    if attribute then button:SetAttribute(prefix..attribute..suffix,value) end
+    values[prefix..suffix]={kind=kind,attribute=attribute,value=value}
+end
+-- Virtual button suffixes let Blizzard dispatch the complete action (including
+-- a native stance-button click). The secure wrapper chooses a preloaded suffix
+-- on the physical click, including combat, without rewriting any bindings.
+local stanceHeader
+local selectStance=[[
+    if button=="LeftButton" then
+        local rule=self:GetAttribute("hc-stance-rule")
+        if rule then
+            local name=SecureCmdOptionParse(rule)
+            if name and name~="" then return name end
+        end
+    end
+]]
+function H.setStanceActions(button,stances,dynamic)
+    local prior=button.hcStances
+    if not stances and not prior then return end
+    for id in pairs(prior or {}) do
+        if not stances or stances[id]==nil then H.setAction(button,"*",nil,"-HCForm"..id) end
+    end
+    local conditions={}
+    if stances then
+        for slot,id in pairs(H.stanceBySlot) do
+            if stances[id]~=nil then
+                local name="HCForm"..id
+                H.setAction(button,"*",stances[id] or nil,"-"..name)
+                conditions[#conditions+1]="["..(dynamic and "nomod," or "").."form:"..slot.."] "..name
+            end
+        end
+    end
+    if #conditions>0 and not button.hcStanceWrapped then
+        stanceHeader=stanceHeader or CreateFrame("Frame",nil,UIParent,"SecureHandlerBaseTemplate")
+        SecureHandlerWrapScript(button,"OnClick",stanceHeader,selectStance)
+        button.hcStanceWrapped=true
+    end
+    button:SetAttribute("hc-stance-rule",#conditions>0 and table.concat(conditions,"; ") or nil)
+    button.hcStances=stances
 end
 function H.initSecureButton(b)
     b:RegisterForClicks("AnyDown","AnyUp")
@@ -82,10 +120,11 @@ function H.rebind(layout,inputs,records,enabled)
         if binding.move then
             SetOverrideBinding(H.bindingOwner,false,binding.key,binding.move)
         else
-            if binding.action then
+            if binding.action or binding.stances then
                 active = active + 1
                 b = target(active)
                 H.setAction(b,"*",binding.action)
+                H.setStanceActions(b,binding.stances,false)
             end
             SetOverrideBindingClick(H.bindingOwner,false,binding.key,b:GetName(),"LeftButton")
         end

@@ -37,8 +37,13 @@ end
 local function saved(ok,why)
     say(ok and H.changed() or why); refresh()
 end
+function H.editorStance()
+    if E.layer~=1 then return 0 end
+    if E.stance and E.stance~=0 and not H.stanceNames[E.stance] then E.stance=nil end
+    return E.stance or H.currentStance()
+end
 local function drop(id)
-    local ok,msg=H.receiveCursor(id,E.layer)
+    local ok,msg=H.receiveCursor(id,E.layer,H.editorStance())
     if ok then selected(id) end
     say(msg); refresh()
 end
@@ -93,6 +98,17 @@ local function layerMenu(b)
     end
     menu(b,items)
 end
+local function stanceMenu(b)
+    local function selectStance(id)
+        E.stance=id; E.confirm=nil; say(""); refresh()
+    end
+    local items={{"Follow current stance",function() selectStance(nil) end,E.stance==nil},
+        {"Default Base",function() selectStance(0) end,E.stance==0}}
+    for _,form in ipairs(H.stances) do
+        items[#items+1]={form.name,function() selectStance(form.id) end,E.stance==form.id}
+    end
+    menu(b,items)
+end
 local function movementMenu(b)
     local r=H.record(E.id)
     local items={{"Automatic",function() saved(H.setMovement(E.id,nil)) end,not r.move}}
@@ -102,18 +118,21 @@ local function movementMenu(b)
     menu(b,items)
 end
 local function startTransfer(kind)
-    E.transfer={kind=kind,id=E.id,layer=E.layer}
+    E.transfer={kind=kind,id=E.id,layer=E.layer,stance=H.editorStance()}
     say("Select the destination key and layer, then choose Apply "..kind.."."); refresh()
 end
-local function clearGroup(kind)
-    if E.confirm~=kind then E.confirm=kind; say("Choose the same command again to confirm."); return end
+local function clearGroup(kind,stance)
+    local confirm=kind..":"..E.layer..":"..stance
+    if E.confirm~=confirm then E.confirm=confirm; say("Choose the same command again to confirm."); return end
     E.confirm=nil
     local layout,inputs,records=H.current()
     if kind=="layer" then
         local device=H.familyLayouts[layout.family]
         for _,key in ipairs(device.keys) do
             local record=records[key.id]
-            if record then record[E.layer]=nil end
+            if record and stance~=0 then
+                if record.stances then record.stances[stance]=nil end
+            elseif record then record[E.layer]=nil end
         end
     else inputs[E.id]=nil; records[E.id]=nil end
     saved(true)
@@ -121,17 +140,22 @@ end
 local function more(b)
     local items={}
     if E.transfer then items[#items+1]={"Cancel "..E.transfer.kind,function() E.transfer=nil; say(""); refresh() end} end
-    if H.record(E.id)[E.layer] then
+    local record=H.record(E.id)
+    local stance=H.editorStance()
+    if H.cellAction(record,E.layer,stance) then
         if E.selectedAction then
             for _,kind in ipairs({"copy","move","swap"}) do
                 items[#items+1]={kind:gsub("^%l",string.upper).." assignment",function() startTransfer(kind) end}
             end
         end
-        items[#items+1]={E.selectedAction and "Remove ability" or "Remove saved ability",function() saved(H.put(E.id,E.layer,nil)) end}
+        items[#items+1]={E.selectedAction and "Remove ability" or "Remove saved ability",function() saved(H.put(E.id,E.layer,nil,stance)) end}
+    end
+    if stance~=0 and record.stances and record.stances[stance]~=nil then
+        items[#items+1]={"Use default Base",function() record.stances[stance]=nil; saved(true) end}
     end
     items[#items+1]={"Clear input binding",function() saved(H.map(E.id,nil)) end}
-    items[#items+1]={"Reset this control",function() clearGroup("control") end}
-    items[#items+1]={"Clear this layer",function() clearGroup("layer") end}
+    items[#items+1]={"Reset this control",function() clearGroup("control",stance) end}
+    items[#items+1]={stance~=0 and "Reset this stance to Base" or "Clear this layer",function() clearGroup("layer",stance) end}
     menu(b,items)
 end
 
@@ -178,7 +202,7 @@ local function makeCapture()
     c:Hide()
 end
 
-local function updateCanvas(layout,inputs,records)
+local function updateCanvas(layout,inputs,records,stance)
     local wide=layout==H.layouts.ansi
     local width,height=wide and 704 or 408,wide and 217 or 295
     anchor(E.canvas,E.controls,0,0,width,height)
@@ -204,7 +228,7 @@ local function updateCanvas(layout,inputs,records)
                 local a,move=self.displayAction,self.displayMove
                 GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
                 GameTooltip:SetText(ui.controlName(self.key,l.family))
-                GameTooltip:AddLine(H.layers[E.layer].name.." / "..(a and H.actionLabel(a) or move and move[2] or "Empty"),.90,.76,.52)
+                GameTooltip:AddLine(H.layerName(E.layer,self.displayStance).." / "..(a and H.actionLabel(a) or move and move[2] or "Empty"),.90,.76,.52)
                 GameTooltip:AddLine(self.input or "Input unbound",.76,.75,.72)
                 GameTooltip:Show()
             end)
@@ -215,7 +239,8 @@ local function updateCanvas(layout,inputs,records)
         end
         b.key=k; b.input=inputs[k.id]; b.displayLayer=E.layer; b.fixedLayer=E.layer; H.placeTile(b,E.deck,k,units)
         local r=records[k.id]
-        b.displayAction=r and r[E.layer]
+        b.displayStance=stance
+        b.displayAction=H.cellAction(r,E.layer,stance)
         b.displayMove=r and H.moves[r.moves[E.layer]]
         H.paintAction(b,b.displayAction); b.baked=true
         H.styleTile(b,b.displayAction,b.displayMove,k.id==E.id,false)
@@ -306,6 +331,7 @@ local function build(panel)
     E.device=ui.button(root,66,65,218,30,"",deviceMenu,"dropdown")
     ui.text(root,320,66,48,28,13,ui.muted,"Layer")
     E.layerChoice=ui.button(root,372,65,180,30,"",layerMenu,"dropdown")
+    E.stanceChoice=ui.button(root,559,65,149,30,"",stanceMenu,"dropdown")
     E.assigned=ui.text(root,559,65,149,30,12,ui.muted,"","RIGHT")
     E.controls=CreateFrame("Frame",nil,root); anchor(E.controls,root,8,108,704,336)
     E.appearance=CreateFrame("Frame",nil,root); anchor(E.appearance,root,8,108,704,336)
@@ -324,7 +350,7 @@ local function build(panel)
     E.dropHint=ui.text(E.drop,52,29,148,19,11,ui.muted)
     E.choose=ui.button(E.inspector,14,116,256,32,"Choose spell",function()
         if E.transfer then
-            local t=E.transfer; local ok,why=H.transfer(t.id,t.layer,E.id,E.layer,t.kind)
+            local t=E.transfer; local ok,why=H.transfer(t.id,t.layer,E.id,E.layer,t.kind,t.stance,H.editorStance())
             if ok then E.transfer=nil end
             saved(ok,why)
         else H.openSpellPicker() end
@@ -350,13 +376,17 @@ refresh=function()
     E.device:Label(layout.name); E.layerChoice:Label(H.layers[E.layer].name)
     inputs=H.effectiveInputs(layout,inputs,records)
     local resolved=H.resolveRecords(layout,inputs,records)
+    local stance=H.editorStance()
+    local chooseStance=E.tab=="controls" and E.layer==1 and #H.stances>0
+    E.stanceChoice:SetShown(chooseStance); E.assigned:SetShown(not chooseStance)
+    E.stanceChoice:Label(H.stanceNames[stance] or "Default Base")
     local used=0
-    for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and (r.moves[E.layer] or r[E.layer]) then used=used+1 end end
+    for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and (r.moves[E.layer] or H.cellAction(r,E.layer,stance)) then used=used+1 end end
     E.assigned:SetText(used.." / "..#layout.keys.." assigned")
     if E.tab=="controls" then
-        updateCanvas(layout,inputs,resolved)
+        updateCanvas(layout,inputs,resolved,stance)
         local r=resolved[k.id]
-        local a=r and r[E.layer]
+        local a=H.cellAction(r,E.layer,stance)
         local move=r and H.moves[r.moves[E.layer]]
         E.selectedAction=a
         local modifier=H.modKeys[inputs[k.id]]
@@ -364,7 +394,12 @@ refresh=function()
         E.keyTitle:SetText(ui.controlName(k,layout.family))
         E.choose:SetEnabled(not reserved); E.drop:SetEnabled(not reserved)
         E.dropName:SetText(a and H.actionLabel(a) or move and move[2] or modifier and "Modifier" or "Drop an ability")
-        E.dropHint:SetText(move and (reserved and "Movement protected" or "Drop to replace on this layer") or modifier and "All modifier layers" or a and H.layers[E.layer].name or "From your bar or spellbook")
+        local hint=a and H.layers[E.layer].name or "From your bar or spellbook"
+        if stance~=0 then
+            local variant=r and r.stances and r.stances[stance]
+            hint=variant~=nil and "Stance override" or "Uses default Base"
+        end
+        E.dropHint:SetText(move and (reserved and "Movement protected" or "Drop to replace on this layer") or modifier and "All modifier layers" or hint)
         if move and move.direction then
             E.dropIcon:SetTexture(ui.media.."Directions"); ui.setDirection(E.dropIcon,move.direction)
         else
@@ -404,6 +439,7 @@ function H.registerEditor()
 end
 function H.openEditor(id,layer)
     if not E.category then return end
+    if id or layer then E.stance=nil end
     if id then selected(id); E.tab="controls" end
     if layer then E.layer=layer end
     Settings.OpenToCategory(E.category:GetID()); refresh()

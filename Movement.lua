@@ -67,6 +67,14 @@ function H.resolveRecords(layout,inputs,saved)
                     record.moves[n]=move
                 else
                     record[n]=action
+                    if n==1 and source and source.stances then
+                        for stance,variant in pairs(source.stances) do
+                            if H.stanceNames[stance] then
+                                record.stances=record.stances or {}
+                                record.stances[stance]=variant
+                            end
+                        end
+                    end
                 end
             end
         end

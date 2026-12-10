@@ -1,6 +1,6 @@
 local addon,H=...
 local frame=CreateFrame("Frame")
-local repaintQueued,editorDirty,macroQueued
+local repaintQueued,editorDirty,bookDirty,macroQueued
 local function message(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cff76e6ceHandCaster|r  "..text)
 end
@@ -8,7 +8,7 @@ local function apply()
     local layout,inputs,records=H.current()
     if H.live and (layout~=H.live.layout or not H.db.enabled) then H.setArranging(false) end
     local effective=H.effectiveInputs(layout,inputs,records)
-    H.live={enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records),
+    H.live={stanceBySlot=H.stanceBySlot,enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records),
         inactive=H.db.inactive,allowModifiedMovement=H.db.allowModifiedMovement}
     H.rebind(layout,H.live.inputs,H.live.records,H.db.enabled)
     H.layoutHUD(layout,H.viewSettings(H.db.layout))
@@ -31,13 +31,15 @@ function H.apply()
     H.refreshSpellBook()
     return ok,why
 end
-local function refreshSoon(refreshSettings)
+local function refreshSoon(refreshSettings,refreshBook)
+    bookDirty=bookDirty or refreshBook
     editorDirty=editorDirty or refreshSettings
     if repaintQueued then return end
     repaintQueued=true
     C_Timer.After(0,function()
         repaintQueued=false
         H.refreshHUD(true)
+        if bookDirty then bookDirty=false; H.refreshSpellBook() end
         if editorDirty then editorDirty=false; H.refreshEditor() end
     end)
 end
@@ -105,7 +107,7 @@ local function onEvent(_,event,name)
             if event=="PLAYER_ENTERING_WORLD" then H.refreshMovementBindings() end
             local rosterChanged=H.refreshForms()
             if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
-            refreshSoon(true)
+            refreshSoon(true,true)
         elseif event=="ACTIONBAR_UPDATE_STATE" or event=="SPELL_UPDATE_ICON" then
             refreshSoon(true)
         elseif event=="UPDATE_MACROS" then

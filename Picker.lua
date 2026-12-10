@@ -20,7 +20,7 @@ local function update()
 end
 local function assign(b)
     if not b.spell then return end
-    local ok,why=H.put(E.id,E.layer,{kind="spell",id=b.spell.id})
+    local ok,why=H.put(E.id,E.layer,{kind="spell",id=b.spell.id},H.editorStance())
     if ok then
         E.picker:Hide(); E.notice=H.changed().."  "..b.spell.name
     else E.notice=why; E.picker:Hide() end

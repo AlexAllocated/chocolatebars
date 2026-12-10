@@ -59,12 +59,14 @@ local function cursorAction(cursor)
 end
 
 -- The secure cast button is never used as a click-to-place target while carrying an action.
-function H.receiveCursor(control,layer)
+function H.receiveCursor(control,layer,stance)
     if InCombatLockdown() then return nil,"Drop actions after combat." end
     local cursor=carried()
     if not cursor then return nil,"Pick up a spell, item, or macro first." end
     local layout,inputs,records=H.current()
     if not layout.byID[control] or not H.layers[layer] then return nil,"Select a visible control first." end
+    stance=layer==1 and (stance or H.currentStance()) or 0
+    if stance~=0 and not H.stanceNames[stance] then return nil,"This stance is no longer available." end
     local allowed,why=H.canAssign(layout,inputs,records,control,layer)
     if not allowed then return nil,why end
 
@@ -93,7 +95,7 @@ function H.receiveCursor(control,layer)
         end
     end
     if not action then return nil,"This action cannot be copied." end
-    local ok,why=H.put(control,layer,action)
+    local ok,why=H.put(control,layer,action,stance)
     if not ok then return nil,why end
     if not restored then ClearCursor() end
     pickup=nil
@@ -101,9 +103,9 @@ function H.receiveCursor(control,layer)
     if not applied then return nil,tostring(err) end
     local input=H.live.inputs[control]
     if layout.family=="keyboard" and input then
-        return true,H.actionLabel(action).." assigned to "..H.layers[layer].prefix:upper()..input.."."
+        return true,H.actionLabel(action).." assigned to "..H.layers[layer].prefix:upper()..input..(stance~=0 and (" in "..H.stanceNames[stance]) or "").."."
     end
-    return true,H.actionLabel(action).." / "..layout.byID[control].label.." / "..H.layers[layer].name
+    return true,H.actionLabel(action).." / "..layout.byID[control].label.." / "..H.layerName(layer,stance)
 end
 
 function H.learnedSpells()

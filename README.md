@@ -10,6 +10,12 @@ HandCaster places your abilities on a rendered Tartarus V2 or ANSI keyboard. The
 
 **Choose spell** opens a searchable list of active, learned spells inside Blizzard Settings. This works without dragging or opening the spellbook. Spellbook spells, bag items and uniquely named macros can also be dropped on the HUD, the settings diagram or the assignment card. A reserved movement or modifier key will explain why it cannot receive an ability.
 
+## Assign a stance-specific Base key
+
+Enter a learned stance or form, release your modifiers, and drop an ability onto a Base key outside combat. For example, put an ability on **F** in Bear Form. Leaving Bear Form restores the default **F** assignment. Shift+F and the other modifier layers are shared across stances.
+
+In **Settings → AddOns → HandCaster → Controls**, select **Base** and open the stance dropdown beside it. Choose a learned form to edit it directly, **Default Base** to edit what forms inherit, or **Follow current stance** to edit the form you enter. In a stance, **Options → Remove ability** empties just that stance’s key. **Options → Use default Base** restores inheritance. Stance changes take effect on HUD clicks and keyboard or Tartarus presses during combat.
+
 ## Configure the HUD
 
 Open the native AddOns page with **/handcaster** or **/hc** when available. **/handcaster status** reports the client build, device, mode and override count.
@@ -41,6 +47,7 @@ lua5.1 tests/blizzard_bars.lua
 lua5.1 tests/movement.lua
 lua5.1 tests/arrange.lua
 lua5.1 tests/spellbook.lua
+lua5.1 tests/stances.lua
 python3 scripts/package.py
 ```
 

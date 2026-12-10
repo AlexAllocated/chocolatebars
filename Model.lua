@@ -70,11 +70,27 @@ function H.record(id)
     local _,_,records = H.current()
     return tableAt(records,id)
 end
+-- A missing stance entry inherits Base. False explicitly empties the key.
+function H.cellAction(record,layer,stance)
+    if not record then return end
+    if layer==1 and record.stances and record.stances[stance]~=nil then
+        return record.stances[stance] or nil
+    end
+    return record[layer]
+end
+local function hasStanceAction(record)
+    if record and record.stances then
+        for stance,action in pairs(record.stances) do
+            if action and H.stanceNames[stance] then return true end
+        end
+    end
+    return false
+end
 function H.hasActions(record)
     if record then
         for n = 1,8 do if record[n] then return true end end
     end
-    return false
+    return hasStanceAction(record)
 end
 local function inputOwner(device, inputs, token, except)
     for _, key in ipairs(device.keys) do
@@ -146,7 +162,7 @@ function H.map(id,input)
     inputs[id] = input
     return true
 end
-function H.put(id,layer,action)
+function H.put(id,layer,action,stance)
     local layout,inputs,records = H.current()
     local device=H.familyLayouts[layout.family]
     if not device.byID[id] or not H.layers[layer] then return nil,"Unknown control or layer." end
@@ -154,7 +170,14 @@ function H.put(id,layer,action)
         local ok, why = H.canAssign(layout, inputs, records, id, layer)
         if not ok then return nil, why end
     end
-    tableAt(records,id)[layer] = action
+    local scoped=layer==1 and stance and stance~=0
+    if scoped and not H.stanceNames[stance] then return nil,"This stance is no longer available." end
+    local record=tableAt(records,id)
+    if scoped then
+        tableAt(record,"stances")[stance]=action or false
+    else
+        record[layer]=action
+    end
     return true
 end
 function H.setMovement(id,command)
@@ -162,27 +185,32 @@ function H.setMovement(id,command)
     if not layout.byID[id] or (command and not H.moves[command]) then return nil,"Unknown movement command." end
     local r = H.record(id)
     if continuousWheel(inputs[id],command) then return nil,"Held movement needs a key or button with a release event." end
-    if command and (r[1] or (not H.db.allowModifiedMovement and H.hasActions(r)) or H.modKeys[inputs[id] or ""]) then return nil,"Clear abilities or choose a non-modifier input first." end
+    if command and (r[1] or hasStanceAction(r) or (not H.db.allowModifiedMovement and H.hasActions(r)) or H.modKeys[inputs[id] or ""]) then return nil,"Clear abilities or choose a non-modifier input first." end
     r.move = command
     return true
 end
-function H.transfer(from,fromLayer,to,toLayer,kind)
+function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance)
     local layout,inputs,records=H.current()
     local device=H.familyLayouts[layout.family]
     if not device.byID[from] or not device.byID[to] or not H.layers[fromLayer] or not H.layers[toLayer] then
         return nil,"Unknown source or destination."
     end
-    if from == to and fromLayer == toLayer then return true end
-    local a, b = H.record(from)[fromLayer], H.record(to)[toLayer]
+    fromStance=fromLayer==1 and fromStance or 0
+    toStance=toLayer==1 and toStance or 0
+    if (fromStance~=0 and not H.stanceNames[fromStance]) or (toStance~=0 and not H.stanceNames[toStance]) then
+        return nil,"This stance is no longer available."
+    end
+    if from == to and fromLayer == toLayer and fromStance==toStance then return true end
+    local a,b=H.cellAction(records[from],fromLayer,fromStance),H.cellAction(records[to],toLayer,toStance)
     if not a then return nil,"The source cell is empty." end
     if b and kind ~= "swap" then return nil,"The destination is occupied. Choose Swap or clear it first." end
     if kind == "swap" and b then
         local ok, why = H.canAssign(layout, inputs, records, from, fromLayer)
         if not ok then return nil, why end
     end
-    local ok, why = H.put(to,toLayer,a)
+    local ok, why = H.put(to,toLayer,a,toStance)
     if not ok then return nil,why end
-    if kind ~= "copy" then H.put(from,fromLayer,kind=="swap" and b or nil) end
+    if kind ~= "copy" then H.put(from,fromLayer,kind=="swap" and b or nil,fromStance) end
     return true
 end
 
@@ -199,7 +227,7 @@ function H.bindingPlan(layout,inputs,records)
                 -- WoW already dispatches its exact movement binding on both key edges.
                 local needsMovementBinding=move and not (native and native[n]==move)
                 if needsMovementBinding or (not move and hasActions) then
-                    plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[n]}
+                    plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[n],stances=n==1 and r.stances or nil}
                 end
             end
         end

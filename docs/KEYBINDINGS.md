@@ -14,4 +14,6 @@ On a Tartarus, capture the signal each control actually emits. For a pad whose s
 
 For a first test, use a single ordinary keyboard or numpad input you can spare. Test extended function keys individually in Capture input if your Synapse configuration exposes them. F13-F24, OS-reserved keys, Num Lock variants, left/right modifier distinctions and independent diagonals depend on the device, OS and client. This version does not ship a presumed universal mapping.
 
+On Base, each form or stance WoW reports for the character can override individual keys. Untouched keys inherit Default Base. A key assigned only in a stance is an assigned HandCaster input and can be empty in other stances. Modifier layers and protected movement keys are shared. Stance assignments follow the form’s spell identity if learning another form changes the order on the stance bar.
+
 Only visible keys on the selected layout receive overrides. A full keyboard assignment remains saved when switching to a half that omits the key. Switching back restores that assignment. Disable the HUD to release all temporary bindings. Clearing an ordinary ability key’s final assignment also releases that input.

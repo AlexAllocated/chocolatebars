@@ -165,6 +165,22 @@ C_Timer={After=function(_,fn) fn() end,NewTicker=function(_,fn) env.timers[#env.
 C_EventUtils={IsEventValid=function() return true end}
 local secret=setmetatable({},{__tostring=function() error("secret formatted") end})
 issecretvalue=function(v) return rawequal(v,secret) end
+-- Execute the addon's secure pre-click body with simulated macro conditions.
+function SecureHandlerWrapScript(button,script,header,body)
+    assert(not env.combat and script=="OnClick" and not button.securePreClick)
+    local fn=assert(loadstring("return function(self,button,down) "..body.." end"))()
+    setfenv(fn,{SecureCmdOptionParse=function(rule)
+        for condition,name in rule:gmatch("%[([^%]]+)%]%s*(%w+)") do
+            local slot=tonumber(condition:match("form:(%d+)"))
+            if GetShapeshiftForm()==slot and (not condition:match("nomod") or env.mods==0) then return name end
+        end
+    end})
+    button.securePreClick=fn
+end
+function env.routedButton(button,name,down)
+    return button.securePreClick and button:securePreClick(name,down) or name
+end
+function GetShapeshiftForm() return env.stanceSlot or 0 end
 function GetNumShapeshiftForms() return 0 end
 C_Spell={GetBaseSpell=function(id) return id end,GetOverrideSpell=function(id) return id end,
     GetSpellSubtext=function() return "" end,GetSpellIDForSpellIdentifier=function() return nil end,

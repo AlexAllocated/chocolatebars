@@ -23,7 +23,7 @@ end
 function H.startAbilityDrag(tile)
     if InCombatLockdown() or GetCursorInfo() or not tile.displayAction then return end
     GameTooltip:Hide()
-    drag={layout=H.db.layout,id=tile.key.id,layer=tile.displayLayer,action=tile.displayAction}
+    drag={layout=H.db.layout,id=tile.key.id,layer=tile.displayLayer,stance=tile.displayStance or 0,action=tile.displayAction}
     if not preview then
         preview=CreateFrame("Frame",nil,UIParent)
         preview:SetFrameStrata("TOOLTIP"); preview:SetSize(30,30); preview:EnableMouse(false)
@@ -40,17 +40,18 @@ function H.dropAbilityOn(tile,releaseLayer)
     if not tile or not tile:IsVisible() or H.db.layout~=from.layout or InCombatLockdown() or GetCursorInfo() then return true end
     local layout,inputs,records=H.current()
     local source=records[from.id]
-    if not source or source[from.layer]~=from.action then return true end
+    if H.cellAction(source,from.layer,from.stance)~=from.action then return true end
     local layer=tile.fixedLayer or releaseLayer or H.layerNow()
-    if from.id==tile.key.id and from.layer==layer then return true end
+    local stance=layer==1 and (tile.fixedLayer and tile.displayStance or H.currentStance()) or 0
+    if from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
     local ok,why=H.canAssign(layout,inputs,records,from.id,from.layer)
-    if ok then ok,why=H.transfer(from.id,from.layer,tile.key.id,layer,"swap") end
+    if ok then ok,why=H.transfer(from.id,from.layer,tile.key.id,layer,"swap",from.stance,stance) end
     if ok then
         local applied,err=H.apply()
-        local swapped=H.record(from.id)[from.layer]~=nil
+        local swapped=H.cellAction(H.record(from.id),from.layer,from.stance)~=nil
         local verb=swapped and "Swapped" or "Moved"
-        local function cell(id,n) return H.layers[n].name.." "..layout.byID[id].label end
-        why=applied and (verb.." "..cell(from.id,from.layer)..(swapped and " with " or " to ")..cell(tile.key.id,layer)..".") or tostring(err)
+        local function cell(id,n,form) return H.layerName(n,form).." "..layout.byID[id].label end
+        why=applied and (verb.." "..cell(from.id,from.layer,from.stance)..(swapped and " with " or " to ")..cell(tile.key.id,layer,stance)..".") or tostring(err)
         ok=applied
         H.refreshEditor()
     end

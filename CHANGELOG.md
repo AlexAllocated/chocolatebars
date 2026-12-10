@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.10-dev
+
+- Swap Base actions automatically with the character’s current stance or form, including in combat. Each key inherits Default Base until customized.
+- Choose a learned stance in the Controls tab to edit its assignments directly. Modifier layers stay shared.
+
 ## 0.2.9-dev
 
 - The Blizzard spellbook highlights eligible spells missing from the on-screen HandCaster layers and visible Blizzard action buttons. Hidden bars and inactive pages no longer suppress the glow.

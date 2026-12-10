@@ -134,7 +134,7 @@ assert(hud and hud.attrs.clickbutton1==StanceButton2)
 local target=env.overrides.F.target
 assert(target.attrs["*clickbutton1"]==StanceButton2 and not target.attrs["*spell1"])
 local function click(button,keyboard)
-    for _,edge in ipairs({true,false}) do SecureActionButton_OnClick(button,"LeftButton",edge,keyboard,not keyboard) end
+    for _,edge in ipairs({true,false}) do SecureActionButton_OnClick(button,env.routedButton(button,"LeftButton",edge),edge,keyboard,not keyboard) end
 end
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 for _,edge in ipairs({true,false}) do
@@ -180,4 +180,53 @@ pressF(4502)
 env.combat=false
 assert(H.put("F",1,{kind="spell",id=8501})); assert(H.apply())
 assert(hud.attrs.spell1==8501); pressF(8501)
+-- Run the actual pre-click snippet into Blizzard's action dispatch. The
+-- default and two form pages use three distinct protected action types.
+assert(H.put("F",2,{kind="spell",id=7001}))
+assert(H.put("F",1,{kind="item",id=77},3402))
+assert(H.put("F",1,{kind="macro",id="Buff"},3401))
+assert(H.put("G",1,{kind="spell",id=7011},3401))
+assert(H.put("H",1,{kind="spell",id=8501}))
+assert(H.put("H",1,nil,3402))
+assert(H.apply())
+local function tile(id,fixed)
+    for v in pairs(H.editMode.handles) do
+        if v.root:IsShown() and v.fixed==fixed then
+            for _,t in ipairs(v.tiles) do if t:IsShown() and t.key.id==id then return t end end
+        end
+    end
+end
+local function verify(button,keyboard,kind,id)
+    local prior=#results
+    click(button,keyboard)
+    if kind then
+        assert(#results==prior+1 and results[#results].kind==kind and results[#results].id==id)
+    else assert(#results==prior) end
+    count=count+1
+end
+env.combat=true; env.event("PLAYER_REGEN_DISABLED")
+for _,edge in ipairs({true,false}) do
+    keydown=edge
+    for slot,expected in pairs({[0]={"spell",8501},{"item","item:77"},{"macro","Buff"}}) do
+        env.stanceSlot=slot; env.mods=0; env.event("UPDATE_SHAPESHIFT_FORM")
+        assert(hud.displayAction.kind==expected[1])
+        verify(env.overrides.F.target,true,expected[1],expected[2])
+        verify(hud,false,expected[1],expected[2])
+        verify(env.overrides.G.target,true,slot==2 and "spell" or nil,7011)
+        verify(tile("H"),false,slot~=1 and "spell" or nil,8501)
+        env.mods=1; env.event("MODIFIER_STATE_CHANGED")
+        verify(env.overrides["SHIFT-F"].target,true,"spell",7001)
+        verify(hud,false,"spell",7001)
+    end
+end
+env.combat=false; env.event("PLAYER_REGEN_ENABLED")
+env.stanceSlot=1; H.db.mode="fixed"; assert(H.apply())
+env.mods=1; env.event("MODIFIER_STATE_CHANGED")
+verify(tile("F",1),false,"item","item:77")
+verify(tile("F",2),false,"spell",7001)
+assert(H.put("F",1,{kind="spell",id=3401},3402)); assert(H.apply())
+local prior=selections
+click(tile("F",1),false)
+assert(selections==prior+1 and activeForm==3401)
+count=count+1
 print(("Passed %d dispatch scenarios through exported secure template (%s)."):format(count,export))
