@@ -15,7 +15,7 @@ recipes={
     "DarkChocolate": ((.023,.009,.006),(.031,.012,.008),(.125,.025,.080),.32),
     "WhiteChocolate": ((.31,.190,.090),(.86,.735,.53),(.055,.215,.161),.58),
     "PeanutButter": ((.092,.032,.013),(.57,.282,.092),(.47,.11,.027),.57),
-    "CookiesCream": ((.56,.445,.335),(.83,.728,.615),(.045,.153,.276),.55),
+    "CookiesCream": ((.235,.195,.166),(.49,.435,.372),(.045,.153,.276),.63),
     "MintChocolate": ((.048,.024,.019),(.035,.016,.012),(.014,.14,.085),.52),
     "ChocolateOrange": ((.092,.039,.019),(.076,.027,.014),(.58,.132,.014),.50),
     "ChocolateCherry": ((.092,.026,.033),(.076,.021,.027),(.32,.017,.052),.51),
@@ -38,7 +38,7 @@ recipes={
 # Each ring defines an inset, a height and the material of the exposed side.
 # The tops use a single smooth material so patterns stay outside the legend field.
 layer_profiles={
-    "CookiesCream": [(0,.28,"edge"),(.021,.36,"edge"),(.065,.455,"edge"),(.09,.516,"face"),(.109,.552,"face")],
+    "CookiesCream": [(0,.28,"edge"),(.024,.36,"edge"),(.052,.425,"filling"),(.073,.46,"edge"),(.095,.513,"face"),(.11,.552,"face")],
     "Smores": [(0,.28,"edge"),(.016,.34,"edge"),(.040,.38,"edge"),(.037,.405,"filling"),
                (.087,.485,"filling"),(.147,.505,"filling"),(.150,.543,"face"),(.17,.57,"face")],
     "Honeycomb": [(0,.28,"edge"),(.029,.36,"edge"),(.078,.505,"face"),(.106,.559,"face")],
@@ -59,7 +59,7 @@ layer_profiles={
     "Coconut": [(0,.28,"edge"),(.033,.34,"edge"),(.059,.396,"filling"),(.155,.452,"filling"),(.18,.51,"face"),(.20,.55,"face")],
 }
 layer_colors={
-    "CookiesCream": ((.65,.53,.415),(.040,.025,.018)),
+    "CookiesCream": ((.36,.293,.24),(.040,.025,.018)),
     "Smores": ((.38,.177,.065),(.76,.625,.415)),
     "Honeycomb": ((.081,.036,.013),(.60,.265,.037)),
     "Ruby": ((.264,.082,.104),(.66,.269,.327)),
@@ -118,22 +118,6 @@ def flavor_surface(surface,base_color):
         element=elements[0] if i==0 else elements.new(position)
         element.position=position; element.color=(*color,1)
     link(pattern.outputs["Fac"],ramp.inputs["Fac"])
-    link(ramp.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
-
-def biscuit_crumbs(surface,cream):
-    # Embedded crumbs show on cut edges and the slab, leaving the key tops smooth.
-    nodes=surface.node_tree.nodes
-    link=surface.node_tree.links.new
-    coords=nodes.new("ShaderNodeTexCoord").outputs["Object"]
-    grain=nodes.new("ShaderNodeTexNoise"); grain.noise_dimensions="2D"
-    grain.inputs["Scale"].default_value=3.3; grain.inputs["Detail"].default_value=1.65
-    grain.inputs["Roughness"].default_value=.54; grain.inputs["Distortion"].default_value=.24
-    link(coords,grain.inputs["Vector"])
-    ramp=nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.interpolation="EASE"
-    ramp.color_ramp.elements[0].position=.624; ramp.color_ramp.elements[0].color=(*cream,1)
-    ramp.color_ramp.elements[1].position=.696; ramp.color_ramp.elements[1].color=(.047,.030,.023,1)
-    crumb=ramp.color_ramp.elements.new(.656); crumb.color=(.19,.121,.083,1)
-    link(grain.outputs["Fac"],ramp.inputs["Fac"])
     link(ramp.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
 
 def stripe_material(surface, axis, stops, repeat=False):
@@ -296,18 +280,6 @@ def finish_layered_key(obj,x,y,w,h,filling,edge):
             for px,py in layered_outline(x,y,w,h,inset):
                 compressed.data[index].co=(px,-py,z)
                 index+=1
-    elif flavor=="CookiesCream":
-        # Switch corners and fragment sizes across the mold. Keep the letter field open.
-        spots=[(.245,.19,.116,.057),(.80,.76,.056,.068),(.30,.82,.030,.022)]
-        mirror_x=int(x*4+y*3)%3==0
-        mirror_y=int(x*3+y*7)%2==0
-        for px,py,rx,ry in spots:
-            if mirror_x: px=1-px
-            if mirror_y: py=1-py
-            broken=[(-1,.12),(-.66,-.69),(-.12,-1),(.31,-.51),(.70,-.66),
-                    (1,-.18),(.81,.71),(.13,1),(-.44,.72)]
-            chip=[(x+w*(px+u*rx),y+h*(py+v*ry)) for u,v in broken]
-            plate("Embedded cookie fragment",chip,.551,.010,filling,.003).parent=obj
     elif flavor=="Ube":
         shave=[(.62,.126),(.713,.126),(.875,.288),(.875,.407)]
         plate("Lavender cut face",[(x+w*px,y+h*py) for px,py in shave],.56,.012,filling,.004).parent=obj
@@ -662,9 +634,6 @@ def build(name,w,h,keys):
     elif flavor=="ChocolateCherry":
         edge=material("Cherry couverture",(.084,.025,.029),0,.54)
         filling=material("Ruby cherry cordial",(.37,.023,.048),0,.36)
-    if flavor=="CookiesCream":
-        biscuit_crumbs(chassis,slab)
-        biscuit_crumbs(edge,edge_rgb)
     brass=material("Warm foil",(.80,.67,.47),.72,.34)
     paper_metal={"Ube":.68,"Espresso":.66}.get(flavor,.04)
     paper=material("Wrapper paper",wrapper_color,paper_metal,.40 if paper_metal>.5 else .46,140)
@@ -697,7 +666,7 @@ def build(name,w,h,keys):
             candy_sprinkles([(1.22,6.6,.77),(1.40,7.72,-.42),(1.87,8.13,.3),(2.59,8.25,-.76),
                 (3.48,8.24,.42),(4.37,8.0,-.22),(4.70,7.55,.85),(4.83,6.81,-.12)],.523,2.0)
         if not wrapped and flavor=="CookiesCream":
-            # A broken biscuit set into the palm uses the same dark crumb as the keys.
+            # A broken biscuit set into the palm uses the same cocoa as the key seams.
             cookie=[(.58*math.cos(i*math.pi/16),.58*math.sin(i*math.pi/16)) for i in range(4,30)]
             cookie.extend([(.30,-.12),(.35,.05),(.22,.17),(.31,.27)])
             plate("Broken cocoa biscuit",[(3.03+x,7.02+y) for x,y in cookie],.523,.026,filling,.014)

@@ -2,6 +2,8 @@
 
 ## 0.7.2-dev
 
+- Cookies & Cream has smooth vanilla keytops and a thin biscuit seam. The scattered crumbs are gone from the keys and the chocolate between them.
+
 - Open Settings with the gear beside the Arrange lock. Snapped groups share both buttons at the right end. While unlocked, drag any title strip to reposition its bar. Hold Ctrl to follow Blizzard’s global grid. Detaching a bar plays a recording of dark chocolate breaking. Snapping it back plays the same crack two semitones higher.
 
 - The full ANSI keyboard now includes minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. Each can be mapped on every layer.

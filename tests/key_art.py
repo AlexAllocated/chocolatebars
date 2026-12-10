@@ -336,6 +336,11 @@ def check():
                 name = flavor + basename + pressed
                 with Image.open(ROOT/"Media"/(name+".tga")) as raw:
                     image = raw.convert("RGB").resize((36,36), Image.Resampling.LANCZOS)
+                if flavor=="CookiesCream":
+                    # Include the corners where crumbs used to compete with binding icons.
+                    travel = 2 if pressed else 0
+                    values = [luminance(image.getpixel((x,y+travel))) for y in range(6,27) for x in range(7,29)]
+                    assert ratio(max(values),min(values)) <= 1.25, f"{name} has a high-contrast mark on the cream face"
                 if flavor=="Neapolitan":
                     band={"StrawberryKeycap":"Strawberry","VanillaKeycap":"Vanilla"}.get(basename,"Cocoa")
                     check_neapolitan_color(image,(18,19 if pressed else 17),band,name)
