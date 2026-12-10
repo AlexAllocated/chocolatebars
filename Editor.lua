@@ -180,6 +180,21 @@ local function clearGroup(kind,stance)
     end)
     say(msg); refresh()
 end
+local function temporarySlotMenu(button)
+    local record=H.record(E.id)
+    record.temporarySlots=record.temporarySlots or {}
+    local selected=record.temporarySlots[E.layer]
+    local function choose(value)
+        record.temporarySlots[E.layer]=value
+        saved(true)
+    end
+    local items={{"Automatic",function() choose(nil) end,selected==nil},
+        {"Keep normal ability",function() choose(false) end,selected==false}}
+    for slot=1,12 do
+        items[#items+1]={"Temporary slot "..slot,function() choose(slot) end,selected==slot}
+    end
+    menu(button,items)
+end
 local function more(b)
     local items={}
     if E.transfer then items[#items+1]={"Cancel "..E.transfer.kind,function() E.transfer=nil; say(""); refresh() end} end
@@ -189,6 +204,7 @@ local function more(b)
         items[#items+1]={"Use WoW binding",function() saved(H.setMovement(E.id,nil)) end}
     end
     if H.cellAction(record,E.layer,stance) then
+        items[#items+1]={"Vehicle / possession slot",function() temporarySlotMenu(b) end}
         if E.selectedAction then
             for _,kind in ipairs({"copy","move","swap"}) do
                 items[#items+1]={kind:gsub("^%l",string.upper).." assignment",function() startTransfer(kind) end}
@@ -369,6 +385,14 @@ local function buildAppearance()
     ui.rect(global,16,145,316,1,"line")
     E.bg=toggleRow(global,152,"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end)
     E.palm=toggleRow(global,184,"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end)
+    ui.text(global,16,230,111,27,14,"ink","Mappings")
+    E.scope=ui.button(global,130,230,202,27,"",function(b)
+        local rows={}
+        for _,id in ipairs({"shared","spec","loadout","blizzard"}) do
+            rows[#rows+1]={H.scopeNames[id],function() H.char.mappingScope=id; saved(true) end,(H.char.mappingScope or "shared")==id}
+        end
+        menu(b,rows)
+    end,"dropdown")
     ui.rect(global,16,274,316,1,"line")
     E.enabled=toggleRow(global,280,"HandCaster HUD",function() H.db.enabled=not H.db.enabled; saved(true) end)
     E.nativeBars=toggleRow(global,317,"Show Blizzard bars",function()
@@ -496,6 +520,7 @@ refresh=function()
         local fixed=H.db.mode=="fixed"
         E.theme:Label(ui.palette.name); themeSwatches(E.theme,ui.palette,true)
         E.appearanceDevice:Label(layout.name)
+        E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"])
         E.mode:Label(fixed and "Separate layers" or "Changing device")
         E.viewTitle:SetText(fixed and "Layer settings" or "Shared view settings")
         E.sharedViewHint:SetShown(not fixed); E.viewLayerLabel:SetShown(fixed); E.viewLayerChoice:SetShown(fixed)

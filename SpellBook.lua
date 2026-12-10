@@ -1,7 +1,7 @@
 local _,H=...
 local book
 local hooked={}
-local function newIndex() return {slots={},spells={},petButtons={}} end
+local function newIndex() return {slots={},spells={},flyouts={},petButtons={}} end
 local visible,scratch=newIndex(),newIndex()
 
 local function id(value)
@@ -23,6 +23,11 @@ local function addSpell(spellID)
 end
 local function hudAction(action)
     if action.kind=="spell" then addSpell(action.id)
+    elseif action.kind=="native" and id(action.id) then
+        scratch.slots[action.id]=true
+        addSpell(H.nativeSpellID(action.id))
+    elseif action.kind=="flyout" then scratch.flyouts[action.id]=true
+    elseif action.kind=="mount" then addSpell(select(4,H.collectionInfo(action.kind,action.id)))
     elseif action.kind=="macro" then
         local macro=H.macro(action.id)
         if macro then addSpell(GetMacroSpell(macro.index)) end
@@ -113,7 +118,7 @@ local function updateItem(item)
         found=visible.spells[spell] or visible.spells[info.actionID]
             or intersects(visible.slots,C_ActionBar.FindSpellActionButtons(info.actionID))
     elseif info.itemType==types.Flyout then
-        found=intersects(visible.slots,C_ActionBar.FindFlyoutActionButtons(info.actionID))
+        found=visible.flyouts[info.actionID] or intersects(visible.slots,C_ActionBar.FindFlyoutActionButtons(info.actionID))
     elseif info.itemType==types.PetAction then
         if C_PetInfo.IsPetActionPassive(info.actionID) then return end
         found=(id(info.spellID) and visible.spells[info.spellID])

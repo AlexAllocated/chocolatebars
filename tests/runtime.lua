@@ -17,6 +17,8 @@ local function writable(f)
 end
 function methods:SetAttribute(k,v) writable(self); self.attrs[k]=v end
 function methods:GetAttribute(k) return self.attrs[k] end
+function methods:SetFrameRef(k,v) self.refs=self.refs or {}; self.refs[k]=v end
+function methods:GetFrameRef(k) return self.refs and self.refs[k] end
 function methods:RegisterForClicks(...) writable(self); self.clicks={...} end
 function methods:CreateTexture(_,layer,_,level) local f=frame("Texture",nil,self); f.drawLayer=layer; f.sublevel=level; return f end
 function methods:CreateFontString() return frame("Text",nil,self) end
@@ -62,7 +64,7 @@ function methods:IsShown() return self.shown end
 function methods:SetCooldownFromDurationObject(v) self.duration=v end
 function methods:Clear() self.duration=nil end
 for _,k in ipairs({"SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
-    "SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
+    "SetStatusBarTexture","SetStatusBarColor","SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
     "EnableMouse","EnableMouseWheel","SetHighlightTexture","SetClampedToScreen","SetFrameStrata",
     "RegisterForDrag","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
 function methods:SetColorTexture(...) self.color={...} end
@@ -125,6 +127,9 @@ function UnitExists() return true end
 GameTooltip=frame("Frame","GameTooltip",UIParent); GameTooltip:Hide()
 function GameTooltip:SetOwner(owner) self.owner=owner end
 function GameTooltip:GetOwner() return self.owner end
+function GameTooltip:SetSpellByID(id) self.tooltipSpell=id end
+function GameTooltip:SetItemByID(id) self.tooltipItem=id end
+function GameTooltip:SetAction(slot) self.tooltipAction=slot end
 function GameTooltip:AddLine(text) self.detail=text end
 SettingsPanel=frame("Frame","SettingsPanel"); SettingsPanel:Hide()
 Settings={RegisterCanvasLayoutCategory=function(panel,name)
@@ -255,7 +260,8 @@ issecretvalue=function(v) return rawequal(v,secret) end
 -- Execute the addon's secure pre-click body with simulated macro conditions.
 function SecureHandlerWrapScript(button,script,header,body,after)
     assert(not env.combat and script=="OnClick" and not button.securePreClick)
-    local scope={control=header,SecureCmdOptionParse=function(rule)
+    local scope={control=header,GetActionBarPage=function() return C_ActionBar.GetActionBarPage() end,SecureCmdOptionParse=function(rule)
+        if rule:find("vehicleui",1,true) then return env.temporary and "yes" end
         for condition,name in rule:gmatch("%[([^%]]+)%]%s*(%w+)") do
             local slot=tonumber(condition:match("form:(%d+)"))
             if GetShapeshiftForm()==slot and (not condition:match("nomod") or env.mods==0) then return name end

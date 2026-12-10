@@ -1,0 +1,210 @@
+local _,H=...
+local bars={"MultiBarBottomLeft","MultiBarBottomRight","MultiBarRight","MultiBarLeft","MultiBar5","MultiBar6","MultiBar7"}
+local owners={}
+local special="[vehicleui][overridebar][possessbar][shapeshift][bonusbar:5] special; "
+local numberKeys={["0"]=10,["-"]=11,["="]=12}
+for n=1,9 do numberKeys[tostring(n)]=n end
+
+function H.specialIndex(chord,choice)
+    if choice~=nil then return choice or nil end
+    local saved=H.char.temporaryKeys and H.char.temporaryKeys[GetCurrentBindingSet()]
+    return (saved and saved[chord]) or numberKeys[chord]
+end
+
+function H.isTemporaryPage()
+    return SecureCmdOptionParse and SecureCmdOptionParse(special.."normal")=="special"
+end
+
+-- Index only present, fixed-page Blizzard buttons. Reuse an exact spell match
+-- first. Only empty slots can become backing storage for a held spell.
+local slots,bySpell={},{}
+local heldSpells={}
+function H.nativeSpellID(slot)
+    local kind,id,subtype=GetActionInfo(slot)
+    if not H.public(kind) or kind~="spell" then return end
+    if H.public(subtype) and subtype=="assistedcombat" then
+        return C_AssistedCombat and C_AssistedCombat.GetActionSpell()
+    end
+    if H.public(id) then return id end
+end
+local function exact(slot,id)
+    local spell=H.nativeSpellID(slot)
+    return spell==id
+end
+local function collectSlots()
+    wipe(slots); wipe(bySpell)
+    for bar=#bars,1,-1 do
+        local frame=_G[bars[bar]]
+        for n=12,1,-1 do
+            local b=frame and frame.actionButtons and frame.actionButtons[n]
+            local slot=b and b.action
+            if slot and slot>0 then
+                local entry={slot=slot,command="MULTIACTIONBAR"..bar.."BUTTON"..n}
+                slots[#slots+1]=entry
+                local id=H.nativeSpellID(slot)
+                if id then bySpell[id]=entry end
+            end
+        end
+    end
+end
+local function collectHeld(action)
+    if not action or action.kind~="spell" then return end
+    local id=action.id
+    if not H.isAssistantSpell(id) and not GetCVarBool("ActionButtonUseKeyHeldSpell") and
+        not (C_Spell.IsPressHoldReleaseSpell and C_Spell.IsPressHoldReleaseSpell(C_Spell.GetOverrideSpell(id) or id)) then return end
+    if H.spellDispatch(id)=="spell" then heldSpells[id]=true end
+end
+
+local function removeOwnedSlot(slot)
+    -- An empty cursor and a verified slot are prerequisites at every call site.
+    -- Clients may put either a spell payload or an action payload on the cursor.
+    H.managingSlots=true
+    local ok=pcall(PickupAction,slot)
+    H.managingSlots=false
+    local kind=GetCursorInfo()
+    if ok and kind and not C_ActionBar.HasAction(slot) then
+        ClearCursor()
+        return true
+    end
+    if ok and kind and C_ActionBar.HasAction(slot) then ClearCursor() end
+end
+
+function H.prepareNativeSlots(plan,layout,records)
+    wipe(heldSpells)
+    for _,b in ipairs(plan) do
+        collectHeld(b.action)
+        for _,action in pairs(b.stances or {}) do collectHeld(action) end
+    end
+    -- Click-only keys still need native execution for the single-button assistant.
+    for _,key in ipairs(layout and layout.keys or {}) do
+        local r=records[key.id]
+        if r then
+            for n=1,#H.layers do collectHeld(r[n]) end
+            for _,a in pairs(r.stances or {}) do collectHeld(a) end
+        end
+    end
+    H.char.holdSlots=H.char.holdSlots or {}
+    local scopes=H.char.holdSlots
+    local scope=H.nativeSlotScope()
+    scopes[scope]=scopes[scope] or {}
+    local owned=scopes[scope]
+    wipe(bySpell)
+    H.awaitingCursor=false
+    if not next(heldSpells) and not next(owned) then return end
+    collectSlots()
+    if GetCursorInfo() then H.awaitingCursor=true; return end
+    for slot,id in pairs(owned) do
+        if not exact(slot,id) then owned[slot]=nil
+        elseif not heldSpells[id] and PickupAction then
+            if removeOwnedSlot(slot) then owned[slot]=nil end
+            if GetCursorInfo() then return end
+        end
+    end
+    for id in pairs(heldSpells) do
+        if not bySpell[id] and C_Spell.PickupSpell and PlaceAction then
+            for _,entry in ipairs(slots) do
+                if not C_ActionBar.HasAction(entry.slot) then
+                    local picked=pcall(C_Spell.PickupSpell,id)
+                    local kind,_,_,cursorID=GetCursorInfo()
+                    if picked and kind=="spell" and (not cursorID or cursorID==id) and not C_ActionBar.HasAction(entry.slot) then
+                        local placed=pcall(PlaceAction,entry.slot)
+                        if placed and exact(entry.slot,id) then
+                            owned[entry.slot]=id
+                            bySpell[id]=entry
+                        elseif placed and not GetCursorInfo() and C_ActionBar.HasAction(entry.slot) then
+                            -- The pickup resolved to a different action. Undo only our
+                            -- just-completed placement before another slot can be touched.
+                            removeOwnedSlot(entry.slot)
+                        end
+                    end
+                    if GetCursorInfo()=="spell" then ClearCursor() end
+                    break
+                end
+            end
+        end
+    end
+end
+function H.heldSlotChanged(slot)
+    if not next(heldSpells) then return false end
+    for id in pairs(heldSpells) do
+        local entry=bySpell[id]
+        if not entry or ((not slot or slot==0 or slot==entry.slot) and not exact(entry.slot,id)) then return true end
+    end
+    return false
+end
+function H.nativeSpellSlot(id)
+    local entry=heldSpells[id] and bySpell[id]
+    return entry and entry.slot
+end
+function H.heldUnavailable(id)
+    return heldSpells[id] and not bySpell[id]
+end
+local function heldCommand(a)
+    local entry=a and a.kind=="spell" and heldSpells[a.id] and bySpell[a.id]
+    return entry and entry.command
+end
+
+local change=[[
+    self:ClearBindings()
+    if not newstate then return end
+    local command=self:GetAttribute("route-"..newstate)
+    if command then self:SetBinding(true,self:GetAttribute("key"),command) end
+]]
+function H.clearNativeRoutes()
+    for _,owner in pairs(owners) do
+        if owner.used then
+            UnregisterStateDriver(owner,"route")
+            ClearOverrideBindings(owner)
+            owner:SetAttribute("state-route",nil)
+            owner.used=false
+        end
+    end
+end
+function H.routeKey(index,b)
+    local temp=(b.action or b.stances) and H.specialIndex(b.key,b.temporarySlot)
+    local base=heldCommand(b.action)
+    local forms={}
+    for slot,id in pairs(H.stanceBySlot) do
+        if b.stances and b.stances[id]~=nil then forms[#forms+1]={slot=slot,command=heldCommand(b.stances[id])} end
+    end
+    if not RegisterStateDriver or (not temp and not base and #forms==0) then return end
+    local owner=owners[index]
+    if not owner then
+        owner=CreateFrame("Frame",nil,UIParent,"SecureHandlerStateTemplate")
+        owner:SetAttribute("_onstate-route",change)
+        owners[index]=owner
+    end
+    owner.used=true
+    owner:SetAttribute("key",b.key)
+    owner:SetAttribute("route-special",temp and "ACTIONBUTTON"..temp)
+    owner:SetAttribute("route-base",base)
+    local rules={}
+    if temp then rules[#rules+1]=special end
+    for _,form in ipairs(forms) do
+        owner:SetAttribute("route-form"..form.slot,form.command)
+        rules[#rules+1]="[form:"..form.slot.."] form"..form.slot.."; "
+    end
+    RegisterStateDriver(owner,"route",table.concat(rules).."base")
+end
+
+-- Native action buttons use their explicit actionpage or the current main page.
+-- Read that same secure attribute at click time, including combat transitions.
+function H.prepareTemporaryClick(tile,prefix,index)
+    tile:SetAttribute(prefix.."hc-temp1",index)
+    if index then
+        tile:SetAttribute("hc-has-temp",true)
+        tile:SetAttribute("*type-HCTemporary","action")
+        tile:SetAttribute("*typerelease-HCTemporary","actionrelease")
+        tile:SetAttribute("*checkmouseovercast-HCTemporary",true)
+    end
+end
+function H.prepareBarReferences(header)
+    if not header.SetFrameRef then return end
+    if OverrideActionBar then header:SetFrameRef("overridebar",OverrideActionBar) end
+    for n=1,12 do
+        for _,prefix in ipairs({"ActionButton","OverrideActionBarButton"}) do
+            local button=_G[prefix..n]
+            if button then header:SetFrameRef(prefix..n,button) end
+        end
+    end
+end

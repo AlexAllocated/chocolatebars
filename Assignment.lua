@@ -16,7 +16,7 @@ function H.watchPickups()
     -- Track only the current user-initiated pickup. No binding or bar enumeration.
     hooksecurefunc("PickupAction", function(slot, copy)
         pickup=nil
-        if H.db.enabled and not InCombatLockdown() and positive(slot) then
+        if H.db.enabled and not H.managingSlots and not InCombatLockdown() and positive(slot) then
             local cursor=carried()
             if cursor then pickup={slot=slot, copy=copy, cursor=cursor} end
         end
@@ -40,9 +40,14 @@ local function slotAction(slot)
         local text=C_ActionBar and C_ActionBar.GetActionText and C_ActionBar.GetActionText(slot)
         return macro(text or id)
     end
+    if kind=="spell" then id=H.nativeSpellID(slot) end
+    local collection=H.collectionAction(kind,id)
+    if collection then return collection end
     if (kind=="spell" or kind=="item") and positive(id) then return {kind=kind,id=id} end
 end
 local function cursorAction(cursor)
+    local collection=H.collectionAction(cursor.kind,cursor.id)
+    if collection then return collection end
     if cursor.kind=="action" then return slotAction(cursor.id) end
     if cursor.kind=="macro" then return macro(cursor.id) end
     if cursor.kind=="item" and positive(cursor.id) then return {kind="item",id=cursor.id} end
@@ -52,6 +57,7 @@ local function cursorAction(cursor)
             local banks=Enum.SpellBookSpellBank
             local bank=cursor.book=="pet" and banks.Pet or (type(cursor.book)=="number" and cursor.book or banks.Player)
             local ok,info=pcall(C_SpellBook.GetSpellBookItemInfo,cursor.id,bank)
+            if ok and info and info.itemType==Enum.SpellBookItemType.Flyout then return H.collectionAction("flyout",info.actionID) end
             id=ok and info and info.spellID
         end
         if positive(id) then return {kind="spell",id=id} end
@@ -139,6 +145,14 @@ function H.commitAssignments(cells,edit)
     local ok,why=edit()
     if not ok then return nil,why end
     if InCombatLockdown() then H.pending=true; return true,"Saved. Applies when combat ends." end
+    local oldTemporary=H.char.temporaryKeys
+    local temporary=CopyTable(oldTemporary or {})
+    if set then temporary[set]=temporary[set] or {} end
+    for _,s in ipairs(shortcuts) do
+        local index=tonumber(s.command:match("^ACTIONBUTTON(%d+)$"))
+        if index and index>=1 and index<=12 then temporary[set][s.key]=index else temporary[set][s.key]=nil end
+    end
+    H.char.temporaryKeys=temporary
     local removed
     ok,removed,why=releaseShortcuts(shortcuts,set)
     if ok then
@@ -149,6 +163,7 @@ function H.commitAssignments(cells,edit)
         end
     end
     if not ok then
+        H.char.temporaryKeys=oldTemporary
         for id,backup in pairs(backups) do records[id]=backup.record; inputs[id]=backup.input end
         if not restoreShortcuts(shortcuts,removed,set) then why="Check Blizzard Keybindings. WoW could not restore the previous shortcuts." end
         H.refreshNativeBindings(); H.apply()
@@ -262,7 +277,7 @@ function H.receiveCursor(control,layer,stance)
 
     local source=pickup and matches(pickup.cursor,cursor) and pickup
     local action,reason=cursorAction(cursor)
-    local supported=cursor.kind=="action" or cursor.kind=="spell" or cursor.kind=="item" or cursor.kind=="macro"
+    local supported=cursor.kind=="action" or cursor.kind=="spell" or cursor.kind=="item" or cursor.kind=="macro" or H.collectionTypes[cursor.kind]
     if not action and source and source.copy and supported then action=slotAction(source.slot) end
     if not action and not (source and supported and not source.copy) then
         return nil,reason or "This action cannot be copied. Choose a learned spell in the editor."
@@ -315,6 +330,11 @@ function H.learnedSpells()
                 end
             end
         end
+    end
+    local assistant=C_AssistedCombat and C_AssistedCombat.GetActionSpell and C_AssistedCombat.GetActionSpell()
+    if assistant and not seen[assistant] then
+        local name=C_Spell.GetSpellName(assistant)
+        if name then spells[#spells+1]={id=assistant,name=name,icon=C_Spell.GetSpellTexture(assistant),detail="Single-button assistant"} end
     end
     table.sort(spells,function(a,b)
         if a.name==b.name then return a.id>b.id end

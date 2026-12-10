@@ -50,6 +50,7 @@ local types={
     {id="macro",name="Macros",search="Search macros",empty="No macros",load=H.availableMacros},
     {id="item",name="Bag Items",search="Search items in your bags",empty="No items in your bags",load=bagItems},
     {id="binding",name="Key Bindings",search="Search WoW commands, categories or shortcuts",empty="No key bindings",load=keyBindings},
+    {id="collection",name="Collections",search="Search mounts, toys, sets and flyouts",empty="No available collections",load=H.collectionRows},
 }
 
 local function update()
@@ -98,6 +99,7 @@ local function selectType(t)
         local stances=target.layer==1 and H.record(target.id).stances
         hint=why or (stances and next(stances) and "Saves in WoW and replaces Base and its stance overrides."
             or "Saves in WoW Keybindings and works with HandCaster disabled.")
+    elseif t.id=="collection" then hint="Known flyouts, equipment sets, mounts and toys matching Toy Box filters"
     elseif t.id=="macro" then hint="Account and character macros"
     elseif t.id=="item" then hint="Items in your backpack and equipped bags"
     else hint="Active spells learned by this character" end
@@ -127,7 +129,7 @@ local function assign(row,replace)
             for _,item in ipairs(bagItems()) do if item.id==row.id then carried=true; break end end
             if not carried then why="This item is no longer in your bags." end
         end
-        if not why then ok,why=H.assignAbility(target.id,target.layer,{kind=t.id,id=row.id},target.stance) end
+        if not why then ok,why=H.assignAbility(target.id,target.layer,{kind=row.kind or t.id,id=row.id},target.stance) end
     end
     if slots then
         E.replaceRow=row; E.replaceTitle:SetText(row.name)
@@ -152,7 +154,7 @@ local function build()
     ui.button(card,474,12,86,28,"Close",function() f:Hide() end,"quiet")
     E.mappingTabs={}
     for i,t in ipairs(types) do
-        E.mappingTabs[i]=ui.button(card,16+(i-1)*137,52,133,30,t.name,function() selectType(t) end)
+        E.mappingTabs[i]=ui.button(card,16+(i-1)*110,52,106,30,t.name,function() selectType(t) end)
     end
     E.pickerHint=ui.text(card,16,84,544,25,12,"muted")
     E.bindInput=ui.button(card,448,84,112,24,"Bind input",function()
@@ -206,6 +208,7 @@ function H.openMappingPicker(kind)
 end
 
 local events={BAG_UPDATE_DELAYED="item",GET_ITEM_INFO_RECEIVED="item",UPDATE_MACROS="macro",
+    EQUIPMENT_SETS_CHANGED="collection",SPELL_FLYOUT_UPDATE="collection",TOYS_UPDATED="collection",NEW_TOY_ADDED="collection",NEW_MOUNT_ADDED="collection",
     UPDATE_BINDINGS="binding",SPELLS_CHANGED="spell",UPDATE_SHAPESHIFT_FORMS="spell"}
 function H.refreshMappingPicker(event)
     if not E.picker or not E.picker:IsVisible() then return end

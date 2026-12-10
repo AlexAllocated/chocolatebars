@@ -62,6 +62,7 @@ function H.openDB(account, character)
     tableAt(account,"views")
     migrateArtwork(account)
     H.db, H.char = account, character
+    H.scopedAssignments,H.scopeKey=nil,nil
     H.selectTheme(theme)
     return account,character
 end
@@ -92,7 +93,7 @@ function H.resetPositions()
 end
 function H.current()
     local layout = H.layouts[H.db.layout]
-    return layout,H.db.inputs[layout.family],H.char.assignments[layout.family]
+    return layout,H.db.inputs[layout.family],(H.scopedAssignments or H.char.assignments)[layout.family]
 end
 function H.record(id)
     local _,_,records = H.current()
@@ -262,7 +263,7 @@ function H.bindingPlan(layout,inputs,records)
                 -- still consume their empty layers so Base casts cannot leak through.
                 local bindAbility=hasActions and not move and (r[n] or (n==1 and r.hasStanceAction) or (not r.move and not nativeCommand))
                 if (move and move~=nativeCommand) or bindAbility then
-                    plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[n],stances=n==1 and r.stances or nil}
+                    plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[n],temporarySlot=r.temporarySlots and r.temporarySlots[n],stances=n==1 and r.stances or nil}
                 end
             end
         end

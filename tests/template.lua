@@ -305,3 +305,58 @@ H.db.mode="fixed"; assert(H.apply()); checkCast(2,"spell",9102,"mouseover")
 env.mouseoverModifier="NONE"; env.event("UPDATE_BINDINGS")
 hovered="party2"; checkCast(1,"spell",9101,"mouseover")
 print(("Passed %d dispatch scenarios through exported secure template (%s)."):format(count,export))
+
+-- A real native keypress gets isKeyPress=true. The client action handler owns
+-- repeat and release, including an empowered press when ordinary casts use key-up.
+local native=CreateFrame("Button",nil,UIParent,"SecureActionButtonTemplate")
+native.GetID=function() return 0 end
+native.CalculateAction=SecureActionButtonMixin.CalculateAction
+native:SetAttribute("action",170); native:SetAttribute("type","action")
+native:SetAttribute("typerelease","actionrelease")
+env.slots[170]={kind="spell",id=42}
+local bar=CreateFrame("Frame","MultiBar7",UIParent)
+native.action=170; bar.actionButtons={[2]=native}
+C_Spell.IsPressHoldReleaseSpell=function(id) return id==42 end
+local held=false
+local getCurrentCVar=GetCVarBool
+function GetCVarBool(name) return (name=="ActionButtonUseKeyHeldSpell" and held) or getCurrentCVar(name) end
+SaveMacro=function() end
+SpellFlyout={Hide=function() end}
+local edges={}
+function UseAction(slot,unit,button,keyPress) edges[#edges+1]={"down",slot,keyPress,unit} end
+function ReleaseAction(slot) edges[#edges+1]={"up",slot} end
+local plan={{action={kind="spell",id=42}}}
+for _,empowered in ipairs({true,false}) do
+    held=not empowered; keydown=not empowered
+    H.prepareNativeSlots(plan)
+    assert(H.nativeSpellSlot(42)==170)
+    native:SetAttribute("pressAndHoldAction",empowered)
+    wipe(edges)
+    for _,down in ipairs({true,false}) do SecureActionButton_OnClick(native,"LeftButton",down,true,true) end
+    assert(#edges==2 and edges[1][1]=="down" and edges[1][2]==170 and edges[1][3]==true)
+    assert(edges[2][1]=="up" and edges[2][2]==170)
+end
+print("Verified held and empowered native keyboard press/release through the exported secure action handler.")
+
+
+-- Physical HUD clicks resolve the live native page after combat starts.
+function UnitIsFriend() return true end
+function SpellIsTargeting() return false end
+C_ActionBar.IsHelpfulAction=function(slot) return slot==121 end
+local main=CreateFrame("Button","ActionButton1",UIParent)
+main.GetEffectiveAttribute=function() return nil end
+local override=CreateFrame("Frame","OverrideActionBar",UIParent); override:Hide()
+local veh=CreateFrame("Button","OverrideActionBarButton1",override)
+veh.GetEffectiveAttribute=function() return 16 end
+C_ActionBar.GetActionBarPage=function() return 11 end
+env.mods=0; env.combat=false; env.temporary=false; held=false; keydown=false
+assert(H.put("1",1,{kind="spell",id=99})); assert(H.apply())
+local key=H.hudAnchor("1",1)
+key.GetID=function() return 0 end; key.CalculateAction=SecureActionButtonMixin.CalculateAction
+env.combat=true; env.temporary=true
+wipe(edges); env.dispatch(key,"LeftButton",false,false,true)
+assert(#edges==1 and edges[1][2]==121 and edges[1][4]=="mouseover")
+override:Show(); wipe(edges); env.dispatch(key,"LeftButton",false,false,true)
+assert(#edges==1 and edges[1][2]==181)
+env.temporary=false; env.dispatch(key,"LeftButton",false,false,true); assert(results[#results].id==99)
+print("Verified HUD mouse dispatch on possession and skinned override pages, followed by normal casting.")

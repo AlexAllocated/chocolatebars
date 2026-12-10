@@ -88,3 +88,10 @@ Assign Bear Form once. Press the bound key to enter the form and verify the acti
 - Repeat with another action-bar addon enabled. Test overlapping controls, chat, manual rebinding in WoW and protected-action warnings.
 
 Record each live result as passed, failed or untested. The 0.2 drop, Settings and Edit Mode paths have offline integration coverage. A live playtest is still required for client input, taint and hardware behavior.
+
+
+## Combat action parity
+
+Run `lua5.1 tests/action_parity.lua` and `lua5.1 tests/collections.lua`. The exported secure-template check also exercises hardware press/release and temporary HUD clicks.
+
+In the live client, start with an empowered or hold-cast spell, then enter a vehicle or possession encounter with an assigned temporary key. Verify key-down, release, mouse clicks, and recovery after exit. Open a flyout during combat and select a child spell. On Retail, switch a saved talent loadout and compare the assistant marker against Blizzard’s Assisted Highlight setting.

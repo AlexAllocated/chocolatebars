@@ -7,13 +7,13 @@ local countdownFonts={}
 local countdownSetting="countdownForCooldowns"
 local function updateCooldownNumbers()
     local hide=CVarCallbackRegistry:GetCVarValueBool(countdownSetting)~=true
-    for _,tile in ipairs(allTiles) do tile.cd:SetHideCountdownNumbers(hide) end
+    for _,tile in ipairs(allTiles) do tile.cd:SetHideCountdownNumbers(hide); tile.lockout:SetHideCountdownNumbers(hide) end
 end
 function H.watchCooldownNumbers()
     CVarCallbackRegistry:SetCVarCachable(countdownSetting)
     CVarCallbackRegistry:RegisterCallback(countdownSetting,updateCooldownNumbers,H)
 end
-local rangeTiles, rangeStates = {}, {}
+local rangeTiles = {}
 local media = "Interface\\AddOns\\HandCaster\\Media\\"
 local artFiles={tartarus="TartarusV2",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
 local function texture(parent,layer,role)
@@ -49,7 +49,7 @@ function H.makeTile(parent,secure)
     b.icon = face:CreateTexture(nil,"ARTWORK")
     b.icon:SetPoint("CENTER")
     b.icon:SetTexCoord(.07,.93,.07,.93)
-    for _,field in ipairs({"cd","recharge"}) do
+    for _,field in ipairs({"cd","recharge","lockout"}) do
         local cd = CreateFrame("Cooldown",nil,face,"CooldownFrameTemplate")
         cd:SetAllPoints(b.icon)
         cd:EnableMouse(false)
@@ -60,6 +60,10 @@ function H.makeTile(parent,secure)
             cd:SetHideCountdownNumbers(true)
         else
             cd:SetHideCountdownNumbers(CVarCallbackRegistry:GetCVarValueBool(countdownSetting)~=true)
+        end
+        if field=="lockout" then
+            cd:SetFrameLevel(b.recharge:GetFrameLevel()+1)
+            if cd.SetSwipeColor then cd:SetSwipeColor(.62,.04,.03,.8) end
         end
         b[field] = cd
     end
@@ -82,6 +86,13 @@ function H.makeTile(parent,secure)
     b.currentSpellBorder:SetTexture(media.."CurrentSpellBorder")
     ui.paint(b.currentSpellBorder,"SetVertexColor","hudAccent")
     b.currentSpellBorder:SetAlpha(0)
+    H.addCombatFeedback(b,legend)
+    for i,mask in ipairs({"unusableMask","lowMask","farMask"}) do
+        local t=face:CreateTexture(nil,"ARTWORK",nil,i)
+        t:SetAllPoints(b.icon); t:SetAlpha(0)
+        if i==1 then t:SetColorTexture(.2,.2,.2) elseif i==2 then t:SetColorTexture(.1,.3,.9) else t:SetColorTexture(1,.1,.05) end
+        b[mask]=t
+    end
     b.legend = font(legend,11,"CENTER",0,1)
     b.legendPlate=legend:CreateTexture(nil,"BACKGROUND")
     ui.paint(b.legendPlate,"SetColorTexture","plate")
@@ -92,9 +103,15 @@ function H.makeTile(parent,secure)
     return b
 end
 
+function H.refreshCombatFeedback()
+    for _,tile in ipairs(allTiles) do
+        if (tile.displaySpellID or tile.effectSpellID or tile.flyoutID) and tile:IsVisible() then H.combatFeedback(tile) end
+    end
+end
+
 function H.refreshCurrentSpells()
     for _,tile in ipairs(allTiles) do
-        if tile.displaySpellID and tile:IsVisible() then H.updateCurrentSpell(tile) end
+        if tile.displaySpellID and tile:IsVisible() then H.updateCurrentSpell(tile); H.combatFeedback(tile) end
     end
 end
 
@@ -127,7 +144,7 @@ function H.placeTile(b,deck,k,size)
         CreateFont(name):SetFont(STANDARD_TEXT_FONT,digitSize,"OUTLINE")
         countdownFonts[digitSize]=name
     end
-    b.cd:SetCountdownFont(countdownFonts[digitSize])
+    b.cd:SetCountdownFont(countdownFonts[digitSize]); b.lockout:SetCountdownFont(countdownFonts[digitSize])
     b.legend:SetFont(STANDARD_TEXT_FONT,math.max(8,math.min(11,k.h*size*.45)),"OUTLINE")
     local cap=k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"
     b.cap:SetTexture(media..cap)
@@ -234,11 +251,16 @@ local function tooltip(b)
     if not b.key then return end
     GameTooltip:SetOwner(b,"ANCHOR_RIGHT")
     local a = b.displayAction
-    if a and a.kind=="spell" then GameTooltip:SetSpellByID(b.displaySpellID or a.id)
-    elseif a and a.kind=="item" then GameTooltip:SetItemByID(a.id)
+    if b.nativeSlot then GameTooltip:SetAction(b.nativeSlot)
+    elseif b.displaySpellID then GameTooltip:SetSpellByID(b.displaySpellID)
+    elseif b.displayItemID then GameTooltip:SetItemByID(b.displayItemID)
     else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or (b.displayBinding and GetBindingName(b.displayBinding)) or b.key.label) end
+    if a and a.kind=="macro" and (b.displaySpellID or b.displayItemID) then ui.tooltipLine(a.id,"hudMuted") end
     local input = H.live.inputs[b.key.id] or "Unmapped"
     ui.tooltipLine(b.key.label.."  /  "..input.."  /  "..H.layerName(b.displayLayer,b.displayStance),"hudSecondary")
+    if a and a.kind=="spell" and H.heldUnavailable(a.id) then
+        ui.tooltipLine("Held casting needs a free slot on a Blizzard secondary action bar.","hudMuted",true)
+    end
     if b.key.pair and input=="Unmapped" then
         ui.tooltipLine("Paired direction when the device sends both cardinals.","hudMuted",true)
     end
@@ -296,6 +318,11 @@ local function paintTile(b,layer,stance,force)
     local id=b.key.id
     local input,r=H.live.inputs[id],H.live.records[id]
     local a=H.cellAction(r,layer,stance)
+    local temporary=b.temporaryIndices and b.temporaryIndices[layer]
+    if temporary and H.isTemporaryPage() and GetActionButtonForID then
+        local native=GetActionButtonForID(temporary)
+        a=native and native.action and {kind="native",id=native.action} or nil
+    end
     if a~=b.displayAction or (force and a) then H.paintAction(b,a) end
     b.displayLayer,b.displayAction,b.displayStance=layer,a,stance
     local mod=H.modKeys[input or ""] or (not input and b.key.role)
@@ -324,11 +351,23 @@ function H.refreshHUD(force)
                 local b=v.tiles[i]
                 b.face:SetAlpha(alpha)
                 if force or b.displayLayer~=layer or b.displayStance~=stance then paintTile(b,layer,stance,force) end
-                if b.displayAction and b.displayAction.kind=="spell" then rangeTiles[#rangeTiles+1]=b end
+                if b.nativeSlot or b.displaySpellID or b.displayItemID then rangeTiles[#rangeTiles+1]=b end
             end
         end
     end
     H.trackPressedView(activeView,active)
+    if force and GameTooltip:IsShown() then
+        local owner=GameTooltip:GetOwner()
+        if owner and owner.dropTarget and owner.key then tooltip(owner) end
+    end
+end
+function H.hudAnchor(id,layer)
+    for _,v in ipairs(views) do
+        if v.root:IsShown() and (not v.fixed or v.fixed==layer) then
+            for _,b in ipairs(v.tiles) do if b:IsShown() and b.key.id==id then return b end end
+        end
+    end
+    for _,v in ipairs(views) do if v.root:IsShown() then return v.root end end
 end
 local function setupView(v,layout,s,fixed,pressInputs)
     local root,deck=v.root,v.deck
@@ -387,7 +426,17 @@ local function setupView(v,layout,s,fixed,pressInputs)
         b.pressInput=pressInputs[k.id]; b.wheelUntil=0
         b.displayLayer=nil
         local r=H.live.records[k.id] or {}
-        for n,layer in ipairs(H.layers) do H.setAction(b,layer.prefix,r[fixed or n]) end
+        b.temporaryIndices={}
+        b:SetAttribute("hc-has-temp",nil)
+        for n,layer in ipairs(H.layers) do
+            local shown=fixed or n
+            local token=H.live.inputs[k.id]
+            local owned=r[shown] or (shown==1 and r.hasStanceAction)
+            local index=owned and H.specialIndex(token and H.layers[shown].prefix:upper()..token,r.temporarySlots and r.temporarySlots[shown])
+            b.temporaryIndices[shown]=index
+            H.prepareTemporaryClick(b,layer.prefix,index)
+            H.setAction(b,layer.prefix,r[shown])
+        end
         H.setStanceActions(b,(not fixed or fixed==1) and r.stances or nil,not fixed)
         H.placeTile(b,deck,k,unit)
     end
@@ -432,17 +481,7 @@ function H.layoutHUD(layout,settings)
 end
 
 function H.refreshRange()
-    wipe(rangeStates)
-    for _,tile in ipairs(rangeTiles) do
-        local id=tile.displaySpellID or tile.displayAction.id
-        local tint=rangeStates[id]
-        if not tint then
-            local inside=C_Spell.IsSpellInRange(id,"target")
-            tint=H.public(inside) and inside==false and "far" or "normal"
-            rangeStates[id]=tint
-        end
-        if tint=="far" then tile.icon:SetVertexColor(1,.42,.38) else tile.icon:SetVertexColor(1,1,1) end
-    end
+    for _,tile in ipairs(rangeTiles) do H.updateUsability(tile) end
 end
 
 function H.applyAppearance()

@@ -5,13 +5,17 @@ local function message(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cff76e6ceHandCaster|r  "..text)
 end
 local function apply()
+    H.selectMappingScope()
     local layout,inputs,records=H.current()
     if H.live and (layout~=H.live.layout or not H.db.enabled) then H.setArranging(false) end
     local effective=H.effectiveInputs(layout,inputs,records)
     H.live={stanceBySlot=H.stanceBySlot,enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records),
         inactive=H.db.inactive}
-    H.rebind(layout,H.live.inputs,H.live.records,H.db.enabled)
+    local plan=H.db.enabled and H.bindingPlan(layout,H.live.inputs,H.live.records) or {}
+    H.prepareNativeSlots(plan,H.db.enabled and layout,H.live.records)
+    H.closeFlyouts()
     H.layoutHUD(layout,H.viewSettings(H.db.layout))
+    H.rebind(layout,H.live.inputs,H.live.records,H.db.enabled,plan)
     H.watchBlizzardBars()
     H.showBlizzardBars(not (H.db.enabled and H.db.hideBlizzardBars))
 end
@@ -21,6 +25,7 @@ function H.apply()
     H.pending=false
     local ok,why=pcall(apply)
     if not ok then
+        H.clearNativeRoutes()
         if H.bindingOwner then ClearOverrideBindings(H.bindingOwner) end
         H.boundCount=0
         H.hideHUD(); H.live=nil
@@ -41,6 +46,16 @@ local function refreshSoon(refreshSettings,refreshBook)
         H.refreshHUD(true)
         if bookDirty then bookDirty=false; H.refreshSpellBook() end
         if editorDirty then editorDirty=false; H.refreshEditor() end
+    end)
+end
+local routeQueued
+local function refreshRoutes()
+    if routeQueued then return end
+    routeQueued=true
+    C_Timer.After(0,function()
+        routeQueued=false
+        H.apply()
+        H.refreshEditor()
     end)
 end
 local function slash(msg)
@@ -64,12 +79,15 @@ end
 local function start()
     if not H.db or H.started then return end
     H.started=true
+    H.readAssisted()
     H.reindexMacros()
     H.refreshForms()
     H.refreshNativeBindings()
     H.watchPickups()
     H.watchCooldownNumbers()
     CVarCallbackRegistry:RegisterCallback("enableMouseoverCast",H.refreshMouseoverCasting,H)
+    CVarCallbackRegistry:RegisterCallback("ActionButtonUseKeyHeldSpell",refreshRoutes,H)
+    CVarCallbackRegistry:RegisterCallback("assistedCombatHighlight",function() H.readAssisted(); refreshSoon(true) end,H)
     registerCommands()
     H.registerEditor()
     H.registerEditMode()
@@ -80,10 +98,13 @@ local function start()
         H.char.welcomed=true
     end
     H.rangeTimer=C_Timer.NewTicker(.35,function()
-        if H.live and UnitExists("target") then H.refreshRange() end
+        if H.live and H.live.enabled then
+            H.refreshRange()
+            if H.assistedChanged() then refreshSoon(true) end
+        end
     end)
 end
-local function onEvent(_,event,name)
+local function onEvent(_,event,name,...)
     if event=="ADDON_LOADED" then
         if name=="Blizzard_PlayerSpells" and H.started then H.attachSpellBook() end
         if name=="Blizzard_EditMode" and H.started then H.attachEditManager() end
@@ -95,14 +116,27 @@ local function onEvent(_,event,name)
         if IsLoggedIn() then start() end
     elseif event=="PLAYER_LOGIN" then start()
     elseif H.started then
-        if event=="EDIT_MODE_LAYOUTS_UPDATED" then H.queueLayoutRefresh()
+        if H.castEvents[event] then H.onCastEvent(event,name,...); return
+        elseif event=="START_AUTOREPEAT_SPELL" or event=="STOP_AUTOREPEAT_SPELL" then H.setRepeating(event=="START_AUTOREPEAT_SPELL"); return
+        elseif event=="SPELL_ACTIVATION_OVERLAY_GLOW_SHOW" or event=="SPELL_ACTIVATION_OVERLAY_GLOW_HIDE" then H.refreshCombatFeedback(); return
+        elseif event=="EDIT_MODE_LAYOUTS_UPDATED" then H.queueLayoutRefresh()
         elseif event=="PLAYER_SPECIALIZATION_CHANGED" then
-            if name=="player" then H.queueLayoutRefresh() end
-        elseif event=="CURSOR_CHANGED" then H.cursorChanged()
+            if name=="player" then H.queueLayoutRefresh(); refreshRoutes() end
+        elseif event=="TRAIT_CONFIG_UPDATED" or event=="TRAIT_CONFIG_LIST_UPDATED" or event=="ACTIVE_TALENT_GROUP_CHANGED"
+            or event=="ACTIVE_PLAYER_SPECIALIZATION_CHANGED" or event=="PLAYER_TALENT_UPDATE" then refreshRoutes()
+        elseif event=="CURSOR_CHANGED" then
+            H.cursorChanged()
+            if H.awaitingCursor and not GetCursorInfo() then refreshRoutes() end
+        elseif event=="ACTIONBAR_SLOT_CHANGED" then
+            if H.heldSlotChanged(name) then refreshRoutes() else refreshSoon() end
+        elseif event=="EQUIPMENT_SETS_CHANGED" or event=="SPELL_FLYOUT_UPDATE" then
+            H.flyoutGeneration=(H.flyoutGeneration or 0)+1; refreshRoutes()
+        elseif event=="UNIT_ENTERED_VEHICLE" or event=="UNIT_EXITED_VEHICLE" then
+            if name=="player" then refreshSoon(true,true) end
         elseif event=="UPDATE_BINDINGS" then
             H.refreshMouseoverCasting()
             if H.refreshNativeBindings() then H.apply(); H.refreshEditor() end
-        elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(false); H.refreshSpellBook()
+        elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(true); H.refreshSpellBook(); H.refreshEditor()
         elseif event=="PLAYER_REGEN_DISABLED" then
             H.refreshMappingPicker(event); H.setArranging(false); H.cancelCapture(); H.endEditing()
         elseif event=="PLAYER_REGEN_ENABLED" then
@@ -111,11 +145,13 @@ local function onEvent(_,event,name)
             if H.pending then H.apply(); H.editor.notice="Combat ended. Settings applied."; H.refreshEditor() end
         elseif event=="UPDATE_SHAPESHIFT_FORM" or event=="UPDATE_SHAPESHIFT_FORMS" or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then
             if event=="PLAYER_ENTERING_WORLD" then H.refreshNativeBindings(); H.queueLayoutRefresh() end
+            if event=="SPELLS_CHANGED" then H.flyoutGeneration=(H.flyoutGeneration or 0)+1 end
             local rosterChanged=H.refreshForms()
             if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
             refreshSoon(true,true)
         elseif event=="CURRENT_SPELL_CAST_CHANGED" then H.refreshCurrentSpells()
-        elseif event=="ACTIONBAR_UPDATE_STATE" or event=="SPELL_UPDATE_ICON" then
+        elseif event=="ACTIONBAR_UPDATE_STATE" or event=="SPELL_UPDATE_ICON" or event=="PLAYER_TARGET_CHANGED"
+            or event=="UPDATE_MOUSEOVER_UNIT" or event=="PLAYER_EQUIPMENT_CHANGED" then
             refreshSoon(true)
         elseif event=="UPDATE_MACROS" then
             if not macroQueued then
@@ -133,6 +169,18 @@ for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","PLAYER_REGEN_DISABLED","PL
     "EDIT_MODE_LAYOUTS_UPDATED","PLAYER_SPECIALIZATION_CHANGED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
     "UPDATE_SHAPESHIFT_FORM","UPDATE_SHAPESHIFT_FORMS","ACTIONBAR_UPDATE_STATE","CURRENT_SPELL_CAST_CHANGED","SPELL_UPDATE_ICON",
     "SPELL_UPDATE_USABLE","ACTIONBAR_UPDATE_USABLE","BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","PLAYER_TARGET_CHANGED",
-    "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD"}) do
+    "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD","LOSS_OF_CONTROL_ADDED","LOSS_OF_CONTROL_UPDATE",
+    "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW","SPELL_ACTIVATION_OVERLAY_GLOW_HIDE","START_AUTOREPEAT_SPELL","STOP_AUTOREPEAT_SPELL",
+    "PLAYER_ENTER_COMBAT","PLAYER_LEAVE_COMBAT","UPDATE_MOUSEOVER_UNIT","PLAYER_EQUIPMENT_CHANGED","EQUIPMENT_SETS_CHANGED",
+    "SPELL_FLYOUT_UPDATE","TOYS_UPDATED","NEW_TOY_ADDED","NEW_MOUNT_ADDED","ACTIONBAR_SLOT_CHANGED","ACTIONBAR_PAGE_CHANGED",
+    "UPDATE_BONUS_ACTIONBAR","UPDATE_OVERRIDE_ACTIONBAR","UPDATE_POSSESS_BAR","UPDATE_VEHICLE_ACTIONBAR",
+    "UNIT_ENTERED_VEHICLE","UNIT_EXITED_VEHICLE","TRAIT_CONFIG_UPDATED","TRAIT_CONFIG_LIST_UPDATED","ACTIVE_TALENT_GROUP_CHANGED",
+    "ACTIVE_PLAYER_SPECIALIZATION_CHANGED","PLAYER_TALENT_UPDATE"}) do
     if not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(event) then frame:RegisterEvent(event) end
+end
+
+for event in pairs(H.castEvents) do
+    if not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(event) then
+        if frame.RegisterUnitEvent then frame:RegisterUnitEvent(event,"player") else frame:RegisterEvent(event) end
+    end
 end

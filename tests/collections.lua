@@ -1,0 +1,88 @@
+local env=dofile("tests/runtime.lua")
+local H={}
+for file in io.lines("HandCaster.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+end
+
+local meta=getmetatable(UIParent)
+local original=meta.__index
+local methods={}
+meta.__index=function(f,k) return methods[k] or original(f,k) end
+function methods:SetFrameRef(k,v) self.refs=self.refs or {}; self.refs[k]=v end
+function methods:GetFrameRef(k) return self.refs and self.refs[k] end
+function methods:Execute(body) setfenv(assert(loadstring(body)),self.scope or {})() end
+-- Run the actual popup snippets with a shared restricted environment per header.
+local wrap=SecureHandlerWrapScript
+function SecureHandlerWrapScript(b,script,header,before,after)
+    if b.securePreClick or before:find('GetFrameRef("panel")',1,true) then
+        header.scope=header.scope or {}
+        local function compile(snippet)
+            if not snippet then return end
+            local fn=assert(loadstring("return function(self,button,down,message) "..snippet.." end"))()
+            setfenv(fn,header.scope); return fn
+        end
+        b.flyoutPre,b.flyoutPost=compile(before),compile(after)
+    else wrap(b,script,header,before,after) end
+end
+C_Flyout={GetNumFlyouts=function() return 1 end,GetFlyoutID=function() return 90 end,
+    GetFlyoutInfo=function(id) if id==90 then return {name="Portals",isKnown=true,numSlots=2} end end,
+    GetFlyoutTexture=function() return 234 end,
+    GetFlyoutSlotInfo=function(_,i) return {isKnown=i==1,spellID=41+i,overrideSpellID=41+i} end}
+C_EquipmentSet={GetEquipmentSetIDs=function() return {0} end,
+    GetEquipmentSetInfo=function(id) if id==0 then return "Fishing",456,0,true end end,
+    GetEquipmentSetID=function(name) if name=="Fishing" then return 0 end end}
+C_ToyBox={GetNumFilteredToys=function() return 2 end,GetToyFromIndex=function(i) return 70+i end,
+    GetToyInfo=function(id) return id,"Train",345 end}
+function PlayerHasToy(id) return id==71 end
+C_MountJournal={GetMountIDs=function() return {21,22} end,GetMountInfoByID=function(id)
+    return "Raptor",500+id,789,false,true,0,false,false,nil,false,id==21
+end}
+env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN"); H.db.layout="left"; H.apply()
+local rows=H.collectionRows(); assert(#rows==4)
+assert(H.collectionAction("equipmentset","Fishing").id==0 and H.collectionAction("item",71).kind=="toy")
+assert(not H.collectionAction("item",72))
+H.openEditor("F",1); H.openMappingPicker()
+local E=H.editor
+E.mappingTabs[5].scripts.OnClick(E.mappingTabs[5])
+E.search:SetText("Portals"); E.search.scripts.OnTextChanged(E.search)
+local row=E.mappingRows[1]; assert(row.option.kind=="flyout"); row.scripts.OnClick(row)
+assert(H.record("F")[1].kind=="flyout")
+local target=env.overrides.F.target
+local launch=target.attrs["*clickbutton1"]; assert(launch and launch.flyoutPre)
+local anchor=launch:GetFrameRef("anchor"); assert(anchor.key.id=="F" and anchor:IsVisible())
+local panel=launch:GetFrameRef("panel")
+env.combat=true
+launch:flyoutPre("LeftButton",false); assert(panel:IsShown() and panel:GetParent()==anchor)
+assert(#panel.cells==1 and panel.cells[1].attrs["*spell1"]==42)
+launch:flyoutPre("LeftButton",false); assert(not panel:IsShown())
+launch:flyoutPre("LeftButton",false)
+local child=panel.cells[1]
+local _,message=child:flyoutPre("LeftButton",false)
+child:flyoutPost("LeftButton",false,message); assert(not panel:IsShown())
+env.combat=false
+for _,a in ipairs({{"equipmentset","Fishing","equipmentset","Fishing"},{"item",71,"toy",71},{"mount",21,"spell",521}}) do
+    env.cursor={a[1],a[2]}; assert(H.receiveCursor("G",1))
+    local b=env.overrides.G.target
+    assert(b.attrs["*type1"]==a[3] and b.attrs["*"..a[3].."1"]==a[4])
+end
+-- Explicit conditional display can refer to a different spell or item from /cast.
+local oldInfo=GetMacroInfo
+function GetMacroInfo(i)
+    if i==139 then return "Buff",134400,"#showtooltip [mod:shift] item:71; Test Spell\n/cast Other" end
+    return oldInfo(i)
+end
+local parse=SecureCmdOptionParse
+function SecureCmdOptionParse(options)
+    if options:find("Test Spell",1,true) then return env.mods==1 and "item:71" or "Test Spell" end
+    return parse and parse(options)
+end
+C_Spell.GetSpellIDForSpellIdentifier=function(name) if name=="Test Spell" then return 800 end end
+assert(H.put("G",1,{kind="macro",id="Buff"})); H.db.mode="fixed"; assert(H.apply())
+local base
+for v in pairs(H.editMode.handles) do if v.fixed==1 then base=v end end
+local g
+for _,b in ipairs(base.tiles) do if b.key.id=="G" then g=b end end
+assert(g.displaySpellID==800); g.scripts.OnEnter(g); assert(GameTooltip.tooltipSpell==800)
+env.mods=1; env.event("MODIFIER_STATE_CHANGED")
+assert(g.displayItemID==71 and not g.displaySpellID and GameTooltip.tooltipItem==71)
+print("Passed collection picker, secure keyboard flyouts and dismissal, owned toys/mounts, set ID zero, cursor dispatch and conditional macro icon/tooltip refresh.")

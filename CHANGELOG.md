@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0-dev
+
+- Added combat feedback for procs, repeating attacks, resource shortages, range, lockouts, casts, channels, empowered casts, interruptions and ground targeting.
+- Added Blizzard held casting, temporary action routes, Assisted Combat feedback and conditional macro displays.
+- Added character mapping scopes for specialization and talent loadouts, plus flyouts, toys, equipment sets and mounts in Choose Mapping.
+
 ## 0.2.26-dev
 
 - Rounded the queued-spell outline to follow the shape of the keycap.

@@ -100,7 +100,7 @@ function H.resolveRecords(layout,inputs,saved)
         local move=H.baseMovement(source,inputs[id])
         local native=H.nativeBindings[inputs[id]]
         if source or native then
-            local record={move=move,native=native}
+            local record={move=move,native=native,temporarySlots=source and source.temporarySlots and CopyTable(source.temporarySlots)}
             if not move and source and H.moves[source.move] and H.moves[source.move].utility then record.utility=source.move end
             records[id]=record
             if source then
