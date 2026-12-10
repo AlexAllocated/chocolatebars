@@ -1,5 +1,6 @@
 local env=dofile("tests/runtime.lua")
 local H={}
+assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for f in io.lines("chocolatebars.toc") do if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end end
 env.nativeLayout={layoutName="Raid",layoutType=1}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")

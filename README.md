@@ -1,10 +1,12 @@
 # ChocolateBars
 
-ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors your keyboard or Razer Tartarus. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
+ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors your keyboard. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
 
 The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. The left and right halves show their letters and digits. All three views share assignments for the keys they display.
 
 ## Install or upgrade
+
+Players updating from a development build with Tartarus selected start on the full keyboard. Their saved keypad mappings and bar positions are retained for future keypad support.
 
 Clone this repository into your client’s `Interface/AddOns/chocolatebars` folder. If you download the GitHub source zip, extract it and rename its top-level folder to `chocolatebars`. The installable zip built by `scripts/package.py` already has that folder name. In all three cases the manifest should be at `Interface/AddOns/chocolatebars/chocolatebars.toc`.
 
@@ -13,10 +15,10 @@ If you used the HandCaster development build, quit WoW before upgrading. In each
 ## Assign your first spell
 
 1. In a keyboard view, drop a spell from your spellbook onto **F** outside combat. Press **F** to cast it. To copy from a Blizzard action bar, choose **Appearance → Show Blizzard bars** first. Release any bar-unlock modifier before dropping onto the Base layer.
-2. On Tartarus, right-click the assigned HUD key, choose **Bind input** in Settings and press the physical control to capture its signal. On a keyboard, use this option when you want a different input from the key shown.
+2. To use a different input from the one printed on a key, right-click the HUD key, choose **Bind input** in Settings and press the new input.
 3. Select **Shift** in the layer menu and assign a second ability. Hold Shift in gameplay to see that assignment. A mouse programmed to emit Shift works the same way.
 
-In **Settings → AddOns → ChocolateBars → Controls**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for learned flyouts, equipment sets, owned mounts and toys. The toy list follows your Toy Box filters. A command such as Autorun or Sheathe/Unsheathe saves directly to your active WoW binding set and works with ChocolateBars disabled. On Tartarus you can capture the physical input directly from the Key Bindings tab.
+In **Settings → AddOns → ChocolateBars → Controls**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for learned flyouts, equipment sets, owned mounts and toys. The toy list follows your Toy Box filters. A command such as Autorun or Sheathe/Unsheathe saves directly to your active WoW binding set and works with ChocolateBars disabled.
 
 You can also drop a spell, bag item, uniquely named macro, flyout, equipment set, toy, or mount onto the HUD or the Settings diagram. If a key already has an ability, dropping or choosing a different one puts the previous ability on your cursor. Click another key to place it. Each occupied key hands back its previous ability. Press Escape to discard what you’re carrying. A successful assignment permanently clears any existing WoW shortcut on that exact key and modifier combination. Clearing the ability leaves the shortcut empty. To restore a command, assign it explicitly in Blizzard Keybindings or the **Key Bindings** tab. A second key bound to the same command keeps working.
 
@@ -34,7 +36,7 @@ During a vehicle, possession or override page, assigned keys that replaced main-
 
 Enter a learned stance or form, release your modifiers, and drop an ability onto a Base key outside combat. For example, put an ability on **F** in Bear Form. Leaving Bear Form restores the default **F** assignment. Shift+F and the other modifier layers are shared across stances.
 
-In **Settings → AddOns → ChocolateBars → Controls**, select **Base** and open the stance dropdown beside it. Choose a learned form to edit it directly, **Default Base** to edit what forms inherit, or **Follow current stance** to edit the form you enter. In a stance, **Options → Remove ability** empties just that stance’s key. **Options → Use default Base** restores inheritance. Stance changes take effect on HUD clicks and keyboard or Tartarus presses during combat.
+In **Settings → AddOns → ChocolateBars → Controls**, select **Base** and open the stance dropdown beside it. Choose a learned form to edit it directly, **Default Base** to edit what forms inherit, or **Follow current stance** to edit the form you enter. In a stance, **Options → Remove ability** empties just that stance’s key. **Options → Use default Base** restores inheritance. Stance changes take effect on HUD clicks and keyboard presses during combat.
 
 ## Configure the HUD
 
@@ -42,7 +44,7 @@ Hover a setting, dropdown option or slider label to see what it changes and wher
 
 Open the native AddOns page with **/chocolatebars**. Existing **/handcaster** and **/hc** shortcuts still work when available. **/chocolatebars status** reports the client build, device, bar count and override count.
 
-Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and label move with it and rise on release. Click and hold a HUD key or a key in the Controls diagram to see the same motion, including on empty keys and inactive visible layers. Tartarus controls follow their captured inputs. Simultaneous presses appear independently. Typing in a text field suppresses keyboard feedback.
+Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and label move with it and rise on release. Click and hold a HUD key or a key in the Controls diagram to see the same motion, including on empty keys and inactive visible layers. Simultaneous presses appear independently. Typing in a text field suppresses keyboard feedback.
 
 A theme-colored outline marks the spell WoW reports as queued or currently casting. For a next-swing attack such as Maul, the outline lasts until the attack fires or you cancel it.
 
@@ -84,6 +86,7 @@ Run in Ubuntu:
 
 ```sh
 lua5.1 tests/test.lua
+lua5.1 tests/keyboard_release.lua
 lua5.1 tests/interactions.lua
 lua5.1 tests/settings_help.lua
 lua5.1 tests/themes.lua

@@ -453,7 +453,12 @@ local function placeWrapperHeader(art,palette)
             art.rightFlap:SetTexCoord(origin+cell*last,origin+cell*columns,.5,.75)
         elseif art.wrappedRight then
             region(art.rightFlap,art.deck,x+columns,top,l.wrapWidth-.021-x-columns,1,u)
-            art.rightFlap:SetTexCoord(896/1024,1,0,.25)
+            if palette.id=="peppermintbark" and art.layoutID~="ansi" then
+                local leftHand=art.layoutID=="left"
+                art.rightFlap:SetTexCoord(leftHand and 0 or 896/1024,leftHand and origin or 1,.5,.75)
+            else
+                art.rightFlap:SetTexCoord(896/1024,1,0,.25)
+            end
         end
     elseif on then
         -- The two ends of the sloping keypad roof can tear independently.
@@ -571,7 +576,8 @@ function H.deviceArt(deck,art,layout,units,settings)
     end
     ui.tintHardware(art.palm,"hardware")
     region(art.palm,deck,0,0,layout.width,layout.height+(layout.palmHeight or 0),units)
-    ui.setHardwareTexture(art.palm,"TartarusPalm"); art.palm:SetShown(H.db.artwork and H.db.palm and layout.palmHeight~=nil)
+    if H.layouts.tartarus then ui.setHardwareTexture(art.palm,"TartarusPalm") end
+    art.palm:SetShown(H.db.artwork and H.db.palm and layout.palmHeight~=nil)
     ui.setBarEnds(deck,art,H.wrapSide(settings,H.db.layout),false,false)
     H.paintBarEnds(art,ui.paletteFor(deck)); placeHems(art)
 end

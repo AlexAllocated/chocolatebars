@@ -2,7 +2,7 @@
 
 ChocolateBars replaces WoW’s action bars with a layout that mirrors the keys under your hand. Put a spell on **F** and that’s where you’ll see its icon and cooldown. Hold Shift and your **Shift+F** spell appears on the bar assigned to Shift.
 
-Choose a **Razer Tartarus V2**, both sides of a **QWERTY keyboard**, or just the **left or right half**. The full keyboard includes letters, top-row numbers and nine punctuation keys. Switch to either hand to see just its letters and numbers with their existing assignments.
+Choose the **full QWERTY keyboard**, **left-hand keyboard**, or **right-hand keyboard**. The full keyboard includes letters, top-row numbers and nine punctuation keys. Switch to either hand to see just its letters and numbers with their existing assignments.
 
 ## What you can do
 
@@ -14,7 +14,7 @@ Choose a **Razer Tartarus V2**, both sides of a **QWERTY keyboard**, or just the
 
 ## Set up your first bar
 
-1. Type `/chocolatebars` and choose your device. On a Tartarus, select a control, click **Bind input**, and press the physical key.
+1. Type `/chocolatebars` and choose your keyboard layout.
 2. Outside combat, drag a spell from your spellbook onto an on-screen key. **Choose Mapping** also lets you browse macros, bag items, mounts, toys, equipment sets, spell flyouts, and WoW key bindings.
 3. Click the **padlock** beside the device title to rearrange abilities. Drag onto an empty key to move, onto an occupied key to swap, or off the layer and right-click to remove. Escape cancels the drag.
 

@@ -1,5 +1,6 @@
 local env=dofile("tests/runtime.lua")
 local H={}
+assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end

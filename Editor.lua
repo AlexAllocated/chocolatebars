@@ -5,7 +5,7 @@ H.editor=E
 local refresh
 local W,HEIGHT=720,474
 
-local deviceHelp="Choose the device shown on the HUD and in this editor. Keyboard views share their key assignments. Tartarus has its own controls and physical input bindings."
+local deviceHelp="Choose the layout shown on the HUD and in this editor. Full, left-hand and right-hand keyboards share assignments for the keys they display."
 local deviceChoices={
     tartarus="Show the Tartarus keypad, wheel and thumb controls. Use Bind input to capture the key or mouse signal your device sends for each control.",
     ansi="Show letters, top-row digits, and the nine punctuation keys beside them on an ANSI keyboard. The letter and number mappings are shared with both half-keyboard views.",
@@ -13,7 +13,7 @@ local deviceChoices={
     right="Show the right-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
 }
 local scopeHelp={
-    shared="Use one set of assignments for this character across specializations and talent loadouts. Each device family still has its own keys.",
+    shared="Use one set of assignments for this character across specializations and talent loadouts.",
     spec="Keep a separate set of assignments for each specialization. A specialization starts with a copy of this character's Shared mappings and remembers subsequent edits.",
     loadout="Keep assignments for each saved talent loadout. A new loadout starts with its specialization's mappings. Switching back restores edits made in that loadout.",
     blizzard="Follow the talent loadout's Use Shared Action Bars choice. Shared loadouts use the specialization's mappings. A loadout with its own action bars gets its own ChocolateBars assignments.",
@@ -165,7 +165,7 @@ local function wrapperMenu(button)
         items[#items+1]={wrapped and "Wrapped" or "Unwrapped",function()
             H.selectWrapper(wrapped,layer); refresh()
         end,selected==wrapped,help=wrapped and "Show the selected flavor's paper and foil on the device body."
-            or "On keyboards, trim the bare chocolate to the playable rows. On Tartarus, show the bare device and matching palm rest."}
+            or "Show the bare chocolate around the playable keys."}
     end
     menu(button,items)
 end
@@ -501,13 +501,15 @@ local function buildAppearance()
     end)
     ui.rect(global,16,reserveRow(1,4),316,1,"line")
     E.bg=toggleRow(global,reserveRow(30,2),"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end,
-        "Show the illustrated keyboard or Tartarus body behind the keys on every layer. Switch it off to show individual keycaps and ability icons.")
-    E.palm=toggleRow(global,reserveRow(30,4),"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end,function()
-        local text="Extend the Tartarus artwork to include its palm rest. The HUD and diagram grow to fit the illustration."
-        if H.layouts[H.db.layout].family~="tartarus" then return text.." Select Tartarus V2 under Device to use this option." end
-        if not H.db.artwork then return text.." Turn on Device artwork to use this option." end
-        return text
-    end)
+        "Show the illustrated device behind the keys on every layer. Switch it off to show individual keycaps and ability icons.")
+    if H.layouts.tartarus then
+        E.palm=toggleRow(global,reserveRow(30,4),"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end,function()
+            local text="Extend the Tartarus artwork to include its palm rest. The HUD and diagram grow to fit the illustration."
+            if H.layouts[H.db.layout].family~="tartarus" then return text.." Select Tartarus V2 under Device to use this option." end
+            if not H.db.artwork then return text.." Turn on Device artwork to use this option." end
+            return text
+        end)
+    end
     local inactiveOpacityY=reserveRow(42,6)
     ui.rect(global,16,reserveRow(1,4),316,1,"line")
     E.enabled=toggleRow(global,reserveRow(30,3),"ChocolateBars HUD",function() H.db.enabled=not H.db.enabled; saved(true) end,
@@ -797,8 +799,10 @@ refresh=function()
         E.layerWrapper:Label(wrapper==nil and "Use global wrapper" or (wrapper and "Wrapped" or "Unwrapped"))
         E.viewLayerChoice:Label(H.layers[E.layer].name)
         ui.toggle(E.bg,H.db.artwork,true)
-        local canShowPalm=layout.family=="tartarus" and H.db.artwork
-        E.palm:SetEnabled(canShowPalm); ui.toggle(E.palm,H.db.palm,canShowPalm)
+        if E.palm then
+            local canShowPalm=layout.family=="tartarus" and H.db.artwork
+            E.palm:SetEnabled(canShowPalm); ui.toggle(E.palm,H.db.palm,canShowPalm)
+        end
         ui.toggle(E.enabled,H.db.enabled,true)
         E.nativeBars:SetEnabled(H.db.enabled); ui.toggle(E.nativeBars,not H.db.enabled or not H.db.hideBlizzardBars,H.db.enabled)
         E.inactiveSlider()

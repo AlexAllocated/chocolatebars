@@ -3,7 +3,7 @@
 ## Interface-Mainline: 120107
 ## Title: ChocolateBars
 ## IconTexture: Interface\AddOns\chocolatebars\Media\AddonIcon.tga
-## Notes: Keyboard and Razer Tartarus action bars with modifier layers and stance-specific mappings.
+## Notes: Full, left-hand and right-hand keyboard action bars with modifier layers and stance-specific mappings.
 ## Author: Chev
 ## Version: 0.7.2-dev
 ## X-License: GPL-3.0-only

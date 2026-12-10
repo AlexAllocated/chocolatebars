@@ -1,0 +1,74 @@
+-- Load the same modules in the same order as the packaged addon.
+local env=dofile("tests/runtime.lua")
+local H={}
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
+end
+assert(table.concat(H.layoutOrder,",")=="ansi,left,right")
+assert(not H.layouts.tartarus and not H.familyLayouts.tartarus)
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
+assert(H.db.layout=="ansi" and H.live.layout==H.layouts.ansi and H.boundCount==0)
+assert(not H.db.inputs.tartarus and not H.db.views.tartarus)
+H.openEditor("F",1)
+local E=H.editor
+local function click(button) button.scripts.OnClick(button) end
+local function choose(button,id)
+    click(button)
+    local seen=0
+    local option
+    for _,row in ipairs(E.menuRows) do
+        if row:IsVisible() then
+            seen=seen+1
+            assert(row.caption:GetText()==H.layouts[H.layoutOrder[seen]].name)
+            if H.layoutOrder[seen]==id then option=row end
+        end
+    end
+    assert(seen==3 and option)
+    click(option)
+    assert(H.db.layout==id and H.live.layout==H.layouts[id])
+end
+choose(E.device,"left")
+click(E.appearanceTab)
+assert(not E.palm)
+choose(E.appearanceDevice,"right")
+-- Each wrapped right cuff continues the stripe phase of its keyboard.
+H.selectTheme("peppermintbark")
+for _,id in ipairs(H.layoutOrder) do
+    H.db.layout=id
+    H.viewSettings(id).widgets[1].wrapSide="both"
+    assert(H.apply())
+    for bar in pairs(H.editMode.handles) do
+        if bar.root:IsShown() then
+            local uv=bar.rightFlap.texCoord
+            assert(bar.rightFlap:IsShown() and uv[1]==(id=="left" and 0 or 896/1024))
+            assert(uv[3]==(id=="ansi" and 0 or .5))
+        end
+    end
+end
+for _,f in ipairs(env.frames) do
+    if type(f.tex)=="string" then assert(not f.tex:find("Tartarus",1,true)) end
+end
+
+-- A keypad-only override must never take ownership of an input on upgrade.
+local padInputs={K1="F9",WU="MOUSEWHEELUP"}
+local padActions={K1={{kind="spell",id=812}}}
+local positions={Raid={["tartarus:1"]={x=.42,y=.62,scale=.85}}}
+local account={version=1,layout="tartarus",palm=true,mode="fixed",positions=positions,
+    inputs={tartarus=padInputs},views={tartarus={shown={true,true},fixed={{scale=.85,background=false},{scale=.72}}}}}
+local char={version=1,assignments={keyboard={F={{kind="spell",id=810}}},tartarus=padActions},
+    scopes={["spec:99"]={tartarus=CopyTable(padActions)}}}
+assert(H.openDB(account,char) and H.apply())
+assert(account.layout=="ansi" and H.live.layout==H.layouts.ansi)
+assert(env.overrides.F and not env.overrides.F9 and not env.overrides.MOUSEWHEELUP)
+assert(account.inputs.tartarus==padInputs and char.assignments.tartarus==padActions)
+assert(char.scopes["spec:99"].tartarus.K1[1].id==812)
+assert(account.artwork==false and account.palm and account.positions==positions)
+local savedBars=account.views.tartarus
+assert(savedBars.widgets[1].scale==.85 and savedBars.widgets[2].scale==.72)
+for _,id in ipairs(H.layoutOrder) do
+    account.layout=id
+    assert(H.openDB(account,char) and H.apply())
+    assert(account.layout==id and account.views.tartarus==savedBars and account.inputs.tartarus.K1=="F9")
+    assert(not env.overrides.F9)
+end
+print("Passed keyboard-only installation, both device menus, layout switching and saved keypad migration.")

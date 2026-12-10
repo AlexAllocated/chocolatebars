@@ -13,7 +13,7 @@ NAMES = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft",
 
 
 def catalog():
-    lua = """local h={}; assert(loadfile('Layouts.lua'))('chocolatebars',h)
+    lua = """local h={}; assert(loadfile('prototype/Tartarus.lua'))('chocolatebars',h); assert(loadfile('Layouts.lua'))('chocolatebars',h)
     assert(loadfile('Palettes.lua'))('chocolatebars',h)
     for _,p in ipairs(h.ui.themeOrder) do print('flavor',p.artwork,p.bare) end
     for id,l in pairs(h.layouts) do print('layout',id,l.width,l.height,l.wrapWidth)

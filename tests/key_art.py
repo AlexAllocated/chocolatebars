@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 layouts = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft", "right": "TypingKeysRight", "tartarus": "TartarusV2"}
 source = """
 local H={}
+assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 assert(loadfile("Layouts.lua"))("chocolatebars",H)
 assert(loadfile("Palettes.lua"))("chocolatebars",H)
 for id,layout in pairs(H.layouts) do
@@ -177,6 +178,27 @@ def check_foil_roll():
         # Across both tips the silver reflection continues uninterrupted.
         for x in (12,500):
             assert abs(luminance(plain.getpixel((x,32))[:3])-luminance(plain.getpixel((64,32))[:3]))<.04
+
+
+def check_peppermint_header(wrap_widths,keys):
+    first=keys["ansi"][0]
+    seam=first[2]-.0325
+    columns=wrap_widths["ansi"]-2*seam
+    stagger=min(k[2] for k in keys["ansi"] if k[3]==max(row[3] for row in keys["ansi"]))-first[2]
+    with Image.open(ROOT/"Media/PeppermintBarkWrapperHeaderEnds.tga") as atlas:
+        def red(x,y):
+            r,g,_,_=atlas.getpixel((x,y))
+            return r-g>55
+        row=[red(x,40) for x in range(140,760)]
+        assert sum(a!=b for a,b in zip(row,row[1:]))>=25, "solid peppermint header"
+        # A stripe slopes left as it descends across the paper.
+        aligned=sum(red(x,28)==red(x-11,61) for x in range(155,390))
+        assert aligned>205, "peppermint stripe direction"
+        for device,(flap_x,flap_y) in {"ansi":(896,0),"left":(0,256),"right":(896,256)}.items():
+            end=wrap_widths[device]-2*seam-stagger
+            x=round(96+800*end/columns)-1
+            matches=sum(red(x,y)==red(flap_x,flap_y+y) for y in range(12,76))
+            assert matches>=50, f"broken peppermint stripe at {device} cuff"
 
 
 def check_wrapper_headers(inks,columns):
@@ -370,6 +392,7 @@ def check():
                     band={"StrawberryKeycap":"Strawberry","VanillaKeycap":"Vanilla"}.get(basename,"Cocoa")
                     check_neapolitan_color(image,(18,19 if pressed else 17),band,name)
                 check_face(image, (18,19 if pressed else 17), (36,36), light_band_inks if basename in ("StrawberryKeycap","VanillaKeycap") else base_inks, name)
+    check_peppermint_header(wrap_widths,keys)
     check_wrapper_headers(wrapper_inks,round(wrap_widths["ansi"]-2*(keys["ansi"][0][2]-.0325)))
     check_docking(wrappers,dimensions,keys,wrap_widths)
     check_keyboard_wrapper(wrappers,dimensions,keys)

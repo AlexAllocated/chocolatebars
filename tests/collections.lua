@@ -127,7 +127,7 @@ assert(H.put("G",1,{kind="macro",id="Buff"})); env.widgetLayout(H,true); assert(
 local base
 for v in pairs(H.editMode.handles) do if env.legacyWidgetID(v)==1 then base=v end end
 local g
-for _,b in ipairs(base.tiles) do if b.key.id=="G" then g=b end end
+for _,b in ipairs(base.tiles) do if b:IsShown() and b.key.id=="G" then g=b; break end end
 assert(g.displaySpellID==800); g.scripts.OnEnter(g); assert(GameTooltip.tooltipSpell==800)
 env.mods=1; env.event("MODIFIER_STATE_CHANGED")
 assert(g.displayItemID==71 and not g.displaySpellID and GameTooltip.tooltipItem==71)

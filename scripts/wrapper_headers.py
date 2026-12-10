@@ -51,7 +51,33 @@ def torn_edge(distance, edge):
     return edge
 
 
-def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink):
+def peppermint_paper(sleeve, ink):
+    # Sample a full stripe repeat from the printed side sleeve. Using the mold's
+    # board-space projection carries its actual colors and stripe widths onto the top.
+    sample_x, start_y = .20, 1.55
+    pitch_x, pitch_y = 1.65, 1.10
+    colors = [sleeve.getpixel((px(sample_x),px(start_y+t/(256*pitch_y)))) for t in range(256)]
+    # Leave room for the Lanczos filter at the boundary between red and white.
+    colors = [shade(c,1.04*print_field(c,ink)) for c in colors]
+    def paint(column, phase_at_deck, edge, foil, cuff, stock):
+        for y in range(H):
+            if y>edge and (not cuff or y<=edge+foil):
+                continue
+            world_y=(y+.5)/H-.90
+            phase=phase_at_deck-pitch_x*sample_x+pitch_y*(world_y-start_y)
+            color=colors[int((phase%1)*256)]
+            light=column.getpixel((0,y))[0]/stock[0]
+            column.putpixel((0,y),shade(color,light))
+        return column
+    return paint
+
+
+def header_cycles(u,count):
+    # Both a five-key half and a full number row end on a whole stripe repeat.
+    return 8*min(u,5)/5+11*max(0,u-5)/(count-5)
+
+
+def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff_starts=None, stagger=0):
     # Take the whole number row including its molded gutter. The new row has
     # no legends. Only its bottom bevels peek out from under the silver lining.
     row = bare.crop((px(seam), px(first_y-.0325), px(seam)+count*SCALE, px(first_y+.9675)))
@@ -72,6 +98,8 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink):
     # the same fold so the neighboring flavor and either flap line up.
     knots = [rng.uniform(-.035,.035) for _ in range(32)]
     draw = ImageDraw.Draw(strip)
+    pattern = peppermint_paper(sleeve,ink) if cuff_starts else None
+    right_cuffs = {device:Image.new("RGBA",(LEFT,H)) for device in cuff_starts or ()}
     for x in range(end):
         u = (x-LEFT)/SCALE
         phase = (u%5)/5
@@ -108,6 +136,27 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink):
                 glint=sin(x*.089+dy*.41)+.65*cos(x*.24-dy*.51)
                 value=round(202+24*glint) if dy<foil else 126
                 draw.point((x,edge+dy),fill=(max(0,value-8),value,min(255,value+5),255))
+        if pattern:
+            column=strip.crop((x,0,x+1,H))
+            if x<LEFT:
+                # The outside cuffs use different widths. Turn the paper through
+                # 180 degrees on the right, just like the physical side sleeve.
+                frac=(x+.5)/LEFT
+                world_x=.021+frac*(seam-.021)
+                right_x=.021+frac*(seam+stagger-.021)
+                phase=1.65*world_x
+                for device,start in cuff_starts.items():
+                    # Ease the stripe spacing across the fold so it meets the center
+                    # print at the inner seam and the rotated side sleeve at the outside.
+                    outer=.43-1.1*sleeve.height/SCALE
+                    inner=outer-1.65*(seam+stagger)
+                    shift=(1.65*seam+header_cycles(start,count)-inner+.5)%1-.5
+                    right_phase=outer-1.65*right_x+frac*shift
+                    right=pattern(column.copy(),right_phase,edge,foil,True,paper)
+                    right_cuffs[device].paste(right,(LEFT-1-x,0))
+            else:
+                phase=1.65*seam+header_cycles(u,count)
+            strip.paste(pattern(column,phase,edge,foil,x<LEFT,paper),(x,0))
         # Only the terminal cells of a five- or twelve-key run sample this
         # version. Copy the existing foil lip onto the rising paper edge.
         distance = min(u, abs(5-u), abs(count-u))
@@ -119,15 +168,16 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink):
                 torn.paste(strip.crop((x,0,x+1,tip-1)),(x,0))
             lip = strip.crop((x,edge-1,x+1,edge+foil+1))
             torn.paste(lip,(x,tip-1))
-    return strip, torn
+    return strip, torn, right_cuffs
 
 
-def keyboard_atlas(strip):
+def keyboard_atlas(strip,right_cuff):
     atlas=Image.new("RGBA",(W,H))
     cuff=strip.crop((0,0,LEFT,H))
     atlas.paste(cuff)
     atlas.paste(strip.crop((LEFT,0,strip.width,H)).resize((END-LEFT,H),RESAMPLE),(LEFT,0))
-    atlas.paste(ImageOps.mirror(cuff).resize((W-END,H),RESAMPLE),(END,0))
+    right = right_cuff if right_cuff is not None else ImageOps.mirror(cuff)
+    atlas.paste(right.resize((W-END,H),RESAMPLE),(END,0))
     return atlas
 
 
@@ -163,17 +213,23 @@ def bake():
     columns=wrap_width-2*seam
     stagger=max(min(x for x,ky,_,_ in keys if ky==y) for y in {k[1] for k in keys})-keys[0][0]
     ends={5,count}
-    for device in ("ansi","left","right"):
-        ends.add(layouts[device][2]-2*seam-stagger)
+    cuff_starts={device:layouts[device][2]-2*seam-stagger for device in ("ansi","left","right")}
+    ends.update(cuff_starts.values())
     for flavor,bare in flavors.items():
         body=load(bare,NAMES["ansi"],(px(w),px(h)))
         sleeve=load(flavor,NAMES["left"],(px(lw),px(lh)))
-        normal,torn=keyboard_header(body,sleeve,seam,keys[0][1],count,columns,ends,inks[flavor])
+        normal,torn,right_cuffs=keyboard_header(body,sleeve,seam,keys[0][1],count,columns,ends,inks[flavor],
+                                               cuff_starts=cuff_starts if flavor=="PeppermintBark" else None,stagger=stagger)
         pad=load(bare,NAMES["tartarus"],(px(pw),px(ph)))
         atlas=Image.new("RGBA",(W,4*H))
         for i,strip in enumerate((normal,torn)):
-            atlas.paste(keyboard_atlas(strip),(0,2*i*H))
+            atlas.paste(keyboard_atlas(strip,right_cuffs.get("ansi")),(0,2*i*H))
             atlas.paste(pad_header(strip,pad),(0,(2*i+1)*H))
+        if right_cuffs:
+            # Open keyboard tips sample only the middle of row three. Its two
+            # spare end slots hold the stripe phase for each half keyboard's cuff.
+            atlas.paste(right_cuffs["left"],(0,2*H))
+            atlas.paste(right_cuffs["right"].resize((W-END,H),RESAMPLE),(END,2*H))
         atlas.save(MEDIA/(flavor+"WrapperHeaderEnds.tga"))
     # The upper roll shows spiral faces. The lower roll shows the curved sheet alone.
     svg = ROOT / "scripts" / "art" / "foil-roll.svg"

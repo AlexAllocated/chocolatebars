@@ -14,9 +14,9 @@ local function tableAt(parent,key)
     if type(parent[key]) ~= "table" then parent[key] = {} end
     return parent[key]
 end
-local function migrateArtwork(account)
+local function migrateArtwork(account,previousLayout)
     if type(account.artwork)=="boolean" then return end
-    local active=account.views[account.layout]
+    local active=account.views[previousLayout] or account.views[account.layout]
     local source=type(active)=="table" and active.dynamic
     if account.mode=="fixed" and type(active)=="table" and type(active.fixed)=="table" then
         source=active.fixed[1] or source
@@ -45,15 +45,16 @@ function H.openDB(account, character)
         or (character.version~=nil and character.version~=1) then
         return nil,"Unknown settings version. ChocolateBars is paused."
     end
-    if not H.layouts[account.layout] then account.layout = "tartarus" end
+    local previousLayout=account.layout
+    if not H.layouts[previousLayout] then account.layout=H.layoutOrder[1] end
     if account.enabled == nil then account.enabled = true end
     account.movementLayers=nil
     account.allowModifiedMovement=nil
     if account.hideBlizzardBars == nil then account.hideBlizzardBars = true end
-    if account.palm == nil then account.palm = false end
+    if H.layouts.tartarus and account.palm == nil then account.palm = false end
     account.locked = nil -- Retire the old HUD header drag preference.
     if type(account.inactive) ~= "number" then account.inactive = 0.52 end
-    for _, family in ipairs({"keyboard","tartarus"}) do
+    for family in pairs(H.familyLayouts) do
         tableAt(tableAt(account,"inputs"),family)
         tableAt(tableAt(character,"assignments"),family)
     end
@@ -66,7 +67,11 @@ function H.openDB(account, character)
         if not H.layers[layer] or type(wrapped)~="boolean" then layerWrappers[layer]=nil end
     end
     tableAt(account,"views")
-    migrateArtwork(account)
+    migrateArtwork(account,previousLayout)
+    -- Carry the old fixed-layer positions forward before retiring account.mode.
+    if not H.layouts.tartarus and type(account.views.tartarus)=="table" then
+        H.migrateWidgets(account,"tartarus",account.mode=="fixed")
+    end
     for _,layoutID in ipairs(H.layoutOrder) do
         H.migrateWidgets(account,layoutID,account.mode=="fixed")
     end
@@ -178,8 +183,9 @@ function H.resetPositions()
     for _,w in ipairs(H.viewSettings(H.db.layout).widgets) do w.x,w.y=H.defaultPosition(w.slot) end
 end
 function H.current()
+    if not H.layouts[H.db.layout] then H.db.layout=H.layoutOrder[1] end
     local layout = H.layouts[H.db.layout]
-    return layout,H.db.inputs[layout.family],(H.scopedAssignments or H.char.assignments)[layout.family]
+    return layout,H.db.inputs[layout.family],tableAt(H.scopedAssignments or H.char.assignments,layout.family)
 end
 function H.record(id)
     local _,_,records = H.current()

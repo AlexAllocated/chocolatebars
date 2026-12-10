@@ -74,7 +74,7 @@ local presets = {
     {id="wafer", name="Chocolate Wafer", artwork="Wafer", plainPrint=true,
         swatches={"6b564e","768ea5"},
         colors={"20242b","333b45","607180","f6f2ec","cbd3db","b5d5ef","edcc9e"},
-        print={"fffaf2","fffcf6","fff9ef"}, description="A cocoa top over two crisp wafer stripes. The Tartarus palm rest carries a waffle imprint, including on the wrapper."},
+        print={"fffaf2","fffcf6","fff9ef"}, description="A cocoa top over two crisp wafer stripes with a blue wrapper."},
     {id="birthdaycake", name="Birthday Cake", artwork="BirthdayCake", plainPrint=true,
         swatches={"d9d5ce","9589ba"},
         colors={"292135","42334f","76638c","fff3ec","dfcce5","e2c1fa","abe4e0"},

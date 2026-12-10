@@ -2,6 +2,10 @@
 
 ## 0.7.2-dev
 
+- Peppermint Bark carries its red and cream candy stripes across the title strip and into the side cuffs on all three keyboards.
+
+- The first distribution includes the full ANSI keyboard and its left- and right-hand views. Players upgrading from a Tartarus layout start on the full keyboard and retain their saved keypad data.
+
 - Mapped keys use small upper-right hotkey labels. Stack and charge counts sit in the lower corner, and empty keys keep their centered lettering.
 
 - Cookies & Cream has smooth vanilla keytops and a thin biscuit seam. The scattered crumbs are gone from the keys and the chocolate between them.
