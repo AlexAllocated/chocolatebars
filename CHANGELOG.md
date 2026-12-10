@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.26-dev
+
+- Rounded the queued-spell outline to follow the shape of the keycap.
+
 ## 0.2.25-dev
 
 - Spell icons now show a theme-colored outline while WoW reports them as queued or casting. Next-swing attacks keep the outline until they fire or are canceled. Spell macros use the same indicator.

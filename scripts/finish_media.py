@@ -43,9 +43,10 @@ def current_spell_border():
     # Leave the center clear for spell artwork and cooldown digits. Dark keylines
     # keep the tinted edge visible against both bright and dark icons.
     im=Image.new("RGBA",(128,128))
-    rounded(im,(0,0,127,127),9,None,(12,12,12,235),3)
-    rounded(im,(3,3,124,124),7,None,"white",7)
-    rounded(im,(10,10,117,117),3,None,(12,12,12,185),2)
+    radius=22
+    rounded(im,(0,0,127,127),radius,None,(12,12,12,235),3)
+    rounded(im,(3,3,124,124),radius-3,None,"white",7)
+    rounded(im,(10,10,117,117),radius-10,None,(12,12,12,185),2)
     save(im.resize((64,64),Image.Resampling.LANCZOS),"CurrentSpellBorder")
 
 def roller():

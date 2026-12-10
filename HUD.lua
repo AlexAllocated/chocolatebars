@@ -78,7 +78,7 @@ function H.makeTile(parent,secure)
     b.activeGlow:SetBlendMode("ADD")
     b.activeGlow:SetAlpha(0)
     b.currentSpellBorder=legend:CreateTexture(nil,"BACKGROUND",nil,-1)
-    b.currentSpellBorder:SetAllPoints(b.icon)
+    b.currentSpellBorder:SetPoint("CENTER",b.icon,"CENTER")
     b.currentSpellBorder:SetTexture(media.."CurrentSpellBorder")
     ui.paint(b.currentSpellBorder,"SetVertexColor","hudAccent")
     b.currentSpellBorder:SetAlpha(0)
@@ -116,6 +116,9 @@ function H.placeTile(b,deck,k,size)
     b.face:SetSize(k.w*size,k.h*size)
     local iconSize = math.max(6,math.min(k.w*size-7,k.h*size-7,size-5))
     b.icon:SetSize(iconSize,iconSize)
+    -- Place the curved corners just outside the square spell artwork.
+    local borderSize=iconSize+math.min(6,iconSize*.14)
+    b.currentSpellBorder:SetSize(borderSize,borderSize)
     -- Font size is in local keycap units. The native countdown inherits the
     -- view scale through its cooldown frame, including separate layer views.
     local digitSize=math.max(6,math.floor(iconSize*.48+.5))

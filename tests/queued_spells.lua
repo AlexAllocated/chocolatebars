@@ -33,7 +33,13 @@ queuedID=2042
 env.event("CURRENT_SPELL_CAST_CHANGED")
 state(true)
 assert(not f.activeGlow.activeValue and not f.depressed)
-assert(f.currentSpellBorder.allPoints==f.icon and f.currentSpellBorder.tint[2]==H.ui.palette.hudAccent[2])
+for _,key in ipairs({f,preview}) do
+    local border=key.currentSpellBorder
+    assert(border.point[1]=="CENTER" and border.point[2]==key.icon and border.point[3]=="CENTER")
+    assert(border:GetWidth()==border:GetHeight() and border:GetWidth()>key.icon:GetWidth())
+    assert(border:GetWidth()<=math.min(key:GetWidth(),key:GetHeight()))
+    assert(border.tint[2]==H.ui.palette.hudAccent[2])
+end
 queuedID=nil
 env.event("ACTIONBAR_UPDATE_STATE")
 state(false)
