@@ -25,8 +25,10 @@ local baseSetting=bars().widgets[1]; local child=add(2); local third=add(3)
 local base,side,tail=view(baseSetting),view(child),view(third)
 assert(baseSetting.scale==1 and H.wrapSide(baseSetting,"left")=="left")
 assert(not base.tornLeft and base.tornRight and base.rightFlap.texCoord[3]==.5)
-assert(base.rollLeft:IsShown() and not base.rollRight:IsShown())
-close(base.rollBody.point[4]+base.rollBody:GetWidth(),(base.layout.keys[#base.layout.keys].x+base.layout.keys[#base.layout.keys].w+.17)*base.units)
+assert(base.rollLeft:IsShown() and base.rollLeft.texCoord[3]==0)
+assert(base.rollRight:IsShown() and base.rollRight.texCoord[3]==.5)
+close(base.rollBody.point[4]+base.rollBody:GetWidth(),base.rollRight.point[4])
+close(base.rollRight.point[4]+base.rollRight:GetWidth(),(base.layout.keys[#base.layout.keys].x+base.layout.keys[#base.layout.keys].w+.17)*base.units)
 -- Keep long localized labels inside their own bar and expose the full name on hover.
 local shiftName=H.layers[2].name
 H.layers[2].name=string.rep("Long layer ",5); H.refreshHUD()
@@ -138,7 +140,7 @@ release(side); assert(H.viewPosition(side).dockTo==baseSetting.id and H.viewPosi
 -- Replacing the visible layer with an unwrapped one also breaks the outer hems.
 H.selectWrapper(false,2)
 assert(not side.wrappedRight and not side.endRight:IsShown() and not base.topHem:IsShown())
-assert(not side.rollBody:IsShown() and not base.rollRight:IsShown() and not side.rightStamp:IsShown())
+assert(not side.rollBody:IsShown() and base.rollRight:IsShown() and base.rollRight.texCoord[3]==.5 and not side.rightStamp:IsShown())
 assert(base.tornRight and base.rightFlap:IsShown() and base.rightFlap.texCoord[3]==.5)
 H.selectWrapper(true,2); assert(base.topHem:IsShown() and side.rollBody:IsShown() and not base.tornRight and not base.rightFlap:IsShown())
 third.wrapSide="right"; assert(H.apply())
@@ -152,7 +154,8 @@ local tile=side.tiles[1]
 local position,attrs=tile.point,CopyTable(tile.attrs)
 env.combat=true; H.selectWrapper(false,2)
 assert(not side.headerPaper:IsShown() and side.arrange.rail:IsShown() and not side.arrange.seal:IsShown())
-assert(base.tornRight and tail.tornLeft and not base.rollRight:IsShown() and not tail.rollLeft:IsShown())
+assert(base.tornRight and tail.tornLeft and base.rollRight:IsShown() and tail.rollLeft:IsShown())
+assert(base.rollRight.texCoord[3]==.5 and tail.rollLeft.texCoord[3]==.5)
 assert(not base.topHem:IsShown() and not side.topHem:IsShown() and not tail.bottomHem:IsShown())
 H.selectWrapper(true,2); assert(side.headerPaper:IsShown() and side.arrange.seal:IsShown())
 assert(not base.tornRight and not tail.tornLeft and base.topHem:IsShown() and tail.bottomHem:IsShown())
@@ -209,7 +212,9 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
     if id=="tartarus" then
         assert(a.rightFlap.texCoord[3]==.75)
     else
-        assert(a.rollLeft:IsShown()==a.wrappedLeft and a.rollRight:IsShown()==a.wrappedRight)
+        assert(a.rollLeft:IsShown() and a.rollRight:IsShown())
+        assert(a.rollLeft.texCoord[3]==(a.wrappedLeft and 0 or .5))
+        assert(a.rollRight.texCoord[3]==(a.wrappedRight and 0 or .5))
     end
     H.db.artwork=false; assert(H.apply()); assert(not a.headerPaper:IsShown() and a.rail:IsShown())
     assert(a.title:GetText()=="Base" and b.title:GetText()==shiftName)

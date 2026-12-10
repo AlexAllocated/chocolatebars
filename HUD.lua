@@ -341,11 +341,9 @@ function H.makeDeviceArt(deck)
     end
     for _,name in ipairs({"rollLeft","rollBody","rollRight"}) do
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,1)
-        art[name]:SetTexture(media.."FoilRoll")
+        art[name]:SetTexture(media.."FoilRollEnds")
     end
-    art.rollLeft:SetTexCoord(0,.125,0,1)
-    art.rollBody:SetTexCoord(.125,.875,0,1)
-    art.rollRight:SetTexCoord(.875,1,0,1)
+    art.rollBody:SetTexCoord(.125,.875,0,.5)
     art.leftStamp=deck:CreateTexture(nil,"BACKGROUND",nil,1)
     art.rightStamp=deck:CreateTexture(nil,"BACKGROUND",nil,1)
     return art
@@ -490,7 +488,9 @@ local function placeFoilRoll(art)
     local l=art.layout
     local visible=art.showArtwork and art.wrapped and l.family=="keyboard"
     art.rollBody:SetShown(visible)
-    art.rollLeft:SetShown(visible and art.wrappedLeft); art.rollRight:SetShown(visible and art.wrappedRight)
+    local leftCap=art.wrappedLeft or art.tornLeft
+    local rightCap=art.wrappedRight or art.tornRight
+    art.rollLeft:SetShown(visible and leftCap); art.rollRight:SetShown(visible and rightCap)
     if not visible then return end
     local seam=l.seam+l.bottomStagger
     local last=l.keys[#l.keys]
@@ -498,8 +498,12 @@ local function placeFoilRoll(art)
     local finish=art.joinRight and seam+l.dockPitch or (art.wrappedRight and l.wrapWidth-.64 or last.x+last.w+.17)
     local y,cap=l.height-rollOverlap,.50
     region(art.rollLeft,art.deck,start,y,cap,rollHeight,art.units)
-    local bodyStart=start+(art.wrappedLeft and cap or 0)
-    local bodyEnd=finish-(art.wrappedRight and cap or 0)
+    local leftRow=art.tornLeft and .5 or 0
+    local rightRow=art.tornRight and .5 or 0
+    art.rollLeft:SetTexCoord(0,.125,leftRow,leftRow+.5)
+    art.rollRight:SetTexCoord(.875,1,rightRow,rightRow+.5)
+    local bodyStart=start+(leftCap and cap or 0)
+    local bodyEnd=finish-(rightCap and cap or 0)
     region(art.rollBody,art.deck,bodyStart,y,bodyEnd-bodyStart,rollHeight,art.units)
     region(art.rollRight,art.deck,finish-cap,y,cap,rollHeight,art.units)
 end
@@ -577,6 +581,7 @@ function H.updateWrapHems()
                 local tornLeft,tornRight=headerTears(v)
                 if v.tornLeft~=tornLeft or v.tornRight~=tornRight then
                     placeWrapperHeader(v,ui.paletteFor(v.deck))
+                    placeFoilRoll(v)
                 end
             end
         end

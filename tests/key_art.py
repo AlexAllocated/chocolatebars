@@ -164,6 +164,21 @@ def check_keyboard_wrapper(flavors,dimensions,keys):
                 tip_x=round(36*(x-.15))
                 assert press_mask.crop((tip_x-1,py-1,tip_x+2,py+2)).getextrema()[1]<=5, f"{flavor}/{layout} decorative key presses"
 
+def check_foil_roll():
+    with Image.open(ROOT/"Media/FoilRollEnds.tga") as atlas:
+        assert atlas.size==(512,128)
+        plain=atlas.crop((0,64,512,128))
+        # The middle protrudes past both shoulders of the curve at HUD size.
+        alpha=plain.getchannel("A").point(lambda a: 255 if a>200 else 0)
+        middle=alpha.crop((0,32,512,33)).getbbox()
+        for y in (11,53):
+            shoulder=alpha.crop((0,y,512,y+1)).getbbox()
+            assert shoulder[0]-middle[0]>=10 and middle[2]-shoulder[2]>=10, "flat foil tip"
+        # Across both tips the silver reflection continues uninterrupted.
+        for x in (12,500):
+            assert abs(luminance(plain.getpixel((x,32))[:3])-luminance(plain.getpixel((64,32))[:3]))<.04
+
+
 def check_wrapper_headers(inks,columns):
     for flavor, ink in inks.items():
         with Image.open(ROOT/"Media"/(flavor+"WrapperHeaderEnds.tga")) as image:
@@ -359,6 +374,7 @@ def check():
     check_docking(wrappers,dimensions,keys,wrap_widths)
     check_keyboard_wrapper(wrappers,dimensions,keys)
     check_wrapper_stamps(wrappers,dimensions,wrapper_inks)
+    check_foil_roll()
     check_marshmallow_press()
     check_espresso_press()
     print("Verified printed wrapper ink, exposed decorative squares, the interlocking row seams, right cuffs, wrapper hems, trimmed bare keyboard edges, covered top square, continuous sleeve, distinct flavor stamps and ink contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")

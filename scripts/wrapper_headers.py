@@ -175,10 +175,10 @@ def bake():
             atlas.paste(keyboard_atlas(strip),(0,2*i*H))
             atlas.paste(pad_header(strip,pad),(0,(2*i+1)*H))
         atlas.save(MEDIA/(flavor+"WrapperHeaderEnds.tga"))
-    # Render the horizontal roll at four times atlas size for antialiased spiral ends.
+    # The upper roll shows spiral faces. The lower roll shows the curved sheet alone.
     svg = ROOT / "scripts" / "art" / "foil-roll.svg"
     png = subprocess.check_output(["rsvg-convert", "-z", "4", str(svg)])
-    Image.open(BytesIO(png)).convert("RGBA").resize((512,64),RESAMPLE).save(MEDIA/"FoilRoll.tga")
+    Image.open(BytesIO(png)).convert("RGBA").resize((512,128),RESAMPLE).save(MEDIA/"FoilRollEnds.tga")
     # A small ink seal surrounds the functional lock. Its center is transparent.
     seal=Image.new("RGBA",(64,64)); draw=ImageDraw.Draw(seal)
     draw.ellipse((5,5,58,58),outline=(255,255,255,255),width=3)

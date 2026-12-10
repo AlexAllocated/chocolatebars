@@ -8,7 +8,7 @@
 
 - The full ANSI keyboard now includes minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. Each can be mapped on every layer.
 
-- The right-hand keyboard has 1.4 fewer columns of decorative chocolate. Its original straight wrapper sits just beyond the real keys. Each flavor has its own ingredient stamp. The wide torn edge and upright stamp sit at the top right, opposite the bottom-left stamp. On the left-hand keyboard, both tears expose matching amounts of chocolate around the playable keys. A scroll of silver foil runs below the bottom keys. Spirals show at wrapped outer ends, and snapped rolls meet flush. Above an exposed end, the torn paper rises to the top and reveals the last molded square.
+- The right-hand keyboard has 1.4 fewer columns of decorative chocolate. Its original straight wrapper sits just beyond the real keys. Each flavor has its own ingredient stamp. The wide torn edge and upright stamp sit at the top right, opposite the bottom-left stamp. On the left-hand keyboard, both tears expose matching amounts of chocolate around the playable keys. A scroll of silver foil runs below the bottom keys. Wrapped outer ends show the spiral. Exposed ends show the rounded silver surface, and joined rolls meet flush. Above an exposed end, the torn paper rises to the top and reveals the last molded square.
 
 ## 0.7.1-dev
 
