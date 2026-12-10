@@ -262,12 +262,14 @@ function H.refreshDropTargets(force)
     end
 end
 
+local function paintLock(v)
+    local icon=v.arrange.icon
+    local u=H.arranging and .5 or 0
+    icon:SetTexCoord(u,u+.5,0,1)
+    ui.paint(icon,"SetVertexColor",v.paperHeader and "wrapperInk" or (H.arranging and "hudAccent" or "hudInk"))
+end
 function H.updateArrangeButtons()
-    local left=H.arranging and .5 or 0
-    for _,v in ipairs(views) do
-        v.arrange.icon:SetTexCoord(left,left+.5,0,1)
-        ui.paint(v.arrange.icon,"SetVertexColor",H.arranging and "hudAccent" or "hudInk")
-    end
+    for _,v in ipairs(views) do paintLock(v) end
     ui.refreshHelp()
 end
 
@@ -332,8 +334,12 @@ function H.makeDeviceArt(deck)
     for _,name in ipairs({"shell","rightShell","cutLeft","endRight","topHem","bottomHem"}) do
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,name:find("Hem") and 0 or -1)
     end
+    for _,name in ipairs({"headerPaper","leftFlap","rightFlap"}) do
+        art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,1)
+    end
     return art
 end
+H.wrapperHeaderHeight=.90 -- Key units above the playable device.
 function H.deviceHeight(layout)
     return layout.height+(H.db.artwork and H.db.palm and layout.palmHeight or 0)
 end
@@ -341,6 +347,73 @@ local function region(tex,deck,x,y,w,h,units)
     tex:ClearAllPoints(); tex:SetPoint("TOPLEFT",deck,"TOPLEFT",x*units,-y*units)
     tex:SetSize(w*units,h*units)
 end
+local function styleCaption(v)
+    local on=v.paperHeader
+    local header,lock,title=v.header,v.arrange,v.title
+    local l=v.layout
+    local x=l.seam or .30
+    local width=l.family=="keyboard" and l.dockPitch or 5.18
+    local wide=(width-.32)*v.units-lock:GetWidth()
+    local label=v.layerLabel or "Base"
+    local device=v.deviceLabel or (l.family=="keyboard" and "Keyboard" or "Tartarus")
+    if v.captionMode~=on then
+        v.captionMode=on
+        header:ClearAllPoints(); lock:ClearAllPoints()
+        v.rail:SetShown(not on); lock.rail:SetShown(not on); lock.highlight:SetShown(not on)
+        lock.seal:SetShown(on); lock.sealHighlight:SetShown(on)
+        lock.icon:SetSize(on and 12 or 16,on and 12 or 16)
+        printFont(title,12,on)
+        paintLock(v)
+    end
+    if on then
+        local y=(H.wrapperHeaderHeight-.36)*v.units
+        header:SetPoint("LEFT",v.deck,"TOPLEFT",(x+.14)*v.units,y)
+        lock:SetPoint("CENTER",v.deck,"TOPLEFT",(x+width-.34)*v.units,y)
+    else
+        header:SetPoint("BOTTOMLEFT",v.deck,"TOPLEFT",0,1)
+        lock:SetPoint("LEFT",header,"RIGHT",3,0)
+    end
+    title:SetWidth(0); title:SetText(label.." / "..device)
+    if title:GetStringWidth()+16>wide then title:SetText(label) end
+    local measured=math.ceil(title:GetStringWidth())
+    if measured+16>wide then title:SetWidth(wide-16) end
+    header:SetWidth(math.min(wide,measured+16))
+    ui.paint(title,"SetTextColor",on and "wrapperInk" or (v.activeCaption and "hudAccent" or "hudMuted"))
+    ui.paint(v.indicator,"SetColorTexture",on and "wrapperInk" or "hudAccent")
+    v.indicator:SetAlpha(v.activeCaption and 1 or .3)
+end
+
+local function placeWrapperHeader(art,palette)
+    local l,u=art.layout,art.units
+    local on=art.showArtwork and art.wrapped
+    art.paperHeader=on
+    local path=ui.media..palette.artwork.."WrapperHeader"
+    if art.headerPath~=path then
+        art.headerPath=path
+        for _,part in ipairs({art.headerPaper,art.leftFlap,art.rightFlap}) do part:SetTexture(path) end
+    end
+    art.headerPaper:SetShown(on)
+    local keyboard=l.family=="keyboard"
+    art.leftFlap:SetShown(on and keyboard and not art.joinLeft)
+    art.rightFlap:SetShown(on and keyboard and not art.joinRight)
+    if on and keyboard then
+        local x=l.seam
+        local top=-H.wrapperHeaderHeight
+        local left=art.wrappedLeft and .021 or x-.12
+        local right=x+l.dockPitch+(art.wrappedRight and x+l.bottomStagger-.021 or .12)
+        region(art.headerPaper,art.deck,x,top,l.dockPitch,1,u)
+        art.headerPaper:SetTexCoord(96/1024,(96+80*l.dockPitch)/1024,0,.5)
+        region(art.leftFlap,art.deck,left,top,x-left,1,u)
+        art.leftFlap:SetTexCoord(art.wrappedLeft and 0 or 86/1024,96/1024,0,.5)
+        region(art.rightFlap,art.deck,x+l.dockPitch,top,right-x-l.dockPitch,1,u)
+        art.rightFlap:SetTexCoord(896/1024,art.wrappedRight and 1 or 906/1024,0,.5)
+    elseif on then
+        region(art.headerPaper,art.deck,0,-H.wrapperHeaderHeight,l.width,1.68,u)
+        art.headerPaper:SetTexCoord(0,1,.5,1)
+    end
+    if art.header then styleCaption(art) end
+end
+
 local function placeHems(art)
     local l=art.layout
     local width=l.width+1.10
@@ -365,6 +438,7 @@ local function placeHems(art)
     end
 end
 function H.paintBarEnds(art,palette)
+    placeWrapperHeader(art,palette)
     local name=ui.media..palette.artwork..artFiles[art.layoutID].."Ends"
     if art.endPath~=name then
         art.endPath=name
@@ -430,22 +504,29 @@ local function makeView()
     H.registerDragSurface(root)
     local v = {root=root, tiles={}}
     local deck = CreateFrame("Frame",nil,root)
-    deck:SetPoint("TOPLEFT",0,-20)
     v.deck = deck
     for name,part in pairs(H.makeDeviceArt(deck)) do v[name]=part end
     local header = CreateFrame("Button",nil,root)
     v.header = header
-    header:SetPoint("TOPLEFT",0,-1); header:SetSize(136,18)
+    header:SetSize(136,18)
     v.rail = texture(header,"BACKGROUND","rail")
     v.indicator=header:CreateTexture(nil,"ARTWORK")
     v.indicator:SetPoint("LEFT",3,0); v.indicator:SetSize(2,12); ui.paint(v.indicator,"SetColorTexture","hudAccent")
-    v.title = font(header,12,"LEFT",7,0)
+    v.title = font(header,12,"LEFT",8,0)
+    v.title:SetJustifyH("LEFT"); v.title:SetWordWrap(false)
     local arrange=CreateFrame("Button",nil,root)
     v.arrange=arrange
     arrange:SetFrameLevel(header:GetFrameLevel()+1)
-    arrange:SetPoint("LEFT",v.rail,"RIGHT",3,0); arrange:SetSize(24,20)
-    texture(arrange,"BACKGROUND","rail")
-    texture(arrange,"HIGHLIGHT","highlight")
+    arrange:SetSize(24,20)
+    arrange.rail=texture(arrange,"BACKGROUND","rail")
+    arrange.highlight=texture(arrange,"HIGHLIGHT","highlight")
+    arrange.seal=arrange:CreateTexture(nil,"BACKGROUND")
+    arrange.sealHighlight=arrange:CreateTexture(nil,"HIGHLIGHT")
+    for _,stamp in ipairs({arrange.seal,arrange.sealHighlight}) do
+        stamp:SetTexture(media.."WrapperSeal"); stamp:SetPoint("CENTER")
+        ui.paint(stamp,"SetVertexColor","wrapperInk")
+    end
+    arrange.seal:SetSize(21,21); arrange.sealHighlight:SetSize(24,24)
     arrange.icon=arrange:CreateTexture(nil,"ARTWORK")
     arrange.icon:SetTexture(media.."Arrange"); arrange.icon:SetSize(16,16); arrange.icon:SetPoint("CENTER")
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
@@ -454,7 +535,9 @@ local function makeView()
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     header:SetScript("OnClick",function() H.openEditor(nil,v.displayLayer) end)
-    ui.help(header,"ChocolateBars settings","Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls for mappings, Bars for layer groups and placement, and Appearance for flavors and wrappers.")
+    ui.help(header,function()
+        return v.layerLabel and (v.layerLabel.." / "..v.deviceLabel) or "ChocolateBars settings"
+    end,"Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls for mappings, Bars for layer groups and placement, and Appearance for flavors and wrappers.")
     return v
 end
 local function paintTile(b,layer,stance,force)
@@ -488,10 +571,14 @@ function H.refreshHUD(force)
             local isActive=layer==active
             if isActive then activeView=v end
             local alpha=isActive and 1 or H.live.inactive
-            v.title:SetText(H.layerName(layer,stance).." / "..(H.live.layout.family=="tartarus" and "Tartarus" or "Keyboard"))
-            v.header:SetWidth(v.title:GetStringWidth()+16); v.indicator:SetAlpha(isActive and 1 or .3)
-            ui.paint(v.title,"SetTextColor",isActive and "hudAccent" or "hudMuted")
-            v.rail:SetAlpha(alpha); v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
+            local label=H.layerName(layer,stance)
+            if v.layerLabel~=label or v.activeCaption~=isActive then
+                v.layerLabel,v.activeCaption=label,isActive
+                styleCaption(v)
+            end
+            v.header:SetAlpha(alpha); v.arrange:SetAlpha(alpha)
+            v.headerPaper:SetAlpha(alpha); v.leftFlap:SetAlpha(alpha); v.rightFlap:SetAlpha(alpha)
+            v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
             v.rightShell:SetAlpha(alpha); v.cutLeft:SetAlpha(alpha); v.endRight:SetAlpha(alpha)
             v.topHem:SetAlpha(alpha); v.bottomHem:SetAlpha(alpha)
             for i=1,#H.live.layout.keys do
@@ -523,8 +610,12 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
     for n=1,#H.layers do v.routes[n]=H.ownsLayer(group,s,n) and n or home end
     ui.showDeviceLayer(root,v.routes[H.layerNow()])
     local height=H.deviceHeight(layout)
-    deck:SetSize(layout.width*unit,height*unit)
-    root:SetSize(layout.width*unit,height*unit+20)
+    local headroom=H.db.artwork and H.wrapperHeaderHeight*unit or 20
+    -- Reserve the same space for every modifier so a cosmetic switch in combat
+    -- never needs to reposition the secure keys, including on snapped bars.
+    deck:SetPoint("TOPLEFT",0,-headroom); deck:SetSize(layout.width*unit,height*unit)
+    root:SetSize(layout.width*unit,height*unit+headroom)
+    v.deviceLabel=layout.family=="tartarus" and "Tartarus" or "Keyboard"
     root:SetAlpha(s.opacity)
     H.deviceArt(deck,v,layout,unit,s)
     for i,k in ipairs(layout.keys) do

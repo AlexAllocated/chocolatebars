@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1-dev
+
+- Wrapped keyboard and Tartarus bars have an extra row of molded chocolate peeking out below the foil. The title and Arrange lock are printed on the paper in the current layer’s flavor.
+
 ## 0.7.0-dev
 
 - New bars start at 100% on every device. Existing saved sizes carry over.

@@ -67,7 +67,7 @@ end
 function methods:IsShown() return self.shown end
 function methods:SetCooldownFromDurationObject(v) self.duration=v end
 function methods:Clear() self.duration=nil end
-for _,k in ipairs({"SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
+for _,k in ipairs({"SetWordWrap","SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
     "SetStatusBarTexture","SetStatusBarColor","SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
     "EnableMouse","EnableMouseWheel","SetHighlightTexture","SetClampedToScreen","SetFrameStrata",
     "RegisterForDrag","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end

@@ -30,7 +30,13 @@ local function checkView(v,id,name,wrapped)
     if wrapped==nil then wrapped=H.db.wrapped end
     local prefix=wrapped and p.artwork or p.bare
     assert(v.shell.tex==ui.media..prefix..name and v.palm.tex==ui.media..prefix.."TartarusPalm")
-    color(v.indicator.color,p.hudAccent)
+    local paper=wrapped and H.db.artwork
+    color(v.indicator.color,paper and p.wrapperInk or p.hudAccent)
+    assert(v.headerPaper:IsShown()==paper and v.arrange.seal:IsShown()==paper)
+    if paper then
+        assert(v.headerPaper.tex==ui.media..p.artwork.."WrapperHeader")
+        color(v.title.textColor,p.wrapperInk)
+    end
     local b=v.tiles[1]
     local cap=p.bandedKeys and "StrawberryKeycap" or "Keycap"
     assert(b.cap.tex==ui.media..p.artwork..cap)

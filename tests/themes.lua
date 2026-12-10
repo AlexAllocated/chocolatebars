@@ -94,7 +94,13 @@ for i,palette in ipairs(ui.themeOrder) do
             sameColor(view.shell.tint,palette.hardware)
             assert(not view.shell.desaturated)
             sameColor(tile(view,"F").pressedCap.tint,palette.hardware)
-            sameColor(view.indicator.color,palette.hudAccent)
+            sameColor(view.indicator.color,wrapped and palette.wrapperInk or palette.hudAccent)
+            assert(view.headerPaper:IsShown()==wrapped and view.arrange.seal:IsShown()==wrapped)
+            assert(view.rail:IsShown()~=wrapped and view.arrange.rail:IsShown()~=wrapped)
+            if wrapped then
+                sameColor(view.title.textColor,palette.wrapperInk); sameColor(view.arrange.icon.tint,palette.wrapperInk)
+                assert(view.title.outline=="" and view.headerPaper.tex==ui.media..palette.artwork.."WrapperHeader")
+            end
         end
         assert(held.depressed and held.pressedCap:IsShown() and H.live==activeSnapshot and env.overrides.F.target==binding and not H.pending)
     end

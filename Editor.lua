@@ -385,8 +385,12 @@ local function updateCanvas(layout,inputs,records,stance)
     local bar=H.barForLayer(H.viewSettings(H.db.layout),E.layer)
     local side=H.wrapSide(bar,H.db.layout)
     local previewWidth=layout.width+(H.db.artwork and side~="left" and 1.10 or 0)
-    local units=math.min((width-22)/previewWidth,(height-18)/deviceHeight)
-    E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER"); E.deck:SetSize(previewWidth*units,deviceHeight*units)
+    local wrapped=H.db.layerWrappers[E.layer]
+    if wrapped==nil then wrapped=H.db.wrapped end
+    local headroom=(H.db.artwork and wrapped) and H.wrapperHeaderHeight or 0
+    local units=math.min((width-22)/previewWidth,(height-18)/(deviceHeight+headroom))
+    E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER",E.canvas,"CENTER",0,-headroom*units/2)
+    E.deck:SetSize(previewWidth*units,deviceHeight*units)
     ui.showDeviceLayer(E.deck,E.layer)
     H.deviceArt(E.deck,E.art,layout,units,bar)
     for i,k in ipairs(layout.keys) do

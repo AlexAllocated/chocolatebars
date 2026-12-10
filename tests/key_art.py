@@ -22,7 +22,7 @@ end
 local pad=H.layouts.tartarus
 print("layout","palm",pad.width,pad.height+pad.palmHeight)
 for _,palette in ipairs(H.ui.themeOrder) do
-    print("wrapper",palette.artwork,palette.bare)
+    print("wrapper",palette.artwork,palette.bare,unpack(palette.wrapperInk))
     if palette.plainPrint then
         local roles={"keyInk","keyAccent","keySecondary"}
         if palette.bandedKeys then roles={"keyInk","keyAccent","keySecondary","lightKeyInk","lightKeyAccent","lightKeySecondary"} end
@@ -174,6 +174,27 @@ def check_keyboard_wrapper(flavors,dimensions,keys):
                 tip_x=round(36*(x-.15))
                 assert press_mask.crop((tip_x-1,py-1,tip_x+2,py+2)).getextrema()[1]<=5, f"{flavor}/{layout} decorative key presses"
 
+def check_wrapper_headers(inks):
+    for flavor, ink in inks.items():
+        with Image.open(ROOT/"Media"/(flavor+"WrapperHeader.tga")) as image:
+            assert image.size==(1024,256)
+            for col in range(10):
+                x=96+80*col+40
+                # The title and lock are printed in the upper field. The
+                # lower strip must expose a foil lip and actual chocolate.
+                for dx in (-32,0,32):
+                    for y in (24,48,65):
+                        pixel=image.getpixel((x+dx,y))
+                        assert pixel[3]==255 and ratio(luminance(ink),luminance(pixel[:3]))>=4.5, (flavor,"paper ink")
+                strip=[image.getpixel((x,y)) for y in range(75,126)]
+                assert any(min(p[:3])>145 and max(p[:3])-min(p[:3])<=15 for p in strip), (flavor,"foil")
+                assert strip[-1][3]>230 and strip[-1][:3]!=image.getpixel((x,45))[:3], (flavor,"molded square")
+            # The Tartarus header follows the sloping keypad and stops before the thumb.
+            assert image.getpixel((90,158))[3]==255 and image.getpixel((820,158))[3]==0
+            for x in range(90,680,38):
+                assert ratio(luminance(ink),luminance(image.getpixel((x,156))[:3]))>=4.5, (flavor,"pad ink")
+
+
 def check_docking(flavors, dimensions, keys):
     for flavor,_ in flavors:
         for device,name in layouts.items():
@@ -209,6 +230,7 @@ def check_docking(flavors, dimensions, keys):
 def check():
     dimensions, keys, flavors = {}, {}, {}
     wrappers = []
+    wrapper_inks = {}
     catalog = subprocess.check_output(["lua5.1", "-"], input=source, cwd=ROOT, text=True)
     for line in catalog.splitlines():
         kind, name, *rest = line.split()
@@ -216,6 +238,7 @@ def check():
             dimensions[name] = tuple(float(n) for n in rest)
         elif kind == "wrapper":
             wrappers.append((name,rest[0]))
+            wrapper_inks[name] = tuple(round(255*float(v)) for v in rest[1:])
         elif kind == "key":
             keys.setdefault(name, []).append((rest[0], rest[1], *(float(n) for n in rest[2:])))
         else:
@@ -256,12 +279,13 @@ def check():
                     band={"StrawberryKeycap":"Strawberry","VanillaKeycap":"Vanilla"}.get(basename,"Cocoa")
                     check_neapolitan_color(image,(18,19 if pressed else 17),band,name)
                 check_face(image, (18,19 if pressed else 17), (36,36), light_band_inks if basename in ("StrawberryKeycap","VanillaKeycap") else base_inks, name)
+    check_wrapper_headers(wrapper_inks)
     check_docking(wrappers,dimensions,keys)
     check_keyboard_wrapper(wrappers,dimensions,keys)
     check_wrapper_stamps(wrappers,dimensions)
     check_marshmallow_press()
     check_espresso_press()
-    print("Verified the interlocking row seams, right cuffs, wrapper hems, trimmed bare keyboard edges, covered top square, continuous sleeve, bean contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
+    print("Verified printed wrapper ink, exposed decorative squares, the interlocking row seams, right cuffs, wrapper hems, trimmed bare keyboard edges, covered top square, continuous sleeve, bean contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
 
 if __name__ == "__main__":
     check()

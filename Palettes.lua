@@ -10,6 +10,14 @@ local function mix(a, b, weight)
     return {a[1] + (b[1]-a[1])*weight, a[2] + (b[2]-a[2])*weight, a[3] + (b[3]-a[3])*weight}
 end
 
+local function luminance(color)
+    local function linear(v)
+        return v<=.04045 and v/12.92 or ((v+.055)/1.055)^2.4
+    end
+    return .2126*linear(color[1])+.7152*linear(color[2])+.0722*linear(color[3])
+end
+local darkInk,lightInk=rgb("0e0807"),rgb("fffdf8")
+
 local function translucent(color, alpha)
     return {color[1], color[2], color[3], alpha}
 end
@@ -111,6 +119,9 @@ for _, row in ipairs(presets) do
         description=row.description, plainPrint=row.plainPrint or false, white={1,1,1}, hardware={1,1,1}}
     p.chocolateColor, p.wrapperColor = rgb(row.swatches[1]), rgb(row.swatches[2])
     for i, role in ipairs(roles) do p[role] = rgb(row.colors[i]) end
+    -- The rendered paper includes a soft highlight over the wrapper swatch.
+    local paper=luminance(mix(p.wrapperColor,rgb("e2d6c7"),.10))+.05
+    p.wrapperInk=paper/(luminance(darkInk)+.05) >= (luminance(lightInk)+.05)/paper and darkInk or lightInk
     p.hudInk = p.ink
     p.hudMuted = mix(p.muted, p.ink, .50)
     p.hudAccent = p.accent
@@ -223,8 +234,8 @@ local function repaintDevice(group)
     local left=wrapped and art.side~="right" and not art.joinLeft
     local right=wrapped and art.side~="left" and not art.joinRight
     local changed=repaint(group,palette,left)
-    if changed or group.endsDirty or art.wrappedLeft~=left or art.wrappedRight~=right then
-        art.wrappedLeft,art.wrappedRight=left,right
+    if changed or group.endsDirty or art.wrapped~=wrapped or art.wrappedLeft~=left or art.wrappedRight~=right then
+        art.wrapped,art.wrappedLeft,art.wrappedRight=wrapped,left,right
         group.endsDirty=nil
         H.paintBarEnds(art,palette)
     end
