@@ -100,7 +100,12 @@ for i,palette in ipairs(ui.themeOrder) do
             sameColor(view.settingsButton.icon.tint,wrapped and palette.wrapperInk or palette.hudInk)
             assert(view.rail:IsShown()~=wrapped and view.arrange.rail:IsShown()~=wrapped)
             if wrapped then
-                sameColor(view.title.textColor,palette.wrapperInk); sameColor(view.arrange.icon.tint,palette.wrapperInk)
+                sameColor(view.title.textColor,palette.wrapperInk)
+                for _,button in ipairs({view.arrange,view.settingsButton}) do
+                    sameColor(button.icon.tint,palette.wrapperInk)
+                    sameColor(button.seal.tint,palette.wrapperInk)
+                    sameColor(button.sealHighlight.tint,palette.wrapperInk)
+                end
                 assert(view.title.outline=="" and view.headerPaper.tex==ui.media..palette.artwork.."WrapperHeader")
             end
         end

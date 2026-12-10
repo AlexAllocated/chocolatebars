@@ -5,6 +5,7 @@ from random import Random
 import subprocess
 from PIL import Image, ImageDraw, ImageOps
 from bar_edges import ROOT, MEDIA, NAMES, SCALE, catalog, load, px
+from wrapper_stamps import wrapper_inks
 
 # Upper atlas strip: left cuff | full wrapped number row | mirrored right cuff.
 # Lower strip: a single contoured Tartarus header, in the device coordinate system.
@@ -17,7 +18,26 @@ def shade(color, factor):
     return tuple(max(0, min(255, round(c*factor))) for c in color[:3]) + (255,)
 
 
-def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, light_ink):
+def luminance(color):
+    srgb = [c/255 for c in color[:3]]
+    linear = [v/12.92 if v <= .04045 else ((v+.055)/1.055)**2.4 for v in srgb]
+    return sum(v*w for v,w in zip(linear,(.2126,.7152,.0722)))
+
+
+def print_field(paper, ink):
+    # Adjust the paper beneath the print just enough for small lettering. Allow
+    # for the slight variation in brightness across the metallic wrapper texture.
+    ink_light = luminance(ink)+.05
+    light_ink = ink_light>.5
+    for step in range(100):
+        factor = 1 + (-step if light_ink else step)/100
+        stock = luminance(shade(paper,factor*(1.015 if light_ink else .985)))+.05
+        if (ink_light/stock if light_ink else stock/ink_light) >= 4.65:
+            return factor
+    raise ValueError("No legible paper tone for the chosen wrapper ink")
+
+
+def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink):
     # Take the whole number row including its molded gutter. The new row has
     # no legends. Only its bottom bevels peek out from under the silver lining.
     row = bare.crop((px(seam), px(first_y-.0325), px(seam)+count*SCALE, px(first_y+.9675)))
@@ -27,7 +47,8 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, light_ink
     strip.paste(cells, (LEFT, 0))
     strip.paste(cells.crop((0,0,px(columns-count),H)), (LEFT+count*SCALE,0))
     paper = sleeve.getpixel((px(.19), px(1.75)))
-    sheen = -.006 if light_ink else .042
+    sheen = -.006 if ink[0]>128 else .042
+    field = print_field(paper,ink)
     rng = Random(2431)
     # A half keyboard uses five cells from this strip. Finish each half on
     # the same fold so the neighboring flavor and either flap line up.
@@ -55,6 +76,8 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, light_ink
         for y in range(edge+1):
             # Pressed upper fold and fine ridges, with a quiet field for the ink.
             light = 1+sheen*(1-y/H)+.009*sin(x*.029+y*.007)
+            # Blend back to the original paper at the crimp and torn foil.
+            light *= 1+(field-1)*min(1,y/19,max(0,(edge-y)/12))
             if y<2: light*=.75
             elif y<5: light*=1.15
             elif y<10: light*=.97+.035*cos((x+y)*pi/4)
@@ -98,9 +121,7 @@ def pad_header(strip, pad):
 
 def bake():
     flavors,layouts=catalog()
-    lua = """local h={}; assert(loadfile('Palettes.lua'))('chocolatebars',h)
-        for _,p in ipairs(h.ui.themeOrder) do if p.wrapperInk[1]>.5 then print(p.artwork) end end"""
-    light_ink = set(subprocess.check_output(["lua5.1","-"],input=lua,text=True,cwd=ROOT).splitlines())
+    inks=wrapper_inks()
     w,h,wrap_width,keys=layouts["ansi"]
     pw,ph,_,_=layouts["tartarus"]
     lw,lh,_,_=layouts["left"]
@@ -114,7 +135,7 @@ def bake():
     for flavor,bare in flavors.items():
         body=load(bare,NAMES["ansi"],(px(w),px(h)))
         sleeve=load(flavor,NAMES["left"],(px(lw),px(lh)))
-        strip,native=keyboard_header(body,sleeve,seam,keys[0][1],count,columns,ends,flavor in light_ink)
+        strip,native=keyboard_header(body,sleeve,seam,keys[0][1],count,columns,ends,inks[flavor])
         pad=load(bare,NAMES["tartarus"],(px(pw),px(ph)))
         atlas=Image.new("RGBA",(W,2*H))
         atlas.paste(strip,(0,0)); atlas.paste(pad_header(native,pad),(0,H))
@@ -125,7 +146,7 @@ def bake():
     Image.open(BytesIO(png)).convert("RGBA").resize((512,64),RESAMPLE).save(MEDIA/"FoilRoll.tga")
     # A small ink seal surrounds the functional lock. Its center is transparent.
     seal=Image.new("RGBA",(64,64)); draw=ImageDraw.Draw(seal)
-    draw.ellipse((5,5,58,58),outline=(255,255,255,215),width=3)
+    draw.ellipse((5,5,58,58),outline=(255,255,255,255),width=3)
     seal.save(MEDIA/"WrapperSeal.tga")
     print(f"Baked wrapper headers for {len(flavors)} flavors.")
 

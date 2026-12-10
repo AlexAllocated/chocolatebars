@@ -10,13 +10,8 @@ local function mix(a, b, weight)
     return {a[1] + (b[1]-a[1])*weight, a[2] + (b[2]-a[2])*weight, a[3] + (b[3]-a[3])*weight}
 end
 
-local function luminance(color)
-    local function linear(v)
-        return v<=.04045 and v/12.92 or ((v+.055)/1.055)^2.4
-    end
-    return .2126*linear(color[1])+.7152*linear(color[2])+.0722*linear(color[3])
-end
-local darkInk,lightInk=rgb("0e0807"),rgb("fffdf8")
+-- Choose one printing ink for the sleeve stamp, title and controls.
+local darkInk,lightInk=rgb("070403"),rgb("fff8e5")
 
 local function translucent(color, alpha)
     return {color[1], color[2], color[3], alpha}
@@ -24,11 +19,11 @@ end
 
 -- The HUD uses dark plates for occupied legends and prints empty legends directly on the chocolate.
 local presets = {
-    {id="chocolate", name="Milk Chocolate", artwork="Chocolate", bare="Unwrapped",
+    {id="chocolate", lightWrapperInk=true, name="Milk Chocolate", artwork="Chocolate", bare="Unwrapped",
         swatches={"4d2b20","b45254"},
         colors={"291912","472d22","846046","fff1d9","ddc4ab","f5bd80","f39c9e"},
         print={"fff0d8","ffd5a4","f7bbbb"}, description="Smooth milk-chocolate squares with a red foil-lined wrapper."},
-    {id="dark", name="Dark Chocolate", artwork="DarkChocolate",
+    {id="dark", lightWrapperInk=true, name="Dark Chocolate", artwork="DarkChocolate",
         swatches={"2b1e1c","744563"},
         colors={"1d1519","33252a","765465","fff1e4","d7bec9","e6adc2","f2c88b"},
         description="Deep bittersweet chocolate with a berry-colored wrapper."},
@@ -48,7 +43,7 @@ local presets = {
         swatches={"724424","bb8750"},
         colors={"2b1a16","473029","805a43","fff2db","dec0a6","f4bb64","ffc99b"},
         print={"fff6e3","ffedd0","ffe9c7"}, description="Golden caramel ribbons across the cocoa squares, with an amber wrapper."},
-    {id="mint", name="Mint Chocolate", artwork="MintChocolate", plainPrint=true,
+    {id="mint", lightWrapperInk=true, name="Mint Chocolate", artwork="MintChocolate", plainPrint=true,
         swatches={"514846","397c67"},
         colors={"182722","293c34","547663","f0f6e9","bfd6c6","b0e9c4","a6e3d5"},
         print={"ebffed","f4ffea","d5ffea"}, description="Dark chocolate layered over a cool mint filling, with a peppermint-green wrapper."},
@@ -56,11 +51,11 @@ local presets = {
         swatches={"705248","ce7843"},
         colors={"291d19","433029","80573d","fff2e3","dec5b2","ffbd80","ffdc9c"},
         print={"fffcf2","fffef7","fffcf0"}, description="Chocolate segments with curved edges of candied orange peel and a tangerine wrapper."},
-    {id="cherry", name="Chocolate Cherry", artwork="ChocolateCherry", plainPrint=true,
+    {id="cherry", lightWrapperInk=true, name="Chocolate Cherry", artwork="ChocolateCherry", plainPrint=true,
         swatches={"6f4f55","ae4053"},
         colors={"2a1920","432a34","805263","fff0e9","dec0c7","ffbbc7","ffdbcd"},
         print={"fff9f8","fffaf5","fff8fc"}, description="Heart-shaped chocolate bonbons with a ruby cherry filling and a deep cherry-red wrapper."},
-    {id="smores", name="S'mores", artwork="Smores", plainPrint=true,
+    {id="smores", lightWrapperInk=true, name="S'mores", artwork="Smores", plainPrint=true,
         swatches={"6c534a","617c9b"},
         colors={"252029","3b333d","735a54","fff4e3","dfcbb8","f2c493","c6d7f3"},
         print={"fffaf0","fffdf3","fff8eb"}, description="Milk chocolate and toasted marshmallow on a graham cracker. Press a key to squash the marshmallow seam."},
@@ -68,7 +63,7 @@ local presets = {
         swatches={"584e49","c29b5a"},
         colors={"272017","423222","856638","fff5de","dfcfb1","ffce79","f5e4aa"},
         print={"fff5dd","fffae9","fff4d8"}, description="Dark chocolate with a snapped corner revealing amber honeycomb pockets and a honey-gold wrapper."},
-    {id="ruby", name="Ruby Chocolate", artwork="Ruby", plainPrint=true,
+    {id="ruby", lightWrapperInk=true, name="Ruby Chocolate", artwork="Ruby", plainPrint=true,
         swatches={"d4b4bc","98547c"},
         colors={"2b1c27","472f3c","81576d","fff0f1","e1c6d1","f8b8cc","f2dbb8"},
         print={"33162b","40152f","391b32"}, description="Faceted dusty-rose chocolate with a broad satin bevel, plum lettering and a mulberry wrapper."},
@@ -100,7 +95,7 @@ local presets = {
         swatches={"d8b1b9","8caba8"},
         colors={"292028","43343b","7a6570","fff4e8","dfced2","ffc4cf","c9eadb"},
         print={"fff9eb","fffcf1","fff7e9"}, description="Strawberry on top, two vanilla rows in the middle and cocoa on the bottom. The lettering changes with each band, even on loose keys."},
-    {id="espresso", name="Espresso Truffle", artwork="Espresso", plainPrint=true,
+    {id="espresso", lightWrapperInk=true, name="Espresso Truffle", artwork="Espresso", plainPrint=true,
         swatches={"52504b","ba7246"},
         colors={"211b1c","382b29","6b5145","fff2df","dbc5ae","edb88d","f5d7a8"},
         print={"fff5e3","fff9ee","fff5e7"}, description="Bittersweet espresso domes in copper foil. Press a key to expose more of the crema crescent."},
@@ -119,9 +114,7 @@ for _, row in ipairs(presets) do
         description=row.description, plainPrint=row.plainPrint or false, white={1,1,1}, hardware={1,1,1}}
     p.chocolateColor, p.wrapperColor = rgb(row.swatches[1]), rgb(row.swatches[2])
     for i, role in ipairs(roles) do p[role] = rgb(row.colors[i]) end
-    -- The rendered paper includes a soft highlight over the wrapper swatch.
-    local paper=luminance(mix(p.wrapperColor,rgb("e2d6c7"),.10))+.05
-    p.wrapperInk=paper/(luminance(darkInk)+.05) >= (luminance(lightInk)+.05)/paper and darkInk or lightInk
+    p.wrapperInk=row.lightWrapperInk and lightInk or darkInk
     p.hudInk = p.ink
     p.hudMuted = mix(p.muted, p.ink, .50)
     p.hudAccent = p.accent

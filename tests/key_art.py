@@ -94,12 +94,12 @@ def check_neapolitan_color(image,center,band,label):
     else:
         assert g<145 and r>=b, f"{label} lost its cocoa band"
 
-def check_wrapper_stamps(flavors,dimensions):
+def check_wrapper_stamps(flavors,dimensions,inks):
     silhouettes=set()
     for flavor,_ in flavors:
         with Image.open(ROOT/"Media"/(flavor+"WrapperStamp.tga")) as im:
             stamp=im.convert("RGBA")
-        assert stamp.size==(64,64)
+        assert stamp.size==(64,64) and stamp.getpixel((32,32))[:3]==inks[flavor],(flavor,"mismatched print ink")
         mask=stamp.getchannel("A")
         assert mask.getextrema()==(0,255)
         assert mask.tobytes() not in silhouettes, (flavor,"duplicate stamp")
@@ -343,7 +343,7 @@ def check():
     check_wrapper_headers(wrapper_inks,round(wrap_widths["ansi"]-2*(keys["ansi"][0][2]-.0325)))
     check_docking(wrappers,dimensions,keys,wrap_widths)
     check_keyboard_wrapper(wrappers,dimensions,keys)
-    check_wrapper_stamps(wrappers,dimensions)
+    check_wrapper_stamps(wrappers,dimensions,wrapper_inks)
     check_marshmallow_press()
     check_espresso_press()
     print("Verified printed wrapper ink, exposed decorative squares, the interlocking row seams, right cuffs, wrapper hems, trimmed bare keyboard edges, covered top square, continuous sleeve, distinct flavor stamps and ink contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
