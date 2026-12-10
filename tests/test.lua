@@ -8,7 +8,7 @@ local function check(value,why) count=count+1; assert(value,why or "check "..cou
 local function eq(a,b) check(a==b,tostring(a).." != "..tostring(b)) end
 local function countKeys(t) local n=0; for _ in pairs(t) do n=n+1 end; return n end
 
-for id,expected in pairs({ansi=104,tartarus=32,left=35,right=70}) do
+for id,expected in pairs({ansi=36,tartarus=32,left=20,right=16}) do
     local layout=H.layouts[id]
     eq(#layout.keys,expected); eq(countKeys(layout.byID),expected)
     for i,k in ipairs(layout.keys) do
@@ -19,8 +19,19 @@ for id,expected in pairs({ansi=104,tartarus=32,left=35,right=70}) do
         end
     end
 end
-for id in pairs(H.layouts.ansi.byID) do check(H.layouts.left.byID[id] or H.layouts.right.byID[id]) end
-check(H.layouts.left.byID.SPACE and H.layouts.right.byID.SPACE)
+local offsets={0,.5,.75,1.25}
+for row,letters in ipairs({"1234567890","QWERTYUIOP","ASDFGHJKL","ZXCVBNM"}) do
+    for col=1,#letters do
+        local id=letters:sub(col,col)
+        local whole=assert(H.layouts.ansi.byID[id])
+        local hand,other=H.layouts.left,H.layouts.right
+        if col>5 then hand,other=other,hand end
+        check(hand.byID[id]); eq(other.byID[id],nil)
+        eq(whole.label,id); eq(whole.y,hand.byID[id].y)
+        check(math.abs(whole.y-(row-1+.2))<.001)
+        check(math.abs(whole.x-(col-1+offsets[row]+.2))<.001)
+    end
+end
 for _,diag in ipairs({"PADNW","PADNE","PADSE","PADSW"}) do
     local k=H.layouts.tartarus.byID[diag]
     for _,cardinal in ipairs(k.pair) do check(H.layouts.tartarus.byID[cardinal]) end
@@ -55,23 +66,32 @@ for _,layoutID in ipairs(H.layoutOrder) do
     eq(H.boundCount,0); check(H.map(id,nil))
 end
 H.db.layout="ansi"
-check(H.map("SPACE","SPACE")); check(H.put("SPACE",1,a)); check(H.put("SPACE",2,b))
-check(H.put("SPACE",4,item)); check(H.put("SPACE",8,macro))
-check(H.transfer("SPACE",1,"N",1,"copy"))
+-- Upgrade from the 104-key board. Retired controls keep their data and release their inputs.
+H.db.inputs.keyboard.SPACE="F10"
+H.char.assignments.keyboard.SPACE={[1]=item}
+H.apply(); eq(env.overrides.F10,nil)
+check(not H.map("SPACE","F11")); check(not H.put("SPACE",1,b))
+check(H.map("W","F10")); check(H.put("W",1,a)); H.apply()
+eq(env.overrides.F10.target.attrs["*spell1"],42)
+eq(H.char.assignments.keyboard.SPACE[1],item)
+check(H.map("W","W")); check(H.put("W",1,a)); check(H.put("W",2,b))
+check(H.put("W",4,item)); check(H.put("W",8,macro))
+check(H.transfer("W",1,"N",1,"copy"))
 check(H.transfer("N",1,"M",1,"move"))
 eq(H.record("N")[1],nil)
-check(H.transfer("SPACE",2,"M",1,"swap"))
-eq(H.record("M")[1],b); eq(H.record("SPACE")[2],a)
-check(not H.transfer("SPACE",1,"M",1,"copy"))
-H.db.layout="right"; eq(H.record("SPACE")[4],item)
-H.db.layout="left"; eq(H.record("SPACE")[8],macro)
-check(H.map("LSHIFT","LSHIFT")); check(not H.put("LSHIFT",1,item))
+check(H.transfer("W",2,"M",1,"swap"))
+eq(H.record("M")[1],b); eq(H.record("W")[2],a)
+check(not H.transfer("W",1,"M",1,"copy"))
+H.db.layout="right"; H.apply(); eq(H.boundCount,0); eq(env.overrides.W,nil)
+check(not H.map("P","W"))
+H.db.layout="left"; eq(H.record("W")[4],item); eq(H.record("W")[8],macro)
+check(H.map("T","LSHIFT")); check(not H.put("T",1,item))
 H.db.mode="fixed"; local p=H.viewSettings("left"); for n=1,8 do p.shown[n]=true end
 H.apply()
 eq(H.boundCount,8)
 local fixed={}
 for _,f in ipairs(env.frames) do
-    if f.protected and f.key and f.key.id=="SPACE" and f:IsShown() and f.parent.parent:IsShown() then fixed[f.displayLayer]=f end
+    if f.protected and f.key and f.key.id=="W" and f:IsShown() and f.parent.parent:IsShown() then fixed[f.displayLayer]=f end
 end
 eq(countKeys(fixed),8)
 eq(fixed[1].attrs["alt-ctrl-shift-spell1"],42); eq(fixed[8].attrs["spell1"],nil); eq(fixed[8].attrs["macro1"],"Buff")
@@ -79,21 +99,21 @@ H.db.mode="dynamic"; H.apply()
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 for n=1,8 do env.mods=n-1; env.event("MODIFIER_STATE_CHANGED"); env.event("SPELL_UPDATE_COOLDOWN") end
 env.timers[1]()
-check(H.put("SPACE",1,b)); H.changed(); check(H.pending)
-eq(H.live.records.SPACE[1],a); eq(env.overrides.SPACE.target.attrs["*spell1"],42)
+check(H.put("W",1,b)); H.changed(); check(H.pending)
+eq(H.live.records.W[1],a); eq(env.overrides.W.target.attrs["*spell1"],42)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
-eq(H.live.records.SPACE[1],b); eq(env.overrides.SPACE.target.attrs["*spell1"],99)
-env.duplicateMacro=true; env.event("UPDATE_MACROS"); eq(H.macro("Buff"),nil); eq(env.overrides["ALT-CTRL-SHIFT-SPACE"].target.attrs["*type1"],"")
-H.openEditor("SPACE",2)
+eq(H.live.records.W[1],b); eq(env.overrides.W.target.attrs["*spell1"],99)
+env.duplicateMacro=true; env.event("UPDATE_MACROS"); eq(H.macro("Buff"),nil); eq(env.overrides["ALT-CTRL-SHIFT-W"].target.attrs["*type1"],"")
+H.openEditor("W",2)
 check(H.editor.frame:IsShown())
 env.cursor={"spell",12,0,123}; H.editor.drop.scripts.OnReceiveDrag()
-eq(H.record("SPACE")[2].id,123); eq(env.cursor,nil)
-env.cursor={"item",55}; H.editor.drop.scripts.OnReceiveDrag(); eq(H.record("SPACE")[2].id,55)
-env.cursor={"action",5}; H.editor.drop.scripts.OnReceiveDrag(); check(env.cursor); eq(H.record("SPACE")[2].id,55)
+eq(H.record("W")[2].id,123); eq(env.cursor,nil)
+env.cursor={"item",55}; H.editor.drop.scripts.OnReceiveDrag(); eq(H.record("W")[2].id,55)
+env.cursor={"action",5}; H.editor.drop.scripts.OnReceiveDrag(); check(env.cursor); eq(H.record("W")[2].id,55)
 env.cursor=nil
 H.editor.mapping.scripts.OnClick(); check(H.editor.capture.keyboard)
 H.editor.capture.scripts.OnMouseWheel(nil,1); eq(H.editor.proposal,"MOUSEWHEELUP"); check(not H.editor.capture.keyboard)
-H.editor.confirmInput.scripts.OnClick(); eq(H.db.inputs.keyboard.SPACE,"MOUSEWHEELUP")
+H.editor.confirmInput.scripts.OnClick(); eq(H.db.inputs.keyboard.W,"MOUSEWHEELUP")
 H.editor.mapping.scripts.OnClick(); env.combat=true; env.event("PLAYER_REGEN_DISABLED"); check(not H.editor.capture.keyboard)
 env.combat=false; H.db.enabled=false; H.changed(); eq(countKeys(env.overrides),0)
 H.db.layout="left"
@@ -110,6 +130,6 @@ check(not H.setMovement("WU","MOVEFORWARD")); check(H.setMovement("WU","TOGGLEAU
 check(H.setMovement("PADN","MOVEFORWARD")); check(not H.map("PADN","MOUSEWHEELDOWN"))
 H.db.layout="left"
 local account,character=HandCasterDB,HandCasterCharacterDB
-check(H.openDB(account,{})); eq(H.db.inputs.keyboard.SPACE,"MOUSEWHEELUP"); eq(H.record("SPACE")[1],nil)
-check(H.openDB(account,character)); eq(H.record("SPACE")[2].id,55)
+check(H.openDB(account,{})); eq(H.db.inputs.keyboard.W,"MOUSEWHEELUP"); eq(H.record("W")[1],nil)
+check(H.openDB(account,character)); eq(H.record("W")[2].id,55)
 print(("Passed %d offline assertions, including geometry, bindings, editor, lifecycle and combat simulation."):format(count))

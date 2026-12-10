@@ -94,8 +94,10 @@ function H.map(id,input)
         if continuousWheel(input,H.record(id).move) then return nil,"Held movement needs a key or button with a release event." end
         local mod = H.modKeys[input]
         if mod and (H.hasActions(H.record(id)) or H.record(id).move) then return nil,"Clear assignments before choosing a modifier input." end
-        for other,assigned in pairs(inputs) do
-            if other ~= id and assigned == input and not mod then
+        local device=H.familyLayouts[layout.family]
+        for _,control in ipairs(device.keys) do
+            local other=control.id
+            if other ~= id and inputs[other] == input and not mod then
                 return nil, "Already mapped to "..other..". Clear that input first."
             end
         end
@@ -105,7 +107,7 @@ function H.map(id,input)
 end
 function H.put(id,layer,action)
     local layout,inputs,records = H.current()
-    local device=layout.family=="keyboard" and H.layouts.ansi or layout
+    local device=H.familyLayouts[layout.family]
     if not device.byID[id] or not H.layers[layer] then return nil,"Unknown control or layer." end
     local r = tableAt(records,id)
     if action and (r.move or H.modKeys[inputs[id] or ""]) then return nil,"Movement and modifier controls are reserved across layers." end
@@ -123,7 +125,7 @@ function H.setMovement(id,command)
 end
 function H.transfer(from,fromLayer,to,toLayer,kind)
     local layout=H.current()
-    local device=layout.family=="keyboard" and H.layouts.ansi or layout
+    local device=H.familyLayouts[layout.family]
     if not device.byID[from] or not device.byID[to] or not H.layers[fromLayer] or not H.layers[toLayer] then
         return nil,"Unknown source or destination."
     end

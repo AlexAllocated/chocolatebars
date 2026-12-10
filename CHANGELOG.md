@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2-dev
+
+- Trim the keyboard HUD and Settings artwork to four staggered rows of letters and top-row digits. The combined view shows 36 keys, the left hand shows 20, and the right hand shows 16.
+- Keep saved assignments for retired keys inactive and make their input tokens available for reuse.
+
 ## 0.2.1-dev
 
 Dropdowns and Edit Mode nudges now draw their arrows as textures. HUD and editor labels use plain-text separators that display with the WoW UI font.

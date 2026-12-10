@@ -77,20 +77,22 @@ def scene(name,w,h):
     sc.render.filepath=str(OUT/(name+".png"))
     return sc
 
-def keyboard_perimeter(name,w,h,keys):
-    if name=="ansi": return rounded(.015,.012,w-.03,h-.035,.23)
-    # Follow the actual cut through the typing rows of the parent ANSI board.
+def keyboard_perimeter(keys, margin):
+    # Trace the outside of the four staggered rows, including the shorter bottom row.
     rows={}
     for _,x,y,kw,kh in keys:
-        rows.setdefault(round(y,3),[]).append((x,x+kw))
-    contour=[]
-    ys=sorted(rows)
-    for index,y in enumerate(ys):
-        side=max(end for _,end in rows[y])+.14 if name=="left" else min(start for start,_ in rows[y])-.14
-        y0=.03 if index==0 else y-.035
-        y1=h-.035 if index==len(ys)-1 else ys[index+1]-.16
-        contour.extend([(side,y0),(side,y1)])
-    return ([(.025,.03)]+contour+[(.025,h-.035)]) if name=="left" else ([contour[0],(w-.025,.03),(w-.025,h-.035)]+list(reversed(contour[1:])))
+        rows.setdefault(y,[]).append((x,x+kw,y+kh))
+    left,right=[],[]
+    ordered=sorted(rows.items())
+    for index,(y,spans) in enumerate(ordered):
+        outer_left=min(start for start,_,_ in spans)-margin
+        outer_right=max(end for _,end,_ in spans)+margin
+        bottom=max(base for _,_,base in spans)
+        top=y-margin if index==0 else y-.015
+        base=bottom+margin if index==len(ordered)-1 else bottom+.015
+        left.extend([(outer_left,top),(outer_left,base)])
+        right.extend([(outer_right,top),(outer_right,base)])
+    return [left[0],*right,*reversed(left[1:])]
 
 def build(name,w,h,keys):
     sc=scene(name,w,h)
@@ -143,19 +145,15 @@ def build(name,w,h,keys):
         for i in range(3): plate("Indicator",rounded(5.88+i*.18,2.0,.083,.19,.036),.25,.025,brass,.01)
         for x,y in [(5.40,.27),(5.40,4.90),(7.76,5.65)]: disk(x,y,.069,.245,.032,screw)
     else:
-        perimeter=keyboard_perimeter(name,w,h,keys)
+        perimeter=keyboard_perimeter(keys,.17)
         plate("Chamfered chassis",perimeter,-.11,.36,chassis,.10)
-        inset=rounded(.12,.11,w-.24,h-.22,.16) if name=="ansi" else [(w/2+(x-w/2)*.985,h/2+(y-h/2)*.968) for x,y in perimeter]
-        plate("Plate insert",inset,.24,.035,well,.035)
+        plate("Plate insert",keyboard_perimeter(keys,.085),.24,.035,well,.035)
         for key,x,y,kw,kh in keys:
-            if key in ("F","J","NUMPAD5"):
+            keycap(x,y,kw,kh,caps)
+            if key in ("F","J"):
                 plate("Homing ridge",rounded(x+kw*.34,y+kh*.71,kw*.32,.033,.015),.602,.019,caps,.008)
-        for key,x,y,kw,kh in keys:
-            keycap(x,y,kw,kh,caps if len(key)==1 or key.startswith("NUMPAD") else mods)
-        if name in ("ansi","right"):
-            for i in range(3): disk(w-2.56+i*.32,.64,.065,.274,.022,brass if i==0 else screw)
-        for x in ((.12,w-.12) if name=="ansi" else (.12,) if name=="left" else (w-.12,)):
-            for y in (.11,h-.12): disk(x,y,.050,.246,.025,screw)
+        for x,y in (perimeter[0],perimeter[1],perimeter[len(perimeter)//2],perimeter[len(perimeter)//2+1]):
+            disk(x+(.085 if x<w/2 else -.085),y+(.085 if y<h/2 else -.085),.044,.246,.025,screw)
     bpy.ops.render.render(write_still=True)
 
 for name,(w,h,keys) in layouts.items(): build(name,w,h,keys)

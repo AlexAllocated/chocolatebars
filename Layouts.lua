@@ -1,7 +1,6 @@
 local _, H = ...
 H.layouts = {}
 H.layoutOrder = {"tartarus", "ansi", "left", "right"}
-local keyboard = {}
 local gap = 0.065
 
 local function key(list, id, label, x, y, w, h, options)
@@ -12,69 +11,31 @@ local function key(list, id, label, x, y, w, h, options)
     return k
 end
 
--- The split follows touch-typing hands. The spacebar is shared.
-local function row(y, x, entries, split, height)
-    for index, entry in ipairs(entries) do
-        local id, label, width, role = unpack(entry)
-        width = width or 1
-        key(keyboard, id, label or id, x, y, width, height or 1, {
-            side = index <= split and "left" or "right", role = role,
-        })
-        x = x + width
-    end
-end
-local function letters(line)
-    local result = {}
-    for c in line:gmatch(".") do result[#result + 1] = {c} end
-    return result
-end
-local function append(to, extra)
-    for _, v in ipairs(extra) do to[#to + 1] = v end
-    return to
-end
-
-row(0, 0, {{"ESCAPE","Esc"}}, 1)
-for group = 0, 2 do
-    local entries = {}
-    for i = 1, 4 do entries[i] = {"F" .. (group * 4 + i)} end
-    row(0, 2 + group * 4.5, entries, group == 0 and 4 or (group == 1 and 2 or 0))
-end
-row(0, 15.35, {{"PRINTSCREEN","PrtSc"},{"SCROLLLOCK","ScrLk"},{"PAUSE","Pause"}}, 0)
-row(1.35, 0, append({{"GRAVE","`"}},append(letters("1234567890"),{{"MINUS","-"},{"EQUALS","="},{"BACKSPACE","Backspace",2}})), 6)
-row(2.35, 0, append({{"TAB","Tab",1.5}},append(letters("QWERTYUIOP"),{{"LBRACKET","["},{"RBRACKET","]"},{"BACKSLASH","\\",1.5}})), 6)
-row(3.35, 0, append({{"CAPSLOCK","Caps",1.75}},append(letters("ASDFGHJKL"),{{"SEMICOLON",";"},{"QUOTE","'"},{"ENTER","Enter",2.25}})), 6)
-row(4.35, 0, append({{"LSHIFT","Shift",2.25,"SHIFT"}},append(letters("ZXCVBNM"),{{"COMMA",","},{"PERIOD","."},{"SLASH","/"},{"RSHIFT","Shift",2.75,"SHIFT"}})), 6)
-row(5.35, 0, {{"LCTRL","Ctrl",1.25,"CTRL"},{"LWIN","Win",1.25},{"LALT","Alt",1.25,"ALT"},{"SPACE","Space",6.25},
-    {"RALT","Alt",1.25,"ALT"},{"RWIN","Win",1.25},{"MENU","Menu",1.25},{"RCTRL","Ctrl",1.25,"CTRL"}}, 3)
-row(1.35,15.35,{{"INSERT","Ins"},{"HOME","Home"},{"PAGEUP","PgUp"}},0)
-row(2.35,15.35,{{"DELETE","Del"},{"END","End"},{"PAGEDOWN","PgDn"}},0)
-row(4.35,16.35,{{"UP","Up"}},0)
-row(5.35,15.35,{{"LEFT","Left"},{"DOWN","Down"},{"RIGHT","Right"}},0)
-row(1.35,18.7,{{"NUMLOCK","Num"},{"NUMPADDIVIDE","/"},{"NUMPADMULTIPLY","*"},{"NUMPADMINUS","-"}},0)
-for i, digits in ipairs({"789","456","123"}) do
-    local entries = {}
-    for d in digits:gmatch(".") do entries[#entries + 1] = {"NUMPAD"..d,d} end
-    row(i+1.35,18.7,entries,0)
-end
-row(2.35,21.7,{{"NUMPADPLUS","+"}},0,2)
-row(4.35,21.7,{{"NUMPADENTER","Enter"}},0,2)
-row(5.35,18.7,{{"NUMPAD0","0",2},{"NUMPADDECIMAL","."}},0)
+-- Keep the number row and ANSI letter stagger in all three keyboard views.
+local typingRows = {
+    {keys="1234567890", offset=0},
+    {keys="QWERTYUIOP", offset=0.5},
+    {keys="ASDFGHJKL", offset=0.75},
+    {keys="ZXCVBNM",    offset=1.25},
+}
 
 local function keyboardLayout(id, name, side)
     local keys, minX, maxX = {}, math.huge, 0
-    for _, source in ipairs(keyboard) do
-        if not side or side == source.side or source.id == "SPACE" then
-            local k = {}
-            for field, value in pairs(source) do k[field] = value end
-            if side and k.id == "SPACE" then
-                if side == "left" then k.w = 3.35 - gap else k.x, k.w = 7.1, 2.9-gap end
+    local padding = 0.2
+    for row, line in ipairs(typingRows) do
+        for col = 1, #line.keys do
+            local hand = col <= 5 and "left" or "right"
+            if not side or hand == side then
+                local label = line.keys:sub(col, col)
+                local x = line.offset + col - 1
+                local k = key(keys, label, label, x, padding + row - 1, 1, 1)
+                minX, maxX = math.min(minX, x), math.max(maxX, x + k.w)
             end
-            minX, maxX = math.min(minX,k.x), math.max(maxX,k.x+k.w)
-            keys[#keys+1] = k
         end
     end
-    for _, k in ipairs(keys) do k.x = k.x - minX + 0.2; k.y = k.y + 0.2 end
-    H.layouts[id] = {name=name, family="keyboard", keys=keys, width=maxX-minX+0.4, height=6.75}
+    for _, k in ipairs(keys) do k.x = k.x - minX + padding end
+    H.layouts[id] = {name=name, family="keyboard", keys=keys,
+        width=maxX-minX+2*padding, height=#typingRows-gap+2*padding}
 end
 keyboardLayout("ansi","Full ANSI keyboard")
 keyboardLayout("left","Left-hand keyboard","left")
@@ -100,6 +61,7 @@ for _, dir in ipairs(compass) do
 end
 key(pad,"K20","20",5.88,5.36,1.73,0.94)
 H.layouts.tartarus = {name="Tartarus V2",family="tartarus",keys=pad,width=8.15,height=6.64,palmHeight=2.28}
+H.familyLayouts = {keyboard=H.layouts.ansi, tartarus=H.layouts.tartarus}
 for _, layout in pairs(H.layouts) do
     layout.byID = {}
     for _, k in ipairs(layout.keys) do layout.byID[k.id] = k end

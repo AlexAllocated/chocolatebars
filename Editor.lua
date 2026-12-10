@@ -108,8 +108,13 @@ end
 local function clearGroup(kind)
     if E.confirm~=kind then E.confirm=kind; say("Choose the same command again to confirm."); return end
     E.confirm=nil
-    local _,inputs,records=H.current()
-    if kind=="layer" then for _,r in pairs(records) do r[E.layer]=nil end
+    local layout,inputs,records=H.current()
+    if kind=="layer" then
+        local device=H.familyLayouts[layout.family]
+        for _,key in ipairs(device.keys) do
+            local record=records[key.id]
+            if record then record[E.layer]=nil end
+        end
     else inputs[E.id]=nil; records[E.id]=nil end
     saved(true)
 end
@@ -172,7 +177,7 @@ local function makeCapture()
 end
 
 local function updateCanvas(layout,records)
-    local wide=layout.width>12
+    local wide=layout==H.layouts.ansi
     local width,height=wide and 704 or 408,wide and 217 or 295
     anchor(E.canvas,E.controls,0,0,width,height)
     E.canvasArt:SetSize(width,height)

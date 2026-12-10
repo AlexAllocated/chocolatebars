@@ -1,6 +1,6 @@
 # Architecture
 
-A physical control has a stable family-scoped ID, label and dimensions in layout units. The full ANSI definition produces both halves. Their shared spacebar has independent presentation geometry and one identity. Tartarus thumb controls use the manufacturer's device diagram as a positioning reference.
+A physical control has a stable family-scoped ID, label and dimensions in layout units. Four staggered rows of letters and top-row digits produce both keyboard halves. Each key keeps the same ID in the combined and single-hand views. Tartarus thumb controls use the manufacturer's device diagram as a positioning reference.
 
 The account database owns input tokens, layout selection and view settings. The character database owns sparse layer assignments and movement commands. Both start at schema version 1. Initialization adds missing defaults. Unknown format versions pause the addon. Only keys in the currently selected physical view can claim bindings.
 

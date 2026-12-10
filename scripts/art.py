@@ -7,8 +7,8 @@ from PIL import Image
 from finish_media import main as finish_media
 
 root=Path(__file__).resolve().parents[1]
-assets={"tartarus":("TartarusV2",(1024,1024)),"ansi":("KeyboardFull",(2048,512)),
-        "left":("KeyboardLeft",(1024,512)),"right":("KeyboardRight",(1024,512)),"Palm":("TartarusPalm",(512,512))}
+assets={"tartarus":("TartarusV2",(1024,1024)),"ansi":("TypingKeysFull",(1024,512)),
+        "left":("TypingKeysLeft",(1024,512)),"right":("TypingKeysRight",(1024,512)),"Palm":("TartarusPalm",(512,512))}
 with tempfile.TemporaryDirectory(prefix="handcaster-render-") as folder:
     subprocess.run([os.environ.get("BLENDER","blender"),"-b","-t","12","--python-exit-code","1",
                     "--python",str(root/"scripts/render_hardware.py"),"--",folder],check=True)

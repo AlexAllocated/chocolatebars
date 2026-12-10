@@ -138,7 +138,7 @@ local function tooltip(b)
     GameTooltip:AddLine("Drop an action here. Right-click to edit.",.82,.74,.58)
     GameTooltip:Show()
 end
-local artFiles={tartarus="TartarusV2",ansi="KeyboardFull",left="KeyboardLeft",right="KeyboardRight"}
+local artFiles={tartarus="TartarusV2",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
 function H.makeDeviceArt(deck)
     return {palm=deck:CreateTexture(nil,"BACKGROUND",nil,-2),shell=deck:CreateTexture(nil,"BACKGROUND",nil,-1)}
 end

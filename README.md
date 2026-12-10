@@ -1,6 +1,6 @@
 # HandCaster
 
-HandCaster places your abilities on a rendered Tartarus V2 or ANSI keyboard. Choose the full keyboard or either hand region. The keyboard views share the same assignments.
+HandCaster places your abilities on a rendered Tartarus V2 or ANSI keyboard. The keyboard shows the A-Z keys and the top-row digits 0-9. Choose both hands, the left hand, or the right hand. The three views share assignments.
 
 ## Assign your first spell
 

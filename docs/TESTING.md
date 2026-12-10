@@ -25,7 +25,7 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 ## Complete playtest checklist
 
 - Smoke-test on Forever and Retail. Record version, build, interface and active addons. Check loading, Lua errors, protected-action warnings and optionally the client's taint log.
-- On full, left and right keyboards, configure and use movement and an action in combat. Assign Space in one view and verify it in the others. Native behavior should return for a key omitted by a half.
+- On full, left and right keyboards, configure and use movement and an action in combat. Assign W and P in the full keyboard. Verify W in the left view and P in the right. The key omitted by each half should regain its native behavior. Switch back to the full keyboard to use both assignments.
 - Check all 32 Tartarus zones, wheel directions and click, the thumb button and key 20. Check diagonal signals in both a cardinal-pair setup and a distinct-input setup if the hardware allows. Record actual captured extended-function and numpad tokens.
 - Check all eight exact modifier combinations, duplicate mappings and empty cells. Test key-down and key-up casting settings, modifier changes with an action already held, self-cast and focus-cast settings, and simultaneous versus sequential modifier transitions.
 - Click both active and inactive fixed views. Confirm the shown ability fires. Toggle each view, scale it, move it, adjust its opacity, and switch modes. Check label/icon alignment at small and large HUD scales.
