@@ -1,16 +1,9 @@
 local _,H=...
-local ui={}
-H.ui=ui
+local ui=H.ui
 ui.media="Interface\\AddOns\\HandCaster\\Media\\"
-ui.gold={.90,.76,.52}
-ui.ink={.95,.91,.84}
-ui.muted={.70,.69,.68}
-ui.line={.28,.26,.24}
-ui.surface={.16,.16,.175}
-ui.deep={.085,.09,.105}
 function ui.rect(parent,x,y,w,h,color,layer)
     local t=parent:CreateTexture(nil,layer or "BACKGROUND")
-    t:SetPoint("TOPLEFT",x,-y); t:SetSize(w,h); t:SetColorTexture(unpack(color))
+    t:SetPoint("TOPLEFT",x,-y); t:SetSize(w,h); ui.paint(t,"SetColorTexture",color)
     return t
 end
 function ui.image(parent,name,x,y,w,h,layer)
@@ -22,7 +15,7 @@ function ui.text(parent,x,y,w,h,size,color,text,align)
     local t=parent:CreateFontString(nil,"OVERLAY","GameFontHighlight")
     t:SetPoint("TOPLEFT",x,-y); t:SetSize(w,h)
     t:SetFont(STANDARD_TEXT_FONT,size,""); t:SetJustifyH(align or "LEFT"); t:SetJustifyV("MIDDLE")
-    t:SetTextColor(unpack(color or ui.ink)); t:SetText(text or "")
+    ui.paint(t,"SetTextColor",color or "ink"); t:SetText(text or "")
     return t
 end
 function ui.box(parent,x,y,w,h,color)
@@ -32,24 +25,30 @@ function ui.box(parent,x,y,w,h,color)
 end
 function ui.surfaceFrame(f,color)
     f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
-    f:SetBackdropColor(unpack(color or ui.deep)); f:SetBackdropBorderColor(unpack(ui.line))
+    ui.paint(f,"SetBackdropColor",color or "deep"); ui.paint(f,"SetBackdropBorderColor","line")
 end
-function ui.setDirection(texture,index)
+function ui.tooltipLine(text,role,wrap)
+    local color=ui.palette[role]
+    GameTooltip:AddLine(text,color[1],color[2],color[3],wrap)
+end
+function ui.setDirection(texture,index,role)
+    ui.paint(texture,"SetVertexColor",role or "hudSecondary")
     local col,row=index%4,math.floor(index/4)
     texture:SetTexCoord(col/4,(col+1)/4,row/2,(row+1)/2)
 end
 function ui.button(parent,x,y,w,h,title,fn,style)
     local b=CreateFrame("Button",nil,parent)
     b:SetPoint("TOPLEFT",x,-y); b:SetSize(w,h)
-    b.bg=ui.rect(b,0,0,w,h,ui.surface)
-    b.edge=ui.rect(b,0,h-1,w,1,ui.line,"BORDER")
-    b.caption=ui.text(b,6,0,w-12,h,13,ui.ink,title,"CENTER")
+    b.bg=ui.rect(b,0,0,w,h,"surface")
+    b.edge=ui.rect(b,0,h-1,w,1,"line","BORDER")
+    b.caption=ui.text(b,6,0,w-12,h,13,"ink",title,"CENTER")
     b.bg:ClearAllPoints(); b.bg:SetAllPoints()
     b.edge:ClearAllPoints(); b.edge:SetPoint("BOTTOMLEFT"); b.edge:SetPoint("BOTTOMRIGHT"); b.edge:SetHeight(1)
     b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",5,0); b.caption:SetPoint("BOTTOMRIGHT",-5,0)
     if style=="dropdown" then
         b.caret=b:CreateTexture(nil,"ARTWORK")
         b.caret:SetTexture(ui.media.."DropdownCaret")
+        ui.paint(b.caret,"SetVertexColor","ink")
         b.caret:SetSize(12,12); b.caret:SetPoint("RIGHT",-10,0)
         b.caption:ClearAllPoints()
         b.caption:SetPoint("TOPLEFT",8,0); b.caption:SetPoint("BOTTOMRIGHT",-28,0)
@@ -58,13 +57,13 @@ function ui.button(parent,x,y,w,h,title,fn,style)
     function b:Tone(active)
         self.selected=active
         local primary=style=="primary"
-        local bg=primary and {.73,.59,.39} or active and {.23,.20,.17} or style=="quiet" and {.11,.115,.13} or ui.surface
-        local fg=primary and {.08,.075,.07} or active and ui.gold or ui.ink
-        self.bg:SetColorTexture(unpack(bg)); self.caption:SetTextColor(unpack(fg))
-        self.edge:SetColorTexture(unpack((active or primary) and ui.gold or ui.line))
+        local bg=primary and "primary" or active and "selected" or style=="quiet" and "quiet" or "surface"
+        ui.paint(self.bg,"SetColorTexture",bg)
+        ui.paint(self.caption,"SetTextColor",primary and "onPrimary" or active and "accent" or "ink")
+        ui.paint(self.edge,"SetColorTexture",(active or primary) and "accent" or "line")
     end
     b:Tone(false)
-    b:SetScript("OnEnter",function(self) self.bg:SetColorTexture(unpack(style=="primary" and {.87,.72,.50} or {.27,.25,.23})) end)
+    b:SetScript("OnEnter",function(self) ui.paint(self.bg,"SetColorTexture",style=="primary" and "primaryHover" or "hover") end)
     b:SetScript("OnLeave",function(self) self:Tone(self.selected) end)
     b:SetScript("OnDisable",function(self) self:SetAlpha(.43) end)
     b:SetScript("OnEnable",function(self) self:SetAlpha(1); self:Tone(self.selected) end)
@@ -86,8 +85,13 @@ end
 function ui.toggle(b,state,enabled)
     if not b.switch then
         b.switch=b:CreateTexture(nil,"ARTWORK"); b.switch:SetPoint("RIGHT",-4,0); b.switch:SetSize(40,20)
+        b.switchThumb=b:CreateTexture(nil,"ARTWORK",nil,1)
+        b.switchThumb:SetTexture(ui.media.."ToggleThumb"); b.switchThumb:SetSize(12,12)
         b.caption:Hide(); b.bg:Hide(); b.edge:Hide()
     end
     b.switch:SetTexture(ui.media..(state and "ToggleOn" or "ToggleOff"))
+    ui.paint(b.switch,"SetVertexColor",state and "accent" or "white")
+    b.switchThumb:ClearAllPoints(); b.switchThumb:SetPoint("CENTER",b.switch,"CENTER",state and 9.4 or -9.4,0)
+    ui.paint(b.switchThumb,"SetVertexColor",state and "onPrimary" or "hudMuted")
     b:SetAlpha(enabled and 1 or .35)
 end

@@ -44,6 +44,7 @@ function H.openDB(account, character)
     for _, db in ipairs({account,character}) do
         if db.version ~= nil and db.version ~= 1 then return nil, "Unknown settings version. HandCaster is paused." end
     end
+    local theme = account.theme or (account.version == 1 and "classic" or "gruvbox")
     account.version, character.version = 1, 1
     if not H.layouts[account.layout] then account.layout = "tartarus" end
     if account.mode ~= "fixed" then account.mode = "dynamic" end
@@ -61,6 +62,7 @@ function H.openDB(account, character)
     tableAt(account,"views")
     migrateArtwork(account)
     H.db, H.char = account, character
+    H.selectTheme(theme)
     return account,character
 end
 function H.viewSettings(layoutID)

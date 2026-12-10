@@ -35,8 +35,8 @@ def cap():
     ImageDraw.Draw(im).line([(17,11),(109,11)],fill="#626061",width=1)
     save(im,"Keycap")
     rim=Image.new("RGBA",im.size)
-    rounded(rim,(3,3,124,121),13,None,"#f2ca7b",5)
-    rounded(rim,(8,8,119,116),10,None,(220,175,91,90),3)
+    rounded(rim,(3,3,124,121),13,None,"white",5)
+    rounded(rim,(8,8,119,116),10,None,(255,255,255,90),3)
     save(rim,"KeyRim")
 
 def roller():
@@ -74,15 +74,15 @@ def pressed_caps():
 def mark():
     im=Image.new("RGBA",(96,96))
     d=ImageDraw.Draw(im)
-    d.polygon([(48,3),(85,25),(85,68),(48,91),(11,68),(11,25)],fill="#211f20",outline="#c2a774",width=4)
-    d.line([(18,63),(18,29),(48,11),(78,29)],fill="#856b48",width=2)
+    d.polygon([(48,3),(85,25),(85,68),(48,91),(11,68),(11,25)],fill="#211f20",outline="#e0e0e0",width=4)
+    d.line([(18,63),(18,29),(48,11),(78,29)],fill="#909090",width=2)
     for x,y in [(32,28),(50,28),(32,48),(50,48)]:
-        d.rounded_rectangle((x,y,x+13,y+14),3,fill="#d0b789",outline="#f0dcad",width=1)
+        d.rounded_rectangle((x,y,x+13,y+14),3,fill="#e9e9e9",outline="white",width=1)
     save(im.resize((128,128),Image.Resampling.LANCZOS),"Mark")
 
 def dropdown_caret():
     im=Image.new("RGBA",(64,64))
-    ImageDraw.Draw(im).polygon([(6,20),(13,13),(32,32),(51,13),(58,20),(32,46)],fill="#e2ded4")
+    ImageDraw.Draw(im).polygon([(6,20),(13,13),(32,32),(51,13),(58,20),(32,46)],fill="white")
     save(im.resize((32,32),Image.Resampling.LANCZOS),"DropdownCaret")
 
 def arrange_icon():
@@ -106,15 +106,16 @@ def controls():
     for i in range(8):
         a=i*math.pi/4
         outline=[(0,-17),(14,-2),(5,-2),(5,15),(-5,15),(-5,-2),(-14,-2)]
-        d.polygon([(32+i%4*64+x*math.cos(a)-y*math.sin(a),32+i//4*64+x*math.sin(a)+y*math.cos(a)) for x,y in outline],fill="#e2ded4")
+        d.polygon([(32+i%4*64+x*math.cos(a)-y*math.sin(a),32+i//4*64+x*math.sin(a)+y*math.cos(a)) for x,y in outline],fill="white")
     save(arrows,"Directions")
     for active in [False,True]:
         im=Image.new("RGBA",(128,64))
         d=ImageDraw.Draw(im)
-        d.rounded_rectangle((3,5,125,59),27,fill="#aa8a55" if active else "#38383d",outline="#d0b17a" if active else "#59585b",width=3)
-        x=94 if active else 34
-        d.ellipse((x-19,13,x+19,51),fill="#f0e4cb" if active else "#a7a6a8")
+        d.rounded_rectangle((3,5,125,59),27,fill="#dedede" if active else "#38383d",outline="white" if active else "#838387",width=3)
         save(im,"ToggleOn" if active else "ToggleOff")
+    thumb=Image.new("RGBA",(64,64))
+    ImageDraw.Draw(thumb).ellipse((1,1,62,62),fill="white")
+    save(thumb,"ToggleThumb")
 
 def main():
     cap(); roller(); compass(); mark(); controls()

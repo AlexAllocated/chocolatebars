@@ -30,7 +30,7 @@ assert(not key("F").dropTarget:IsShown())
 local button=view().arrange
 assert(button.icon.tex==H.ui.media.."Arrange" and button.icon.texCoord[1]==0)
 press(button,"OnEnter"); assert(GameTooltip:GetText()=="Arrange abilities" and GameTooltip:IsShown())
-press(button); assert(H.arranging and button.icon.texCoord[1]==.5 and button.icon.tint[2]==H.ui.gold[2])
+press(button); assert(H.arranging and button.icon.texCoord[1]==.5 and button.icon.tint[2]==H.ui.palette.hudAccent[2])
 assert(GameTooltip:GetText()=="Finish arranging")
 press(button,"OnLeave"); assert(not GameTooltip:IsShown())
 assert(key("F").dropTarget:IsVisible() and key("G").dropTarget:IsVisible())

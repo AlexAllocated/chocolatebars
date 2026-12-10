@@ -34,6 +34,8 @@ In **Appearance → Global settings**, device artwork applies to every layer, ke
 
 HandCaster uses Blizzard’s **Options → Action Bars → Show Numbers for Cooldowns** setting. Changing it updates the HUD immediately. Countdown digits scale with their own layer, including when a profile switch restores its size.
 
+Choose a color theme in **Settings → AddOns → HandCaster → Appearance → Global settings → Theme**. The same palette colors the HUD, device artwork, and settings on every character and layer. Gruvbox is the default for fresh installs. Classic is selected on upgrade.
+
 HandCaster hides Blizzard action bars 1–8 by default. **Show Blizzard bars** brings them back while HandCaster is running, and disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
 On Base, HandCaster shows directional arrows on your WoW movement keys and protects them from ability drops. On every modifier layer, those keys show their normal labels and accept abilities. Hold **Shift** in the changing HUD and drop a spell onto **W** to bind Shift+W. Plain W still moves forward. Empty combinations on a movement key stay available to WoW.
@@ -51,6 +53,7 @@ Run in Ubuntu:
 ```sh
 lua5.1 tests/test.lua
 lua5.1 tests/interactions.lua
+lua5.1 tests/themes.lua
 lua5.1 tests/blizzard_bars.lua
 lua5.1 tests/movement.lua
 lua5.1 tests/native_bindings.lua

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.24-dev
+
+- Added ten account-wide color themes for the HUD and settings, including Gruvbox, Classic, and the light Parchment palette. Pick a theme under **Appearance → Global settings** to apply it immediately.
+- Fresh installs start with Gruvbox. Upgraded installs start with Classic.
+
 ## 0.2.23-dev
 
 - Fixed Action Bar 1 appearing on flight paths. Blizzard’s early landing button stays available throughout the flight.

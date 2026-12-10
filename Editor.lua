@@ -18,10 +18,10 @@ function H.feedback(msg,ok)
     if not E.toast then
         E.toast=CreateFrame("Frame",nil,UIParent,"BackdropTemplate")
         E.toast:SetSize(360,34); E.toast:SetPoint("TOP",0,-115); E.toast:SetFrameStrata("DIALOG")
-        ui.surfaceFrame(E.toast,ui.deep)
-        E.toastText=ui.text(E.toast,8,0,344,34,14,ui.ink,"","CENTER")
+        ui.surfaceFrame(E.toast,"deep")
+        E.toastText=ui.text(E.toast,8,0,344,34,14,"ink","","CENTER")
     end
-    E.toastText:SetText(msg); E.toastText:SetTextColor(unpack(ok and ui.gold or {1,.62,.51}))
+    E.toastText:SetText(msg); ui.paint(E.toastText,"SetTextColor",ok and "accent" or "error")
     E.toast:Show()
     E.toastVersion=(E.toastVersion or 0)+1
     local serial=E.toastVersion
@@ -55,12 +55,29 @@ local function selectTab(tab)
     closePopup(); E.tab=tab; E.confirm=nil; E.transfer=nil; say(""); refresh()
 end
 
+local function themeSwatches(button,palette,inDropdown)
+    if palette and not button.swatches then
+        button.swatches={}
+        for i,role in ipairs({"deep","accent","secondary"}) do
+            local chip=button:CreateTexture(nil,"ARTWORK")
+            chip:SetSize(11,12)
+            chip:SetPoint("RIGHT",-(inDropdown and 30 or 9)-(3-i)*13,0)
+            button.swatches[role]=chip
+        end
+    end
+    if not button.swatches then return end
+    for role,chip in pairs(button.swatches) do
+        chip:SetShown(palette~=nil)
+        if palette then chip:SetColorTexture(unpack(palette[role])) end
+    end
+end
+
 local function menu(button,items)
     closePopup()
     if not E.popup then
         E.popup=CreateFrame("Button",nil,E.body); E.popup:SetAllPoints(); E.popup:SetFrameLevel(E.body:GetFrameLevel()+45)
         E.popup:SetScript("OnClick",closePopup)
-        E.menuBox=ui.box(E.popup,0,0,232,40,ui.deep); E.menuBox:SetClampedToScreen(true)
+        E.menuBox=ui.box(E.popup,0,0,232,40,"deep"); E.menuBox:SetClampedToScreen(true)
         E.menuRows={}
     end
     local box=E.menuBox
@@ -77,9 +94,20 @@ local function menu(button,items)
             E.menuRows[i]=b
         end
         b:Label(item[1]); b.pick=item[2]; b:Tone(item[3]); b:Show()
+        b.caption:SetJustifyH(item.palette and "LEFT" or "CENTER")
+        themeSwatches(b,item.palette)
     end
     for i=#items+1,#E.menuRows do E.menuRows[i]:Hide() end
     E.popup:Show()
+end
+local function themeMenu(button)
+    local items={}
+    for _,palette in ipairs(ui.themeOrder) do
+        items[#items+1]={palette.name,function()
+            H.selectTheme(palette.id); refresh()
+        end,palette.id==H.db.theme,palette=palette}
+    end
+    menu(button,items)
 end
 local function deviceMenu(b)
     local items={}
@@ -213,10 +241,10 @@ end
 local function makeCapture()
     local c=CreateFrame("Frame",nil,E.body); E.capture=c
     c:SetAllPoints(); c:SetFrameLevel(E.body:GetFrameLevel()+55); c:EnableMouse(true); c:EnableMouseWheel(true)
-    ui.rect(c,0,0,W,HEIGHT,{.035,.035,.04,.88})
-    local card=ui.box(c,170,150,380,172,ui.deep)
-    E.captureTitle=ui.text(card,18,18,344,37,21,ui.gold,"","CENTER")
-    E.captureHint=ui.text(card,18,60,344,40,13,ui.ink,"","CENTER")
+    ui.rect(c,0,0,W,HEIGHT,"scrim")
+    local card=ui.box(c,170,150,380,172,"deep")
+    E.captureTitle=ui.text(card,18,18,344,37,21,"accent","","CENTER")
+    E.captureHint=ui.text(card,18,60,344,40,13,"ink","","CENTER")
     ui.button(card,16,121,98,32,"Cancel",cancelCapture,"quiet")
     E.retry=ui.button(card,121,121,108,32,"Try again",capture)
     E.confirmInput=ui.button(card,236,121,128,32,"Use this input",function()
@@ -262,8 +290,8 @@ local function updateCanvas(layout,inputs,records,stance)
                 local a,move=self.displayAction,self.displayMove
                 GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
                 GameTooltip:SetText(ui.controlName(self.key,l.family))
-                GameTooltip:AddLine(H.layerName(E.layer,self.displayStance).." / "..(a and H.actionLabel(a) or move and move[2] or self.displayBinding and GetBindingName(self.displayBinding) or "Empty"),.90,.76,.52)
-                GameTooltip:AddLine(self.input or "Input unbound",.76,.75,.72)
+                ui.tooltipLine(H.layerName(E.layer,self.displayStance).." / "..(a and H.actionLabel(a) or move and move[2] or self.displayBinding and GetBindingName(self.displayBinding) or "Empty"),"hudAccent")
+                ui.tooltipLine(self.input or "Input unbound","hudMuted")
                 GameTooltip:Show()
             end)
             b:SetScript("OnLeave",function() GameTooltip:Hide() end)
@@ -300,17 +328,17 @@ end
 
 local function toggleRow(parent,y,title,fn)
     local button=ui.button(parent,16,y,316,30,"",fn,"quiet")
-    ui.text(button,0,0,258,30,14,ui.ink,title)
+    ui.text(button,0,0,258,30,14,"ink",title)
     return button
 end
 local function slider(f,y,title,min,max,step,get,set)
-    ui.text(f,16,y,232,21,14,ui.ink,title)
-    local value=ui.text(f,242,y,75,21,13,ui.gold,"","RIGHT")
+    ui.text(f,16,y,232,21,14,"ink",title)
+    local value=ui.text(f,242,y,75,21,13,"accent","","RIGHT")
     local s=CreateFrame("Slider",nil,f)
     s:SetPoint("TOPLEFT",17,-y-25); s:SetSize(302,17); s:SetOrientation("HORIZONTAL")
     s:SetMinMaxValues(min,max); s:SetValueStep(step); s:SetObeyStepOnDrag(true)
-    ui.rect(s,0,7,302,3,ui.line)
-    local thumb=s:CreateTexture(nil,"ARTWORK"); thumb:SetSize(12,15); thumb:SetColorTexture(unpack(ui.gold)); s:SetThumbTexture(thumb)
+    ui.rect(s,0,7,302,3,"line")
+    local thumb=s:CreateTexture(nil,"ARTWORK"); thumb:SetSize(12,15); ui.paint(thumb,"SetColorTexture","accent"); s:SetThumbTexture(thumb)
     s:SetScript("OnValueChanged",function(_,v)
         value:SetText(("%d%%"):format(math.floor(v*100+.5)))
         if not E.syncSliders then set(v) end
@@ -324,30 +352,33 @@ local function slider(f,y,title,min,max,step,get,set)
 end
 local function buildAppearance()
     local f=E.appearance
-    local global=ui.box(f,0,0,348,366,ui.deep)
-    local layer=ui.box(f,358,0,346,244,ui.deep)
-    local positions=ui.box(f,358,254,346,112,ui.deep)
-    ui.text(global,16,8,316,32,18,ui.gold,"Global settings")
-    ui.text(global,16,48,111,28,14,ui.ink,"Device")
-    E.appearanceDevice=ui.button(global,130,48,202,28,"",deviceMenu,"dropdown")
-    ui.text(global,16,84,111,28,14,ui.ink,"Layer display")
-    E.mode=ui.button(global,130,84,202,28,"",function(b)
+    local global=ui.box(f,0,0,348,366,"deep")
+    local layer=ui.box(f,358,0,346,244,"deep")
+    local positions=ui.box(f,358,254,346,112,"deep")
+    ui.text(global,16,8,316,32,18,"accent","Global settings")
+    ui.text(global,16,43,111,27,14,"ink","Theme")
+    E.theme=ui.button(global,130,43,202,27,"",themeMenu,"dropdown")
+    E.theme.caption:SetJustifyH("LEFT")
+    ui.text(global,16,75,111,27,14,"ink","Device")
+    E.appearanceDevice=ui.button(global,130,75,202,27,"",deviceMenu,"dropdown")
+    ui.text(global,16,107,111,27,14,"ink","Layer display")
+    E.mode=ui.button(global,130,107,202,27,"",function(b)
         menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end,H.db.mode=="dynamic"},
             {"Separate layers",function() H.db.mode="fixed"; saved(true) end,H.db.mode=="fixed"}})
     end,"dropdown")
-    ui.rect(global,16,123,316,1,ui.line)
-    E.bg=toggleRow(global,134,"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end)
-    E.palm=toggleRow(global,169,"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end)
-    ui.rect(global,16,269,316,1,ui.line)
+    ui.rect(global,16,145,316,1,"line")
+    E.bg=toggleRow(global,152,"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end)
+    E.palm=toggleRow(global,184,"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end)
+    ui.rect(global,16,274,316,1,"line")
     E.enabled=toggleRow(global,280,"HandCaster HUD",function() H.db.enabled=not H.db.enabled; saved(true) end)
     E.nativeBars=toggleRow(global,317,"Show Blizzard bars",function()
         H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true)
     end)
 
-    E.viewTitle=ui.text(layer,16,8,314,32,18,ui.gold)
-    E.viewLayerLabel=ui.text(layer,16,48,105,28,14,ui.ink,"Layer")
+    E.viewTitle=ui.text(layer,16,8,314,32,18,"accent")
+    E.viewLayerLabel=ui.text(layer,16,48,105,28,14,"ink","Layer")
     E.viewLayerChoice=ui.button(layer,130,48,200,28,"",layerMenu,"dropdown")
-    E.sharedViewHint=ui.text(layer,16,48,314,28,13,ui.muted,"One changing view for all modifier layers.")
+    E.sharedViewHint=ui.text(layer,16,48,314,28,13,"muted","One changing view for all modifier layers.")
     E.visible=toggleRow(layer,84,"Show this layer",function()
         local _,p=view(); p.shown[E.layer]=not p.shown[E.layer]; saved(true)
     end)
@@ -358,45 +389,46 @@ local function buildAppearance()
             function(v) H.setViewScale(view(),H.db.mode=="fixed" and E.layer or nil,v) end),
         slider(E.viewSliders,57,"View opacity",.3,1,.05,function() return view().opacity end,
             function(v) view().opacity=v; H.applyAppearance() end),
-        slider(global,212,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,
+        slider(global,220,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,
             function(v) H.db.inactive=v; H.applyAppearance() end)}
-    ui.text(positions,16,7,314,28,17,ui.gold,"Edit Mode layout")
-    ui.text(positions,16,37,314,23,12,ui.muted,"Positions for this device in the current profile.")
+    ui.text(positions,16,7,314,28,17,"accent","Edit Mode layout")
+    ui.text(positions,16,37,314,23,12,"muted","Positions for this device in the current profile.")
     ui.button(positions,16,68,169,30,"Move in Edit Mode",function() H.openEditMode() end,"primary")
     ui.button(positions,194,68,136,30,"Reset positions",function() H.resetEditPositions(); saved(true) end)
 end
 local function build(panel)
     local root=CreateFrame("Frame",nil,panel); E.body=root; E.frame=panel
     root:SetPoint("TOP",panel,"TOP",0,-4); root:SetSize(W,HEIGHT)
-    ui.image(root,"Panel",0,0,W,HEIGHT,"BACKGROUND")
-    ui.image(root,"Mark",12,9,38,38)
-    ui.text(root,61,8,325,40,23,ui.ink,"HandCaster")
+    ui.rect(root,0,0,W,HEIGHT,"panel")
+    ui.image(root,"Panel",0,0,W,HEIGHT,"BORDER"):SetAlpha(.08)
+    ui.paint(ui.image(root,"Mark",12,9,38,38),"SetVertexColor","accent")
+    ui.text(root,61,8,325,40,23,"ink","HandCaster")
     E.controlTab=ui.button(root,456,10,118,36,"Controls",function() selectTab("controls") end,"quiet")
     E.appearanceTab=ui.button(root,580,10,130,36,"Appearance",function() selectTab("appearance") end,"quiet")
-    ui.rect(root,8,54,704,1,ui.line)
+    ui.rect(root,8,54,704,1,"line")
     local selectors=CreateFrame("Frame",nil,root); E.controlSelectors=selectors
     selectors:SetAllPoints(root)
-    ui.text(selectors,10,66,56,28,13,ui.muted,"Device")
+    ui.text(selectors,10,66,56,28,13,"muted","Device")
     E.device=ui.button(selectors,66,65,218,30,"",deviceMenu,"dropdown")
-    ui.text(selectors,320,66,48,28,13,ui.muted,"Layer")
+    ui.text(selectors,320,66,48,28,13,"muted","Layer")
     E.layerChoice=ui.button(selectors,372,65,180,30,"",layerMenu,"dropdown")
     E.stanceChoice=ui.button(selectors,559,65,149,30,"",stanceMenu,"dropdown")
-    E.assigned=ui.text(selectors,559,65,149,30,12,ui.muted,"","RIGHT")
+    E.assigned=ui.text(selectors,559,65,149,30,12,"muted","","RIGHT")
     E.controls=CreateFrame("Frame",nil,root); anchor(E.controls,root,8,108,704,336)
     E.appearance=CreateFrame("Frame",nil,root); anchor(E.appearance,root,8,67,704,366)
-    E.canvas=ui.box(E.controls,0,0,408,295,ui.deep)
-    E.canvasArt=ui.image(E.canvas,"Panel",0,0,408,295,"BACKGROUND"); E.canvasArt:SetVertexColor(.66,.69,.73)
+    E.canvas=ui.box(E.controls,0,0,408,295,"deep")
+    E.canvasArt=ui.image(E.canvas,"Panel",0,0,408,295,"BACKGROUND"); E.canvasArt:SetAlpha(.10)
     E.deck=CreateFrame("Frame",nil,E.canvas); E.art=H.makeDeviceArt(E.deck)
-    E.inspector=ui.box(E.controls,420,0,284,295,ui.deep)
-    E.keyTitle=ui.text(E.inspector,14,10,175,31,20,ui.gold)
+    E.inspector=ui.box(E.controls,420,0,284,295,"deep")
+    E.keyTitle=ui.text(E.inspector,14,10,175,31,20,"accent")
     E.more=ui.button(E.inspector,190,12,82,25,"Options",more,"quiet")
-    E.drop=CreateFrame("Button",nil,E.inspector,"BackdropTemplate"); ui.surfaceFrame(E.drop,ui.surface)
+    E.drop=CreateFrame("Button",nil,E.inspector,"BackdropTemplate"); ui.surfaceFrame(E.drop,"surface")
     E.drop:SetScript("OnReceiveDrag",function() drop(E.id) end)
     E.drop:RegisterForDrag("LeftButton")
     E.drop:SetScript("OnClick",function() if GetCursorInfo() then drop(E.id) else H.openMappingPicker() end end)
     E.dropIcon=ui.image(E.drop,"Mark",8,8,36,36)
-    E.dropName=ui.text(E.drop,52,5,142,26,14,ui.ink)
-    E.dropHint=ui.text(E.drop,52,29,148,19,11,ui.muted)
+    E.dropName=ui.text(E.drop,52,5,142,26,14,"ink")
+    E.dropHint=ui.text(E.drop,52,29,148,19,11,"muted")
     E.choose=ui.button(E.inspector,14,116,256,32,"Choose Mapping",function()
         if E.transfer then
             local t=E.transfer
@@ -406,9 +438,9 @@ local function build(panel)
             say(why); refresh()
         else H.openMappingPicker() end
     end,"primary")
-    E.inputLabel=ui.text(E.inspector,0,0,200,20,12,ui.muted,"Physical input")
+    E.inputLabel=ui.text(E.inspector,0,0,200,20,12,"muted","Physical input")
     E.mapping=ui.button(E.inspector,14,185,256,32,"Bind input",capture)
-    E.status=ui.text(root,12,443,696,28,12,ui.muted)
+    E.status=ui.text(root,12,443,696,28,12,"muted")
     buildAppearance(); makeCapture()
     E.ready=true
 end
@@ -451,9 +483,10 @@ refresh=function()
         end
         E.dropHint:SetText(move and "Movement protected" or binding and "Drop to replace shortcut" or modifier and "All modifier layers" or hint)
         if move and move.direction then
-            E.dropIcon:SetTexture(ui.media.."Directions"); ui.setDirection(E.dropIcon,move.direction)
-        elseif binding then H.showBindingIcon(E.dropIcon,binding)
+            E.dropIcon:SetTexture(ui.media.."Directions"); ui.setDirection(E.dropIcon,move.direction,"secondary")
+        elseif binding then H.showBindingIcon(E.dropIcon,binding,"secondary")
         else
+            ui.paint(E.dropIcon,"SetVertexColor",a and "white" or "accent")
             E.dropIcon:SetTexture(a and H.actionIcon(a) or ui.media.."Mark"); E.dropIcon:SetTexCoord(0,1,0,1)
         end
         E.choose:Label(E.transfer and ("Apply "..E.transfer.kind) or "Choose Mapping")
@@ -461,6 +494,7 @@ refresh=function()
     else
         local _,p=view()
         local fixed=H.db.mode=="fixed"
+        E.theme:Label(ui.palette.name); themeSwatches(E.theme,ui.palette,true)
         E.appearanceDevice:Label(layout.name)
         E.mode:Label(fixed and "Separate layers" or "Changing device")
         E.viewTitle:SetText(fixed and "Layer settings" or "Shared view settings")

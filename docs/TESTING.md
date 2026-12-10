@@ -35,6 +35,8 @@ Enable **Mouseover Cast** in WoW’s Combat settings and choose **None** for its
 
 ## Global and layer appearance
 
+Open the Theme picker and choose Gruvbox, then Parchment. Check the keyboard and Tartarus, the Controls preview, movement arrows, a held key, and a key with a spell icon. Toggle device artwork, switch layers, open Choose Mapping, and reload. The HUD and settings should follow the saved palette, and spell artwork should retain its original colors.
+
 In separate-layer mode, select Shift under **Appearance → Layer settings** and change its opacity. Verify Base keeps its opacity. Toggle **Device artwork** under **Global settings** and check both layers, the Controls diagram, another device and another Edit Mode profile. Switch to **Changing device** and verify the shared view has one size and opacity. Reload and check the artwork preference again.
 
 ## HUD key presses

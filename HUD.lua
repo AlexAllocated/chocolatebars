@@ -1,4 +1,5 @@
 local _, H = ...
+local ui = H.ui
 local unit = 36
 local views = {}
 local cooldownFrames={}
@@ -15,17 +16,17 @@ end
 local rangeTiles, rangeStates = {}, {}
 local media = "Interface\\AddOns\\HandCaster\\Media\\"
 local artFiles={tartarus="TartarusV2",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
-local function texture(parent,layer,r,g,b,a)
+local function texture(parent,layer,role)
     local t = parent:CreateTexture(nil,layer)
     t:SetAllPoints()
-    t:SetColorTexture(r,g,b,a)
+    ui.paint(t,"SetColorTexture",role)
     return t
 end
 local function font(parent,size,anchor,x,y)
     local t = parent:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
     t:SetFont(STANDARD_TEXT_FONT,size,"OUTLINE")
     t:SetPoint(anchor,x,y)
-    t:SetTextColor(.91,.95,.97)
+    ui.paint(t,"SetTextColor","hudInk")
     return t
 end
 function H.makeTile(parent,secure)
@@ -39,11 +40,12 @@ function H.makeTile(parent,secure)
     b.cap:SetAllPoints()
     b.rim=face:CreateTexture(nil,"BORDER")
     b.rim:SetAllPoints(); b.rim:SetTexture(media.."KeyRim")
+    ui.paint(b.rim,"SetVertexColor","hudAccent")
     b.rim:Hide()
     b.arrow=face:CreateTexture(nil,"ARTWORK"); b.arrow:SetTexture(media.."Directions"); b.arrow:Hide()
     b.wideRim=CreateFrame("Frame",nil,face,"BackdropTemplate")
     b.wideRim:SetAllPoints(); b.wideRim:SetBackdrop({edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
-    b.wideRim:SetBackdropBorderColor(unpack(H.ui.gold)); b.wideRim:EnableMouse(false); b.wideRim:Hide()
+    ui.paint(b.wideRim,"SetBackdropBorderColor","hudAccent"); b.wideRim:EnableMouse(false); b.wideRim:Hide()
     b.icon = face:CreateTexture(nil,"ARTWORK")
     b.icon:SetPoint("CENTER")
     b.icon:SetTexCoord(.07,.93,.07,.93)
@@ -78,7 +80,7 @@ function H.makeTile(parent,secure)
     b.activeGlow:SetAlpha(0)
     b.legend = font(legend,11,"CENTER",0,1)
     b.legendPlate=legend:CreateTexture(nil,"BACKGROUND")
-    b.legendPlate:SetColorTexture(.035,.035,.04,.86)
+    ui.paint(b.legendPlate,"SetColorTexture","plate")
     b.count = font(legend,11,"TOPRIGHT",-2,-1)
     b.symbol = font(legend,12,"CENTER",0,2)
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square","ADD")
@@ -168,11 +170,13 @@ function H.styleTile(b,action,command,selected,lit,binding)
     end
     b.arrow:SetShown(direction~=nil or binding~=nil); b.legend:SetShown(move~=nil or direction==nil)
     b.cap:SetShown(not b.baked and not b.depressed)
-    b.cap:SetVertexColor(unpack(move and {.70,.94,.91} or {1,1,1}))
+    local capTint=move and "moveCap" or "hardware"
+    ui.tintHardware(b.cap,capTint)
+    if b.pressedCap then ui.tintHardware(b.pressedCap,b.baked and "hardware" or capTint) end
     b.legend:ClearAllPoints()
     if action or move or binding then b.legend:SetPoint("BOTTOMLEFT",4,2)
     else b.legend:SetPoint("CENTER",0,1) end
-    b.legend:SetTextColor(unpack(selected and H.ui.gold or action and H.ui.ink or {.79,.78,.75}))
+    ui.paint(b.legend,"SetTextColor",selected and "hudAccent" or action and "hudInk" or "hudMuted")
     b.legendPlate:ClearAllPoints()
     if b.wheel and not action and not move and not binding then b.legendPlate:SetPoint("CENTER")
     else b.legendPlate:SetPoint("BOTTOMLEFT",2,2) end
@@ -199,14 +203,14 @@ end
 local function arrangeTooltip(button)
     GameTooltip:SetOwner(button,"ANCHOR_RIGHT")
     GameTooltip:SetText(H.arranging and "Finish arranging" or "Arrange abilities")
-    GameTooltip:AddLine(H.arranging and "Click to resume casting by mouse." or "Click to drag abilities between keys.",.82,.78,.70)
+    ui.tooltipLine(H.arranging and "Click to resume casting by mouse." or "Click to drag abilities between keys.","hudMuted")
     GameTooltip:Show()
 end
 function H.updateArrangeButtons()
     local left=H.arranging and .5 or 0
     for _,v in ipairs(views) do
         v.arrange.icon:SetTexCoord(left,left+.5,0,1)
-        v.arrange.icon:SetVertexColor(unpack(H.arranging and H.ui.gold or H.ui.ink))
+        ui.paint(v.arrange.icon,"SetVertexColor",H.arranging and "hudAccent" or "hudInk")
         if GameTooltip:IsShown() and GameTooltip:GetOwner()==v.arrange then arrangeTooltip(v.arrange) end
     end
 end
@@ -219,11 +223,11 @@ local function tooltip(b)
     elseif a and a.kind=="item" then GameTooltip:SetItemByID(a.id)
     else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or (b.displayBinding and GetBindingName(b.displayBinding)) or b.key.label) end
     local input = H.live.inputs[b.key.id] or "Unmapped"
-    GameTooltip:AddLine(b.key.label.."  /  "..input.."  /  "..H.layerName(b.displayLayer,b.displayStance),.55,.85,.8)
+    ui.tooltipLine(b.key.label.."  /  "..input.."  /  "..H.layerName(b.displayLayer,b.displayStance),"hudSecondary")
     if b.key.pair and input=="Unmapped" then
-        GameTooltip:AddLine("Paired direction when the device sends both cardinals.",.78,.8,.8,true)
+        ui.tooltipLine("Paired direction when the device sends both cardinals.","hudMuted",true)
     end
-    GameTooltip:AddLine(b.displayMove and "Movement protected. Right-click to edit." or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.",.82,.74,.58)
+    ui.tooltipLine(b.displayMove and "Movement protected. Right-click to edit." or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.","hudAccent")
     GameTooltip:Show()
 end
 function H.makeDeviceArt(deck)
@@ -233,6 +237,7 @@ function H.deviceHeight(layout)
     return layout.height+(H.db.artwork and H.db.palm and layout.palmHeight or 0)
 end
 function H.deviceArt(deck,art,layout,units)
+    ui.tintHardware(art.shell,"hardware"); ui.tintHardware(art.palm,"hardware")
     art.shell:ClearAllPoints(); art.shell:SetPoint("TOPLEFT",deck,"TOPLEFT")
     art.shell:SetSize(layout.width*units,layout.height*units)
     art.shell:SetTexture(media..artFiles[H.db.layout]); art.shell:SetShown(H.db.artwork)
@@ -254,16 +259,16 @@ local function makeView()
     local header = CreateFrame("Button",nil,root)
     v.header = header
     header:SetPoint("TOPLEFT",0,-1); header:SetSize(136,18)
-    v.rail = texture(header,"BACKGROUND",.075,.073,.08,.88)
+    v.rail = texture(header,"BACKGROUND","rail")
     v.indicator=header:CreateTexture(nil,"ARTWORK")
-    v.indicator:SetPoint("LEFT",3,0); v.indicator:SetSize(2,12); v.indicator:SetColorTexture(.86,.70,.44,1)
+    v.indicator:SetPoint("LEFT",3,0); v.indicator:SetSize(2,12); ui.paint(v.indicator,"SetColorTexture","hudAccent")
     v.title = font(header,12,"LEFT",7,0)
     local arrange=CreateFrame("Button",nil,root)
     v.arrange=arrange
     arrange:SetFrameLevel(header:GetFrameLevel()+1)
     arrange:SetPoint("LEFT",v.rail,"RIGHT",3,0); arrange:SetSize(24,20)
-    texture(arrange,"BACKGROUND",.075,.073,.08,.88)
-    texture(arrange,"HIGHLIGHT",.90,.76,.52,.20)
+    texture(arrange,"BACKGROUND","rail")
+    texture(arrange,"HIGHLIGHT","highlight")
     arrange.icon=arrange:CreateTexture(nil,"ARTWORK")
     arrange.icon:SetTexture(media.."Arrange"); arrange.icon:SetSize(16,16); arrange.icon:SetPoint("CENTER")
     arrange:SetScript("OnEnter",arrangeTooltip)
@@ -298,7 +303,7 @@ function H.refreshHUD(force)
             local alpha=isActive and 1 or H.live.inactive
             v.title:SetText(H.layerName(layer,stance).." / "..(H.live.layout.family=="tartarus" and "Tartarus" or "Keyboard"))
             v.header:SetWidth(v.title:GetStringWidth()+16); v.indicator:SetAlpha(isActive and 1 or .3)
-            v.title:SetTextColor(unpack(isActive and H.ui.gold or H.ui.muted))
+            ui.paint(v.title,"SetTextColor",isActive and "hudAccent" or "hudMuted")
             v.rail:SetAlpha(alpha); v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
             for i=1,#H.live.layout.keys do
                 local b=v.tiles[i]
@@ -354,9 +359,9 @@ local function setupView(v,layout,s,fixed,pressInputs)
                 local hint=arranging and b.displayAction and H.actionLabel(b.displayAction)
                     or "Drop onto "..H.ui.controlName(b.key,H.live.layout.family)
                 GameTooltip:SetText(locked and b.displayMove[2] or hint)
-                GameTooltip:AddLine(locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,.9,.76,.52)
-                if arranging and b.displayAction then GameTooltip:AddLine("Drag to move or swap abilities.",.85,.84,.79)
-                elseif not locked and not v.fixed and layer~=1 then GameTooltip:AddLine("Release modifiers to drop on Base.",.85,.84,.79) end
+                ui.tooltipLine(locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,"hudAccent")
+                if arranging and b.displayAction then ui.tooltipLine("Drag to move or swap abilities.","hudMuted")
+                elseif not locked and not v.fixed and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
                 GameTooltip:Show()
             end)
             target:SetScript("OnLeave",function() b.rim:Hide(); GameTooltip:Hide() end)

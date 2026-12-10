@@ -70,6 +70,7 @@ function methods:SetTextColor(...) self.textColor={...} end
 function methods:SetFont(_,size,outline) self.fontSize=size; self.outline=outline end
 function methods:SetAllPoints(target) self.allPoints=target or self.parent end
 function methods:SetVertexColor(...) self.tint={...} end
+function methods:SetDesaturated(value) self.desaturated=value end
 function methods:SetTexCoord(...) self.texCoord={...} end
 function methods:SetAlpha(alpha) self.alpha=alpha end
 function methods:SetJustifyH(align) self.align=align end

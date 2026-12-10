@@ -65,8 +65,8 @@ local function update()
         local row=list[(E.mappingPage-1)*pageSize+i]
         b.option=row; b:SetShown(row~=nil)
         if row then
-            if E.mappingType.id=="binding" then H.showBindingIcon(b.icon,row.id)
-            else b.icon:SetTexture(row.icon or 134400); b.icon:SetTexCoord(.07,.93,.07,.93) end
+            if E.mappingType.id=="binding" then H.showBindingIcon(b.icon,row.id,"secondary")
+            else ui.paint(b.icon,"SetVertexColor","white"); b.icon:SetTexture(row.icon or 134400); b.icon:SetTexCoord(.07,.93,.07,.93) end
             b.name:SetText(row.name); b.detail:SetText(row.detail)
             b:SetEnabled(not row.disabled and not E.inputError)
         end
@@ -145,24 +145,24 @@ end
 local function build()
     local f=CreateFrame("Frame",nil,E.body); E.picker=f
     f:SetAllPoints(); f:SetFrameLevel(E.body:GetFrameLevel()+48); f:EnableMouse(true)
-    ui.rect(f,0,0,720,474,{.035,.035,.04,.92})
-    local card=ui.box(f,72,7,576,460,ui.deep)
-    ui.text(card,16,9,200,35,20,ui.gold,"Choose Mapping")
-    E.pickerTitle=ui.text(card,219,10,243,33,14,ui.ink,"","RIGHT")
+    ui.rect(f,0,0,720,474,"scrim")
+    local card=ui.box(f,72,7,576,460,"deep")
+    ui.text(card,16,9,200,35,20,"accent","Choose Mapping")
+    E.pickerTitle=ui.text(card,219,10,243,33,14,"ink","","RIGHT")
     ui.button(card,474,12,86,28,"Close",function() f:Hide() end,"quiet")
     E.mappingTabs={}
     for i,t in ipairs(types) do
         E.mappingTabs[i]=ui.button(card,16+(i-1)*137,52,133,30,t.name,function() selectType(t) end)
     end
-    E.pickerHint=ui.text(card,16,84,544,25,12,ui.muted)
+    E.pickerHint=ui.text(card,16,84,544,25,12,"muted")
     E.bindInput=ui.button(card,448,84,112,24,"Bind input",function()
         H.captureForMapping(function() H.openMappingPicker("binding") end)
     end,"quiet")
-    local field=ui.box(card,16,111,544,32,ui.surface)
+    local field=ui.box(card,16,111,544,32,"surface")
     E.search=CreateFrame("EditBox",nil,field); E.search:SetAutoFocus(false)
     E.search:SetPoint("TOPLEFT",11,-2); E.search:SetPoint("BOTTOMRIGHT",-9,2)
-    E.search:SetFontObject(GameFontHighlight); E.search:SetMaxLetters(72)
-    E.placeholder=ui.text(field,12,0,519,32,13,ui.muted)
+    E.search:SetFontObject(GameFontHighlight); ui.paint(E.search,"SetTextColor","ink"); E.search:SetMaxLetters(72)
+    E.placeholder=ui.text(field,12,0,519,32,13,"muted")
     E.search:SetScript("OnTextChanged",function(self)
         E.placeholder:SetShown(self:GetText()==""); E.mappingPage=1; update()
     end)
@@ -172,19 +172,19 @@ local function build()
     for i=1,pageSize do
         local b=ui.button(card,16,153+(i-1)*43,544,40,"",function(self) assign(self.option) end,"quiet")
         b.icon=b:CreateTexture(nil,"ARTWORK"); b.icon:SetPoint("LEFT",6,0); b.icon:SetSize(30,30)
-        b.name=ui.text(b,45,1,318,38,14,ui.ink)
-        b.detail=ui.text(b,367,1,165,38,12,ui.muted,"","RIGHT")
+        b.name=ui.text(b,45,1,318,38,14,"ink")
+        b.detail=ui.text(b,367,1,165,38,12,"muted","","RIGHT")
         E.mappingRows[i]=b
     end
-    E.pageText=ui.text(card,16,417,324,29,12,ui.muted)
+    E.pageText=ui.text(card,16,417,324,29,12,"muted")
     E.previous=ui.button(card,360,419,96,28,"Previous",function() E.mappingPage=E.mappingPage-1; update() end)
     E.next=ui.button(card,464,419,96,28,"Next",function() E.mappingPage=E.mappingPage+1; update() end)
     local prompt=CreateFrame("Frame",nil,card); E.slotPrompt=prompt
     prompt:SetAllPoints(); prompt:SetFrameLevel(card:GetFrameLevel()+10); prompt:EnableMouse(true)
-    ui.rect(prompt,0,0,576,460,{.035,.035,.04,.94})
-    local dialog=ui.box(prompt,63,147,450,155,ui.deep)
-    E.replaceTitle=ui.text(dialog,16,12,320,30,18,ui.gold)
-    ui.text(dialog,16,52,418,35,14,ui.ink,"Both shortcuts are in use. Which one should this key replace?")
+    ui.rect(prompt,0,0,576,460,"scrim")
+    local dialog=ui.box(prompt,63,147,450,155,"deep")
+    E.replaceTitle=ui.text(dialog,16,12,320,30,18,"accent")
+    ui.text(dialog,16,52,418,35,14,"ink","Both shortcuts are in use. Which one should this key replace?")
     E.replaceButtons={}
     for i=1,2 do
         E.replaceButtons[i]=ui.button(dialog,16+(i-1)*213,103,205,32,"",function(self) assign(E.replaceRow,self.key) end)

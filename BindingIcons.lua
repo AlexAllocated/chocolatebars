@@ -62,13 +62,15 @@ function H.isActionBarSlotOrPage(command)
     return numberedBarCommands[command:match("^([A-Z]+)%d+$")] or command:match("^MULTIACTIONBAR%d+BUTTON%d+$")~=nil
 end
 
-function H.showBindingIcon(texture,command)
+function H.showBindingIcon(texture,command,role)
+    role=role or "hudAccent"
     local movement=H.moves and H.moves[command]
     if movement and movement.direction then
-        texture:SetTexture(H.ui.media.."Directions"); H.ui.setDirection(texture,movement.direction); return
+        texture:SetTexture(H.ui.media.."Directions"); H.ui.setDirection(texture,movement.direction,role); return
     end
     local marker=tonumber(command:match("^RAIDTARGET([1-8])$"))
     if marker then
+        H.ui.paint(texture,"SetVertexColor","white")
         local x,y=(marker-1)%4,math.floor((marker-1)/4)
         texture:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
         texture:SetTexCoord(x/4,(x+1)/4,y/4,(y+1)/4)
@@ -82,6 +84,7 @@ function H.showBindingIcon(texture,command)
         else cell=names.shortcut end
     end
     local x,y=cell%8,math.floor(cell/8)
+    H.ui.paint(texture,"SetVertexColor",role)
     texture:SetTexture(H.ui.media.."Bindings")
     texture:SetTexCoord(x/8,(x+1)/8,y/8,(y+1)/8)
 end

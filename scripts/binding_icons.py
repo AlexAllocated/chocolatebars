@@ -56,7 +56,7 @@ def draw_icon(paths):
     scale = 8
     im = Image.new("RGBA", (24*scale, 24*scale))
     draw = ImageDraw.Draw(im)
-    ink = "#e8d5ac"
+    ink = "white"  # HandCaster applies the active theme to this atlas.
     for path in paths:
         op, *coords = path.split()
         points = [tuple(round(float(n)*scale) for n in xy.split(",")) for xy in coords]

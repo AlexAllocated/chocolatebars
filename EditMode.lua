@@ -131,15 +131,15 @@ local function handle(v)
     b:SetScript("OnDragStop",function() stop(v,true) end)
     b:Hide(); v.handle=b
     local f=CreateFrame("Frame",nil,b,"BackdropTemplate")
-    v.tools=f; H.ui.surfaceFrame(f,H.ui.deep); f:SetSize(315,30); f:SetPoint("BOTTOM",b,"TOP",0,3)
+    v.tools=f; H.ui.surfaceFrame(f,"deep"); f:SetSize(315,30); f:SetPoint("BOTTOM",b,"TOP",0,3)
     f:SetClampedToScreen(true)
     for i,op in ipairs({{6,-1,0},{2,1,0},{0,0,1},{4,0,-1}}) do
         local b=H.ui.button(f,3+(i-1)*26,3,24,24,"",function() nudge(v,op[2],op[3]) end)
         local arrow=H.ui.image(b,"Directions",2,2,20,20)
-        H.ui.setDirection(arrow,op[1])
+        H.ui.setDirection(arrow,op[1],"secondary")
     end
     v.smaller=H.ui.button(f,113,3,24,24,"-",function() resize(v,-H.viewScaleStep) end)
-    v.sizeLabel=H.ui.text(f,138,3,75,24,13,H.ui.ink,"","CENTER")
+    v.sizeLabel=H.ui.text(f,138,3,75,24,13,"ink","","CENTER")
     v.larger=H.ui.button(f,214,3,24,24,"+",function() resize(v,H.viewScaleStep) end)
     v.undo=H.ui.button(f,247,3,64,24,"Undo",function()
         if v.before and not InCombatLockdown() then
