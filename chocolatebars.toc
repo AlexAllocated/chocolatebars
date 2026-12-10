@@ -27,6 +27,7 @@ EditModeProfiles.lua
 EditMode.lua
 Arrange.lua
 KeyFeedback.lua
+ActionFaces.lua
 HUD.lua
 Editor.lua
 Picker.lua

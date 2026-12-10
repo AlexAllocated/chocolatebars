@@ -2,6 +2,8 @@
 
 ## 0.7.2-dev
 
+- Mapped action icons, cooldown shading and highlights follow the molded keytops of each chocolate flavor, leaving the bevels and fillings visible.
+
 - With Arrange unlocked, click a mapped ability to use it or drag it to move or swap it.
 
 - Chocolate-Dipped Pretzel now has rounded milk-chocolate bites with a salted, toasted corner and a bold pretzel knot on its parchment wrapper.

@@ -56,6 +56,48 @@ def chocolate_keycaps(folder,layouts,flavor):
             crop.putalpha(ImageChops.multiply(crop.getchannel("A"),mask))
             crop.resize(size,Image.Resampling.LANCZOS).save(root/"Media"/(flavor+name+suffix+".tga"))
 
+def bake_action_faces():
+    with tempfile.TemporaryDirectory(prefix="chocolatebars-faces-") as folder:
+        subprocess.run([os.environ.get("BLENDER","blender"),"-b","--python-exit-code","1",
+                        "--python",str(root/"scripts/render_hardware.py"),"--",folder,
+                        "Chocolate","bare","key-faces"],check=True)
+        forms=json.loads((Path(folder)/"faces.json").read_text())
+
+    metrics=["-- Generated from the molded keyboard tops by scripts/art.py.",
+             "-- Values are the square image span and center offsets in key units.",
+             "local _,H=...", "H.actionFaces={"]
+    def save(texture,asset):
+        texture.resize((64,64),Image.Resampling.LANCZOS).save(root/"Media"/(asset+".tga"))
+
+    seen={}
+    for flavor,points in forms.items():
+        xs,ys=zip(*points)
+        cx,cy=(max(xs)+min(xs))/2,(max(ys)+min(ys))/2
+        span=max(max(xs)-min(xs),max(ys)-min(ys))
+        size=384
+        path=[(round((.5+(x-cx)/span)*(size-1)),round((.5+(y-cy)/span)*(size-1))) for x,y in points]
+        alpha=Image.new("L",(size,size))
+        outline=ImageDraw.Draw(alpha)
+        outline.polygon(path,fill=255)
+        # Leave a narrow lip of the actual chocolate visible around the print.
+        outline.line(path+[path[0]],fill=0,width=round(.028*size/span),joint="curve")
+        fingerprint=alpha.tobytes()
+        name=seen.get(fingerprint)
+        if name is None:
+            name=seen[fingerprint]="ActionFace"+flavor
+            mask=Image.new("RGBA",alpha.size,"white"); mask.putalpha(alpha)
+            save(mask,name)
+            # A tinted highlight with dark keylines, drawn inside the same face.
+            edge=ImageChops.subtract(alpha,alpha.filter(ImageFilter.MinFilter(33)))
+            border=Image.new("RGBA",alpha.size,(20,16,14))
+            stripe=ImageChops.subtract(alpha.filter(ImageFilter.MinFilter(9)),alpha.filter(ImageFilter.MinFilter(25)))
+            border.paste("white",mask=stripe)
+            border.putalpha(edge); save(border,name+"Border")
+        x=round(cx-.5,5) or 0
+        y=round(.5-cy,5) or 0
+        metrics.append(f'    {flavor}={{texture="{name}", span={span:.5f}, x={x:g}, y={y:g}}},')
+    (root/"ActionFaces.lua").write_text("\n".join(metrics+["}",""]))
+
 def bake_devices(flavor,wrapped):
     prefix=flavor if wrapped else ("Unwrapped" if flavor=="Chocolate" else flavor+"Bare")
     with tempfile.TemporaryDirectory(prefix="handcaster-render-") as tmp:
@@ -76,6 +118,7 @@ def bake_devices(flavor,wrapped):
 if __name__=="__main__":
     catalog="""local H={}; assert(loadfile("Palettes.lua"))("chocolatebars",H)
 for _,palette in ipairs(H.ui.themeOrder) do print(palette.artwork) end"""
+    bake_action_faces()
     for flavor in subprocess.check_output(["lua5.1","-"],input=catalog,text=True,cwd=root).splitlines():
         for wrapped in (True,False):
             bake_devices(flavor,wrapped)

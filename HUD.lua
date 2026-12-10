@@ -48,7 +48,6 @@ function H.makeTile(parent,secure)
     b.wideRim:SetAllPoints(); b.wideRim:SetBackdrop({edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
     ui.paint(b.wideRim,"SetBackdropBorderColor","hudAccent"); b.wideRim:EnableMouse(false); b.wideRim:Hide()
     b.icon = face:CreateTexture(nil,"ARTWORK")
-    b.icon:SetPoint("CENTER")
     b.icon:SetTexCoord(.07,.93,.07,.93)
     for _,field in ipairs({"cd","recharge","lockout"}) do
         local cd = CreateFrame("Cooldown",nil,face,"CooldownFrameTemplate")
@@ -64,7 +63,6 @@ function H.makeTile(parent,secure)
         end
         if field=="lockout" then
             cd:SetFrameLevel(b.recharge:GetFrameLevel()+1)
-            if cd.SetSwipeColor then cd:SetSwipeColor(.62,.04,.03,.8) end
         end
         b[field] = cd
     end
@@ -82,8 +80,7 @@ function H.makeTile(parent,secure)
     b.activeGlow:SetBlendMode("ADD")
     b.activeGlow:SetAlpha(0)
     b.currentSpellBorder=legend:CreateTexture(nil,"BACKGROUND",nil,-1)
-    b.currentSpellBorder:SetPoint("CENTER",b.icon,"CENTER")
-    b.currentSpellBorder:SetTexture(media.."CurrentSpellBorder")
+    b.currentSpellBorder:SetAllPoints(b.icon)
     ui.paint(b.currentSpellBorder,"SetVertexColor","hudAccent")
     b.currentSpellBorder:SetAlpha(0)
     H.addCombatFeedback(b,legend)
@@ -93,6 +90,20 @@ function H.makeTile(parent,secure)
         if i==1 then t:SetColorTexture(.2,.2,.2) elseif i==2 then t:SetColorTexture(.1,.3,.9) else t:SetColorTexture(1,.1,.05) end
         b[mask]=t
     end
+    local function maskArt(parent,...)
+        local mask=parent:CreateMaskTexture()
+        mask:SetAllPoints(b.icon)
+        for i=1,select("#",...) do
+            local region=select(i,...)
+            region:AddMaskTexture(mask)
+        end
+        return mask
+    end
+    b.actionMasks={
+        maskArt(face,b.icon,b.unusableMask,b.lowMask,b.farMask),
+        maskArt(legend,b.activeGlow),
+        maskArt(b.repeatFlash,b.repeatTexture),
+    }
     b.legend = font(legend,11,"CENTER",0,1)
     b.legendPlate=legend:CreateTexture(nil,"BACKGROUND")
     b.legendPlate:SetPoint("CENTER")
@@ -116,8 +127,30 @@ function H.refreshCurrentSpells()
     end
 end
 
+-- Only decorative regions change when the active layer switches flavors.
+-- Icons, cooldowns and feedback all follow the top polygon of the same mold.
+local function fitActionFace(b)
+    if not b.keyExtent then return end
+    local flavor=ui.paletteFor(b).artwork
+    local shape=b.depressed and H.actionFaces[flavor.."Down"] or H.actionFaces[flavor]
+    if shape==b.iconShape and b.iconExtent==b.keyExtent then return end
+    if not b.iconShape or b.iconShape.texture~=shape.texture then
+        local path=media..shape.texture
+        for _,mask in ipairs(b.actionMasks) do mask:SetTexture(path,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE") end
+        b.cd:SetSwipeTexture(path,0,0,0,.8)
+        b.lockout:SetSwipeTexture(path,.62,.04,.03,.8)
+        b.currentSpellBorder:SetTexture(path.."Border")
+        b.procBorder:SetTexture(path.."Border")
+    end
+    b.iconShape,b.iconExtent=shape,b.keyExtent
+    local side=shape.span*b.keyExtent
+    b.icon:SetSize(side,side)
+    b.icon:SetPoint("CENTER",b.face,"CENTER",shape.x*b.keyExtent,shape.y*b.keyExtent)
+end
+
 function H.setKeyDepressed(tile,down)
     tile.depressed=down
+    fitActionFace(tile)
     tile.pressedCap:SetShown(down)
     tile.cap:SetShown(not tile.baked and not down)
     -- Move only the decorative frame. Its children share one transform, so
@@ -134,14 +167,10 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b:SetPoint("TOPLEFT",deck,"TOPLEFT",k.x*size,-k.y*size)
     b:SetSize(k.w*size,k.h*size)
     b.face:SetSize(k.w*size,k.h*size)
-    local iconSize = math.max(6,math.min(k.w*size-7,k.h*size-7,size-5))
-    b.icon:SetSize(iconSize,iconSize)
-    -- Place the curved corners just outside the square spell artwork.
-    local borderSize=iconSize+math.min(6,iconSize*.14)
-    b.currentSpellBorder:SetSize(borderSize,borderSize)
+    b.keyExtent=math.min(k.w,k.h)*size
     -- Font size is in local keycap units. The native countdown inherits the
     -- view scale through its cooldown frame, including separate layer views.
-    local digitSize=math.max(6,math.floor(iconSize*.48+.5))
+    local digitSize=math.max(6,math.floor(math.min(b.keyExtent-7,size-5)*.48+.5))
     if not countdownFonts[digitSize] then
         local name="HandCasterCountdown"..digitSize
         CreateFont(name):SetFont(STANDARD_TEXT_FONT,digitSize,"OUTLINE")
@@ -202,6 +231,7 @@ end
 
 local function updateKeyFonts(b)
     if not b.legendSize then return end
+    fitActionFace(b)
     local palette=ui.paletteFor(b)
     if b.cornerLegend then
         printFont(b.legend,b.hotkeySize,false,true)

@@ -57,6 +57,37 @@ def check_face(image, center, size, inks, label):
         contrast = min(ratio(ink, lower), ratio(ink, upper)) if ink < lower or ink > upper else 1
         assert contrast >= 4.5, f"{label} has {contrast:.2f}:1 contrast for {role}"
 
+def check_action_masks():
+    catalog="""
+local H={}
+assert(loadfile("Palettes.lua"))("chocolatebars",H)
+assert(loadfile("ActionFaces.lua"))("chocolatebars",H)
+for _,p in ipairs(H.ui.themeOrder) do
+    for _,suffix in ipairs({"","Down"}) do
+        local shape=H.actionFaces[p.artwork..suffix] or H.actionFaces[p.artwork]
+        print(p.artwork,shape.texture,shape.span,shape.x,shape.y)
+    end
+end
+"""
+    rows=subprocess.check_output(["lua5.1","-"],input=catalog,text=True,cwd=ROOT).splitlines()
+    for row in rows:
+        flavor,name,*box=row.split()
+        span,cx,cy=map(float,box)
+        assert 0.5 < span < 0.9 and max(abs(cx),abs(cy))+span/2 < 0.5, row
+        with Image.open(ROOT/"Media"/(name+".tga")) as tex:
+            alpha=tex.getchannel("A")
+        with Image.open(ROOT/"Media"/(name+"Border.tga")) as tex:
+            border=tex.getchannel("A")
+        assert alpha.size==border.size==(64,64)
+        assert alpha.getpixel((32,32))==255 and border.getpixel((32,32))==0
+        assert border.getextrema()[1]==255 and alpha.getpixel((0,0))<12
+        if flavor=="WhiteChocolate":
+            assert alpha.getpixel((60,4))<12 and alpha.getpixel((5,5))>220  # hand-cut corner
+        elif flavor=="ChocolateCherry":
+            assert alpha.getpixel((32,3))<12 and alpha.getpixel((20,7))>220  # heart cleft
+        elif flavor=="Pretzel":
+            assert alpha.getpixel((5,58))<12 and alpha.getpixel((6,32))>220  # toasted corner
+
 def check_marshmallow_press():
     # Count the light toasted band across the front of each loose sandwich cap.
     for cap in ("Keycap", "PadKey"):
@@ -441,6 +472,7 @@ def check():
     check_keyboard_wrapper(wrappers,dimensions,keys)
     check_wrapper_stamps(wrappers,dimensions,wrapper_inks,wrap_widths)
     check_foil_roll()
+    check_action_masks()
     check_marshmallow_press()
     check_pretzel_press()
     check_espresso_press()

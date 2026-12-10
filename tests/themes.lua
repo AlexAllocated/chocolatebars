@@ -113,6 +113,19 @@ for i,palette in ipairs(ui.themeOrder) do
         end
         assert(held.depressed and held.pressedCap:IsShown() and H.live==activeSnapshot and env.overrides.F.target==binding and not H.pending)
     end
+    -- Held keys can change flavor during combat. Check both states and the
+    -- layers that would otherwise paint an opaque square over the bevel.
+    for _,key in ipairs({held,tile(views[2],"F"),E.previewKeys[1]}) do
+        local shape=key.depressed and H.actionFaces[palette.artwork.."Down"] or H.actionFaces[palette.artwork]
+        local path=ui.media..shape.texture
+        assert(key.iconShape==shape and key.icon:GetWidth()==key.keyExtent*shape.span)
+        assert(key.icon.point[4]==shape.x*key.keyExtent and key.icon.point[5]==shape.y*key.keyExtent)
+        for _,region in ipairs({key.icon,key.farMask,key.lowMask,key.unusableMask,key.activeGlow,key.repeatTexture}) do
+            assert(region.mask.tex==path and region.mask.allPoints==key.icon)
+        end
+        assert(key.cd.swipeTexture==path and key.lockout.swipeTexture==path)
+        assert(key.currentSpellBorder.tex==path.."Border" and key.procBorder.tex==path.."Border")
+    end
     sameColor(tile(views[1],"W").arrow.tint,palette.lightKeySecondary)
     sameColor(tile(views[1],"1").legend.textColor,palette.lightKeyInk)
     local empty=tile(views[1],"G").legend

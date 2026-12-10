@@ -47,6 +47,7 @@ local function checkView(v,id,name,wrapped)
     local cap=p.bandedKeys and "StrawberryKeycap" or "Keycap"
     assert(b.cap.tex==ui.media..p.artwork..cap)
     assert(b.pressedCap.tex==ui.media..(b.baked and (prefix..name.."Down") or (p.artwork..cap.."Down")))
+    assert(b.iconShape==(b.depressed and H.actionFaces[p.artwork.."Down"] or H.actionFaces[p.artwork]))
     color(b.currentSpellBorder.tint,p.hudAccent)
     color(b.legend.textColor,p.lightKeyInk)
     assert(b.legend.outline==(p.plainPrint and "" or "OUTLINE"))

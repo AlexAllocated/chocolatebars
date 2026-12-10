@@ -22,6 +22,9 @@ function methods:SetFrameRef(k,v) self.refs=self.refs or {}; self.refs[k]=v end
 function methods:GetFrameRef(k) return self.refs and self.refs[k] end
 function methods:RegisterForDrag(button) writable(self); self.dragButton=button end
 function methods:RegisterForClicks(...) writable(self); self.clicks={...} end
+function methods:CreateMaskTexture() return frame("MaskTexture",nil,self) end
+function methods:AddMaskTexture(mask) assert(mask.parent==self.parent); self.mask=mask end
+function methods:SetSwipeTexture(path,r,g,b,a) self.swipeTexture=path; self.swipeColor={r,g,b,a} end
 function methods:CreateTexture(_,layer,_,level) local f=frame("Texture",nil,self); f.drawLayer=layer; f.sublevel=level; return f end
 function methods:CreateFontString() return frame("Text",nil,self) end
 function methods:SetScript(k,fn) self.scripts[k]=fn end

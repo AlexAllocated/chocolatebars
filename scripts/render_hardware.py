@@ -789,6 +789,23 @@ def build(name,w,h,keys):
         sc.render.filepath=str(OUT/(name+"Down.png"))
         bpy.ops.render.render(write_still=True)
 
-devices={**layouts,"Palm":(8.15,8.92,[])}
-for name in (args[3:] or devices):
-    build(name,*devices[name])
+if args[3:]==["key-faces"]:
+    # The plan camera looks straight down. Project the same mesh polygon that
+    # forms the key's flat top, including any shape key used on the downstroke.
+    _,_,_,kw,kh=layouts["ansi"][2][0]
+    forms={}
+    for flavor in recipes:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        surfaces=[material(name,(.3,.2,.1),0,.5) for name in ("face","edge","filling")]
+        cap=molded_key(0,0,kw,kh,*surfaces)
+        top=cap.data.polygons[1].vertices[:]
+        def projected(vertices):
+            return [(vertices[i].co.x/kw,-vertices[i].co.y/kh) for i in top]
+        forms[flavor]=projected(cap.data.vertices)
+        if cap.data.shape_keys:
+            forms[flavor+"Down"]=projected(cap.data.shape_keys.key_blocks[1].data)
+    (OUT/"faces.json").write_text(json.dumps(forms))
+else:
+    devices={**layouts,"Palm":(8.15,8.92,[])}
+    for name in (args[3:] or devices):
+        build(name,*devices[name])

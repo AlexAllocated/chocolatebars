@@ -19,14 +19,15 @@ function H.addCombatFeedback(b,legend)
     end
     b.proc=layer()
     local glow=b.proc:CreateTexture(nil,"ARTWORK")
-    glow:SetPoint("TOPLEFT",-3,3); glow:SetPoint("BOTTOMRIGHT",3,-3)
-    glow:SetTexture(H.ui.media.."CurrentSpellBorder")
+    glow:SetAllPoints()
+    b.procBorder=glow
     glow:SetVertexColor(1,.69,.17); glow:SetBlendMode("ADD")
     local spark=b.proc:CreateTexture(nil,"OVERLAY")
     spark:SetTexture("Interface\\Cooldown\\star4"); spark:SetSize(14,14); spark:SetPoint("TOPRIGHT",4,4)
     spark:SetVertexColor(1,.8,.3); spark:SetBlendMode("ADD")
     b.repeatFlash=layer()
     local flash=b.repeatFlash:CreateTexture(nil,"OVERLAY")
+    b.repeatTexture=flash
     flash:SetAllPoints(); flash:SetTexture("Interface\\Buttons\\CheckButtonHilight")
     flash:SetVertexColor(1,.35,.16); flash:SetBlendMode("ADD")
     -- Animate only while a visible key has a repeating attack.
