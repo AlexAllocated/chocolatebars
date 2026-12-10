@@ -35,10 +35,10 @@ local function key(id,layer)
     error("Missing key")
 end
 local function press(b,event) b.scripts[event or "OnClick"](b) end
-local function start(id,layer) press(key(id,layer).dropTarget,"OnDragStart") end
+local function start(id,layer) press(key(id,layer),"OnDragStart") end
 local function release(from,to,srcLayer,destLayer)
     env.mouseFoci=to and {key(to,destLayer).dropTarget} or {}
-    press(key(from,srcLayer).dropTarget,"OnDragStop")
+    press(key(from,srcLayer),"OnDragStop")
 end
 local function held(n) env.mods=n-1; env.event("MODIFIER_STATE_CHANGED") end
 
@@ -93,10 +93,11 @@ assert(GameTooltip.detail:find("closed padlock",1,true) and button.icon.tint[2]=
 press(button); assert(H.arranging and button.icon.texCoord[1]==.5 and button.icon.tint[2]==H.ui.palette.wrapperInk[2])
 assert(GameTooltip:GetText()=="Finish arranging" and GameTooltip.detail:find("open padlock",1,true))
 press(button,"OnLeave"); assert(not GameTooltip:IsShown())
-assert(key("F").dropTarget:IsVisible() and key("G").dropTarget:IsVisible())
-press(key("F").dropTarget); assert(assigned("F")==flame)
+assert(not key("F").dropTarget:IsVisible() and not key("G").dropTarget:IsVisible())
+assert(key("F").dragButton=="LeftButton" and key("G").dragButton=="LeftButton")
 start("F"); assert(env.cursor[1]=="spell" and env.cursor[4]==810 and assigned("F")==flame)
-release("F","G"); assert(not env.cursor)
+assert(key("G").dropTarget:IsVisible())
+release("F","G"); assert(not env.cursor and not key("G").dropTarget:IsVisible())
 assert(not assigned("F") and assigned("G")==flame and key("G").displayAction==flame)
 assert(not env.overrides.F and env.overrides.G.target.attrs["*spell1"]==810)
 
@@ -111,7 +112,7 @@ view().root.mouseOver=true; rightClick(); view().root.mouseOver=false
 assert(H.isDraggingAbility() and assigned("J")==flame)
 escape(); assert(not env.cursor and assigned("J")==flame)
 start("J"); env.mouseFoci={SettingsPanel,key("H").dropTarget}
-press(key("J").dropTarget,"OnDragStop"); assert(assigned("J")==flame and not assigned("H")); escape()
+press(key("J"),"OnDragStop"); assert(assigned("J")==flame and not assigned("H")); escape()
 start("W"); release("W","H"); assert(not assigned("H"))
 
 -- Click-to-place after releasing outside, and remove by right-click both
@@ -166,6 +167,7 @@ assert(not assigned("J") and assigned("G",2)==ice and assigned("G")==ice)
 assert(view(1).arrange.icon.texCoord[1]==.5 and view(2).arrange.icon.texCoord[1]==.5)
 press(view(2).arrange)
 assert(view(1).arrange.icon.texCoord[1]==0 and view(2).arrange.icon.texCoord[1]==0)
+assert(not key("G",1).dragButton and not key("G",2).dragButton)
 H.openEditor("G",2)
 local function editorKey(id)
     for _,b in ipairs(H.editor.keys) do if b:IsVisible() and b.key.id==id then return b end end

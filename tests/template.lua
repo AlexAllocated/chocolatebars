@@ -324,6 +324,39 @@ hovered="enemy"; checkCast(2,"spell",9102,"mouseover")
 env.widgetLayout(H,true); assert(H.apply()); checkCast(2,"spell",9102,"mouseover")
 env.mouseoverModifier="NONE"; env.event("UPDATE_BINDINGS")
 hovered="party2"; checkCast(1,"spell",9101,"mouseover")
+-- Exercise the HUD hit target with Arrange unlocked. Blizzard handles ordinary
+-- mouse releases. A cursor payload goes to the placement overlay instead.
+H.setArranging(true)
+local function arrangeClick(tile)
+    if tile.dropTarget:IsVisible() then
+        tile.dropTarget.scripts.OnClick(tile.dropTarget,"LeftButton")
+    else
+        for _,down in ipairs({true,false}) do env.dispatch(tile,"LeftButton",down,false,true) end
+    end
+end
+for _,useKeyDown in ipairs({true,false}) do
+    keydown=useKeyDown
+    for layer,spell in ipairs({9101,9102}) do
+        env.mods=layer-1; env.event("MODIFIER_STATE_CHANGED")
+        local tile=H.hudAnchor("B",layer)
+        local prior=#results
+        arrangeClick(tile)
+        assert(#results==prior+1 and results[#results].id==spell)
+    end
+end
+env.mods=0; env.event("MODIFIER_STATE_CHANGED")
+local from,to=H.hudAnchor("B",1),H.hudAnchor("L",1)
+assert(from.dragButton=="LeftButton" and not to.displayAction)
+local prior=#results
+env.dispatch(from,"LeftButton",true,false,true)
+from.scripts.OnDragStart(from)
+env.mouseFoci={}; from.scripts.OnDragStop(from)
+assert(to.dropTarget:IsVisible() and H.isDraggingAbility())
+arrangeClick(to)
+assert(#results==prior and H.record("L")[1].id==9101 and not H.record("B")[1])
+arrangeClick(to); assert(#results==prior+1 and results[#results].id==9101)
+H.setArranging(false)
+print("Verified unlocked HUD clicks on Base and Shift and click-to-place without casting.")
 print(("Passed %d dispatch scenarios through exported secure template (%s)."):format(count,export))
 
 -- A real native keypress gets isKeyPress=true. The client action handler owns

@@ -91,7 +91,7 @@ local ok=H.transferAbility("R",1,"C",1,"move",0,0)
 assert(not ok and H.record("R")[1].id==812 and not H.record("C")[1])
 assert(exact("C","TOGGLECURRENCY") and exact("R","TOGGLEAUTORUN"))
 env.rejectKey=nil
-H.setArranging(true); press(tile("R").dropTarget,"OnDragStart"); press(tile("C").dropTarget,"OnReceiveDrag")
+H.setArranging(true); press(tile("R"),"OnDragStart"); press(tile("C").dropTarget,"OnReceiveDrag")
 assert(not H.record("R")[1] and H.record("C")[1].id==812 and exact("C",nil) and exact("R",nil))
 assert(not tile("R").displayBinding); H.setArranging(false)
 layout("right"); glyph("J","OTHER_COMMAND"); glyph("M","TOGGLEWORLDMAP")

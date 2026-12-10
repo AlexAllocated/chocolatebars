@@ -81,7 +81,7 @@ form(1); assert(E.selectedAction.id==812)
 
 -- Cross-key and cross-layer transfers only mutate the selected Base pages.
 H.setArranging(true); local source=tile("F")
-press(source.dropTarget,"OnDragStart")
+press(source,"OnDragStart")
 assert(H.dropAbilityOn(tile("G")))
 assert(not tile("F").displayAction and tile("G").displayAction.id==812)
 assert(H.record("F").stances[bear]==false and H.record("F")[1].id==820)
@@ -120,7 +120,7 @@ form(0); assert(not tile("K1").displayAction and env.routedButton(env.overrides.
 -- A world right-click removes only the page from which the drag started,
 -- even when the player changes form while holding the native cursor.
 assert(H.assignAbility("K1",1,{kind="spell",id=820},0))
-form(2); H.setArranging(true); press(tile("K1").dropTarget,"OnDragStart")
+form(2); H.setArranging(true); press(tile("K1"),"OnDragStart")
 assert(env.cursor[4]==812); form(0); env.event("GLOBAL_MOUSE_DOWN","RightButton")
 assert(H.record("K1").stances[bear]==false and H.record("K1")[1].id==820 and not env.cursor)
 H.db.enabled=false; assert(H.apply() and not next(env.overrides))

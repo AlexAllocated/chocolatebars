@@ -155,10 +155,13 @@ local empty=tile("G",1)
 H.db.artwork=false; assert(H.apply())
 mouse(empty,"LeftButton",true); assert(lit("G",1) and not empty.cap:IsShown())
 mouse(empty,"LeftButton",false); assert(not lit("G",1) and empty.cap:IsShown())
-H.setArranging(true); assert(empty.dropTarget:IsShown())
+H.setArranging(true); assert(not empty.dropTarget:IsShown())
+mouse(empty,"LeftButton",true); tick(); assert(lit("G",1))
+mouse(empty,"LeftButton",false); tick(); assert(not lit("G",1))
+env.cursor={"spell",0,0,810}; env.event("CURSOR_CHANGED"); assert(empty.dropTarget:IsShown())
 mouse(empty.dropTarget,"LeftButton",true); tick(); assert(lit("G",1))
-H.setArranging(false); tick(); assert(not lit("G",1))
-env.downKeys.LeftButton=false
+ClearCursor(); env.event("CURSOR_CHANGED"); tick(); assert(not lit("G",1))
+env.downKeys.LeftButton=false; H.setArranging(false)
 
 -- Reusing a button for another device must not carry the old click with it.
 local first=tile("1",1); mouse(first,"LeftButton",true); device("tartarus")

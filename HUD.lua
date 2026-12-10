@@ -260,11 +260,20 @@ local function receive(b)
     H.refreshDropTargets(true)
 end
 function H.refreshDropTargets(force)
-    local active=H.live and not InCombatLockdown() and (H.arranging or H.isDraggingAbility() or GetCursorInfo()~=nil) or false
+    -- Leave idle mouse clicks on the secure action button. Only a carried
+    -- payload needs the overlay that consumes clicks as placements.
+    local combat=InCombatLockdown()
+    local active=H.live and not combat and (H.isDraggingAbility() or GetCursorInfo()~=nil) or false
     if active==dropActive and not force then return end
     dropActive=active
     for _,v in ipairs(views) do
-        for _,b in ipairs(v.tiles) do b.dropTarget:SetShown(active and v.root:IsShown() and b:IsShown()) end
+        for _,b in ipairs(v.tiles) do
+            if not combat and b.arrangeDrag~=H.arranging then
+                if H.arranging then b:RegisterForDrag("LeftButton") else b:RegisterForDrag() end
+                b.arrangeDrag=H.arranging
+            end
+            b.dropTarget:SetShown(active and v.root:IsShown() and b:IsShown())
+        end
     end
 end
 
@@ -309,6 +318,9 @@ local function tooltip(b)
         ui.tooltipLine("Paired direction when the device sends both cardinals.","hudMuted",true)
     end
     ui.tooltipLine(b.displayMove and "Movement protected. Right-click to edit." or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.","hudAccent")
+    if H.arranging and a and not b.displayMove then
+        ui.tooltipLine("Click to use. Drag to move or swap.", "hudMuted")
+    end
     GameTooltip:Show()
 end
 local function dropTooltip(target)
@@ -320,17 +332,14 @@ local function dropTooltip(target)
     if H.isDraggingAbility() then return end
     hoveredKey=target
     GameTooltip:SetOwner(target,"ANCHOR_RIGHT")
-    local arranging=H.arranging and not GetCursorInfo()
     local subtext=H.keySpellSubtext(b)
     local label=b.displayAction and H.actionLabel(b.displayAction)
     if subtext and label then label=label.." ("..subtext..")" end
-    local hint=arranging and label
-        or "Drop onto "..H.ui.controlName(b.key,H.live.layout.family)
+    local hint="Drop onto "..H.ui.controlName(b.key,H.live.layout.family)
     GameTooltip:SetText(locked and b.displayMove[2] or hint)
-    if subtext and label and not arranging and not locked then ui.tooltipLine(label,"hudSecondary") end
+    if subtext and label and not locked then ui.tooltipLine(label,"hudSecondary") end
     ui.tooltipLine(locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,"hudAccent")
-    if arranging and b.displayAction then ui.tooltipLine("Drag to move or swap. Right-click off the layer to remove.","hudMuted")
-    elseif not locked and v.routes[1]==1 and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
+    if not locked and v.routes[1]==1 and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
     GameTooltip:Show()
 end
 function H.refreshKeyTooltip()
@@ -649,7 +658,7 @@ local function makeView()
         H.openEditor(nil,bar.displayLayer,bar.settings)
     end)
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
-        if H.arranging then return "Click the open padlock to finish arranging bars and abilities and resume casting by mouse. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
+        if H.arranging then return "Click an ability to use it, or drag it to move or swap it. Click the open padlock to lock the bars and abilities in place. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
         return "Click the closed padlock outside combat and Edit Mode to unlock arrangement. Drag a title bar to move it. Drag an ability to an empty key to move it, or onto another ability to swap them. Drag off the layer and right-click to remove it."
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
@@ -753,14 +762,15 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
                 if H.dropAbilityOn(b) then return end
                 if H.hasDropPayload() then receive(b) end
             end
+            H.registerDragTarget(b,b)
+            b:SetScript("OnDragStart",function(self) if H.arranging then H.startAbilityDrag(self) end end)
+            b:SetScript("OnDragStop",H.finishAbilityDrag)
             b:SetScript("OnReceiveDrag",place)
             local target=CreateFrame("Button",nil,b)
             target:SetAllPoints(b); target:SetFrameLevel(b.recharge:GetFrameLevel()+5)
             H.registerDragTarget(target,b)
             H.watchKeyClicks(target,b)
-            target:RegisterForClicks("LeftButtonUp","RightButtonUp"); target:RegisterForDrag("LeftButton")
-            target:SetScript("OnDragStart",function() if H.arranging then H.startAbilityDrag(b) end end)
-            target:SetScript("OnDragStop",H.finishAbilityDrag)
+            target:RegisterForClicks("LeftButtonUp","RightButtonUp")
             target:SetScript("OnReceiveDrag",place)
             target:SetScript("OnClick",function(_,button)
                 if button=="RightButton" then

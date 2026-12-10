@@ -20,6 +20,7 @@ function methods:SetAttribute(k,v) writable(self); self.attrs[k]=v end
 function methods:GetAttribute(k) return self.attrs[k] end
 function methods:SetFrameRef(k,v) self.refs=self.refs or {}; self.refs[k]=v end
 function methods:GetFrameRef(k) return self.refs and self.refs[k] end
+function methods:RegisterForDrag(button) writable(self); self.dragButton=button end
 function methods:RegisterForClicks(...) writable(self); self.clicks={...} end
 function methods:CreateTexture(_,layer,_,level) local f=frame("Texture",nil,self); f.drawLayer=layer; f.sublevel=level; return f end
 function methods:CreateFontString() return frame("Text",nil,self) end
@@ -71,7 +72,7 @@ function methods:Clear() self.duration=nil end
 for _,k in ipairs({"SetWordWrap","SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
     "SetStatusBarTexture","SetStatusBarColor","SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
     "EnableMouseWheel","SetHighlightTexture","SetClampedToScreen","SetFrameStrata",
-    "RegisterForDrag","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
+    "SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
 function methods:SetColorTexture(...) self.color={...} end
 function methods:SetTextColor(...) self.textColor={...} end
 function methods:GetShadowOffset() return self.shadowX or 1,self.shadowY or -1 end

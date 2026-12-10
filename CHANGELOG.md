@@ -2,6 +2,8 @@
 
 ## 0.7.2-dev
 
+- With Arrange unlocked, click a mapped ability to use it or drag it to move or swap it.
+
 - Chocolate-Dipped Pretzel now has rounded milk-chocolate bites with a salted, toasted corner and a bold pretzel knot on its parchment wrapper.
 
 - Blizzard AddOn Settings now opens on Bars. Preview the shared appearance, customize a whole bar or one layer, and see where its flavor, wrapper and wrap ends come from. The HUD gear opens the displayed layer. Mapping scope is in Key mappings, and visibility and artwork are in General.
