@@ -1,0 +1,45 @@
+local env=dofile("tests/runtime.lua")
+local H={}
+for file in io.lines("HandCaster.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+end
+
+-- Start with saved mappings so the first HUD paint happens during login.
+HandCasterDB={layout="left"}
+HandCasterCharacterDB={assignments={keyboard={
+    F={{kind="item",id=71}}, G={{kind="toy",id=72}},
+    R={{kind="macro",id="Buff"}}, T={{kind="item",id=73}},
+}}}
+C_Item.IsItemInRange=function() error("Protected item-range API called") end
+C_Item.GetItemSpell=function(item)
+    if item==71 or item==72 then return "Use",1000+item end
+end
+C_Item.IsUsableItem=function() return true,false end
+function GetMacroSpell() end
+function GetMacroItem() return "Item","item:71" end
+C_Item.GetItemIDForItemInfo=function(link) assert(link=="item:71"); return 71 end
+local secretRange=C_Spell.IsSpellInRange(42,"target")
+local range
+C_Spell.IsSpellInRange=function(spell,unit)
+    assert((spell==1071 or spell==1072) and unit=="target")
+    return range
+end
+
+env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN"); env.event("PLAYER_ENTERING_WORLD")
+local item,toy,macro,plain=H.hudAnchor("F",1),H.hudAnchor("G",1),H.hudAnchor("R",1),H.hudAnchor("T",1)
+assert(item.displayItemID==71 and toy.toyID==72 and macro.displayItemID==71 and plain.displayItemID==73)
+local function checkTint(expected)
+    for _,tile in ipairs({item,toy,macro}) do assert(tile.icon.tint[2]==expected) end
+    assert(plain.icon.tint[2]==1)
+end
+checkTint(1) -- No target or no usable range result.
+range=false; env.event("PLAYER_TARGET_CHANGED"); checkTint(.42)
+env.combat=true
+range=true; for _,tick in ipairs(env.timers) do tick() end; checkTint(1)
+range=secretRange; H.refreshRange()
+assert(item.farMask.activeValue==secretRange and plain.farMask.alpha==0)
+range=nil; H.refreshRange(); checkTint(1); assert(item.farMask.alpha==0)
+C_Item.IsUsableItem=function() return false,true end
+H.refreshRange()
+assert(item.icon.tint[2]==.58 and plain.icon.tint[2]==.58)
+print("Passed saved item, toy and item-macro range feedback at login, on target changes and during combat refresh.")

@@ -4,7 +4,7 @@
 ## Title: HandCaster
 ## Notes: Your abilities. At your fingertips.
 ## Author: Chev
-## Version: 0.3.0-dev
+## Version: 0.3.1-dev
 ## SavedVariables: HandCasterDB
 ## SavedVariablesPerCharacter: HandCasterCharacterDB
 

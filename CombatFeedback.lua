@@ -177,7 +177,9 @@ function H.updateUsability(b)
     elseif item then
         usable,low=C_Item.IsUsableItem(item)
         if b.toyID and C_ToyBox and C_ToyBox.IsToyUsable then usable=C_ToyBox.IsToyUsable(item) end
-        if C_Item.IsItemInRange then range=C_Item.IsItemInRange(item,"target") end
+        -- WoW can block direct item range queries from addon code. The on-use
+        -- spell supplies range feedback when the client can resolve it.
+        if b.effectSpellID then range=C_Spell.IsSpellInRange(b.effectSpellID,"target") end
     elseif id then
         usable,low=C_Spell.IsSpellUsable(id)
         range=C_Spell.IsSpellInRange(id,"target")

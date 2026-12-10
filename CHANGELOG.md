@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1-dev
+
+- Fixed a protected item-range call during login and HUD refresh. Items, toys and item macros use the range reported for their on-use spell when available.
+
 ## 0.3.0-dev
 
 - Added combat feedback for procs, repeating attacks, resource shortages, range, lockouts, casts, channels, empowered casts, interruptions and ground targeting.
