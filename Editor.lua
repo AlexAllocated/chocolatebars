@@ -334,7 +334,7 @@ local function keyHelp(key)
     local display=a and H.actionLabel(a) or move and move[2] or key.displayBinding and GetBindingName(key.displayBinding) or "Empty"
     local detail=reservedHelp(H.modKeys[key.input],move)
     if not detail then
-        detail=a and "Drag this assignment to another key to move it. Dropping it on an occupied key swaps the two abilities."
+        detail=a and "Drag to another key to move this ability, or onto an occupied key to swap. Right-click off the layer to remove it. Press Escape to cancel."
             or "Select this key to choose a mapping, or drop an ability here from your spellbook or action bar."
         if key.displayBinding then detail=detail.." Dropping an ability clears this WoW shortcut." end
     end
@@ -354,6 +354,7 @@ local function updateCanvas(layout,inputs,records,stance)
         if not b then
             b=H.makeTile(E.deck,false); E.keys[i]=b
             b:SetScript("OnClick",function(self)
+                if H.dropAbilityOn(self) then return end
                 if GetCursorInfo() then drop(self.key.id) else selected(self.key.id); refresh() end
             end)
             H.registerDragTarget(b,b)
@@ -531,20 +532,28 @@ local function build(panel)
     E.controls=CreateFrame("Frame",nil,root); anchor(E.controls,root,8,108,704,336)
     E.appearance=CreateFrame("Frame",nil,root); anchor(E.appearance,root,8,67,704,366)
     E.canvas=ui.box(E.controls,0,0,408,295,"deep")
+    H.registerDragSurface(E.canvas)
     E.canvasArt=ui.image(E.canvas,"Panel",0,0,408,295,"BACKGROUND"); E.canvasArt:SetAlpha(.10)
     E.deck=CreateFrame("Frame",nil,E.canvas); E.art=H.makeDeviceArt(E.deck)
     E.inspector=ui.box(E.controls,420,0,284,295,"deep")
     E.keyTitle=ui.text(E.inspector,14,10,175,31,20,"accent")
     E.more=ui.button(E.inspector,190,12,82,25,"Options",more,"quiet","Manage the selected key. Available actions depend on its assignment and stance. Open this menu to copy, move, swap, remove, reset or choose its temporary vehicle slot.")
     E.drop=CreateFrame("Button",nil,E.inspector,"BackdropTemplate"); ui.surfaceFrame(E.drop,"surface")
-    E.drop:SetScript("OnReceiveDrag",function() drop(E.id) end)
+    H.registerDragTarget(E.drop,E.drop)
+    H.registerDragSurface(E.drop)
+    E.drop:SetScript("OnReceiveDrag",function(self)
+        if not H.dropAbilityOn(self) and GetCursorInfo() then drop(E.id) end
+    end)
     E.drop:RegisterForDrag("LeftButton")
     ui.help(E.drop,"Selected assignment",function()
         if E.assignmentBlock then return E.assignmentBlock end
         if InCombatLockdown() then return "Assign an ability after combat. The selected key keeps its current mapping while you fight." end
         return "Drop an ability from your spellbook or action bar here, or click to browse mappings for the selected key and layer. "..replaceHelp
     end)
-    E.drop:SetScript("OnClick",function() if GetCursorInfo() then drop(E.id) else H.openMappingPicker() end end)
+    E.drop:SetScript("OnClick",function(self)
+        if H.dropAbilityOn(self) then return end
+        if GetCursorInfo() then drop(E.id) else H.openMappingPicker() end
+    end)
     E.dropIcon=ui.image(E.drop,"Mark",8,8,36,36)
     E.dropName=ui.text(E.drop,52,5,142,26,14,"ink")
     E.dropHint=ui.text(E.drop,52,29,148,19,11,"muted")
@@ -597,6 +606,7 @@ refresh=function()
         local r=resolved[k.id]
         local a=H.cellAction(r,E.layer,stance)
         local move=E.layer==1 and r and H.moves[r.move]
+        E.drop.key,E.drop.fixedLayer,E.drop.displayStance=k,E.layer,stance
         E.selectedAction=a
         local binding=H.cellBinding(r,E.layer) or (not a and E.layer>1 and r and r.native and r.native[E.layer])
         local modifier=H.modKeys[inputs[k.id]]

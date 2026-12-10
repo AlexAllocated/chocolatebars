@@ -65,6 +65,30 @@ for _,a in ipairs({{"equipmentset","Fishing","equipmentset","Fishing"},{"item",7
     local b=env.overrides.G.target
     assert(b.attrs["*type1"]==a[3] and b.attrs["*"..a[3].."1"]==a[4])
 end
+-- Arrange uses collection pickup APIs for their real cursor payloads.
+C_EquipmentSet.PickupEquipmentSet=function(id) env.cursor={"equipmentset",id} end
+C_ToyBox.PickupToyBoxItem=function(id) env.cursor={"item",id} end
+C_MountJournal.GetNumDisplayedMounts=function() return 2 end
+C_MountJournal.GetDisplayedMountID=function(index) return 23-index end
+C_MountJournal.Pickup=function(index) assert(index==2); env.cursor={"mount",21} end
+Enum.SpellBookItemType.Flyout=2
+local spellbookInfo=C_SpellBook.GetSpellBookItemInfo
+C_SpellBook.GetSpellBookItemInfo=function(slot,bank)
+    if slot==3 then return {itemType=2,actionID=90} end
+    return spellbookInfo(slot,bank)
+end
+C_SpellBook.PickupSpellBookItem=function(slot,bank)
+    assert(slot==3 and bank==Enum.SpellBookSpellBank.Player); env.cursor={"flyout",90}
+end
+for _,row in ipairs({{"equipmentset",0,"equipmentset"},{"toy",71,"item"},{"mount",21,"mount"},{"flyout",90,"flyout"}}) do
+    local a={kind=row[1],id=row[2]}
+    assert(H.assignAbility("G",1,a))
+    H.startAbilityDrag({key={id="G"},displayAction=a,displayLayer=1})
+    assert(env.cursor and env.cursor[1]==row[3] and env.cursor[2]==a.id)
+    H.cancelAbilityDrag(); assert(not env.cursor and H.record("G")[1]==a)
+end
+C_SpellBook.GetSpellBookItemInfo=spellbookInfo
+
 -- Explicit conditional display can refer to a different spell or item from /cast.
 local oldInfo=GetMacroInfo
 function GetMacroInfo(i)

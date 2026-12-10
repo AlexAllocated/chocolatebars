@@ -4,11 +4,11 @@ local pickup
 local function positive(n)
     return type(n) == "number" and n > 0 and n == math.floor(n)
 end
-local function carried()
+function H.cursorPayload()
     local kind, id, book, extra = GetCursorInfo()
     if kind then return {kind=kind, id=id, book=book, extra=extra} end
 end
-local function matches(a,b)
+function H.sameCursorPayload(a,b)
     return a and b and a.kind==b.kind and a.id==b.id and a.book==b.book and a.extra==b.extra
 end
 function H.watchPickups()
@@ -17,14 +17,15 @@ function H.watchPickups()
     hooksecurefunc("PickupAction", function(slot, copy)
         pickup=nil
         if H.db.enabled and not H.managingSlots and not InCombatLockdown() and positive(slot) then
-            local cursor=carried()
+            local cursor=H.cursorPayload()
             if cursor then pickup={slot=slot, copy=copy, cursor=cursor} end
         end
     end)
 end
 function H.cursorChanged()
-    if GetCursorInfo() then H.cancelAbilityDrag() end
-    if pickup and not matches(pickup.cursor,carried()) then pickup=nil end
+    local cursor=H.cursorPayload()
+    H.abilityCursorChanged(cursor)
+    if pickup and not H.sameCursorPayload(pickup.cursor,cursor) then pickup=nil end
     H.refreshDropTargets()
 end
 local function macro(id)
@@ -266,7 +267,7 @@ end
 -- The secure cast button is never used as a click-to-place target while carrying an action.
 function H.receiveCursor(control,layer,stance)
     if InCombatLockdown() then return nil,"Drop actions after combat." end
-    local cursor=carried()
+    local cursor=H.cursorPayload()
     if not cursor then return nil,"Pick up a spell, item, or macro first." end
     local layout,inputs,records=H.current()
     if not layout.byID[control] or not H.layers[layer] then return nil,"Select a visible control first." end
@@ -275,7 +276,7 @@ function H.receiveCursor(control,layer,stance)
     local allowed,why=H.canAssign(layout,inputs,records,control,layer)
     if not allowed then return nil,why end
 
-    local source=pickup and matches(pickup.cursor,cursor) and pickup
+    local source=pickup and H.sameCursorPayload(pickup.cursor,cursor) and pickup
     local action,reason=cursorAction(cursor)
     local supported=cursor.kind=="action" or cursor.kind=="spell" or cursor.kind=="item" or cursor.kind=="macro" or H.collectionTypes[cursor.kind]
     if not action and source and source.copy and supported then action=slotAction(source.slot) end

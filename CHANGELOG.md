@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.5-dev
+
+- Arranging an ability uses its native WoW cursor. Release the left button off the layer to keep holding it, then right-click to clear the source mapping or press Escape to cancel.
+
 ## 0.3.4-dev
 
 - The Arrange abilities button shows a closed padlock during normal play and an open padlock while dragging abilities.

@@ -224,7 +224,7 @@ local function receive(b,fixed)
     H.refreshDropTargets(true)
 end
 function H.refreshDropTargets(force)
-    local active=H.live and not InCombatLockdown() and (H.arranging or GetCursorInfo()~=nil) or false
+    local active=H.live and not InCombatLockdown() and (H.arranging or H.isDraggingAbility() or GetCursorInfo()~=nil) or false
     if active==dropActive and not force then return end
     dropActive=active
     for _,v in ipairs(views) do
@@ -281,6 +281,7 @@ local function makeView()
     local root = CreateFrame("Frame",nil,UIParent)
     root:SetClampedToScreen(true)
     root:SetFrameStrata("MEDIUM")
+    H.registerDragSurface(root)
     local v = {root=root, tiles={}}
     local deck = CreateFrame("Frame",nil,root)
     deck:SetPoint("TOPLEFT",0,-20)
@@ -303,8 +304,8 @@ local function makeView()
     arrange.icon=arrange:CreateTexture(nil,"ARTWORK")
     arrange.icon:SetTexture(media.."Arrange"); arrange.icon:SetSize(16,16); arrange.icon:SetPoint("CENTER")
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
-        if H.arranging then return "Click the open padlock to lock abilities in place and resume casting by mouse. The moves and swaps you made are already saved." end
-        return "Click the closed padlock outside combat and Edit Mode to unlock ability arrangement. Drag an ability to an empty key to move it, or onto another ability to swap them."
+        if H.arranging then return "Click the open padlock to lock abilities in place and resume casting by mouse. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
+        return "Click the closed padlock outside combat and Edit Mode to unlock ability arrangement. Drag an ability to an empty key to move it, or onto another ability to swap them. Drag off the layer and right-click to remove it."
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     header:SetScript("OnClick",function() H.openEditor(nil,v.fixed) end)
@@ -397,8 +398,10 @@ local function setupView(v,layout,s,fixed,pressInputs)
             target:SetScript("OnDragStop",H.finishAbilityDrag)
             target:SetScript("OnReceiveDrag",place)
             target:SetScript("OnClick",function(_,button)
-                if button=="RightButton" and not GetCursorInfo() then H.openEditor(b.key.id,v.fixed or H.layerNow())
-                elseif GetCursorInfo() then receive(b,v.fixed) end
+                if button=="RightButton" then
+                    if H.isDraggingAbility() then H.cancelAbilityDrag()
+                    elseif not GetCursorInfo() then H.openEditor(b.key.id,v.fixed or H.layerNow()) end
+                else place() end
             end)
             target:SetScript("OnEnter",function()
                 local layer=v.fixed or H.layerNow()
@@ -411,7 +414,7 @@ local function setupView(v,layout,s,fixed,pressInputs)
                     or "Drop onto "..H.ui.controlName(b.key,H.live.layout.family)
                 GameTooltip:SetText(locked and b.displayMove[2] or hint)
                 ui.tooltipLine(locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,"hudAccent")
-                if arranging and b.displayAction then ui.tooltipLine("Drag to move or swap abilities.","hudMuted")
+                if arranging and b.displayAction then ui.tooltipLine("Drag to move or swap. Right-click off the layer to remove.","hudMuted")
                 elseif not locked and not v.fixed and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
                 GameTooltip:Show()
             end)

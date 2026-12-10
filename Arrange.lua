@@ -1,46 +1,154 @@
 local _,H=...
-local targets={}
-local drag,preview
+local targets,surfaces={},{}
+local drag,catcher,missingIcon
 
--- Only HandCaster targets participate. Releasing over another window or the
--- world cancels the drag, even if there's a HandCaster key behind it.
 function H.registerDragTarget(frame,tile)
     targets[frame]=tile
 end
-local function followCursor()
-    local x,y=GetCursorPosition()
-    local scale=UIParent:GetEffectiveScale()
-    preview:ClearAllPoints()
-    preview:SetPoint("TOPLEFT",UIParent,"BOTTOMLEFT",x/scale+9,y/scale-9)
+function H.registerDragSurface(frame)
+    surfaces[frame]=true
 end
+
+-- Pick up a copy using the same APIs as the spellbook and collection panels.
+-- HandCaster's saved assignment stays in its cell until the edit succeeds.
+local function pickUp(action)
+    local kind,id=action.kind,action.id
+    if kind=="spell" then C_Spell.PickupSpell(id)
+    elseif kind=="item" then C_Item.PickupItem(id)
+    elseif kind=="macro" then
+        local macro=H.macro(id)
+        if macro then PickupMacro(macro.index) end
+    elseif kind=="equipmentset" then C_EquipmentSet.PickupEquipmentSet(id)
+    elseif kind=="toy" then C_ToyBox.PickupToyBoxItem(id)
+    elseif kind=="mount" then
+        for i=1,C_MountJournal.GetNumDisplayedMounts() do
+            if C_MountJournal.GetDisplayedMountID(i)==id then C_MountJournal.Pickup(i); return end
+        end
+        local spell=select(4,H.collectionInfo(kind,id))
+        if spell then C_Spell.PickupSpell(spell) end
+    elseif kind=="flyout" then
+        local bank=Enum.SpellBookSpellBank.Player
+        for i=1,C_SpellBook.GetNumSpellBookSkillLines() do
+            local tab=C_SpellBook.GetSpellBookSkillLineInfo(i)
+            for slot=tab.itemIndexOffset+1,tab.itemIndexOffset+tab.numSpellBookItems do
+                local info=C_SpellBook.GetSpellBookItemInfo(slot,bank)
+                if info and info.itemType==Enum.SpellBookItemType.Flyout and info.actionID==id then
+                    C_SpellBook.PickupSpellBookItem(slot,bank); return
+                end
+            end
+        end
+    end
+end
+
+local function currentSource(from)
+    local _,_,records=H.current()
+    return not InCombatLockdown() and H.db.layout==from.layout and records==from.records
+        and H.cellAction(records[from.id],from.layer,from.stance)==from.action
+end
+
 function H.isDraggingAbility()
     return drag~=nil
 end
 function H.cancelAbilityDrag()
+    if not drag then return end
+    local cursor=drag.cursor
     drag=nil
-    if preview then preview:Hide() end
+    catcher:Hide()
+    if missingIcon then missingIcon:Hide() end
+    if H.sameCursorPayload(cursor,H.cursorPayload()) then ClearCursor() end
+    H.refreshDropTargets()
 end
-function H.startAbilityDrag(tile)
-    if InCombatLockdown() or GetCursorInfo() or not tile.displayAction then return end
-    GameTooltip:Hide()
-    drag={layout=H.db.layout,id=tile.key.id,layer=tile.displayLayer,stance=tile.displayStance or 0,action=tile.displayAction}
-    if not preview then
-        preview=CreateFrame("Frame",nil,UIParent)
-        preview:SetFrameStrata("TOOLTIP"); preview:SetSize(30,30); preview:EnableMouse(false)
-        preview.icon=preview:CreateTexture(nil,"ARTWORK"); preview.icon:SetAllPoints()
-        preview.icon:SetTexCoord(.07,.93,.07,.93)
-        preview:SetScript("OnUpdate",followCursor)
+
+function H.abilityCursorChanged(cursor)
+    if not drag or H.sameCursorPayload(drag.cursor,cursor) then return end
+    if cursor then H.cancelAbilityDrag()
+    elseif drag.cursor then
+        -- The client may clear its cursor during the same right-click that
+        -- removes the assignment. Give GLOBAL_MOUSE_DOWN time to arrive.
+        local from=drag
+        C_Timer.After(0,function()
+            if drag==from and not GetCursorInfo() then H.cancelAbilityDrag() end
+        end)
     end
-    preview.icon:SetTexture(H.actionIcon(drag.action)); followCursor(); preview:Show()
 end
+
+local function removeOffLayer()
+    local from=drag
+    if not from then return end
+    for frame in pairs(surfaces) do
+        if frame:IsVisible() and frame:IsMouseOver() then return end
+    end
+    local cursor=H.cursorPayload()
+    H.cancelAbilityDrag()
+    if (cursor and not H.sameCursorPayload(from.cursor,cursor)) or not currentSource(from) then return end
+    local ok,msg=H.assignAbility(from.id,from.layer,nil,from.stance)
+    if ok then
+        local layout=H.current()
+        msg="Removed "..H.actionLabel(from.action).." from "..H.layerName(from.layer,from.stance).." "..layout.byID[from.id].label.."."
+        H.refreshEditor()
+    end
+    H.feedback(msg,ok)
+end
+
+local function startCatching()
+    if not catcher then
+        -- Catch world drops below normal UI frames so the engine doesn't
+        -- discard the payload when the player releases the left button.
+        catcher=CreateFrame("Frame",nil,UIParent)
+        catcher:SetAllPoints(UIParent); catcher:SetFrameStrata("BACKGROUND"); catcher:SetFrameLevel(0)
+        catcher:EnableMouse(true); catcher:EnableKeyboard(true)
+        catcher:SetScript("OnReceiveDrag",function() end)
+        catcher:RegisterEvent("GLOBAL_MOUSE_DOWN")
+        catcher:SetScript("OnEvent",function(_,_,button)
+            if button=="RightButton" then removeOffLayer() end
+        end)
+        catcher:SetScript("OnKeyDown",function(self,key)
+            if InCombatLockdown() then return end
+            self:SetPropagateKeyboardInput(key~="ESCAPE")
+            if key=="ESCAPE" then H.cancelAbilityDrag() end
+        end)
+    end
+    catcher:SetPropagateKeyboardInput(true)
+    catcher:Show()
+end
+
+-- An unlearned spell or deleted macro can still have a saved assignment.
+-- Keep it movable/removable when the client cannot supply a native cursor.
+local function showMissingIcon(action)
+    if not missingIcon then
+        missingIcon=CreateFrame("Frame",nil,UIParent)
+        missingIcon:SetFrameStrata("TOOLTIP"); missingIcon:SetSize(38,38); missingIcon:EnableMouse(false)
+        missingIcon.icon=missingIcon:CreateTexture(nil,"ARTWORK"); missingIcon.icon:SetAllPoints()
+        missingIcon:SetScript("OnUpdate",function(self)
+            local x,y=GetCursorPosition()
+            local scale=UIParent:GetEffectiveScale()
+            self:ClearAllPoints(); self:SetPoint("BOTTOMRIGHT",UIParent,"BOTTOMLEFT",x/scale-2,y/scale+2)
+        end)
+    end
+    missingIcon.icon:SetTexture(H.actionIcon(action)); missingIcon:Show()
+end
+
+function H.startAbilityDrag(tile)
+    if drag or InCombatLockdown() or GetCursorInfo() or not tile.displayAction then return end
+    local _,_,records=H.current()
+    local from={layout=H.db.layout,records=records,id=tile.key.id,layer=tile.displayLayer,stance=tile.displayStance or 0,action=tile.displayAction}
+    if not currentSource(from) then return end
+    GameTooltip:Hide()
+    pcall(pickUp,from.action)
+    from.cursor=H.cursorPayload()
+    drag=from
+    startCatching()
+    if not from.cursor then showMissingIcon(from.action) end
+    H.refreshDropTargets()
+end
+
 function H.dropAbilityOn(tile,releaseLayer)
     if not drag then return false end
-    local from=drag
+    local from,cursor=drag,H.cursorPayload()
     H.cancelAbilityDrag()
-    if not tile or not tile:IsVisible() or H.db.layout~=from.layout or InCombatLockdown() or GetCursorInfo() then return true end
+    if (from.cursor or cursor) and not H.sameCursorPayload(from.cursor,cursor) then return true end
+    if not tile or not tile:IsVisible() or not currentSource(from) then return true end
     local layout,inputs,records=H.current()
-    local source=records[from.id]
-    if H.cellAction(source,from.layer,from.stance)~=from.action then return true end
     local layer=tile.fixedLayer or releaseLayer or H.layerNow()
     local stance=layer==1 and (tile.fixedLayer and tile.displayStance or H.currentStance()) or 0
     if from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
@@ -58,12 +166,15 @@ function H.dropAbilityOn(tile,releaseLayer)
     H.feedback(why,ok)
     return true
 end
+
 function H.finishAbilityDrag()
     if not drag then return end
     local released,layer=drag,H.layerNow()
-    -- Let the client release mouse capture and deliver OnReceiveDrag first.
+    -- OnReceiveDrag can arrive first. Only act on the topmost target once.
     C_Timer.After(0,function()
-        if drag==released then H.dropAbilityOn(targets[GetMouseFoci()[1]],layer) end
+        if drag~=released then return end
+        local tile=targets[GetMouseFoci()[1]]
+        if tile then H.dropAbilityOn(tile,layer) end
     end)
 end
 
@@ -75,5 +186,5 @@ function H.setArranging(enabled)
     H.arranging=enabled
     H.refreshDropTargets(true)
     H.updateArrangeButtons()
-    if enabled then H.feedback("Drag abilities between keys. Click the open padlock to finish.",true) end
+    if enabled then H.feedback("Drag to move. Right-click off the layer to remove.",true) end
 end

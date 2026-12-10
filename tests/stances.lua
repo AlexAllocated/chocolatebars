@@ -109,5 +109,12 @@ form(2); drop(tile("K1").dropTarget,812)
 assert(H.record("K1").stances[bear].id==812 and not H.record("K1")[1])
 assert(env.routedButton(env.overrides.F9.target,"LeftButton",false)=="HCForm"..bear)
 form(0); assert(not tile("K1").displayAction and env.routedButton(env.overrides.F9.target,"LeftButton",false)=="LeftButton")
+-- A world right-click removes only the page from which the drag started,
+-- even when the player changes form while holding the native cursor.
+C_Spell.PickupSpell=function(id) env.cursor={"spell",0,0,id} end
+assert(H.assignAbility("K1",1,{kind="spell",id=820},0))
+form(2); H.setArranging(true); press(tile("K1").dropTarget,"OnDragStart")
+assert(env.cursor[4]==812); form(0); env.event("GLOBAL_MOUSE_DOWN","RightButton")
+assert(H.record("K1").stances[bear]==false and H.record("K1")[1].id==820 and not env.cursor)
 H.db.enabled=false; assert(H.apply() and not next(env.overrides))
 print("Passed stance-scoped HUD drops, settings, inheritance, transfers, combat staging, form roster changes, persistence and device switching.")

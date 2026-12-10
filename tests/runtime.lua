@@ -32,6 +32,7 @@ function methods:SetWidth(w) self.width=w end
 function methods:SetHeight(h) self.height=h end
 function methods:GetParent() return self.parent end
 function methods:SetParent(parent) writable(self); self.parent=parent end
+function methods:IsMouseOver() return not not self.mouseOver end
 function methods:IsVisible() return self:IsShown() and (not self.parent or self.parent:IsVisible()) end
 function methods:GetScale() return self.scale end
 function methods:SetScale(v) writable(self); self.scale=v end

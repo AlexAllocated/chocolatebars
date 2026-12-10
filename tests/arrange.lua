@@ -6,6 +6,21 @@ end
 env.movementBindings={MOVEFORWARD={"W"}}
 env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
 H.db.layout="ansi"; H.db.mode="dynamic"
+local function nativeCursor(...)
+    assert(not env.cursor and not env.combat)
+    env.cursor={...}
+    env.event("CURSOR_CHANGED")
+end
+C_Spell.PickupSpell=function(id) nativeCursor("spell",0,0,id) end
+C_Item.PickupItem=function(id) nativeCursor("item",id) end
+function PickupMacro(index) nativeCursor("macro",index) end
+local function rightClick() env.event("GLOBAL_MOUSE_DOWN","RightButton") end
+local function escape()
+    local catcher=env.events.GLOBAL_MOUSE_DOWN
+    assert(catcher:IsShown())
+    catcher.scripts.OnKeyDown(catcher,"ESCAPE")
+    assert(not catcher:IsShown() and not H.isDraggingAbility())
+end
 local flame={kind="spell",id=810}
 local ice={kind="spell",id=812}
 local function assigned(id,layer) return H.record(id)[layer or 1] end
@@ -36,7 +51,8 @@ assert(GameTooltip:GetText()=="Finish arranging" and GameTooltip.detail:find("op
 press(button,"OnLeave"); assert(not GameTooltip:IsShown())
 assert(key("F").dropTarget:IsVisible() and key("G").dropTarget:IsVisible())
 press(key("F").dropTarget); assert(assigned("F")==flame)
-start("F"); release("F","G")
+start("F"); assert(env.cursor[1]=="spell" and env.cursor[4]==810 and assigned("F")==flame)
+release("F","G"); assert(not env.cursor)
 assert(not assigned("F") and assigned("G")==flame and key("G").displayAction==flame)
 assert(not env.overrides.F and env.overrides.G.target.attrs["*spell1"]==810)
 
@@ -46,10 +62,37 @@ assert(assigned("G")==ice and assigned("J",2)==flame and not assigned("G",2))
 start("J"); held(1); release("J","J")
 assert(assigned("J")==flame and not assigned("J",2))
 start("J"); release("J","W"); assert(assigned("J")==flame and not assigned("W"))
-start("J"); release("J",nil); assert(assigned("J")==flame)
+start("J"); release("J",nil); assert(assigned("J")==flame and env.cursor[4]==flame.id)
+view().root.mouseOver=true; rightClick(); view().root.mouseOver=false
+assert(H.isDraggingAbility() and assigned("J")==flame)
+escape(); assert(not env.cursor and assigned("J")==flame)
 start("J"); env.mouseFoci={SettingsPanel,key("H").dropTarget}
-press(key("J").dropTarget,"OnDragStop"); assert(assigned("J")==flame and not assigned("H"))
+press(key("J").dropTarget,"OnDragStop"); assert(assigned("J")==flame and not assigned("H")); escape()
 start("W"); release("W","H"); assert(not assigned("H"))
+
+-- Click-to-place after releasing outside, and remove by right-click both
+-- during the original drag and after left-button release. The source is
+-- pinned even when the modifier key is released before the right-click.
+assert(H.assignAbility("V",1,{kind="macro",id="Heal"}))
+assert(H.assignAbility("V",2,{kind="item",id=117}))
+held(2); start("V"); assert(env.cursor[1]=="item" and env.cursor[2]==117)
+release("V",nil); held(1); rightClick()
+assert(not assigned("V",2) and assigned("V").id=="Heal" and not env.cursor)
+start("V"); assert(env.cursor[1]=="macro" and env.cursor[2]==1)
+release("V",nil); press(key("X").dropTarget)
+assert(not assigned("V") and assigned("X").id=="Heal" and not env.cursor)
+start("X"); rightClick(); release("X","H"); rightClick()
+assert(not assigned("X") and not env.overrides.X and not assigned("H") and not env.cursor)
+-- Even if the client clears its cursor first, the click wins within the
+-- same frame. A clear by itself or an unrelated cursor never deletes.
+assert(H.assignAbility("X",1,flame)); start("X")
+local timer,queued=C_Timer.After,{}
+C_Timer.After=function(_,fn) queued[#queued+1]=fn end
+ClearCursor(); env.event("CURSOR_CHANGED"); rightClick()
+C_Timer.After=timer; for _,fn in ipairs(queued) do fn() end
+assert(not assigned("X") and not H.isDraggingAbility())
+start("J"); ClearCursor(); env.event("CURSOR_CHANGED"); rightClick()
+assert(assigned("J")==flame and not H.isDraggingAbility())
 
 -- Native receive and drag-stop notifications in either order may only move once.
 start("J"); press(key("K").dropTarget,"OnReceiveDrag"); release("J","K")
@@ -85,6 +128,15 @@ local function editorKey(id)
 end
 press(editorKey("G"),"OnDragStart"); env.mouseFoci={editorKey("L")}
 press(editorKey("G"),"OnDragStop"); assert(assigned("L",2)==ice and not assigned("G",2))
+press(editorKey("L"),"OnDragStart"); env.mouseFoci={}; press(editorKey("L"),"OnDragStop")
+press(H.editor.drop); assert(assigned("G",2)==ice and not assigned("L",2))
+press(editorKey("G"),"OnDragStart"); H.editor.canvas.mouseOver=true; rightClick()
+H.editor.canvas.mouseOver=false; assert(assigned("G",2)==ice and H.isDraggingAbility())
+rightClick(); assert(not assigned("G",2) and assigned("G")==ice and not env.cursor)
+-- A macro that has since disappeared is still removable.
+assert(H.assignAbility("L",2,{kind="macro",id="Missing"})); H.refreshEditor()
+press(editorKey("L"),"OnDragStart"); assert(not env.cursor and H.isDraggingAbility())
+rightClick(); assert(not assigned("L",2) and not H.isDraggingAbility())
 press(view(1).arrange); start("H",1); H.db.layout="tartarus"; assert(H.apply())
 assert(not H.arranging and H.char.assignments.keyboard.H[1].id==810 and not H.record("K1")[1])
-print("Passed HUD and settings drag-to-move, swaps, cross-layer drops, protected destinations, cancellation and combat interruption.")
+print("Passed native arrange cursors, moves and swaps, off-layer right-click removal, protected drops, Escape and combat interruption.")
