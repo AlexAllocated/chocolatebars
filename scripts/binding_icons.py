@@ -76,7 +76,7 @@ def draw_icon(paths):
     return cell
 
 def bake():
-    query = 'local h={}; assert(loadfile("BindingIcons.lua"))("HandCaster",h); for _,r in ipairs(h.bindingGlyphs) do print(r[1]) end'
+    query = 'local h={}; assert(loadfile("BindingIcons.lua"))("chocolatebars",h); for _,r in ipairs(h.bindingGlyphs) do print(r[1]) end'
     names = subprocess.check_output(["lua5.1","-"],input=query,cwd=ROOT,text=True).splitlines()
     assert len(names)<=64 and set(names)==set(ART) and len(names)==len(ART)
     atlas = Image.new("RGBA",(512,512))

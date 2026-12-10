@@ -1,7 +1,7 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 local bear,cat=3411,3412
 local forms={bear,cat}
@@ -15,7 +15,7 @@ C_Spell.GetSpellName=function(id)
     return id==bear and "Bear Form" or id==cat and "Cat Form" or oldName(id)
 end
 env.movementBindings={MOVEFORWARD={"W"}}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="ansi"; assert(H.apply())
 local E=H.editor
 local function press(b,which) b.scripts[which or "OnClick"](b) end

@@ -71,7 +71,7 @@ def bake_devices(flavor,wrapped):
             chocolate_keycaps(folder,layouts,flavor)
 
 if __name__=="__main__":
-    catalog="""local H={}; assert(loadfile("Palettes.lua"))("HandCaster",H)
+    catalog="""local H={}; assert(loadfile("Palettes.lua"))("chocolatebars",H)
 for _,palette in ipairs(H.ui.themeOrder) do print(palette.artwork) end"""
     for flavor in subprocess.check_output(["lua5.1","-"],input=catalog,text=True,cwd=root).splitlines():
         for wrapped in (True,False):

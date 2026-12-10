@@ -1,14 +1,14 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 
 -- The game owns the queue. It can change through a keypress, the native UI, or the next swing.
 local queuedID
 C_Spell.IsCurrentSpell=function(id) return id==queuedID end
 C_Spell.GetOverrideSpell=function(id) return id==42 and 2042 or id end
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="left"
 assert(H.put("F",1,{kind="spell",id=42}))
 assert(H.put("G",1,{kind="macro",id="Buff"})) -- the native macro resolver returns spell 42
@@ -35,6 +35,7 @@ state(true)
 assert(not f.activeGlow.activeValue and not f.depressed)
 for _,key in ipairs({f,preview}) do
     local border=key.currentSpellBorder
+    assert(border.tex==H.ui.media.."CurrentSpellBorder" and key.rim.tex==H.ui.media.."KeyRim")
     assert(border.point[1]=="CENTER" and border.point[2]==key.icon and border.point[3]=="CENTER")
     assert(border:GetWidth()==border:GetHeight() and border:GetWidth()>key.icon:GetWidth())
     assert(border:GetWidth()<=math.min(key:GetWidth(),key:GetHeight()))

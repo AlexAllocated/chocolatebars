@@ -1,10 +1,10 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 env.movementBindings={MOVEFORWARD={"W"}}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="ansi"; H.db.mode="dynamic"
 local function nativeCursor(...)
     assert(not env.cursor and not env.combat)

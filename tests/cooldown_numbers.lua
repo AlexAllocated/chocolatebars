@@ -1,10 +1,10 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 env.countdown=true
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function toggle(on)
     env.countdown=on
     CVarCallbackRegistry.callbacks.countdownForCooldowns()

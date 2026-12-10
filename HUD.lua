@@ -14,7 +14,7 @@ function H.watchCooldownNumbers()
     CVarCallbackRegistry:RegisterCallback(countdownSetting,updateCooldownNumbers,H)
 end
 local rangeTiles = {}
-local media = "Interface\\AddOns\\HandCaster\\Media\\"
+local media = ui.media
 local artFiles={tartarus="TartarusV2",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
 local function texture(parent,layer,role)
     local t = parent:CreateTexture(nil,layer)

@@ -1,12 +1,12 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 env.movementBindings={TOGGLEAUTORUN={"R","NUMLOCK"},TOGGLESHEATH={"Z","F8"},TOGGLEUI={"ALT-Z","F10"},
     MOVEFORWARD={"W","UP"},TOGGLEWORLDMAP={"M"},ACTIONBUTTON1={"1"},OTHER_COMMAND={"J"},TOGGLECURRENCY={"C"}}
 env.bindingLabels={TOGGLEAUTORUN="Toggle Auto Run",TOGGLESHEATH="Sheathe/Unsheathe",TOGGLEUI="Toggle User Interface"}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local E=H.editor
 local function layout(id) H.db.layout=id; assert(H.apply()); H.refreshEditor() end
 local function held(n) env.mods=n-1; env.event("MODIFIER_STATE_CHANGED") end

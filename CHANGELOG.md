@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.4-dev
+
+- The addon now installs in `Interface/AddOns/chocolatebars/`. See the README for transferring saved settings from the HandCaster development build.
+
 ## 0.5.3-dev
 
 - The keyboard sleeve covers the entire decorative square beside the number row. The torn edge still reveals pieces of chocolate beside the three letter rows.

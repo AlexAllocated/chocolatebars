@@ -2,8 +2,8 @@
 local export=assert(arg[1],"Pass the path to the client's exported SecureTemplates.lua")
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 local function lookup(f,prefix,name,suffix)
     if not name then return f.attrs[prefix] end
@@ -70,7 +70,7 @@ end
 -- through the exported template on both edges just as for a keyboard click.
 env.mods=0
 env.movementBindings.ACTIONBUTTON12={"F","F12"}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="ansi"; assert(H.apply())
 env.slots[12]={kind="spell",id=99}
 local function pressF(expected)

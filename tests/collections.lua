@@ -1,7 +1,7 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 
 local meta=getmetatable(UIParent)
@@ -37,7 +37,7 @@ function PlayerHasToy(id) return id==71 end
 C_MountJournal={GetMountIDs=function() return {21,22} end,GetMountInfoByID=function(id)
     return "Raptor",500+id,789,false,true,0,false,false,nil,false,id==21
 end}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN"); H.db.layout="left"; H.apply()
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN"); H.db.layout="left"; H.apply()
 local rows=H.collectionRows(); assert(#rows==4)
 assert(H.collectionAction("equipmentset","Fishing").id==0 and H.collectionAction("item",71).kind=="toy")
 assert(not H.collectionAction("item",72))

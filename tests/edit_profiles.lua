@@ -1,7 +1,7 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 local manager=EditModeManagerFrame
 EditModeManagerFrame=nil
@@ -15,7 +15,7 @@ local raw
 C_EditMode={GetLayouts=function() return raw end}
 HandCasterDB={layout="left",locked=false,positions={Raid={["left:dynamic"]={x=.42,y=.52}},
     ["preset:1"]={["left:dynamic"]={x=.15,y=.25,scale=1.1}}}}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function view(fixed)
     for v in pairs(H.editMode.handles) do if v.root:IsShown() and v.fixed==fixed then return v end end
     error("Missing view")

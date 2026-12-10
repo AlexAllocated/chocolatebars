@@ -1,7 +1,7 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 env.movementBindings={TOGGLESHEATH={"Z","F8"},TOGGLEUI={"ALT-Z"},TOGGLEAUTORUN={"NUMLOCK"},
     TOGGLECURRENCY={},MOVEFORWARD={"W","UP"},TOGGLEWORLDMAP={"M"},HOUSING_TOGGLEEDITOR={},CUSTOM_VOICE={}}
@@ -16,7 +16,7 @@ env.bindingContexts={HOUSING_TOGGLEEDITOR="housing"}; env.customBindings={CUSTOM
 env.bags[0]={{itemID=77,stackCount=3,iconFileID=120}}; env.bags[5]={{itemID=77,stackCount=2,iconFileID=120},{itemID=88,stackCount=1,iconFileID=222}}
 env.bags[-1]={{itemID=99,stackCount=4,iconFileID=101}}
 env.itemNames={[77]="Healing Potion",[88]="Copper Ore",[99]="In The Bank"}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="ansi"; assert(H.apply())
 local E=H.editor
 local function press(b) b.scripts.OnClick(b) end

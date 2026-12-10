@@ -1,12 +1,14 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 local count=0
 local function check(value,why) count=count+1; assert(value,why or "check "..count) end
 local function eq(a,b) check(a==b,tostring(a).." != "..tostring(b)) end
 local function countKeys(t) local n=0; for _ in pairs(t) do n=n+1 end; return n end
+
+eq(H.ui.media,"Interface\\AddOns\\chocolatebars\\Media\\")
 
 for id,expected in pairs({ansi=36,tartarus=32,left=20,right=16}) do
     local layout=H.layouts[id]
@@ -55,7 +57,7 @@ for _,case in ipairs({{"dynamic",true,false},{"fixed",true,true},{"fixed",false,
     eq(H.viewSettings("right").dynamic.background,nil)
 end
 SLASH_OTHER1="/hc"
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 check(H.db.artwork); check(SlashCmdList.HANDCASTER); eq(SLASH_HANDCASTER1,"/chocolatebars"); eq(SLASH_HANDCASTER2,"/handcaster"); eq(SLASH_HANDCASTER3,nil); eq(H.boundCount,0)
 check(H.macro("Buff")); eq(H.macro("Buff").index,139)
 local a,b={kind="spell",id=42},{kind="spell",id=99}

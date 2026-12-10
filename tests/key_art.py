@@ -9,8 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 layouts = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft", "right": "TypingKeysRight", "tartarus": "TartarusV2"}
 source = """
 local H={}
-assert(loadfile("Layouts.lua"))("HandCaster",H)
-assert(loadfile("Palettes.lua"))("HandCaster",H)
+assert(loadfile("Layouts.lua"))("chocolatebars",H)
+assert(loadfile("Palettes.lua"))("chocolatebars",H)
 for id,layout in pairs(H.layouts) do
     print("layout",id,layout.width,layout.height)
     for _,key in ipairs(layout.keys) do

@@ -1,7 +1,7 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 
 -- Start with saved mappings so the first HUD paint happens during login.
@@ -25,7 +25,7 @@ C_Spell.IsSpellInRange=function(spell,unit)
     return range
 end
 
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN"); env.event("PLAYER_ENTERING_WORLD")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN"); env.event("PLAYER_ENTERING_WORLD")
 local item,toy,macro,plain=H.hudAnchor("F",1),H.hudAnchor("G",1),H.hudAnchor("R",1),H.hudAnchor("T",1)
 assert(item.displayItemID==71 and toy.toyID==72 and macro.displayItemID==71 and plain.displayItemID==73)
 local function checkTint(expected)

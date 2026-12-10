@@ -1,8 +1,8 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for f in io.lines("HandCaster.toc") do if f:match("%.lua$") then assert(loadfile(f))("HandCaster",H) end end
+for f in io.lines("chocolatebars.toc") do if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end end
 env.nativeLayout={layoutName="Raid",layoutType=1}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function tile(id,layer)
     for _,b in ipairs(env.frames) do
         if b.protected and b.key and b.key.id==id and b.dropTarget and b:IsShown() and b.parent.parent:IsShown() and b.displayLayer==layer then return b end

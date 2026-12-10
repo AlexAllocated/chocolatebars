@@ -4,6 +4,12 @@ ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors
 
 The keyboard shows the A-Z keys and the top-row digits 0-9. Choose both hands, the left hand, or the right hand. The three views share assignments.
 
+## Install or upgrade
+
+Clone this repository into your client’s `Interface/AddOns/chocolatebars` folder. If you download the GitHub source zip, extract it and rename its top-level folder to `chocolatebars`. The installable zip built by `scripts/package.py` already has that folder name. In all three cases the manifest should be at `Interface/AddOns/chocolatebars/chocolatebars.toc`.
+
+If you used the HandCaster development build, quit WoW before upgrading. In each account and character `SavedVariables` folder under that client’s `WTF/Account`, copy `HandCaster.lua` to `chocolatebars.lua` if the destination is absent. Do the same for `HandCaster.lua.bak` if present. This carries over your mappings, appearance, and Edit Mode positions. Remove the old `Interface/AddOns/HandCaster` installation before starting WoW again.
+
 ## Assign your first spell
 
 1. In a keyboard view, drop a spell from your spellbook onto **F** outside combat. Press **F** to cast it. To copy from a Blizzard action bar, choose **Appearance → Show Blizzard bars** first. Release any bar-unlock modifier before dropping onto the Base layer.
@@ -62,7 +68,7 @@ A keyboard ability uses the key's own letter or digit unless you capture a diffe
 
 ## Development
 
-The private Forever and Retail installs link to the Ubuntu checkout at `/home/alx/code/HandCaster`. Existing installs can load a development update with **/reload**.
+To test a development checkout, link it to `Interface/AddOns/chocolatebars` inside your client folder. Restart WoW after the first install or a directory rename. For subsequent code changes, use **/reload**.
 
 Run in Ubuntu:
 
@@ -88,3 +94,7 @@ python3 scripts/package.py
 ```
 
 Runtime textures ship in the addon. To rebuild the original device artwork, run `python3 scripts/art.py` with Blender, Lua 5.1 and Pillow available. Set `BLENDER` to the Linux Blender executable when using a portable install. [Live test checklist](docs/TESTING.md) · [Keybindings](docs/KEYBINDINGS.md)
+
+## License
+
+ChocolateBars source code, documentation, and original artwork are licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`). [Full license](LICENSE)

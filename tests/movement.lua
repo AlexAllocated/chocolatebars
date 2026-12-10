@@ -1,14 +1,14 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 env.movementBindings={
     MOVEFORWARD={"W","UP"}, MOVEBACKWARD={"S","DOWN"},
     TURNLEFT={"A"}, STRAFERIGHT={"D"}, STRAFELEFT={"SHIFT-D"},
     JUMP={"SHIFT-CTRL-R"}, PITCHDOWN={"P"},
 }
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function layout(id) H.db.layout=id; assert(H.apply()); H.refreshEditor() end
 local function tile(id,layer)
     for _,b in ipairs(env.frames) do

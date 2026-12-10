@@ -1,6 +1,6 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for line in io.lines("HandCaster.toc") do if line:match("%.lua$") then assert(loadfile(line))("HandCaster",H) end end
+for line in io.lines("chocolatebars.toc") do if line:match("%.lua$") then assert(loadfile(line))("chocolatebars",H) end end
 local spellTypes={Spell=1,FutureSpell=2,Flyout=3,PetAction=4}
 Enum.SpellBookItemType=spellTypes
 local status={NotMissing=1,MissingFromAllBars=2,OnDisabledActionBar=4}
@@ -70,7 +70,7 @@ local multi=bar("MultiBarBottomLeft")
 local b=button(main,1,1); button(multi,1,61)
 env.slots[1]={kind="spell",id=810}
 env.slots[61]={kind="spell",id=812}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="ansi"; assert(H.apply())
 assert(main:IsShown() and not main:IsVisible() and not multi:IsVisible())
 

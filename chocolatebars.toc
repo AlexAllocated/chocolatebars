@@ -4,7 +4,8 @@
 ## Title: ChocolateBars
 ## Notes: Keyboard and Razer Tartarus action bars with modifier layers and stance-specific mappings.
 ## Author: Chev
-## Version: 0.5.3-dev
+## Version: 0.5.4-dev
+## X-License: GPL-3.0-only
 ## SavedVariables: HandCasterDB
 ## SavedVariablesPerCharacter: HandCasterCharacterDB
 

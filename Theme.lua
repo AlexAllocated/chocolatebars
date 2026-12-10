@@ -1,6 +1,6 @@
-local _,H=...
+local addon,H=...
 local ui=H.ui
-ui.media="Interface\\AddOns\\HandCaster\\Media\\"
+ui.media="Interface\\AddOns\\"..addon.."\\Media\\"
 function ui.rect(parent,x,y,w,h,color,layer)
     local t=parent:CreateTexture(nil,layer or "BACKGROUND")
     t:SetPoint("TOPLEFT",x,-y); t:SetSize(w,h); ui.paint(t,"SetColorTexture",color)

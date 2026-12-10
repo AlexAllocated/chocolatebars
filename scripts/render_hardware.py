@@ -72,7 +72,7 @@ layer_colors={
     "PeppermintBark": ((.053,.024,.015),(.53,.38,.247)),
     "Coconut": ((.070,.034,.016),(.83,.68,.47)),
 }
-src="""local h={}; assert(loadfile('Layouts.lua'))('HandCaster',h); assert(loadfile('Palettes.lua'))('HandCaster',h)
+src="""local h={}; assert(loadfile('Layouts.lua'))('chocolatebars',h); assert(loadfile('Palettes.lua'))('chocolatebars',h)
 for _,id in ipairs(h.layoutOrder) do local l=h.layouts[id]; for _,k in ipairs(l.keys) do print(id,l.width,l.height,k.id,k.x,k.y,k.w,k.h,h.ui.keyBand(k.id) or "Cocoa") end end"""
 layouts={}
 key_bands={}

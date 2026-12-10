@@ -1,7 +1,7 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 local ui=H.ui
 local function click(button) button.scripts.OnClick(button) end
@@ -39,7 +39,7 @@ for _,save in ipairs({{version=1},{theme="chocolate"},{theme="unwrapped"},{theme
     assert(H.openDB(db,char).wrapped==wrapped)
 end
 env.movementBindings={MOVEFORWARD={"W"}}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.db.theme=="chocolate" and H.db.wrapped)
 H.db.layout="ansi"; H.db.mode="fixed"
 assert(H.put("F",1,{kind="spell",id=810}) and H.apply())

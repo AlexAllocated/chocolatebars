@@ -1,7 +1,7 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 
 local spec,config,shared=101,200,false
@@ -75,7 +75,7 @@ local far=false
 C_Spell.IsSpellUsable=function() return false,true end
 C_Spell.IsSpellInRange=function() return not far end
 
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="left"; H.db.hideBlizzardBars=false
 env.movementBindings.ACTIONBUTTON3={"F"}; env.event("UPDATE_BINDINGS")
 assert(H.assignAbility("F",1,{kind="spell",id=42}))

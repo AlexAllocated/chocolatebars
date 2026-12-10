@@ -1,6 +1,6 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for f in io.lines("HandCaster.toc") do if f:match("%.lua$") then assert(loadfile(f))("HandCaster",H) end end
+for f in io.lines("chocolatebars.toc") do if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end end
 
 local parent=CreateFrame("Frame",nil,UIParent)
 local names={"MainActionBar","MultiBarBottomLeft","MultiBarBottomRight","MultiBarRight","MultiBarLeft","MultiBar5","MultiBar6","MultiBar7"}
@@ -40,7 +40,7 @@ function UnregisterStateDriver(holder,state)
     assert(not env.combat and driver.frame==holder and state=="visibility")
     driver=nil
 end
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.db.hideBlizzardBars and env.slots[1].id==810)
 for _,name in ipairs(names) do assert(not _G[name]:IsVisible(),name) end
 for name,frame in pairs(extras) do assert(frame:IsVisible() and frame:GetParent()==UIParent,name) end

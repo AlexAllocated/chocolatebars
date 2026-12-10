@@ -1,7 +1,7 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 env.movementBindings={MOVEFORWARD={"W"},TOGGLEAUTORUN={"NUMLOCK","F9"},CUSTOM_VOICE={}}
 env.customBindings={CUSTOM_VOICE=true}
@@ -9,7 +9,7 @@ env.bags[0]={{itemID=77,stackCount=2,iconFileID=123}}
 C_EquipmentSet={GetEquipmentSetIDs=function() return {0} end,GetEquipmentSetInfo=function() return "Fishing",42,0,false end}
 function GetNumShapeshiftForms() return 1 end
 function GetShapeshiftFormInfo() return 3411,false,true,3411 end
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="left"; assert(H.put("F",1,{kind="spell",id=810})); assert(H.apply())
 H.openEditor("F",1)
 local E=H.editor

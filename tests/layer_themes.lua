@@ -1,7 +1,7 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-for file in io.lines("HandCaster.toc") do
-    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 local ui,E=H.ui,H.editor
 local function click(button) button.scripts.OnClick(button) end
@@ -41,7 +41,7 @@ local function checkView(v,id,name,wrapped)
 end
 env.movementBindings={MOVEFORWARD={"W"}}
 HandCasterDB={layout="ansi",mode="fixed",layerThemes={[3]="obsolete",[90]="ruby"},layerWrappers={[3]="wrong",[90]=false}}
-env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(not next(H.db.layerThemes) and not next(H.db.layerWrappers))
 local spell={kind="spell",id=810}
 assert(H.put("F",1,spell) and H.apply())
