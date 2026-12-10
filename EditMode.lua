@@ -4,6 +4,7 @@ H.editMode=edit
 
 local profiles=H.editProfiles
 local placement=profiles.placement
+local baseBottomInset=45 -- Blizzard's standard main action bar bottom inset, in UI units.
 H.minViewScale, H.maxViewScale, H.viewScaleStep = .5, 1.5, .05
 
 function H.viewPosition(v)
@@ -77,7 +78,9 @@ function H.positionBars(saveFallback)
         local p=placement(v.settings)
         local drag=v.drag
         local parent,side=byID[p.dockTo],p.dockSide
-        v.barX,v.barY,v.barScale=p.x*w,p.y*h,p.scale
+        v.barScale=p.scale
+        v.barX=p.x*w
+        v.barY=p.y=="BOTTOM" and baseBottomInset+v.root:GetHeight()*p.scale/2 or p.y*h
         if drag then
             parent,side=drag.target,drag.side
             v.barX,v.barY=drag.x,drag.y

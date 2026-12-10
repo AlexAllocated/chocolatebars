@@ -56,6 +56,8 @@ To exercise the actual Blizzard glow code offline, run `lua5.1 tests/spellbook.l
 
 ## Action bars and Edit Mode size
 
+On a fresh install, check that the Base bar is centered horizontally with its bottom edge 45 UI units above the screen edge. Change UI scale or resolution and check that the bottom inset holds. Move the bar in Edit Mode, reload, and check that it returns to your saved location.
+
 On a fresh or upgraded profile, enable ChocolateBars and verify that the main player bar and enabled multibars disappear. Choose **Show Blizzard bars** with ChocolateBars running, then hide them again. Disable ChocolateBars and check that previously disabled Blizzard bars stay disabled. With Blizzard bars hidden, take a multi-stop flight path. Check that Action Bar 1 stays hidden on boarding and after landing, and that the native early landing button lets you stop at the next flight point. Test a vehicle with its own abilities and exit control, then a quest extra action.
 
 Select a ChocolateBars view in Edit Mode. Change **Size** and check the percentage, center position, and clickable keys. With two bars, resize just one. Try Undo, switch layouts, and reload to check persistence.

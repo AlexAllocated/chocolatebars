@@ -14,7 +14,8 @@ local personal={layoutType=types.Character,layoutName="Raid"}
 local raw
 C_EditMode={GetLayouts=function() return raw end}
 HandCasterDB={layout="left",locked=false,positions={Raid={["left:dynamic"]={x=.42,y=.52}},
-    ["preset:1"]={["left:dynamic"]={x=.15,y=.25,scale=1.1}}}}
+    ["preset:1"]={["left:dynamic"]={x=.15,y=.25,scale=1.1}},
+    [3]={["left:dynamic"]={x=.5,y=.24,scale=1}}}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function view(fixed)
     for v in pairs(H.editMode.handles) do if v.root:IsShown() and env.legacyWidgetID(v)==fixed then return v end end
@@ -25,6 +26,9 @@ local function check(v,x,y,scale)
     local point=v.root.point
     assert(near(v.root:GetScale(),scale) and near(point[4]*scale,x*UIParent:GetWidth())
         and near(point[5]*scale,y*UIParent:GetHeight()),"incorrect position or scale")
+end
+local function checkBottomCenter(v)
+    check(v,.5,(45+v.root:GetHeight()/2)/UIParent:GetHeight(),1)
 end
 local function set(v,x,y,scale)
     H.saveViewPosition(v,x*UIParent:GetWidth(),y*UIParent:GetHeight())
@@ -43,10 +47,12 @@ H.openEditor(); H.editor.widgetTab.scripts.OnClick()
 local sizeSlider
 for _,f in ipairs(env.all) do if f.kind=="Slider" and f:GetParent()==H.editor.viewSliders then sizeSlider=f; break end end
 raw.activeLayout=5; env.event("EDIT_MODE_LAYOUTS_UPDATED")
-check(dynamic,.5,.24,1); assert(sizeSlider.value==1)
+checkBottomCenter(dynamic); assert(sizeSlider.value==1)
 set(dynamic,.7,.61,1.3); assert(H.char.positions.Raid["left:dynamic"].scale==1.3)
 raw.activeLayout=1; env.event("EDIT_MODE_LAYOUTS_UPDATED"); check(dynamic,.15,.25,1.1)
-raw.activeLayout=2; env.event("EDIT_MODE_LAYOUTS_UPDATED"); check(dynamic,.5,.24,1)
+-- A saved copy of the old default is still an explicit profile placement.
+raw.activeLayout=3; env.event("EDIT_MODE_LAYOUTS_UPDATED"); check(dynamic,.5,.24,1)
+raw.activeLayout=2; env.event("EDIT_MODE_LAYOUTS_UPDATED"); checkBottomCenter(dynamic)
 
 -- The engine omits presets, the manager prepends them. Specialization can
 -- switch the active profile before the manager's cached index is updated.

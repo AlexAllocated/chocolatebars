@@ -87,7 +87,9 @@ function H.openDB(account, character)
     return account,character
 end
 function H.defaultPosition(slot)
-    if not slot then return .5,.24 end
+    -- A free Base bar follows the bottom edge until the player places it.
+    -- Numbered slots keep their staggered positions, including legacy fixed bars.
+    if not slot then return .5,"BOTTOM" end
     return slot%2==1 and .29 or .71, .2+.19*(math.floor((slot-1)/2)%4)
 end
 local function makeWidget(id,slot,home,old)

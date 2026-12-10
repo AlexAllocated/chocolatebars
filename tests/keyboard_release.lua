@@ -9,6 +9,22 @@ assert(not H.layouts.tartarus and not H.familyLayouts.tartarus)
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.db.layout=="ansi" and H.live.layout==H.layouts.ansi and H.boundCount==0)
 assert(not H.db.inputs.tartarus and not H.db.views.tartarus)
+local base=next(H.editMode.handles)
+local function checkBottomCenter()
+    local root=base.root
+    local point,scale=root.point,root:GetScale()
+    assert(root:IsShown() and point[4]*scale==UIParent:GetWidth()/2)
+    assert(math.abs((point[5]-root:GetHeight()/2)*scale-45)<.00001)
+end
+checkBottomCenter()
+UIParent:SetSize(2560,1440); env.event("DISPLAY_SIZE_CHANGED")
+H.setViewScale(base.settings,1.25); checkBottomCenter()
+H.saveViewPosition(base,640,720)
+assert(base.barX==640 and base.barY==720)
+UIParent:SetSize(1440,900); env.event("DISPLAY_SIZE_CHANGED")
+assert(base.barX==360 and base.barY==450)
+H.resetEditPositions(); H.apply(); checkBottomCenter()
+H.setViewScale(base.settings,1)
 H.openEditor("F",1)
 local E=H.editor
 local function click(button) button.scripts.OnClick(button) end
@@ -27,10 +43,10 @@ local function choose(button,id)
     click(option)
     assert(H.db.layout==id and H.live.layout==H.layouts[id])
 end
-choose(E.device,"left")
+choose(E.device,"left"); checkBottomCenter()
 click(E.appearanceTab)
 assert(not E.palm)
-choose(E.appearanceDevice,"right")
+choose(E.appearanceDevice,"right"); checkBottomCenter()
 -- Each wrapped right cuff continues the stripe phase of its keyboard.
 H.selectTheme("peppermintbark")
 for _,id in ipairs(H.layoutOrder) do
@@ -71,4 +87,4 @@ for _,id in ipairs(H.layoutOrder) do
     assert(account.layout==id and account.views.tartarus==savedBars and account.inputs.tartarus.K1=="F9")
     assert(not env.overrides.F9)
 end
-print("Passed keyboard-only installation, both device menus, layout switching and saved keypad migration.")
+print("Passed keyboard-only installation, bottom-center placement, both device menus, layout switching and saved keypad migration.")
