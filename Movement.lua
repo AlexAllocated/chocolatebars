@@ -3,16 +3,16 @@ H.movement = {
     {"MOVEFORWARD","Forward","Fwd",direction=0}, {"MOVEBACKWARD","Backward","Back",direction=4},
     {"STRAFELEFT","Strafe left","SL",direction=6}, {"STRAFERIGHT","Strafe right","SR",direction=2},
     {"TURNLEFT","Turn left","TL",direction=6}, {"TURNRIGHT","Turn right","TR",direction=2},
-    {"JUMP","Jump / ascend","Jump",direction=0}, {"TOGGLEAUTORUN","Autorun","Run",direction=0},
+    {"JUMP","Jump / ascend","Jump",direction=0}, {"TOGGLEAUTORUN","Autorun","Run",utility=true},
     {"SITORSTAND","Sit / descend","Down",direction=4}, {"PITCHUP","Pitch up","Up",direction=0},
     {"PITCHDOWN","Pitch down","Down",direction=4}, {"MOVEANDSTEER","Move and steer","Fwd",direction=0},
-    {"TOGGLERUN","Run / walk","Run"}, {"FOLLOWTARGET","Follow target","Follow"},
+    {"TOGGLERUN","Run / walk","Run",utility=true}, {"FOLLOWTARGET","Follow target","Follow",utility=true},
 }
 H.moves = {}
 for _,move in ipairs(H.movement) do H.moves[move[1]]=move end
 
 local bits={SHIFT=1,CTRL=2,ALT=4}
-local function splitChord(chord)
+function H.splitChord(chord)
     local token,mask=chord:upper(),0
     while true do
         local modifier,rest=token:match("^([A-Z]+)%-(.+)$")
@@ -21,18 +21,58 @@ local function splitChord(chord)
     end
 end
 
-H.nativeMovement={}
-function H.refreshMovementBindings()
-    local current={}
-    for _,move in ipairs(H.movement) do
-        for _,chord in pairs({GetBindingKey(move[1])}) do
-            local token,layer=splitChord(chord)
-            current[token]=current[token] or {}
-            current[token][layer]=move[1]
+local function compactKeys(...)
+    local keys={}
+    for i=1,select("#",...) do
+        local key=select(i,...)
+        if key then keys[#keys+1]=key end
+    end
+    return keys
+end
+function H.commandKeys(command,context)
+    return compactKeys(GetBindingKey(command,nil,context))
+end
+
+-- GetBindingAction can fall back to a less specific chord. Confirm that the
+-- command owns this exact key in the saved set, excluding addon overrides.
+function H.nativeShortcut(token,layer,cache)
+    if not token then return end
+    local command=GetBindingAction(H.layers[layer].prefix:upper()..token,false)
+    if not command or command=="" then return end
+    local keys=cache and cache[command]
+    if not keys then
+        local context=C_KeyBindings.GetBindingContextForAction(command)
+        keys=H.commandKeys(command,context); keys.context=context
+        if cache then cache[command]=keys end
+    end
+    for i=1,#keys do
+        local key,n=H.splitChord(keys[i])
+        if key==token and n==layer then return keys[i],command,keys.context end
+    end
+end
+
+H.nativeBindings={}
+function H.refreshNativeBindings()
+    local tokens,current,cache={},{},{}
+    for _,key in ipairs(H.familyLayouts.keyboard.keys) do tokens[key.id]=true end
+    for _,family in pairs(H.db.inputs) do
+        if type(family)=="table" then
+            for _,token in pairs(family) do
+                if type(token)=="string" and not H.modKeys[token] then tokens[token]=true end
+            end
         end
     end
-    local prior=H.nativeMovement
-    H.nativeMovement=current
+    for token in pairs(tokens) do
+        for layer=1,#H.layers do
+            local _,command=H.nativeShortcut(token,layer,cache)
+            if command then
+                current[token]=current[token] or {}
+                current[token][layer]=command
+            end
+        end
+    end
+    local prior=H.nativeBindings
+    H.nativeBindings=current
     for token,layers in pairs(current) do
         if not prior[token] then return true end
         for n=1,#H.layers do if prior[token][n]~=layers[n] then return true end end
@@ -42,8 +82,12 @@ function H.refreshMovementBindings()
 end
 
 function H.baseMovement(record,token)
-    local native=H.nativeMovement[token]
-    return (record and record.move) or (native and native[1])
+    local explicit=record and H.moves[record.move]
+    if explicit and not explicit.utility then return record.move end
+    local native=H.nativeBindings[token]
+    local command=native and native[1]
+    local move=H.moves[command]
+    if move and not move.utility then return command end
 end
 
 -- A Base movement binding masks saved Base and stance abilities until the
@@ -54,8 +98,10 @@ function H.resolveRecords(layout,inputs,saved)
         local id=key.id
         local source=saved[id]
         local move=H.baseMovement(source,inputs[id])
-        if source or move then
-            local record={move=move}
+        local native=H.nativeBindings[inputs[id]]
+        if source or native then
+            local record={move=move,native=native}
+            if not move and source and H.moves[source.move] and H.moves[source.move].utility then record.utility=source.move end
             records[id]=record
             if source then
                 for n=1,#H.layers do
@@ -66,6 +112,7 @@ function H.resolveRecords(layout,inputs,saved)
                         if H.stanceNames[stance] then
                             record.stances=record.stances or {}
                             record.stances[stance]=variant
+                            if variant then record.hasStanceAction=true end
                         end
                     end
                 end
@@ -73,4 +120,14 @@ function H.resolveRecords(layout,inputs,saved)
         end
     end
     return records
+end
+
+
+-- A stance-specific route owns the Base chord even where the stance has an
+-- intentionally empty action. Do not advertise a native command on that route.
+function H.cellBinding(record,layer)
+    if not record or record[layer] or (layer==1 and (record.move or record.hasStanceAction)) then return end
+    local command=(layer==1 and record.utility) or (record.native and record.native[layer])
+    local move=H.moves[command]
+    if command and (not move or move.utility) then return command end
 end

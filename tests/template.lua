@@ -66,6 +66,7 @@ end
 -- Model the pre-existing F -> action-bar slot, dispatching the effective button
 -- through the exported template on both edges just as for a keyboard click.
 env.mods=0
+env.movementBindings.ACTIONBUTTON12={"F","F12"}
 env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
 H.db.layout="ansi"; assert(H.apply())
 env.slots[12]={kind="spell",id=99}
@@ -76,19 +77,22 @@ local function pressF(expected)
         for _,down in ipairs({true,false}) do
             SecureActionButton_OnClick(binding.target,binding.button,down,true,false)
         end
-    else
+    elseif GetBindingAction("F",false)=="ACTIONBUTTON12" then
         CastSpellByID(env.slots[12].id)
     end
-    assert(#results==prior+1 and results[#results].id==expected)
+    if expected then assert(#results==prior+1 and results[#results].id==expected)
+    else assert(#results==prior) end
     count=count+1
 end
 pressF(99)
 env.cursor={"spell",1,"spell",810}
 assert(H.receiveCursor("F",1)); assert(not env.cursor)
 for _,edge in ipairs({true,false}) do keydown=edge; pressF(810) end
-H.db.enabled=false; assert(H.apply()); pressF(99)
+H.db.enabled=false; assert(H.apply()); pressF(nil)
 H.db.enabled=true; assert(H.apply()); pressF(810)
-assert(H.put("F",1,nil)); assert(H.apply()); pressF(99)
+assert(H.assignAbility("F",1,nil)); pressF(nil)
+assert(GetBindingKey("ACTIONBUTTON12")=="F12")
+assert(SetBinding("F","ACTIONBUTTON12")); SaveBindings(GetCurrentBindingSet()); env.event("UPDATE_BINDINGS"); pressF(99)
 -- A roster with arbitrary spell IDs and a form in slot 2. When supplied, use
 -- the client's actual stance click handler; only the game engine is simulated.
 local forms={3401,3402}

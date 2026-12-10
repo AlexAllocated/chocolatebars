@@ -73,7 +73,9 @@ assert(env.overrides.R.target and not env.overrides["CTRL-SHIFT-R"])
 H.openEditor("R",4)
 env.cursor={"spell",0,0,812}; press(editorKey("R"),"OnReceiveDrag")
 assert(not env.cursor and env.overrides["CTRL-SHIFT-R"].target.attrs["*spell1"]==812)
-assert(H.put("R",4,nil) and H.apply() and not env.overrides["CTRL-SHIFT-R"])
+assert(H.assignAbility("R",4,nil))
+assert(not GetBindingKey("JUMP"))
+assert(env.overrides["CTRL-SHIFT-R"].target.attrs["*type1"]=="")
 
 -- Rejected pickups stay on the cursor for a second drop onto a legal destination.
 env.slots[12]=second; env.pick(12,{"action",12})
@@ -88,7 +90,7 @@ assert(not env.cursor and env.slots[12]==second and H.record("F")[1].id==812)
 assert(not H.transfer("F",1,"W",1,"move") and H.record("F")[1].id==812)
 press(E.layerChoice); press(E.menuRows[2])
 assert(E.choose.enabled and E.drop.enabled and E.dropName:GetText()=="Drop an ability")
-assert(not E.role.enabled and E.role.caption:GetText()=="Ability key"); normalKey(editorKey("W"))
+assert(E.choose.caption:GetText()=="Choose Mapping" and not E.role); normalKey(editorKey("W"))
 held(2); normalKey(tile("W",2)); normalKey(tile("D",2))
 env.cursor={"spell",0,0,810}; env.event("CURSOR_CHANGED"); press(tile("W",2).dropTarget)
 assert(H.record("W")[2].id==810 and not env.cursor and not tile("W",2).arrow:IsShown())
@@ -99,9 +101,10 @@ assert(H.transfer("F",1,"W",3,"copy") and H.apply())
 assert(env.overrides["CTRL-W"].target.attrs["*spell1"]==812)
 -- An exact modified movement binding on a Base movement key stays native until assigned.
 assert(H.put("D",3,first) and H.apply() and not env.overrides["SHIFT-D"])
-H.openEditor("D",2); press(E.choose); press(E.spellRows[1])
-assert(env.overrides["SHIFT-D"].target.attrs["*spell1"]==E.spellRows[1].spell.id and not env.overrides.D)
+H.openEditor("D",2); press(E.choose); press(E.mappingRows[1])
+assert(env.overrides["SHIFT-D"].target.attrs["*spell1"]==E.mappingRows[1].option.id and not env.overrides.D)
 assert(H.put("D",2,nil) and H.apply() and not env.overrides["SHIFT-D"] and env.overrides["CTRL-D"])
+assert(not GetBindingKey("STRAFELEFT"))
 
 -- Changing WoW's Forward binding masks a previously saved cast and restores the old key.
 local snapshot=H.live

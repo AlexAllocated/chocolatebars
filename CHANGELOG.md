@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.17-dev
+
+- Choose Mapping brings spells, macros, carried bag items and WoW key bindings into one searchable Settings picker. Movement commands use the same picker on keyboard and captured Tartarus inputs.
+- The HUD and editor show native command icons on their actual keys and layers. Dropping an ability permanently removes the replaced WoW shortcut. Base movement stays protected.
+- Picking a WoW command saves it to the active account or character binding set. Commands with two shortcuts let you choose which one to replace.
+
 ## 0.2.16-dev
 
 - Pressed keys sink into the keyboard or Tartarus housing. Icons, cooldowns, arrows and legends follow the stroke. The simplified keycaps also show a recessed face when device artwork is hidden.

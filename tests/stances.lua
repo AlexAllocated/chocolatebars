@@ -58,7 +58,7 @@ assert(E.stanceChoice:IsShown() and E.stanceChoice.caption:GetText()=="Bear Form
 assert(E.selectedAction.id==812 and E.dropHint:GetText()=="Stance override")
 menu(E.stanceChoice,"Cat Form")
 assert(E.selectedAction.id==810 and E.dropHint:GetText()=="Uses default Base")
-H.openSpellPicker(); press(E.spellRows[2])
+H.openMappingPicker(); press(E.mappingRows[2])
 assert(H.record("F").stances[cat].id==812)
 menu(E.more,"Remove ability")
 assert(H.record("F").stances[cat]==false and not E.selectedAction)

@@ -45,14 +45,14 @@ function H.dropAbilityOn(tile,releaseLayer)
     local stance=layer==1 and (tile.fixedLayer and tile.displayStance or H.currentStance()) or 0
     if from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
     local ok,why=H.canAssign(layout,inputs,records,from.id,from.layer)
-    if ok then ok,why=H.transfer(from.id,from.layer,tile.key.id,layer,"swap",from.stance,stance) end
     if ok then
-        local applied,err=H.apply()
+        ok,why=H.transferAbility(from.id,from.layer,tile.key.id,layer,"swap",from.stance,stance)
+    end
+    if ok then
         local swapped=H.cellAction(H.record(from.id),from.layer,from.stance)~=nil
         local verb=swapped and "Swapped" or "Moved"
         local function cell(id,n,form) return H.layerName(n,form).." "..layout.byID[id].label end
-        why=applied and (verb.." "..cell(from.id,from.layer,from.stance)..(swapped and " with " or " to ")..cell(tile.key.id,layer,stance)..".") or tostring(err)
-        ok=applied
+        why=verb.." "..cell(from.id,from.layer,from.stance)..(swapped and " with " or " to ")..cell(tile.key.id,layer,stance).."."
         H.refreshEditor()
     end
     H.feedback(why,ok)

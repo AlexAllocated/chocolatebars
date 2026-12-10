@@ -66,7 +66,7 @@ local function start()
     H.started=true
     H.reindexMacros()
     H.refreshForms()
-    H.refreshMovementBindings()
+    H.refreshNativeBindings()
     H.watchPickups()
     H.watchCooldownNumbers()
     registerCommands()
@@ -99,15 +99,15 @@ local function onEvent(_,event,name)
             if name=="player" then H.queueLayoutRefresh() end
         elseif event=="CURSOR_CHANGED" then H.cursorChanged()
         elseif event=="UPDATE_BINDINGS" then
-            if H.refreshMovementBindings() then H.apply(); H.refreshEditor() end
+            if H.refreshNativeBindings() then H.apply(); H.refreshEditor() end
         elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(false); H.refreshSpellBook()
         elseif event=="PLAYER_REGEN_DISABLED" then
-            H.setArranging(false); H.cancelCapture(); H.endEditing()
+            H.refreshMappingPicker(event); H.setArranging(false); H.cancelCapture(); H.endEditing()
         elseif event=="PLAYER_REGEN_ENABLED" then
             H.refreshDropTargets(true)
             if H.pending then H.apply(); H.editor.notice="Combat ended. Settings applied."; H.refreshEditor() end
         elseif event=="UPDATE_SHAPESHIFT_FORM" or event=="UPDATE_SHAPESHIFT_FORMS" or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then
-            if event=="PLAYER_ENTERING_WORLD" then H.refreshMovementBindings(); H.queueLayoutRefresh() end
+            if event=="PLAYER_ENTERING_WORLD" then H.refreshNativeBindings(); H.queueLayoutRefresh() end
             local rosterChanged=H.refreshForms()
             if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
             refreshSoon(true,true)
@@ -117,10 +117,11 @@ local function onEvent(_,event,name)
             if not macroQueued then
                 macroQueued=true
                 C_Timer.After(0,function()
-                    macroQueued=false; H.reindexMacros(); H.apply(); H.refreshEditor()
+                    macroQueued=false; H.reindexMacros(); H.apply(); H.refreshEditor(); H.refreshMappingPicker("UPDATE_MACROS")
                 end)
             end
         else refreshSoon() end
+        if event~="UPDATE_MACROS" and event~="PLAYER_REGEN_DISABLED" then H.refreshMappingPicker(event) end
     end
 end
 frame:SetScript("OnEvent",onEvent)

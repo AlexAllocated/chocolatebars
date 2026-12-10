@@ -8,7 +8,9 @@ HandCaster places your abilities on a rendered Tartarus V2 or ANSI keyboard. The
 2. On Tartarus, right-click the assigned HUD key, choose **Bind input** in Settings and press the physical control to capture its signal. On a keyboard, use this option when you want a different input from the key shown.
 3. Select **Shift** in the layer menu and assign a second ability. Hold Shift in gameplay to see that assignment. A mouse programmed to emit Shift works the same way.
 
-**Choose spell** opens a searchable list of active, learned spells inside Blizzard Settings. This works without dragging or opening the spellbook. Spellbook spells, bag items and uniquely named macros can also be dropped on the HUD, the settings diagram or the assignment card. A reserved movement or modifier key will explain why it cannot receive an ability.
+In **Settings → AddOns → HandCaster → Controls**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, or **Key Bindings** for WoW commands. A command such as Autorun or Sheathe/Unsheathe saves directly to your active WoW binding set and works with HandCaster disabled. On Tartarus you can capture the physical input directly from the Key Bindings tab.
+
+You can also drop a spell, bag item, or uniquely named macro onto the HUD or the Settings diagram. A successful assignment permanently clears any existing WoW shortcut on that exact key and modifier combination. Clearing the ability leaves the shortcut empty. To restore a command, assign it explicitly in Blizzard Keybindings or the **Key Bindings** tab. A second key bound to the same command keeps working.
 
 ## Assign a stance-specific Base key
 
@@ -24,7 +26,7 @@ Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and 
 
 To rearrange abilities on the HUD, click the two-arrow **Arrange abilities** icon beside the device title. Left-drag an ability onto an empty key to move it, or onto another ability to swap them. In a changing view, start dragging on the source layer, then hold or release modifiers before dropping on the destination. In separate layer views, drag directly between the two views. Click the gold checkmark to resume casting by mouse. You can also drag between keys on the Settings diagram.
 
-**Controls** selects the device, layer and physical control. Use the control type menu for native movement. **Options** contains copy, move, swap, remove and reset operations. To transfer an assignment, choose the operation, select a destination key and layer, then apply it.
+**Controls** selects the device, layer and physical control. To assign movement, use **Choose Mapping → Key Bindings**. Controls with a movement override from an earlier version retain it. **Options → Use WoW binding** releases that override. **Options** contains copy, move, swap, remove and reset operations. To transfer an assignment, choose the operation, select a destination key and layer, then apply it.
 
 **Appearance** controls the layer presentation, artwork, optional palm rest, size and opacity. To move a view, open **Esc → Edit Mode** or **Move in Edit Mode**. In Edit Mode, drag anywhere on the HandCaster device to position the view. During gameplay, clicking the device title opens HandCaster settings. Separate layer views can each be moved and scaled. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected view in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size are saved per device and view in the active Blizzard Edit Mode profile. Switching profiles, including through a specialization change, restores that profile’s placements. Closing Edit Mode keeps your edits.
 
@@ -36,7 +38,7 @@ On Base, HandCaster shows directional arrows on your WoW movement keys and prote
 
 While HandCaster is enabled, the Blizzard spellbook highlights eligible spells missing from both the visible HUD and visible Blizzard action buttons. A changing HUD counts the layer currently on screen. In separate layer mode, every shown layer counts. Spells on hidden Blizzard bars, other action-bar pages or the other keyboard half can still glow.
 
-A keyboard ability uses the key's own letter or digit unless you capture a different input. Ordinary ability keys reserve all eight combinations, with empty layers silent. Device input mappings are account-wide and ability assignments are character-specific. Binding a key to movement in WoW temporarily hides its saved Base ability. Changing the movement binding back restores that ability.
+A keyboard ability uses the key's own letter or digit unless you capture a different input. Each layer shows the icon of its exact WoW shortcut, including Autorun, Sheathe/Unsheathe, Toggle UI, bags, maps and targeting commands. Hover a shortcut to see its Blizzard name. A mapped ability takes precedence on its layer. Device input mappings are account-wide and ability assignments are character-specific. Binding a key to movement in WoW temporarily hides its saved Base ability. Changing the movement binding back restores that ability.
 
 ## Development
 
@@ -49,6 +51,8 @@ lua5.1 tests/test.lua
 lua5.1 tests/interactions.lua
 lua5.1 tests/blizzard_bars.lua
 lua5.1 tests/movement.lua
+lua5.1 tests/native_bindings.lua
+lua5.1 tests/mapping_picker.lua
 lua5.1 tests/key_feedback.lua
 lua5.1 tests/arrange.lua
 lua5.1 tests/spellbook.lua

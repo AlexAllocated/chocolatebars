@@ -1,63 +1,207 @@
 local _,H=...
 local E,ui=H.editor,H.ui
-local pageSize=7
+local pageSize=6
+
+local function bagItems()
+    local rows,seen={},{}
+    local last=NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS
+    for bag=0,last do
+        for slot=1,C_Container.GetContainerNumSlots(bag) do
+            local info=C_Container.GetContainerItemInfo(bag,slot)
+            if info and info.itemID then
+                local row=seen[info.itemID]
+                if not row then
+                    local name=C_Item.GetItemNameByID(info.itemID)
+                    if not name and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(info.itemID) end
+                    row={id=info.itemID,name=name or ("Item "..info.itemID),icon=info.iconFileID,quantity=0}
+                    seen[info.itemID]=row; rows[#rows+1]=row
+                end
+                row.quantity=row.quantity+(info.stackCount or 1)
+            end
+        end
+    end
+    for _,row in ipairs(rows) do row.detail=row.quantity.." in bags" end
+    return rows
+end
+
+local function keyBindings()
+    local rows={}
+    for i=1,GetNumBindings() do
+        local command,category,first,second=GetBinding(i)
+        if command and command~="" then
+            local custom=C_KeyBindings.GetCustomBindingType(i)
+            local keys=first and (second and first.." / "..second or first) or second or ""
+            rows[#rows+1]={id=command,name=GetBindingName(command),group=_G[category or ""] or category,
+                detail=custom and "Use WoW Keybindings" or keys~="" and keys or "Unbound",disabled=custom~=nil}
+        end
+    end
+    return rows
+end
+
+local types={
+    {id="spell",name="Spells",search="Search learned spells",empty="No learned spells",load=H.learnedSpells},
+    {id="macro",name="Macros",search="Search macros",empty="No macros",load=H.availableMacros},
+    {id="item",name="Bag Items",search="Search items in your bags",empty="No items in your bags",load=bagItems},
+    {id="binding",name="Key Bindings",search="Search WoW commands, categories or shortcuts",empty="No key bindings",load=keyBindings},
+}
+
 local function update()
-    local list={}
     local query=(E.search:GetText() or ""):lower()
-    for _,spell in ipairs(E.catalog) do
-        local text=(spell.name.." "..(spell.detail or "").." "..spell.group):lower()
-        if query=="" or text:find(query,1,true) then list[#list+1]=spell end
+    local list={}
+    for _,row in ipairs(E.catalog) do
+        local text=table.concat({row.name,row.detail or "",row.group or "",tostring(row.id)}," "):lower()
+        if query=="" or text:find(query,1,true) then list[#list+1]=row end
     end
     local pages=math.max(1,math.ceil(#list/pageSize))
-    E.spellPage=math.min(E.spellPage,pages)
-    for i,b in ipairs(E.spellRows) do
-        local spell=list[(E.spellPage-1)*pageSize+i]
-        b.spell=spell; b:SetShown(spell~=nil)
-        if spell then b.icon:SetTexture(spell.icon); b.name:SetText(spell.name); b.rank:SetText(spell.detail) end
+    E.mappingPage=math.min(E.mappingPage,pages)
+    for i,b in ipairs(E.mappingRows) do
+        local row=list[(E.mappingPage-1)*pageSize+i]
+        b.option=row; b:SetShown(row~=nil)
+        if row then
+            if E.mappingType.id=="binding" then H.showBindingIcon(b.icon,row.id)
+            else b.icon:SetTexture(row.icon or 134400); b.icon:SetTexCoord(.07,.93,.07,.93) end
+            b.name:SetText(row.name); b.detail:SetText(row.detail)
+            b:SetEnabled(not row.disabled and not E.inputError)
+        end
     end
-    E.previous:SetEnabled(E.spellPage>1); E.next:SetEnabled(E.spellPage<pages)
-    E.pageText:SetText(#list==0 and "No learned spells match." or ("%d spells - Page %d of %d"):format(#list,E.spellPage,pages))
+    E.previous:SetEnabled(E.mappingPage>1); E.next:SetEnabled(E.mappingPage<pages)
+    local noResults=query~="" and "No matches. Try another search." or E.mappingType.empty.."."
+    E.pageText:SetText(#list==0 and noResults or ("%d results   /   %d of %d"):format(#list,E.mappingPage,pages))
 end
-local function assign(b)
-    if not b.spell then return end
-    local ok,why=H.put(E.id,E.layer,{kind="spell",id=b.spell.id},H.editorStance())
-    if ok then
-        E.picker:Hide(); E.notice=H.changed().."  "..b.spell.name
-    else E.notice=why; E.picker:Hide() end
-    H.refreshEditor()
+
+local function reload()
+    E.catalog=E.mappingType.load()
+    table.sort(E.catalog,function(a,b)
+        if a.name~=b.name then return a.name<b.name end
+        if a.id~=b.id then return a.id>b.id end
+        return (a.group or "")<(b.group or "")
+    end)
+    update()
 end
+
+local function selectType(t)
+    E.mappingType=t; E.mappingPage=1; E.slotPrompt:Hide()
+    for i,tab in ipairs(E.mappingTabs) do tab:Tone(types[i]==t) end
+    E.inputError=nil
+    local target=E.mappingTarget
+    local hint=""
+    if t.id=="binding" then
+        local _,why=H.nativeMappingInput(target.id,target.layer)
+        E.inputError=why
+        local stances=target.layer==1 and H.record(target.id).stances
+        hint=why or (stances and next(stances) and "Saves in WoW and replaces Base and its stance overrides."
+            or "Saves in WoW Keybindings and works with HandCaster disabled.")
+    elseif t.id=="macro" then hint="Account and character macros"
+    elseif t.id=="item" then hint="Items in your backpack and equipped bags"
+    else hint="Active spells learned by this character" end
+    local _,inputs=H.current()
+    local canCapture=t.id=="binding" and E.inputError and not inputs[target.id] and
+        (H.layouts[target.layout].family=="tartarus" or inputs[target.id]==false)
+    E.bindInput:SetShown(not not canCapture)
+    if canCapture then hint="Capture the physical input for this shortcut." end
+    E.pickerHint:SetText(hint)
+    E.placeholder:SetText(t.search)
+    E.catalog={}; E.search:SetText(""); E.placeholder:Show()
+    reload(); E.search:SetFocus()
+end
+
+local function assign(row,replace)
+    if not row or row.disabled or E.inputError then return end
+    if InCombatLockdown() then E.picker:Hide(); return end
+    local target,t=E.mappingTarget,E.mappingType
+    if target.layout~=H.db.layout then E.picker:Hide(); return end
+    local ok,why,slots
+    if t.id=="binding" then
+        ok,why,slots=H.assignNative(target.id,target.layer,row.id,replace)
+    elseif t.id=="macro" and not H.macro(row.id) then why="This macro was renamed, removed or has a duplicate name."
+    else
+        if t.id=="item" then
+            local carried=false
+            for _,item in ipairs(bagItems()) do if item.id==row.id then carried=true; break end end
+            if not carried then why="This item is no longer in your bags." end
+        end
+        if not why then ok,why=H.assignAbility(target.id,target.layer,{kind=t.id,id=row.id},target.stance) end
+    end
+    if slots then
+        E.replaceRow=row; E.replaceTitle:SetText(row.name)
+        for i,button in ipairs(E.replaceButtons) do button.key=slots[i]; button:Label("Replace "..slots[i]) end
+        E.search:ClearFocus(); E.slotPrompt:Show()
+    elseif ok then
+        E.picker:Hide()
+        E.notice=t.id=="binding" and why or (row.name.." assigned to "..target.label..".")
+        H.refreshEditor()
+    else
+        E.slotPrompt:Hide(); reload(); E.pickerHint:SetText(why or "Could not save the mapping.")
+    end
+end
+
 local function build()
     local f=CreateFrame("Frame",nil,E.body); E.picker=f
     f:SetAllPoints(); f:SetFrameLevel(E.body:GetFrameLevel()+48); f:EnableMouse(true)
     ui.rect(f,0,0,720,474,{.035,.035,.04,.92})
-    local card=ui.box(f,104,10,512,453,ui.deep)
-    E.pickerTitle=ui.text(card,16,11,380,32,20,ui.gold)
-    ui.button(card,406,14,88,27,"Close",function() f:Hide() end,"quiet")
-    local field=ui.box(card,16,53,480,34,ui.surface)
+    local card=ui.box(f,72,7,576,460,ui.deep)
+    ui.text(card,16,9,200,35,20,ui.gold,"Choose Mapping")
+    E.pickerTitle=ui.text(card,219,10,243,33,14,ui.ink,"","RIGHT")
+    ui.button(card,474,12,86,28,"Close",function() f:Hide() end,"quiet")
+    E.mappingTabs={}
+    for i,t in ipairs(types) do
+        E.mappingTabs[i]=ui.button(card,16+(i-1)*137,52,133,30,t.name,function() selectType(t) end)
+    end
+    E.pickerHint=ui.text(card,16,84,544,25,12,ui.muted)
+    E.bindInput=ui.button(card,448,84,112,24,"Bind input",function()
+        H.captureForMapping(function() H.openMappingPicker("binding") end)
+    end,"quiet")
+    local field=ui.box(card,16,111,544,32,ui.surface)
     E.search=CreateFrame("EditBox",nil,field); E.search:SetAutoFocus(false)
     E.search:SetPoint("TOPLEFT",11,-2); E.search:SetPoint("BOTTOMRIGHT",-9,2)
     E.search:SetFontObject(GameFontHighlight); E.search:SetMaxLetters(72)
-    E.placeholder=ui.text(field,12,0,438,34,13,ui.muted,"Search learned spells")
-    E.search:SetScript("OnTextChanged",function(self) E.placeholder:SetShown(self:GetText()==""); E.spellPage=1; update() end)
+    E.placeholder=ui.text(field,12,0,519,32,13,ui.muted)
+    E.search:SetScript("OnTextChanged",function(self)
+        E.placeholder:SetShown(self:GetText()==""); E.mappingPage=1; update()
+    end)
     E.search:SetScript("OnEscapePressed",function() f:Hide() end)
-    E.search:SetScript("OnEnterPressed",function() if E.spellRows[1].spell then assign(E.spellRows[1]) end end)
-    E.spellRows={}
+    E.search:SetScript("OnEnterPressed",function() if not E.slotPrompt:IsShown() then assign(E.mappingRows[1].option) end end)
+    E.mappingRows={}
     for i=1,pageSize do
-        local b=ui.button(card,16,97+(i-1)*42,480,39,"",assign,"quiet")
-        b.icon=b:CreateTexture(nil,"ARTWORK"); b.icon:SetPoint("LEFT",5,0); b.icon:SetSize(30,30); b.icon:SetTexCoord(.07,.93,.07,.93)
-        b.name=ui.text(b,45,1,270,36,14,ui.ink); b.rank=ui.text(b,319,1,150,36,12,ui.muted,"","RIGHT")
-        E.spellRows[i]=b
+        local b=ui.button(card,16,153+(i-1)*43,544,40,"",function(self) assign(self.option) end,"quiet")
+        b.icon=b:CreateTexture(nil,"ARTWORK"); b.icon:SetPoint("LEFT",6,0); b.icon:SetSize(30,30)
+        b.name=ui.text(b,45,1,318,38,14,ui.ink)
+        b.detail=ui.text(b,367,1,165,38,12,ui.muted,"","RIGHT")
+        E.mappingRows[i]=b
     end
-    E.pageText=ui.text(card,16,402,251,33,12,ui.muted)
-    E.previous=ui.button(card,299,405,88,28,"Previous",function() E.spellPage=E.spellPage-1; update() end)
-    E.next=ui.button(card,397,405,88,28,"Next",function() E.spellPage=E.spellPage+1; update() end)
-    f:SetScript("OnHide",function() E.search:ClearFocus() end)
+    E.pageText=ui.text(card,16,417,324,29,12,ui.muted)
+    E.previous=ui.button(card,360,419,96,28,"Previous",function() E.mappingPage=E.mappingPage-1; update() end)
+    E.next=ui.button(card,464,419,96,28,"Next",function() E.mappingPage=E.mappingPage+1; update() end)
+    local prompt=CreateFrame("Frame",nil,card); E.slotPrompt=prompt
+    prompt:SetAllPoints(); prompt:SetFrameLevel(card:GetFrameLevel()+10); prompt:EnableMouse(true)
+    ui.rect(prompt,0,0,576,460,{.035,.035,.04,.94})
+    local dialog=ui.box(prompt,63,147,450,155,ui.deep)
+    E.replaceTitle=ui.text(dialog,16,12,320,30,18,ui.gold)
+    ui.text(dialog,16,52,418,35,14,ui.ink,"Both shortcuts are in use. Which one should this key replace?")
+    E.replaceButtons={}
+    for i=1,2 do
+        E.replaceButtons[i]=ui.button(dialog,16+(i-1)*213,103,205,32,"",function(self) assign(E.replaceRow,self.key) end)
+    end
+    ui.button(dialog,347,14,86,27,"Back",function() prompt:Hide(); E.search:SetFocus() end,"quiet")
+    prompt:Hide()
+    f:SetScript("OnHide",function() E.search:ClearFocus(); prompt:Hide() end)
 end
-function H.openSpellPicker()
-    if InCombatLockdown() then E.notice="Choose a learned spell after combat."; H.refreshEditor(); return end
+
+function H.openMappingPicker(kind)
+    if InCombatLockdown() then E.notice="Choose a mapping after combat."; H.refreshEditor(); return end
     if not E.picker then build() end
-    E.catalog=H.learnedSpells(); E.spellPage=1
     local layout=H.layouts[H.db.layout]
-    E.pickerTitle:SetText("Choose spell / "..ui.controlName(layout.byID[E.id],layout.family))
-    E.picker:Show(); E.search:SetText(""); E.search:SetFocus(); update()
+    local stance=H.editorStance()
+    local label=ui.controlName(layout.byID[E.id],layout.family).." / "..H.layerName(E.layer,stance)
+    E.mappingTarget={id=E.id,layer=E.layer,stance=stance,layout=H.db.layout,label=label}
+    E.pickerTitle:SetText(label); E.picker:Show()
+    selectType(kind=="binding" and types[4] or types[1])
+end
+
+local events={BAG_UPDATE_DELAYED="item",GET_ITEM_INFO_RECEIVED="item",UPDATE_MACROS="macro",
+    UPDATE_BINDINGS="binding",SPELLS_CHANGED="spell",UPDATE_SHAPESHIFT_FORMS="spell"}
+function H.refreshMappingPicker(event)
+    if not E.picker or not E.picker:IsVisible() then return end
+    if event=="PLAYER_REGEN_DISABLED" then E.picker:Hide(); return end
+    if E.mappingType.id==events[event] then reload() end
 end

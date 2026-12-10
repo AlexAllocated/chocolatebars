@@ -153,25 +153,29 @@ function H.placeTile(b,deck,k,size)
     b:Show()
 end
 
-function H.styleTile(b,action,command,selected,lit)
+function H.styleTile(b,action,command,selected,lit,binding)
     local move=H.moves[command]
     b.displayMove=move
+    b.displayBinding=binding
     b.rim:SetShown((selected or lit) and not b.wide)
     b.wideRim:SetShown((selected or lit) and b.wide)
     local direction
-    if move then direction=move.direction elseif not action and b.displayLayer==1 then direction=b.dir end
-    if direction then H.ui.setDirection(b.arrow,direction) end
-    b.arrow:SetShown(direction~=nil); b.legend:SetShown(move~=nil or direction==nil)
+    if move then direction=move.direction elseif not action and not binding and b.displayLayer==1 then direction=b.dir end
+    if binding then H.showBindingIcon(b.arrow,binding)
+    elseif direction then
+        b.arrow:SetTexture(media.."Directions"); H.ui.setDirection(b.arrow,direction)
+    end
+    b.arrow:SetShown(direction~=nil or binding~=nil); b.legend:SetShown(move~=nil or direction==nil)
     b.cap:SetShown(not b.baked and not b.depressed)
     b.cap:SetVertexColor(unpack(move and {.70,.94,.91} or {1,1,1}))
     b.legend:ClearAllPoints()
-    if action or move then b.legend:SetPoint("BOTTOMLEFT",4,2)
+    if action or move or binding then b.legend:SetPoint("BOTTOMLEFT",4,2)
     else b.legend:SetPoint("CENTER",0,1) end
     b.legend:SetTextColor(unpack(selected and H.ui.gold or action and H.ui.ink or {.79,.78,.75}))
     b.legendPlate:ClearAllPoints()
-    if b.wheel and not action and not move then b.legendPlate:SetPoint("CENTER")
+    if b.wheel and not action and not move and not binding then b.legendPlate:SetPoint("CENTER")
     else b.legendPlate:SetPoint("BOTTOMLEFT",2,2) end
-    b.legendPlate:SetShown(action~=nil or move~=nil or b.wheel)
+    b.legendPlate:SetShown(action~=nil or move~=nil or binding~=nil or b.wheel)
     b.symbol:SetText(move and not direction and move[3] or "")
 end
 
@@ -212,13 +216,13 @@ local function tooltip(b)
     local a = b.displayAction
     if a and a.kind=="spell" then GameTooltip:SetSpellByID(b.displaySpellID or a.id)
     elseif a and a.kind=="item" then GameTooltip:SetItemByID(a.id)
-    else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or b.key.label) end
+    else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or (b.displayBinding and GetBindingName(b.displayBinding)) or b.key.label) end
     local input = H.live.inputs[b.key.id] or "Unmapped"
     GameTooltip:AddLine(b.key.label.."  /  "..input.."  /  "..H.layerName(b.displayLayer,b.displayStance),.55,.85,.8)
     if b.key.pair and input=="Unmapped" then
         GameTooltip:AddLine("Paired direction when the device sends both cardinals.",.78,.8,.8,true)
     end
-    GameTooltip:AddLine(b.displayMove and "Movement protected. Right-click to edit." or "Drop an action here. Right-click to edit.",.82,.74,.58)
+    GameTooltip:AddLine(b.displayMove and "Movement protected. Right-click to edit." or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.",.82,.74,.58)
     GameTooltip:Show()
 end
 function H.makeDeviceArt(deck)
@@ -273,7 +277,7 @@ local function paintTile(b,layer,stance,force)
     local mod=H.modKeys[input or ""] or (not input and b.key.role)
     local mask=layer-1
     local on=mod=="SHIFT" and mask%2==1 or mod=="CTRL" and math.floor(mask/2)%2==1 or mod=="ALT" and mask>=4
-    H.styleTile(b,a,layer==1 and r and r.move,false,on)
+    H.styleTile(b,a,layer==1 and r and r.move,false,on,H.cellBinding(r,layer))
 end
 function H.refreshHUD(force)
     if not H.live then return end

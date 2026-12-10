@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from finish_media import main as finish_media
+from binding_icons import bake as bake_binding_icons
 
 root=Path(__file__).resolve().parents[1]
 assets={"tartarus":("TartarusV2",(1024,1024)),"ansi":("TypingKeysFull",(1024,512)),
@@ -39,3 +40,4 @@ with tempfile.TemporaryDirectory(prefix="handcaster-render-") as folder:
             feather_cells(image,layouts[name.removesuffix("Down")])
         image.save(root/"Media"/(target+".tga"))
 finish_media()
+bake_binding_icons()

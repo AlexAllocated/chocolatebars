@@ -111,7 +111,7 @@ function H.effectiveInputs(layout, configured, records)
         for _, key in ipairs(keyboard.keys) do
             local id = key.id
             local r=records[id]
-            local used=H.baseMovement(r,id) or H.hasActions(r)
+            local used=H.nativeBindings[id] or (r and r.move) or H.hasActions(r)
             if configured[id] == nil and used and not inputOwner(keyboard, configured, id) then
                 inputs[id] = id
             end
@@ -134,7 +134,7 @@ function H.canAssign(layout, inputs, records, id, layer)
     end
     return true
 end
-local function continuousWheel(input,command)
+function H.continuousWheel(input,command)
     return (input=="MOUSEWHEELUP" or input=="MOUSEWHEELDOWN") and command
         and command~="TOGGLEAUTORUN" and command~="TOGGLERUN" and command~="FOLLOWTARGET" and command~="JUMP"
 end
@@ -143,7 +143,7 @@ function H.map(id,input)
     if not layout.byID[id] then return nil,"Unknown control." end
     if input then
         if input == "BUTTON1" or input == "BUTTON2" then return nil,"Primary mouse buttons are reserved for interacting with WoW." end
-        if continuousWheel(input,H.record(id).move) then return nil,"Held movement needs a key or button with a release event." end
+        if H.continuousWheel(input,H.record(id).move) then return nil,"Held movement needs a key or button with a release event." end
         local mod = H.modKeys[input]
         if mod and (H.hasActions(H.record(id)) or H.record(id).move) then return nil,"Clear assignments before choosing a modifier input." end
         if not mod then
@@ -161,6 +161,7 @@ function H.map(id,input)
         input = false
     end
     inputs[id] = input
+    H.refreshNativeBindings()
     return true
 end
 function H.put(id,layer,action,stance)
@@ -174,6 +175,7 @@ function H.put(id,layer,action,stance)
     local scoped=layer==1 and stance and stance~=0
     if scoped and not H.stanceNames[stance] then return nil,"This stance is no longer available." end
     local record=tableAt(records,id)
+    if action and layer==1 and H.moves[record.move] and H.moves[record.move].utility then record.move=nil end
     if scoped then
         tableAt(record,"stances")[stance]=action or false
     else
@@ -185,7 +187,7 @@ function H.setMovement(id,command)
     local layout, inputs = H.current()
     if not layout.byID[id] or (command and not H.moves[command]) then return nil,"Unknown movement command." end
     local r = H.record(id)
-    if continuousWheel(inputs[id],command) then return nil,"Held movement needs a key or button with a release event." end
+    if H.continuousWheel(inputs[id],command) then return nil,"Held movement needs a key or button with a release event." end
     if command then
         if hasStanceAction(r) or H.modKeys[inputs[id]] then return nil,"Clear stance abilities or choose a non-modifier input first." end
         if r[1] then return nil,"Clear the ability on Base before assigning movement." end
@@ -224,15 +226,15 @@ function H.bindingPlan(layout,inputs,records)
     for _, k in ipairs(layout.keys) do
         local token,r = inputs[k.id],records[k.id]
         if token and not H.modKeys[token] and r then
-            local native=H.nativeMovement[token]
+            local native=r.native
             local hasActions=H.hasActions(r)
             for n,layer in ipairs(H.layers) do
-                local move=n==1 and r.move or nil
-                local nativeMove=native and native[n]
+                local move=n==1 and (r.move or (not r[1] and not r.hasStanceAction and r.utility)) or nil
+                local nativeCommand=native and native[n]
                 -- Leave empty movement chords to WoW. Ordinary ability keys
                 -- still consume their empty layers so Base casts cannot leak through.
-                local bindAbility=hasActions and not move and (r[n] or (not r.move and not nativeMove))
-                if (move and move~=nativeMove) or bindAbility then
+                local bindAbility=hasActions and not move and (r[n] or (n==1 and r.hasStanceAction) or (not r.move and not nativeCommand))
+                if (move and move~=nativeCommand) or bindAbility then
                     plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[n],stances=n==1 and r.stances or nil}
                 end
             end

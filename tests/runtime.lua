@@ -179,10 +179,71 @@ function geterrorhandler() return function(why) error(why,2) end end
 function ClearOverrideBindings(_) assert(not env.combat); wipe(env.overrides) end
 function SetOverrideBinding(_,_,key,cmd) assert(not env.combat); env.overrides[key]={move=cmd} end
 function SetOverrideBindingClick(_,_,key,name,button) assert(not env.combat); env.overrides[key]={target=_G[name],button=button} end
-function SetBinding() error("persistent binding mutation") end
-function SaveBindings() error("persistent binding mutation") end
-function GetBindingKey(command) return unpack((env.movementBindings or {})[command] or {}) end
-function GetBindingAction() error("native binding read") end
+env.movementBindings={}
+env.bindingSet=1
+env.savedBindings={}
+local function normalized(key)
+    local alt,ctrl,shift=false,false,false
+    while true do
+        local mod,rest=key:match("^([A-Z]+)%-(.+)$")
+        if mod=="ALT" then alt=true elseif mod=="CTRL" then ctrl=true elseif mod=="SHIFT" then shift=true else break end
+        key=rest
+    end
+    return (alt and "ALT-" or "")..(ctrl and "CTRL-" or "")..(shift and "SHIFT-" or "")..key
+end
+local bindingNames={}
+function GetNumBindings()
+    wipe(bindingNames)
+    for name in pairs(env.movementBindings) do bindingNames[#bindingNames+1]=name end
+    table.sort(bindingNames); return #bindingNames
+end
+function GetBinding(i)
+    local name=bindingNames[i]
+    return name,"BINDING_HEADER_MISC",unpack(env.movementBindings[name])
+end
+function GetBindingKey(command) return unpack(env.movementBindings[command] or {}) end
+function GetBindingAction(key,overrides,context)
+    assert(overrides==false)
+    local wanted=normalized(key)
+    local function find(ctx)
+        for command,keys in pairs(env.movementBindings) do
+            if C_KeyBindings.GetBindingContextForAction(command)==ctx then
+                for _,chord in ipairs(keys) do if normalized(chord)==wanted then return command end end
+            end
+        end
+    end
+    local owner=find(context or env.activeContext) or (not context and find(nil))
+    if owner then return owner end
+    local base=key:match("([^%-]+)$")
+    if base and base~=key then return GetBindingAction(base,false,context) end
+    return ""
+end
+C_KeyBindings={GetCustomBindingType=function(i) return (env.customBindings or {})[bindingNames[i]] end,GetBindingContextForAction=function(command) return env.bindingContexts and env.bindingContexts[command] end}
+function GetBindingName(command) return (env.bindingLabels or {})[command] or command end
+function GetCurrentBindingSet() return env.bindingSet end
+function SetBinding(key,command,context)
+    assert(not env.combat)
+    env.nativeWrites=(env.nativeWrites or 0)+1
+    if env.rejectKey==key then return nil end
+    for action,keys in pairs(env.movementBindings) do
+        for i=#keys,1,-1 do
+            if normalized(keys[i])==normalized(key) and context==C_KeyBindings.GetBindingContextForAction(action) then
+                table.remove(keys,i)
+            end
+        end
+    end
+    if command then
+        env.movementBindings[command]=env.movementBindings[command] or {}
+        table.insert(env.movementBindings[command],key)
+    end
+    return true
+end
+function SaveBindings(set)
+    assert(set==env.bindingSet and not env.combat)
+    env.saveCalls=(env.saveCalls or 0)+1
+    if env.failSave then env.failSave=false; error("save failed") end
+    env.savedBindings[set]=CopyTable(env.movementBindings)
+end
 C_Timer={After=function(_,fn) fn() end,NewTicker=function(_,fn) env.timers[#env.timers+1]=fn; return {} end}
 C_EventUtils={IsEventValid=function() return true end}
 local secret=setmetatable({},{__tostring=function() error("secret formatted") end})
@@ -210,7 +271,11 @@ C_Spell={GetBaseSpell=function(id) return id end,GetOverrideSpell=function(id) r
     GetSpellDisplayCount=function() return secret end,GetSpellChargeDuration=function() return {} end,
     GetSpellCooldownDuration=function() return {} end,IsSpellUsable=function() return secret end,
     IsSpellInRange=function() return secret end}
-C_Item={GetItemNameByID=function() return "Item" end,GetItemIconByID=function() return 333 end,
+NUM_TOTAL_EQUIPPED_BAG_SLOTS=5
+env.bags={}
+C_Container={GetContainerNumSlots=function(bag) return #(env.bags[bag] or {}) end,
+    GetContainerItemInfo=function(bag,slot) return env.bags[bag][slot] end}
+C_Item={GetItemNameByID=function(id) return env.itemNames and env.itemNames[id] or "Item" end,GetItemIconByID=function() return 333 end,
     GetItemCount=function() return secret end,GetItemCooldown=function() return secret,secret,true end,
     IsUsableItem=function() return secret end}
 function env.event(id,...)

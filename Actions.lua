@@ -1,25 +1,31 @@
 local _, H = ...
 local targets = {}
 local cache = {}
+local macros = {}
 local function public(value)
     return not issecretvalue or not issecretvalue(value)
 end
 H.public = public
 
 function H.reindexMacros()
-    wipe(cache)
+    wipe(cache); wipe(macros)
     local general, personal = GetNumMacros()
     local limit = (Constants and Constants.MacroConsts and Constants.MacroConsts.MAX_ACCOUNT_MACROS) or MAX_ACCOUNT_MACROS or 120
-    local function add(i)
+    local function add(i,scope)
         local name, icon = GetMacroInfo(i)
         if name then
+            macros[#macros+1]={id=name,name=name,icon=icon,group=scope,detail=scope}
             if cache[name] then cache[name].duplicate = true
             else cache[name] = {index=i,icon=icon} end
         end
     end
-    for i=1,general do add(i) end
-    for i=1,personal do add(limit+i) end
+    for i=1,general do add(i,"Account macro") end
+    for i=1,personal do add(limit+i,"Character macro") end
+    for _,row in ipairs(macros) do
+        if cache[row.id].duplicate then row.disabled=true; row.detail="Rename duplicate in Macros" end
+    end
 end
+function H.availableMacros() return macros end
 function H.macro(name)
     local m = cache[name]
     return m and not m.duplicate and m or nil

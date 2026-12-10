@@ -58,6 +58,196 @@ local function cursorAction(cursor)
     end
 end
 
+local function applyEdit()
+    local ran,ok,why=pcall(H.apply)
+    if not ran then return nil,ok end
+    return ok,why
+end
+
+local function saveSet(set)
+    local ok,result=pcall(SaveBindings,set)
+    return ok and result~=false -- Some clients return nothing on success.
+end
+
+local function writeCommandKeys(command,context,keys)
+    for _,key in ipairs(H.commandKeys(command,context)) do SetBinding(key,nil,context) end
+    for _,key in ipairs(keys) do
+        if not SetBinding(key,command,context) then return false end
+    end
+    local actual=H.commandKeys(command,context)
+    if #actual~=#keys then return false end
+    for i,key in ipairs(keys) do
+        local physical,layer=H.splitChord(actual[i])
+        local expected,n=H.splitChord(key)
+        if physical~=expected or layer~=n then return false end
+    end
+    return true
+end
+
+local function restoreShortcuts(shortcuts,removed,set)
+    local restored,done=true,{}
+    for i=1,removed do
+        local s=shortcuts[i]
+        if not done[s.command] then
+            local ok,result=pcall(writeCommandKeys,s.command,s.context,s.original)
+            if not ok or not result then restored=false end
+            done[s.command]=true
+        end
+    end
+    return removed==0 or (saveSet(set) and restored)
+end
+
+local function releaseShortcuts(shortcuts,set)
+    if #shortcuts==0 then return true,0 end
+    if GetCurrentBindingSet()~=set then return nil,0,"The active WoW binding set changed." end
+    for i,s in ipairs(shortcuts) do
+        local key,command=H.nativeShortcut(s.token,s.layer)
+        if key~=s.key or command~=s.command then return nil,i-1,"The WoW shortcut changed. Try the assignment again." end
+        local ok=pcall(SetBinding,s.key,nil,s.context)
+        local stillBound=false
+        for _,saved in ipairs(H.commandKeys(s.command,s.context)) do
+            if saved==s.key then stillBound=true; break end
+        end
+        if not ok or stillBound then return nil,i-1,"WoW could not clear the shortcut." end
+    end
+    return true,#shortcuts
+end
+
+-- Only explicit player edits can change saved WoW bindings. Snapshot touched
+-- controls so a failed transfer, secure rebuild or binding save can be undone.
+function H.commitAssignments(cells,edit)
+    local layout,inputs,records=H.current()
+    H.refreshNativeBindings()
+    local effective=H.effectiveInputs(layout,inputs,records)
+    local backups,shortcuts,seen={},{},{}
+    for _,cell in ipairs(cells) do
+        local id,layer=cell[1],cell[2]
+        if not backups[id] then backups[id]={record=records[id] and CopyTable(records[id]),input=inputs[id]} end
+        local token=effective[id]
+        if cell.new and token==nil and layout.family=="keyboard" then token=id end
+        if layer and token and not H.modKeys[token] then
+            local key,command,context=H.nativeShortcut(token,layer)
+            local movement=H.moves[command]
+            if key and not seen[key] and not (layer==1 and movement and not movement.utility) then
+                seen[key]=true
+                shortcuts[#shortcuts+1]={key=key,command=command,context=context,token=token,layer=layer,original=H.commandKeys(command,context)}
+            end
+        end
+    end
+    if #shortcuts>0 and InCombatLockdown() then return nil,"Change the WoW shortcut after combat." end
+    local set=#shortcuts>0 and GetCurrentBindingSet()
+    local ok,why=edit()
+    if not ok then return nil,why end
+    if InCombatLockdown() then H.pending=true; return true,"Saved. Applies when combat ends." end
+    local removed
+    ok,removed,why=releaseShortcuts(shortcuts,set)
+    if ok then
+        if removed>0 then H.refreshNativeBindings() end
+        ok,why=applyEdit()
+        if ok and removed>0 and not saveSet(set) then
+            ok,why=nil,"WoW could not save the keybinding change."
+        end
+    end
+    if not ok then
+        for id,backup in pairs(backups) do records[id]=backup.record; inputs[id]=backup.input end
+        if not restoreShortcuts(shortcuts,removed,set) then why="Check Blizzard Keybindings. WoW could not restore the previous shortcuts." end
+        H.refreshNativeBindings(); H.apply()
+        return nil,why
+    end
+    return true,"Saved."
+end
+
+function H.assignAbility(id,layer,action,stance)
+    local _,_,records=H.current()
+    local ownsChord=action or H.cellAction(records[id],layer,stance)
+    return H.commitAssignments({{id,ownsChord and layer,new=action~=nil}},function() return H.put(id,layer,action,stance) end)
+end
+
+function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance)
+    if from==to and fromLayer==toLayer and fromStance==toStance then return true,"Saved." end
+    local cells={{to,toLayer,new=true}}
+    if kind~="copy" then cells[#cells+1]={from,fromLayer} end
+    return H.commitAssignments(cells,function() return H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance) end)
+end
+
+-- A picker command is saved in the same binding set and context as Blizzard's
+-- Keybindings panel. Keep the selected primary/alternate slot in order.
+function H.nativeMappingInput(id,layer)
+    local layout,inputs,records=H.current()
+    local ok,why=H.canAssign(layout,inputs,records,id,layer)
+    if not ok then return nil,why end
+    local token=inputs[id]
+    if token==nil and layout.family=="keyboard" then token=id end
+    if not token then return nil,"Use Bind input on this control to choose a WoW shortcut." end
+    return token
+end
+
+function H.assignNative(id,layer,command,replace)
+    if InCombatLockdown() then return nil,"Choose a mapping after combat." end
+    H.refreshNativeBindings()
+    local token,why=H.nativeMappingInput(id,layer)
+    if not token then return nil,why end
+    if H.continuousWheel(token,H.moves[command] and command) then return nil,"Held movement needs a key or button with a release event." end
+    local chord=H.layers[layer].prefix:upper()..token
+    local context=C_KeyBindings.GetBindingContextForAction(command)
+    local before=H.commandKeys(command,context)
+    local wanted=CopyTable(before)
+    local already=false
+    for _,key in ipairs(before) do
+        local physical,n=H.splitChord(key)
+        if physical==token and n==layer then already=true end
+    end
+    if not already then
+        if #before<2 then wanted[#wanted+1]=chord
+        elseif replace and (before[1]==replace or before[2]==replace) then
+            wanted[before[1]==replace and 1 or 2]=chord
+        else return nil,"Choose the shortcut to replace.",before end
+    end
+    local old=GetBindingAction(chord,false,context)
+    local previousKeys
+    if old and old~="" and old~=command then
+        local keys=H.commandKeys(old,context)
+        for _,key in ipairs(keys) do
+            local physical,n=H.splitChord(key)
+            if physical==token and n==layer then previousKeys=keys; break end
+        end
+    end
+    local set=GetCurrentBindingSet()
+    local _,_,records=H.current()
+    local record=records[id]
+    local backup=record and CopyTable(record)
+    local ok=true
+    if not already then
+        local called,result=pcall(writeCommandKeys,command,context,wanted)
+        ok=called and result
+    end
+    if ok then
+        if record then
+            record[layer]=nil
+            if layer==1 then record.stances=nil; record.move=nil end
+        end
+        H.refreshNativeBindings()
+        ok=applyEdit()
+        if ok and not already then ok=saveSet(set) end
+    end
+    if not ok then
+        records[id]=backup
+        local restored=true
+        if not already then
+            local called,result=pcall(writeCommandKeys,command,context,before)
+            restored=called and result
+            if previousKeys then
+                called,result=pcall(writeCommandKeys,old,context,previousKeys)
+                restored=restored and called and result
+            end
+            restored=saveSet(set) and restored
+        end
+        H.refreshNativeBindings(); H.apply()
+        return nil,restored and "WoW could not save this shortcut." or "Check Blizzard Keybindings. WoW could not restore the previous shortcuts."
+    end
+    return true,chord.." bound to "..GetBindingName(command).." in WoW."
+end
+
 -- The secure cast button is never used as a click-to-place target while carrying an action.
 function H.receiveCursor(control,layer,stance)
     if InCombatLockdown() then return nil,"Drop actions after combat." end
@@ -85,7 +275,7 @@ function H.receiveCursor(control,layer,stance)
             return nil,"The source slot changed. Return the carried action to your bar."
         elseif not occupied then
             -- Restore only the emptied slot that supplied this exact cursor payload.
-            if not PlaceAction then return nil,"Return the action to your bar and use Choose spell." end
+            if not PlaceAction then return nil,"Return the action to your bar and use Choose Mapping." end
             PlaceAction(source.slot)
             existing=slotAction(source.slot)
             if GetCursorInfo() or not existing or (action and action.kind~=existing.kind) then
@@ -95,12 +285,10 @@ function H.receiveCursor(control,layer,stance)
         end
     end
     if not action then return nil,"This action cannot be copied." end
-    local ok,why=H.put(control,layer,action,stance)
+    local ok,why=H.assignAbility(control,layer,action,stance)
     if not ok then return nil,why end
     if not restored then ClearCursor() end
     pickup=nil
-    local applied,err=H.apply()
-    if not applied then return nil,tostring(err) end
     local input=H.live.inputs[control]
     if layout.family=="keyboard" and input then
         return true,H.actionLabel(action).." assigned to "..H.layers[layer].prefix:upper()..input..(stance~=0 and (" in "..H.stanceNames[stance]) or "").."."
