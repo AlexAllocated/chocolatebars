@@ -1,4 +1,5 @@
 """Bake the decorative row and its printed-paper field from the existing device renders."""
+from io import BytesIO
 from math import cos, pi, sin
 from random import Random
 import subprocess
@@ -118,6 +119,10 @@ def bake():
         atlas=Image.new("RGBA",(W,2*H))
         atlas.paste(strip,(0,0)); atlas.paste(pad_header(native,pad),(0,H))
         atlas.save(MEDIA/(flavor+"WrapperHeader.tga"))
+    # Render the horizontal roll at four times atlas size for antialiased spiral ends.
+    svg = ROOT / "scripts" / "art" / "foil-roll.svg"
+    png = subprocess.check_output(["rsvg-convert", "-z", "4", str(svg)])
+    Image.open(BytesIO(png)).convert("RGBA").resize((512,64),RESAMPLE).save(MEDIA/"FoilRoll.tga")
     # A small ink seal surrounds the functional lock. Its center is transparent.
     seal=Image.new("RGBA",(64,64)); draw=ImageDraw.Draw(seal)
     draw.ellipse((5,5,58,58),outline=(255,255,255,215),width=3)

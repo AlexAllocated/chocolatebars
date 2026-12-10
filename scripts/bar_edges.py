@@ -55,7 +55,7 @@ def rails(body, paper):
     return result
 
 
-def keyboard_ends(bare, wrapped, keys, extra, mold, layout):
+def keyboard_ends(bare, wrapped, keys, extra, mold, match_left_sleeve):
     rows = {}
     for x,y,w,h in keys:
         rows.setdefault(y, []).append((x,w))
@@ -64,7 +64,7 @@ def keyboard_ends(bare, wrapped, keys, extra, mold, layout):
     joined = Image.new("RGBA", (bare.width+extra, bare.height))
     right = joined.copy()
     right.paste(bare)
-    # Turn the torn paper and bean half a turn to put the broad fold at the upper right.
+    # Turn the torn paper half a turn to put the broad fold at the upper right.
     sleeve=wrapped.transpose(Image.Transpose.ROTATE_180)
     first_y, first_row = rows[0]
     margin = .17+.009  # The chassis rim plus the Blender sleeve overhang.
@@ -107,7 +107,7 @@ def keyboard_ends(bare, wrapped, keys, extra, mold, layout):
         joined.paste(section,(start,top))
         # Extend the real mold at its original pitch. Sampling the same
         # row preserves the flavor's face, bevel, and horizontal gutters.
-        if layout == "left":
+        if match_left_sleeve:
             # The opposite row's first gutter lines up with this row's last gutter.
             # Copy its actual exposed chocolate fragments, all outside the last key.
             x=start+last
@@ -117,25 +117,8 @@ def keyboard_ends(bare, wrapped, keys, extra, mold, layout):
             padding = mold.crop((start+SCALE,top,start+6*SCALE,bottom))
             for x in range(start+last, right.width, padding.width):
                 right.paste(padding,(x,top))
-    mask = mask.transpose(Image.Transpose.ROTATE_180)
-    if layout == "right":
-        # Bring the paper in by each row's missing columns. Ease into the new
-        # edge around the preceding key’s lower corner, preserving the bean and foil.
-        transitions = [(y - .28, len(previous)-len(current))
-                       for (_, previous), (y, current) in zip(rows, rows[1:])
-                       if len(current) < len(previous)]
-        for line in range(right.height):
-            inset = 0
-            for start, columns in transitions:
-                t = min(1, max(0, (line/SCALE-start) / 1.05))
-                inset += columns * t*t*(3-2*t)
-            edge = right.width - px(inset)
-            band = (0, line, sleeve.width, line+1)
-            right.paste(sleeve.crop(band), (edge-sleeve.width, line), mask.crop(band))
-            if edge < right.width:
-                right.paste((0,0,0,0), (edge,line,right.width,line+1))
-    else:
-        right.paste(sleeve,(right.width-wrapped.width,0),mask)
+    right.paste(sleeve,(right.width-wrapped.width,0),
+                mask.transpose(Image.Transpose.ROTATE_180))
     return joined,right
 
 
@@ -182,7 +165,7 @@ def bake():
             wrapped = load(flavor,name,size)
             extra = px(wrap_width)-size[0]
             joined,right = (pad_ends(bare,sleeve,extra) if layout=="tartarus"
-                            else keyboard_ends(bare,wrapped,keys,extra,mold,layout))
+                            else keyboard_ends(bare,wrapped,keys,extra,mold,layout=="left"))
             split = round(size[0]/2)
             both = right.copy()
             both.paste(wrapped.crop((0,0,split,size[1])),(0,0))

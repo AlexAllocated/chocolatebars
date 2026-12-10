@@ -119,12 +119,22 @@ drag(side,base.barX+pitch+6,base.barY-4)
 assert(side.dockParent==base and not H.viewPosition(side).dockTo)
 assert(base.wrappedLeft and not base.wrappedRight and side.wrappedRight and not side.wrappedLeft)
 assert(base.topHem:IsShown() and side.bottomHem:IsShown() and side.cutLeft:IsShown())
+assert(base.leftStamp:IsShown() and not base.rightStamp:IsShown())
+assert(side.rightStamp:IsShown() and not side.leftStamp:IsShown())
+assert(base.rollBody:IsShown() and side.rollBody:IsShown())
+assert(base.rollJoinsRight and side.rollJoinsLeft and not base.rollJoinsLeft and not side.rollJoinsRight)
+close(base.rollRight.point[4]+base.rollRight:GetWidth(),side.rollLeft.point[4]+pitch)
+local rollY=-base.rollLeft.point[5]
+local lastKey=base.layout.keys[#base.layout.keys]
+assert(rollY>(lastKey.y+lastKey.h)*36)
+close(rollY+base.rollLeft:GetHeight(),H.deviceHeight(base.layout)*36)
 close(side.barX-base.barX,pitch); close(side.barScale,1); close(side.barY,base.barY)
 release(side); assert(H.viewPosition(side).dockTo==baseSetting.id and H.viewPosition(side).dockSide==1)
 -- Replacing the visible layer with an unwrapped one also breaks the outer hems.
 H.selectWrapper(false,2)
 assert(not side.wrappedRight and not side.endRight:IsShown() and not base.topHem:IsShown())
-H.selectWrapper(true,2); assert(base.topHem:IsShown())
+assert(not side.rollBody:IsShown() and not base.rollJoinsRight and not side.rightStamp:IsShown())
+H.selectWrapper(true,2); assert(base.topHem:IsShown() and side.rollBody:IsShown() and base.rollJoinsRight)
 third.wrapSide="right"; assert(H.apply())
 drag(tail,side.barX+pitch,side.barY); release(tail)
 assert(tail.dockParent==side and side.leftBar==base and side.rightBar==tail)
@@ -199,9 +209,11 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
         assert(b.dockParent==a and not a.wrappedRight)
         close(b.barX-a.barX,36*a.layout.dockPitch)
         if id=="right" then
-            close(b.layout.wrapWidth,H.layouts.left.wrapWidth)
-            close(b.bottomHem.point[4]+b.bottomHem:GetWidth(),(b.layout.wrapWidth-3-.021)*36)
-            close(b.topHem.point[4]+b.topHem:GetWidth(),(b.layout.wrapWidth-.021)*36)
+            -- Both hems meet the same straight edge on the outer bar of the group.
+            for _,hem in ipairs({b.topHem,b.bottomHem}) do
+                assert(hem:IsShown())
+                close(hem.point[4]+hem:GetWidth(),(b.layout.wrapWidth-.021)*36)
+            end
         end
         drag(b,b.barX+36,b.barY); release(b)
         assert(not b.dockParent and a.wrappedRight)

@@ -339,10 +339,20 @@ function H.makeDeviceArt(deck)
     for _,name in ipairs({"headerPaper","leftFlap","rightFlap"}) do
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,1)
     end
+    for _,name in ipairs({"rollLeft","rollBody","rollRight"}) do
+        art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,1)
+        art[name]:SetTexture(media.."FoilRoll")
+    end
+    art.rollBody:SetTexCoord(.125,.875,0,1)
+    art.leftStamp=deck:CreateTexture(nil,"BACKGROUND",nil,1)
+    art.rightStamp=deck:CreateTexture(nil,"BACKGROUND",nil,1)
     return art
 end
 H.wrapperHeaderHeight=.90 -- Key units above the playable device.
+local rollHeight,rollOverlap=.58,.16
 function H.deviceHeight(layout)
+    -- Reserve the roll's footprint once so switching wrapper overrides in combat keeps keys stationary.
+    if layout.family=="keyboard" and H.db.artwork then return layout.height+rollHeight-rollOverlap end
     return layout.height+(H.db.artwork and H.db.palm and layout.palmHeight or 0)
 end
 local function region(tex,deck,x,y,w,h,units)
@@ -439,7 +449,7 @@ local function placeHems(art)
             local offset=bottom and l.bottomStagger or 0
             start=art.joinLeft and (l.seam+offset) or .021
             finish=art.joinRight and (l.seam+offset+l.dockPitch)
-                or l.wrapWidth-.021-(bottom and l.bottomWrapInset or 0)
+                or l.wrapWidth-.021
             -- Sample a straight crimp inside the original cuff so the hem
             -- runs continuously across the joined, staggered chocolate.
             u1,u2=.6,.605
@@ -449,12 +459,46 @@ local function placeHems(art)
         else tex:SetTexCoord(u1,u2,bottom and .75 or .5,bottom and 1 or .75) end
     end
 end
+local function foilRollCaps(art)
+    -- Adjacent rolled wrappers meet on a plain section of the cylinder. A break
+    -- in the paper exposes a spiral at the end of each continuous run.
+    local left=art.joinLeft and art.leftBar and art.leftBar.wrapped or false
+    local right=art.joinRight and art.rightBar and art.rightBar.wrapped or false
+    if art.rollJoinsLeft~=left then
+        art.rollJoinsLeft=left
+        art.rollLeft:SetTexCoord(left and .125 or 0,left and .126 or .125,0,1)
+    end
+    if art.rollJoinsRight~=right then
+        art.rollJoinsRight=right
+        art.rollRight:SetTexCoord(right and .874 or .875,right and .875 or 1,0,1)
+    end
+end
+
+local function placeFoilRoll(art)
+    local l=art.layout
+    local visible=art.showArtwork and art.wrapped and l.family=="keyboard"
+    art.rollLeft:SetShown(visible); art.rollBody:SetShown(visible); art.rollRight:SetShown(visible)
+    if not visible then return end
+    local seam=l.seam+l.bottomStagger
+    local last=l.keys[#l.keys]
+    local start=art.joinLeft and seam or (art.wrappedLeft and 1.62 or seam-.12)
+    local finish=art.joinRight and seam+l.dockPitch or (art.wrappedRight and l.wrapWidth-.64 or last.x+last.w+.17)
+    local y,cap=l.height-rollOverlap,.50
+    region(art.rollLeft,art.deck,start,y,cap,rollHeight,art.units)
+    region(art.rollBody,art.deck,start+cap,y,finish-start-2*cap,rollHeight,art.units)
+    region(art.rollRight,art.deck,finish-cap,y,cap,rollHeight,art.units)
+    foilRollCaps(art)
+end
+
 function H.paintBarEnds(art,palette)
     placeWrapperHeader(art,palette)
+    placeFoilRoll(art)
     local name=ui.media..palette.artwork..artFiles[art.layoutID].."Ends"
     if art.endPath~=name then
         art.endPath=name
         art.cutLeft:SetTexture(name); art.endRight:SetTexture(name)
+        local stamp=ui.media..palette.artwork.."WrapperStamp"
+        art.leftStamp:SetTexture(stamp); art.rightStamp:SetTexture(stamp)
     end
     local hem=art.hemPalm and (ui.media..palette.artwork.."TartarusPalmHems") or name
     if art.hemPath~=hem then
@@ -467,6 +511,9 @@ function H.paintBarEnds(art,palette)
     art.rightShell:SetShown(art.showArtwork and not right)
     art.endRight:SetShown(art.showArtwork and right)
     if art.joinRight then art.endRight:SetTexCoord(.5,1,0,.5) else art.endRight:SetTexCoord(0,.5,.5,1) end
+    local keyboard=art.layout.family=="keyboard"
+    art.leftStamp:SetShown(art.showArtwork and art.wrappedLeft and (keyboard or art.hemPalm))
+    art.rightStamp:SetShown(art.showArtwork and art.wrappedRight and keyboard)
     local both=art.showArtwork and art.wrappedLeft and art.wrappedRight
     art.topHem:SetShown(both); art.bottomHem:SetShown(both)
 end
@@ -481,6 +528,14 @@ function H.deviceArt(deck,art,layout,units,settings)
     art.deck,art.layout,art.layoutID,art.units=deck,layout,H.db.layout,units
     art.showArtwork=H.db.artwork
     art.hemPalm=layout.palmHeight and H.db.palm
+    -- The printing stays upright on either cuff. The Tartarus palm uses its wider paper field.
+    if layout.family=="keyboard" then
+        local size=.72
+        region(art.leftStamp,deck,.62-size/2,layout.height-.621-size/2,size,size,units)
+        region(art.rightStamp,deck,layout.wrapWidth-.62-size/2,.621-size/2,size,size,units)
+    else
+        region(art.leftStamp,deck,3.04-.45,6.70-.45,.90,.90,units)
+    end
     local half=layout.width/2
     for _,t in ipairs({art.shell,art.cutLeft}) do region(t,deck,0,0,half,layout.height,units) end
     region(art.rightShell,deck,half,0,half,layout.height,units)
@@ -504,6 +559,7 @@ function H.updateWrapHems()
             while right.rightBar do right=right.rightBar end
             local hem=v.showArtwork and left.wrappedLeft and right.wrappedRight
             v.topHem:SetShown(hem); v.bottomHem:SetShown(hem)
+            if v.rollBody:IsShown() then foilRollCaps(v) end
         end
     end
 end
@@ -609,6 +665,8 @@ function H.refreshHUD(force)
             v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
             v.rightShell:SetAlpha(alpha); v.cutLeft:SetAlpha(alpha); v.endRight:SetAlpha(alpha)
             v.topHem:SetAlpha(alpha); v.bottomHem:SetAlpha(alpha)
+            v.leftStamp:SetAlpha(alpha); v.rightStamp:SetAlpha(alpha)
+            v.rollLeft:SetAlpha(alpha); v.rollBody:SetAlpha(alpha); v.rollRight:SetAlpha(alpha)
             for i=1,#H.live.layout.keys do
                 local b=v.tiles[i]
                 b.face:SetAlpha(alpha); b.pressedCap:SetAlpha(alpha)

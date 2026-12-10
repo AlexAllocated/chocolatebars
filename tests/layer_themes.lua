@@ -30,7 +30,10 @@ local function checkView(v,id,name,wrapped)
     if wrapped==nil then wrapped=H.db.wrapped end
     local prefix=wrapped and p.artwork or p.bare
     assert(v.shell.tex==ui.media..prefix..name and v.palm.tex==ui.media..prefix.."TartarusPalm")
+    assert(v.leftStamp.tex==ui.media..p.artwork.."WrapperStamp" and v.rightStamp.tex==v.leftStamp.tex)
     local paper=wrapped and H.db.artwork
+    assert(v.rollBody:IsShown()==(paper and v.layout.family=="keyboard"))
+    assert(v.leftStamp:IsShown()==(paper and v.wrappedLeft and (v.layout.family=="keyboard" or v.hemPalm==true)))
     color(v.indicator.color,paper and p.wrapperInk or p.hudAccent)
     assert(v.headerPaper:IsShown()==paper and v.arrange.seal:IsShown()==paper)
     assert(v.settingsButton.seal:IsShown()==paper)

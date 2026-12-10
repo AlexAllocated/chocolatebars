@@ -9,6 +9,7 @@ from finish_media import main as finish_media
 from binding_icons import bake as bake_binding_icons
 from bar_edges import bake as bake_bar_edges
 from wrapper_headers import bake as bake_wrapper_headers
+from wrapper_stamps import bake as bake_wrapper_stamps
 
 root=Path(__file__).resolve().parents[1]
 assets={"tartarus":("TartarusV2",(1024,1024)),"ansi":("TypingKeysFull",(1024,512)),
@@ -80,5 +81,6 @@ for _,palette in ipairs(H.ui.themeOrder) do print(palette.artwork) end"""
             bake_devices(flavor,wrapped)
     bake_bar_edges()
     bake_wrapper_headers()
+    bake_wrapper_stamps()
     finish_media()
     bake_binding_icons()

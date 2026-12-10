@@ -444,7 +444,7 @@ def torn_wrapper(edge,hem,outer,z,paper):
     plate("Torn wrapper paper",hem+outer,z,.050,paper,.009)
     crumpled_foil(edge,hem,z+.030)
 
-def keyboard_wrapper(top,bottom,first_key,paper,stamp):
+def keyboard_wrapper(top,bottom,first_key,paper):
     # A fitted sleeve covers the top, side and bottom of the new chocolate rim.
     left=.021
     lip=keyboard_lip(top,bottom,first_key)
@@ -455,7 +455,6 @@ def keyboard_wrapper(top,bottom,first_key,paper,stamp):
           -.098,paper_top+.093,paper,.012)
     torn_wrapper(lip,hem,[(left+.043,bottom),(left,bottom-.043),
                           (left,top+.043),(left+.043,top)],paper_top-.050,paper)
-    cocoa_seal(.62,bottom-.60,.56,paper_top+.004,stamp)
     edge_x=first_key-.32
     for y,span in [(top+.072,lip[0][0]-.18),(top+.125,lip[0][0]-.20),
                    (bottom-.125,edge_x+1.01),(bottom-.072,edge_x+1.08)]:
@@ -463,31 +462,6 @@ def keyboard_wrapper(top,bottom,first_key,paper,stamp):
     if flavor=="BirthdayCake":
         candy_sprinkles([(.14,.48,.6),(.20,.85,-.5),(.20,1.32,.7),(.49,1.77,-.35),
             (.26,2.18,-.72),(.69,2.61,.49),(.27,3.05,.4),(.91,3.76,-.22)],paper_top+.001,.95)
-
-def bean_material(paper_colors, gold):
-    # Select the print against the lightest stock in the wrapper, including stripes.
-    if max(.2126*r+.7152*g+.0722*b for r,g,b in paper_colors)<.13:
-        return gold
-    ink=material("Matte cocoa ink",(.012,.0035,.0017),0,.77)
-    ink.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value=.10
-    return ink
-
-def cocoa_seal(cx,cy,size,z,stamp):
-    # Two stamped lobes leave the crooked crease of a cacao bean in the paper.
-    angle=math.radians(28)
-    def place(x,y):
-        return (cx+size*(x*math.cos(angle)-y*math.sin(angle)),
-                cy+size*(x*math.sin(angle)+y*math.cos(angle)))
-    for side in (-1,1):
-        outer,inner=[],[]
-        for i in range(21):
-            t=i/20
-            spread=math.sin(math.pi*t)
-            outer.append(place(side*.28*spread**.66,t-.5))
-            if 0<i<20:
-                crease=.07*math.sin(2*math.pi*t)+side*.046*spread
-                inner.append(place(crease,t-.5))
-        plate("Cocoa bean stamp",outer+list(reversed(inner)),z,.012,stamp,.004)
 
 def palm_imprint(surface,detail,cy=7.03,scale=1):
     # Keep ingredient marks below the controls. Wafer paper also has a blind emboss.
@@ -698,8 +672,6 @@ def build(name,w,h,keys):
     if flavor=="PeppermintBark":
         paper_colors.extend([(.84,.76,.59),(.76,.35,.34)])
         stripe_material(paper,(1.65,-1.1,0),list(zip((0,.43,.89),paper_colors)),repeat=True)
-    if wrapped and name!="tartarus":
-        stamp=bean_material(paper_colors,brass)
     if flavor=="Ube":
         grain=paper.node_tree.nodes.get("Noise Texture")
         coords=paper.node_tree.nodes.new("ShaderNodeTexCoord")
@@ -720,7 +692,6 @@ def build(name,w,h,keys):
         if wrapped:
             edge=[(1.25,5.76),(1.57,5.91),(1.93,5.79),(2.26,6.02),(2.64,5.90),
                   (3.04,6.16),(3.36,6.02),(3.80,6.25),(4.15,6.11),(4.65,6.32)]
-            cocoa_seal(3.04,6.70,.84,.528,stamp)
             crumpled_foil(edge,[(x,y+.11+.035*(i%2)) for i,(x,y) in enumerate(edge)],.526)
         if wrapped and flavor=="BirthdayCake":
             candy_sprinkles([(1.22,6.6,.77),(1.40,7.72,-.42),(1.87,8.13,.3),(2.59,8.25,-.76),
@@ -811,7 +782,7 @@ def build(name,w,h,keys):
                 start=max(.06,x-pitch)
                 end=x-pitch+kw
                 molded_key(start,y,end-start,kh,key_face(key),edge,filling)
-            keyboard_wrapper(perimeter[0][1]-.009,bottom+.009,min(x for _,x,_,_,_ in keys),paper,stamp)
+            keyboard_wrapper(perimeter[0][1]-.009,bottom+.009,min(x for _,x,_,_,_ in keys),paper)
         else:
             plate("Bare chocolate slab",perimeter,-.11,.38,chassis,.055)
         for key,x,y,kw,kh in keys:
