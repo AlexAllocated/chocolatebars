@@ -176,7 +176,7 @@ local function makeCapture()
     c:Hide()
 end
 
-local function updateCanvas(layout,records)
+local function updateCanvas(layout,inputs,records)
     local wide=layout==H.layouts.ansi
     local width,height=wide and 704 or 408,wide and 217 or 295
     anchor(E.canvas,E.controls,0,0,width,height)
@@ -194,12 +194,12 @@ local function updateCanvas(layout,records)
             end)
             b:SetScript("OnReceiveDrag",function(self) drop(self.key.id) end)
             b:SetScript("OnEnter",function(self)
-                local l,ins,rs=H.current()
+                local l,_,rs=H.current()
                 local a=rs[self.key.id] and rs[self.key.id][E.layer]
                 GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
                 GameTooltip:SetText(ui.controlName(self.key,l.family))
                 GameTooltip:AddLine(H.layers[E.layer].name.." / "..(a and H.actionLabel(a) or "Empty"),.90,.76,.52)
-                GameTooltip:AddLine(ins[self.key.id] or "Input unbound",.76,.75,.72)
+                GameTooltip:AddLine(self.input or "Input unbound",.76,.75,.72)
                 GameTooltip:Show()
             end)
             b:SetScript("OnLeave",function() GameTooltip:Hide() end)
@@ -216,7 +216,7 @@ local function updateCanvas(layout,records)
                 end
             end)
         end
-        b.key=k; H.placeTile(b,E.deck,k,units)
+        b.key=k; b.input=inputs[k.id]; H.placeTile(b,E.deck,k,units)
         local r=records[k.id] or {}
         H.paintAction(b,r[E.layer]); b.baked=true
         H.styleTile(b,r[E.layer],H.moves[r.move],k.id==E.id,false)
@@ -341,7 +341,8 @@ refresh=function()
     for _,key in ipairs(layout.keys) do local r=records[key.id]; if r and (r.move or r[E.layer]) then used=used+1 end end
     E.assigned:SetText(used.." / "..#layout.keys.." assigned")
     if E.tab=="controls" then
-        updateCanvas(layout,records)
+        inputs=H.effectiveInputs(layout,inputs,records)
+        updateCanvas(layout,inputs,records)
         local r=records[k.id] or {}; local a=r[E.layer]
         E.keyTitle:SetText(ui.controlName(k,layout.family))
         local reserved=r.move or H.modKeys[inputs[k.id] or ""]

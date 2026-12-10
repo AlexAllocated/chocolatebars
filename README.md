@@ -4,8 +4,8 @@ HandCaster places your abilities on a rendered Tartarus V2 or ANSI keyboard. The
 
 ## Assign your first spell
 
-1. Outside combat, pick up a spell from a Blizzard action bar and drop it directly on a HandCaster key. If you used Shift to unlock the source bar, release Shift before dropping to assign the Base layer. The highlight and tooltip identify the receiving control and layer. The spell should remain on the original bar.
-2. Right-click that HUD key to open **Settings → AddOns → HandCaster**. Select **Bind input**, press the physical key or wheel direction, and confirm the detected input. The HUD icon can also be clicked without a physical binding.
+1. In a keyboard view, drop a spell from your spellbook onto **F** outside combat. Press **F** to cast it. You can also drop a spell from a Blizzard action bar. Release any bar-unlock modifier before dropping onto the Base layer.
+2. On Tartarus, right-click the assigned HUD key, choose **Bind input** in Settings and press the physical control to capture its signal. On a keyboard, use this option when you want a different input from the key shown.
 3. Select **Shift** in the layer menu and assign a second ability. Hold Shift in gameplay to see that assignment. A mouse programmed to emit Shift works the same way.
 
 **Choose spell** opens a searchable list of active, learned spells inside Blizzard Settings. This works without dragging or opening the spellbook. Spellbook spells, bag items and uniquely named macros can also be dropped on the HUD, the settings diagram or the assignment card. A reserved movement or modifier key will explain why it cannot receive an ability.
@@ -18,7 +18,7 @@ Open the native AddOns page with **/handcaster** or **/hc** when available. **/h
 
 **Appearance** controls the layer presentation, artwork, optional palm rest, size and opacity. To move a view, open **Esc → Edit Mode** or **Move in Edit Mode**. Select and drag anywhere on the HandCaster device, even with its ordinary header locked. Separate layer views can each be moved. The selection toolbar provides one-unit nudges and Undo. Positions are kept for the active Blizzard layout when available. Closing Edit Mode keeps the positions.
 
-The player chooses all hardware mappings and assignments. HandCaster does not import native bindings or scan other action bars. An assigned physical input reserves its eight modifier combinations. Unassigned layers on that input are silent. Clearing its last assignment releases its temporary overrides. Device mappings are account-wide and ability assignments are character-specific.
+A keyboard key uses its own letter or digit when you assign an ability. A captured input takes precedence. HandCaster does not import native bindings or scan other action bars. An assigned physical input reserves its eight modifier combinations. Unassigned layers on that input are silent. Clearing its last assignment releases its temporary overrides. Device mappings are account-wide and ability assignments are character-specific.
 
 ## Development
 

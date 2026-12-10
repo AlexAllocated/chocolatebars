@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.3-dev
+
+- Dropping a spell onto a keyboard letter or digit binds that key immediately. Existing keyboard abilities also pick up their matching key on reload. Custom inputs take precedence, and clearing the final ability restores the ordinary WoW binding.
+
 ## 0.2.2-dev
 
 - Trim the keyboard HUD and Settings artwork to four staggered rows of letters and top-row digits. The combined view shows 36 keys, the left hand shows 20, and the right hand shows 16.

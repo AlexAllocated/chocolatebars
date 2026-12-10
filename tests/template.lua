@@ -2,7 +2,9 @@
 local export=assert(arg[1],"Pass the path to the client's exported SecureTemplates.lua")
 local env=dofile("tests/runtime.lua")
 local H={}
-for _,file in ipairs({"Layouts.lua","Model.lua","Actions.lua"}) do assert(loadfile(file))("HandCaster",H) end
+for file in io.lines("HandCaster.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+end
 local function lookup(f,prefix,name,suffix)
     if not name then return f.attrs[prefix] end
     for _,key in ipairs({prefix..name..suffix,"*"..name..suffix,prefix..name.."*","*"..name.."*",name}) do
@@ -61,4 +63,30 @@ for n=1,8 do
     env.mods=n-1; SecureActionButton_OnClick(b,"LeftButton",false,false,true)
     assert(results[#results].id==99); count=count+1
 end
+-- Model the pre-existing F -> action-bar slot, dispatching the effective button
+-- through the exported template on both edges just as for a keyboard click.
+env.mods=0
+env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+H.db.layout="ansi"; assert(H.apply())
+env.slots[12]={kind="spell",id=99}
+local function pressF(expected)
+    local prior=#results
+    local binding=env.overrides.F
+    if binding then
+        for _,down in ipairs({true,false}) do
+            SecureActionButton_OnClick(binding.target,binding.button,down,true,false)
+        end
+    else
+        CastSpellByID(env.slots[12].id)
+    end
+    assert(#results==prior+1 and results[#results].id==expected)
+    count=count+1
+end
+pressF(99)
+env.cursor={"spell",1,"spell",810}
+assert(H.receiveCursor("F",1)); assert(not env.cursor)
+for _,edge in ipairs({true,false}) do keydown=edge; pressF(810) end
+H.db.enabled=false; assert(H.apply()); pressF(99)
+H.db.enabled=true; assert(H.apply()); pressF(810)
+assert(H.put("F",1,nil)); assert(H.apply()); pressF(99)
 print(("Passed %d dispatch scenarios through exported secure template (%s)."):format(count,export))

@@ -15,8 +15,8 @@ local function copyRecords(records)
 end
 local function apply()
     local layout,inputs,records=H.current()
-    H.live={layout=layout,inputs=CopyTable(inputs),records=copyRecords(records),inactive=H.db.inactive}
-    H.rebind(layout,inputs,records,H.db.enabled)
+    H.live={layout=layout,inputs=H.effectiveInputs(layout,inputs,records),records=copyRecords(records),inactive=H.db.inactive}
+    H.rebind(layout,H.live.inputs,records,H.db.enabled)
     H.layoutHUD(layout,H.viewSettings(H.db.layout))
 end
 function H.apply()

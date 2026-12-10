@@ -74,4 +74,55 @@ env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
 press(shift.handle,"OnDragStart"); env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 assert(not shift.drag and H.pending and not shift.handle:IsShown())
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
-print("Passed action-bar copy and restoration, HUD drag/click, Settings picker, native Edit Mode drag, grid, revert, profiles and combat interruption.")
+-- A saved spellbook drop from the old version has a spell but no captured input.
+local account={layout="ansi"}
+local character={assignments={keyboard={F={[1]={kind="spell",id=810}}}}}
+assert(H.openDB(account,character)); assert(H.apply())
+assert(env.overrides.F.target.attrs["*spell1"]==810 and H.boundCount==8)
+assert(not env.overrides.G and not account.inputs.keyboard.F)
+H.openEditor("F",1)
+assert(H.editor.mapping.caption:GetText()=="Rebind / F")
+assert(H.put("F",1,nil)); H.changed()
+assert(not env.overrides.F)
+
+-- Spellbook -> the actual HUD key -> keyboard overrides, without capturing an input.
+env.cursor={"spell",1,"spell"}; env.event("CURSOR_CHANGED")
+assert(tile("F",1).dropTarget:IsShown())
+press(tile("F",1).dropTarget,"OnReceiveDrag")
+assert(not env.cursor and H.record("F")[1].id==810 and env.overrides.F.target.attrs["*spell1"]==810)
+H.db.layout="left"; assert(H.apply()); assert(env.overrides.F)
+H.db.layout="right"; assert(H.apply()); assert(not env.overrides.F)
+H.db.layout="ansi"; assert(H.apply())
+
+-- An automatic input is character-specific. A custom input or an explicit unbind persists.
+assert(H.openDB(account,{})); assert(H.apply()); assert(not env.overrides.F)
+assert(H.openDB(account,character)); assert(H.apply()); assert(env.overrides.F)
+assert(not H.map("G","F")); assert(H.map("F","F9")); H.changed()
+env.cursor={"spell",3,0,812}; env.event("CURSOR_CHANGED"); press(tile("F",1).dropTarget,"OnReceiveDrag")
+assert(not env.overrides.F and env.overrides.F9.target.attrs["*spell1"]==812)
+assert(H.map("F",nil)); assert(H.openDB(account,character)); assert(H.apply())
+assert(not env.overrides.F and not env.overrides.F9 and H.record("F")[1].id==812)
+
+-- A HandCaster custom mapping wins over another control's automatic input.
+assert(H.map("G","F")); assert(H.put("G",1,{kind="spell",id=812}))
+account.inputs.keyboard.F=nil
+assert(H.apply()); assert(env.overrides.F.target.attrs["*spell1"]==812)
+env.cursor={"spell",1,0,810}; env.event("CURSOR_CHANGED"); press(tile("F",1).dropTarget,"OnReceiveDrag")
+assert(env.cursor and H.record("F")[1].id==812)
+assert(H.editor.notice:find("already mapped to G",1,true))
+ClearCursor()
+
+-- Settings diagram, assignment card and spell picker use the same keyboard rules.
+H.openEditor("7",2)
+env.cursor={"spell",1,0,810}
+for _,key in ipairs(H.editor.keys) do
+    if key:IsShown() and key.key.id=="7" then press(key,"OnReceiveDrag"); break end
+end
+assert(not env.cursor and env.overrides["SHIFT-7"].target.attrs["*spell1"]==810)
+H.openEditor("J",1); env.cursor={"spell",3,0,812}; press(H.editor.drop,"OnReceiveDrag")
+assert(env.overrides.J.target.attrs["*spell1"]==812)
+H.openEditor("L",1); H.openSpellPicker(); press(H.editor.spellRows[1])
+assert(env.overrides.L.target.attrs["*spell1"]==H.editor.spellRows[1].spell.id)
+assert(H.map("G",nil)); assert(H.put("F",1,nil)); assert(H.apply()); assert(not env.overrides.F)
+H.db.layout="tartarus"; assert(H.put("K1",1,{kind="spell",id=810})); assert(H.apply()); assert(H.boundCount==0)
+print("Passed spellbook drop-to-bind, input restoration and conflicts, action-bar copy, Settings, Edit Mode and combat interruption.")

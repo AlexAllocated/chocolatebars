@@ -1,6 +1,8 @@
 # Inputs and layers
 
-Map the signal that WoW captures when you press a physical control. WoW may receive the same token from a keyboard, keypad or mouse. HandCaster catches duplicate assignments within its device family. It never reads native or other-addon bindings. Confirming an input records the mapping. Adding an action reserves that input's eight chords.
+Dropping an ability on an unconfigured keyboard key binds its letter or number for the current character. A saved ability from an earlier build uses the same default after reload. Capture an input to customize the key, or choose **Clear input binding** to use its abilities by mouse only. If another HandCaster control already owns that input, rebind or clear it before assigning the ability.
+
+On Tartarus, use **Bind input** to capture the signal WoW receives from your device. HandCaster checks for duplicate assignments within each device family. Each assigned input reserves its eight chords while that key is active.
 
 The exact held combination selects Base, Shift, Ctrl, Ctrl+Shift, Alt, Alt+Shift, Alt+Ctrl or Alt+Ctrl+Shift. A mouse button configured by the device software to emit Shift participates exactly as a keyboard Shift event does. A captured modifier-only input is a layer indicator. Primary mouse clicks are reserved for interacting with WoW. The wheel and extra mouse buttons can be captured explicitly.
 

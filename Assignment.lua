@@ -64,9 +64,8 @@ function H.receiveCursor(control,layer)
     if not cursor then return nil,"Pick up a spell, item, or macro first." end
     local layout,inputs,records=H.current()
     if not layout.byID[control] or not H.layers[layer] then return nil,"Select a visible control first." end
-    if (records[control] and records[control].move) or H.modKeys[inputs[control] or ""] then
-        return nil,"This control is reserved for movement or modifiers."
-    end
+    local allowed,why=H.canAssign(layout,inputs,records,control)
+    if not allowed then return nil,why end
 
     local source=pickup and matches(pickup.cursor,cursor) and pickup
     local action,reason=cursorAction(cursor)
@@ -99,6 +98,10 @@ function H.receiveCursor(control,layer)
     pickup=nil
     local applied,err=H.apply()
     if not applied then return nil,tostring(err) end
+    local input=H.live.inputs[control]
+    if layout.family=="keyboard" and input then
+        return true,H.actionLabel(action).." assigned to "..H.layers[layer].prefix:upper()..input.."."
+    end
     return true,H.actionLabel(action).." / "..layout.byID[control].label.." / "..H.layers[layer].name
 end
 

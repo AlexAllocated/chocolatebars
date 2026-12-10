@@ -82,25 +82,60 @@ function H.hasActions(record)
     end
     return false
 end
+local function inputOwner(device, inputs, token, except)
+    for _, key in ipairs(device.keys) do
+        if key.id ~= except and inputs[key.id] == token then return key.id end
+    end
+end
+local function conflictMessage(token, owner)
+    return token.." is already mapped to "..owner.." in HandCaster. Rebind or clear that input first."
+end
+
+-- Captured inputs are account-wide. A keyboard ability without one uses its own
+-- key on this character. An explicitly cleared input is false (click only).
+function H.effectiveInputs(layout, configured, records)
+    local inputs = CopyTable(configured)
+    if layout.family == "keyboard" then
+        local keyboard = H.familyLayouts.keyboard
+        for _, key in ipairs(keyboard.keys) do
+            local id = key.id
+            if configured[id] == nil and H.hasActions(records[id]) and not inputOwner(keyboard, configured, id) then
+                inputs[id] = id
+            end
+        end
+    end
+    return inputs
+end
+
+function H.canAssign(layout, inputs, records, id)
+    if (records[id] and records[id].move) or H.modKeys[inputs[id] or ""] then
+        return nil,"This control is reserved for movement or modifiers."
+    end
+    if layout.family == "keyboard" and inputs[id] == nil then
+        local owner = inputOwner(H.familyLayouts.keyboard, inputs, id)
+        if owner then return nil,conflictMessage(id, owner) end
+    end
+    return true
+end
 local function continuousWheel(input,command)
     return (input=="MOUSEWHEELUP" or input=="MOUSEWHEELDOWN") and command
         and command~="TOGGLEAUTORUN" and command~="JUMP"
 end
 function H.map(id,input)
-    local layout,inputs = H.current()
+    local layout,inputs,records = H.current()
     if not layout.byID[id] then return nil,"Unknown control." end
     if input then
         if input == "BUTTON1" or input == "BUTTON2" then return nil,"Primary mouse buttons are reserved for interacting with WoW." end
         if continuousWheel(input,H.record(id).move) then return nil,"Held movement needs a key or button with a release event." end
         local mod = H.modKeys[input]
         if mod and (H.hasActions(H.record(id)) or H.record(id).move) then return nil,"Clear assignments before choosing a modifier input." end
-        local device=H.familyLayouts[layout.family]
-        for _,control in ipairs(device.keys) do
-            local other=control.id
-            if other ~= id and inputs[other] == input and not mod then
-                return nil, "Already mapped to "..other..". Clear that input first."
-            end
+        if not mod then
+            local effective = H.effectiveInputs(layout, inputs, records)
+            local owner = inputOwner(H.familyLayouts[layout.family], effective, input, id)
+            if owner then return nil,conflictMessage(input, owner) end
         end
+    elseif layout.family == "keyboard" then
+        input = false
     end
     inputs[id] = input
     return true
@@ -109,9 +144,11 @@ function H.put(id,layer,action)
     local layout,inputs,records = H.current()
     local device=H.familyLayouts[layout.family]
     if not device.byID[id] or not H.layers[layer] then return nil,"Unknown control or layer." end
-    local r = tableAt(records,id)
-    if action and (r.move or H.modKeys[inputs[id] or ""]) then return nil,"Movement and modifier controls are reserved across layers." end
-    r[layer] = action
+    if action then
+        local ok, why = H.canAssign(layout, inputs, records, id)
+        if not ok then return nil, why end
+    end
+    tableAt(records,id)[layer] = action
     return true
 end
 function H.setMovement(id,command)
@@ -124,7 +161,7 @@ function H.setMovement(id,command)
     return true
 end
 function H.transfer(from,fromLayer,to,toLayer,kind)
-    local layout=H.current()
+    local layout,inputs,records=H.current()
     local device=H.familyLayouts[layout.family]
     if not device.byID[from] or not device.byID[to] or not H.layers[fromLayer] or not H.layers[toLayer] then
         return nil,"Unknown source or destination."
@@ -133,6 +170,10 @@ function H.transfer(from,fromLayer,to,toLayer,kind)
     local a, b = H.record(from)[fromLayer], H.record(to)[toLayer]
     if not a then return nil,"The source cell is empty." end
     if b and kind ~= "swap" then return nil,"The destination is occupied. Choose Swap or clear it first." end
+    if kind == "swap" and b then
+        local ok, why = H.canAssign(layout, inputs, records, from)
+        if not ok then return nil, why end
+    end
     local ok, why = H.put(to,toLayer,a)
     if not ok then return nil,why end
     if kind ~= "copy" then H.put(from,fromLayer,kind=="swap" and b or nil) end
