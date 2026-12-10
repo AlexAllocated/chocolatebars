@@ -103,14 +103,16 @@ def bake():
     w,h,wrap_width,keys=layouts["ansi"]
     pw,ph,_,_=layouts["tartarus"]
     lw,lh,_,_=layouts["left"]
+    seam=keys[0][0]-.0325
+    count=sum(1 for _,y,_,_ in keys if y==keys[0][1])
+    columns=wrap_width-2*seam
+    stagger=max(min(x for x,ky,_,_ in keys if ky==y) for y in {k[1] for k in keys})-keys[0][0]
+    ends={5,count}
+    for device in ("ansi","left","right"):
+        ends.add(layouts[device][2]-2*seam-stagger)
     for flavor,bare in flavors.items():
         body=load(bare,NAMES["ansi"],(px(w),px(h)))
         sleeve=load(flavor,NAMES["left"],(px(lw),px(lh)))
-        seam=keys[0][0]-.0325
-        count=sum(1 for _,y,_,_ in keys if y==keys[0][1])
-        columns=wrap_width-2*seam
-        stagger=max(min(x for x,ky,_,_ in keys if ky==y) for y in {k[1] for k in keys})-keys[0][0]
-        ends=(count,columns-stagger,5,layouts["left"][2]-2*seam-stagger)
         strip,native=keyboard_header(body,sleeve,seam,keys[0][1],count,columns,ends,flavor in light_ink)
         pad=load(bare,NAMES["tartarus"],(px(pw),px(ph)))
         atlas=Image.new("RGBA",(W,2*H))

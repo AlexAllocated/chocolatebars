@@ -104,6 +104,9 @@ close(H.viewPosition(side).x,saved.x); close(H.viewPosition(side).y,saved.y)
 H.saveViewPosition(base,410,405); H.saveViewPosition(side,880,595); H.saveViewPosition(tail,1110,650)
 H.setViewScale(child,.75); assert(side.barScale==.75)
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
+-- The left-hand right sleeve loses one decorative column while the playable pitch stays five keys.
+close(H.layouts.right.wrapWidth-H.layouts.left.wrapWidth,1)
+close(H.layouts.left.dockPitch,5)
 local pitch=36*H.layouts.left.dockPitch
 drag(side,base.barX+pitch+6,base.barY-4)
 assert(side.dockParent==base and not H.viewPosition(side).dockTo)

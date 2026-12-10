@@ -19,7 +19,7 @@ local typingRows = {
     {keys="ZXCVBNM",    punctuation=",./", offset=1.25},
 }
 
-local function keyboardLayout(id, name, side)
+local function keyboardLayout(id, name, side, paddingColumns)
     local keys, minX, maxX = {}, math.huge, 0
     local padding = 0.2
     local sleeveWidth = 0.48
@@ -39,16 +39,15 @@ local function keyboardLayout(id, name, side)
     local seam=keys[1].x-gap/2 -- Halfway through the gutter between neighboring caps.
     local stagger=typingRows[#typingRows].offset
     local pitch=side and 5 or #typingRows[1].keys+#typingRows[1].punctuation
-    local paddingColumns=side and 2*stagger or 1
     -- The full layout uses the right margin for punctuation. Both hands leave
     -- enough chocolate beyond their staggered keys for the opposite foil edge.
     H.layouts[id] = {name=name, family="keyboard", keys=keys,
         seam=seam,bottomStagger=stagger,dockPitch=pitch,wrapWidth=pitch+2*seam+paddingColumns,
         width=maxX-minX+2*padding+sleeveWidth, height=#typingRows-gap+2*padding}
 end
-keyboardLayout("ansi","Full ANSI keyboard")
-keyboardLayout("left","Left-hand keyboard","left")
-keyboardLayout("right","Right-hand keyboard","right")
+keyboardLayout("ansi","Full ANSI keyboard",nil,1)
+keyboardLayout("left","Left-hand keyboard","left",1.5)
+keyboardLayout("right","Right-hand keyboard","right",2.5)
 
 local pad = {}
 local columnDrop = {0.55, 0.26, 0.14, 0.05, 0}
