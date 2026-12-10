@@ -198,6 +198,11 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
         drag(b,a.barX+36*(a.layout.wrapWidth-.042),a.barY); release(b)
         assert(b.dockParent==a and not a.wrappedRight)
         close(b.barX-a.barX,36*a.layout.dockPitch)
+        if id=="right" then
+            close(b.layout.wrapWidth,H.layouts.left.wrapWidth)
+            close(b.bottomHem.point[4]+b.bottomHem:GetWidth(),(b.layout.wrapWidth-3-.021)*36)
+            close(b.topHem.point[4]+b.topHem:GetWidth(),(b.layout.wrapWidth-.021)*36)
+        end
         drag(b,b.barX+36,b.barY); release(b)
         assert(not b.dockParent and a.wrappedRight)
         close(a.rightFlap.point[4]+a.rightFlap:GetWidth(),(a.layout.wrapWidth-.021)*36)

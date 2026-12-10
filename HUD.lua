@@ -439,7 +439,7 @@ local function placeHems(art)
             local offset=bottom and l.bottomStagger or 0
             start=art.joinLeft and (l.seam+offset) or .021
             finish=art.joinRight and (l.seam+offset+l.dockPitch)
-                or l.wrapWidth-.021
+                or l.wrapWidth-.021-(bottom and l.bottomWrapInset or 0)
             -- Sample a straight crimp inside the original cuff so the hem
             -- runs continuously across the joined, staggered chocolate.
             u1,u2=.6,.605

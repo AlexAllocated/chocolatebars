@@ -6,7 +6,7 @@
 
 - The full ANSI keyboard now includes minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. Each can be mapped on every layer.
 
-- Right-wrapped keyboards fill their shorter rows with molded chocolate squares. The wide torn edge and bean sit at the top right, opposite the bottom-left stamp. On the left-hand keyboard, both tears expose matching amounts of chocolate around the playable keys. Snapping at the paper edge tucks the padding away.
+- The right-hand keyboard wrapper follows the ends of the playable rows, tapering inward beside L and M. The full keyboard keeps its decorative molded squares. The wide torn edge and bean sit at the top right, opposite the bottom-left stamp. On the left-hand keyboard, both tears expose matching amounts of chocolate around the playable keys. Snapping at the paper edge tucks the padding away.
 
 ## 0.7.1-dev
 

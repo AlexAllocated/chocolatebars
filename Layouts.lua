@@ -39,17 +39,19 @@ local function keyboardLayout(id, name, side, paddingColumns)
     local seam=keys[1].x-gap/2 -- Halfway through the gutter between neighboring caps.
     local stagger=typingRows[#typingRows].offset
     local pitch=side and 5 or #typingRows[1].keys+#typingRows[1].punctuation
-    -- The full layout uses the right margin for punctuation. Both hands leave
-    -- enough chocolate beyond their staggered keys for the opposite foil edge.
+    -- The right-hand cuff follows the shorter rows down to M. The exposed
+    -- docking seam still spans five columns so neighboring bars interlock.
+    local bottomWrapInset=side=="right" and #typingRows[1].keys-#typingRows[#typingRows].keys or 0
     H.layouts[id] = {name=name, family="keyboard", keys=keys,
-        seam=seam,bottomStagger=stagger,dockPitch=pitch,wrapWidth=pitch+2*seam+paddingColumns,
+        seam=seam,bottomStagger=stagger,bottomWrapInset=bottomWrapInset,
+        dockPitch=pitch,wrapWidth=pitch+2*seam+paddingColumns,
         width=maxX-minX+2*padding+sleeveWidth, height=#typingRows-gap+2*padding}
 end
 keyboardLayout("ansi","Full ANSI keyboard",nil,1)
 -- Every left-hand row has five keys. Opposite row insets add to the bottom
 -- row's stagger, placing their outermost key edges equally far from the two sleeves.
 keyboardLayout("left","Left-hand keyboard","left",typingRows[#typingRows].offset)
-keyboardLayout("right","Right-hand keyboard","right",2.5)
+keyboardLayout("right","Right-hand keyboard","right",typingRows[#typingRows].offset)
 
 local pad = {}
 local columnDrop = {0.55, 0.26, 0.14, 0.05, 0}

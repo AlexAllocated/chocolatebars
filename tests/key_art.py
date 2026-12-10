@@ -240,7 +240,11 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
             def original_rgb(x,y):
                 return original.getpixel((int(original.width*x/width),int(original.height*y/height)))
             # The bean and broad fold sit at the upper right, opposite the lower-left stamp.
-            for x,y in ((.20,.38),(.23,1.55),(.28,2.49),(.48,3.92),(.62,3.70),(.72,3.86)):
+            # Compare the stamp on every device. Straight cuffs also retain the
+            # original paper all the way down. The right-hand cuff steps inward.
+            probes=[(.48,3.92),(.62,3.70),(.72,3.86)]
+            if device!="right": probes.extend(((.20,.38),(.23,1.55),(.28,2.49)))
+            for x,y in probes:
                 # Average a small patch so the antialiased stamp edge survives atlas resampling.
                 offsets=(-.035,0,.035)
                 pairs=[(original_rgb(x+dx,y+dy),right_rgb(wrap_width-x-dx,height-y-dy))
@@ -259,7 +263,26 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
                 actual=start+len(row)
                 # The last playable key still uses its original mold. Past it,
                 # visible full decorative cells repeat the actual flavor artwork.
-                assert sample(2,wrap_width-.12,mid)>240, (flavor,device,"short wrapper row")
+                inset=pitch-len(row) if device=="right" else 0
+                edge=wrap_width-inset
+                assert sample(2,edge-.14,y+.76)>240, (flavor,device,"short wrapper row")
+                if inset:
+                    assert sample(2,edge+.10,y+.76)<20, (flavor,device,"space beyond wrapper",y)
+                if device=="right":
+                    # Less than one decorative cap separates the last key from the
+                    # foil even on the short L and M rows. At this point we should
+                    # see the wrapper or open space, never another chocolate square.
+                    tip=actual+.82
+                    ky=y+.74
+                    if tip>edge:
+                        assert sample(2,tip,ky)<20,(flavor,"extra chocolate past last cap",y)
+                    else:
+                        # At the lower part of the row the cuff has cleared the
+                        # preceding cap. Sample its corresponding printed spot.
+                        pairs=[(right_rgb(tip+dx,ky+dy),original_rgb(edge-tip-dx,height-ky-dy))
+                               for dx in (-.025,0,.025) for dy in (-.025,0,.025)]
+                        error=max(abs(sum(a[c]-b[c] for a,b in pairs))/len(pairs) for c in range(3))
+                        assert error<20,(flavor,"foil too far from last key",y,error)
                 if device=="left":
                     # Compare the entire decorative strip with the opposite sleeve, including
                     # the exposed bevels near the last key. Skip the resampled row boundaries.
@@ -268,24 +291,31 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
                     shown=exterior.crop((x0,ch+y0,cw,ch+y1))
                     reference=opposite.crop((x0,y0,cw,y1))
                     assert shown.tobytes()==reference.tobytes(),(flavor,"asymmetric sleeve fragments",y)
-                for dx in (.18,.47,.77):
+                for dx in ((.18,.47,.77,.92) if device=="right" else (.18,.47,.77)):
                     x=actual-1+dx
                     if x<split: continue  # The original left texture draws this part.
-                    expected=native_keys.getpixel((int(cw*(x-split)/(wrap_width-split)),int(ch*mid/height)))
-                    assert right_rgb(x,mid)==expected,(flavor,device,"last playable key",y,x)
+                    for ky in ((y+.08,mid,y+.86) if device=="right" else (mid,)):
+                        expected=native_keys.getpixel((int(cw*(x-split)/(wrap_width-split)),int(ch*ky/height)))
+                        delta=max(abs(a-b) for a,b in zip(right_rgb(x,ky),expected))
+                        assert delta<=(2 if dx==.92 else 0),(flavor,device,"last playable key",ky,x,delta)
                 x=actual+.47
                 reverse_y=row_positions[-1-index]
                 cuff_start=min(k[2] for k in keys[device] if k[3]==reverse_y)-.0325
-                if x<wrap_width-cuff_start-.05:
+                if x<edge-cuff_start-.05:
                     sx=start+1.47
                     expected=full_mold.getpixel((int(full_mold.width*sx/full_w),int(full_mold.height*mid/full_h)))
                     color=right_rgb(x,mid)
                     assert max(abs(a-b) for a,b in zip(color,expected))<22,(flavor,device,"decorative square",y)
                 for _,_,x,_,kw,kh in row:
                     assert sample(3,x+kw/2,y+kh/2)==0, (flavor,device,"wrapper covers a key")
-            for edge in (range(13),range(ch-13,ch)):
-                for u in (.24,.47,.60):
-                    assert max(alpha.getpixel((cw+int(cw*u),ch+j)) for j in edge)>120, (flavor,device,"hem")
+            for bottom,band in ((False,range(13)),(True,range(ch-13,ch))):
+                end_x=edge if bottom else wrap_width
+                for fraction in (.24,.47,.60):
+                    col=cw+int(cw*fraction*end_x/wrap_width)
+                    assert max(alpha.getpixel((col,ch+j)) for j in band)>120, (flavor,device,"hem")
+                if bottom and device=="right":
+                    col=cw+int(cw*(end_x+.18)/wrap_width)
+                    assert max(alpha.getpixel((col,ch+j)) for j in band)<20,(flavor,device,"hem over empty space")
 
 def check():
     dimensions, keys, flavors = {}, {}, {}
