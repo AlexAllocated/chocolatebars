@@ -18,8 +18,9 @@ end
 -- Gruvbox uses the original dark palette from morhetz/gruvbox.
 local presets = {
     -- Name          Panel     Control   Border    Text      Muted     Accent    Movement  Hardware
+    {"Chocolate",   "291912", "472d22", "846046", "fff1d9", "ddc4ab", "f5bd80", "f39c9e", "ffffff", artwork="Chocolate", description="Molded milk-chocolate keys with dark snap grooves and a torn red wrapper. Cream legends and caramel highlights stand out against the cocoa panels."},
     {"Gruvbox",     "282828", "3c3836", "665c54", "ebdbb2", "bdae93", "fabd2f", "8ec07c", "ffcb83", description="Warm charcoal panels with cream text, gold highlights and sage green accents."},
-    {"Classic",     "16171b", "29292d", "47423d", "f2e8d6", "b3b0ad", "e6c285", "b3f0e8", "ffffff", description="Charcoal panels with warm ivory text, muted gold highlights and pale aqua accents."},
+    {"Gilded",      "16171b", "29292d", "47423d", "f2e8d6", "b3b0ad", "e6c285", "b3f0e8", "ffffff", id="classic", description="Charcoal panels with warm ivory text, muted gold highlights and pale aqua accents."},
     {"Fjord",       "1e2c3c", "2d4054", "536c80", "e7f1fb", "b8cad9", "88c9ff", "a4e3de", "95cfff", description="Slate blue panels with ice blue highlights and pale teal accents."},
     {"Ember",       "29201f", "42302d", "70534b", "ffe9d8", "d5b7a9", "ff9973", "ffd070", "ff9877", description="Dark brown panels with coral highlights and amber accents."},
     {"Orchid",      "292137", "3c2f4b", "69557d", "f3e8ff", "d0bedc", "dbabff", "ffb2cf", "d5a0ff", description="Deep violet panels with lavender highlights and soft pink accents."},
@@ -31,7 +32,7 @@ local presets = {
 }
 local roles = {"deep", "surface", "line", "ink", "muted", "accent", "secondary", "hardware"}
 for _, row in ipairs(presets) do
-    local p = {name = row[1], id = row[1]:lower(), description = row.description, white = {1, 1, 1}}
+    local p = {name = row[1], id = row.id or row[1]:lower(), artwork = row.artwork or "", description = row.description, white = {1, 1, 1}}
     for i, role in ipairs(roles) do p[role] = rgb(row[i+1]) end
     local light = p.id == "parchment"
     -- Key legends always sit on dark hardware, including with the light settings panel.
@@ -55,7 +56,8 @@ for _, row in ipairs(presets) do
     ui.themes[p.id] = p
     ui.themeOrder[#ui.themeOrder+1] = p
 end
-ui.palette = ui.themes.gruvbox
+local defaultPalette = ui.themes.chocolate
+ui.palette = defaultPalette
 
 -- Remember the current role of each decorative region, including hover and selected states.
 -- A palette switch repaints existing widgets without rebuilding secure buttons or their bindings.
@@ -74,10 +76,21 @@ function ui.tintHardware(texture, role)
     ui.paint(texture, "SetVertexColor", role)
 end
 
+-- Keep the basename alongside the texture so a theme change also updates
+-- baked press frames, including a key that is currently held down.
+local artwork = {}
+function ui.setHardwareTexture(texture, name)
+    artwork[texture] = name
+    texture:SetTexture(ui.media..ui.palette.artwork..name)
+end
+
 function H.selectTheme(id)
-    local palette = ui.themes[id] or ui.themes.gruvbox
+    local palette = ui.themes[id] or defaultPalette
     H.db.theme = palette.id
     if ui.palette == palette then return end
+    if palette.artwork ~= ui.palette.artwork then
+        for texture, name in pairs(artwork) do texture:SetTexture(ui.media..palette.artwork..name) end
+    end
     ui.palette = palette
     for texture in pairs(hardware) do texture:SetDesaturated(palette.id == "monochrome") end
     for method, widgets in pairs(regions) do

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.7-dev
+
+- Chocolate is the new default theme. Keyboard and Tartarus views have molded chocolate pieces, deep grooves, and red-and-foil wrapper artwork. Held keys sink into the bar.
+- Classic is now named Gilded. Existing theme selections carry over.
+
 ## 0.3.6-dev
 
 - Renamed the project to ChocolateBars. Open its settings with `/chocolatebars`. Existing installations keep their mappings, Edit Mode placements and command aliases.

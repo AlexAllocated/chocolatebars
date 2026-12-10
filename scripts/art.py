@@ -29,15 +29,43 @@ def feather_cells(image,layout):
     mask=mask.filter(ImageFilter.GaussianBlur(.015*min(sx,sy)))
     image.putalpha(ImageChops.multiply(image.getchannel("A"),mask))
 
-with tempfile.TemporaryDirectory(prefix="handcaster-render-") as folder:
-    subprocess.run([os.environ.get("BLENDER","blender"),"-b","-t","12","--python-exit-code","1",
-                    "--python",str(root/"scripts/render_hardware.py"),"--",folder],check=True)
-    layouts=json.loads((Path(folder)/"layouts.json").read_text())
-    for name,(target,size) in assets.items():
-        image=Image.open(Path(folder)/(name+".png")).convert("RGBA")
-        image=image.resize(size,Image.Resampling.LANCZOS)
-        if name.endswith("Down"):
-            feather_cells(image,layouts[name.removesuffix("Down")])
-        image.save(root/"Media"/(target+".tga"))
-finish_media()
-bake_binding_icons()
+def chocolate_keycaps(folder,layouts):
+    # Export keys-only views from the same renders so highlights, relief and
+    # travel match the complete device. The alpha mask removes the housing.
+    for name,device,control,radius,size in [
+            ("Keycap","ansi","5",.075,(128,128)),
+            ("PadKey","tartarus","K13",.17,(128,128)),
+            ("Roller","tartarus","WC",.14,(128,64))]:
+        w,h,keys=layouts[device]
+        _,x,y,kw,kh=next(k for k in keys if k[0]==control)
+        for suffix in ("","Down"):
+            im=Image.open(folder/(device+suffix+".png")).convert("RGBA")
+            sx,sy=im.width/w,im.height/h
+            crop=im.crop((round(x*sx),round(y*sy),round((x+kw)*sx),round((y+kh)*sy)))
+            mask=Image.new("L",crop.size)
+            draw=ImageDraw.Draw(mask)
+            draw.rounded_rectangle((1,1,crop.width-2,crop.height-2),
+                                   radius=round(min(crop.size)*radius),fill=255)
+            crop.putalpha(ImageChops.multiply(crop.getchannel("A"),mask))
+            crop.resize(size,Image.Resampling.LANCZOS).save(root/"Media"/("Chocolate"+name+suffix+".tga"))
+
+def bake_devices(prefix=""):
+    with tempfile.TemporaryDirectory(prefix="handcaster-render-") as tmp:
+        folder=Path(tmp)
+        subprocess.run([os.environ.get("BLENDER","blender"),"-b","-t","12","--python-exit-code","1",
+                        "--python",str(root/"scripts/render_hardware.py"),"--",str(folder),prefix],check=True)
+        layouts=json.loads((folder/"layouts.json").read_text())
+        for name,(target,size) in assets.items():
+            image=Image.open(folder/(name+".png")).convert("RGBA")
+            image=image.resize(size,Image.Resampling.LANCZOS)
+            if name.endswith("Down"):
+                feather_cells(image,layouts[name.removesuffix("Down")])
+            image.save(root/"Media"/(prefix+target+".tga"))
+        if prefix=="Chocolate":
+            chocolate_keycaps(folder,layouts)
+
+if __name__=="__main__":
+    bake_devices()
+    bake_devices("Chocolate")
+    finish_media()
+    bake_binding_icons()

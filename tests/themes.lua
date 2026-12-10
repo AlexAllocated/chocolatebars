@@ -22,11 +22,14 @@ local function readable(palette,fg,bg)
     assert((math.max(a,b)+.05)/(math.min(a,b)+.05)>=4.5, palette.name.." "..fg.." on "..bg)
 end
 
-assert(H.openDB({version=1},{}).theme=="classic")
-assert(H.openDB({theme="retired"},{}).theme=="gruvbox")
+assert(ui.palette.name=="Chocolate" and ui.themeOrder[1]==ui.palette)
+assert(H.openDB({version=1},{}).theme=="chocolate")
+assert(H.openDB({theme="retired"},{}).theme=="chocolate")
+assert(H.openDB({theme="classic"},{}).theme=="classic" and ui.palette.name=="Gilded")
+assert(H.openDB({theme="gruvbox"},{}).theme=="gruvbox" and ui.palette.name=="Gruvbox")
 env.movementBindings={MOVEFORWARD={"W"}}
 env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
-assert(H.db.theme=="gruvbox")
+assert(H.db.theme=="chocolate")
 H.db.layout="ansi"; H.db.mode="fixed"
 assert(H.put("F",1,{kind="spell",id=810}) and H.apply())
 local binding=env.overrides.F.target
@@ -50,7 +53,7 @@ H.refreshHUD(false)
 assert(held.depressed)
 local activeSnapshot=H.live
 env.combat=true
-assert(#ui.themeOrder==10)
+assert(#ui.themeOrder==11)
 for i,palette in ipairs(ui.themeOrder) do
     click(E.theme)
     local row=E.menuRows[i]
@@ -64,6 +67,9 @@ for i,palette in ipairs(ui.themeOrder) do
     sameColor(E.choose.caption.textColor,palette.onPrimary)
     sameColor(E.pickerTitle.textColor,palette.ink)
     for _,view in ipairs(views) do
+        local art=ui.media..(palette.name=="Chocolate" and "Chocolate" or "")
+        assert(view.shell.tex==art.."TypingKeysFull" and view.palm.tex==art.."TartarusPalm")
+        assert(tile(view,"F").pressedCap.tex==art.."TypingKeysFullDown")
         sameColor(view.shell.tint,palette.hardware)
         assert(view.shell.desaturated==(palette.id=="monochrome"))
         sameColor(tile(view,"F").pressedCap.tint,palette.hardware)
@@ -82,12 +88,12 @@ click(E.theme); click(E.menuRows[1])
 click(E.appearanceDevice)
 assert(not E.menuRows[1].swatches.accent:IsShown())
 click(E.menuRows[1])
-assert(H.db.layout=="tartarus" and ui.palette==ui.themes.gruvbox)
+assert(H.db.layout=="tartarus" and ui.palette==ui.themes.chocolate)
 click(E.bg); click(E.controlTab)
 local first=E.keys[1]
-assert(not first.baked and first.cap:IsShown())
+assert(not first.baked and first.cap:IsShown() and first.cap.tex==ui.media.."ChocolateKeycap")
 sameColor(first.cap.tint,ui.palette.hardware)
 local saved=CopyTable(H.db)
 H.selectTheme("parchment")
-assert(H.openDB(saved,{}).theme=="gruvbox" and ui.palette==ui.themes.gruvbox)
-print("Passed ten palettes, readable UI states, migration and persistence, live combat switching, artwork, native icon colors, and picker reuse.")
+assert(H.openDB(saved,{}).theme=="chocolate" and ui.palette==ui.themes.chocolate)
+print("Passed eleven palettes, readable UI states, migration and persistence, live combat switching, artwork, native icon colors, and picker reuse.")

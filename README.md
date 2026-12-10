@@ -50,7 +50,7 @@ In **Appearance → Global settings**, device artwork applies to every layer, ke
 
 ChocolateBars uses Blizzard’s **Options → Action Bars → Show Numbers for Cooldowns** setting. Changing it updates the HUD immediately. Countdown digits scale with their own layer, including when a profile switch restores its size.
 
-Choose a color theme in **Settings → AddOns → ChocolateBars → Appearance → Global settings → Theme**. The same palette colors the HUD, device artwork, and settings on every character and layer. Gruvbox is the default for fresh installs. Classic is selected on upgrade.
+Choose a color theme in **Settings → AddOns → ChocolateBars → Appearance → Global settings → Theme**. The same palette colors the HUD, device artwork, and settings on every character and layer. Chocolate is the default theme. Its keyboard and Tartarus keys look like molded milk chocolate, with dark grooves between the pieces and a torn red wrapper. Your saved theme carries over on update. The former Classic palette appears as Gilded.
 
 ChocolateBars hides Blizzard action bars 1–8 by default. **Show Blizzard bars** brings them back while ChocolateBars is running, and disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 

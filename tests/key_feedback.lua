@@ -42,7 +42,7 @@ local flame={kind="spell",id=810}
 assert(not next(env.overrides))
 local f=tile("F",1)
 local anchor,width,height=f.point,f:GetWidth(),f:GetHeight()
-assert(f.pressedCap.tex==H.ui.media.."TypingKeysFullDown")
+assert(f.pressedCap.tex==H.ui.media.."ChocolateTypingKeysFullDown")
 local uv,k=f.pressedCap.texCoord,f.key
 assert(uv[1]==k.x/H.live.layout.width and uv[4]==(k.y+k.h)/H.live.layout.height)
 
@@ -109,7 +109,7 @@ H.db.artwork=false; assert(H.apply())
 env.downKeys.F10=true; env.downKeys.UP=true; tick()
 for id,asset in pairs({K1="KeycapDown",PADN="PadKeyDown",WU="RollerDown"}) do
     local b=tile(id,1)
-    assert(lit(id,1) and b.pressedCap.tex==H.ui.media..asset and b.pressedCap.allPoints==b)
+    assert(lit(id,1) and b.pressedCap.tex==H.ui.media.."Chocolate"..asset and b.pressedCap.allPoints==b)
     assert(b.pressedCap.texCoord[1]==0 and b.pressedCap.texCoord[4]==1)
 end
 wipe(env.downKeys); tick()
@@ -119,7 +119,7 @@ for _,layout in ipairs(H.layoutOrder) do
     device(layout)
     local b=tile(H.live.layout.keys[1].id,1)
     local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="TartarusV2"}
-    assert(b.pressedCap.tex==H.ui.media..art[layout].."Down")
+    assert(b.pressedCap.tex==H.ui.media.."Chocolate"..art[layout].."Down")
     assert(not lit(b.key.id,1))
 end
 print("Passed physical key feedback for all printed keys, empty F, simultaneous movement, captures, layers, combat, chat focus, mouse buttons and wheel pulses.")

@@ -147,7 +147,7 @@ function H.placeTile(b,deck,k,size)
     b.cd:SetCountdownFont(countdownFonts[digitSize]); b.lockout:SetCountdownFont(countdownFonts[digitSize])
     b.legend:SetFont(STANDARD_TEXT_FONT,math.max(8,math.min(11,k.h*size*.45)),"OUTLINE")
     local cap=k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"
-    b.cap:SetTexture(media..cap)
+    ui.setHardwareTexture(b.cap,cap)
     if b.pressedCap then
         b.keyTravel=math.min(k.w,k.h)*size*.068
         local pressed=b.pressedCap
@@ -158,12 +158,12 @@ function H.placeTile(b,deck,k,size)
             local pad=k.id=="K20" and .15 or 0
             pressed:SetPoint("TOPLEFT",b,"TOPLEFT",0,pad*size)
             pressed:SetPoint("BOTTOMRIGHT",b,"BOTTOMRIGHT",0,-pad*size)
-            pressed:SetTexture(media..artFiles[H.db.layout].."Down")
+            ui.setHardwareTexture(pressed,artFiles[H.db.layout].."Down")
             pressed:SetTexCoord(k.x/layout.width,(k.x+k.w)/layout.width,
                 (k.y-pad)/layout.height,(k.y+k.h+pad)/layout.height)
         else
             pressed:SetAllPoints(b)
-            pressed:SetTexture(media..cap.."Down")
+            ui.setHardwareTexture(pressed,cap.."Down")
             pressed:SetTexCoord(0,1,0,1)
         end
         H.setKeyDepressed(b,false)
@@ -271,10 +271,10 @@ function H.deviceArt(deck,art,layout,units)
     ui.tintHardware(art.shell,"hardware"); ui.tintHardware(art.palm,"hardware")
     art.shell:ClearAllPoints(); art.shell:SetPoint("TOPLEFT",deck,"TOPLEFT")
     art.shell:SetSize(layout.width*units,layout.height*units)
-    art.shell:SetTexture(media..artFiles[H.db.layout]); art.shell:SetShown(H.db.artwork)
+    ui.setHardwareTexture(art.shell,artFiles[H.db.layout]); art.shell:SetShown(H.db.artwork)
     art.palm:ClearAllPoints(); art.palm:SetPoint("TOPLEFT",deck,"TOPLEFT")
     art.palm:SetSize(layout.width*units,(layout.height+(layout.palmHeight or 0))*units)
-    art.palm:SetTexture(media.."TartarusPalm"); art.palm:SetShown(H.db.artwork and H.db.palm and layout.palmHeight~=nil)
+    ui.setHardwareTexture(art.palm,"TartarusPalm"); art.palm:SetShown(H.db.artwork and H.db.palm and layout.palmHeight~=nil)
 end
 
 local function makeView()
