@@ -24,7 +24,9 @@ To rearrange abilities on the HUD, click the two-arrow **Arrange abilities** ico
 
 **Controls** selects the device, layer and physical control. Use the control type menu for native movement. **Options** contains copy, move, swap, remove and reset operations. To transfer an assignment, choose the operation, select a destination key and layer, then apply it.
 
-**Appearance** controls the layer presentation, artwork, optional palm rest, size and opacity. To move a view, open **Esc → Edit Mode** or **Move in Edit Mode**. Select and drag anywhere on the HandCaster device, even with its ordinary header locked. Separate layer views can each be moved and scaled. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected view in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size follow the active Blizzard layout when available. Closing Edit Mode keeps the positions.
+**Appearance** controls the layer presentation, artwork, optional palm rest, size and opacity. To move a view, open **Esc → Edit Mode** or **Move in Edit Mode**. Select and drag anywhere on the HandCaster device, even with its ordinary header locked. Separate layer views can each be moved and scaled. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected view in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size are saved per device and view in the active Blizzard Edit Mode profile. Switching profiles, including through a specialization change, restores that profile’s placements. Closing Edit Mode keeps your edits.
+
+HandCaster uses Blizzard’s **Options → Action Bars → Show Numbers for Cooldowns** setting. Changing it updates the HUD immediately. Countdown digits scale with their own layer, including when a profile switch restores its size.
 
 HandCaster hides Blizzard action bars 1–8 by default. **Show Blizzard bars** brings them back while HandCaster is running, and disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
@@ -48,6 +50,8 @@ lua5.1 tests/movement.lua
 lua5.1 tests/arrange.lua
 lua5.1 tests/spellbook.lua
 lua5.1 tests/stances.lua
+lua5.1 tests/edit_profiles.lua
+lua5.1 tests/cooldown_numbers.lua
 python3 scripts/package.py
 ```
 

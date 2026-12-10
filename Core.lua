@@ -68,6 +68,7 @@ local function start()
     H.refreshForms()
     H.refreshMovementBindings()
     H.watchPickups()
+    H.watchCooldownNumbers()
     registerCommands()
     H.registerEditor()
     H.registerEditMode()
@@ -93,7 +94,9 @@ local function onEvent(_,event,name)
         if IsLoggedIn() then start() end
     elseif event=="PLAYER_LOGIN" then start()
     elseif H.started then
-        if event=="EDIT_MODE_LAYOUTS_UPDATED" then C_Timer.After(0,H.layoutSwitched)
+        if event=="EDIT_MODE_LAYOUTS_UPDATED" then H.queueLayoutRefresh()
+        elseif event=="PLAYER_SPECIALIZATION_CHANGED" then
+            if name=="player" then H.queueLayoutRefresh() end
         elseif event=="CURSOR_CHANGED" then H.cursorChanged()
         elseif event=="UPDATE_BINDINGS" then
             if H.refreshMovementBindings() then H.apply(); H.refreshEditor() end
@@ -104,7 +107,7 @@ local function onEvent(_,event,name)
             H.refreshDropTargets(true)
             if H.pending then H.apply(); H.editor.notice="Combat ended. Settings applied."; H.refreshEditor() end
         elseif event=="UPDATE_SHAPESHIFT_FORM" or event=="UPDATE_SHAPESHIFT_FORMS" or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then
-            if event=="PLAYER_ENTERING_WORLD" then H.refreshMovementBindings() end
+            if event=="PLAYER_ENTERING_WORLD" then H.refreshMovementBindings(); H.queueLayoutRefresh() end
             local rosterChanged=H.refreshForms()
             if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
             refreshSoon(true,true)
@@ -122,7 +125,7 @@ local function onEvent(_,event,name)
 end
 frame:SetScript("OnEvent",onEvent)
 for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
-    "EDIT_MODE_LAYOUTS_UPDATED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
+    "EDIT_MODE_LAYOUTS_UPDATED","PLAYER_SPECIALIZATION_CHANGED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
     "UPDATE_SHAPESHIFT_FORM","UPDATE_SHAPESHIFT_FORMS","ACTIONBAR_UPDATE_STATE","SPELL_UPDATE_ICON",
     "SPELL_UPDATE_USABLE","ACTIONBAR_UPDATE_USABLE","BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","PLAYER_TARGET_CHANGED",
     "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD"}) do

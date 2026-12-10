@@ -4,7 +4,7 @@
 ## Title: HandCaster
 ## Notes: Your abilities. At your fingertips.
 ## Author: Chev
-## Version: 0.2.10-dev
+## Version: 0.2.11-dev
 ## SavedVariables: HandCasterDB
 ## SavedVariablesPerCharacter: HandCasterCharacterDB
 
@@ -15,6 +15,7 @@ Actions.lua
 Spells.lua
 Assignment.lua
 Theme.lua
+EditModeProfiles.lua
 EditMode.lua
 Arrange.lua
 HUD.lua

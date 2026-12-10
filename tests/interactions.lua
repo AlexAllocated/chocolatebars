@@ -94,7 +94,7 @@ H.saveViewPosition(base,420,330); assert(H.viewPosition(base).scale==smaller)
 assert(base.root.point[4]==420/smaller and base.root.point[5]==330/smaller)
 H.resetEditPositions(); assert(H.viewPosition(base).scale==smaller)
 env.hooks.RevertAllChanges(); assert(base.root:GetScale()==size)
-local prior=H.viewPosition(base); local other=H.viewPosition(shift)
+local prior=CopyTable(H.viewPosition(base)); local other=CopyTable(H.viewPosition(shift))
 env.pointerX=prior.x*1440; env.pointerY=prior.y*900
 press(base.handle,"OnDragStart"); env.pointerX=env.pointerX+107; env.pointerY=env.pointerY+62
 press(base.handle,"OnUpdate"); press(base.handle,"OnDragStop")

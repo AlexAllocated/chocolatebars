@@ -1,0 +1,140 @@
+local _,H=...
+local P={}
+H.editProfiles=P
+local current,waiting,account,character
+local catalog,copySource
+
+local function store(layout)
+    local owner=layout.layoutType==Enum.EditModeLayoutType.Character and H.char or H.db
+    owner.positions=owner.positions or {}
+    return owner.positions
+end
+local function groupFor(layout,index)
+    if not layout then return end
+    local groups=store(layout)
+    local key=layout.layoutName
+    if layout.layoutType==Enum.EditModeLayoutType.Preset then
+        key=index or layout.layoutIndex
+        if not key then return end
+        if not groups[key] and groups["preset:"..key] then
+            groups[key]=CopyTable(groups["preset:"..key])
+        end
+    end
+    if not key then return end
+    groups[key]=groups[key] or {}
+    return groups[key]
+end
+local function activeLayout()
+    -- The engine list omits presets but activeLayout includes them. The
+    -- manager's processed list contains both, and can lag behind a spec switch.
+    local raw=C_EditMode and C_EditMode.GetLayouts and C_EditMode.GetLayouts()
+    if raw and raw.activeLayout and raw.activeLayout>0 and raw.layouts then
+        local presets=EditModePresetLayoutManager and EditModePresetLayoutManager.presetLayoutInfo
+        local count=presets and #presets or Enum.EditModePresetLayoutsMeta and Enum.EditModePresetLayoutsMeta.NumValues
+        local index=raw.activeLayout
+        if count then
+            if index<=count then return {layoutType=Enum.EditModeLayoutType.Preset},index end
+            if raw.layouts[index-count] then return raw.layouts[index-count],index end
+        end
+    end
+    local manager=EditModeManagerFrame
+    local info=manager and manager.layoutInfo
+    if info and info.layouts and info.layouts[info.activeLayout] then
+        return info.layouts[info.activeLayout],info.activeLayout
+    end
+    if manager and not manager.overrideLayoutInfo and manager.GetActiveLayoutInfo then return manager:GetActiveLayoutInfo() end
+end
+function P.refresh()
+    if account~=H.db or character~=H.char then
+        account,character,current,waiting=H.db,H.char,nil,nil
+    end
+    local layout,index=activeLayout()
+    local nextGroup=groupFor(layout,index)
+    if nextGroup and waiting then
+        for key,changes in pairs(waiting) do
+            nextGroup[key]=nextGroup[key] or {}
+            for field,value in pairs(changes) do nextGroup[key][field]=value end
+        end
+        waiting=nil
+    elseif not nextGroup and C_EditMode then
+        -- During login keep the last known profile, or stage explicit changes
+        -- until the first profile arrives. Never mutate shared defaults here.
+        if current then return false end
+        waiting=waiting or {}
+    end
+    local switched=nextGroup~=current
+    current=nextGroup
+    return switched
+end
+function P.group()
+    if account~=H.db or character~=H.char then P.refresh() end
+    return current or waiting
+end
+function P.placement(settings,fixed,write)
+    local group=P.group()
+    if not group then return settings end
+    local key=H.db.layout..":"..(fixed or "dynamic")
+    local p=group[key]
+    if group==waiting then
+        if not p and not write then return settings end
+        p=p or {}
+        group[key]=setmetatable(p,{__index=settings})
+    else
+        p=p or {}
+        -- Complete old position-only records using the device's existing size.
+        p.x,p.y,p.scale=p.x or settings.x,p.y or settings.y,p.scale or settings.scale
+        group[key]=p
+    end
+    return p
+end
+
+-- Blizzard mutates named layout records in place on Save. Track their previous
+-- names so a rename carries its placements and a deleted name can start fresh.
+function P.observeCatalog(saved)
+    local info=EditModeManagerFrame and EditModeManagerFrame.layoutInfo
+    if not info or not info.layouts then return end
+    local nextCatalog,present={},{}
+    for _,layout in ipairs(info.layouts) do
+        if layout.layoutType~=Enum.EditModeLayoutType.Preset and layout.layoutName then
+            local groups=store(layout)
+            nextCatalog[layout]=layout.layoutName
+            present[groups]=present[groups] or {}
+            present[groups][layout.layoutName]=true
+            local prior=saved and catalog and catalog[layout]
+            if prior and prior~=layout.layoutName and groups[prior] then
+                groups[layout.layoutName]=groups[prior]
+            end
+        end
+    end
+    if saved and catalog then
+        for layout,prior in pairs(catalog) do
+            local groups=store(layout)
+            if not (present[groups] and present[groups][prior]) then groups[prior]=nil end
+        end
+    end
+    catalog=nextCatalog
+end
+function P.captureCopy(manager,layout)
+    local info=manager.layoutInfo
+    if not info then return end
+    layout=layout or info.layouts[info.activeLayout]
+    for index,row in ipairs(info.layouts) do
+        if row==layout then
+            copySource=CopyTable(groupFor(row,index))
+            return
+        end
+    end
+    copySource=nil
+end
+function P.finishCopy(manager,newLayout,_,_,imported)
+    local source=copySource; copySource=nil
+    if imported or not source or not manager.layoutInfo then return end
+    for index,row in ipairs(manager.layoutInfo.layouts) do
+        if row==newLayout then
+            local group=groupFor(row,index)
+            wipe(group)
+            for key,position in pairs(source) do group[key]=position end
+            return true
+        end
+    end
+end

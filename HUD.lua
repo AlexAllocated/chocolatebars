@@ -1,6 +1,17 @@
 local _, H = ...
 local unit = 36
 local views = {}
+local cooldownFrames={}
+local countdownFonts={}
+local countdownSetting="countdownForCooldowns"
+local function updateCooldownNumbers()
+    local hide=CVarCallbackRegistry:GetCVarValueBool(countdownSetting)~=true
+    for _,cooldown in ipairs(cooldownFrames) do cooldown:SetHideCountdownNumbers(hide) end
+end
+function H.watchCooldownNumbers()
+    CVarCallbackRegistry:SetCVarCachable(countdownSetting)
+    CVarCallbackRegistry:RegisterCallback(countdownSetting,updateCooldownNumbers,H)
+end
 local rangeTiles, rangeStates = {}, {}
 local media = "Interface\\AddOns\\HandCaster\\Media\\"
 local function texture(parent,layer,r,g,b,a)
@@ -44,6 +55,9 @@ function H.makeTile(parent,secure)
             cd:SetDrawSwipe(false)
             cd:SetDrawEdge(true)
             cd:SetHideCountdownNumbers(true)
+        else
+            cooldownFrames[#cooldownFrames+1]=cd
+            cd:SetHideCountdownNumbers(CVarCallbackRegistry:GetCVarValueBool(countdownSetting)~=true)
         end
         b[field] = cd
     end
@@ -70,6 +84,15 @@ function H.placeTile(b,deck,k,size)
     b:SetSize(k.w*size,k.h*size)
     local iconSize = math.max(6,math.min(k.w*size-7,k.h*size-7,size-5))
     b.icon:SetSize(iconSize,iconSize)
+    -- Font size is in local keycap units. The native countdown inherits the
+    -- view scale through its cooldown frame, including separate layer views.
+    local digitSize=math.max(6,math.floor(iconSize*.48+.5))
+    if not countdownFonts[digitSize] then
+        local name="HandCasterCountdown"..digitSize
+        CreateFont(name):SetFont(STANDARD_TEXT_FONT,digitSize,"OUTLINE")
+        countdownFonts[digitSize]=name
+    end
+    b.cd:SetCountdownFont(countdownFonts[digitSize])
     b.legend:SetFont(STANDARD_TEXT_FONT,math.max(8,math.min(11,k.h*size*.45)),"OUTLINE")
     b.cap:SetTexture(media..(k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"))
     local short={BACKSPACE="Bksp",PRINTSCREEN="Prt",SCROLLLOCK="Scr",PAGEUP="PgU",PAGEDOWN="PgD",NUMPADENTER="Ent",WC="Mid",WU="Up",WD="Dn"}

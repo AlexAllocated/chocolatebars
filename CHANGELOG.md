@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.11-dev
+
+- Save complete view positions and scales per Blizzard Edit Mode profile, including account, character and preset layouts. Restore placements on manual and specialization-driven switches, and carry them through layout copies and renames.
+- Follow Blizzard’s Show Numbers for Cooldowns setting on HUD and editor keys. Countdown text scales with each view.
+
 ## 0.2.10-dev
 
 - Swap Base actions automatically with the character’s current stance or form, including in combat. Each key inherits Default Base until customized.

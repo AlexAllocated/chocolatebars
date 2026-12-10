@@ -79,7 +79,20 @@ function methods:GetStringWidth() return #(self.text or "")*6 end
 function methods:SetValue(v) self.value=v; if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self,v) end end
 function methods:GetBottom() return 70 end
 function methods:GetEffectiveAlpha() return (self.alpha or 1)*(self.parent and self.parent:GetEffectiveAlpha() or 1) end
-function methods:GetEffectiveScale() return self.scale end
+function methods:SetHideCountdownNumbers(hide) self.hideCountdownNumbers=hide end
+function methods:GetCenter() return self.point[4] or 0,self.point[5] or 0 end
+function methods:StartMoving() self.moving=true end
+function methods:StopMovingOrSizing() self.moving=false end
+function methods:GetEffectiveScale() return self.scale*(self.parent and self.parent:GetEffectiveScale() or 1) end
+function CreateFont(name) return frame("Font",name) end
+function methods:SetCountdownFont(name)
+    local digits=self:GetCountdownFontString()
+    digits.fontSize=_G[name].fontSize
+end
+function methods:GetCountdownFontString()
+    self.digits=self.digits or self:CreateFontString()
+    return self.digits
+end
 function methods:ShowHighlighted() self.selected=false; self:Show() end
 function methods:ShowSelected() self.selected=true; self:Show() end
 function methods:SetSystem(system) self.system=system end
@@ -111,6 +124,10 @@ Settings={RegisterCanvasLayoutCategory=function(panel,name)
     return {GetID=function() return 55 end}
 end,RegisterAddOnCategory=noop,OpenToCategory=function(id) assert(id==55); SettingsPanel:Show(); env.panel:Show() end}
 EventRegistry={callbacks={},RegisterCallback=function(self,event,cb,owner) self.callbacks[event]=function(...) cb(owner,...) end end}
+CVarCallbackRegistry={callbacks={},
+    SetCVarCachable=noop,
+    GetCVarValueBool=function(_,key) assert(key=="countdownForCooldowns"); return env.countdown end,
+    RegisterCallback=function(self,key,fn) self.callbacks[key]=fn end}
 env.hooks={}
 function hooksecurefunc(target,key,fn)
     if type(target)=="string" then env.hooks[target]=key else env.hooks[key]=fn end

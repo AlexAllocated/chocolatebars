@@ -2,38 +2,10 @@ local _,H=...
 local edit={active=false,handles={}}
 H.editMode=edit
 
-local function profile()
-    local manager=EditModeManagerFrame
-    local layout=manager and manager.GetActiveLayoutInfo and manager:GetActiveLayoutInfo()
-    local index=manager and manager.layoutInfo and manager.layoutInfo.activeLayout
-    if not layout and C_EditMode and C_EditMode.GetLayouts then
-        local info=C_EditMode.GetLayouts()
-        if not info or not info.activeLayout then return end
-        index=info.activeLayout
-        local count=0
-        for _,name in ipairs({"EDIT_MODE_MODERN_SYSTEM_MAP","EDIT_MODE_CLASSIC_SYSTEM_MAP","EDIT_MODE_GAMEPAD_SYSTEM_MAP"}) do
-            if _G[name] then count=count+1 end
-        end
-        layout=index<=count and {layoutType=Enum.EditModeLayoutType.Preset} or info.layouts[index-count]
-        if not layout then return end
-    elseif not layout then return end
-    local preset=Enum.EditModeLayoutType and layout.layoutType==Enum.EditModeLayoutType.Preset
-    local owner=Enum.EditModeLayoutType and layout.layoutType==Enum.EditModeLayoutType.Character and H.char or H.db
-    local name=preset and ("preset:"..tostring(index or layout.layoutName)) or layout.layoutName
-    if not name then return end
-    owner.positions=owner.positions or {}
-    owner.positions[name]=owner.positions[name] or {}
-    return owner.positions[name]
-end
+local profiles=H.editProfiles
+local placement=profiles.placement
 H.minViewScale, H.maxViewScale, H.viewScaleStep = .5, 1.5, .05
 
-local function placement(settings,fixed,write)
-    local group=profile()
-    if not group then return settings end
-    local key=H.db.layout..":"..(fixed or "dynamic")
-    if write and not group[key] then group[key]={x=settings.x,y=settings.y} end
-    return group[key] or settings
-end
 function H.viewPosition(v)
     return placement(v.settings,v.fixed)
 end
@@ -196,7 +168,8 @@ function H.endEditing()
     end
 end
 local function saveBaseline()
-    local group=profile()
+    local group=profiles.group()
+    edit.baselineGroup=group
     edit.baseline=group and CopyTable(group) or nil
     edit.fallback=nil
     if not group then
@@ -210,39 +183,80 @@ local function saveBaseline()
 end
 local function enter()
     if InCombatLockdown() then return end
+    profiles.refresh()
     H.setArranging(false)
     edit.active=true
     saveBaseline()
     for v in pairs(edit.handles) do if v.root:IsShown() then H.editView(v) end end
 end
 function H.layoutSwitched()
+    local switched=profiles.refresh()
     if InCombatLockdown() then H.pending=true; return end
-    unselect()
-    for v in pairs(edit.handles) do
-        stop(v,false); v.before=nil
-        if v.root:IsShown() then H.anchorView(v) end
+    if switched then
+        H.stopDragging()
+        unselect()
     end
-    if edit.active then enter() end
+    for v in pairs(edit.handles) do
+        if switched then stop(v,false); v.before=nil end
+        if v.root:IsShown() and not v.drag then H.anchorView(v) end
+    end
+    if switched and edit.active then saveBaseline() end
+    H.refreshEditor()
+end
+local refreshQueued=false
+function H.queueLayoutRefresh()
+    if refreshQueued then return end
+    refreshQueued=true
+    C_Timer.After(0,function()
+        refreshQueued=false
+        H.layoutSwitched()
+    end)
+end
+local function layoutsSaved()
+    profiles.observeCatalog(true)
+    H.layoutSwitched()
+    if edit.active then saveBaseline() end
 end
 function H.registerEditMode()
     EventRegistry:RegisterCallback("EditMode.Enter",enter,H)
     EventRegistry:RegisterCallback("EditMode.Exit",H.endEditing,H)
-    EventRegistry:RegisterCallback("EditMode.SavedLayouts",saveBaseline,H)
+    EventRegistry:RegisterCallback("EditMode.SavedLayouts",layoutsSaved,H)
+    profiles.refresh()
     H.attachEditManager()
 end
 function H.attachEditManager()
     local m=EditModeManagerFrame
     if not m or edit.attached then return end
     edit.attached=true
+    profiles.observeCatalog(false)
+    if m.UpdateLayoutInfo then
+        hooksecurefunc(m,"UpdateLayoutInfo",function()
+            profiles.observeCatalog(false)
+            H.queueLayoutRefresh()
+        end)
+    end
+    if m.ShowNewLayoutDialog then hooksecurefunc(m,"ShowNewLayoutDialog",profiles.captureCopy) end
+    if m.MakeNewLayout then
+        hooksecurefunc(m,"MakeNewLayout",function(...)
+            if profiles.finishCopy(...) then
+                H.layoutSwitched()
+                if edit.active then saveBaseline() end
+            end
+        end)
+    end
+    H.queueLayoutRefresh()
     hooksecurefunc(m,"SelectSystem",unselect)
     hooksecurefunc(m,"RevertAllChanges",function()
         if not edit.active or not m:IsEditModeActive() or InCombatLockdown() then return end
-        local group=profile()
-        if group and edit.baseline then
+        H.layoutSwitched()
+        local group=profiles.group()
+        if group and group==edit.baselineGroup and edit.baseline then
             wipe(group); for k,p in pairs(edit.baseline) do group[k]=CopyTable(p) end
         elseif not group and edit.fallback then
             for s,p in pairs(edit.fallback) do s.x,s.y,s.scale=p.x,p.y,p.scale end
         end
+        unselect()
+        for v in pairs(edit.handles) do stop(v,false); v.before=nil end
         H.layoutSwitched()
     end)
     if m:IsEditModeActive() then enter() end
