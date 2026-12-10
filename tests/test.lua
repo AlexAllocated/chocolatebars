@@ -10,7 +10,7 @@ local function countKeys(t) local n=0; for _ in pairs(t) do n=n+1 end; return n 
 
 eq(H.ui.media,"Interface\\AddOns\\chocolatebars\\Media\\")
 
-for id,expected in pairs({ansi=36,tartarus=32,left=20,right=16}) do
+for id,expected in pairs({ansi=45,tartarus=32,left=20,right=16}) do
     local layout=H.layouts[id]
     eq(#layout.keys,expected); eq(countKeys(layout.byID),expected)
     for i,k in ipairs(layout.keys) do
@@ -34,6 +34,15 @@ for row,letters in ipairs({"1234567890","QWERTYUIOP","ASDFGHJKL","ZXCVBNM"}) do
         local leftMargin=.68 -- Key padding plus the half-key wrapper allowance.
         check(math.abs(whole.x-(col-1+offsets[row]+leftMargin))<.001)
         check(math.abs(hand.byID[id].x-((col-1)%5+offsets[row]+leftMargin))<.001)
+    end
+end
+for row,entry in ipairs({{"0","-="},{"P","[]"},{"L",";'"},{"M",",./"}}) do
+    local last=H.layouts.ansi.byID[entry[1]]
+    for i=1,#entry[2] do
+        local id=entry[2]:sub(i,i)
+        local k=assert(H.layouts.ansi.byID[id])
+        eq(k.y,last.y); check(math.abs(k.x-(last.x+i))<.001); eq(k.label,id)
+        eq(H.layouts.left.byID[id],nil); eq(H.layouts.right.byID[id],nil)
     end
 end
 for _,diag in ipairs({"PADNW","PADNE","PADSE","PADSW"}) do

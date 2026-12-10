@@ -37,6 +37,70 @@ H.openEditor(); local E=H.editor; E.widgetTab.scripts.OnClick()
 E.widgetRows[2].scripts.OnClick(E.widgetRows[2]); E.wrapSide.scripts.OnClick(E.wrapSide)
 E.menuRows[3].scripts.OnClick(E.menuRows[3])
 assert(child.wrapSide=="both" and side.wrappedLeft and side.wrappedRight and side.topHem:IsShown() and side.bottomHem:IsShown())
+-- Title dragging also works before Blizzard's Edit Mode selection handles exist.
+H.setArranging(true)
+local function titleDrag(v,x,y)
+    env.pointerX,env.pointerY=v.barX,v.barY
+    v.header.scripts.OnMouseDown(v.header,"LeftButton")
+    v.header.scripts.OnDragStart(v.header)
+    assert(v.drag and v.drag.surface==v.header)
+    env.pointerX,env.pointerY=x,y
+    v.header.scripts.OnUpdate(v.header)
+end
+local function titleRelease(v) v.header.scripts.OnDragStop(v.header) end
+local function sound(name)
+    local last=env.sounds[#env.sounds]; assert(last.path==H.ui.media..name..".ogg" and last.channel=="SFX")
+end
+H.saveViewPosition(base,410,405); H.saveViewPosition(side,880,595)
+local titlePitch=36*base.layout.dockPitch
+local silent=#env.sounds
+titleDrag(side,base.barX+titlePitch,base.barY)
+assert(side.dockParent==base and not base.arrange:IsShown() and side.arrange:IsShown() and tail.arrange:IsShown())
+titleRelease(side); sound("BarJoin"); assert(#env.sounds==silent+1)
+local opens=0; local openEditor=H.openEditor
+H.openEditor=function() opens=opens+1 end
+side.header.scripts.OnClick(side.header)
+assert(opens==0)
+side.header.scripts.OnMouseDown(side.header,"LeftButton"); side.header.scripts.OnClick(side.header)
+assert(opens==1); H.openEditor=openEditor
+assert(base.header:GetWidth()>base.title:GetStringWidth()+60)
+titleDrag(base,base.barX+43,base.barY+15); titleRelease(base)
+close(side.barX-base.barX,titlePitch); assert(#env.sounds==silent+1)
+titleDrag(side,side.barX+85,side.barY+65); titleRelease(side); sound("BarBreak")
+assert(not side.dockParent and side.arrange:IsShown() and base.arrange:IsShown() and #env.sounds==silent+2)
+-- Ctrl overrides another bar's magnet, previews the native grid and saves that same point.
+env.snap=false; env.mods=2
+local step=EditModeManagerFrame.Grid.gridSpacing
+titleDrag(side,base.barX+titlePitch+2,base.barY-2); env.event("MODIFIER_STATE_CHANGED")
+local gx=720+math.floor((env.pointerX-720)/step+.5)*step
+local gy=450+math.floor((env.pointerY-450)/step+.5)*step
+assert(not side.dockParent); close(side.barX,gx); close(side.barY,gy)
+titleRelease(side); close(H.viewPosition(side).x*1440,gx); close(H.viewPosition(side).y*900,gy)
+-- A hidden Blizzard grid can have its own origin and effective scale.
+local grid=EditModeManagerFrame.Grid
+grid.GetCenter=function() return 370,190 end
+grid.GetEffectiveScale=function() return 2 end
+titleDrag(side,1460,870); titleRelease(side)
+close((side.barX-740)/(2*step),math.floor((side.barX-740)/(2*step)+.5))
+close((side.barY-380)/(2*step),math.floor((side.barY-380)/(2*step)+.5))
+assert(side.barX+side.root:GetWidth()/2+(side.layout.wrapWidth-side.layout.width)*36<=1440)
+grid.GetCenter=nil; grid.GetEffectiveScale=nil
+local priorAPI,priorEnum=C_EditMode,Enum.EditModeAccountSetting
+EditModeManagerFrame.Grid=nil; Enum.EditModeAccountSetting={GridSpacing=9}
+C_EditMode={GetAccountSettings=function() return {{setting=9,value=30}} end}
+titleDrag(side,811,514); titleRelease(side); close(side.barX,810); close(side.barY,510)
+C_EditMode=priorAPI; Enum.EditModeAccountSetting=priorEnum; EditModeManagerFrame.Grid=grid
+env.mods=0; env.event("MODIFIER_STATE_CHANGED")
+local saved=CopyTable(H.viewPosition(side))
+titleDrag(side,930,701); H.setArranging(false)
+assert(not side.drag and not side.header.scripts.OnDragStart and not side.header.scripts.OnUpdate)
+close(H.viewPosition(side).x,saved.x); close(H.viewPosition(side).y,saved.y)
+H.setArranging(true); titleDrag(side,900,660)
+env.combat=true; env.event("PLAYER_REGEN_DISABLED")
+assert(not side.drag and not H.arranging and not side.header.scripts.OnUpdate)
+env.combat=false; env.event("PLAYER_REGEN_ENABLED")
+close(H.viewPosition(side).x,saved.x); close(H.viewPosition(side).y,saved.y)
+
 H.saveViewPosition(base,410,405); H.saveViewPosition(side,880,595); H.saveViewPosition(tail,1110,650)
 H.setViewScale(child,.75); assert(side.barScale==.75)
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
@@ -54,6 +118,7 @@ H.selectWrapper(true,2); assert(base.topHem:IsShown())
 third.wrapSide="right"; assert(H.apply())
 drag(tail,side.barX+pitch,side.barY); release(tail)
 assert(tail.dockParent==side and side.leftBar==base and side.rightBar==tail)
+assert(not base.arrange:IsShown() and not side.arrange:IsShown() and tail.arrange:IsShown())
 assert(not side.wrappedLeft and not side.wrappedRight and side.topHem:IsShown())
 assert(side.headerPaper:IsShown() and not side.leftFlap:IsShown() and not side.rightFlap:IsShown())
 assert(side.headerPaper.kind=="Texture" and #side.tiles==#side.layout.keys)
@@ -115,7 +180,21 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
     assert(a.title:GetText()=="Base" and b.title:GetText()==shiftName)
     H.db.artwork=true; assert(H.apply()); assert(a.headerPaper:IsShown() and not a.rail:IsShown())
     env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
-    H.saveViewPosition(a,530,410); drag(b,a.barX+36*a.layout.dockPitch,a.barY); release(b)
+    H.saveViewPosition(a,530,410)
+    if id~="tartarus" then
+        a.settings.wrapSide="both"; s.wrapSide="both"; assert(H.apply())
+        -- Snap at first contact with the outside paper. The padding disappears,
+        -- the row pitch stays the same and pulling away restores the chocolate.
+        drag(b,a.barX+36*(a.layout.wrapWidth-.042),a.barY); release(b)
+        assert(b.dockParent==a and not a.wrappedRight)
+        close(b.barX-a.barX,36*a.layout.dockPitch)
+        drag(b,b.barX+36,b.barY); release(b)
+        assert(not b.dockParent and a.wrappedRight)
+        close(a.rightFlap.point[4]+a.rightFlap:GetWidth(),(a.layout.wrapWidth-.021)*36)
+        close(a.arrange.point[4],(a.layout.wrapWidth-a.layout.seam-.34)*36)
+        assert(#a.layout.keys==#a.tiles or not a.tiles[#a.layout.keys+1]:IsShown())
+    end
+    drag(b,a.barX+36*a.layout.dockPitch,a.barY); release(b)
     assert(b.dockParent==a and not b.wrappedLeft and a.endRight:IsShown())
     H.removeWidget(bars(),2); assert(H.apply() and not a.rightBar)
     if id=="tartarus" then

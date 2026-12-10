@@ -127,6 +127,8 @@ function GetCVarBool(name) return name=="enableMouseoverCast" and env.mouseoverE
 function GetModifiedClick(name) return name=="MOUSEOVERCAST" and (env.mouseoverModifier or "NONE") or "NONE" end
 function GetTime() return env.now or 0 end
 function IsShiftKeyDown() return env.mods%2==1 end
+env.sounds={}
+function PlaySoundFile(path,channel) env.sounds[#env.sounds+1]={path=path,channel=channel} end
 function IsControlKeyDown() return math.floor(env.mods/2)%2==1 end
 function IsAltKeyDown() return env.mods>=4 end
 function UnitExists() return true end

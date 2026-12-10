@@ -39,8 +39,12 @@ local function anchor(v,x,y)
     root:ClearAllPoints()
     root:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x/scale,y/scale)
 end
+local function rightOverhang(v)
+    if v.rightBar or not v.showArtwork or v.side=="left" then return 0 end
+    return (v.layout.wrapWidth-v.layout.width)*v.units
+end
 local function sizeHandle(v)
-    local extra=not v.rightBar and H.db.artwork and v.side~="left" and 1.10*v.units or 0
+    local extra=rightOverhang(v)
     v.handle:ClearAllPoints()
     v.handle:SetPoint("TOPLEFT",v.root,"TOPLEFT")
     v.handle:SetPoint("BOTTOMRIGHT",v.root,"BOTTOMRIGHT",extra,0)
@@ -102,7 +106,7 @@ function H.positionBars(saveFallback)
             local last=v
             while last.rightBar do last=last.rightBar end
             local half=v.root:GetWidth()*v.barScale/2
-            local allowance=H.db.artwork and last.side~="left" and 1.10*last.units*last.barScale or 0
+            local allowance=rightOverhang(last)*last.barScale
             local lo,hi=v.barX-half,last.barX+half+allowance
             local dx=0
             if hi-lo<=w then dx=math.max(-lo,math.min(w-hi,0)) end
@@ -111,7 +115,7 @@ function H.positionBars(saveFallback)
         end
     end
     for _,v in pairs(byID) do
-        local extra=H.db.artwork and v.side~="left" and 1.10*v.units or 0
+        local extra=rightOverhang(v)
         if v.root.SetClampRectInsets then v.root:SetClampRectInsets(0,extra,0,0) end
         if not v.leftBar and not v.rightBar then
             local half=v.root:GetWidth()*v.barScale/2
@@ -162,18 +166,62 @@ local function clamp(value,extent,limit)
     if extent>=limit then return limit/2 end
     return math.min(limit-extent/2,math.max(extent/2,value))
 end
+local function gridSpacing()
+    local grid=EditModeManagerFrame and EditModeManagerFrame.Grid
+    if grid and grid.gridSpacing and grid.gridSpacing>0 then return grid.gridSpacing end
+    if C_EditMode and C_EditMode.GetAccountSettings and Enum.EditModeAccountSetting then
+        for _,s in ipairs(C_EditMode.GetAccountSettings() or {}) do
+            if s.setting==Enum.EditModeAccountSetting.GridSpacing and s.value>0 then return s.value end
+        end
+    end
+end
+local function gridCoordinate(value,origin,step,lower,upper)
+    if lower>upper then return (lower+upper)/2 end
+    local first=math.ceil((lower-origin)/step)
+    local last=math.floor((upper-origin)/step)
+    if first>last then return math.max(lower,math.min(upper,value)) end
+    local cell=math.floor((value-origin)/step+.5)
+    return origin+step*math.max(first,math.min(last,cell))
+end
 local function coordinates(v,x,y,snap)
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
-    local m=EditModeManagerFrame
-    if snap and m:IsSnapEnabled() then
-        local step=m.Grid and m.Grid.gridSpacing
-        if step and step>0 then
-            x=w/2+math.floor((x-w/2)/step+.5)*step
-            y=h/2+math.floor((y-h/2)/step+.5)*step
+    local step=snap and gridSpacing()
+    if step then
+        local ox,oy=w/2,h/2
+        local grid=EditModeManagerFrame and EditModeManagerFrame.Grid
+        if grid and grid.GetCenter then
+            local cx,cy=grid:GetCenter()
+            if cx and cy then
+                local ratio=grid:GetEffectiveScale()/UIParent:GetEffectiveScale()
+                ox,oy,step=cx*ratio,cy*ratio,step*ratio
+            end
         end
+        -- Drop on the last reachable grid intersection, including any bars
+        -- that follow the dragged anchor, so screen clamping preserves the grid.
+        local scale=placement(v.settings).scale
+        local left,right=v,v
+        local low,high=v.root:GetWidth()/2,v.root:GetWidth()/2
+        local pitch=v.layout.dockPitch*v.units
+        while left.leftBar and left.leftBar.dockParent==left do left=left.leftBar; low=low+pitch end
+        while right.rightBar and right.rightBar.dockParent==right do right=right.rightBar; high=high+pitch end
+        if right.showArtwork and right.side~="left" then high=high+(right.layout.wrapWidth-right.layout.width)*right.units end
+        local halfHeight=v.root:GetHeight()*scale/2
+        return gridCoordinate(x,ox,step,low*scale,w-high*scale),
+            gridCoordinate(y,oy,step,halfHeight,h-halfHeight)
     end
     local scale=v.root:GetScale()
     return clamp(x,v.root:GetWidth()*scale,w),clamp(y,v.root:GetHeight()*scale,h)
+end
+local function contactDistance(v,other,sign,freeScale,pitch)
+    local layout=v.layout
+    -- An already attached bar can be pulled directly away from its molded seam.
+    if layout.family~="keyboard" or (v.before.dockTo==other.settings.id and v.before.dockSide==sign) then return pitch end
+    local left,right,leftScale,rightScale=other,v,other.barScale,freeScale
+    if sign==-1 then left,right,leftScale,rightScale=v,other,freeScale,other.barScale end
+    if not left.showArtwork or not left.wrapped or left.side=="left" then return pitch end
+    local inset=right.wrapped and right.side~="right" and .021 or layout.seam-.12
+    local half=layout.width/2
+    return math.max(pitch,((layout.wrapWidth-.021-half)*leftScale+(half-inset)*rightScale)*v.units)
 end
 local function snapTarget(v,x,y)
     if IsAltKeyDown() then return end
@@ -191,7 +239,9 @@ local function snapTarget(v,x,y)
                 for _,sign in ipairs({-1,1}) do
                     local port,inside=other.rightBar,v.leftBar
                     if sign==-1 then port,inside=other.leftBar,v.rightBar end
-                    local dx,dy=x-(other.barX+pitch*sign),y-other.barY
+                    local separation=sign*(x-other.barX)
+                    local contact=contactDistance(v,other,sign,freeScale,pitch)
+                    local dx,dy=math.max(0,pitch-separation,separation-contact),y-other.barY
                     local d=dx*dx+dy*dy
                     if (not port or port==v) and (not inside or inside==v.dockParent)
                         and math.abs(dx)<=reach and math.abs(dy)<=rise and (not distance or d<distance) then
@@ -207,16 +257,24 @@ local function dragPosition(v,commit)
     local drag=v.drag
     local x,y=cursor()
     x,y=x+drag.dx,y+drag.dy
-    local target,side=snapTarget(v,x,y)
-    x,y=coordinates(v,x,y,commit and not target)
+    local grid=IsControlKeyDown()
+    local target,side
+    if not grid then target,side=snapTarget(v,x,y) end
+    local nativeGrid=commit and edit.active and not target and not IsAltKeyDown()
+        and EditModeManagerFrame and EditModeManagerFrame:IsSnapEnabled()
+    x,y=coordinates(v,x,y,grid or nativeGrid)
     if drag.x==x and drag.y==y and drag.target==target and drag.side==side then return false end
+    if target~=drag.target or side~=drag.side then
+        if drag.target then PlaySoundFile(H.ui.media.."BarBreak.ogg","SFX") end
+        if target then PlaySoundFile(H.ui.media.."BarJoin.ogg","SFX") end
+    end
     drag.x,drag.y,drag.target,drag.side=x,y,target,side
     return true
 end
 local function stop(v,commit)
     local drag=v.drag
     if not drag then return end
-    v.handle:SetScript("OnUpdate",nil)
+    drag.surface:SetScript("OnUpdate",nil)
     if InCombatLockdown() then v.drag=nil; H.pending=true; return end
     if commit then
         dragPosition(v,true)
@@ -235,19 +293,39 @@ local function remember(v,owner)
     owner=owner or v.settings
     local p=placement(owner)
     v.before={owner=owner,x=p.x,y=p.y,scale=p.scale,dockTo=p.dockTo,dockSide=p.dockSide}
-    updateTools(v)
+    if v.tools then updateTools(v) end
     return p
 end
-local function start(v)
-    if InCombatLockdown() then return end
-    choose(v)
-    if GameTooltip:GetOwner()==v.handle then GameTooltip:Hide() end
+local function start(v,surface)
+    if InCombatLockdown() or v.drag then return end
+    if surface==v.handle then
+        choose(v)
+    elseif not H.arranging or H.isDraggingAbility() or GetCursorInfo() then
+        return
+    else
+        v.suppressTitleClick=true
+    end
+    if GameTooltip:GetOwner()==surface then GameTooltip:Hide() end
     local x,y=cursor(); remember(v)
-    v.drag={dx=v.barX-x,dy=v.barY-y,x=v.barX,y=v.barY,target=v.dockParent,side=placement(v.settings).dockSide}
-    v.handle:SetScript("OnUpdate",function()
+    v.drag={surface=surface,dx=v.barX-x,dy=v.barY-y,x=v.barX,y=v.barY,target=v.dockParent,side=placement(v.settings).dockSide}
+    surface:SetScript("OnUpdate",function()
         if InCombatLockdown() then stop(v,false); return end
         if dragPosition(v,false) then H.positionBars() end
     end)
+end
+function H.enableTitleDrag(v,enabled)
+    if v.titleDraggable==enabled then return end
+    v.titleDraggable=enabled
+    local header=v.header
+    if enabled then
+        header:RegisterForDrag("LeftButton")
+        header:SetScript("OnDragStart",function() start(v,header) end)
+        header:SetScript("OnDragStop",function() stop(v,true) end)
+    else
+        if v.drag and v.drag.surface==header then stop(v,false) end
+        header:RegisterForDrag()
+        header:SetScript("OnDragStart",nil); header:SetScript("OnDragStop",nil)
+    end
 end
 local function nudge(v,dx,dy)
     if InCombatLockdown() then return end
@@ -267,9 +345,9 @@ local function handle(v)
         return "ChocolateBars / "..H.layouts[H.db.layout].name.." / "..v.widgetName
     end})
     b:SetScript("OnMouseDown",function(_,key) if key=="LeftButton" then choose(v) end end)
-    b:SetScript("OnDragStart",function() start(v) end)
+    b:SetScript("OnDragStart",function() start(v,b) end)
     b:SetScript("OnDragStop",function() stop(v,true) end)
-    H.ui.help(b,"Move ChocolateBars","Drag near either end of another ChocolateBars bar to snap them together. Move the anchor bar to move the group. Pull an attached bar away to separate it. Hold Alt to place freely. Use the toolbar for size, fine movement and Undo.")
+    H.ui.help(b,"Move ChocolateBars","Drag near either end of another ChocolateBars bar to snap them together. Move the anchor bar to move the group. Pull an attached bar away to separate it. Hold Ctrl to follow the global Edit Mode grid, or Alt to place freely. Use the toolbar for size, fine movement and Undo.")
     b:Hide()
     local f=CreateFrame("Frame",nil,b,"BackdropTemplate")
     v.tools=f; H.ui.surfaceFrame(f,"deep"); f:SetSize(315,30); f:SetPoint("BOTTOM",b,"TOP",0,3)

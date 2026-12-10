@@ -3,6 +3,8 @@ import bpy, json, math, subprocess, sys
 from pathlib import Path
 from mathutils import Matrix, Vector
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/"scripts"))
+from wrapper_outline import keyboard_lip
 args=sys.argv[sys.argv.index("--")+1:]
 OUT=Path(args[0]); OUT.mkdir(parents=True,exist_ok=True)
 flavor=args[1]
@@ -445,18 +447,7 @@ def torn_wrapper(edge,hem,outer,z,paper):
 def keyboard_wrapper(top,bottom,first_key,paper,stamp):
     # A fitted sleeve covers the top, side and bottom of the new chocolate rim.
     left=.021
-    edge_x=first_key-.32
-    # The first stretch runs in the gap between the hidden chocolate square
-    # and the number key. Below it the tear exposes part of each staggered square.
-    contour=[(0,.285),(.17,.296),(.31,.278),(.49,.300),(.66,.285),
-             (.82,.298),(1.02,.282),(1.12,.295),(1.22,.260),(1.31,.272),
-             (1.35,.249),(1.48,.389),(1.53,.368),(1.63,.481),(1.78,.527),
-             (1.84,.480),(1.96,.508),(2.11,.518),(2.21,.617),(2.26,.591),
-             (2.40,.732),(2.51,.704),(2.68,.758),(2.76,.717),(2.90,.767),
-             (3.09,.764),(3.19,.874),(3.24,.851),(3.36,1.033),(3.42,1.005),
-             (3.55,1.181),(3.61,1.153),(3.75,1.272),(3.84,1.237),
-             (3.98,1.273),(4.11,1.244),(bottom-top,1.267)]
-    lip=[(edge_x+dx,top+y) for y,dx in contour]
+    lip=keyboard_lip(top,bottom,first_key)
     hem=[(x-.103-.025*math.sin(i*1.3),y) for i,(x,y) in enumerate(lip)]
     paper_top=.643
     # Carry the paper down the outside wall and lay its lip over the molded tops.
@@ -465,6 +456,7 @@ def keyboard_wrapper(top,bottom,first_key,paper,stamp):
     torn_wrapper(lip,hem,[(left+.043,bottom),(left,bottom-.043),
                           (left,top+.043),(left+.043,top)],paper_top-.050,paper)
     cocoa_seal(.62,bottom-.60,.56,paper_top+.004,stamp)
+    edge_x=first_key-.32
     for y,span in [(top+.072,lip[0][0]-.18),(top+.125,lip[0][0]-.20),
                    (bottom-.125,edge_x+1.01),(bottom-.072,edge_x+1.08)]:
         plate("Wrapper crimp",rounded(left+.042,y,span,.017,.008),paper_top-.001,.009,paper,.003)
@@ -616,9 +608,11 @@ def scene(name,w,h):
     obj.location=(w/2,-h/2,20); obj.rotation_euler=(0,0,0); cam.type="ORTHO"; cam.ortho_scale=max(w,h); sc.camera=obj
     long=1500 if name=="ansi" else (1100 if name=="right" else 850)
     sc.render.resolution_x=round(long*w/max(w,h)); sc.render.resolution_y=round(long*h/max(w,h)); sc.render.resolution_percentage=100
-    target=(w/2,-h/2,0); area("Softbox",(w*.24,2,7),850,8,(1,.9,.76),target)
-    area("Edge",(w+.7,-h*.55,4.5),550,6,(.59,.78,1),target)
-    area("Fill",(w*.3,-h-3,7),370,8,(.83,.89,1),target)
+    # Keep the established keyboard studio lighting as the camera widens for punctuation.
+    light_span=11.315 if name=="ansi" else w
+    target=(light_span/2,-h/2,0); area("Softbox",(light_span*.24,2,7),850,8,(1,.9,.76),target)
+    area("Edge",(light_span+.7,-h*.55,4.5),550,6,(.59,.78,1),target)
+    area("Fill",(light_span*.3,-h-3,7),370,8,(.83,.89,1),target)
     sc.view_settings.view_transform="AgX"
     sc.view_settings.look="AgX - Medium High Contrast"
     sc.view_settings.exposure=-.26
@@ -849,5 +843,6 @@ def build(name,w,h,keys):
         sc.render.filepath=str(OUT/(name+"Down.png"))
         bpy.ops.render.render(write_still=True)
 
-for name,(w,h,keys) in layouts.items(): build(name,w,h,keys)
-build("Palm",8.15,8.92,[])
+devices={**layouts,"Palm":(8.15,8.92,[])}
+for name in (args[3:] or devices):
+    build(name,*devices[name])

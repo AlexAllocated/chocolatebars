@@ -7,7 +7,7 @@ toc = root / "chocolatebars.toc"
 lines = toc.read_text().splitlines()
 version = next(line.split(": ", 1)[1] for line in lines if line.startswith("## Version: "))
 files = [toc, *(root / line for line in lines if line and not line.startswith("#")),
-         *sorted((root / "Media").glob("*.tga")), root / "README.md", root / "LICENSE",
+         *sorted((root / "Media").glob("*.tga")), *sorted((root / "Media").glob("*.ogg")), root / "README.md", root / "LICENSE",
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
 dest = root / "dist" / f"ChocolateBars-{version}.zip"
 dest.parent.mkdir(exist_ok=True)

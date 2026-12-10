@@ -2,7 +2,7 @@
 
 ChocolateBars replaces WoW’s action bars with a layout that mirrors the keys under your hand. Put a spell on **F** and that’s where you’ll see its icon and cooldown. Hold Shift and your **Shift+F** spell appears on the bar assigned to Shift.
 
-Choose a **Razer Tartarus V2**, both sides of a **QWERTY keyboard**, or just the **left or right half**. The keyboard views show the letters and number row and share your assignments, so you can switch to a smaller view without rebuilding your bars.
+Choose a **Razer Tartarus V2**, both sides of a **QWERTY keyboard**, or just the **left or right half**. The full keyboard includes letters, top-row numbers and nine punctuation keys. Switch to either hand to see just its letters and numbers with their existing assignments.
 
 ## What you can do
 

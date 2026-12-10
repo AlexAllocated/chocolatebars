@@ -2,7 +2,7 @@
 
 ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors your keyboard or Razer Tartarus. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
 
-The keyboard shows the A-Z keys and the top-row digits 0-9. Choose both hands, the left hand, or the right hand. The three views share assignments.
+The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. The left and right halves show their letters and digits. All three views share assignments for the keys they display.
 
 ## Install or upgrade
 
@@ -60,7 +60,7 @@ All bars show the selected device. Each device layout remembers its own bar grou
 
 In **Bars**, select a bar and choose **Wrapper ends → Left, Right, or Both**. Each new bar starts at 100% scale and remembers its wrapper choice for that device. The right-hand keyboard starts on Right, and other layouts start on Left. The global and per-layer Wrapped settings still control whether the paper appears. Wrapped bars print the title and Arrange lock on the paper above the keys. The torn foil exposes part of a decorative row of chocolate squares.
 
-In **Edit Mode**, drag a bar near the left or right end of another, align their rows, and release when they snap. The attached bar matches the anchor’s size. Only the touching ends unwrap. If both exterior ends are wrapped, thin folds connect them across the top and bottom. Drag the anchor to move the group, or drag an attached bar away to separate it and restore its own wrapper and size. Hold Alt to place a bar freely near another bar. Size and nudge controls apply to the joined group. Undo restores the previous attachment, and Reset positions separates the bars in the current profile.
+In **Edit Mode**, or by dragging a title strip with **Arrange** unlocked, move a bar near the left or right end of another, align their rows, and release when they snap. The attached bar matches the anchor’s size. Only the touching ends unwrap. A snapped group shares the lock at its right end. Hold **Ctrl** while dragging to snap the bar’s center to Blizzard’s global Edit Mode grid. If both exterior ends are wrapped, thin folds connect them across the top and bottom. Drag the anchor to move the group, or drag an attached bar away to separate it and restore its own wrapper and size. Hold Alt to place a bar freely near another bar. Size and nudge controls apply to the joined group. Undo restores the previous attachment, and Reset positions separates the bars in the current profile.
 
 **Edit Mode layout** contains placement tools for the selected device in the current profile. To move a bar, open **Esc → Edit Mode** or **Move in Edit Mode**. In Edit Mode, drag anywhere on the ChocolateBars device to position the bar. During gameplay, clicking the device title opens ChocolateBars settings. Free-standing bars can be moved and scaled independently. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected bar in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size are saved per device and bar in the active Blizzard Edit Mode profile. Switching profiles, including through a specialization change, restores that profile’s placements. Closing Edit Mode keeps your edits.
 

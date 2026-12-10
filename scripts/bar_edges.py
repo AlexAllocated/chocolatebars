@@ -1,7 +1,8 @@
 """Bake independently composable ends from the addon's original Blender renders."""
 from pathlib import Path
 import subprocess
-from PIL import Image, ImageDraw, ImageEnhance, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+from wrapper_outline import keyboard_lip
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA = ROOT / "Media"
@@ -15,7 +16,7 @@ def catalog():
     lua = """local h={}; assert(loadfile('Layouts.lua'))('chocolatebars',h)
     assert(loadfile('Palettes.lua'))('chocolatebars',h)
     for _,p in ipairs(h.ui.themeOrder) do print('flavor',p.artwork,p.bare) end
-    for id,l in pairs(h.layouts) do print('layout',id,l.width,l.height)
+    for id,l in pairs(h.layouts) do print('layout',id,l.width,l.height,l.wrapWidth)
     for _,k in ipairs(l.keys) do print('key',id,k.x,k.y,k.w,k.h) end end"""
     flavors, layouts = {}, {}
     for line in subprocess.check_output(["lua5.1", "-"], input=lua, text=True, cwd=ROOT).splitlines():
@@ -25,7 +26,7 @@ def catalog():
         elif kind == "layout":
             layouts[key] = (*map(float, values), [])
         else:
-            layouts[key][2].append(tuple(map(float, values)))
+            layouts[key][3].append(tuple(map(float, values)))
     return flavors, layouts
 
 
@@ -54,7 +55,7 @@ def rails(body, paper):
     return result
 
 
-def keyboard_ends(bare, wrapped, keys, extra):
+def keyboard_ends(bare, wrapped, keys, extra, mold):
     rows = {}
     for x,y,w,h in keys:
         rows.setdefault(y, []).append((x,w))
@@ -63,7 +64,19 @@ def keyboard_ends(bare, wrapped, keys, extra):
     joined = Image.new("RGBA", (bare.width+extra, bare.height))
     right = joined.copy()
     right.paste(bare)
-    rotated = ImageOps.flip(ImageOps.mirror(wrapped))
+    # Turn the paper, bean stamp and foil half a turn for a wide upper-right tear. Everything visible
+    # through the tear is lit from the same direction as the playable row.
+    first_y, first_row = rows[0]
+    margin = .17+.009  # The chassis rim plus the Blender sleeve overhang.
+    top = first_y-margin
+    bottom = max(y+h for _,y,_,h in keys)+margin
+    lip = keyboard_lip(top,bottom,first_row[0][0])
+    mask = Image.new("L",wrapped.size)
+    # Keep the original foil bevel and its narrow cast shadow at the cut.
+    contour = [(px(x+.027),px(y)) for x,y in lip]
+    ImageDraw.Draw(mask).polygon([(0,0),(contour[0][0],0),*contour,
+                                  (contour[-1][0],bare.height),(0,bare.height)], fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(.7))
     for i,(y,keys) in enumerate(rows):
         top = 0 if i == 0 else px(y-(1-.935)/2)
         bottom = bare.height if i == len(rows)-1 else px(rows[i+1][0]-(1-.935)/2)
@@ -92,17 +105,13 @@ def keyboard_ends(bare, wrapped, keys, extra):
             score = chocolate.crop((0,0,px(.025),chocolate.height))
             section.paste(ImageEnhance.Brightness(score).enhance(.82),(px(n),0))
         joined.paste(section,(start,top))
-        # Rotate only the original decorative sleeve. Playable keys retain
-        # their lighting, positions and reading direction.
-        other = rows[-1-i][1][0]
-        cuff = px(other[0]-(1-other[1])/2)
-        right.paste(rotated.crop((rotated.width-cuff,top,rotated.width,bottom)),(start+last,top))
-        if i and len(keys)<len(rows[i-1][1]):
-            # Fold the cuff along the underside of the longer row above.
-            outer=start+last+cuff
-            upper=outer+px(len(rows[i-1][1])-len(keys))
-            fold=wrapped.crop((px(.12),px(.08),px(.40),px(.16)))
-            right.paste(fold.resize((upper-outer,px(.10))), (outer,top))
+        # Extend the real mold at its original pitch. Sampling the same
+        # row preserves the flavor's face, bevel, and horizontal gutters.
+        padding = mold.crop((start+SCALE,top,start+6*SCALE,bottom))
+        for x in range(start+last, right.width, padding.width):
+            right.paste(padding,(x,top))
+    right.paste(wrapped.transpose(Image.Transpose.ROTATE_180),(right.width-wrapped.width,0),
+                mask.transpose(Image.Transpose.ROTATE_180))
     return joined,right
 
 
@@ -137,17 +146,19 @@ def pad_ends(bare, sleeve, extra):
 def bake():
     flavors, layouts = catalog()
     for flavor,plain in flavors.items():
-        w,h,_ = layouts["left"]
+        w,h,_,_ = layouts["left"]
         sleeve = load(flavor,NAMES["left"],(px(w),px(h)))
         paper = sleeve.getpixel((px(.19),px(1.75)))
+        full_w,full_h,_,_ = layouts["ansi"]
+        mold = load(plain,NAMES["ansi"],(px(full_w),px(full_h)))
         for layout,name in NAMES.items():
-            w,h,keys = layouts[layout]
+            w,h,wrap_width,keys = layouts[layout]
             size = (px(w),px(h))
             bare = load(plain,name,size)
             wrapped = load(flavor,name,size)
-            extra = px(1.10)
+            extra = px(wrap_width)-size[0]
             joined,right = (pad_ends(bare,sleeve,extra) if layout=="tartarus"
-                            else keyboard_ends(bare,wrapped,keys,extra))
+                            else keyboard_ends(bare,wrapped,keys,extra,mold))
             split = round(size[0]/2)
             both = right.copy()
             both.paste(wrapped.crop((0,0,split,size[1])),(0,0))
@@ -166,7 +177,7 @@ def bake():
                 body.paste(load(flavor,"TartarusPalm",palm_size))
                 body.alpha_composite(both)
                 rails(body,paper).resize((512,512),Image.Resampling.LANCZOS).save(MEDIA/(flavor+"TartarusPalmHems.tga"))
-    print("Baked independent seams, right sleeves and wrapper hems for all 22 flavors.")
+    print(f"Baked independent seams, right sleeves and wrapper hems for {len(flavors)} flavors.")
 
 
 if __name__ == "__main__":

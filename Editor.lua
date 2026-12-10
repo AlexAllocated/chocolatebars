@@ -8,7 +8,7 @@ local W,HEIGHT=720,474
 local deviceHelp="Choose the device shown on the HUD and in this editor. Keyboard views share their key assignments. Tartarus has its own controls and physical input bindings."
 local deviceChoices={
     tartarus="Show the Tartarus keypad, wheel and thumb controls. Use Bind input to capture the key or mouse signal your device sends for each control.",
-    ansi="Show the letters and top-row digits from both keyboard halves. Assignments made in either half are available here.",
+    ansi="Show letters, top-row digits, and the nine punctuation keys beside them on an ANSI keyboard. The letter and number mappings are shared with both half-keyboard views.",
     left="Show the left-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
     right="Show the right-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
 }
@@ -384,9 +384,9 @@ local function updateCanvas(layout,inputs,records,stance)
     local deviceHeight=H.deviceHeight(layout)
     local bar=H.barForLayer(H.viewSettings(H.db.layout),E.layer)
     local side=H.wrapSide(bar,H.db.layout)
-    local previewWidth=layout.width+(H.db.artwork and side~="left" and 1.10 or 0)
     local wrapped=H.db.layerWrappers[E.layer]
     if wrapped==nil then wrapped=H.db.wrapped end
+    local previewWidth=(H.db.artwork and wrapped and side~="left") and layout.wrapWidth or layout.width
     local headroom=(H.db.artwork and wrapped) and H.wrapperHeaderHeight or 0
     local units=math.min((width-22)/previewWidth,(height-18)/(deviceHeight+headroom))
     E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER",E.canvas,"CENTER",0,-headroom*units/2)

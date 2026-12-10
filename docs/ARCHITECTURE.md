@@ -1,6 +1,6 @@
 # Architecture
 
-A physical control has a stable family-scoped ID, label and dimensions in layout units. Four staggered rows of letters and top-row digits produce both keyboard halves. Each key keeps the same ID in the combined and single-hand views. Tartarus thumb controls use the manufacturer's device diagram as a positioning reference.
+A physical control has a stable family-scoped ID, label and dimensions in layout units. Four staggered rows of letters and top-row digits produce both keyboard halves. Shared keys keep the same ID in the combined and single-hand views. The full ANSI layout adds nine punctuation keys in their physical rows. Tartarus thumb controls use the manufacturer's device diagram as a positioning reference.
 
 The account database owns input tokens, layout selection and view settings. The character database owns sparse layer assignments and movement commands. Bar ownership uses account schema version 2 and migrates version 1. Character assignments remain at version 1. Initialization adds missing defaults. Unknown format versions pause the addon. Only keys in the currently selected physical view can claim bindings.
 

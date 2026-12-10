@@ -269,7 +269,9 @@ local function paintLock(v)
     ui.paint(icon,"SetVertexColor",v.paperHeader and "wrapperInk" or (H.arranging and "hudAccent" or "hudInk"))
 end
 function H.updateArrangeButtons()
-    for _,v in ipairs(views) do paintLock(v) end
+    for _,v in ipairs(views) do
+        paintLock(v); H.enableTitleDrag(v,H.arranging==true)
+    end
     ui.refreshHelp()
 end
 
@@ -351,9 +353,15 @@ local function styleCaption(v)
     local on=v.paperHeader
     local header,lock,title=v.header,v.arrange,v.title
     local l=v.layout
-    local x=l.seam or .30
-    local width=l.family=="keyboard" and l.dockPitch or 5.18
-    local wide=(width-.32)*v.units-lock:GetWidth()
+    local u=v.units
+    local keyboard=l.family=="keyboard"
+    local seam=l.seam or .30
+    local left=keyboard and (v.joinLeft and seam or v.wrappedLeft and on and .021 or seam-.12) or .18
+    local right=keyboard and (v.joinRight and seam+l.dockPitch or
+        on and v.wrappedRight and l.wrapWidth-.021 or seam+l.dockPitch+.12) or 5.68
+    local lockX=right-(on and keyboard and v.wrappedRight and seam+.319 or .43)
+    local textX=math.max(left+.12,seam+.14)*u
+    local room=(v.joinRight and right*u-5 or lockX*u-lock:GetWidth()/2-4)-textX-8
     local label=v.layerLabel or "Base"
     if v.captionMode~=on then
         v.captionMode=on
@@ -364,18 +372,17 @@ local function styleCaption(v)
         printFont(title,12,on)
         paintLock(v)
     end
-    if on then
-        local y=(H.wrapperHeaderHeight-.36)*v.units
-        header:SetPoint("LEFT",v.deck,"TOPLEFT",(x+.14)*v.units,y)
-        lock:SetPoint("CENTER",v.deck,"TOPLEFT",(x+width-.34)*v.units,y)
-    else
-        header:SetPoint("BOTTOMLEFT",v.deck,"TOPLEFT",0,1)
-        lock:SetPoint("LEFT",header,"RIGHT",3,0)
-    end
+    local height=on and H.wrapperHeaderHeight*u or 20
+    local center=height/2
+    header:SetPoint("LEFT",v.deck,"TOPLEFT",left*u,center)
+    header:SetSize((right-left)*u,height)
+    local inkY=on and (H.wrapperHeaderHeight-.36)*u-center or 0
+    title:SetPoint("LEFT",header,"LEFT",textX-left*u+8,inkY)
+    v.indicator:SetPoint("LEFT",header,"LEFT",textX-left*u+3,inkY)
+    lock:SetPoint("CENTER",v.deck,"TOPLEFT",lockX*u,center+inkY)
+    lock:SetShown(not v.joinRight)
     title:SetWidth(0); title:SetText(label)
-    local measured=math.ceil(title:GetStringWidth())
-    if measured+16>wide then title:SetWidth(wide-16) end
-    header:SetWidth(math.min(wide,measured+16))
+    if title:GetStringWidth()>room then title:SetWidth(room) end
     ui.paint(title,"SetTextColor",on and "wrapperInk" or (v.activeCaption and "hudAccent" or "hudMuted"))
     ui.paint(v.indicator,"SetColorTexture",on and "wrapperInk" or "hudAccent")
     v.indicator:SetAlpha(v.activeCaption and 1 or .3)
@@ -398,13 +405,17 @@ local function placeWrapperHeader(art,palette)
         local x=l.seam
         local top=-H.wrapperHeaderHeight
         local left=art.wrappedLeft and .021 or x-.12
-        local right=x+l.dockPitch+(art.wrappedRight and x+l.bottomStagger-.021 or .12)
-        region(art.headerPaper,art.deck,x,top,l.dockPitch,1,u)
-        art.headerPaper:SetTexCoord(96/1024,(96+80*l.dockPitch)/1024,0,.5)
+        local columns=art.wrappedRight and l.wrapWidth-2*x-l.bottomStagger or l.dockPitch
+        local full=H.layouts.ansi
+        local atlasColumns=full.wrapWidth-2*full.seam
+        local right=art.wrappedRight and l.wrapWidth-.021 or x+columns+.12
+        region(art.headerPaper,art.deck,x,top,columns,1,u)
+        art.headerPaper:SetTexCoord(96/1024,(96+800*columns/atlasColumns)/1024,0,.5)
         region(art.leftFlap,art.deck,left,top,x-left,1,u)
         art.leftFlap:SetTexCoord(art.wrappedLeft and 0 or 86/1024,96/1024,0,.5)
-        region(art.rightFlap,art.deck,x+l.dockPitch,top,right-x-l.dockPitch,1,u)
-        art.rightFlap:SetTexCoord(896/1024,art.wrappedRight and 1 or 906/1024,0,.5)
+        region(art.rightFlap,art.deck,x+columns,top,right-x-columns,1,u)
+        if art.wrappedRight then art.rightFlap:SetTexCoord(896/1024,1,0,.5)
+        else art.rightFlap:SetTexCoord(96/1024,86/1024,0,.5) end
     elseif on then
         region(art.headerPaper,art.deck,0,-H.wrapperHeaderHeight,l.width,1.68,u)
         art.headerPaper:SetTexCoord(0,1,.5,1)
@@ -414,7 +425,7 @@ end
 
 local function placeHems(art)
     local l=art.layout
-    local width=l.width+1.10
+    local width=l.wrapWidth
     local height=l.height+(art.hemPalm and l.palmHeight or 0)
     for row,tex in ipairs({art.topHem,art.bottomHem}) do
         local bottom=row==2
@@ -422,10 +433,9 @@ local function placeHems(art)
         local u1,u2=.5,1
         if l.family=="keyboard" and (art.joinLeft or art.joinRight) then
             local offset=bottom and l.bottomStagger or 0
-            local cuffSpan=2*l.seam+l.bottomStagger -- The rotated outer sleeve spans both row insets.
             start=art.joinLeft and (l.seam+offset) or .021
             finish=art.joinRight and (l.seam+offset+l.dockPitch)
-                or (cuffSpan+(bottom and l.bottomColumns or l.dockPitch)-.021)
+                or l.wrapWidth-.021
             -- Sample a straight crimp inside the original cuff so the hem
             -- runs continuously across the joined, staggered chocolate.
             u1,u2=.6,.605
@@ -470,7 +480,7 @@ function H.deviceArt(deck,art,layout,units,settings)
     local half=layout.width/2
     for _,t in ipairs({art.shell,art.cutLeft}) do region(t,deck,0,0,half,layout.height,units) end
     region(art.rightShell,deck,half,0,half,layout.height,units)
-    region(art.endRight,deck,half,0,half+1.10,layout.height,units)
+    region(art.endRight,deck,half,0,layout.wrapWidth-half,layout.height,units)
     art.shell:SetTexCoord(0,.5,0,1); art.rightShell:SetTexCoord(.5,1,0,1)
     art.cutLeft:SetTexCoord(0,.5,0,.5)
     for _,t in ipairs({art.shell,art.rightShell}) do
@@ -528,14 +538,20 @@ local function makeView()
     arrange.icon=arrange:CreateTexture(nil,"ARTWORK")
     arrange.icon:SetTexture(media.."Arrange"); arrange.icon:SetSize(16,16); arrange.icon:SetPoint("CENTER")
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
-        if H.arranging then return "Click the open padlock to lock abilities in place and resume casting by mouse. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
-        return "Click the closed padlock outside combat and Edit Mode to unlock ability arrangement. Drag an ability to an empty key to move it, or onto another ability to swap them. Drag off the layer and right-click to remove it."
+        if H.arranging then return "Click the open padlock to finish arranging bars and abilities and resume casting by mouse. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
+        return "Click the closed padlock outside combat and Edit Mode to unlock arrangement. Drag a title bar to move it. Drag an ability to an empty key to move it, or onto another ability to swap them. Drag off the layer and right-click to remove it."
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
-    header:SetScript("OnClick",function() H.openEditor(nil,v.displayLayer) end)
+    header:SetScript("OnMouseDown",function() v.suppressTitleClick=false end)
+    header:SetScript("OnClick",function()
+        if not v.suppressTitleClick then H.openEditor(nil,v.displayLayer) end
+    end)
     ui.help(header,function()
         return v.layerLabel or "ChocolateBars settings"
-    end,"Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls for mappings, Bars for layer groups and placement, and Appearance for flavors and wrappers.")
+    end,function()
+        if H.arranging then return "Drag the title bar to move this bar. Drag the anchor to move its group or pull an attached bar away to break it off. Hold Ctrl to snap to the global Edit Mode grid. Click to open AddOn Settings." end
+        return "Click the title bar to open ChocolateBars in Blizzard AddOn Settings. Unlock Arrange to drag bars by their titles."
+    end)
     return v
 end
 local function paintTile(b,layer,stance,force)

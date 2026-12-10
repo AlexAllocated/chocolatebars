@@ -151,8 +151,8 @@ for _, row in ipairs(presets) do
 end
 -- Shared by the renderer, loose keycaps and legends. Unlisted controls are cocoa.
 local iceCreamBands={THUMB="Vanilla"}
-for key in ("1234567890"):gmatch(".") do iceCreamBands[key]="Strawberry" end
-for key in ("QWERTYUIOPASDFGHJKL"):gmatch(".") do iceCreamBands[key]="Vanilla" end
+for key in ("1234567890-="):gmatch(".") do iceCreamBands[key]="Strawberry" end
+for key in ("QWERTYUIOP[]ASDFGHJKL;'"):gmatch(".") do iceCreamBands[key]="Vanilla" end
 for i=1,15 do iceCreamBands["K"..i]=i<=5 and "Strawberry" or "Vanilla" end
 function ui.keyBand(id) return iceCreamBands[id] end
 

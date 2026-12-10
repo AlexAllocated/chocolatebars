@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.2-dev
+
+- Snapped groups share one Arrange lock at the right end. While unlocked, drag any title strip to reposition its bar. Hold Ctrl to follow Blizzard’s global grid. Detaching a bar makes a chocolate crack and snapping it back plays that crack in reverse.
+
+- The full ANSI keyboard now includes minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. Each can be mapped on every layer.
+
+- Right-wrapped keyboards fill their shorter rows with molded chocolate squares. The wide torn edge and bean sit at the top right, opposite the bottom-left stamp. Snapping at the paper edge tucks the padding away.
+
 ## 0.7.1-dev
 
 - Wrapped keyboard and Tartarus bars have an extra row of molded chocolate peeking out below the foil. The title and Arrange lock are printed on the paper in the current layer’s flavor.

@@ -166,7 +166,7 @@ press(base.smaller); H.saveViewPosition(base,405,395); env.hooks.RevertAllChange
 assert(H.viewPosition(base).x==320/1440 and base.root:GetScale()==size+.05)
 env.editActive=false; EventRegistry.callbacks["EditMode.Exit"](); assert(not base.handle:IsShown())
 assert(not shift.header.scripts.OnDragStart and not shift.header.scripts.OnDragStop)
-assert(shift.header:GetWidth()==shift.title:GetStringWidth()+16)
+assert(shift.header:GetWidth()>shift.title:GetStringWidth()+16)
 press(shift.header); assert(H.editor.layer==2 and SettingsPanel:IsShown())
 env.nativeLayout={layoutName="Solo",layoutType=1}; env.event("EDIT_MODE_LAYOUTS_UPDATED")
 assert(H.viewPosition(base).x==prior.x and base.root:GetScale()==size)
@@ -251,4 +251,29 @@ H.openEditor("L",1); H.openMappingPicker(); press(H.editor.mappingRows[1])
 assert(env.overrides.L.target.attrs["*spell1"]==H.editor.mappingRows[1].option.id)
 assert(H.map("G",nil)); assert(H.put("F",1,nil)); assert(H.apply()); assert(not env.overrides.F)
 H.db.layout="tartarus"; assert(H.put("K1",1,{kind="spell",id=810})); assert(H.apply()); assert(H.boundCount==0)
+-- Punctuation drops bind each physical key. Hidden full-only inputs are
+-- released on the halves and restored with their original modifier mappings.
+env.movementBindings.OPENCHATSLASH={"/"}
+env.movementBindings.ACTIONBUTTON11={"-"}
+assert(H.openDB({layout="ansi"},{})); env.mods=0; env.event("UPDATE_BINDINGS"); assert(H.apply())
+assert(GetBindingAction("/",false)=="OPENCHATSLASH" and not env.overrides["/"])
+assert(GetBindingAction("-",false)=="ACTIONBUTTON11" and not env.overrides["-"])
+local symbols="-=[];',./"
+for id in symbols:gmatch(".") do
+    env.cursor={"spell",1,0,810}; env.event("CURSOR_CHANGED")
+    press(tile(id,1).dropTarget,"OnReceiveDrag")
+    assert(H.record(id)[1].id==810 and env.overrides[id].target.attrs["*spell1"]==810)
+    H.openEditor(id,2); env.cursor={"spell",3,0,812}; press(H.editor.drop,"OnReceiveDrag")
+    local chord="SHIFT-"..id
+    assert(env.overrides[chord].target.attrs["*spell1"]==812)
+    local token,layer=H.splitChord(chord); assert(token==id and layer==2)
+end
+assert(GetBindingAction("/",false)=="" and GetBindingAction("-",false)=="")
+for _,id in ipairs({"left","right","ansi"}) do
+    H.db.layout=id; assert(H.apply())
+    for key in symbols:gmatch(".") do
+        assert((env.overrides[key]~=nil)==(id=="ansi"))
+        assert((env.overrides["SHIFT-"..key]~=nil)==(id=="ansi"))
+    end
+end
 print("Passed spellbook drop-to-bind, input restoration and conflicts, action-bar copy, Settings, Edit Mode and combat interruption.")

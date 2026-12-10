@@ -13,6 +13,7 @@ assert(loadfile("Layouts.lua"))("chocolatebars",H)
 assert(loadfile("Palettes.lua"))("chocolatebars",H)
 for id,layout in pairs(H.layouts) do
     print("layout",id,layout.width,layout.height)
+    print("wrapWidth",id,layout.wrapWidth)
     for _,key in ipairs(layout.keys) do
         if id~="tartarus" or key.id:match("^K%d+$") or key.id=="THUMB" then
             print("key",id,key.id,H.ui.keyBand(key.id) or "Cocoa",key.x,key.y,key.w,key.h)
@@ -174,45 +175,75 @@ def check_keyboard_wrapper(flavors,dimensions,keys):
                 tip_x=round(36*(x-.15))
                 assert press_mask.crop((tip_x-1,py-1,tip_x+2,py+2)).getextrema()[1]<=5, f"{flavor}/{layout} decorative key presses"
 
-def check_wrapper_headers(inks):
+def check_wrapper_headers(inks,columns):
     for flavor, ink in inks.items():
         with Image.open(ROOT/"Media"/(flavor+"WrapperHeader.tga")) as image:
             assert image.size==(1024,256)
-            for col in range(10):
-                x=96+80*col+40
+            for col in range(columns):
+                x=round(96+800*(col+.5)/columns)
                 # The title and lock are printed in the upper field. The
                 # lower strip must expose a foil lip and actual chocolate.
-                for dx in (-32,0,32):
+                for dx in (-22,0,22):
                     for y in (24,48,65):
                         pixel=image.getpixel((x+dx,y))
                         assert pixel[3]==255 and ratio(luminance(ink),luminance(pixel[:3]))>=4.5, (flavor,"paper ink")
                 strip=[image.getpixel((x,y)) for y in range(75,126)]
                 assert any(min(p[:3])>145 and max(p[:3])-min(p[:3])<=15 for p in strip), (flavor,"foil")
                 assert strip[-1][3]>230 and strip[-1][:3]!=image.getpixel((x,45))[:3], (flavor,"molded square")
+            # The right-hand lock is printed over the added chocolate columns.
+            for x in (832,849,867,886):
+                for y in (28,48,62):
+                    assert ratio(luminance(ink),luminance(image.getpixel((x,y))[:3]))>=4.5, (flavor,"right lock ink")
             # The Tartarus header follows the sloping keypad and stops before the thumb.
             assert image.getpixel((90,158))[3]==255 and image.getpixel((820,158))[3]==0
             for x in range(90,680,38):
                 assert ratio(luminance(ink),luminance(image.getpixel((x,156))[:3]))>=4.5, (flavor,"pad ink")
 
 
-def check_docking(flavors, dimensions, keys):
-    for flavor,_ in flavors:
+def check_docking(flavors, dimensions, keys, wrap_widths):
+    for flavor,bare_flavor in flavors:
         for device,name in layouts.items():
             width,height=dimensions[device]
             with Image.open(ROOT/"Media"/(flavor+name+"Ends.tga")) as atlas:
                 alpha=atlas.getchannel("A")
+                exterior=atlas.convert("RGB")
             cw,ch=alpha.width//2,alpha.height//2
             split=width/2
+            wrap_width=wrap_widths[device]
             def sample(cell,x,y):
                 if cell==0: u=x/split
-                elif cell==3: u=x/(width+1.10)
-                else: u=(x-split)/(width+1.10-split)
+                elif cell==3: u=x/wrap_width
+                else: u=(x-split)/(wrap_width-split)
                 return alpha.getpixel(((cell%2)*cw+int(cw*u),(cell//2)*ch+int(ch*y/height)))
             if device=="tartarus":
                 assert sample(1,width+.05,height*.45)>210
                 continue
-            pitch=10 if device=="ansi" else 5
-            for y in sorted({k[3] for k in keys[device]}):
+            pitch=sum(k[3]==keys[device][0][3] for k in keys[device])
+            with Image.open(ROOT/"Media"/(flavor+name+".tga")) as wrapped:
+                original=wrapped.convert("RGB")
+            with Image.open(ROOT/"Media"/(bare_flavor+name+".tga")) as raw:
+                # Compare the same rendered key after the end atlas's two resolution changes.
+                native=raw.resize((round(width*80),round(height*80)),Image.Resampling.LANCZOS)
+                native_keys=native.crop((round(native.width/2),0,round(wrap_width*80),native.height))
+                native_keys=native_keys.resize((cw,ch),Image.Resampling.LANCZOS).convert("RGB")
+            with Image.open(ROOT/"Media"/(bare_flavor+layouts["ansi"]+".tga")) as raw:
+                full_mold=raw.convert("RGB")
+            full_w,full_h=dimensions["ansi"]
+            def right_rgb(x,y):
+                return exterior.getpixel((int(cw*(x-split)/(wrap_width-split)),ch+int(ch*y/height)))
+            def original_rgb(x,y):
+                return original.getpixel((int(original.width*x/width),int(original.height*y/height)))
+            # The bean and broad fold sit at the upper right, opposite the lower-left stamp.
+            for x,y in ((.20,.38),(.23,1.55),(.28,2.49),(.48,3.92),(.62,3.70),(.72,3.86)):
+                # Average a small patch so the antialiased stamp edge survives atlas resampling.
+                offsets=(-.035,0,.035)
+                pairs=[(original_rgb(x+dx,y+dy),right_rgb(wrap_width-x-dx,height-y-dy))
+                       for dx in offsets for dy in offsets]
+                error=max(abs(sum(left[i]-right[i] for left,right in pairs))/len(pairs) for i in range(3))
+                assert error<18, (flavor,device,"mirrored sleeve",x,y,error)
+
+            row_positions=sorted({k[3] for k in keys[device]})
+            for index,y in enumerate(row_positions):
                 row=[k for k in keys[device] if k[3]==y]
                 start=min(k[2] for k in row)-.0325
                 end=start+pitch
@@ -220,7 +251,22 @@ def check_docking(flavors, dimensions, keys):
                 assert sample(0,start-.06,mid)<20 and sample(0,start+.06,mid)>230, (flavor,device,"left join")
                 assert sample(1,end-.06,mid)>230 and sample(1,end+.06,mid)<20, (flavor,device,"right join")
                 actual=start+len(row)
-                assert sample(2,actual+.25,mid)>220, (flavor,device,"right cuff")
+                # The last playable key still uses its original mold. Past it,
+                # visible full decorative cells repeat the actual flavor artwork.
+                assert sample(2,wrap_width-.12,mid)>240, (flavor,device,"short wrapper row")
+                for dx in (.18,.47,.77):
+                    x=actual-1+dx
+                    if x<split: continue  # The original left texture draws this part.
+                    expected=native_keys.getpixel((int(cw*(x-split)/(wrap_width-split)),int(ch*mid/height)))
+                    assert right_rgb(x,mid)==expected,(flavor,device,"last playable key",y,x)
+                x=actual+.47
+                reverse_y=row_positions[-1-index]
+                cuff_start=min(k[2] for k in keys[device] if k[3]==reverse_y)-.0325
+                if x<wrap_width-cuff_start-.05:
+                    sx=start+1.47
+                    expected=full_mold.getpixel((int(full_mold.width*sx/full_w),int(full_mold.height*mid/full_h)))
+                    color=right_rgb(x,mid)
+                    assert max(abs(a-b) for a,b in zip(color,expected))<22,(flavor,device,"decorative square",y)
                 for _,_,x,_,kw,kh in row:
                     assert sample(3,x+kw/2,y+kh/2)==0, (flavor,device,"wrapper covers a key")
             for edge in (range(13),range(ch-13,ch)):
@@ -229,6 +275,7 @@ def check_docking(flavors, dimensions, keys):
 
 def check():
     dimensions, keys, flavors = {}, {}, {}
+    wrap_widths = {}
     wrappers = []
     wrapper_inks = {}
     catalog = subprocess.check_output(["lua5.1", "-"], input=source, cwd=ROOT, text=True)
@@ -236,6 +283,8 @@ def check():
         kind, name, *rest = line.split()
         if kind == "layout":
             dimensions[name] = tuple(float(n) for n in rest)
+        elif kind == "wrapWidth":
+            wrap_widths[name]=float(rest[0])
         elif kind == "wrapper":
             wrappers.append((name,rest[0]))
             wrapper_inks[name] = tuple(round(255*float(v)) for v in rest[1:])
@@ -279,8 +328,8 @@ def check():
                     band={"StrawberryKeycap":"Strawberry","VanillaKeycap":"Vanilla"}.get(basename,"Cocoa")
                     check_neapolitan_color(image,(18,19 if pressed else 17),band,name)
                 check_face(image, (18,19 if pressed else 17), (36,36), light_band_inks if basename in ("StrawberryKeycap","VanillaKeycap") else base_inks, name)
-    check_wrapper_headers(wrapper_inks)
-    check_docking(wrappers,dimensions,keys)
+    check_wrapper_headers(wrapper_inks,round(wrap_widths["ansi"]-2*(keys["ansi"][0][2]-.0325)))
+    check_docking(wrappers,dimensions,keys,wrap_widths)
     check_keyboard_wrapper(wrappers,dimensions,keys)
     check_wrapper_stamps(wrappers,dimensions)
     check_marshmallow_press()

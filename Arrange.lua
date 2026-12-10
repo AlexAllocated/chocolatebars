@@ -203,5 +203,5 @@ function H.setArranging(enabled)
     H.arranging=enabled
     H.refreshDropTargets(true)
     H.updateArrangeButtons()
-    if enabled then H.feedback("Drag to move. Right-click off the layer to remove.",true) end
+    if enabled then H.feedback("Drag a title to move its bar. Drag an ability to move or swap it.",true) end
 end
