@@ -2,7 +2,7 @@ local addon,H=...
 local frame=CreateFrame("Frame")
 local repaintQueued,editorDirty,bookDirty,macroQueued
 local function message(text)
-    DEFAULT_CHAT_FRAME:AddMessage("|cff76e6ceHandCaster|r  "..text)
+    DEFAULT_CHAT_FRAME:AddMessage("|cff76e6ceChocolateBars|r  "..text)
 end
 local function apply()
     H.selectMappingScope()
@@ -66,14 +66,15 @@ local function slash(msg)
     else H.openEditor() end
 end
 local function registerCommands()
-    SLASH_HANDCASTER1="/handcaster"
+    SLASH_HANDCASTER1="/chocolatebars"
+    SLASH_HANDCASTER2="/handcaster"
     local available=not hash_SlashCmdList or not hash_SlashCmdList["/HC"]
     if available then
         for k,v in pairs(_G) do
             if type(k)=="string" and k:match("^SLASH_") and type(v)=="string" and v:lower()=="/hc" then available=false; break end
         end
     end
-    if available then SLASH_HANDCASTER2="/hc" end
+    if available then SLASH_HANDCASTER3="/hc" end
     SlashCmdList.HANDCASTER=slash
 end
 local function start()
@@ -94,7 +95,7 @@ local function start()
     H.attachSpellBook()
     H.apply()
     if not H.char.welcomed then
-        message("Type /handcaster to choose a device and map your first control.")
+        message("Type /chocolatebars to choose a device and map your first control.")
         H.char.welcomed=true
     end
     H.rangeTimer=C_Timer.NewTicker(.35,function()

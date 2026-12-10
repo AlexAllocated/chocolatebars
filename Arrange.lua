@@ -10,7 +10,7 @@ function H.registerDragSurface(frame)
 end
 
 -- Pick up a copy using the same APIs as the spellbook and collection panels.
--- HandCaster's saved assignment stays in its cell until the edit succeeds.
+-- ChocolateBars's saved assignment stays in its cell until the edit succeeds.
 local function pickUp(action)
     local kind,id=action.kind,action.id
     if kind=="spell" then C_Spell.PickupSpell(id)

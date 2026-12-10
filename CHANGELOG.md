@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.6-dev
+
+- Renamed the project to ChocolateBars. Open its settings with `/chocolatebars`. Existing installations keep their mappings, Edit Mode placements and command aliases.
+
 ## 0.3.5-dev
 
 - Arranging an ability uses its native WoW cursor. Release the left button off the layer to keep holding it, then right-click to clear the source mapping or press Escape to cancel.

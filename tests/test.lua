@@ -54,7 +54,7 @@ for _,case in ipairs({{"dynamic",true,false},{"fixed",true,true},{"fixed",false,
 end
 SLASH_OTHER1="/hc"
 env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
-check(H.db.artwork); check(SlashCmdList.HANDCASTER); eq(SLASH_HANDCASTER2,nil); eq(H.boundCount,0)
+check(H.db.artwork); check(SlashCmdList.HANDCASTER); eq(SLASH_HANDCASTER1,"/chocolatebars"); eq(SLASH_HANDCASTER2,"/handcaster"); eq(SLASH_HANDCASTER3,nil); eq(H.boundCount,0)
 check(H.macro("Buff")); eq(H.macro("Buff").index,139)
 local a,b={kind="spell",id=42},{kind="spell",id=99}
 local item,macro={kind="item",id=44},{kind="macro",id="Buff"}

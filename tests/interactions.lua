@@ -63,7 +63,7 @@ assert(body.scale==math.min((800-8)/720,(568-8)/474))
 panel:Hide(); SettingsPanel:Hide()
 Settings.OpenToCategory(H.editor.category:GetID())
 assert(H.editor.body==body and H.editor.keys[1]==firstKey and H.editor.id=="K6")
-assert(env.categoryName=="HandCaster" and H.editor.body.parent==env.panel and SettingsPanel:IsShown())
+assert(env.categoryName=="ChocolateBars" and H.editor.body.parent==env.panel and SettingsPanel:IsShown())
 assert(H.editor.device.caption:GetText()=="Tartarus V2" and H.editor.layerChoice.caption:GetText()=="Base")
 for _,button in ipairs({H.editor.device,H.editor.layerChoice}) do
     assert(button.caret.tex==H.ui.media.."DropdownCaret")

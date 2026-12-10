@@ -42,7 +42,7 @@ function H.openDB(account, character)
     account = type(account) == "table" and account or {}
     character = type(character) == "table" and character or {}
     for _, db in ipairs({account,character}) do
-        if db.version ~= nil and db.version ~= 1 then return nil, "Unknown settings version. HandCaster is paused." end
+        if db.version ~= nil and db.version ~= 1 then return nil, "Unknown settings version. ChocolateBars is paused." end
     end
     local theme = account.theme or (account.version == 1 and "classic" or "gruvbox")
     account.version, character.version = 1, 1
@@ -127,7 +127,7 @@ local function inputOwner(device, inputs, token, except)
     end
 end
 local function conflictMessage(token, owner)
-    return token.." is already mapped to "..owner.." in HandCaster. Rebind or clear that input first."
+    return token.." is already mapped to "..owner.." in ChocolateBars. Rebind or clear that input first."
 end
 
 -- Captured inputs are account-wide. Keyboard movement and abilities default

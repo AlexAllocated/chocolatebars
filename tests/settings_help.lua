@@ -92,7 +92,7 @@ for _,layout in ipairs(H.layoutOrder) do
 end
 menu(E.theme); menu(E.scope)
 assert(hover(E.palm):find("Select Tartarus",1,true))
-click(E.enabled); assert(not E.nativeBars:IsEnabled() and hover(E.nativeBars):find("Enable HandCaster HUD",1,true))
+click(E.enabled); assert(not E.nativeBars:IsEnabled() and hover(E.nativeBars):find("Enable ChocolateBars HUD",1,true))
 click(E.enabled)
 local label
 for _,f in ipairs(env.all) do

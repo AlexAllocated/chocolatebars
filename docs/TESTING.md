@@ -1,26 +1,26 @@
-# Testing HandCaster
+# Testing ChocolateBars
 
 ## Offline checks
 
 From the Ubuntu checkout run the Lua suites listed in the README, parse each runtime Lua file with `luac5.1 -p`, and run `python3 scripts/package.py`. The suite loads modules in TOC order, drives initialization, editor events and a simulated combat boundary, and checks geometry, overrides, empty layers, character storage and secret-value rendering paths. The packaging script compares every archived file with its source. These checks do not establish live casting, hardware behavior or taint-free gameplay.
 
-A second offline check runs HandCaster buttons through Blizzard's exported secure action dispatch. Run `lua5.1 tests/template.lua /path/to/SecureTemplates.lua` with the Forever or Retail export. Pass the matching Blizzard_ActionBar/Shared/StanceBar.lua as a second argument to exercise Blizzard’s stance click handler. Native casts and the frame API are simulated. The check covers both click edges, mouse and keyboard routes, empty combinations, named macros, items, self/focus modifiers and fixed-view clicks.
+A second offline check runs ChocolateBars buttons through Blizzard's exported secure action dispatch. Run `lua5.1 tests/template.lua /path/to/SecureTemplates.lua` with the Forever or Retail export. Pass the matching Blizzard_ActionBar/Shared/StanceBar.lua as a second argument to exercise Blizzard’s stance click handler. Native casts and the frame API are simulated. The check covers both click edges, mouse and keyboard routes, empty combinations, named macros, items, self/focus modifiers and fixed-view clicks.
 
 ## Verify the 0.2 interaction changes
 
-1. Reload Forever. Open **Settings → AddOns → HandCaster** directly from Blizzard's settings sidebar. Select a keypad control, then a full keyboard control. The inspector should reflow and remain inside Settings.
-2. In Appearance choose **Show Blizzard bars**, then outside combat drag a spell from a Blizzard action bar onto an empty HUD key, with the editor closed. Release the bar-unlock modifier before dropping for Base. Verify the icon appears in HandCaster and remains in the original bar slot. Repeat on a fixed Shift view. A Base movement key should reject the drop with feedback. On the full keyboard, drop a spellbook spell on Base F while F has a normal WoW action-bar binding. Press F, remove its final HandCaster ability, and press F again. The first press should cast the dropped spell. After removal, F should be unbound in Blizzard Keybindings, including after reload. The original bar slot should still contain its spell.
-3. Open **Choose Mapping**. Select a learned spell, a character macro, and a stacked bag item on different layers. On **Key Bindings**, find Autorun and assign it to a spare key. Disable HandCaster and check the key still toggles autorun. In Blizzard Keybindings check the exact chord and its alternate. Repeat using a command that already has two shortcuts and verify only the chosen slot changed.
+1. Reload Forever. Open **Settings → AddOns → ChocolateBars** directly from Blizzard's settings sidebar. Select a keypad control, then a full keyboard control. The inspector should reflow and remain inside Settings.
+2. In Appearance choose **Show Blizzard bars**, then outside combat drag a spell from a Blizzard action bar onto an empty HUD key, with the editor closed. Release the bar-unlock modifier before dropping for Base. Verify the icon appears in ChocolateBars and remains in the original bar slot. Repeat on a fixed Shift view. A Base movement key should reject the drop with feedback. On the full keyboard, drop a spellbook spell on Base F while F has a normal WoW action-bar binding. Press F, remove its final ChocolateBars ability, and press F again. The first press should cast the dropped spell. After removal, F should be unbound in Blizzard Keybindings, including after reload. The original bar slot should still contain its spell.
+3. Open **Choose Mapping**. Select a learned spell, a character macro, and a stacked bag item on different layers. On **Key Bindings**, find Autorun and assign it to a spare key. Disable ChocolateBars and check the key still toggles autorun. In Blizzard Keybindings check the exact chord and its alternate. Repeat using a command that already has two shortcuts and verify only the chosen slot changed.
 4. Open **Esc → Edit Mode**, select the whole device, drag and release. Test grid snapping, arrow nudges and Undo. Move only the Shift view in simultaneous mode. Close and reopen Edit Mode, reload and switch between two Blizzard layouts. Verify independent positions and avoid moving unrelated UI.
 5. Repeat on Retail. Note any blocked-action messages, exact source and destination, active modifier and the first Lua error.
 
 ## First five-minute Forever test
 
-1. Enable HandCaster at character select and enter the world. Open `/handcaster`. Run `/handcaster status` and confirm the client reports interface 16001 and zero overrides on a fresh setup.
+1. Enable ChocolateBars at character select and enter the world. Open `/chocolatebars`. Run `/chocolatebars status` and confirm the client reports interface 16001 and zero overrides on a fresh setup.
 2. Select Tartarus V2. Choose Bind input on one numbered key and confirm the detected token. Drop a known spell on Base and a different known spell on Shift. Leave Ctrl empty. Cast by key and mouse. Hold your mouse-generated Shift, then Ctrl. Expect the Shift spell followed by no cast.
 3. Map a thumb direction to native Forward. While moving, hold and release Shift, then stop. Repeat while releasing the movement key first. Repeat in combat. Expect exactly one intended cast per press, continuous movement and an immediate stop on release.
 4. Open the editor in combat and change an assignment. Expect a pending message and the current action to remain active until combat ends. Type the same mapped characters into chat and a search field. Expect ordinary text entry.
-5. Turn the HUD off and verify the movement command still works. Re-enable it and clear a HandCaster ability. Check its replaced native shortcut stays empty. Rebind it in Blizzard Keybindings and verify its icon appears. Report the status line, exact control, modifier, expected and observed result for any failure.
+5. Turn the HUD off and verify the movement command still works. Re-enable it and clear a ChocolateBars ability. Check its replaced native shortcut stays empty. Rebind it in Blizzard Keybindings and verify its icon appears. Report the status line, exact control, modifier, expected and observed result for any failure.
 
 ## Movement protection and arranging abilities
 
@@ -31,7 +31,7 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 
 ## Mouseover casting
 
-Enable **Mouseover Cast** in WoW’s Combat settings and choose **None** for its modifier. Target one player, hover a different friendly party frame, and press a HandCaster buff key. Verify the hovered player receives the buff and your selected target stays the same. Move the pointer off the frame and repeat to check normal targeting. Try a hostile spell over an enemy and a friendly unit. Repeat in combat. With Shift set as the mouseover modifier, check a spell assigned on the Shift layer. Disable Mouseover Cast and verify normal targeting resumes.
+Enable **Mouseover Cast** in WoW’s Combat settings and choose **None** for its modifier. Target one player, hover a different friendly party frame, and press a ChocolateBars buff key. Verify the hovered player receives the buff and your selected target stays the same. Move the pointer off the frame and repeat to check normal targeting. Try a hostile spell over an enemy and a friendly unit. Repeat in combat. With Shift set as the mouseover modifier, check a spell assigned on the Shift layer. Disable Mouseover Cast and verify normal targeting resumes.
 
 ## Global and layer appearance
 
@@ -45,15 +45,15 @@ Leave F empty in the full keyboard view. Hold F and W together, then release eac
 
 ## Spellbook placement highlights
 
-Open the Blizzard spellbook with a learned spell assigned only to a hidden Blizzard bar. The spell should glow. Drop it onto a visible HandCaster key to clear the glow. Switch modifier layers in changing mode, then show and hide fixed layers and switch keyboard halves. In each case, check the spell against the keys currently on screen. Show a Blizzard bar containing the same spell, then hide it or page away. Repeat on Forever with an older spell rank and on Retail with a passive spell.
+Open the Blizzard spellbook with a learned spell assigned only to a hidden Blizzard bar. The spell should glow. Drop it onto a visible ChocolateBars key to clear the glow. Switch modifier layers in changing mode, then show and hide fixed layers and switch keyboard halves. In each case, check the spell against the keys currently on screen. Show a Blizzard bar containing the same spell, then hide it or page away. Repeat on Forever with an older spell rank and on Retail with a passive spell.
 
 To exercise the actual Blizzard glow code offline, run `lua5.1 tests/spellbook.lua /path/to/Blizzard_SpellBookItem.lua /path/to/ActionButtonUtilOverrides.lua` with each client's exported files.
 
 ## Action bars and Edit Mode size
 
-On a fresh or upgraded profile, enable HandCaster and verify that the main player bar and enabled multibars disappear. Choose **Show Blizzard bars** with HandCaster running, then hide them again. Disable HandCaster and check that previously disabled Blizzard bars stay disabled. With Blizzard bars hidden, take a multi-stop flight path. Check that Action Bar 1 stays hidden on boarding and after landing, and that the native early landing button lets you stop at the next flight point. Test a vehicle with its own abilities and exit control, then a quest extra action.
+On a fresh or upgraded profile, enable ChocolateBars and verify that the main player bar and enabled multibars disappear. Choose **Show Blizzard bars** with ChocolateBars running, then hide them again. Disable ChocolateBars and check that previously disabled Blizzard bars stay disabled. With Blizzard bars hidden, take a multi-stop flight path. Check that Action Bar 1 stays hidden on boarding and after landing, and that the native early landing button lets you stop at the next flight point. Test a vehicle with its own abilities and exit control, then a quest extra action.
 
-Select a HandCaster view in Edit Mode. Change **Size** and check the percentage, center position, and clickable keys. With separate layers enabled, resize just one. Try Undo, switch layouts, and reload to check persistence.
+Select a ChocolateBars view in Edit Mode. Change **Size** and check the percentage, center position, and clickable keys. With separate layers enabled, resize just one. Try Undo, switch layouts, and reload to check persistence.
 
 ## Edit Mode profiles
 
@@ -69,7 +69,7 @@ Assign different abilities to Default Base F and Bear Form F, plus a third to Sh
 
 ## Queued spell highlight
 
-On a client where Maul queues for the next melee swing, assign it to a HandCaster key. While auto-attacking a training dummy, queue it after a swing and release the key. Check that the icon keeps its outline until the next swing. Queue it again and cancel before the swing to check that the outline clears immediately. Try a macro that WoW resolves to the same spell, and switch to an empty modifier layer while the attack is queued.
+On a client where Maul queues for the next melee swing, assign it to a ChocolateBars key. While auto-attacking a training dummy, queue it after a swing and release the key. Check that the icon keeps its outline until the next swing. Queue it again and cancel before the swing to check that the outline clears immediately. Try a macro that WoW resolves to the same spell, and switch to an empty modifier layer while the attack is queued.
 
 ## Forms and toggled spells
 
@@ -78,7 +78,7 @@ Assign Bear Form once. Press the bound key to enter the form and verify the acti
 ## Complete playtest checklist
 
 - Smoke-test on Forever and Retail. Record version, build, interface and active addons. Check loading, Lua errors, protected-action warnings and optionally the client's taint log.
-- On full, left and right keyboards, configure and use movement and an action in combat. Assign W and P in the full keyboard. Verify W in the left view and P in the right. The omitted key should have no HandCaster override. Switch back to the full keyboard to use both assignments.
+- On full, left and right keyboards, configure and use movement and an action in combat. Assign W and P in the full keyboard. Verify W in the left view and P in the right. The omitted key should have no ChocolateBars override. Switch back to the full keyboard to use both assignments.
 - Check all 32 Tartarus zones, wheel directions and click, the thumb button and key 20. Check diagonal signals in both a cardinal-pair setup and a distinct-input setup if the hardware allows. Record actual captured extended-function and numpad tokens.
 - Check all eight exact modifier combinations, duplicate mappings and empty cells. Test key-down and key-up casting settings, modifier changes with an action already held, self-cast and focus-cast settings, and simultaneous versus sequential modifier transitions.
 - Click both active and inactive fixed views. Confirm the shown ability fires. Toggle each view, scale it, move it, adjust its opacity, and switch modes. Check label/icon alignment at small and large HUD scales.

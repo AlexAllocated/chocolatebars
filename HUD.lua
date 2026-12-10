@@ -309,7 +309,7 @@ local function makeView()
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     header:SetScript("OnClick",function() H.openEditor(nil,v.fixed) end)
-    ui.help(header,"HandCaster settings","Click the device title to open HandCaster in Blizzard AddOn Settings. Use Controls to edit assignments, or Appearance to customize the HUD and enter Edit Mode.")
+    ui.help(header,"ChocolateBars settings","Click the device title to open ChocolateBars in Blizzard AddOn Settings. Use Controls to edit assignments, or Appearance to customize the HUD and enter Edit Mode.")
     return v
 end
 local function paintTile(b,layer,stance,force)

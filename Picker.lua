@@ -55,9 +55,9 @@ local types={
 
 local categoryHelp={
     spell="Browse active spells learned by this character. Select a spell to cast it from the chosen key, layer and Base stance.",
-    macro="Browse account and character macros. HandCaster runs the selected macro by name. Give duplicate macros unique names in the WoW macro editor first.",
+    macro="Browse account and character macros. ChocolateBars runs the selected macro by name. Give duplicate macros unique names in the WoW macro editor first.",
     item="Browse items currently in your backpack and equipped bags. Assign an item here to use it from the chosen key while you have it in your inventory.",
-    binding="Assign a WoW command to the physical shortcut in your active WoW binding set. It works with HandCaster disabled. Assigning a Base command also clears this control's HandCaster stance overrides.",
+    binding="Assign a WoW command to the physical shortcut in your active WoW binding set. It works with ChocolateBars disabled. Assigning a Base command also clears this control's ChocolateBars stance overrides.",
     collection="Browse learned flyouts, equipment sets, owned mounts and toys. Toys follow your current Toy Box filters. Pick an entry to use it from the selected key and layer.",
 }
 local resultHelp={
@@ -69,12 +69,12 @@ local function optionHelp(button)
     local row=button.option
     if not row then return end
     if row.disabled then
-        if E.mappingType.id=="macro" then return "Multiple macros have this name. Rename one in the WoW macro editor so HandCaster can run the one you choose." end
+        if E.mappingType.id=="macro" then return "Multiple macros have this name. Rename one in the WoW macro editor so ChocolateBars can run the one you choose." end
         return "This is a custom binding. Assign its shortcut directly in WoW Keybindings."
     end
     if E.inputError then return E.inputError end
     if E.mappingType.id=="binding" then
-        local effect=E.mappingTarget.layer==1 and "This replaces the Base assignment and all stance overrides for this control." or "This replaces the HandCaster assignment on the selected layer."
+        local effect=E.mappingTarget.layer==1 and "This replaces the Base assignment and all stance overrides for this control." or "This replaces the ChocolateBars assignment on the selected layer."
         return "Save "..row.name.." in WoW Keybindings for the selected shortcut. If both slots are occupied, choose which shortcut to replace. "..effect
     end
     return resultHelp[row.kind or E.mappingType.id].." from "..E.mappingTarget.label..". Assigning it clears any existing WoW shortcut on that key and modifier combination."
@@ -126,7 +126,7 @@ local function selectType(t)
         E.inputError=why
         local stances=target.layer==1 and H.record(target.id).stances
         hint=why or (stances and next(stances) and "Saves in WoW and replaces Base and its stance overrides."
-            or "Saves in WoW Keybindings and works with HandCaster disabled.")
+            or "Saves in WoW Keybindings and works with ChocolateBars disabled.")
     elseif t.id=="collection" then hint="Known flyouts, equipment sets, mounts and toys matching Toy Box filters"
     elseif t.id=="macro" then hint="Account and character macros"
     elseif t.id=="item" then hint="Items in your backpack and equipped bags"

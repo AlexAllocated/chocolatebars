@@ -9,7 +9,7 @@ version = next(line.split(": ", 1)[1] for line in lines if line.startswith("## V
 files = [toc, *(root / line for line in lines if line and not line.startswith("#")),
          *sorted((root / "Media").glob("*.tga")), root / "README.md",
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
-dest = root / "dist" / f"HandCaster-{version}.zip"
+dest = root / "dist" / f"ChocolateBars-{version}.zip"
 dest.parent.mkdir(exist_ok=True)
 with ZipFile(dest, "w", ZIP_DEFLATED) as archive:
     for path in files:

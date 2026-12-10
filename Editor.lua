@@ -20,7 +20,7 @@ local scopeHelp={
     shared="Use one set of assignments for this character across specializations and talent loadouts. Each device family still has its own keys.",
     spec="Keep a separate set of assignments for each specialization. A specialization starts with a copy of this character's Shared mappings and remembers subsequent edits.",
     loadout="Keep assignments for each saved talent loadout. A new loadout starts with its specialization's mappings. Switching back restores edits made in that loadout.",
-    blizzard="Follow the talent loadout's Use Shared Action Bars choice. Shared loadouts use the specialization's mappings. A loadout with its own action bars gets its own HandCaster assignments.",
+    blizzard="Follow the talent loadout's Use Shared Action Bars choice. Shared loadouts use the specialization's mappings. A loadout with its own action bars gets its own ChocolateBars assignments.",
 }
 local transferHelp={
     copy="Pick an empty destination key and layer, then choose Apply copy. Both keys will have the source ability.",
@@ -239,7 +239,7 @@ local function more(b)
     local stance=H.editorStance()
     if E.layer==1 and record.move then
         items[#items+1]={"Use WoW binding",function() saved(H.setMovement(E.id,nil)) end,
-            help="Release the saved HandCaster movement override on this control. The movement command currently assigned in WoW then controls the key."}
+            help="Release the saved ChocolateBars movement override on this control. The movement command currently assigned in WoW then controls the key."}
     end
     if H.cellAction(record,E.layer,stance) then
         items[#items+1]={"Vehicle / possession slot",function() temporarySlotMenu(b) end,
@@ -466,13 +466,13 @@ local function buildAppearance()
     end)
     local inactiveOpacityY=reserveRow(42,6)
     ui.rect(global,16,reserveRow(1,4),316,1,"line")
-    E.enabled=toggleRow(global,reserveRow(30,3),"HandCaster HUD",function() H.db.enabled=not H.db.enabled; saved(true) end,
-        "Enable the device displays and their HandCaster input overrides. Turning this off releases the overrides and restores Blizzard bar visibility. Your saved mappings are available when you enable it again.")
+    E.enabled=toggleRow(global,reserveRow(30,3),"ChocolateBars HUD",function() H.db.enabled=not H.db.enabled; saved(true) end,
+        "Enable the device displays and their ChocolateBars input overrides. Turning this off releases the overrides and restores Blizzard bar visibility. Your saved mappings are available when you enable it again.")
     E.nativeBars=toggleRow(global,reserveRow(30,0),"Show Blizzard bars",function()
         H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true)
     end,function()
-        local text="Let Blizzard display action bars 1 through 8 alongside HandCaster. Turn this off to use the device HUD as your main bars. Temporary vehicle and possession controls remain available."
-        return H.db.enabled and text or text.." Enable HandCaster HUD to change this setting."
+        local text="Let Blizzard display action bars 1 through 8 alongside ChocolateBars. Turn this off to use the device HUD as your main bars. Temporary vehicle and possession controls remain available."
+        return H.db.enabled and text or text.." Enable ChocolateBars HUD to change this setting."
     end)
 
     E.viewTitle=ui.text(layer,16,8,314,32,18,"accent")
@@ -504,7 +504,7 @@ local function buildAppearance()
             end)}
     ui.text(positions,16,7,314,28,17,"accent","Edit Mode layout")
     ui.text(positions,16,37,314,23,12,"muted","Positions for this device in the current profile.")
-    ui.button(positions,16,68,169,30,"Move in Edit Mode",function() H.openEditMode() end,"primary","Open Blizzard Edit Mode outside combat. Select and drag a HandCaster view to move it, or use its Size buttons. Position and size are saved with the active Edit Mode profile.")
+    ui.button(positions,16,68,169,30,"Move in Edit Mode",function() H.openEditMode() end,"primary","Open Blizzard Edit Mode outside combat. Select and drag a ChocolateBars view to move it, or use its Size buttons. Position and size are saved with the active Edit Mode profile.")
     ui.button(positions,194,68,136,30,"Reset positions",function() H.resetEditPositions(); saved(true) end,nil,"Immediately return the changing view and every separate layer of this device to their default positions in the current Edit Mode profile. Their sizes and key mappings are preserved.")
 end
 local function build(panel)
@@ -513,7 +513,7 @@ local function build(panel)
     ui.rect(root,0,0,W,HEIGHT,"panel")
     ui.image(root,"Panel",0,0,W,HEIGHT,"BORDER"):SetAlpha(.08)
     ui.paint(ui.image(root,"Mark",12,9,38,38),"SetVertexColor","accent")
-    ui.text(root,61,8,325,40,23,"ink","HandCaster")
+    ui.text(root,61,8,325,40,23,"ink","ChocolateBars")
     E.controlTab=ui.button(root,456,10,118,36,"Controls",function() selectTab("controls") end,"quiet","Select a device key, layer and stance to edit its assignment. Use this tab to choose abilities, transfer them between keys or capture physical inputs.")
     E.appearanceTab=ui.button(root,580,10,130,36,"Appearance",function() selectTab("appearance") end,"quiet","Change the device display, mapping scope and artwork. Select a view to adjust its size and opacity, or open Edit Mode to position it.")
     ui.rect(root,8,54,704,1,"line")
@@ -662,7 +662,7 @@ function H.registerEditor()
     end)
     panel:SetScript("OnSizeChanged",resizePanel)
     panel:SetScript("OnHide",function() cancelCapture(); closePopup(); H.cancelAbilityDrag(); E.transfer=nil end)
-    E.category=Settings.RegisterCanvasLayoutCategory(panel,"HandCaster")
+    E.category=Settings.RegisterCanvasLayoutCategory(panel,"ChocolateBars")
     Settings.RegisterAddOnCategory(E.category)
 end
 function H.openEditor(id,layer)

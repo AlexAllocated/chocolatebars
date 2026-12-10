@@ -1,6 +1,8 @@
-# HandCaster
+# ChocolateBars
 
-HandCaster places your abilities on a rendered Tartarus V2 or ANSI keyboard. The keyboard shows the A-Z keys and the top-row digits 0-9. Choose both hands, the left hand, or the right hand. The three views share assignments.
+ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors your keyboard or Razer Tartarus. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
+
+The keyboard shows the A-Z keys and the top-row digits 0-9. Choose both hands, the left hand, or the right hand. The three views share assignments.
 
 ## Assign your first spell
 
@@ -8,7 +10,7 @@ HandCaster places your abilities on a rendered Tartarus V2 or ANSI keyboard. The
 2. On Tartarus, right-click the assigned HUD key, choose **Bind input** in Settings and press the physical control to capture its signal. On a keyboard, use this option when you want a different input from the key shown.
 3. Select **Shift** in the layer menu and assign a second ability. Hold Shift in gameplay to see that assignment. A mouse programmed to emit Shift works the same way.
 
-In **Settings → AddOns → HandCaster → Controls**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for learned flyouts, equipment sets, owned mounts and toys. The toy list follows your Toy Box filters. A command such as Autorun or Sheathe/Unsheathe saves directly to your active WoW binding set and works with HandCaster disabled. On Tartarus you can capture the physical input directly from the Key Bindings tab.
+In **Settings → AddOns → ChocolateBars → Controls**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for learned flyouts, equipment sets, owned mounts and toys. The toy list follows your Toy Box filters. A command such as Autorun or Sheathe/Unsheathe saves directly to your active WoW binding set and works with ChocolateBars disabled. On Tartarus you can capture the physical input directly from the Key Bindings tab.
 
 You can also drop a spell, bag item, uniquely named macro, flyout, equipment set, toy, or mount onto the HUD or the Settings diagram. A successful assignment permanently clears any existing WoW shortcut on that exact key and modifier combination. Clearing the ability leaves the shortcut empty. To restore a command, assign it explicitly in Blizzard Keybindings or the **Key Bindings** tab. A second key bound to the same command keeps working.
 
@@ -18,7 +20,7 @@ Under **Appearance → Global settings → Mappings**, choose **Shared**, **Per 
 
 A gold spark marks a proc. A pulsing red highlight marks a repeating attack. The rounded theme-colored outline still marks a queued action such as Maul. Resource shortages tint the icon blue, an out-of-range target tints it red, and an unusable action dims. Lockouts use a red cooldown swipe and follow Blizzard's cooldown-number setting. Casts, channels, empowered spells, interruptions and pending ground-target placement have distinct key feedback. On clients with Assisted Combat, the recommendation follows Blizzard’s Assisted Highlight setting and the single-button assistant displays the recommended spell.
 
-Held casting uses Blizzard’s key-down and key-up handling. For an empowered spell, a supported single-button assistant, or spells with **Press and Hold Casting** enabled, HandCaster reuses a matching fixed secondary-bar slot or fills an empty one. An occupied slot stays intact. If every secondary slot is occupied, the key keeps its direct cast and its tooltip explains the held-casting limit. HandCaster releases its own matching slots when the active configuration stops using them.
+Held casting uses Blizzard’s key-down and key-up handling. For an empowered spell, a supported single-button assistant, or spells with **Press and Hold Casting** enabled, ChocolateBars reuses a matching fixed secondary-bar slot or fills an empty one. An occupied slot stays intact. If every secondary slot is occupied, the key keeps its direct cast and its tooltip explains the held-casting limit. ChocolateBars releases its own matching slots when the active configuration stops using them.
 
 During a vehicle, possession or override page, assigned keys that replaced main-bar shortcuts dispatch their temporary slots. The unmodified number row has the usual slot order. For a custom or older mapping, select the key and choose **Options → Vehicle / possession slot**. A flight path with only an exit button keeps your normal mappings.
 
@@ -26,13 +28,13 @@ During a vehicle, possession or override page, assigned keys that replaced main-
 
 Enter a learned stance or form, release your modifiers, and drop an ability onto a Base key outside combat. For example, put an ability on **F** in Bear Form. Leaving Bear Form restores the default **F** assignment. Shift+F and the other modifier layers are shared across stances.
 
-In **Settings → AddOns → HandCaster → Controls**, select **Base** and open the stance dropdown beside it. Choose a learned form to edit it directly, **Default Base** to edit what forms inherit, or **Follow current stance** to edit the form you enter. In a stance, **Options → Remove ability** empties just that stance’s key. **Options → Use default Base** restores inheritance. Stance changes take effect on HUD clicks and keyboard or Tartarus presses during combat.
+In **Settings → AddOns → ChocolateBars → Controls**, select **Base** and open the stance dropdown beside it. Choose a learned form to edit it directly, **Default Base** to edit what forms inherit, or **Follow current stance** to edit the form you enter. In a stance, **Options → Remove ability** empties just that stance’s key. **Options → Use default Base** restores inheritance. Stance changes take effect on HUD clicks and keyboard or Tartarus presses during combat.
 
 ## Configure the HUD
 
 Hover a setting, dropdown option or slider label to see what it changes and where it is saved. Unavailable controls explain how to enable them.
 
-Open the native AddOns page with **/handcaster** or **/hc** when available. **/handcaster status** reports the client build, device, mode and override count.
+Open the native AddOns page with **/chocolatebars**. Existing **/handcaster** and **/hc** shortcuts still work when available. **/chocolatebars status** reports the client build, device, mode and override count.
 
 Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and label move with it and rise on release. Empty keyboard keys such as **F** show the same motion. Tartarus controls follow their captured inputs. Simultaneous presses appear independently, and typing in a text field suppresses the effect.
 
@@ -44,17 +46,17 @@ To rearrange abilities on the HUD, click the closed **Arrange abilities** padloc
 
 In **Appearance → Global settings**, device artwork applies to every layer, keyboard and Tartarus view across characters and Edit Mode profiles. This section also controls the active device, layer display mode, Tartarus palm rest, inactive layer opacity, HUD visibility and Blizzard bars. **Layer settings** controls the selected fixed layer’s visibility, size and opacity. In changing-device mode, **Shared view settings** controls the single HUD view.
 
-**Edit Mode layout** contains placement tools for the selected device in the current profile. To move a view, open **Esc → Edit Mode** or **Move in Edit Mode**. In Edit Mode, drag anywhere on the HandCaster device to position the view. During gameplay, clicking the device title opens HandCaster settings. Separate layer views can each be moved and scaled. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected view in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size are saved per device and view in the active Blizzard Edit Mode profile. Switching profiles, including through a specialization change, restores that profile’s placements. Closing Edit Mode keeps your edits.
+**Edit Mode layout** contains placement tools for the selected device in the current profile. To move a view, open **Esc → Edit Mode** or **Move in Edit Mode**. In Edit Mode, drag anywhere on the ChocolateBars device to position the view. During gameplay, clicking the device title opens ChocolateBars settings. Separate layer views can each be moved and scaled. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected view in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size are saved per device and view in the active Blizzard Edit Mode profile. Switching profiles, including through a specialization change, restores that profile’s placements. Closing Edit Mode keeps your edits.
 
-HandCaster uses Blizzard’s **Options → Action Bars → Show Numbers for Cooldowns** setting. Changing it updates the HUD immediately. Countdown digits scale with their own layer, including when a profile switch restores its size.
+ChocolateBars uses Blizzard’s **Options → Action Bars → Show Numbers for Cooldowns** setting. Changing it updates the HUD immediately. Countdown digits scale with their own layer, including when a profile switch restores its size.
 
-Choose a color theme in **Settings → AddOns → HandCaster → Appearance → Global settings → Theme**. The same palette colors the HUD, device artwork, and settings on every character and layer. Gruvbox is the default for fresh installs. Classic is selected on upgrade.
+Choose a color theme in **Settings → AddOns → ChocolateBars → Appearance → Global settings → Theme**. The same palette colors the HUD, device artwork, and settings on every character and layer. Gruvbox is the default for fresh installs. Classic is selected on upgrade.
 
-HandCaster hides Blizzard action bars 1–8 by default. **Show Blizzard bars** brings them back while HandCaster is running, and disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
+ChocolateBars hides Blizzard action bars 1–8 by default. **Show Blizzard bars** brings them back while ChocolateBars is running, and disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
-On Base, HandCaster shows directional arrows on your WoW movement keys and protects them from ability drops. On every modifier layer, those keys show their normal labels and accept abilities. Hold **Shift** in the changing HUD and drop a spell onto **W** to bind Shift+W. Plain W still moves forward. Empty combinations on a movement key stay available to WoW.
+On Base, ChocolateBars shows directional arrows on your WoW movement keys and protects them from ability drops. On every modifier layer, those keys show their normal labels and accept abilities. Hold **Shift** in the changing HUD and drop a spell onto **W** to bind Shift+W. Plain W still moves forward. Empty combinations on a movement key stay available to WoW.
 
-While HandCaster is enabled, the Blizzard spellbook highlights eligible spells missing from both the visible HUD and visible Blizzard action buttons. A changing HUD counts the layer currently on screen. In separate layer mode, every shown layer counts. Spells on hidden Blizzard bars, other action-bar pages or the other keyboard half can still glow.
+While ChocolateBars is enabled, the Blizzard spellbook highlights eligible spells missing from both the visible HUD and visible Blizzard action buttons. A changing HUD counts the layer currently on screen. In separate layer mode, every shown layer counts. Spells on hidden Blizzard bars, other action-bar pages or the other keyboard half can still glow.
 
 A keyboard ability uses the key's own letter or digit unless you capture a different input. Each layer shows icons for shortcuts such as Autorun, Sheathe/Unsheathe, Toggle UI, bags, maps and targeting commands. Keys bound to action-bar slots or page switching use the empty keycap appearance. Hover a shortcut to see its Blizzard name. A mapped ability takes precedence on its layer. Device input mappings are account-wide and ability assignments are character-specific. Binding a key to movement in WoW temporarily hides its saved Base ability. Changing the movement binding back restores that ability.
 

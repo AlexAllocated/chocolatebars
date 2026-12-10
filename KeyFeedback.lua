@@ -71,7 +71,7 @@ function H.trackPressedView(view,layer)
 end
 
 -- Scrolling has no held state. Pulse the exact wheel cell when WoW
--- dispatches its existing HandCaster binding.
+-- dispatches its existing ChocolateBars binding.
 function H.flashWheelKey(id,layer)
     if not activeView or layer~=activeLayer or GetCurrentKeyBoardFocus() then return end
     for i=1,#H.live.layout.keys do
