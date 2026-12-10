@@ -14,48 +14,59 @@ local function translucent(color, alpha)
     return {color[1], color[2], color[3], alpha}
 end
 
--- Palette columns describe the settings panel and the tint of the baked device art.
--- Gruvbox uses the original dark palette from morhetz/gruvbox.
-local chocolateColors = {"291912", "472d22", "846046", "fff1d9", "ddc4ab", "f5bd80", "f39c9e", "ffffff"}
+-- The HUD uses dark plates for occupied legends and prints empty legends directly on the chocolate.
 local presets = {
-    -- Name          Panel     Control   Border    Text      Muted     Accent    Movement  Hardware
-    {"Chocolate",   colors=chocolateColors, artwork="Chocolate", description="Molded milk-chocolate keys with dark snap grooves and a torn red wrapper. Cream legends and caramel highlights stand out against the cocoa panels."},
-    {"Unwrapped",   colors=chocolateColors, artwork="Unwrapped", keycaps="Chocolate", description="A bare chocolate slab that follows the shape of the keys, with cocoa-colored Tartarus controls and palm rest. Uses the Chocolate theme's cream legends and caramel highlights."},
-    {"Gruvbox",     "282828", "3c3836", "665c54", "ebdbb2", "bdae93", "fabd2f", "8ec07c", "ffcb83", description="Warm charcoal panels with cream text, gold highlights and sage green accents."},
-    {"Gilded",      "16171b", "29292d", "47423d", "f2e8d6", "b3b0ad", "e6c285", "b3f0e8", "ffffff", id="classic", description="Charcoal panels with warm ivory text, muted gold highlights and pale aqua accents."},
-    {"Fjord",       "1e2c3c", "2d4054", "536c80", "e7f1fb", "b8cad9", "88c9ff", "a4e3de", "95cfff", description="Slate blue panels with ice blue highlights and pale teal accents."},
-    {"Ember",       "29201f", "42302d", "70534b", "ffe9d8", "d5b7a9", "ff9973", "ffd070", "ff9877", description="Dark brown panels with coral highlights and amber accents."},
-    {"Orchid",      "292137", "3c2f4b", "69557d", "f3e8ff", "d0bedc", "dbabff", "ffb2cf", "d5a0ff", description="Deep violet panels with lavender highlights and soft pink accents."},
-    {"Tidepool",    "142e30", "214347", "467170", "ddf5ed", "abd2c9", "64e3cb", "afdbff", "72ddd3", description="Dark teal panels with turquoise highlights and pale blue accents."},
-    {"Rosewood",    "301d27", "4b2c3b", "7c4f62", "ffebf0", "dfbaca", "ff99ba", "f8cb98", "ff9abe", description="Burgundy panels with rose pink highlights and peach accents."},
-    {"Moss",        "242b1c", "38412c", "616c46", "eff3d8", "c4cfac", "b5da73", "f5c87c", "bfdf85", description="Dark olive panels with leaf green highlights and golden accents."},
-    {"Parchment",   "ede4cd", "f9f2dd", "aa9878", "332c25", "655745", "804024", "28645c", "e7ceaa", description="Light cream panels with dark brown text, copper highlights and deep teal accents."},
-    {"Monochrome",  "191919", "323232", "616161", "ffffff", "bdbdbd", "f2f2f2", "cdcdcd", "d2d2d2", description="Black and gray panels with white text and silver highlights."},
+    {id="chocolate", name="Milk Chocolate", artwork="Chocolate", bare="Unwrapped",
+        swatches={"4d2b20","b45254"},
+        colors={"291912","472d22","846046","fff1d9","ddc4ab","f5bd80","f39c9e"},
+        print={"fff0d8","ffd5a4","f7bbbb"}, description="Smooth milk-chocolate squares with a red foil-lined wrapper."},
+    {id="dark", name="Dark Chocolate", artwork="DarkChocolate",
+        swatches={"2b1e1c","744563"},
+        colors={"1d1519","33252a","765465","fff1e4","d7bec9","e6adc2","f2c88b"},
+        description="Deep bittersweet chocolate with a berry-colored wrapper."},
+    {id="white", name="White Chocolate", artwork="WhiteChocolate",
+        swatches={"cbbca6","5c9487"},
+        colors={"1c2924","304037","607b69","fff4d8","d3d8c4","f5dda6","a6ddbc"},
+        print={"392921","543617","234a3a"}, description="Ivory chocolate with dark lettering and a green wrapper."},
+    {id="peanutbutter", name="Peanut Butter Chocolate", artwork="PeanutButter",
+        swatches={"a36d42","c27048"},
+        colors={"2c2017","493222","87623e","fff1d6","dfc5a4","ffbe78","f1dc94"},
+        print={"29190e","38200d","382414"}, description="Toasted peanut butter swirled into the chocolate, with an orange wrapper."},
+    {id="cookiescream", name="Cookies & Cream", artwork="CookiesCream",
+        swatches={"c7c3bc","5485a5"},
+        colors={"1d222a","303845","58697c","f5f1e9","c5cfd9","adcff2","ead6b8"},
+        print={"252831","283f58","263d53"}, description="Cream-colored chocolate studded with dark cookie crumbs, with a blue wrapper."},
+    {id="caramel", name="Caramel Chocolate", artwork="Caramel",
+        swatches={"724424","bb8750"},
+        colors={"2b1a16","473029","805a43","fff2db","dec0a6","f4bb64","ffc99b"},
+        print={"fff6e3","ffedd0","ffe9c7"}, description="Golden caramel ribbons across the cocoa squares, with an amber wrapper."},
 }
-local roles = {"deep", "surface", "line", "ink", "muted", "accent", "secondary", "hardware"}
+local roles = {"deep", "surface", "line", "ink", "muted", "accent", "secondary"}
 for _, row in ipairs(presets) do
-    local p = {name = row[1], id = row.id or row[1]:lower(), artwork = row.artwork or "", description = row.description, white = {1, 1, 1}}
-    p.keycaps = row.keycaps or p.artwork
-    for i, role in ipairs(roles) do p[role] = rgb(row.colors and row.colors[i] or row[i+1]) end
-    local light = p.id == "parchment"
-    -- Key legends always sit on dark hardware, including with the light settings panel.
-    p.hudInk = light and rgb("f9f2dd") or p.ink
-    p.hudMuted = light and rgb("dfd2b6") or mix(p.muted, p.hudInk, .50)
-    p.hudAccent = light and rgb("ffbd82") or p.accent
-    p.hudSecondary = light and rgb("9bdfcc") or p.secondary
-    p.rail = translucent(light and rgb("322c26") or mix(p.deep, rgb("09090a"), .36), .92)
+    local p = {name=row.name, id=row.id, artwork=row.artwork, bare=row.bare or row.artwork.."Bare",
+        description=row.description, white={1,1,1}, hardware={1,1,1}}
+    p.chocolateColor, p.wrapperColor = rgb(row.swatches[1]), rgb(row.swatches[2])
+    for i, role in ipairs(roles) do p[role] = rgb(row.colors[i]) end
+    p.hudInk = p.ink
+    p.hudMuted = mix(p.muted, p.ink, .50)
+    p.hudAccent = p.accent
+    p.hudSecondary = p.secondary
+    p.keyInk = row.print and rgb(row.print[1]) or p.hudMuted
+    p.keyAccent = row.print and rgb(row.print[2]) or p.hudAccent
+    p.keySecondary = row.print and rgb(row.print[3]) or p.hudSecondary
+    p.rail = translucent(mix(p.deep, rgb("09090a"), .36), .92)
     p.plate = translucent(rgb("101012"), .90)
     p.highlight = translucent(p.hudAccent, .2)
     p.moveCap = mix(p.hardware, p.hudSecondary, .65)
     p.selected = mix(p.deep, p.accent, .13)
     p.hover = mix(p.surface, p.accent, .12)
-    p.primary = p.id == "classic" and rgb("ba9663") or p.accent
-    p.primaryHover = light and mix(p.primary, rgb("000000"), .18) or mix(p.primary, p.white, .18)
-    p.onPrimary = light and rgb("fff9ed") or rgb("19191c")
+    p.primary = p.accent
+    p.primaryHover = mix(p.primary, p.white, .18)
+    p.onPrimary = rgb("19191c")
     p.panel = mix(p.deep, p.surface, .45)
     p.quiet = mix(p.deep, p.surface, .23)
     p.scrim = translucent(rgb("0a0a0d"), .92)
-    p.error = light and rgb("942a24") or rgb("ffa085")
+    p.error = rgb("ffa085")
     ui.themes[p.id] = p
     ui.themeOrder[#ui.themeOrder+1] = p
 end
@@ -70,40 +81,38 @@ function ui.paint(region, method, role)
     region[method](region, unpack(ui.palette[role]))
 end
 
-local hardware = {}
 function ui.tintHardware(texture, role)
-    if not hardware[texture] then
-        hardware[texture] = true
-        texture:SetDesaturated(ui.palette.id == "monochrome")
-    end
     ui.paint(texture, "SetVertexColor", role)
 end
 
--- Keep the basename alongside the texture so a theme change also updates
--- baked press frames, including a key that is currently held down.
+-- Pressed sheets are cropped from the matching device. Loose caps depend only on flavor.
 local artwork = {}
+local devicePrefix = defaultPalette.artwork
 function ui.setHardwareTexture(texture, name, kind)
-    kind = kind or "artwork"
-    local source = artwork[texture] or {}
-    source.name, source.kind = name, kind
-    artwork[texture] = source
-    texture:SetTexture(ui.media..ui.palette[kind]..name)
+    artwork[texture] = artwork[texture] or {}
+    local source = artwork[texture]
+    source.name, source.loose = name, kind == "keycaps"
+    texture:SetTexture(ui.media..(source.loose and ui.palette.artwork or devicePrefix)..name)
 end
 
 function H.selectTheme(id)
     local palette = ui.themes[id] or defaultPalette
+    local prefix = H.db.wrapped and palette.artwork or palette.bare
+    local changed = palette ~= ui.palette
     H.db.theme = palette.id
-    if ui.palette == palette then return end
+    if not changed and prefix == devicePrefix then return end
+    devicePrefix = prefix
     for texture, source in pairs(artwork) do
-        if palette[source.kind] ~= ui.palette[source.kind] then
-            texture:SetTexture(ui.media..palette[source.kind]..source.name)
+        if changed or not source.loose then
+            texture:SetTexture(ui.media..(source.loose and palette.artwork or prefix)..source.name)
         end
     end
     ui.palette = palette
-    for texture in pairs(hardware) do texture:SetDesaturated(palette.id == "monochrome") end
-    for method, widgets in pairs(regions) do
-        for widget, role in pairs(widgets) do
-            widget[method](widget, unpack(palette[role]))
+    if changed then
+        for method, widgets in pairs(regions) do
+            for widget, role in pairs(widgets) do
+                widget[method](widget, unpack(palette[role]))
+            end
         end
     end
 end

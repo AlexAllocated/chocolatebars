@@ -80,13 +80,13 @@ local function selectTab(tab)
     closePopup(); E.tab=tab; E.confirm=nil; E.transfer=nil; say(""); refresh()
 end
 
-local function themeSwatches(button,palette,inDropdown)
+local function themeSwatches(button,palette)
     if palette and not button.swatches then
         button.swatches={}
-        for i,role in ipairs({"deep","accent","secondary"}) do
+        for i,role in ipairs({"chocolateColor","wrapperColor","accent"}) do
             local chip=button:CreateTexture(nil,"ARTWORK")
             chip:SetSize(11,12)
-            chip:SetPoint("RIGHT",-(inDropdown and 30 or 9)-(3-i)*13,0)
+            chip:SetPoint("RIGHT",-9-(3-i)*13,0)
             button.swatches[role]=chip
         end
     end
@@ -111,7 +111,8 @@ local function menu(button,items)
     if button:GetBottom() and E.body:GetBottom() and button:GetBottom()-E.body:GetBottom()<h then
         box:SetPoint("BOTTOMLEFT",button,"TOPLEFT",0,3)
     else box:SetPoint("TOPLEFT",button,"BOTTOMLEFT",0,-3) end
-    box:SetSize(218,h)
+    local width=items[1] and items[1].palette and 252 or 218
+    box:SetSize(width,h)
     for i,item in ipairs(items) do
         local b=E.menuRows[i]
         if not b then
@@ -119,6 +120,9 @@ local function menu(button,items)
             E.menuRows[i]=b
         end
         b:Label(item[1]); b.pick=item[2]; b:Tone(item[3]); ui.help(b,nil,item.help); b:Show()
+        b:SetWidth(width-8)
+        b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",6,0)
+        b.caption:SetPoint("BOTTOMRIGHT",item.palette and -52 or -6,0)
         b.caption:SetJustifyH(item.palette and "LEFT" or "CENTER")
         themeSwatches(b,item.palette)
     end
@@ -131,7 +135,7 @@ local function themeMenu(button)
         items[#items+1]={palette.name,function()
             H.selectTheme(palette.id); refresh()
         end,palette.id==H.db.theme,palette=palette,
-            help=palette.description.." Apply this palette to the HUD and settings on every character."}
+            help=palette.description.." Applies to every device and layer. Choose Wrapper separately."}
     end
     menu(button,items)
 end
@@ -425,21 +429,33 @@ local function buildAppearance()
     local layer=ui.box(f,358,0,346,244,"deep")
     local positions=ui.box(f,358,254,346,112,"deep")
     ui.text(global,16,8,316,32,18,"accent","Global settings")
-    local nextY=43
+    local nextY=41
     local function reserveRow(height,gap)
         local y=nextY
         nextY=y+height+gap
         return y
     end
     local function dropdownRow(title,choose,help)
-        local y=reserveRow(27,5)
-        local label=ui.text(global,16,y,111,27,14,"ink",title)
-        local button=ui.button(global,130,y,202,27,"",choose,"dropdown")
+        local left=122
+        local y=reserveRow(25,2)
+        local label=ui.text(global,16,y,left-19,25,14,"ink",title)
+        local button=ui.button(global,left,y,332-left,25,"",choose,"dropdown")
         ui.helpLabel(label,button)
         return ui.help(button,title,help)
     end
-    E.theme=dropdownRow("Theme",themeMenu,"Choose the color palette for device artwork, key highlights and settings. Changing the theme applies it immediately to every device and layer across characters.")
+    E.theme=dropdownRow("Flavor",themeMenu,"Choose the chocolate used for the device body and loose keycaps. Highlights and settings use matching colors. Your flavor applies immediately to every character, device and layer.")
+    E.theme.caption:ClearAllPoints(); E.theme.caption:SetPoint("TOPLEFT",8,0); E.theme.caption:SetPoint("BOTTOMRIGHT",-24,0)
     E.theme.caption:SetJustifyH("LEFT")
+    E.wrapper=dropdownRow("Wrapper",function(button)
+        local items={}
+        for _,wrapped in ipairs({true,false}) do
+            items[#items+1]={wrapped and "Wrapped" or "Unwrapped",function()
+                H.db.wrapped=wrapped; H.selectTheme(H.db.theme); refresh()
+            end,H.db.wrapped==wrapped,help=wrapped and "Show the flavor's torn paper and foil on the device body."
+                or "Show the bare chocolate slab and a matching chocolate Tartarus palm rest."}
+        end
+        menu(button,items)
+    end,"Choose whether the chocolate is wrapped or bare on every device, layer and character. This choice carries between flavors. With Device artwork off, only the keycaps are visible and your wrapper choice is saved.")
     E.appearanceDevice=dropdownRow("Device",deviceMenu,deviceHelp)
     E.mode=dropdownRow("Layer display",function(b)
         menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end,H.db.mode=="dynamic",help=modeHelp.dynamic},
@@ -633,7 +649,8 @@ refresh=function()
     else
         local _,p=view()
         local fixed=H.db.mode=="fixed"
-        E.theme:Label(ui.palette.name); themeSwatches(E.theme,ui.palette,true)
+        E.theme:Label(ui.palette.name)
+        E.wrapper:Label(H.db.wrapped and "Wrapped" or "Unwrapped")
         E.appearanceDevice:Label(layout.name)
         E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"])
         E.mode:Label(fixed and "Separate layers" or "Changing device")

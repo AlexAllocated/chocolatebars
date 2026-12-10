@@ -98,6 +98,7 @@ function H.makeTile(parent,secure)
     ui.paint(b.legendPlate,"SetColorTexture","plate")
     b.count = font(legend,11,"TOPRIGHT",-2,-1)
     b.symbol = font(legend,12,"CENTER",0,2)
+    ui.paint(b.symbol,"SetTextColor","keySecondary")
     b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square","ADD")
     allTiles[#allTiles+1]=b
     return b
@@ -196,9 +197,9 @@ function H.styleTile(b,action,command,selected,lit,binding)
     b.wideRim:SetShown((selected or lit) and b.wide)
     local direction
     if move then direction=move.direction elseif not action and not binding and b.displayLayer==1 then direction=b.dir end
-    if binding then H.showBindingIcon(b.arrow,binding)
+    if binding then H.showBindingIcon(b.arrow,binding,"keyAccent")
     elseif direction then
-        b.arrow:SetTexture(media.."Directions"); H.ui.setDirection(b.arrow,direction)
+        b.arrow:SetTexture(media.."Directions"); H.ui.setDirection(b.arrow,direction,"keySecondary")
     end
     b.arrow:SetShown(direction~=nil or binding~=nil); b.legend:SetShown(move~=nil or direction==nil)
     b.cap:SetShown(not b.baked and not b.depressed)
@@ -208,11 +209,14 @@ function H.styleTile(b,action,command,selected,lit,binding)
     b.legend:ClearAllPoints()
     if action or move or binding then b.legend:SetPoint("BOTTOMLEFT",4,2)
     else b.legend:SetPoint("CENTER",0,1) end
-    ui.paint(b.legend,"SetTextColor",selected and "hudAccent" or action and "hudInk" or "hudMuted")
+    local plate = action~=nil or move~=nil or binding~=nil or b.wheel
+    local legendRole = selected and "keyAccent" or "keyInk"
+    if plate then legendRole = selected and "hudAccent" or action and "hudInk" or "hudMuted" end
+    ui.paint(b.legend,"SetTextColor",legendRole)
     b.legendPlate:ClearAllPoints()
     if b.wheel and not action and not move and not binding then b.legendPlate:SetPoint("CENTER")
     else b.legendPlate:SetPoint("BOTTOMLEFT",2,2) end
-    b.legendPlate:SetShown(action~=nil or move~=nil or binding~=nil or b.wheel)
+    b.legendPlate:SetShown(plate)
     b.symbol:SetText(move and not direction and move[3] or "")
 end
 

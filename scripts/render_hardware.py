@@ -5,9 +5,17 @@ from mathutils import Vector
 ROOT=Path(__file__).resolve().parents[1]
 args=sys.argv[sys.argv.index("--")+1:]
 OUT=Path(args[0]); OUT.mkdir(parents=True,exist_ok=True)
-style=args[1] if len(args)>1 else ""
-wrapped=style=="Chocolate"
-chocolate=style in ("Chocolate","Unwrapped")
+flavor=args[1]
+wrapped=args[2]=="wrapped"
+# Linear-light colors for the slab, molded face, wrapper and surface finish.
+recipes={
+    "Chocolate": ((.066,.019,.008),(.084,.025,.010),(.36,.042,.052),.43),
+    "DarkChocolate": ((.023,.009,.006),(.031,.012,.008),(.125,.025,.080),.32),
+    "WhiteChocolate": ((.48,.350,.198),(.78,.64,.419),(.055,.215,.161),.40),
+    "PeanutButter": ((.235,.103,.031),(.345,.161,.055),(.47,.11,.027),.48),
+    "CookiesCream": ((.39,.331,.253),(.755,.704,.618),(.045,.153,.276),.44),
+    "Caramel": ((.094,.034,.012),(.123,.047,.016),(.43,.183,.036),.36),
+}
 src="""local h={}; assert(loadfile('Layouts.lua'))('HandCaster',h)
 for _,id in ipairs(h.layoutOrder) do local l=h.layouts[id]; for _,k in ipairs(l.keys) do print(id,l.width,l.height,k.id,k.x,k.y,k.w,k.h) end end"""
 layouts={}
@@ -27,6 +35,41 @@ def material(name,rgb,metal,rough,grain=0):
         bump=m.node_tree.nodes.new("ShaderNodeBump"); bump.inputs["Strength"].default_value=.15; bump.inputs["Distance"].default_value=.013
         m.node_tree.links.new(noise.outputs["Fac"],bump.inputs["Height"]); m.node_tree.links.new(bump.outputs["Normal"],p.inputs["Normal"])
     return m
+
+def flavor_surface(surface,base_color):
+    # Object-space coordinates continue across the slab and travel with each
+    # moving key. Crumbs and ribbons stay on the same spot during a press.
+    if flavor not in ("CookiesCream","PeanutButter","Caramel"):
+        return
+    nodes=surface.node_tree.nodes
+    link=surface.node_tree.links.new
+    coords=nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    if flavor=="Caramel":
+        pattern=nodes.new("ShaderNodeTexWave")
+        pattern.bands_direction="DIAGONAL"
+        pattern.inputs["Scale"].default_value=.24
+        pattern.inputs["Distortion"].default_value=13
+        pattern.inputs["Detail Scale"].default_value=1.25
+        stops=[(0,base_color),(.84,base_color),(.92,(.21,.084,.026)),(.985,(.295,.134,.043)),(1,(.26,.105,.03))]
+    else:
+        pattern=nodes.new("ShaderNodeTexNoise")
+        if flavor=="CookiesCream":
+            pattern.inputs["Scale"].default_value=4.3
+            pattern.inputs["Detail"].default_value=1.6
+            stops=[(0,(.025,.013,.010)),(.289,(.047,.028,.019)),(.319,(.135,.088,.053)),(.348,base_color),(1,base_color)]
+        else:
+            pattern.inputs["Scale"].default_value=1.7
+            pattern.inputs["Distortion"].default_value=2.1
+            stops=[(0,(.12,.046,.016)),(.38,(.20,.072,.018)),(.54,base_color),(.67,(.46,.235,.083)),(1,base_color)]
+    link(coords,pattern.inputs["Vector"])
+    ramp=nodes.new("ShaderNodeValToRGB")
+    elements=ramp.color_ramp.elements
+    elements.remove(elements[1])
+    for i,(position,color) in enumerate(stops):
+        element=elements[0] if i==0 else elements.new(position)
+        element.position=position; element.color=(*color,1)
+    link(pattern.outputs["Fac"],ramp.inputs["Fac"])
+    link(ramp.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
 
 def rounded(x,y,w,h,r):
     r=min(r,w/2-.001,h/2-.001)
@@ -56,10 +99,6 @@ def plate(name,xy,z,thickness,m,bevel=.03):
 def disk(x,y,r,z,thickness,m,n=48):
     xy=[(x+r*math.cos(i*2*math.pi/n),y+r*math.sin(i*2*math.pi/n)) for i in range(n)]
     return plate("Turned detail",xy,z,thickness,m,min(.035,thickness*.25))
-def keycap(x,y,w,h,mat):
-    return solid("Dished keycap",[(rounded(x,y,w,h,.10),.29),(rounded(x+.025,y+.02,w-.05,h-.04,.10),.38),
-        (rounded(x+.072,y+.033,w-.144,h-.16,.11),.58),(rounded(x+.12,y+.085,w-.24,h-.25,.12),.61),
-        (rounded(x+.16,y+.125,w-.32,h-.33,.12),.593)],mat,.018)
 def chocolate_piece(x,y,w,h,mat):
     # Broad sloping shoulders and a shallow impression on the flat face are
     # the profile of a molded chocolate square. Keep its base inside the key.
@@ -113,9 +152,8 @@ def scene(name,w,h):
     area("Edge",(w+.7,-h*.55,4.5),550,6,(.59,.78,1),target)
     area("Fill",(w*.3,-h-3,7),370,8,(.83,.89,1),target)
     sc.view_settings.view_transform="AgX"
-    if chocolate:
-        sc.view_settings.look="AgX - Medium High Contrast"
-        sc.view_settings.exposure=-.26
+    sc.view_settings.look="AgX - Medium High Contrast"
+    sc.view_settings.exposure=-.26
     sc.render.filepath=str(OUT/(name+".png"))
     return sc
 
@@ -141,25 +179,21 @@ def build(name,w,h,keys):
     strokes=[]
     def actuator(obj,depth=.21,travel=.065):
         strokes.append((obj,depth,travel))
-    make_cap=chocolate_piece if chocolate else keycap
-    if chocolate:
-        chassis=material("Dark chocolate slab",(.066,.019,.008),0,.43,190)
-        well=material("Snap grooves",(.073,.024,.012),0,.47)
-        # The keys and slab are cast from the same chocolate. A slight lift
-        # on the faces leaves the bevels and snap grooves to separate pieces.
-        caps=material("Tempered chocolate",(.084,.025,.010),0,.43,210)
-        mods=material("Molded cocoa buttons",(.079,.023,.010),0,.43)
-        brass=material("Warm foil",(.80,.67,.47),.72,.34)
-        rubber=material("Dark cocoa",(.075,.022,.010),0,.44)
-        paper=material("Cherry red wrapper",(.36,.042,.052),.04,.46,140)
-    else:
-        chassis=material("Graphite anodized aluminum",(.066,.077,.093),.74,.34,160)
-        well=material("Recessed switch plate",(.018,.020,.024),.38,.45)
-        caps=material("Charcoal PBT",(.041,.048,.059),.14,.36,115)
-        mods=material("Slate PBT",(.044,.053,.067),.14,.38,110)
-        brass=material("Champagne anodizing",(.46,.27,.092),.78,.30)
-        rubber=material("Embossed elastomer",(.029,.036,.042),.03,.58,150)
-        screw=material("Black chrome",(.085,.093,.097),.92,.20)
+    slab,face,wrapper_color,roughness=recipes[flavor]
+    # Preserve the original milk recipe while giving the other flavors an
+    # equally close tonal match between the slab and its molded controls.
+    well_rgb=(.073,.024,.012) if flavor=="Chocolate" else tuple(v*.89 for v in slab)
+    mod_rgb=(.079,.023,.010) if flavor=="Chocolate" else tuple(v*.94 for v in face)
+    trim_rgb=(.075,.022,.010) if flavor=="Chocolate" else tuple(v*.92 for v in face)
+    chassis=material("Chocolate slab",slab,0,roughness,190)
+    well=material("Snap grooves",well_rgb,0,.47)
+    caps=material("Tempered chocolate",face,0,roughness,210)
+    mods=material("Molded buttons",mod_rgb,0,roughness)
+    rubber=material("Chocolate trim",trim_rgb,0,.44)
+    for surface,color in [(chassis,slab),(well,well_rgb),(caps,face),(mods,mod_rgb),(rubber,trim_rgb)]:
+        flavor_surface(surface,color)
+    brass=material("Warm foil",(.80,.67,.47),.72,.34)
+    paper=material("Wrapper paper",wrapper_color,.04,.46,140)
     if name=="Palm":
         outer=[(.58,5.01),(1.35,4.66),(4.69,4.59),(5.43,4.92),(5.55,7.58),(5.32,8.2),(4.90,8.60),(4.08,8.78),(2.04,8.78),(1.22,8.53),(.64,8.08),(.44,7.55)]
         plate("Palm rest frame",outer,0,.30,chassis,.13)
@@ -185,7 +219,7 @@ def build(name,w,h,keys):
                     xy=[(cx+(px-cx)*math.cos(a)-(py-cy)*math.sin(a),cy+(px-cx)*math.sin(a)+(py-cy)*math.cos(a))
                         for px,py in rounded(x+.04,y+.07,kw-.08,kh-.14,.20)]
                     actuator(plate("Angled thumb actuator",xy,.28,.29,mods,.075),.20,.045)
-                else: actuator(make_cap(x,y,kw,kh,caps))
+                else: actuator(chocolate_piece(x,y,kw,kh,caps))
             elif key=="THUMB": actuator(plate("Thumb switch",rounded(x,y,kw,kh,.32),.28,.23,mods,.09),.17,.045)
         plate("Wheel channel",rounded(4.76,3.39,.79,1.42,.23),.28,.035,well,.06)
         center=4.09
@@ -204,13 +238,11 @@ def build(name,w,h,keys):
             poly=[(cx+r*math.cos(a+b),cy+r*math.sin(a+b)) for r,b in [(.32,-.29),(.78,-.34),(.83,0),(.78,.34),(.32,.29)]]
             actuator(plate("Directional rocker",poly,.47,.09,mods,.03),.055,.022)
         disk(cx,cy,.32,.48,.135,caps); disk(cx,cy,.23,.597,.025,well)
-        indicator=caps if style=="Unwrapped" else brass
+        indicator=brass if wrapped else caps
         for i in range(3): plate("Indicator",rounded(5.88+i*.18,2.0,.083,.19,.036),.25,.025,indicator,.01)
         if wrapped:
             torn_wrapper([(.18,.66),(.46,.60),(.71,.69),(.96,.50),(1.24,.54),(1.55,.35)],
                          [(1.48,.31),(.40,.44),(.18,.51)],.293,paper,brass)
-        elif not chocolate:
-            for x,y in [(5.40,.27),(5.40,4.90),(7.76,5.65)]: disk(x,y,.069,.245,.032,screw)
     else:
         perimeter=keyboard_perimeter(keys,.17)
         if wrapped:
@@ -226,18 +258,10 @@ def build(name,w,h,keys):
             cocoa_seal(.55,h-.66,.53,.326,brass)
             for offset,length in [(.19,1.05),(.25,.95)]:
                 plate("Wrapper crimp",rounded(.14,h-offset,length,.025,.012),.324,.013,paper,.005)
-        elif chocolate:
-            plate("Bare chocolate slab",perimeter,-.11,.38,chassis,.055)
         else:
-            plate("Chamfered chassis",perimeter,-.11,.36,chassis,.10)
-            plate("Plate insert",keyboard_perimeter(keys,.085),.24,.035,well,.035)
+            plate("Bare chocolate slab",perimeter,-.11,.38,chassis,.055)
         for key,x,y,kw,kh in keys:
-            actuator(make_cap(x,y,kw,kh,caps))
-            if not chocolate and key in ("F","J"):
-                actuator(plate("Homing ridge",rounded(x+kw*.34,y+kh*.71,kw*.32,.033,.015),.602,.019,caps,.008))
-        if not chocolate:
-            for x,y in (perimeter[0],perimeter[1],perimeter[len(perimeter)//2],perimeter[len(perimeter)//2+1]):
-                disk(x+(.085 if x<w/2 else -.085),y+(.085 if y<h/2 else -.085),.044,.246,.025,screw)
+            actuator(chocolate_piece(x,y,kw,kh,caps))
     bpy.ops.render.render(write_still=True)
     if strokes:
         # Bake the same camera and stationary housing at the bottom of the stroke.
@@ -245,11 +269,16 @@ def build(name,w,h,keys):
         for obj,depth,travel in strokes:
             obj.location.z-=depth
             obj.location.y-=travel
-        pressed_tint=.78 if chocolate else .56
+        pressed_tint=.78
         for surface in (caps,mods,rubber):
             base=surface.node_tree.nodes.get("Principled BSDF").inputs["Base Color"]
-            r,g,b,a=base.default_value
-            base.default_value=(r*pressed_tint,g*pressed_tint,b*pressed_tint,a)
+            if base.is_linked:
+                for element in base.links[0].from_node.color_ramp.elements:
+                    r,g,b,a=element.color
+                    element.color=(r*pressed_tint,g*pressed_tint,b*pressed_tint,a)
+            else:
+                r,g,b,a=base.default_value
+                base.default_value=(r*pressed_tint,g*pressed_tint,b*pressed_tint,a)
         sc.render.filepath=str(OUT/(name+"Down.png"))
         bpy.ops.render.render(write_still=True)
 

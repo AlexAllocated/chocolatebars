@@ -22,14 +22,20 @@ local function readable(palette,fg,bg)
     assert((math.max(a,b)+.05)/(math.min(a,b)+.05)>=4.5, palette.name.." "..fg.." on "..bg)
 end
 
-assert(ui.palette.name=="Chocolate" and ui.themeOrder[1]==ui.palette)
-assert(H.openDB({version=1},{}).theme=="chocolate")
-assert(H.openDB({theme="retired"},{}).theme=="chocolate")
-assert(H.openDB({theme="classic"},{}).theme=="classic" and ui.palette.name=="Gilded")
-assert(H.openDB({theme="gruvbox"},{}).theme=="gruvbox" and ui.palette.name=="Gruvbox")
+local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butter Chocolate","Cookies & Cream","Caramel Chocolate"}
+assert(ui.palette.name==flavors[1] and ui.themeOrder[1]==ui.palette and #ui.themeOrder==#flavors)
+for i,palette in ipairs(ui.themeOrder) do assert(palette.name==flavors[i]) end
+for _,save in ipairs({{version=1},{theme="chocolate"},{theme="unwrapped"},{theme="classic"},{theme="gruvbox"}}) do
+    local wrapped=save.theme==nil or save.theme=="chocolate"
+    local action={kind="spell",id=810}
+    local char={assignments={keyboard={F={[1]=action}}}}
+    local db=H.openDB(save,char)
+    assert(db.theme=="chocolate" and db.wrapped==wrapped and char.assignments.keyboard.F[1]==action)
+    assert(H.openDB(db,char).wrapped==wrapped)
+end
 env.movementBindings={MOVEFORWARD={"W"}}
 env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
-assert(H.db.theme=="chocolate")
+assert(H.db.theme=="chocolate" and H.db.wrapped)
 H.db.layout="ansi"; H.db.mode="fixed"
 assert(H.put("F",1,{kind="spell",id=810}) and H.apply())
 local binding=env.overrides.F.target
@@ -53,11 +59,14 @@ H.refreshHUD(false)
 assert(held.depressed)
 local activeSnapshot=H.live
 env.combat=true
-assert(#ui.themeOrder==12 and ui.themeOrder[2]==ui.themes.unwrapped)
+
 for i,palette in ipairs(ui.themeOrder) do
+    local previousWrapper=H.db.wrapped
     click(E.theme)
     local row=E.menuRows[i]
     assert(row.caption:GetText()==palette.name)
+    sameColor(row.swatches.chocolateColor.color,palette.chocolateColor)
+    sameColor(row.swatches.wrapperColor.color,palette.wrapperColor)
     sameColor(row.swatches.accent.color,palette.accent)
     click(row)
     assert(H.db.theme==palette.id and ui.palette==palette and E.theme.caption:GetText()==palette.name)
@@ -66,16 +75,24 @@ for i,palette in ipairs(ui.themeOrder) do
     sameColor(E.keyTitle.textColor,palette.accent)
     sameColor(E.choose.caption.textColor,palette.onPrimary)
     sameColor(E.pickerTitle.textColor,palette.ink)
-    for _,view in ipairs(views) do
-        local art=ui.media..(({chocolate="Chocolate",unwrapped="Unwrapped"})[palette.id] or "")
-        assert(view.shell.tex==art.."TypingKeysFull" and view.palm.tex==art.."TartarusPalm")
-        assert(tile(view,"F").pressedCap.tex==art.."TypingKeysFullDown")
-        sameColor(view.shell.tint,palette.hardware)
-        assert(view.shell.desaturated==(palette.id=="monochrome"))
-        sameColor(tile(view,"F").pressedCap.tint,palette.hardware)
-        sameColor(view.indicator.color,palette.hudAccent)
+    assert(H.db.wrapped==previousWrapper)
+    for _,wrapped in ipairs({false,true,false}) do
+        click(E.wrapper); click(E.menuRows[wrapped and 1 or 2])
+        assert(H.db.wrapped==wrapped and H.db.theme==palette.id and E.wrapper.caption:GetText()==(wrapped and "Wrapped" or "Unwrapped"))
+        local art=ui.media..(wrapped and palette.artwork or palette.bare)
+        for _,view in ipairs(views) do
+            assert(view.shell.tex==art.."TypingKeysFull" and view.palm.tex==art.."TartarusPalm")
+            assert(tile(view,"F").pressedCap.tex==art.."TypingKeysFullDown")
+            sameColor(view.shell.tint,palette.hardware)
+            assert(not view.shell.desaturated)
+            sameColor(tile(view,"F").pressedCap.tint,palette.hardware)
+            sameColor(view.indicator.color,palette.hudAccent)
+        end
+        assert(held.depressed and held.pressedCap:IsShown() and H.live==activeSnapshot and env.overrides.F.target==binding and not H.pending)
     end
-    sameColor(tile(views[1],"W").arrow.tint,palette.hudSecondary)
+    sameColor(tile(views[1],"W").arrow.tint,palette.keySecondary)
+    sameColor(tile(views[1],"G").legend.textColor,palette.keyInk)
+    sameColor(held.legend.textColor,palette.hudInk)
     assert(not spellIcon.desaturated)
     sameColor(spellIcon.tint,palette.white); assert(spellIcon.tex==spellTexture)
     for _,colors in ipairs({{"muted","surface"},{"ink","surface"},{"accent","hover"},{"accent","selected"},
@@ -93,26 +110,38 @@ click(E.bg); click(E.controlTab)
 local first=E.keys[1]
 assert(not first.baked and first.cap:IsShown() and first.cap.tex==ui.media.."ChocolateKeycap")
 sameColor(first.cap.tint,ui.palette.hardware)
-H.selectTheme("unwrapped")
-assert(first.cap.tex==ui.media.."ChocolateKeycap")
-for id,cap in pairs({K1="Keycap",PADN="PadKey",WC="Roller"}) do
-    local control=tile(views[1],id)
-    assert(control.cap.tex==ui.media.."Chocolate"..cap)
-    assert(control.pressedCap.tex==ui.media.."Chocolate"..cap.."Down")
-end
-H.db.artwork=true; H.db.palm=true
-for layout,name in pairs({ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="TartarusV2"}) do
-    H.db.layout=layout
-    assert(H.apply()); H.refreshEditor()
-    local path=ui.media.."Unwrapped"..name
-    assert(views[1].shell.tex==path and E.art.shell.tex==path)
-    assert(views[1].tiles[1].pressedCap.tex==path.."Down")
-    if layout=="tartarus" then
-        assert(views[1].palm:IsShown() and views[1].palm.tex==ui.media.."UnwrappedTartarusPalm")
-        assert(E.art.palm:IsShown() and E.art.palm.tex==views[1].palm.tex)
+for _,palette in ipairs(ui.themeOrder) do
+    H.selectTheme(palette.id)
+    for id,cap in pairs({K1="Keycap",PADN="PadKey",WC="Roller"}) do
+        local control=tile(views[1],id)
+        assert(control.cap.tex==ui.media..palette.artwork..cap)
+        assert(control.pressedCap.tex==ui.media..palette.artwork..cap.."Down")
+    end
+    assert(first.cap.tex==ui.media..palette.artwork.."Keycap")
+    for _,wrapped in ipairs({true,false}) do
+        H.db.wrapped=wrapped; H.selectTheme(palette.id)
+        assert(first.cap.tex==ui.media..palette.artwork.."Keycap")
     end
 end
-local saved=CopyTable(H.db)
-H.selectTheme("parchment")
-assert(H.openDB(saved,{}).theme=="unwrapped" and ui.palette==ui.themes.unwrapped)
-print("Passed twelve palettes, wrapped and unwrapped device art, readable UI states, migration and persistence, live combat switching, artwork, native icon colors, and picker reuse.")
+H.db.artwork=true; H.db.palm=true
+for _,palette in ipairs(ui.themeOrder) do
+    for _,wrapped in ipairs({false,true}) do
+        H.db.wrapped=wrapped; H.selectTheme(palette.id)
+        local prefix=ui.media..(wrapped and palette.artwork or palette.bare)
+        for layout,name in pairs({ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="TartarusV2"}) do
+            H.db.layout=layout
+            assert(H.apply()); H.refreshEditor()
+            assert(views[1].shell.tex==prefix..name and E.art.shell.tex==prefix..name)
+            assert(views[1].tiles[1].pressedCap.tex==prefix..name.."Down")
+            if layout=="tartarus" then
+                assert(views[1].palm:IsShown() and views[1].palm.tex==prefix.."TartarusPalm")
+                assert(E.art.palm:IsShown() and E.art.palm.tex==views[1].palm.tex)
+            end
+        end
+        local saved=CopyTable(H.db)
+        H.selectTheme("chocolate")
+        local restored=H.openDB(saved,{})
+        assert(restored.theme==palette.id and restored.wrapped==wrapped and ui.palette==palette)
+    end
+end
+print("Passed six chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")

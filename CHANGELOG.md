@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0-dev
+
+- Milk Chocolate is the default flavor. Added Dark Chocolate, White Chocolate, Peanut Butter Chocolate, Cookies & Cream, and Caramel Chocolate across all keyboard and Tartarus layouts.
+- Wrapped and Unwrapped are now a separate account-wide appearance choice. The old Chocolate theme keeps its red wrapper. The old Unwrapped theme and retired color palettes migrate to bare Milk Chocolate.
+
 ## 0.3.9-dev
 
 - Added Unwrapped, a second Chocolate theme with bare molded keyboard rows and a cocoa-colored Tartarus palm rest. The original wrapped Chocolate theme is the default.

@@ -60,6 +60,10 @@ function H.openDB(account, character)
     end
     tableAt(account,"views")
     migrateArtwork(account)
+    if type(account.wrapped) ~= "boolean" then
+        -- The old Unwrapped theme and retired color palettes had no wrapper.
+        account.wrapped = type(account.theme) ~= "string" or H.ui.themes[account.theme] ~= nil
+    end
     H.db, H.char = account, character
     H.scopedAssignments,H.scopeKey=nil,nil
     H.selectTheme(account.theme)

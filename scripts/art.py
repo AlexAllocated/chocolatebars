@@ -29,7 +29,7 @@ def feather_cells(image,layout):
     mask=mask.filter(ImageFilter.GaussianBlur(.015*min(sx,sy)))
     image.putalpha(ImageChops.multiply(image.getchannel("A"),mask))
 
-def chocolate_keycaps(folder,layouts):
+def chocolate_keycaps(folder,layouts,flavor):
     # Export keys-only views from the same renders so highlights, relief and
     # travel match the complete device. The alpha mask removes the housing.
     for name,device,control,radius,size in [
@@ -47,13 +47,15 @@ def chocolate_keycaps(folder,layouts):
             draw.rounded_rectangle((1,1,crop.width-2,crop.height-2),
                                    radius=round(min(crop.size)*radius),fill=255)
             crop.putalpha(ImageChops.multiply(crop.getchannel("A"),mask))
-            crop.resize(size,Image.Resampling.LANCZOS).save(root/"Media"/("Chocolate"+name+suffix+".tga"))
+            crop.resize(size,Image.Resampling.LANCZOS).save(root/"Media"/(flavor+name+suffix+".tga"))
 
-def bake_devices(prefix=""):
+def bake_devices(flavor,wrapped):
+    prefix=flavor if wrapped else ("Unwrapped" if flavor=="Chocolate" else flavor+"Bare")
     with tempfile.TemporaryDirectory(prefix="handcaster-render-") as tmp:
         folder=Path(tmp)
         subprocess.run([os.environ.get("BLENDER","blender"),"-b","-t","12","--python-exit-code","1",
-                        "--python",str(root/"scripts/render_hardware.py"),"--",str(folder),prefix],check=True)
+                        "--python",str(root/"scripts/render_hardware.py"),"--",str(folder),flavor,
+                        "wrapped" if wrapped else "bare"],check=True)
         layouts=json.loads((folder/"layouts.json").read_text())
         for name,(target,size) in assets.items():
             image=Image.open(folder/(name+".png")).convert("RGBA")
@@ -61,12 +63,12 @@ def bake_devices(prefix=""):
             if name.endswith("Down"):
                 feather_cells(image,layouts[name.removesuffix("Down")])
             image.save(root/"Media"/(prefix+target+".tga"))
-        if prefix=="Chocolate":
-            chocolate_keycaps(folder,layouts)
+        if wrapped:
+            chocolate_keycaps(folder,layouts,flavor)
 
 if __name__=="__main__":
-    bake_devices()
-    bake_devices("Chocolate")
-    bake_devices("Unwrapped")
+    for flavor in ("Chocolate","DarkChocolate","WhiteChocolate","PeanutButter","CookiesCream","Caramel"):
+        for wrapped in (True,False):
+            bake_devices(flavor,wrapped)
     finish_media()
     bake_binding_icons()
