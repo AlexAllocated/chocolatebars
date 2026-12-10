@@ -101,6 +101,9 @@ function IsControlKeyDown() return math.floor(env.mods/2)%2==1 end
 function IsAltKeyDown() return env.mods>=4 end
 function UnitExists() return true end
 GameTooltip=frame("Frame","GameTooltip",UIParent); GameTooltip:Hide()
+function GameTooltip:SetOwner(owner) self.owner=owner end
+function GameTooltip:GetOwner() return self.owner end
+function GameTooltip:AddLine(text) self.detail=text end
 SettingsPanel=frame("Frame","SettingsPanel"); SettingsPanel:Hide()
 Settings={RegisterCanvasLayoutCategory=function(panel,name)
     env.panel=panel; env.categoryName=name; panel:SetSize(720,510); panel:Hide()

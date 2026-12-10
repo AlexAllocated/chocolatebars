@@ -127,10 +127,18 @@ function H.refreshDropTargets(force)
     end
 end
 
+local function arrangeTooltip(button)
+    GameTooltip:SetOwner(button,"ANCHOR_RIGHT")
+    GameTooltip:SetText(H.arranging and "Finish arranging" or "Arrange abilities")
+    GameTooltip:AddLine(H.arranging and "Click to resume casting by mouse." or "Click to drag abilities between keys.",.82,.78,.70)
+    GameTooltip:Show()
+end
 function H.updateArrangeButtons()
+    local left=H.arranging and .5 or 0
     for _,v in ipairs(views) do
-        v.arrange:Label(H.arranging and "Done" or "Arrange")
-        v.arrange:Tone(H.arranging)
+        v.arrange.icon:SetTexCoord(left,left+.5,0,1)
+        v.arrange.icon:SetVertexColor(unpack(H.arranging and H.ui.gold or H.ui.ink))
+        if GameTooltip:IsShown() and GameTooltip:GetOwner()==v.arrange then arrangeTooltip(v.arrange) end
     end
 end
 
@@ -181,9 +189,17 @@ local function makeView()
     v.indicator=header:CreateTexture(nil,"ARTWORK")
     v.indicator:SetPoint("LEFT",3,0); v.indicator:SetSize(2,12); v.indicator:SetColorTexture(.86,.70,.44,1)
     v.title = font(header,12,"LEFT",7,0)
-    v.arrange=H.ui.button(root,0,0,62,18,"Arrange",function() H.setArranging(not H.arranging) end,"quiet")
-    v.arrange:SetFrameLevel(header:GetFrameLevel()+1)
-    v.arrange:ClearAllPoints(); v.arrange:SetPoint("LEFT",v.rail,"RIGHT",4,0)
+    local arrange=CreateFrame("Button",nil,root)
+    v.arrange=arrange
+    arrange:SetFrameLevel(header:GetFrameLevel()+1)
+    arrange:SetPoint("LEFT",v.rail,"RIGHT",3,0); arrange:SetSize(24,20)
+    texture(arrange,"BACKGROUND",.075,.073,.08,.88)
+    texture(arrange,"HIGHLIGHT",.90,.76,.52,.20)
+    arrange.icon=arrange:CreateTexture(nil,"ARTWORK")
+    arrange.icon:SetTexture(media.."Arrange"); arrange.icon:SetSize(16,16); arrange.icon:SetPoint("CENTER")
+    arrange:SetScript("OnEnter",arrangeTooltip)
+    arrange:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     header:RegisterForDrag("LeftButton")
     header:SetScript("OnDragStart",function()
         if H.db.locked or InCombatLockdown() then return end

@@ -27,7 +27,12 @@ end
 local function held(n) env.mods=n-1; env.event("MODIFIER_STATE_CHANGED") end
 
 assert(not key("F").dropTarget:IsShown())
-press(view().arrange); assert(H.arranging and view().arrange.caption:GetText()=="Done")
+local button=view().arrange
+assert(button.icon.tex==H.ui.media.."Arrange" and button.icon.texCoord[1]==0)
+press(button,"OnEnter"); assert(GameTooltip:GetText()=="Arrange abilities" and GameTooltip:IsShown())
+press(button); assert(H.arranging and button.icon.texCoord[1]==.5 and button.icon.tint[2]==H.ui.gold[2])
+assert(GameTooltip:GetText()=="Finish arranging")
+press(button,"OnLeave"); assert(not GameTooltip:IsShown())
 assert(key("F").dropTarget:IsVisible() and key("G").dropTarget:IsVisible())
 press(key("F").dropTarget); assert(assigned("F")==flame)
 start("F"); release("F","G")
@@ -70,7 +75,9 @@ release("J","K"); assert(not H.arranging and not assigned("K")); EventRegistry.c
 H.db.mode="fixed"; assert(H.apply()); press(view(1).arrange)
 start("J",1); release("J","G",1,2)
 assert(not assigned("J") and assigned("G",2)==ice and assigned("G")==ice)
-assert(view(2).arrange.caption:GetText()=="Done"); press(view(2).arrange)
+assert(view(1).arrange.icon.texCoord[1]==.5 and view(2).arrange.icon.texCoord[1]==.5)
+press(view(2).arrange)
+assert(view(1).arrange.icon.texCoord[1]==0 and view(2).arrange.icon.texCoord[1]==0)
 H.openEditor("G",2)
 local function editorKey(id)
     for _,b in ipairs(H.editor.keys) do if b:IsVisible() and b.key.id==id then return b end end

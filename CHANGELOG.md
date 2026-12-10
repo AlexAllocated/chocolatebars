@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.8-dev
+
+- Replace the Arrange button label with opposing arrows that become a gold checkmark while arranging abilities.
+
 ## 0.2.7-dev
 
 - Show directional arrows on visible WoW movement inputs and protect them across modifier layers. Modified movement keys can accept abilities through an opt-in in Appearance.

@@ -68,8 +68,22 @@ def dropdown_caret():
     ImageDraw.Draw(im).polygon([(6,20),(13,13),(32,32),(51,13),(58,20),(32,46)],fill="#e2ded4")
     save(im.resize((32,32),Image.Resampling.LANCZOS),"DropdownCaret")
 
+def arrange_icon():
+    # Two 32px cells: opposing arrows to arrange, a checkmark to finish.
+    scale=4
+    atlas=Image.new("RGBA",(64*scale,32*scale))
+    draw=ImageDraw.Draw(atlas)
+    def polygon(points,offset=0):
+        draw.polygon([((x+offset)*scale,y*scale) for x,y in points],fill="white")
+    arrow=[(2,7),(20,7),(20,2),(30,9),(20,16),(20,11),(2,11)]
+    polygon(arrow)
+    polygon([(32-x,32-y) for x,y in arrow])
+    polygon([(3,17),(7,13),(13,19),(25,5),(29,9),(13,27)],32)
+    save(atlas.resize((64,32),Image.Resampling.LANCZOS),"Arrange")
+
 def controls():
     dropdown_caret()
+    arrange_icon()
     arrows=Image.new("RGBA",(256,128))
     d=ImageDraw.Draw(arrows)
     for i in range(8):
