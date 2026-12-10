@@ -266,7 +266,7 @@ local function dragPosition(v,commit)
     if drag.x==x and drag.y==y and drag.target==target and drag.side==side then return false end
     if target~=drag.target or side~=drag.side then
         if drag.target then PlaySoundFile(H.ui.media.."BarBreak-Foley01.ogg","SFX") end
-        if target then PlaySoundFile(H.ui.media.."BarJoin-Foley01.ogg","SFX") end
+        if target then PlaySoundFile(H.ui.media.."BarJoin-Foley02.ogg","SFX") end
     end
     drag.x,drag.y,drag.target,drag.side=x,y,target,side
     return true

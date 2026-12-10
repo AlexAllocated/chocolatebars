@@ -55,7 +55,7 @@ local titlePitch=36*base.layout.dockPitch
 local silent=#env.sounds
 titleDrag(side,base.barX+titlePitch,base.barY)
 assert(side.dockParent==base and not base.arrange:IsShown() and side.arrange:IsShown() and tail.arrange:IsShown())
-titleRelease(side); sound("BarJoin-Foley01"); assert(#env.sounds==silent+1)
+titleRelease(side); sound("BarJoin-Foley02"); assert(#env.sounds==silent+1)
 assert(not side.header.scripts.OnClick and not base.header.scripts.OnClick)
 assert(not base.settingsButton:IsShown() and side.settingsButton:IsShown() and tail.settingsButton:IsShown())
 local chosen; local openEditor=H.openEditor

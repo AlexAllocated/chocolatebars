@@ -111,4 +111,4 @@ Runtime textures ship in the addon. To rebuild the original device artwork, run 
 
 ChocolateBars source code, documentation, and original artwork are licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`). [Full license](LICENSE)
 
-The break and join sounds use the final snap from Finnssound’s dark chocolate recording, released under CC0 1.0. ChocolateBars trims it to a single break and plays that clip backward when bars join. [Original recording](https://freesound.org/people/Finnssound/sounds/660866/) · [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/)
+The break and join sounds use the final snap from Finnssound’s dark chocolate recording, released under CC0 1.0. ChocolateBars trims it to a single break and plays that clip two semitones higher when bars join. [Original recording](https://freesound.org/people/Finnssound/sounds/660866/) · [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/)
