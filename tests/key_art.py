@@ -1,6 +1,8 @@
-"""Check lettering against the rendered chocolate itself at the HUD's native key size."""
+"""Check the rendered chocolate, wrapper and lettering at the HUD’s native key size."""
+import math
 import subprocess
 from pathlib import Path
+from statistics import median
 from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,6 +19,8 @@ for id,layout in pairs(H.layouts) do
         end
     end
 end
+local pad=H.layouts.tartarus
+print("layout","palm",pad.width,pad.height+pad.palmHeight)
 for _,palette in ipairs(H.ui.themeOrder) do
     print("wrapper",palette.artwork,palette.bare)
     if palette.plainPrint then
@@ -90,6 +94,41 @@ def check_neapolitan_color(image,center,band,label):
     else:
         assert g<145 and r>=b, f"{label} lost its cocoa band"
 
+def bean_samples(image, center, size):
+    # Sample the interiors of both tilted lobes and the paper just outside each.
+    # Avoid the center crease, bevel and palm-rest grip flutes.
+    cx,cy=center
+    angle=math.radians(28)
+    def sample(x,y):
+        px=round(36*(cx+size*(x*math.cos(angle)-y*math.sin(angle)))-.5)
+        py=round(36*(cy+size*(x*math.sin(angle)+y*math.cos(angle)))-.5)
+        return luminance(image.getpixel((px,py)))
+    for side in (-1,1):
+        for y in (-.14,0,.14):
+            ink=median(sample(side*x,y) for x in (.12,.15,.18))
+            paper=median(sample(side*x,y) for x in (.39,.44,.49))
+            yield ink,paper
+
+def check_wrapper_stamps(flavors,dimensions):
+    for flavor,_ in flavors:
+        for layout in ("ansi","left","right","palm"):
+            w,h=dimensions[layout]
+            palm=layout=="palm"
+            name=flavor+("TartarusPalm" if palm else layouts[layout])
+            with Image.open(ROOT/"Media"/(name+".tga")) as raw:
+                image=raw.convert("RGB").resize((round(w*36),round(h*36)),Image.Resampling.LANCZOS)
+            center,size=((3.04,6.70),.84) if palm else ((.62,h-.621),.56)
+            samples=list(bean_samples(image,center,size))
+            if layout=="ansi":
+                # Classify the actual paper in one consistent lighting setup.
+                # Keyboard halves and palm rests must use the same print.
+                light_paper=median(paper for _,paper in samples)>=.15
+            for ink,paper in samples:
+                assert (ink<paper)==light_paper, f"{name} bean has the wrong ink for its wrapper"
+                minimum=3 if light_paper else 2
+                contrast=ratio(ink,paper)
+                assert contrast>=minimum, f"{name} bean has only {contrast:.2f}:1 local contrast"
+
 def check_keyboard_wrapper(flavors,dimensions,keys):
     # Sample the gutter beside the first key of all four rows at native HUD size.
     # Both variants use the same coordinates. A corner flap or straight narrow
@@ -108,13 +147,22 @@ def check_keyboard_wrapper(flavors,dimensions,keys):
                 chocolate=raw.convert("RGB").resize(size,Image.Resampling.LANCZOS)
             with Image.open(ROOT/"Media"/(flavor+layouts[layout]+"Down.tga")) as raw:
                 press_mask=raw.getchannel("A").resize(size,Image.Resampling.LANCZOS)
+            # Across the number row the silver tear should run in the narrow
+            # gap just before the real key, covering the decorative square.
+            number_y=min(first_by_row)
+            first_key=first_by_row[number_y]
+            for offset in (.17,.35,.53,.71,.86):
+                py=round(36*(number_y+offset))
+                rim=[wrapped.getpixel((px,py))[:3] for px in
+                     range(round(36*(first_key-.13)),round(36*(first_key-.04))+1)]
+                assert any(min(rgb)>140 and max(rgb)-min(rgb)<34 for rgb in rim), f"{flavor}/{layout} exposes the top decorative square"
             difference=ImageChops.difference(wrapped.convert("RGB"),chocolate)
             for y,x in first_by_row.items():
                 px,py=round(36*(x-.43)),round(36*(y+.63))
                 patch=(px-1,py-1,px+2,py+2)
                 assert wrapped.getchannel("A").crop(patch).getextrema()[0]>=250, f"{flavor}/{layout} detached wrapper"
                 assert max(ImageStat.Stat(difference.crop(patch)).mean)>10, f"{flavor}/{layout} missing wrapper beside row {y}"
-                # The exposed decorative square must never enter the active key's press overlay.
+                # The decorative squares must never enter the active key’s press overlay.
                 tip_x=round(36*(x-.15))
                 assert press_mask.crop((tip_x-1,py-1,tip_x+2,py+2)).getextrema()[1]<=5, f"{flavor}/{layout} decorative key presses"
 
@@ -169,9 +217,10 @@ def check():
                     check_neapolitan_color(image,(18,19 if pressed else 17),band,name)
                 check_face(image, (18,19 if pressed else 17), (36,36), light_band_inks if basename in ("StrawberryKeycap","VanillaKeycap") else base_inks, name)
     check_keyboard_wrapper(wrappers,dimensions,keys)
+    check_wrapper_stamps(wrappers,dimensions)
     check_marshmallow_press()
     check_espresso_press()
-    print("Verified the continuous wrapper silhouette, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
+    print("Verified the covered top square, continuous sleeve, bean contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
 
 if __name__ == "__main__":
     check()

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3-dev
+
+- The keyboard sleeve covers the entire decorative square beside the number row. The torn edge still reveals pieces of chocolate beside the three letter rows.
+- Lighter wrappers use a dark cocoa bean stamp on keyboard sleeves and wrapped Tartarus palm rests, including silver and peppermint-striped wrappers.
+
 ## 0.5.2-dev
 
 - Neapolitan has a strawberry top row, two vanilla middle rows, and a cocoa bottom row.
