@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.5-dev
+
+- Unwrapped keyboards have a narrow chocolate rim around the playable keys. The extra chocolate along the left edge appears only with the wrapper.
+
 ## 0.5.4-dev
 
 - The addon now installs in `Interface/AddOns/chocolatebars/`. See the README for transferring saved settings from the HandCaster development build.

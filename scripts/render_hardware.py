@@ -625,17 +625,15 @@ def scene(name,w,h):
     sc.render.filepath=str(OUT/(name+".png"))
     return sc
 
-def keyboard_perimeter(keys, margin, width):
+def keyboard_perimeter(keys, margin):
     # Trace the outside of the four staggered rows, including the shorter bottom row.
     rows={}
     for _,x,y,kw,kh in keys:
         rows.setdefault(y,[]).append((x,x+kw,y+kh))
     left,right=[],[]
     ordered=sorted(rows.items())
-    right_padding=width-max(x+kw for _,x,_,kw,_ in keys)
-    left_extension=min(x for _,x,_,_,_ in keys)-right_padding
     for index,(y,spans) in enumerate(ordered):
-        outer_left=min(start for start,_,_ in spans)-margin-left_extension
+        outer_left=min(start for start,_,_ in spans)-margin
         outer_right=max(end for _,end,_ in spans)+margin
         bottom=max(base for _,_,base in spans)
         top=y-margin if index==0 else y-.015
@@ -801,7 +799,7 @@ def build(name,w,h,keys):
             if flavor=="BirthdayCake":
                 candy_sprinkles([(.46,.493,-.4),(.70,.51,.2)],.344,.74)
     else:
-        perimeter=keyboard_perimeter(keys,.17,w)
+        perimeter=keyboard_perimeter(keys,.17)
         if wrapped:
             # The exposed face and the sleeve share a continuous left silhouette.
             right_edge=perimeter[1:1+len(perimeter)//2]

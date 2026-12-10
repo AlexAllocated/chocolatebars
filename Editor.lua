@@ -173,7 +173,7 @@ local function wrapperMenu(button)
         items[#items+1]={wrapped and "Wrapped" or "Unwrapped",function()
             H.selectWrapper(wrapped,layer); refresh()
         end,selected==wrapped,help=wrapped and "Show the selected flavor's paper and foil on the device body."
-            or "Show the bare chocolate slab and matching Tartarus palm rest."}
+            or "On keyboards, trim the bare chocolate to the playable rows. On Tartarus, show the bare device and matching palm rest."}
     end
     menu(button,items)
 end

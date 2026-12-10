@@ -144,7 +144,7 @@ def check_keyboard_wrapper(flavors,dimensions,keys):
             with Image.open(ROOT/"Media"/(flavor+layouts[layout]+".tga")) as raw:
                 wrapped=raw.convert("RGBA").resize(size,Image.Resampling.LANCZOS)
             with Image.open(ROOT/"Media"/(bare+layouts[layout]+".tga")) as raw:
-                chocolate=raw.convert("RGB").resize(size,Image.Resampling.LANCZOS)
+                chocolate=raw.convert("RGBA").resize(size,Image.Resampling.LANCZOS)
             with Image.open(ROOT/"Media"/(flavor+layouts[layout]+"Down.tga")) as raw:
                 press_mask=raw.getchannel("A").resize(size,Image.Resampling.LANCZOS)
             # Across the number row the silver tear should run in the narrow
@@ -156,8 +156,16 @@ def check_keyboard_wrapper(flavors,dimensions,keys):
                 rim=[wrapped.getpixel((px,py))[:3] for px in
                      range(round(36*(first_key-.13)),round(36*(first_key-.04))+1)]
                 assert any(min(rgb)>140 and max(rgb)-min(rgb)<34 for rgb in rim), f"{flavor}/{layout} exposes the top decorative square"
-            difference=ImageChops.difference(wrapped.convert("RGB"),chocolate)
+            difference=ImageChops.difference(wrapped.convert("RGB"),chocolate.convert("RGB"))
+            bare_alpha=chocolate.getchannel("A")
             for y,x in first_by_row.items():
+                # The bare slab starts just outside the first usable key in each row.
+                # Probe across the row height so even a partial decorative square fails.
+                for dy in (.20,.50,.80):
+                    scan=round(36*(y+dy))
+                    empty=bare_alpha.crop((0,scan,round(36*(x-.24)),scan+1))
+                    assert empty.getextrema()[1]<=5, f"{flavor}/{layout} extra bare chocolate on row {y}"
+                    assert bare_alpha.getpixel((round(36*(x-.09)),scan))>=250, f"{flavor}/{layout} missing bare key rim"
                 px,py=round(36*(x-.43)),round(36*(y+.63))
                 patch=(px-1,py-1,px+2,py+2)
                 assert wrapped.getchannel("A").crop(patch).getextrema()[0]>=250, f"{flavor}/{layout} detached wrapper"
@@ -220,7 +228,7 @@ def check():
     check_wrapper_stamps(wrappers,dimensions)
     check_marshmallow_press()
     check_espresso_press()
-    print("Verified the covered top square, continuous sleeve, bean contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
+    print("Verified the trimmed bare keyboard edges, covered top square, continuous sleeve, bean contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
 
 if __name__ == "__main__":
     check()
