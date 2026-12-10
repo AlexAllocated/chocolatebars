@@ -13,7 +13,7 @@ recipes={
     "DarkChocolate": ((.023,.009,.006),(.031,.012,.008),(.125,.025,.080),.32),
     "WhiteChocolate": ((.31,.190,.090),(.86,.735,.53),(.055,.215,.161),.58),
     "PeanutButter": ((.092,.032,.013),(.57,.282,.092),(.47,.11,.027),.57),
-    "CookiesCream": ((.038,.024,.020),(.023,.013,.009),(.045,.153,.276),.61),
+    "CookiesCream": ((.56,.445,.335),(.83,.728,.615),(.045,.153,.276),.55),
     "MintChocolate": ((.048,.024,.019),(.035,.016,.012),(.014,.14,.085),.52),
     "ChocolateOrange": ((.092,.039,.019),(.076,.027,.014),(.58,.132,.014),.50),
     "ChocolateCherry": ((.092,.026,.033),(.076,.021,.027),(.32,.017,.052),.51),
@@ -36,6 +36,7 @@ recipes={
 # Each ring defines an inset, a height and the material of the exposed side.
 # The tops use a single smooth material so patterns stay outside the legend field.
 layer_profiles={
+    "CookiesCream": [(0,.28,"edge"),(.021,.36,"edge"),(.065,.455,"edge"),(.09,.516,"face"),(.109,.552,"face")],
     "Smores": [(0,.28,"edge"),(.016,.34,"edge"),(.040,.38,"edge"),(.037,.405,"filling"),
                (.087,.485,"filling"),(.147,.505,"filling"),(.150,.543,"face"),(.17,.57,"face")],
     "Honeycomb": [(0,.28,"edge"),(.029,.36,"edge"),(.078,.505,"face"),(.106,.559,"face")],
@@ -56,6 +57,7 @@ layer_profiles={
     "Coconut": [(0,.28,"edge"),(.033,.34,"edge"),(.059,.396,"filling"),(.155,.452,"filling"),(.18,.51,"face"),(.20,.55,"face")],
 }
 layer_colors={
+    "CookiesCream": ((.65,.53,.415),(.040,.025,.018)),
     "Smores": ((.38,.177,.065),(.76,.625,.415)),
     "Honeycomb": ((.081,.036,.013),(.60,.265,.037)),
     "Ruby": ((.264,.082,.104),(.66,.269,.327)),
@@ -114,6 +116,22 @@ def flavor_surface(surface,base_color):
         element=elements[0] if i==0 else elements.new(position)
         element.position=position; element.color=(*color,1)
     link(pattern.outputs["Fac"],ramp.inputs["Fac"])
+    link(ramp.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
+
+def biscuit_crumbs(surface,cream):
+    # Embedded crumbs show on cut edges and the slab, leaving the key tops smooth.
+    nodes=surface.node_tree.nodes
+    link=surface.node_tree.links.new
+    coords=nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    grain=nodes.new("ShaderNodeTexNoise"); grain.noise_dimensions="2D"
+    grain.inputs["Scale"].default_value=3.3; grain.inputs["Detail"].default_value=1.65
+    grain.inputs["Roughness"].default_value=.54; grain.inputs["Distortion"].default_value=.24
+    link(coords,grain.inputs["Vector"])
+    ramp=nodes.new("ShaderNodeValToRGB"); ramp.color_ramp.interpolation="EASE"
+    ramp.color_ramp.elements[0].position=.624; ramp.color_ramp.elements[0].color=(*cream,1)
+    ramp.color_ramp.elements[1].position=.696; ramp.color_ramp.elements[1].color=(.047,.030,.023,1)
+    crumb=ramp.color_ramp.elements.new(.656); crumb.color=(.19,.121,.083,1)
+    link(grain.outputs["Fac"],ramp.inputs["Fac"])
     link(ramp.outputs["Color"],nodes.get("Principled BSDF").inputs["Base Color"])
 
 def stripe_material(surface, axis, stops, repeat=False):
@@ -276,6 +294,18 @@ def finish_layered_key(obj,x,y,w,h,filling,edge):
             for px,py in layered_outline(x,y,w,h,inset):
                 compressed.data[index].co=(px,-py,z)
                 index+=1
+    elif flavor=="CookiesCream":
+        # Switch corners and fragment sizes across the mold. Keep the letter field open.
+        spots=[(.245,.19,.116,.057),(.80,.76,.056,.068),(.30,.82,.030,.022)]
+        mirror_x=int(x*4+y*3)%3==0
+        mirror_y=int(x*3+y*7)%2==0
+        for px,py,rx,ry in spots:
+            if mirror_x: px=1-px
+            if mirror_y: py=1-py
+            broken=[(-1,.12),(-.66,-.69),(-.12,-1),(.31,-.51),(.70,-.66),
+                    (1,-.18),(.81,.71),(.13,1),(-.44,.72)]
+            chip=[(x+w*(px+u*rx),y+h*(py+v*ry)) for u,v in broken]
+            plate("Embedded cookie fragment",chip,.551,.010,filling,.003).parent=obj
     elif flavor=="Ube":
         shave=[(.62,.126),(.713,.126),(.875,.288),(.875,.407)]
         plate("Lavender cut face",[(x+w*px,y+h*py) for px,py in shave],.56,.012,filling,.004).parent=obj
@@ -324,10 +354,6 @@ def molded_key(x,y,w,h,face,edge,filling):
     elif flavor=="WhiteChocolate":
         profile=[(.005,.28,edge,0),(.026,.34,edge,0),(.083,.515,edge,0),
                  (.113,.558,face,0),(.14,.568,face,0)]
-    elif flavor=="CookiesCream":
-        profile=[(.005,.28,edge,.024),(.027,.36,edge,.024),(.074,.39,edge,0),
-                 (.096,.435,filling,0),(.107,.465,filling,0),(.108,.485,face,.016),
-                 (.135,.548,face,.012),(.155,.555,face,0)]
     elif flavor=="PeanutButter":
         profile=[(.025,.28,edge,.065),(0,.38,edge,.085),(.046,.49,edge,.085),
                  (.096,.545,edge,.048),(.126,.545,edge,0),(.145,.55,face,0)]
@@ -358,7 +384,7 @@ def molded_key(x,y,w,h,face,edge,filling):
         elif flavor=="ChocolateCherry":
             outline=cherry_heart(*bounds)
         else:
-            outline=cup_outline(*bounds,.70 if flavor=="CookiesCream" else .63,flutes)
+            outline=cup_outline(*bounds,.63,flutes)
         rings.append((outline,z))
     obj=solid("Molded confection",rings,face,.009)
     indices={face:0}
@@ -412,14 +438,39 @@ def crumpled_foil(rim,hem,z):
         if poly.normal.z<0: poly.flip()
         poly.material_index=tone
 
-def torn_wrapper(edge,outer,z,paper,pad=False):
-    # Cut back the paper to leave enough exposed metal for the folds to read.
-    if pad:
-        hem=[(x,y-(.045,.090,.114,.074,.083,.026)[i]) for i,(x,y) in enumerate(edge)]
-    else:
-        hem=[(max(.104,x-(.19,.16,.21)[i%3]),y) for i,(x,y) in enumerate(edge)]
+def torn_wrapper(edge,hem,outer,z,paper):
     plate("Torn wrapper paper",hem+outer,z,.050,paper,.009)
     crumpled_foil(edge,hem,z+.030)
+
+def keyboard_wrapper(top,bottom,first_key,paper,stamp):
+    # A fitted sleeve covers the top, side and bottom of the new chocolate rim.
+    left=.021
+    edge_x=first_key-.32
+    # The tear opens into the gutter left by each stagger. Its small notches
+    # face the paper, with a continuous strip of chocolate framing every key.
+    contour=[(0,.00),(.17,-.021),(.31,.015),(.49,-.011),(.66,.020),
+             (.82,-.007),(1.02,.023),(1.12,.006),(1.22,.117),(1.31,.227),
+             (1.35,.207),(1.48,.389),(1.53,.368),(1.63,.481),(1.78,.527),
+             (1.84,.480),(1.96,.508),(2.11,.518),(2.21,.617),(2.26,.591),
+             (2.40,.732),(2.51,.704),(2.68,.758),(2.76,.717),(2.90,.767),
+             (3.09,.764),(3.19,.874),(3.24,.851),(3.36,1.033),(3.42,1.005),
+             (3.55,1.181),(3.61,1.153),(3.75,1.272),(3.84,1.237),
+             (3.98,1.273),(4.11,1.244),(bottom-top,1.267)]
+    lip=[(edge_x+dx,top+y) for y,dx in contour]
+    hem=[(x-.103-.025*math.sin(i*1.3),y) for i,(x,y) in enumerate(lip)]
+    paper_top=.643
+    # Carry the paper down the outside wall and lay its lip over the molded tops.
+    plate("Sleeve side fold",rounded(left,top,.048,bottom-top,.022),
+          -.098,paper_top+.093,paper,.012)
+    torn_wrapper(lip,hem,[(left+.043,bottom),(left,bottom-.043),
+                          (left,top+.043),(left+.043,top)],paper_top-.050,paper)
+    cocoa_seal(.62,bottom-.60,.56,paper_top+.004,stamp)
+    for y,span in [(top+.072,edge_x-.18),(top+.125,edge_x-.20),
+                   (bottom-.125,edge_x+1.01),(bottom-.072,edge_x+1.08)]:
+        plate("Wrapper crimp",rounded(left+.042,y,span,.017,.008),paper_top-.001,.009,paper,.003)
+    if flavor=="BirthdayCake":
+        candy_sprinkles([(.14,.48,.6),(.20,.85,-.5),(.20,1.32,.7),(.49,1.77,-.35),
+            (.26,2.18,-.72),(.69,2.61,.49),(.27,3.05,.4),(.91,3.76,-.22)],paper_top+.001,.95)
 
 def cocoa_seal(cx,cy,size,z,foil):
     # Two gold lobes leave the crooked crease of a cacao bean in the paper.
@@ -566,15 +617,17 @@ def scene(name,w,h):
     sc.render.filepath=str(OUT/(name+".png"))
     return sc
 
-def keyboard_perimeter(keys, margin):
+def keyboard_perimeter(keys, margin, width):
     # Trace the outside of the four staggered rows, including the shorter bottom row.
     rows={}
     for _,x,y,kw,kh in keys:
         rows.setdefault(y,[]).append((x,x+kw,y+kh))
     left,right=[],[]
     ordered=sorted(rows.items())
+    right_padding=width-max(x+kw for _,x,_,kw,_ in keys)
+    left_extension=min(x for _,x,_,_,_ in keys)-right_padding
     for index,(y,spans) in enumerate(ordered):
-        outer_left=min(start for start,_,_ in spans)-margin
+        outer_left=min(start for start,_,_ in spans)-margin-left_extension
         outer_right=max(end for _,end,_ in spans)+margin
         bottom=max(base for _,_,base in spans)
         top=y-margin if index==0 else y-.015
@@ -610,7 +663,7 @@ def build(name,w,h,keys):
         # Follow the stagger of the finger rows. Each actual key uses its solid band.
         pad=name=="tartarus"
         axis=(.13/8 if pad else 0,-1/8,0)
-        seams=(1.97,2.98) if pad else (1.167,2.167)
+        seams=(1.97,3.99) if pad else (1.167,3.167)
         for surface in (chassis,well):
             stops=[(0,tuple(v*.77 for v in strawberry)),(seams[0]/8,tuple(v*.78 for v in vanilla)),(seams[1]/8,slab)]
             stripe_material(surface,axis,stops)
@@ -626,9 +679,6 @@ def build(name,w,h,keys):
         edge=material("Golden ivory bevel",(.52,.337,.16),0,.53)
     elif flavor=="PeanutButter":
         edge=material("Fluted chocolate cup",(.063,.020,.008),0,.46)
-    elif flavor=="CookiesCream":
-        edge=material("Baked wafer",(.034,.017,.010),0,.63)
-        filling=material("Vanilla sandwich filling",(.69,.55,.36),0,.56)
     elif flavor=="MintChocolate":
         edge=material("Dark chocolate shell",(.048,.023,.018),0,.52)
         filling=material("Peppermint fondant",(.205,.53,.32),0,.60)
@@ -638,6 +688,9 @@ def build(name,w,h,keys):
     elif flavor=="ChocolateCherry":
         edge=material("Cherry couverture",(.084,.025,.029),0,.54)
         filling=material("Ruby cherry cordial",(.37,.023,.048),0,.36)
+    if flavor=="CookiesCream":
+        biscuit_crumbs(chassis,slab)
+        biscuit_crumbs(edge,edge_rgb)
     brass=material("Warm foil",(.80,.67,.47),.72,.34)
     paper_metal={"Ube":.68,"Espresso":.66}.get(flavor,.04)
     paper=material("Wrapper paper",wrapper_color,paper_metal,.40 if paper_metal>.5 else .46,140)
@@ -655,7 +708,7 @@ def build(name,w,h,keys):
         plate("Palm rest frame",outer,0,.30,chassis,.13)
         inset=[(2.98+(x-2.98)*.92,6.66+(y-6.66)*.92) for x,y in outer]
         base,top=.24,.52
-        if flavor in ("CookiesCream","MintChocolate") and not wrapped:
+        if flavor=="MintChocolate" and not wrapped:
             plate("Palm rest filling",inset,.235,.10,filling,.065)
             inset=[(2.98+(x-2.98)*.955,6.66+(y-6.66)*.955) for x,y in inset]
             base=.30
@@ -668,7 +721,16 @@ def build(name,w,h,keys):
         if wrapped and flavor=="BirthdayCake":
             candy_sprinkles([(1.22,6.6,.77),(1.40,7.72,-.42),(1.87,8.13,.3),(2.59,8.25,-.76),
                 (3.48,8.24,.42),(4.37,8.0,-.22),(4.70,7.55,.85),(4.83,6.81,-.12)],.523,2.0)
-        if not wrapped and (flavor in layer_profiles or flavor in ("WhiteChocolate","PeanutButter","CookiesCream","MintChocolate","ChocolateOrange","ChocolateCherry")):
+        if not wrapped and flavor=="CookiesCream":
+            # A broken biscuit set into the palm uses the same dark crumb as the keys.
+            cookie=[(.58*math.cos(i*math.pi/16),.58*math.sin(i*math.pi/16)) for i in range(4,30)]
+            cookie.extend([(.30,-.12),(.35,.05),(.22,.17),(.31,.27)])
+            plate("Broken cocoa biscuit",[(3.03+x,7.02+y) for x,y in cookie],.523,.026,filling,.014)
+            for ox,oy in [(-.32,-.13),(-.16,.23),(.05,-.28),(.08,.11)]:
+                disk(3.03+ox,7.02+oy,.044,.549,.007,edge,8)
+            for x,y,r in [(3.51,6.89,.085),(3.70,7.10,.051),(3.55,7.24,.046)]:
+                disk(x,y,r,.523,.012,filling,5)
+        elif not wrapped and (flavor in layer_profiles or flavor in ("WhiteChocolate","PeanutButter","MintChocolate","ChocolateOrange","ChocolateCherry")):
             palm_imprint(mods,edge)
         elif wrapped and flavor=="Wafer":
             palm_imprint(paper,brass,cy=7.68,scale=.83)
@@ -711,7 +773,7 @@ def build(name,w,h,keys):
         for x in (4.75,5.52):
             plate("Wheel guide",rounded(x,3.60,.035,.94,.012),.29,.11,chassis,.008)
         cx,cy=6.78,4.21
-        disk(cx,cy,1.00,.252,.065,well); disk(cx,cy,.94,.30,.08,filling if flavor in ("CookiesCream","MintChocolate","ChocolateOrange","ChocolateCherry") else chassis)
+        disk(cx,cy,1.00,.252,.065,well); disk(cx,cy,.94,.30,.08,filling if flavor in ("MintChocolate","ChocolateOrange","ChocolateCherry") else chassis)
         disk(cx,cy,.85,.38,.10,rubber)
         for i in range(8):
             a=i*math.pi/4
@@ -721,28 +783,31 @@ def build(name,w,h,keys):
         indicator=brass if wrapped else caps
         for i in range(3): plate("Indicator",rounded(5.88+i*.18,2.0,.083,.19,.036),.25,.025,indicator,.01)
         if wrapped:
-            torn_wrapper([(.18,.66),(.46,.60),(.71,.69),(.96,.50),(1.24,.54),(1.55,.35)],
-                         [(1.48,.31),(.40,.44),(.18,.51)],.293,paper,pad=True)
+            lip=[(.18,.66),(.46,.60),(.71,.69),(.96,.50),(1.24,.54),(1.55,.35)]
+            hem=[(x,y-dy) for (x,y),dy in zip(lip,(.045,.090,.114,.074,.083,.026))]
+            torn_wrapper(lip,hem,[(1.48,.31),(.40,.44),(.18,.51)],.293,paper)
             if flavor=="BirthdayCake":
                 candy_sprinkles([(.46,.493,-.4),(.70,.51,.2)],.344,.74)
     else:
-        perimeter=keyboard_perimeter(keys,.17)
+        perimeter=keyboard_perimeter(keys,.17,w)
         if wrapped:
-            # Fill the empty left margin below the staggered rows with a
-            # folded wrapper corner. The tear never crosses a clickable key.
+            # The exposed face and the sleeve share a continuous left silhouette.
             right_edge=perimeter[1:1+len(perimeter)//2]
-            slab=[(.04,perimeter[0][1]),*right_edge,(.04,right_edge[-1][1])]
-            plate("Breakaway slab",slab,-.11,.38,chassis,.055)
-            torn_wrapper([(.11,1.49),(.36,1.83),(.29,1.98),(.57,2.20),(.50,2.35),
-                          (.78,2.69),(.72,2.86),(.91,3.10),(.88,3.23),(1.23,3.58),
-                          (1.15,3.73),(1.40,4.09),(1.41,h-.09)],
-                         [(.10,h-.09)],.271,paper)
-            cocoa_seal(.55,h-.66,.53,.326,brass)
-            if flavor=="BirthdayCake":
-                candy_sprinkles([(.18,2.27,.7),(.31,2.58,-.4),(.23,3.04,.14),(.49,3.22,-.35),
-                    (.80,3.54,-.70),(1.00,3.91,.5),(.23,3.76,.4)],.322,1.25)
-            for offset,length in [(.19,1.05),(.25,.95)]:
-                plate("Wrapper crimp",rounded(.14,h-offset,length,.025,.012),.324,.013,paper,.005)
+            bottom=right_edge[-1][1]
+            slab=[(.046,perimeter[0][1]),*right_edge,(.046,bottom)]
+            plate("Wrapped chocolate slab",slab,-.11,.38,chassis,.055)
+            # Continue the mold one column to the left of each row. These are
+            # static chocolate pieces, outside the Lua layout and press atlas.
+            pitch=keys[1][1]-keys[0][1]
+            first_in_row={}
+            for key,x,y,kw,kh in keys:
+                if y not in first_in_row or x<first_in_row[y][1]:
+                    first_in_row[y]=(key,x,kw,kh)
+            for y,(key,x,kw,kh) in first_in_row.items():
+                start=max(.06,x-pitch)
+                end=x-pitch+kw
+                molded_key(start,y,end-start,kh,key_face(key),edge,filling)
+            keyboard_wrapper(perimeter[0][1]-.009,bottom+.009,min(x for _,x,_,_,_ in keys),paper,brass)
         else:
             plate("Bare chocolate slab",perimeter,-.11,.38,chassis,.055)
         for key,x,y,kw,kh in keys:

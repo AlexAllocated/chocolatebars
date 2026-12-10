@@ -29,7 +29,9 @@ for row,letters in ipairs({"1234567890","QWERTYUIOP","ASDFGHJKL","ZXCVBNM"}) do
         check(hand.byID[id]); eq(other.byID[id],nil)
         eq(whole.label,id); eq(whole.y,hand.byID[id].y)
         check(math.abs(whole.y-(row-1+.2))<.001)
-        check(math.abs(whole.x-(col-1+offsets[row]+.2))<.001)
+        local leftMargin=.68 -- Key padding plus the half-key wrapper allowance.
+        check(math.abs(whole.x-(col-1+offsets[row]+leftMargin))<.001)
+        check(math.abs(hand.byID[id].x-((col-1)%5+offsets[row]+leftMargin))<.001)
     end
 end
 for _,diag in ipairs({"PADNW","PADNE","PADSE","PADSW"}) do

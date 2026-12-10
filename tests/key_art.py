@@ -1,7 +1,7 @@
 """Check lettering against the rendered chocolate itself at the HUD's native key size."""
 import subprocess
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 layouts = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft", "right": "TypingKeysRight", "tartarus": "TartarusV2"}
@@ -18,6 +18,7 @@ for id,layout in pairs(H.layouts) do
     end
 end
 for _,palette in ipairs(H.ui.themeOrder) do
+    print("wrapper",palette.artwork,palette.bare)
     if palette.plainPrint then
         local roles={"keyInk","keyAccent","keySecondary"}
         if palette.bandedKeys then roles={"keyInk","keyAccent","keySecondary","lightKeyInk","lightKeyAccent","lightKeySecondary"} end
@@ -89,13 +90,44 @@ def check_neapolitan_color(image,center,band,label):
     else:
         assert g<145 and r>=b, f"{label} lost its cocoa band"
 
+def check_keyboard_wrapper(flavors,dimensions,keys):
+    # Sample the gutter beside the first key of all four rows at native HUD size.
+    # Both variants use the same coordinates. A corner flap or straight narrow
+    # stripe would expose chocolate at one or more of these points.
+    for layout in ("ansi","left","right"):
+        first_by_row={}
+        for _,_,x,y,_,_ in keys[layout]:
+            first_by_row[y]=min(x,first_by_row.get(y,x))
+        width,height=dimensions[layout]
+        size=(round(36*width),round(36*height))
+        assert .60<=first_by_row[min(first_by_row)]<=.75, f"{layout} sleeve allowance"
+        for flavor,bare in flavors:
+            with Image.open(ROOT/"Media"/(flavor+layouts[layout]+".tga")) as raw:
+                wrapped=raw.convert("RGBA").resize(size,Image.Resampling.LANCZOS)
+            with Image.open(ROOT/"Media"/(bare+layouts[layout]+".tga")) as raw:
+                chocolate=raw.convert("RGB").resize(size,Image.Resampling.LANCZOS)
+            with Image.open(ROOT/"Media"/(flavor+layouts[layout]+"Down.tga")) as raw:
+                press_mask=raw.getchannel("A").resize(size,Image.Resampling.LANCZOS)
+            difference=ImageChops.difference(wrapped.convert("RGB"),chocolate)
+            for y,x in first_by_row.items():
+                px,py=round(36*(x-.43)),round(36*(y+.63))
+                patch=(px-1,py-1,px+2,py+2)
+                assert wrapped.getchannel("A").crop(patch).getextrema()[0]>=250, f"{flavor}/{layout} detached wrapper"
+                assert max(ImageStat.Stat(difference.crop(patch)).mean)>10, f"{flavor}/{layout} missing wrapper beside row {y}"
+                # The exposed decorative square must never enter the active key's press overlay.
+                tip_x=round(36*(x-.15))
+                assert press_mask.crop((tip_x-1,py-1,tip_x+2,py+2)).getextrema()[1]<=5, f"{flavor}/{layout} decorative key presses"
+
 def check():
     dimensions, keys, flavors = {}, {}, {}
+    wrappers = []
     catalog = subprocess.check_output(["lua5.1", "-"], input=source, cwd=ROOT, text=True)
     for line in catalog.splitlines():
         kind, name, *rest = line.split()
         if kind == "layout":
             dimensions[name] = tuple(float(n) for n in rest)
+        elif kind == "wrapper":
+            wrappers.append((name,rest[0]))
         elif kind == "key":
             keys.setdefault(name, []).append((rest[0], rest[1], *(float(n) for n in rest[2:])))
         else:
@@ -109,6 +141,7 @@ def check():
         for prefix in (flavor, bare):
             for layout, basename in layouts.items():
                 width, height = dimensions[layout]
+                rows=sorted({k[3] for k in keys[layout]}) if layout!="tartarus" else None
                 for pressed in ("", "Down"):
                     name = prefix + basename + pressed
                     with Image.open(ROOT/"Media"/(name+".tga")) as raw:
@@ -116,7 +149,13 @@ def check():
                     for key, band, x, y, w, h in keys[layout]:
                         travel = min(w, h)*.068 if pressed else 0
                         center = (36*(x+w/2), 36*(y+h/2+travel)-1)
-                        if flavor=="Neapolitan": check_neapolitan_color(image,center,band,f"{name}/{key}")
+                        if flavor=="Neapolitan":
+                            if rows is not None: row=rows.index(y)
+                            elif key=="THUMB": row=1
+                            else: row=(int(key[1:])-1)//5
+                            expected=("Strawberry","Vanilla","Vanilla","Cocoa")[row]
+                            assert band==expected, f"{layout}/{key} has {band} print on {expected} chocolate"
+                            check_neapolitan_color(image,center,expected,f"{name}/{key}")
                         check_face(image, center, (36*w,36*h), base_inks if band=="Cocoa" else light_band_inks, f"{name}/{key}")
         caps = ["Keycap","PadKey"]
         if flavor=="Neapolitan": caps.extend(["StrawberryKeycap","VanillaKeycap"])
@@ -129,9 +168,10 @@ def check():
                     band={"StrawberryKeycap":"Strawberry","VanillaKeycap":"Vanilla"}.get(basename,"Cocoa")
                     check_neapolitan_color(image,(18,19 if pressed else 17),band,name)
                 check_face(image, (18,19 if pressed else 17), (36,36), light_band_inks if basename in ("StrawberryKeycap","VanillaKeycap") else base_inks, name)
+    check_keyboard_wrapper(wrappers,dimensions,keys)
     check_marshmallow_press()
     check_espresso_press()
-    print("Verified clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
+    print("Verified the continuous wrapper silhouette, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
 
 if __name__ == "__main__":
     check()

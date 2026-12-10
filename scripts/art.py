@@ -33,11 +33,10 @@ def chocolate_keycaps(folder,layouts,flavor):
     # Export keys-only views from the same renders so highlights, relief and
     # travel match the complete device. The alpha mask removes the housing.
     loose_caps=[
-            ("Keycap","ansi","5",.075,(128,128)),
-            ("PadKey","tartarus","K13",.17,(128,128)),
+            ("Keycap","ansi","V" if flavor=="Neapolitan" else "5",.075,(128,128)),
+            ("PadKey","tartarus","K18" if flavor=="Neapolitan" else "K13",.17,(128,128)),
             ("Roller","tartarus","WC",.14,(128,64))]
     if flavor=="Neapolitan":
-        loose_caps[0]=("Keycap","ansi","F",.075,(128,128))
         loose_caps.extend([("StrawberryKeycap","ansi","5",.075,(128,128)),
                            ("VanillaKeycap","ansi","T",.075,(128,128))])
     for name,device,control,radius,size in loose_caps:

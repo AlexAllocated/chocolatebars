@@ -101,7 +101,8 @@ for i,palette in ipairs(ui.themeOrder) do
     sameColor(tile(views[1],"W").arrow.tint,palette.lightKeySecondary)
     sameColor(tile(views[1],"1").legend.textColor,palette.lightKeyInk)
     local empty=tile(views[1],"G").legend
-    sameColor(empty.textColor,palette.keyInk)
+    sameColor(empty.textColor,palette.lightKeyInk)
+    sameColor(tile(views[1],"V").legend.textColor,palette.keyInk)
     local plain=palette.plainPrint
     assert(empty.outline==(plain and "" or "OUTLINE") and empty.fontSize==(plain and 12 or 11))
     local dx,dy=empty:GetShadowOffset()
@@ -131,7 +132,7 @@ for _,palette in ipairs(ui.themeOrder) do
     H.selectTheme(palette.id)
     local firstCap=palette.bandedKeys and "StrawberryKeycap" or "Keycap"
     local secondCap=palette.bandedKeys and "VanillaKeycap" or "Keycap"
-    for id,cap in pairs({K1=firstCap,K6=secondCap,THUMB=secondCap,K13="Keycap",PADN="PadKey",WC="Roller"}) do
+    for id,cap in pairs({K1=firstCap,K6=secondCap,THUMB=secondCap,K13=secondCap,K15=secondCap,K16="Keycap",K20="Keycap",PADN="PadKey",WC="Roller"}) do
         local control=tile(views[1],id)
         assert(control.cap.tex==ui.media..palette.artwork..cap)
         assert(control.pressedCap.tex==ui.media..palette.artwork..cap.."Down")

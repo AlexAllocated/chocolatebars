@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.2-dev
+
+- Neapolitan has a strawberry top row, two vanilla middle rows, and a cocoa bottom row.
+- Cookies & Cream now uses white chocolate with dark biscuit pieces on the edges and cocoa lettering.
+- The full keyboard and both halves now have a full-height sleeve on the left. The silver tear follows the stagger and exposes partial chocolate squares molded under the wrapper. These pieces are decorative.
+
 ## 0.5.1-dev
 
 - Added Ube White Chocolate, Chocolate-Dipped Pretzel, Neapolitan, Espresso Truffle, Peppermint Bark and Toasted Coconut to all keyboard layouts and Tartarus.

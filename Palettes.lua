@@ -33,9 +33,9 @@ local presets = {
         colors={"2c2017","493222","87623e","fff1d6","dfc5a4","ffbe78","f1dc94"},
         print={"281710","301d0f","332011"}, description="Smooth peanut butter centers in fluted chocolate cups, with an orange wrapper."},
     {id="cookiescream", name="Cookies & Cream", artwork="CookiesCream", plainPrint=true,
-        swatches={"484240","5485a5"},
+        swatches={"d4cfc9","5485a5"},
         colors={"1d222a","303845","58697c","f5f1e9","c5cfd9","adcff2","ead6b8"},
-        print={"fff3d9","fff5e5","e5f4ff"}, description="Dark cocoa wafers with a thin vanilla filling and cream lettering. The wrapper is blue."},
+        print={"302326","382129","28262c"}, description="Vanilla-white chocolate with dark biscuit pieces tucked into the edges. The smooth centers carry cocoa lettering, with a blue wrapper and silver foil."},
     {id="caramel", name="Caramel Chocolate", artwork="Caramel",
         swatches={"724424","bb8750"},
         colors={"2b1a16","473029","805a43","fff2db","dec0a6","f4bb64","ffc99b"},
@@ -91,7 +91,7 @@ local presets = {
     {id="neapolitan", name="Neapolitan", artwork="Neapolitan", plainPrint=true, bandedKeys=true,
         swatches={"d8b1b9","8caba8"},
         colors={"292028","43343b","7a6570","fff4e8","dfced2","ffc4cf","c9eadb"},
-        print={"fff9eb","fffcf1","fff7e9"}, description="Bands of strawberry, vanilla and cocoa run across the device. The lettering changes with each band, even on loose keys."},
+        print={"fff9eb","fffcf1","fff7e9"}, description="Strawberry on top, two vanilla rows in the middle and cocoa on the bottom. The lettering changes with each band, even on loose keys."},
     {id="espresso", name="Espresso Truffle", artwork="Espresso", plainPrint=true,
         swatches={"52504b","ba7246"},
         colors={"211b1c","382b29","6b5145","fff2df","dbc5ae","edb88d","f5d7a8"},
@@ -141,8 +141,8 @@ end
 -- Shared by the renderer, loose keycaps and legends. Unlisted controls are cocoa.
 local iceCreamBands={THUMB="Vanilla"}
 for key in ("1234567890"):gmatch(".") do iceCreamBands[key]="Strawberry" end
-for key in ("QWERTYUIOP"):gmatch(".") do iceCreamBands[key]="Vanilla" end
-for i=1,10 do iceCreamBands["K"..i]=i<=5 and "Strawberry" or "Vanilla" end
+for key in ("QWERTYUIOPASDFGHJKL"):gmatch(".") do iceCreamBands[key]="Vanilla" end
+for i=1,15 do iceCreamBands["K"..i]=i<=5 and "Strawberry" or "Vanilla" end
 function ui.keyBand(id) return iceCreamBands[id] end
 
 local defaultPalette = ui.themes.chocolate

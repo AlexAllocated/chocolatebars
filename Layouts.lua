@@ -22,6 +22,7 @@ local typingRows = {
 local function keyboardLayout(id, name, side)
     local keys, minX, maxX = {}, math.huge, 0
     local padding = 0.2
+    local sleeveWidth = 0.48
     for row, line in ipairs(typingRows) do
         for col = 1, #line.keys do
             local hand = col <= 5 and "left" or "right"
@@ -33,9 +34,9 @@ local function keyboardLayout(id, name, side)
             end
         end
     end
-    for _, k in ipairs(keys) do k.x = k.x - minX + padding end
+    for _, k in ipairs(keys) do k.x = k.x - minX + padding + sleeveWidth end
     H.layouts[id] = {name=name, family="keyboard", keys=keys,
-        width=maxX-minX+2*padding, height=#typingRows-gap+2*padding}
+        width=maxX-minX+2*padding+sleeveWidth, height=#typingRows-gap+2*padding}
 end
 keyboardLayout("ansi","Full ANSI keyboard")
 keyboardLayout("left","Left-hand keyboard","left")
