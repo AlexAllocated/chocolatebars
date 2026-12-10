@@ -90,7 +90,7 @@ for _,layout in ipairs(H.layoutOrder) do
         if E.viewLayerChoice:IsVisible() then menu(E.viewLayerChoice) end
     end
 end
-menu(E.theme); menu(E.wrapper); menu(E.scope)
+menu(E.theme); menu(E.layerFlavor); menu(E.layerWrapper); menu(E.wrapper); menu(E.scope)
 assert(hover(E.palm):find("Select Tartarus",1,true))
 click(E.enabled); assert(not E.nativeBars:IsEnabled() and hover(E.nativeBars):find("Enable ChocolateBars HUD",1,true))
 click(E.enabled)

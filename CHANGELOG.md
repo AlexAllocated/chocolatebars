@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0-dev
+
+- Added S'mores, Honeycomb Crunch, Ruby Chocolate, Pistachio Praline, Chocolate Wafer, Birthday Cake and Red Velvet to every device layout, including wrapped, unwrapped and individual keycaps.
+- The S'mores marshmallow seam compresses when a key is pressed. Honeycomb pockets and birthday sprinkles sit outside the letter area.
+- The Flavor picker shows all sixteen choices in two columns.
+- Each layer can independently inherit or override its flavor and wrapper. Separate views display their own choices simultaneously, and the changing view switches both when you hold or release modifiers. The Controls diagram previews the selected layer.
+
 ## 0.4.2-dev
 
 - Clicking a key now depresses it on the HUD and in the Controls diagram, including empty keys and keys on inactive visible layers.

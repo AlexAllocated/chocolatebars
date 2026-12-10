@@ -81,12 +81,12 @@ local E=H.editor
 assert(not E.controlSelectors:IsVisible() and E.viewLayerChoice:IsVisible() and E.visible:IsVisible())
 assert(E.bg:GetParent()==E.mode:GetParent() and E.visible:GetParent()~=E.bg:GetParent())
 -- Check the actual hitboxes and sibling labels, including the opacity slider.
-local function checkGlobalLayout()
-    local panel=E.scope:GetParent()
+local function checkPanelLayout(panel)
     local children={}
     for _,region in ipairs(env.all) do
         if region:GetParent()==panel and region:IsVisible() then
-            local _,x,offsetY=unpack(region.point)
+            local point=region.point
+            local x,offsetY=point[#point-1],point[#point]
             local y=-offsetY
             local right,bottom=x+region:GetWidth(),y+region:GetHeight()
             assert(x>=0 and y>=0 and right<=panel:GetWidth() and bottom<=panel:GetHeight())
@@ -97,12 +97,13 @@ local function checkGlobalLayout()
         if a.region.kind=="Button" or a.region.kind=="Slider" then
             for _,b in ipairs(children) do
                 assert(a==b or a.right<=b.x or b.right<=a.x or a.bottom<=b.y or b.bottom<=a.y,
-                    "Global Appearance control overlaps "..(b.region.text or b.region.kind))
+                     "Appearance control overlaps "..(b.region.text or b.region.kind))
             end
         end
     end
 end
-checkGlobalLayout()
+checkPanelLayout(E.scope:GetParent())
+checkPanelLayout(E.layerWrapper:GetParent())
 local function menuChoice(button,index)
     press(button); press(E.menuRows[index])
 end
@@ -122,9 +123,10 @@ assert(not E.palm.enabled and E.viewLayerChoice.caption:GetText()=="Shift")
 press(E.controlTab)
 assert(E.controlSelectors:IsVisible() and not E.art.shell:IsShown() and not E.keys[1].baked)
 press(E.appearanceTab); menuChoice(E.appearanceDevice,2); menuChoice(E.mode,1)
-checkGlobalLayout()
-assert(not E.viewLayerChoice:IsVisible() and not E.visible:IsVisible() and E.sharedViewHint:IsVisible())
-assert(not tile("1",1).baked and E.viewTitle:GetText()=="Shared view settings")
+checkPanelLayout(E.scope:GetParent())
+checkPanelLayout(E.layerWrapper:GetParent())
+assert(E.viewLayerChoice:IsVisible() and E.layerFlavor:IsVisible() and not E.visible:IsVisible() and E.sharedViewHint:IsVisible())
+assert(not tile("1",1).baked and E.viewTitle:GetText()=="Layer settings")
 assert(E.bg.switch.tex==H.ui.media.."ToggleOff")
 press(E.bg); assert(H.db.artwork and tile("1",1).baked)
 menuChoice(E.mode,2); menuChoice(E.appearanceDevice,1); menuChoice(E.viewLayerChoice,1)

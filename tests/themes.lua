@@ -22,7 +22,8 @@ local function readable(palette,fg,bg)
     assert((math.max(a,b)+.05)/(math.min(a,b)+.05)>=4.5, palette.name.." "..fg.." on "..bg)
 end
 
-local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butter Chocolate","Cookies & Cream","Caramel Chocolate","Mint Chocolate","Chocolate Orange","Chocolate Cherry"}
+local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butter Chocolate","Cookies & Cream","Caramel Chocolate","Mint Chocolate","Chocolate Orange","Chocolate Cherry",
+    "S'mores","Honeycomb Crunch","Ruby Chocolate","Pistachio Praline","Chocolate Wafer","Birthday Cake","Red Velvet"}
 assert(ui.palette.name==flavors[1] and ui.themeOrder[1]==ui.palette and #ui.themeOrder==#flavors)
 for i,palette in ipairs(ui.themeOrder) do
     assert(palette.name==flavors[i])
@@ -69,6 +70,8 @@ for i,palette in ipairs(ui.themeOrder) do
     click(E.theme)
     local row=E.menuRows[i]
     assert(row.caption:GetText()==palette.name)
+    assert(row.point[2]==(i<=8 and 4 or 256) and row.point[3]==-4-((i-1)%8)*27)
+    assert(E.menuBox:GetHeight()==224 and E.menuBox:GetWidth()==504)
     sameColor(row.swatches.chocolateColor.color,palette.chocolateColor)
     sameColor(row.swatches.wrapperColor.color,palette.wrapperColor)
     sameColor(row.swatches.accent.color,palette.accent)
@@ -114,6 +117,8 @@ env.combat=false
 click(E.theme); click(E.menuRows[1])
 click(E.appearanceDevice)
 assert(not E.menuRows[1].swatches.accent:IsShown())
+assert(E.menuBox:GetWidth()==218 and E.menuRows[2].point[2]==4 and E.menuRows[2].point[3]==-31)
+assert(not E.menuRows[#flavors]:IsShown())
 click(E.menuRows[1])
 assert(H.db.layout=="tartarus" and ui.palette==ui.themes.chocolate)
 click(E.bg); click(E.controlTab)
@@ -154,4 +159,4 @@ for _,palette in ipairs(ui.themeOrder) do
         assert(restored.theme==palette.id and restored.wrapped==wrapped and ui.palette==palette)
     end
 end
-print("Passed nine chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")
+print("Passed sixteen chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")

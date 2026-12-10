@@ -28,7 +28,7 @@ function ui.surfaceFrame(f,color)
     ui.paint(f,"SetBackdropColor",color or "deep"); ui.paint(f,"SetBackdropBorderColor","line")
 end
 function ui.tooltipLine(text,role,wrap)
-    local color=ui.palette[role]
+    local color=ui.paletteFor(GameTooltip:GetOwner())[role]
     GameTooltip:AddLine(text,color[1],color[2],color[3],wrap)
 end
 -- Keep Blizzard's tooltip tied to the hovered control, even when a dropdown

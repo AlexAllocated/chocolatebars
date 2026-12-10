@@ -52,6 +52,34 @@ local presets = {
         swatches={"6f4f55","ae4053"},
         colors={"2a1920","432a34","805263","fff0e9","dec0c7","ffbbc7","ffdbcd"},
         print={"fff9f8","fffaf5","fff8fc"}, description="Heart-shaped chocolate bonbons with a ruby cherry filling and a deep cherry-red wrapper."},
+    {id="smores", name="S'mores", artwork="Smores", plainPrint=true,
+        swatches={"6c534a","617c9b"},
+        colors={"252029","3b333d","735a54","fff4e3","dfcbb8","f2c493","c6d7f3"},
+        print={"fffaf0","fffdf3","fff8eb"}, description="Milk chocolate and toasted marshmallow on a graham cracker. Press a key to squash the marshmallow seam."},
+    {id="honeycomb", name="Honeycomb Crunch", artwork="Honeycomb", plainPrint=true,
+        swatches={"584e49","c29b5a"},
+        colors={"272017","423222","856638","fff5de","dfcfb1","ffce79","f5e4aa"},
+        print={"fff5dd","fffae9","fff4d8"}, description="Dark chocolate with a snapped corner revealing amber honeycomb pockets and a honey-gold wrapper."},
+    {id="ruby", name="Ruby Chocolate", artwork="Ruby", plainPrint=true,
+        swatches={"d4b4bc","98547c"},
+        colors={"2b1c27","472f3c","81576d","fff0f1","e1c6d1","f8b8cc","f2dbb8"},
+        print={"33162b","40152f","391b32"}, description="Faceted dusty-rose chocolate with a broad satin bevel, plum lettering and a mulberry wrapper."},
+    {id="pistachio", name="Pistachio Praline", artwork="Pistachio", plainPrint=true,
+        swatches={"c2caaf","979760"},
+        colors={"24271c","373e2b","69764d","f5f3de","d5d8be","d4e7a2","f1d69f"},
+        print={"212518","283019","252819"}, description="Smooth pistachio-green pralines with espresso lettering, a toasted nut rim and an olive wrapper."},
+    {id="wafer", name="Chocolate Wafer", artwork="Wafer", plainPrint=true,
+        swatches={"6b564e","768ea5"},
+        colors={"20242b","333b45","607180","f6f2ec","cbd3db","b5d5ef","edcc9e"},
+        print={"fffaf2","fffcf6","fff9ef"}, description="A cocoa top over two crisp wafer stripes. The Tartarus palm rest carries a waffle imprint, including on the wrapper."},
+    {id="birthdaycake", name="Birthday Cake", artwork="BirthdayCake", plainPrint=true,
+        swatches={"d9d5ce","9589ba"},
+        colors={"292135","42334f","76638c","fff3ec","dfcce5","e2c1fa","abe4e0"},
+        print={"302039","34213f","252c3b"}, description="Vanilla-frosted chocolate with colorful sprinkles on the key edges and lilac wrapper."},
+    {id="redvelvet", name="Red Velvet", artwork="RedVelvet", plainPrint=true,
+        swatches={"8c4a53","c5b7a9"},
+        colors={"2c1920","452a32","845762","fff1e4","e2c9bc","f5b9b5","f5dfbe"},
+        print={"fffbef","fffcf4","fff9ed"}, description="Crimson cocoa cake squares with cream-cheese frosting along the cut edge and an ivory wrapper."},
 }
 local roles = {"deep", "surface", "line", "ink", "muted", "accent", "secondary"}
 for _, row in ipairs(presets) do
@@ -85,47 +113,112 @@ end
 local defaultPalette = ui.themes.chocolate
 ui.palette = defaultPalette
 
--- Remember the current role of each decorative region, including hover and selected states.
--- A palette switch repaints existing widgets without rebuilding secure buttons or their bindings.
-local regions = {SetTextColor = {}, SetVertexColor = {}, SetColorTexture = {}, SetBackdropColor = {}, SetBackdropBorderColor = {}}
-function ui.paint(region, method, role)
-    regions[method][region] = role
-    region[method](region, unpack(ui.palette[role]))
+-- Settings use the global palette. Each HUD root and the Controls diagram
+-- own their decorative regions so different layers can render simultaneously.
+local function themeGroup(palette,wrapped)
+    return {palette=palette,wrapped=wrapped,art={},colors={}}
+end
+local global=themeGroup(defaultPalette,true)
+local owners,devices={},{}
+local function groupFor(region)
+    if not region then return global end
+    if not owners[region] then owners[region]=groupFor(region:GetParent()) end
+    return owners[region]
 end
 
-function ui.tintHardware(texture, role)
-    ui.paint(texture, "SetVertexColor", role)
+function ui.registerDevice(root)
+    local group=themeGroup(ui.palette,global.wrapped)
+    owners[root]=group
+    devices[#devices+1]=group
 end
 
--- Pressed sheets are cropped from the matching device. Loose caps depend only on flavor.
-local artwork = {}
-local devicePrefix = defaultPalette.artwork
-function ui.setHardwareTexture(texture, name, kind)
-    artwork[texture] = artwork[texture] or {}
-    local source = artwork[texture]
-    source.name, source.loose = name, kind == "keycaps"
-    texture:SetTexture(ui.media..(source.loose and ui.palette.artwork or devicePrefix)..name)
+function ui.paletteFor(region)
+    return groupFor(region).palette
+end
+
+function ui.paint(region,method,role)
+    local group=groupFor(region)
+    if not group.colors[method] then group.colors[method]={} end
+    group.colors[method][region]=role
+    region[method](region,unpack(group.palette[role]))
+end
+
+function ui.tintHardware(texture,role)
+    ui.paint(texture,"SetVertexColor",role)
+end
+
+local function prefix(palette,wrapped,loose)
+    return (loose or wrapped) and palette.artwork or palette.bare
+end
+
+function ui.setHardwareTexture(texture,name,kind)
+    local group=groupFor(texture)
+    local source=group.art[texture] or {}
+    source.name,source.loose=name,kind=="keycaps"
+    group.art[texture]=source
+    texture:SetTexture(ui.media..prefix(group.palette,group.wrapped,source.loose)..name)
+end
+
+local function repaint(group,palette,wrapped)
+    local changed=group.palette~=palette
+    if not changed and group.wrapped==wrapped then return false end
+    group.palette,group.wrapped=palette,wrapped
+    for texture,source in pairs(group.art) do
+        if changed or not source.loose then
+            texture:SetTexture(ui.media..prefix(palette,wrapped,source.loose)..source.name)
+        end
+    end
+    if changed then
+        for method,widgets in pairs(group.colors) do
+            for widget,role in pairs(widgets) do widget[method](widget,unpack(palette[role])) end
+        end
+    end
+    return changed
+end
+
+local function repaintDevice(group)
+    local layer=group.layer
+    local palette=ui.themes[H.db.layerThemes[layer]] or ui.palette
+    local wrapped=H.db.layerWrappers[layer]
+    if wrapped==nil then wrapped=H.db.wrapped end
+    return repaint(group,palette,wrapped)
+end
+
+function ui.showDeviceLayer(root,layer)
+    local group=owners[root]
+    group.layer=layer
+    repaintDevice(group)
+end
+
+local function refreshThemes()
+    local changed=repaint(global,ui.palette,H.db.wrapped)
+    for _,group in ipairs(devices) do
+        changed=repaintDevice(group) or changed
+    end
+    if changed and H.refreshKeyFonts then H.refreshKeyFonts() end
 end
 
 function H.selectTheme(id)
-    local palette = ui.themes[id] or defaultPalette
-    local prefix = H.db.wrapped and palette.artwork or palette.bare
-    local changed = palette ~= ui.palette
-    H.db.theme = palette.id
-    if not changed and prefix == devicePrefix then return end
-    devicePrefix = prefix
-    for texture, source in pairs(artwork) do
-        if changed or not source.loose then
-            texture:SetTexture(ui.media..(source.loose and palette.artwork or prefix)..source.name)
-        end
+    ui.palette=ui.themes[id] or defaultPalette
+    H.db.theme=ui.palette.id
+    refreshThemes()
+end
+
+function H.selectLayerTheme(layer,id)
+    if not H.layers[layer] or (id and not ui.themes[id]) then return end
+    H.db.layerThemes[layer]=id
+    refreshThemes()
+end
+
+function H.selectWrapper(wrapped,layer)
+    if wrapped~=nil and type(wrapped)~="boolean" then return end
+    if layer then
+        if not H.layers[layer] then return end
+        H.db.layerWrappers[layer]=wrapped
+    elseif wrapped~=nil then
+        H.db.wrapped=wrapped
+    else
+        return
     end
-    ui.palette = palette
-    if changed then
-        if H.refreshKeyFonts then H.refreshKeyFonts() end
-        for method, widgets in pairs(regions) do
-            for widget, role in pairs(widgets) do
-                widget[method](widget, unpack(palette[role]))
-            end
-        end
-    end
+    refreshThemes()
 end

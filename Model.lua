@@ -58,6 +58,14 @@ function H.openDB(account, character)
         tableAt(tableAt(account,"inputs"),family)
         tableAt(tableAt(character,"assignments"),family)
     end
+    local layerThemes=tableAt(account,"layerThemes")
+    for layer,id in pairs(layerThemes) do
+        if not H.layers[layer] or not H.ui.themes[id] then layerThemes[layer]=nil end
+    end
+    local layerWrappers=tableAt(account,"layerWrappers")
+    for layer,wrapped in pairs(layerWrappers) do
+        if not H.layers[layer] or type(wrapped)~="boolean" then layerWrappers[layer]=nil end
+    end
     tableAt(account,"views")
     migrateArtwork(account)
     if type(account.wrapped) ~= "boolean" then

@@ -97,7 +97,7 @@ local function themeSwatches(button,palette)
     end
 end
 
-local function menu(button,items)
+local function menu(button,items,columns)
     closePopup()
     if not E.popup then
         E.popup=CreateFrame("Button",nil,E.body); E.popup:SetAllPoints(); E.popup:SetFrameLevel(E.body:GetFrameLevel()+45)
@@ -107,12 +107,15 @@ local function menu(button,items)
     end
     local box=E.menuBox
     box:ClearAllPoints()
-    local h=#items*27+8
+    columns=columns or 1
+    local rows=math.ceil(#items/columns)
+    local h=rows*27+8
+    local side=(button==E.layerFlavor or button==E.layerWrapper) and "RIGHT" or "LEFT"
     if button:GetBottom() and E.body:GetBottom() and button:GetBottom()-E.body:GetBottom()<h then
-        box:SetPoint("BOTTOMLEFT",button,"TOPLEFT",0,3)
-    else box:SetPoint("TOPLEFT",button,"BOTTOMLEFT",0,-3) end
+        box:SetPoint("BOTTOM"..side,button,"TOP"..side,0,3)
+    else box:SetPoint("TOP"..side,button,"BOTTOM"..side,0,-3) end
     local width=items[1] and items[1].palette and 252 or 218
-    box:SetSize(width,h)
+    box:SetSize(width*columns,h)
     for i,item in ipairs(items) do
         local b=E.menuRows[i]
         if not b then
@@ -120,6 +123,8 @@ local function menu(button,items)
             E.menuRows[i]=b
         end
         b:Label(item[1]); b.pick=item[2]; b:Tone(item[3]); ui.help(b,nil,item.help); b:Show()
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT",4+math.floor((i-1)/rows)*width,-4-((i-1)%rows)*27)
         b:SetWidth(width-8)
         b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",6,0)
         b.caption:SetPoint("BOTTOMRIGHT",item.palette and -52 or -6,0)
@@ -131,11 +136,37 @@ local function menu(button,items)
 end
 local function themeMenu(button)
     local items={}
+    local layer=button==E.layerFlavor and E.layer or nil
+    local selectedID=H.db.theme
+    if layer then
+        selectedID=H.db.layerThemes[layer]
+        items[1]={"Use global flavor",function() H.selectLayerTheme(layer,nil); refresh() end,
+            selectedID==nil,palette=ui.palette,help="Follow the global Flavor setting, including future changes. Currently "..ui.palette.name.."."}
+    end
     for _,palette in ipairs(ui.themeOrder) do
         items[#items+1]={palette.name,function()
-            H.selectTheme(palette.id); refresh()
-        end,palette.id==H.db.theme,palette=palette,
-            help=palette.description.." Applies to every device and layer. Choose Wrapper separately."}
+            if layer then H.selectLayerTheme(layer,palette.id) else H.selectTheme(palette.id) end
+            refresh()
+        end,palette.id==selectedID,palette=palette,
+            help=palette.description..(layer and (" Use on the "..H.layers[layer].name.." layer across devices and characters.")
+                or " Applies to settings and layers using the global flavor. Choose Wrapper separately.")}
+    end
+    menu(button,items,#items>10 and 2 or 1)
+end
+local function wrapperMenu(button)
+    local layer=button==E.layerWrapper and E.layer or nil
+    local selected=H.db.wrapped
+    local items={}
+    if layer then
+        selected=H.db.layerWrappers[layer]
+        items[1]={"Use global wrapper",function() H.selectWrapper(nil,layer); refresh() end,
+            selected==nil,help="Follow the global Wrapper setting, including future changes. Currently "..(H.db.wrapped and "Wrapped." or "Unwrapped.")}
+    end
+    for _,wrapped in ipairs({true,false}) do
+        items[#items+1]={wrapped and "Wrapped" or "Unwrapped",function()
+            H.selectWrapper(wrapped,layer); refresh()
+        end,selected==wrapped,help=wrapped and "Show the selected flavor's paper and foil on the device body."
+            or "Show the bare chocolate slab and matching Tartarus palm rest."}
     end
     menu(button,items)
 end
@@ -153,7 +184,7 @@ local function layerMenu(b)
     local items={}
     for n,l in ipairs(H.layers) do
         local gesture=n==1 and "when no modifier is held" or ("while holding "..l.name)
-        local purpose=E.tab=="appearance" and "Adjust the visibility, size and opacity of this layer's separate HUD."
+        local purpose=E.tab=="appearance" and "Choose its flavor and wrapper overrides. In Separate layers you can also adjust its visibility, size and opacity."
             or "Select a control on the diagram to edit its assignment on this layer."
         items[#items+1]={l.name,function() E.layer=n; E.confirm=nil; say(""); refresh() end,n==E.layer,
             help="This layer is active "..gesture..". "..purpose}
@@ -352,6 +383,7 @@ local function updateCanvas(layout,inputs,records,stance)
     local deviceHeight=H.deviceHeight(layout)
     local units=math.min((width-22)/layout.width,(height-18)/deviceHeight)
     E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER"); E.deck:SetSize(layout.width*units,deviceHeight*units)
+    ui.showDeviceLayer(E.deck,E.layer)
     H.deviceArt(E.deck,E.art,layout,units)
     for i,k in ipairs(layout.keys) do
         local b=E.keys[i]
@@ -427,8 +459,8 @@ end
 local function buildAppearance()
     local f=E.appearance
     local global=ui.box(f,0,0,348,366,"deep")
-    local layer=ui.box(f,358,0,346,244,"deep")
-    local positions=ui.box(f,358,254,346,112,"deep")
+    local layer=ui.box(f,358,0,346,262,"deep")
+    local positions=ui.box(f,358,272,346,94,"deep")
     ui.text(global,16,8,316,32,18,"accent","Global settings")
     local nextY=41
     local function reserveRow(height,gap)
@@ -444,19 +476,10 @@ local function buildAppearance()
         ui.helpLabel(label,button)
         return ui.help(button,title,help)
     end
-    E.theme=dropdownRow("Flavor",themeMenu,"Choose the chocolate used for the device body and loose keycaps. Highlights and settings use matching colors. Your flavor applies immediately to every character, device and layer.")
+    E.theme=dropdownRow("Flavor",themeMenu,"Choose the default chocolate for every character and device. Settings and layers set to Use global flavor follow this choice. You can give an individual layer its own flavor in Layer settings.")
     E.theme.caption:ClearAllPoints(); E.theme.caption:SetPoint("TOPLEFT",8,0); E.theme.caption:SetPoint("BOTTOMRIGHT",-24,0)
     E.theme.caption:SetJustifyH("LEFT")
-    E.wrapper=dropdownRow("Wrapper",function(button)
-        local items={}
-        for _,wrapped in ipairs({true,false}) do
-            items[#items+1]={wrapped and "Wrapped" or "Unwrapped",function()
-                H.db.wrapped=wrapped; H.selectTheme(H.db.theme); refresh()
-            end,H.db.wrapped==wrapped,help=wrapped and "Show the flavor's torn paper and foil on the device body."
-                or "Show the bare chocolate slab and a matching chocolate Tartarus palm rest."}
-        end
-        menu(button,items)
-    end,"Choose whether the chocolate is wrapped or bare on every device, layer and character. This choice carries between flavors. With Device artwork off, only the keycaps are visible and your wrapper choice is saved.")
+    E.wrapper=dropdownRow("Wrapper",wrapperMenu,"Choose the default wrapper for every character and device. Layers set to Use global wrapper follow this choice. With Device artwork off, only the keycaps are visible and your wrapper choice is saved.")
     E.appearanceDevice=dropdownRow("Device",deviceMenu,deviceHelp)
     E.mode=dropdownRow("Layer display",function(b)
         menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end,H.db.mode=="dynamic",help=modeHelp.dynamic},
@@ -493,12 +516,20 @@ local function buildAppearance()
     end)
 
     E.viewTitle=ui.text(layer,16,8,314,32,18,"accent")
-    E.viewLayerLabel=ui.text(layer,16,48,105,28,14,"ink","Layer")
-    E.viewLayerChoice=ui.button(layer,130,48,200,28,"",layerMenu,"dropdown")
-    ui.help(E.viewLayerChoice,"Layer","Choose which separate HUD to adjust. Show this layer, View size and View opacity apply to the layer selected here.")
+    E.viewLayerLabel=ui.text(layer,16,40,104,25,14,"ink","Layer")
+    E.viewLayerChoice=ui.button(layer,131,40,199,25,"",layerMenu,"dropdown")
+    ui.help(E.viewLayerChoice,"Layer","Select Base or a modifier combination to edit its flavor and wrapper. In Separate layers, the visibility, size and opacity controls also apply to the selected layer.")
     ui.helpLabel(E.viewLayerLabel,E.viewLayerChoice)
-    E.sharedViewHint=ui.text(layer,16,48,314,28,13,"muted","One changing view for all modifier layers.")
-    E.visible=toggleRow(layer,84,"Show this layer",function()
+    local function layerChoice(y,title,choose,help)
+        local label=ui.text(layer,16,y,112,25,13,"ink",title)
+        local button=ui.button(layer,131,y,199,25,"",choose,"dropdown")
+        ui.helpLabel(label,button)
+        return ui.help(button,title,help)
+    end
+    E.layerFlavor=layerChoice(67,"Flavor override",themeMenu,"Choose a flavor for this layer on every device and character. Separate HUDs show their own flavors. The changing HUD switches flavor with your modifiers. Use global flavor follows the global setting.")
+    E.layerWrapper=layerChoice(94,"Wrapper override",wrapperMenu,"Choose Wrapped or Unwrapped for this layer, independently of its flavor. Use global wrapper follows the global setting. The changing HUD switches wrappers with your modifiers. Turning off Device artwork hides the wrapper and preserves this choice.")
+    E.sharedViewHint=ui.text(layer,16,121,314,28,13,"muted","Size and opacity are shared by all layers.")
+    E.visible=toggleRow(layer,121,"Show this layer",function()
         local _,p=view(); p.shown[E.layer]=not p.shown[E.layer]; saved(true)
     end,"Display the selected layer as its own HUD. Hiding it keeps its assignments usable from the device, but spells on the hidden view no longer count as visible in the spellbook.")
     E.viewSliders=CreateFrame("Frame",nil,layer)
@@ -519,10 +550,10 @@ local function buildAppearance()
                 local text="Dim separate HUD layers when their modifier combination is inactive. 20% makes them faint and 100% keeps their normal opacity. The active layer keeps its View opacity."
                 return H.db.mode=="fixed" and text or text.." Choose Separate layers under Layer display to see this effect."
             end)}
-    ui.text(positions,16,7,314,28,17,"accent","Edit Mode layout")
-    ui.text(positions,16,37,314,23,12,"muted","Positions for this device in the current profile.")
-    ui.button(positions,16,68,169,30,"Move in Edit Mode",function() H.openEditMode() end,"primary","Open Blizzard Edit Mode outside combat. Select and drag a ChocolateBars view to move it, or use its Size buttons. Position and size are saved with the active Edit Mode profile.")
-    ui.button(positions,194,68,136,30,"Reset positions",function() H.resetEditPositions(); saved(true) end,nil,"Immediately return the changing view and every separate layer of this device to their default positions in the current Edit Mode profile. Their sizes and key mappings are preserved.")
+    ui.text(positions,16,4,314,26,17,"accent","Edit Mode layout")
+    ui.text(positions,16,30,314,19,12,"muted","Positions for this device in the current profile.")
+    ui.button(positions,16,54,169,29,"Move in Edit Mode",function() H.openEditMode() end,"primary","Open Blizzard Edit Mode outside combat. Select and drag a ChocolateBars view to move it, or use its Size buttons. Position and size are saved with the active Edit Mode profile.")
+    ui.button(positions,194,54,136,29,"Reset positions",function() H.resetEditPositions(); saved(true) end,nil,"Immediately return the changing view and every separate layer of this device to their default positions in the current Edit Mode profile. Their sizes and key mappings are preserved.")
 end
 local function build(panel)
     local root=CreateFrame("Frame",nil,panel); E.body=root; E.frame=panel
@@ -551,7 +582,7 @@ local function build(panel)
     E.canvas=ui.box(E.controls,0,0,408,295,"deep")
     H.registerDragSurface(E.canvas)
     E.canvasArt=ui.image(E.canvas,"Panel",0,0,408,295,"BACKGROUND"); E.canvasArt:SetAlpha(.10)
-    E.deck=CreateFrame("Frame",nil,E.canvas); E.art=H.makeDeviceArt(E.deck)
+    E.deck=CreateFrame("Frame",nil,E.canvas); ui.registerDevice(E.deck); E.art=H.makeDeviceArt(E.deck)
     E.inspector=ui.box(E.controls,420,0,284,295,"deep")
     E.keyTitle=ui.text(E.inspector,14,10,175,31,20,"accent")
     E.more=ui.button(E.inspector,190,12,82,25,"Options",more,"quiet","Manage the selected key. Available actions depend on its assignment and stance. Open this menu to copy, move, swap, remove, reset or choose its temporary vehicle slot.")
@@ -655,11 +686,15 @@ refresh=function()
         E.appearanceDevice:Label(layout.name)
         E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"])
         E.mode:Label(fixed and "Separate layers" or "Changing device")
-        E.viewTitle:SetText(fixed and "Layer settings" or "Shared view settings")
-        E.sharedViewHint:SetShown(not fixed); E.viewLayerLabel:SetShown(fixed); E.viewLayerChoice:SetShown(fixed)
+        E.viewTitle:SetText("Layer settings")
+        E.sharedViewHint:SetShown(not fixed)
+        local override=ui.themes[H.db.layerThemes[E.layer]]
+        E.layerFlavor:Label(override and override.name or "Use global flavor")
+        local wrapper=H.db.layerWrappers[E.layer]
+        E.layerWrapper:Label(wrapper==nil and "Use global wrapper" or (wrapper and "Wrapped" or "Unwrapped"))
         E.viewLayerChoice:Label(H.layers[E.layer].name)
         E.visible:SetShown(fixed); ui.toggle(E.visible,p.shown[E.layer],true)
-        anchor(E.viewSliders,E.viewSliders:GetParent(),0,fixed and 126 or 91,346,106)
+        anchor(E.viewSliders,E.viewSliders:GetParent(),0,153,346,106)
         ui.toggle(E.bg,H.db.artwork,true)
         local canShowPalm=layout.family=="tartarus" and H.db.artwork
         E.palm:SetEnabled(canShowPalm); ui.toggle(E.palm,H.db.palm,canShowPalm)

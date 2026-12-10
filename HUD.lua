@@ -201,9 +201,10 @@ end
 
 local function updateKeyFonts(b)
     if not b.legendSize then return end
-    local plain=ui.palette.plainPrint and not b.legendPlate:IsShown()
+    local palette=ui.paletteFor(b)
+    local plain=palette.plainPrint and not b.legendPlate:IsShown()
     printFont(b.legend,b.legendSize+(plain and 1 or 0),plain)
-    printFont(b.symbol,12,ui.palette.plainPrint)
+    printFont(b.symbol,12,palette.plainPrint)
 end
 
 function H.refreshKeyFonts()
@@ -308,6 +309,7 @@ local function makeView()
     local root = CreateFrame("Frame",nil,UIParent)
     root:SetClampedToScreen(true)
     root:SetFrameStrata("MEDIUM")
+    ui.registerDevice(root)
     H.registerDragSurface(root)
     local v = {root=root, tiles={}}
     local deck = CreateFrame("Frame",nil,root)
@@ -364,6 +366,7 @@ function H.refreshHUD(force)
     for _,v in ipairs(views) do
         if v.root:IsShown() then
             local layer=v.fixed or active
+            ui.showDeviceLayer(v.root,layer)
             local stance=layer==1 and currentStance or 0
             local isActive=layer==active
             if isActive then activeView=v end
@@ -397,6 +400,7 @@ end
 local function setupView(v,layout,s,fixed,pressInputs)
     local root,deck=v.root,v.deck
     v.settings,v.fixed=s,fixed
+    ui.showDeviceLayer(root,fixed or H.layerNow())
     local height=H.deviceHeight(layout)
     deck:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+20)

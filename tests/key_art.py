@@ -45,6 +45,22 @@ def check_face(image, center, size, inks, label):
         contrast = min(ratio(ink, lower), ratio(ink, upper)) if ink < lower or ink > upper else 1
         assert contrast >= 4.5, f"{label} has {contrast:.2f}:1 contrast for {role}"
 
+def check_marshmallow_press():
+    # Count the light toasted band across the front of each loose sandwich cap.
+    for cap in ("Keycap", "PadKey"):
+        bands = []
+        for state in ("", "Down"):
+            with Image.open(ROOT/"Media"/("Smores"+cap+state+".tga")) as im:
+                middle = im.crop((3*im.width//8, im.height//2, 5*im.width//8, im.height-1))
+                light = 0
+                for y in range(middle.height):
+                    for x in range(middle.width):
+                        r,g,b,a = middle.getpixel((x,y))
+                        if a > 240 and g > 155 and b > 138 and r-b < 55:
+                            light += 1
+                bands.append(light / middle.width)
+        assert bands[0] >= 5 and bands[1] < bands[0]/2, f"S'mores filling did not compress on {cap}"
+
 def check():
     dimensions, keys, flavors = {}, {}, {}
     catalog = subprocess.check_output(["lua5.1", "-"], input=source, cwd=ROOT, text=True)
@@ -57,7 +73,8 @@ def check():
         else:
             bare, role, *color = rest
             flavors.setdefault((name, bare), {})[role] = luminance(tuple(round(float(c)*255) for c in color))
-    assert {"WhiteChocolate","CookiesCream","PeanutButter","MintChocolate","ChocolateOrange","ChocolateCherry"} <= {name for name,_ in flavors}
+    assert {"WhiteChocolate","CookiesCream","PeanutButter","MintChocolate","ChocolateOrange","ChocolateCherry",
+            "Smores","Honeycomb","Ruby","Pistachio","Wafer","BirthdayCake","RedVelvet"} <= {name for name,_ in flavors}
     for (flavor, bare), inks in flavors.items():
         for prefix in (flavor, bare):
             for layout, basename in layouts.items():
@@ -76,7 +93,8 @@ def check():
                 with Image.open(ROOT/"Media"/(name+".tga")) as raw:
                     image = raw.convert("RGB").resize((36,36), Image.Resampling.LANCZOS)
                 check_face(image, (18,19 if pressed else 17), (36,36), inks, name)
-    print("Verified clean legend fields and print contrast on the redesigned keycaps, including held keys.")
+    check_marshmallow_press()
+    print("Verified clear legend fields, pressed-state contrast, and the compressing S'mores filling.")
 
 if __name__ == "__main__":
     check()
