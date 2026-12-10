@@ -65,7 +65,7 @@ assert(loadfile("ActionFaces.lua"))("chocolatebars",H)
 for _,p in ipairs(H.ui.themeOrder) do
     for _,suffix in ipairs({"","Down"}) do
         local shape=H.actionFaces[p.artwork..suffix] or H.actionFaces[p.artwork]
-        print(p.artwork,shape.texture,shape.span,shape.x,shape.y,shape.glyphScale,shape.glyphY)
+        print(p.artwork,suffix=="" and "Up" or suffix,shape.texture,shape.span,shape.x,shape.y,shape.glyphScale,shape.glyphY)
     end
 end
 """
@@ -79,7 +79,7 @@ end
             for y in range(0,tex.height,64):
                 glyphs[atlas]=ImageChops.lighter(glyphs[atlas],ink.crop((x,y,x+64,y+64)))
     for row in rows:
-        flavor,name,*box=row.split()
+        flavor,state,name,*box=row.split()
         span,cx,cy,glyph_scale,glyph_y=map(float,box)
         assert 0.5 < span < 0.9 and max(abs(cx),abs(cy))+span/2 < 0.5, row
         with Image.open(ROOT/"Media"/(name+".tga")) as tex:
@@ -103,6 +103,22 @@ end
             assert alpha.getpixel((32,3))<12 and alpha.getpixel((20,7))>220  # heart cleft
         elif flavor=="Pretzel":
             assert alpha.getpixel((5,58))<12 and alpha.getpixel((6,32))>220  # toasted corner
+        elif flavor=="Brownie":
+            # Even a fully opaque spell must leave a visible cheesecake ribbon.
+            down=state=="Down"; scale=.92 if down else 1
+            side=round(36*span*scale)
+            mask=Image.new("L",(36,36))
+            left=round(18+cx*36*scale-side/2)
+            top=round(18-cy*36*scale+(36*.068 if down else 0)-side/2)
+            mask.paste(alpha.resize((side,side),Image.Resampling.LANCZOS),(left,top))
+            with Image.open(ROOT/"Media"/("BrownieKeycap"+("Down" if down else "")+".tga")) as tex:
+                key=tex.convert("RGB").resize((36,36),Image.Resampling.LANCZOS)
+            visible=0
+            for y in range(36):
+                for x in range(12):
+                    r,g,b=key.getpixel((x,y))
+                    if mask.getpixel((x,y))<32 and r>157 and g>120 and b>84: visible+=1
+            assert visible>=28, (flavor,state,"hidden cheesecake swirl",visible)
 
 def check_marshmallow_press():
     # Count the light toasted band across the front of each loose sandwich cap.

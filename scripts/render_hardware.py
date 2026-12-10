@@ -32,7 +32,7 @@ recipes={
     "Neapolitan": ((.072,.026,.015),(.064,.024,.014),(.16,.34,.31),.53),
     "Espresso": ((.017,.008,.006),(.021,.011,.009),(.46,.153,.057),.37),
     "PeppermintBark": ((.19,.09,.055),(.85,.73,.59),(.46,.025,.045),.54),
-    "Brownie": ((.061,.023,.015),(.047,.014,.008),(.14,.016,.041),.39),
+    "Brownie": ((.039,.013,.010),(.028,.007,.005),(.14,.016,.041),.46),
     "Macadamia": ((.31,.181,.10),(.70,.52,.31),(.067,.239,.251),.55),
     "Coconut": ((.068,.033,.021),(.052,.022,.015),(.113,.246,.148),.47),
 }
@@ -59,8 +59,8 @@ layer_profiles={
     "Neapolitan": [(0,.28,"face"),(.028,.35,"face"),(.092,.51,"face"),(.12,.548,"face")],
     "Espresso": [(0,.28,"edge"),(.023,.34,"edge"),(.066,.397,"filling"),(.11,.473,"face"),(.16,.53,"face")],
     "PeppermintBark": [(0,.28,"edge"),(.025,.382,"edge"),(.059,.425,"filling"),(.09,.53,"face")],
-    "Brownie": [(0,.28,"edge"),(.018,.35,"edge"),(.045,.416,"filling"),(.065,.473,"filling"),
-               (.091,.501,"edge"),(.094,.534,"face"),(.111,.552,"face")],
+    "Brownie": [(0,.28,"edge"),(.018,.351,"edge"),(.042,.433,"edge"),(.055,.488,"edge"),
+               (.071,.502,"face"),(.078,.516,"filling"),(.094,.541,"face"),(.117,.555,"face")],
     "Macadamia": [(0,.28,"edge"),(.034,.354,"edge"),(.070,.412,"filling"),
                   (.082,.451,"filling"),(.117,.511,"face"),(.149,.567,"face")],
     "Coconut": [(0,.28,"edge"),(.033,.34,"edge"),(.059,.396,"filling"),(.155,.452,"filling"),(.18,.51,"face"),(.20,.55,"face")],
@@ -79,7 +79,7 @@ layer_colors={
     "Neapolitan": ((.09,.034,.017),(.71,.54,.35)),
     "Espresso": ((.025,.011,.008),(.52,.277,.114)),
     "PeppermintBark": ((.053,.024,.015),(.53,.38,.247)),
-    "Brownie": ((.041,.011,.006),(.118,.039,.014)),
+    "Brownie": ((.106,.030,.014),(.77,.57,.33)),
     "Macadamia": ((.18,.087,.033),(.46,.25,.088)),
     "Coconut": ((.070,.034,.016),(.83,.68,.47)),
 }
@@ -240,11 +240,17 @@ def layered_outline(x,y,w,h,inset):
         return outline
     top=y+h*inset
     if flavor=="Brownie":
-        # Shift the crackly lid back to reveal the dense cut face at the front.
+        # Pull back the cocoa lid along one sinuous cut. The lower rings keep
+        # the full outline, exposing a ribbon of cheesecake through the top.
         points=[(.04,.018),(.40,0),(.46,.023),(.93,.010),(.98,.06),
                 (1,.65),(.983,.72),(.99,.925),(.89,1),(.79,.967),
-                (.70,.987),(.56,.974),(.08,.997),(.013,.94),(0,.12)]
-        return [(left+kw*u,y+h*inset*.35+kh*v) for u,v in points]
+                (.70,.987),(.56,.974),(.08,.997)]
+        for step in range(40,-1,-1):
+            v=.045+.90*step/40
+            wave=.20*math.exp(-((v-.30)/.19)**2)+.09*math.exp(-((v-.81)/.15)**2)
+            u=.012+.018*math.cos(v*8)
+            points.append((u+(wave if inset>=.078 else 0),v))
+        return [(left+kw*u,y+h*inset*.23+kh*v) for u,v in points]
     if flavor=="Macadamia":
         # A near-round kernel with one flattened shoulder, set off-center over
         # its toasted rim. Use the same outline for the white-chocolate icon mask.
@@ -301,11 +307,32 @@ def finish_layered_key(obj,x,y,w,h,filling,edge):
         shave=[(.62,.126),(.713,.126),(.875,.288),(.875,.407)]
         plate("Lavender cut face",[(x+w*px,y+h*py) for px,py in shave],.56,.012,filling,.004).parent=obj
     elif flavor=="Brownie":
-        # One lifted shard of crust at the front, with a sliver of dark fudge
-        # between it and the lid. The broad middle stays clear for bindings.
-        crust=plate("Lifted brownie crust",[(x+w*u,y+h*v) for u,v in
-            ((.65,.842),(.79,.866),(.885,.823),(.833,.896),(.70,.908))],.507,.027,edge,.006)
-        crust.parent=obj
+        # The knife draws the cream out of the exposed left ribbon, across
+        # the lid and into a taper. A fine cocoa feather runs back through it.
+        fold=(int(x*5+y*7)%4)/3
+        for name,mat,z,start,end in (
+                ("Fudge feather",obj.data.materials[0],.519,.09,.56),
+                ("Cheesecake feather",filling,.556,.111,.76+.09*fold)):
+            inner,outer=[],[]
+            for step in range(33):
+                t=step/32
+                along=start+(end-start)*t
+                bend=math.sin(math.pi*t)
+                if name=="Fudge feather":
+                    u=.086+.088*bend**2
+                    v=along
+                    du,dv=.011*bend,0
+                else:
+                    u=along
+                    v=.162+(.099+.026*fold)*math.sin((1.6+.72*fold)*math.pi*t)*(1-t)+(.015+.048*fold)*t
+                    du,dv=0,(.059+.016*fold)*bend**.62*(1-t)
+                inner.append((x+w*(u-du),y+h*(v-dv)))
+                outer.append((x+w*(u+du),y+h*(v+dv)))
+            plate(name,inner+outer[-2:0:-1],z,.004,mat,.001).parent=obj
+        # Small pockets on the exposed front edge give the slice a cake crumb.
+        for u,v in ((.32,.900),(.39,.887),(.65,.895)):
+            pts=[(x+w*(u+du),y+h*(v+dv)) for du,dv in ((-.012,0),(.005,-.009),(.015,.004),(-.004,.011))]
+            plate("Fudge crumb pocket",pts,.490,.004,obj.data.materials[0],.001).parent=obj
     elif flavor=="Macadamia":
         # A crescent of pale kernel showing through the toasted skin.
         chip=plate("Macadamia kernel sliver",[(x+w*u,y+h*v) for u,v in
@@ -402,6 +429,8 @@ def molded_key(x,y,w,h,face,edge,filling):
             obj.data.materials.append(surface)
         for side in range(sides):
             band_surface=surface
+            if flavor=="Brownie" and surface==filling and rings[band][0][side][0]>x+w*.4:
+                band_surface=edge  # Cheesecake shows through the marbled side of the slice.
             if flavor=="Espresso" and surface==filling and rings[band][0][side][1]<y+h*.64:
                 band_surface=edge
             if flavor=="ChocolateOrange" and surface==filling and side>=16:

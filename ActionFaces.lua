@@ -25,7 +25,7 @@ H.actionFaces={
     Espresso={texture="ActionFaceEspresso", span=0.75680, x=0, y=0.0688, glyphScale=0.92188, glyphY=0.00781},
     EspressoDown={texture="ActionFaceEspressoDown", span=0.74597, x=0, y=0.07421, glyphScale=0.92188, glyphY=0.00781},
     PeppermintBark={texture="ActionFacePeppermintBark", span=0.82000, x=0, y=0, glyphScale=0.98438, glyphY=-0.00781},
-    Brownie={texture="ActionFaceBrownie", span=0.77800, x=0, y=0.07215, glyphScale=1.00000, glyphY=0.00000},
+    Brownie={texture="ActionFaceBrownie", span=0.76600, x=0.01532, y=0.09009, glyphScale=0.75000, glyphY=-0.09375},
     Macadamia={texture="ActionFaceMacadamia", span=0.70200, x=0.02235, y=0.04172, glyphScale=0.85938, glyphY=0.00781},
     Coconut={texture="ActionFaceCoconut", span=0.69600, x=0, y=0.086, glyphScale=0.85938, glyphY=0.00781},
 }
