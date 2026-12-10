@@ -372,30 +372,38 @@ local function buildAppearance()
     local layer=ui.box(f,358,0,346,244,"deep")
     local positions=ui.box(f,358,254,346,112,"deep")
     ui.text(global,16,8,316,32,18,"accent","Global settings")
-    ui.text(global,16,43,111,27,14,"ink","Theme")
-    E.theme=ui.button(global,130,43,202,27,"",themeMenu,"dropdown")
+    local nextY=43
+    local function reserveRow(height,gap)
+        local y=nextY
+        nextY=y+height+gap
+        return y
+    end
+    local function dropdownRow(title,choose)
+        local y=reserveRow(27,5)
+        ui.text(global,16,y,111,27,14,"ink",title)
+        return ui.button(global,130,y,202,27,"",choose,"dropdown")
+    end
+    E.theme=dropdownRow("Theme",themeMenu)
     E.theme.caption:SetJustifyH("LEFT")
-    ui.text(global,16,75,111,27,14,"ink","Device")
-    E.appearanceDevice=ui.button(global,130,75,202,27,"",deviceMenu,"dropdown")
-    ui.text(global,16,107,111,27,14,"ink","Layer display")
-    E.mode=ui.button(global,130,107,202,27,"",function(b)
+    E.appearanceDevice=dropdownRow("Device",deviceMenu)
+    E.mode=dropdownRow("Layer display",function(b)
         menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end,H.db.mode=="dynamic"},
             {"Separate layers",function() H.db.mode="fixed"; saved(true) end,H.db.mode=="fixed"}})
-    end,"dropdown")
-    ui.rect(global,16,145,316,1,"line")
-    E.bg=toggleRow(global,152,"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end)
-    E.palm=toggleRow(global,184,"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end)
-    ui.text(global,16,230,111,27,14,"ink","Mappings")
-    E.scope=ui.button(global,130,230,202,27,"",function(b)
+    end)
+    E.scope=dropdownRow("Mappings",function(b)
         local rows={}
         for _,id in ipairs({"shared","spec","loadout","blizzard"}) do
             rows[#rows+1]={H.scopeNames[id],function() H.char.mappingScope=id; saved(true) end,(H.char.mappingScope or "shared")==id}
         end
         menu(b,rows)
-    end,"dropdown")
-    ui.rect(global,16,274,316,1,"line")
-    E.enabled=toggleRow(global,280,"HandCaster HUD",function() H.db.enabled=not H.db.enabled; saved(true) end)
-    E.nativeBars=toggleRow(global,317,"Show Blizzard bars",function()
+    end)
+    ui.rect(global,16,reserveRow(1,4),316,1,"line")
+    E.bg=toggleRow(global,reserveRow(30,2),"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end)
+    E.palm=toggleRow(global,reserveRow(30,4),"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end)
+    local inactiveOpacityY=reserveRow(42,6)
+    ui.rect(global,16,reserveRow(1,4),316,1,"line")
+    E.enabled=toggleRow(global,reserveRow(30,3),"HandCaster HUD",function() H.db.enabled=not H.db.enabled; saved(true) end)
+    E.nativeBars=toggleRow(global,reserveRow(30,0),"Show Blizzard bars",function()
         H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true)
     end)
 
@@ -413,7 +421,7 @@ local function buildAppearance()
             function(v) H.setViewScale(view(),H.db.mode=="fixed" and E.layer or nil,v) end),
         slider(E.viewSliders,57,"View opacity",.3,1,.05,function() return view().opacity end,
             function(v) view().opacity=v; H.applyAppearance() end),
-        slider(global,220,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,
+        slider(global,inactiveOpacityY,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,
             function(v) H.db.inactive=v; H.applyAppearance() end)}
     ui.text(positions,16,7,314,28,17,"accent","Edit Mode layout")
     ui.text(positions,16,37,314,23,12,"muted","Positions for this device in the current profile.")

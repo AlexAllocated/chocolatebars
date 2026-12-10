@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2-dev
+
+- Gave the Mappings dropdown and Inactive layer opacity slider separate rows in Appearance.
+
 ## 0.3.1-dev
 
 - Fixed a protected item-range call during login and HUD refresh. Items, toys and item macros use the range reported for their on-use spell when available.

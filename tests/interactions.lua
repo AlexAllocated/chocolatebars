@@ -80,6 +80,29 @@ H.editor.appearanceTab.scripts.OnClick(); assert(H.editor.appearance:IsShown() a
 local E=H.editor
 assert(not E.controlSelectors:IsVisible() and E.viewLayerChoice:IsVisible() and E.visible:IsVisible())
 assert(E.bg:GetParent()==E.mode:GetParent() and E.visible:GetParent()~=E.bg:GetParent())
+-- Check the actual hitboxes and sibling labels, including the opacity slider.
+local function checkGlobalLayout()
+    local panel=E.scope:GetParent()
+    local children={}
+    for _,region in ipairs(env.all) do
+        if region:GetParent()==panel and region:IsVisible() then
+            local _,x,offsetY=unpack(region.point)
+            local y=-offsetY
+            local right,bottom=x+region:GetWidth(),y+region:GetHeight()
+            assert(x>=0 and y>=0 and right<=panel:GetWidth() and bottom<=panel:GetHeight())
+            children[#children+1]={region=region,x=x,y=y,right=right,bottom=bottom}
+        end
+    end
+    for _,a in ipairs(children) do
+        if a.region.kind=="Button" or a.region.kind=="Slider" then
+            for _,b in ipairs(children) do
+                assert(a==b or a.right<=b.x or b.right<=a.x or a.bottom<=b.y or b.bottom<=a.y,
+                    "Global Appearance control overlaps "..(b.region.text or b.region.kind))
+            end
+        end
+    end
+end
+checkGlobalLayout()
 local function menuChoice(button,index)
     press(button); press(E.menuRows[index])
 end
@@ -99,6 +122,7 @@ assert(not E.palm.enabled and E.viewLayerChoice.caption:GetText()=="Shift")
 press(E.controlTab)
 assert(E.controlSelectors:IsVisible() and not E.art.shell:IsShown() and not E.keys[1].baked)
 press(E.appearanceTab); menuChoice(E.appearanceDevice,2); menuChoice(E.mode,1)
+checkGlobalLayout()
 assert(not E.viewLayerChoice:IsVisible() and not E.visible:IsVisible() and E.sharedViewHint:IsVisible())
 assert(not tile("1",1).baked and E.viewTitle:GetText()=="Shared view settings")
 assert(E.bg.switch.tex==H.ui.media.."ToggleOff")
