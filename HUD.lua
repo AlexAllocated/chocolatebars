@@ -51,6 +51,11 @@ function H.makeTile(parent,secure)
     legend:SetAllPoints()
     legend:EnableMouse(false)
     legend:SetFrameLevel(b.recharge:GetFrameLevel()+2)
+    b.activeGlow=legend:CreateTexture(nil,"BACKGROUND",nil,-1)
+    b.activeGlow:SetAllPoints(b.icon)
+    b.activeGlow:SetTexture("Interface\\Buttons\\CheckButtonHilight")
+    b.activeGlow:SetBlendMode("ADD")
+    b.activeGlow:SetAlpha(0)
     b.legend = font(legend,11,"CENTER",0,1)
     b.legendPlate=legend:CreateTexture(nil,"BACKGROUND")
     b.legendPlate:SetColorTexture(.035,.035,.04,.86)
@@ -127,7 +132,7 @@ local function tooltip(b)
     if not b.key then return end
     GameTooltip:SetOwner(b,"ANCHOR_RIGHT")
     local a = b.displayAction
-    if a and a.kind=="spell" then GameTooltip:SetSpellByID(a.id)
+    if a and a.kind=="spell" then GameTooltip:SetSpellByID(b.displaySpellID or a.id)
     elseif a and a.kind=="item" then GameTooltip:SetItemByID(a.id)
     else GameTooltip:SetText((a and H.actionLabel(a)) or b.key.label) end
     local input = H.live.inputs[b.key.id] or "Unmapped"
@@ -311,7 +316,7 @@ end
 function H.refreshRange()
     wipe(rangeStates)
     for _,tile in ipairs(rangeTiles) do
-        local id=tile.displayAction.id
+        local id=tile.displaySpellID or tile.displayAction.id
         local tint=rangeStates[id]
         if not tint then
             local inside=C_Spell.IsSpellInRange(id,"target")

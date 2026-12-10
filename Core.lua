@@ -1,6 +1,6 @@
 local addon,H=...
 local frame=CreateFrame("Frame")
-local repaintQueued,macroQueued
+local repaintQueued,editorDirty,macroQueued
 local function message(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cff76e6ceHandCaster|r  "..text)
 end
@@ -33,12 +33,14 @@ function H.apply()
     end
     return ok,why
 end
-local function refreshSoon()
+local function refreshSoon(refreshSettings)
+    editorDirty=editorDirty or refreshSettings
     if repaintQueued then return end
     repaintQueued=true
     C_Timer.After(0,function()
         repaintQueued=false
         H.refreshHUD(true)
+        if editorDirty then editorDirty=false; H.refreshEditor() end
     end)
 end
 local function slash(msg)
@@ -63,6 +65,7 @@ local function start()
     if not H.db or H.started then return end
     H.started=true
     H.reindexMacros()
+    H.refreshForms()
     H.watchPickups()
     registerCommands()
     H.registerEditor()
@@ -79,6 +82,7 @@ end
 local function onEvent(_,event,name)
     if event=="ADDON_LOADED" then
         if name=="Blizzard_EditMode" and H.started then H.attachEditManager() end
+        if name=="Blizzard_ActionBar" and H.started then H.refreshForms(); H.apply() end
         if name~=addon then return end
         local a,c=H.openDB(HandCasterDB,HandCasterCharacterDB)
         if not a then message(c); return end
@@ -94,6 +98,12 @@ local function onEvent(_,event,name)
         elseif event=="PLAYER_REGEN_ENABLED" then
             H.refreshDropTargets(true)
             if H.pending then H.apply(); H.editor.notice="Combat ended. Settings applied."; H.refreshEditor() end
+        elseif event=="UPDATE_SHAPESHIFT_FORM" or event=="UPDATE_SHAPESHIFT_FORMS" or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then
+            local rosterChanged=H.refreshForms()
+            if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
+            refreshSoon(true)
+        elseif event=="ACTIONBAR_UPDATE_STATE" or event=="SPELL_UPDATE_ICON" then
+            refreshSoon(true)
         elseif event=="UPDATE_MACROS" then
             if not macroQueued then
                 macroQueued=true
@@ -107,6 +117,7 @@ end
 frame:SetScript("OnEvent",onEvent)
 for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
     "EDIT_MODE_LAYOUTS_UPDATED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_MACROS","SPELLS_CHANGED","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
+    "UPDATE_SHAPESHIFT_FORM","UPDATE_SHAPESHIFT_FORMS","ACTIONBAR_UPDATE_STATE","SPELL_UPDATE_ICON",
     "SPELL_UPDATE_USABLE","ACTIONBAR_UPDATE_USABLE","BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","PLAYER_TARGET_CHANGED",
     "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD"}) do
     if not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid(event) then frame:RegisterEvent(event) end

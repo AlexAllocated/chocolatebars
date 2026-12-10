@@ -39,6 +39,8 @@ function methods:SetFrameLevel(v) self.level=v end
 function methods:GetText() return self.text end
 function methods:SetText(v) self.text=v end
 function methods:SetTexture(v) self.tex=v end
+function methods:SetBlendMode(v) self.blendMode=v end
+function methods:SetAlphaFromBoolean(v) self.activeValue=v end
 function methods:SetEnabled(v)
     local change=self.enabled~=v
     self.enabled=v
@@ -58,7 +60,7 @@ function methods:Clear() self.duration=nil end
 for _,k in ipairs({"SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
     "SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
     "EnableMouse","EnableMouseWheel","SetHighlightTexture","SetMovable","SetClampedToScreen","SetFrameStrata",
-    "RegisterForDrag","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetAlpha","SetPropagateKeyboardInput"}) do methods[k]=noop end
+    "RegisterForDrag","SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
 function methods:SetColorTexture(...) self.color={...} end
 function methods:SetTextColor(...) self.textColor={...} end
 function methods:SetFont(_,size,outline) self.fontSize=size; self.outline=outline end
@@ -105,7 +107,7 @@ function hooksecurefunc(target,key,fn)
     if type(target)=="string" then env.hooks[target]=key else env.hooks[key]=fn end
 end
 function PickupAction() end
-Enum={SpellBookSpellBank={Player=0,Pet=1},SpellBookItemType={Spell=1},EditModeLayoutType={Preset=0,Account=1,Character=2}}
+Enum={ForbiddenAspect={ScriptedInput=1},SpellBookSpellBank={Player=0,Pet=1},SpellBookItemType={Spell=1},EditModeLayoutType={Preset=0,Account=1,Character=2}}
 EditModeManagerFrame=frame("Frame",nil,UIParent)
 EditModeManagerFrame.Grid={gridSpacing=20}
 function EditModeManagerFrame:IsEditModeActive() return env.editActive end
@@ -152,7 +154,10 @@ C_Timer={After=function(_,fn) fn() end,NewTicker=function(_,fn) env.timers[#env.
 C_EventUtils={IsEventValid=function() return true end}
 local secret=setmetatable({},{__tostring=function() error("secret formatted") end})
 issecretvalue=function(v) return rawequal(v,secret) end
-C_Spell={GetSpellName=function(id) return "Spell "..id end,GetSpellTexture=function() return 42 end,
+function GetNumShapeshiftForms() return 0 end
+C_Spell={GetBaseSpell=function(id) return id end,GetOverrideSpell=function(id) return id end,
+    GetSpellSubtext=function() return "" end,GetSpellIDForSpellIdentifier=function() return nil end,
+    IsActiveSpell=function() return false end,GetSpellName=function(id) return "Spell "..id end,GetSpellTexture=function() return 42 end,
     GetSpellDisplayCount=function() return secret end,GetSpellChargeDuration=function() return {} end,
     GetSpellCooldownDuration=function() return {} end,IsSpellUsable=function() return secret end,
     IsSpellInRange=function() return secret end}

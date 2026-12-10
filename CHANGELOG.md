@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.4-dev
+
+- Assigned shapeshifts and stances use Blizzard's native form button for keyboard presses and HUD clicks. WoW supplies the form list, current icon and active highlight.
+- Spell buttons follow WoW's current replacement when the localized spell and rank identify the assignment.
+
 ## 0.2.3-dev
 
 - Dropping a spell onto a keyboard letter or digit binds that key immediately. Existing keyboard abilities also pick up their matching key on reload. Custom inputs take precedence, and clearing the final ability restores the ordinary WoW binding.

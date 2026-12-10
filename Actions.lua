@@ -32,26 +32,26 @@ function H.actionLabel(a)
     return tostring(a.id)
 end
 function H.actionIcon(a)
-    if a.kind=="spell" then return C_Spell.GetSpellTexture(a.id) or 134400 end
+    if a.kind=="spell" then local _, icon = H.spellAppearance(a.id); return icon end
     if a.kind=="item" then return C_Item.GetItemIconByID(a.id) or 134400 end
     local m=H.macro(a.id); return m and m.icon or 134400
 end
 local function secureValue(a)
     if not a then return end
-    if a.kind=="spell" then return "spell",a.id end
-    if a.kind=="item" then return "item","item:"..a.id end
-    if a.kind=="macro" and H.macro(a.id) then return "macro",a.id end
+    if a.kind=="spell" then return H.spellDispatch(a.id) end
+    if a.kind=="item" then return "item","item","item:"..a.id end
+    if a.kind=="macro" and H.macro(a.id) then return "macro","macro",a.id end
 end
 function H.setAction(button,prefix,a)
-    local kind,value = secureValue(a)
+    local kind,attribute,value = secureValue(a)
     local values=button.handCasterActions
     if not values then values={}; button.handCasterActions=values end
     local old=values[prefix]
     if old and old.kind==kind and old.value==value then return end
-    if old and old.kind and old.kind~=kind then button:SetAttribute(prefix..old.kind.."1",nil) end
+    if old and old.attribute and old.attribute~=attribute then button:SetAttribute(prefix..old.attribute.."1",nil) end
     button:SetAttribute(prefix.."type1",kind or "")
-    if kind then button:SetAttribute(prefix..kind.."1",value) end
-    values[prefix]={kind=kind,value=value}
+    if attribute then button:SetAttribute(prefix..attribute.."1",value) end
+    values[prefix]={kind=kind,attribute=attribute,value=value}
 end
 function H.initSecureButton(b)
     b:RegisterForClicks("AnyDown","AnyUp")
@@ -93,8 +93,11 @@ function H.rebind(layout,inputs,records,enabled)
     end
 end
 
-local function spellPresentation(tile, id)
-    tile.icon:SetTexture(C_Spell.GetSpellTexture(id) or 134400)
+local function spellPresentation(tile, assignedID)
+    local id, icon, active = H.spellAppearance(assignedID)
+    tile.displaySpellID = id
+    tile.icon:SetTexture(icon)
+    tile.activeGlow:SetAlphaFromBoolean(active)
     if C_Spell.GetSpellDisplayCount then tile.count:SetText(C_Spell.GetSpellDisplayCount(id)) end
     if C_Spell.GetSpellCooldownDuration and tile.cd.SetCooldownFromDurationObject then
         local duration = C_Spell.GetSpellCooldownDuration(id)
@@ -122,6 +125,8 @@ local function itemPresentation(tile,id)
     if public(usable) and usable == false then tile.icon:SetDesaturated(true) end
 end
 function H.paintAction(tile,a)
+    tile.displaySpellID=nil
+    tile.activeGlow:SetAlpha(0)
     tile.icon:SetTexture(nil)
     tile.icon:SetVertexColor(1,1,1)
     tile.icon:SetDesaturated(false)

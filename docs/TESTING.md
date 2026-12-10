@@ -4,7 +4,7 @@
 
 From the Ubuntu checkout run `lua5.1 tests/test.lua` and `lua5.1 tests/interactions.lua`, parse each runtime Lua file with `luac5.1 -p`, and run `python3 scripts/package.py`. The suite loads modules in TOC order, drives initialization, editor events and a simulated combat boundary, and checks geometry, overrides, empty layers, character storage and secret-value rendering paths. The packaging script compares every archived file with its source. These checks do not establish live casting, hardware behavior or taint-free gameplay.
 
-A second offline check runs HandCaster buttons through Blizzard's exported secure action dispatch. Run `lua5.1 tests/template.lua /path/to/SecureTemplates.lua` with the Forever or Retail export. Native casts and the frame API are simulated. The check covers both click edges, mouse and keyboard routes, empty combinations, named macros, items, self/focus modifiers and fixed-view clicks.
+A second offline check runs HandCaster buttons through Blizzard's exported secure action dispatch. Run `lua5.1 tests/template.lua /path/to/SecureTemplates.lua` with the Forever or Retail export. Pass the matching Blizzard_ActionBar/Shared/StanceBar.lua as a second argument to exercise Blizzard’s stance click handler. Native casts and the frame API are simulated. The check covers both click edges, mouse and keyboard routes, empty combinations, named macros, items, self/focus modifiers and fixed-view clicks.
 
 ## Verify the 0.2 interaction changes
 
@@ -21,6 +21,10 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 3. Map a thumb direction to native Forward. While moving, hold and release Shift, then stop. Repeat while releasing the movement key first. Repeat in combat. Expect exactly one intended cast per press, continuous movement and an immediate stop on release.
 4. Open the editor in combat and change an assignment. Expect a pending message and the current action to remain active until combat ends. Type the same mapped characters into chat and a search field. Expect ordinary text entry.
 5. Turn the HUD off. Check that the original WoW behavior returns. Re-enable it, clear the final assignment, and check restoration again. Report the status line, exact control, modifier, expected and observed result for any failure.
+
+## Forms and toggled spells
+
+Assign Bear Form once. Press the bound key to enter the form and verify the active icon. After the global cooldown, press the same key to leave the form. Repeat with HUD clicks, then change form using Blizzard’s buttons and check that the HUD follows. Test a second learned form and a different modifier layer.
 
 ## Complete playtest checklist
 

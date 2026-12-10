@@ -89,4 +89,95 @@ for _,edge in ipairs({true,false}) do keydown=edge; pressF(810) end
 H.db.enabled=false; assert(H.apply()); pressF(99)
 H.db.enabled=true; assert(H.apply()); pressF(810)
 assert(H.put("F",1,nil)); assert(H.apply()); pressF(99)
+-- A roster with arbitrary spell IDs and a form in slot 2. When supplied, use
+-- the client's actual stance click handler; only the game engine is simulated.
+local forms={3401,3402}
+local activeForm
+function GetNumShapeshiftForms() return #forms end
+function GetShapeshiftFormInfo(index)
+    local id=forms[index]
+    if id then return id+100,activeForm==id,true,id end
+end
+local selections=0
+function CastShapeshiftForm(index)
+    selections=selections+1
+    if activeForm==forms[index] then activeForm=nil else activeForm=forms[index] end
+    env.event("UPDATE_SHAPESHIFT_FORM")
+end
+if arg[2] then
+    dofile(arg[2]); StanceBar={Select=StanceBarMixin.Select}
+    QuickKeybindButtonTemplateMixin={QuickKeybindButtonOnClick=function() end}
+    function KeybindFrames_InQuickKeybindMode() return false end
+end
+for i=1,2 do
+    _G["StanceButton"..i]={
+        GetID=function() return i end, GetChecked=function() return false end, SetChecked=function() end,
+        HasAccessConstraints=function() return false end, HasAnyForbiddenAspects=function() return false end,
+        Click=function(self,button)
+            if arg[2] then StanceButtonMixin.StanceButtonMixin_OnClick(self,button,false)
+            else CastShapeshiftForm(self:GetID()) end
+        end,
+    }
+end
+local normalTexture=C_Spell.GetSpellTexture
+C_Spell.GetSpellTexture=function(id)
+    if activeForm==id then return id+100,id+100,id+200 end
+    return normalTexture(id)
+end
+env.event("UPDATE_SHAPESHIFT_FORMS")
+env.cursor={"spell",1,"spell",3402}; assert(H.receiveCursor("F",1))
+local hud
+for _,tile in ipairs(env.frames) do
+    if tile.protected and tile.key and tile.key.id=="F" and tile:IsShown() and tile.parent.parent:IsShown() then hud=tile; break end
+end
+assert(hud and hud.attrs.clickbutton1==StanceButton2)
+local target=env.overrides.F.target
+assert(target.attrs["*clickbutton1"]==StanceButton2 and not target.attrs["*spell1"])
+local function click(button,keyboard)
+    for _,edge in ipairs({true,false}) do SecureActionButton_OnClick(button,"LeftButton",edge,keyboard,not keyboard) end
+end
+env.combat=true; env.event("PLAYER_REGEN_DISABLED")
+for _,edge in ipairs({true,false}) do
+    keydown=edge
+    for _,keyboard in ipairs({true,false}) do
+        local prior=selections
+        click(keyboard and target or hud,keyboard)
+        assert(activeForm==3402 and hud.icon.tex==3602 and hud.activeGlow.activeValue==true)
+        click(keyboard and target or hud,keyboard)
+        assert(not activeForm and hud.icon.tex==3502 and hud.activeGlow.activeValue==false and selections==prior+2)
+        count=count+2
+    end
+end
+forms={3402,3401}; env.event("UPDATE_SHAPESHIFT_FORMS")
+assert(H.pending and target.attrs["*clickbutton1"]==StanceButton2)
+env.combat=false; env.event("PLAYER_REGEN_ENABLED")
+assert(env.overrides.F.target.attrs["*clickbutton1"]==StanceButton1 and hud.attrs.clickbutton1==StanceButton1)
+C_Spell.GetBaseSpell=function(id) return id==6402 and 3402 or id end
+assert(H.put("F",1,{kind="spell",id=6402})); assert(H.apply()); assert(hud.attrs.clickbutton1==StanceButton1)
+StanceButton1.HasAccessConstraints=function() return true end
+assert(H.apply()); assert(hud.attrs.clickbutton1==nil and hud.attrs.spell1==6402)
+
+-- Switching an assigned key to an ordinary spell clears both delegate attributes.
+-- A localized, rank-qualified identifier follows a replacement which appears in
+-- combat, while a different spell with the same name must retain its numeric ID.
+local replacement
+C_Spell.GetSpellName=function(id) return id==4501 and "Test spell" or "Ambiguous" end
+C_Spell.GetSpellSubtext=function(id) return id==4501 and "Rank 1" or "" end
+C_Spell.GetSpellIDForSpellIdentifier=function(name)
+    if name=="Test spell(Rank 1)" then return replacement or 4501 end
+    return 9999
+end
+C_Spell.GetOverrideSpell=function(id) return id==4501 and replacement or id end
+function CastSpellByName(name,unit) CastSpellByID(C_Spell.GetSpellIDForSpellIdentifier(name),unit) end
+assert(H.put("F",1,{kind="spell",id=4501})); assert(H.apply())
+assert(not hud.attrs.clickbutton1 and hud.attrs.spell1=="Test spell(Rank 1)")
+assert(not env.overrides.F.target.attrs["*clickbutton1"])
+env.combat=true; replacement=4502
+local secretActive=C_Spell.GetSpellDisplayCount(4502)
+C_Spell.IsActiveSpell=function() return secretActive end
+env.event("SPELL_UPDATE_ICON"); assert(hud.displaySpellID==4502 and rawequal(hud.activeGlow.activeValue,secretActive))
+pressF(4502)
+env.combat=false
+assert(H.put("F",1,{kind="spell",id=8501})); assert(H.apply())
+assert(hud.attrs.spell1==8501); pressF(8501)
 print(("Passed %d dispatch scenarios through exported secure template (%s)."):format(count,export))
