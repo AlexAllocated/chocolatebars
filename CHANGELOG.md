@@ -2,6 +2,8 @@
 
 ## 0.7.2-dev
 
+- Chocolate-Dipped Pretzel now has rounded milk-chocolate bites with a salted, toasted corner and a bold pretzel knot on its parchment wrapper.
+
 - Blizzard AddOn Settings now opens on Bars. Preview the shared appearance, customize a whole bar or one layer, and see where its flavor, wrapper and wrap ends come from. The HUD gear opens the displayed layer. Mapping scope is in Key mappings, and visibility and artwork are in General.
 
 - On fresh installs, the Base bar starts at the bottom center of the screen, in the usual main action bar position.

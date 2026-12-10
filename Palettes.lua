@@ -90,7 +90,7 @@ local presets = {
     {id="pretzel", name="Chocolate-Dipped Pretzel", artwork="Pretzel", plainPrint=true,
         swatches={"6b5148","c0a480"},
         colors={"29211b","413328","796149","fff4dc","decab0","f6ca85","f2d7ae"},
-        print={"fff9e7","fffbef","fff9e9"}, description="Two golden pretzel loops emerge from a diagonal milk chocolate dip. The wrapper is bakery parchment."},
+        print={"fffff8","ffffff","fffef9"}, description="Rounded pretzel bites dipped in milk chocolate, with flake salt on the toasted corner and a twisted bakery stamp on parchment."},
     {id="neapolitan", name="Neapolitan", artwork="Neapolitan", plainPrint=true, bandedKeys=true,
         swatches={"d8b1b9","8caba8"},
         colors={"292028","43343b","7a6570","fff4e8","dfced2","ffc4cf","c9eadb"},

@@ -28,7 +28,7 @@ recipes={
     "BirthdayCake": ((.47,.330,.212),(.84,.695,.505),(.235,.14,.43),.54),
     "RedVelvet": ((.135,.024,.029),(.132,.015,.024),(.62,.449,.303),.61),
     "Ube": ((.077,.024,.116),(.056,.009,.113),(.46,.47,.52),.55),
-    "Pretzel": ((.065,.026,.014),(.059,.019,.008),(.52,.317,.12),.51),
+    "Pretzel": ((.054,.022,.011),(.074,.025,.011),(.52,.317,.12),.41),
     "Neapolitan": ((.072,.026,.015),(.064,.024,.014),(.16,.34,.31),.53),
     "Espresso": ((.017,.008,.006),(.021,.011,.009),(.46,.153,.057),.37),
     "PeppermintBark": ((.19,.09,.055),(.85,.73,.59),(.46,.025,.045),.54),
@@ -52,7 +52,8 @@ layer_profiles={
     "RedVelvet": [(0,.28,"edge"),(.035,.36,"edge"),(.070,.395,"edge"),(.125,.45,"filling"),
                   (.128,.487,"face"),(.157,.553,"face")],
     "Ube": [(0,.28,"edge"),(.025,.358,"edge"),(.097,.513,"face"),(.125,.56,"face")],
-    "Pretzel": [(0,.28,"edge"),(.024,.372,"edge"),(.065,.492,"face"),(.085,.535,"face")],
+    "Pretzel": [(0,.28,"edge"),(.022,.365,"edge"),(.045,.453,"edge"),
+                (.055,.463,"filling"),(.067,.498,"face"),(.115,.545,"face")],
     "Neapolitan": [(0,.28,"face"),(.028,.35,"face"),(.092,.51,"face"),(.12,.548,"face")],
     "Espresso": [(0,.28,"edge"),(.023,.34,"edge"),(.066,.397,"filling"),(.11,.473,"face"),(.16,.53,"face")],
     "PeppermintBark": [(0,.28,"edge"),(.025,.382,"edge"),(.059,.425,"filling"),(.09,.53,"face")],
@@ -68,7 +69,7 @@ layer_colors={
     "BirthdayCake": ((.445,.226,.098),(.59,.375,.190)),
     "RedVelvet": ((.127,.020,.025),(.80,.65,.45)),
     "Ube": ((.056,.013,.095),(.50,.26,.68)),
-    "Pretzel": ((.11,.040,.014),(.53,.201,.036)),
+    "Pretzel": ((.125,.048,.015),(.41,.172,.045)),
     "Neapolitan": ((.09,.034,.017),(.71,.54,.35)),
     "Espresso": ((.025,.011,.008),(.52,.277,.114)),
     "PeppermintBark": ((.053,.024,.015),(.53,.38,.247)),
@@ -231,9 +232,17 @@ def layered_outline(x,y,w,h,inset):
         return outline
     top=y+h*inset
     if flavor=="Pretzel":
-        # The diagonal dip crosses the back of two open dough loops.
-        points=[(.02,.275),(.94,.15),(.99,.18),(1,.86),(.94,.96),(.85,1),(.12,1),(.035,.94),(0,.84),(0,.31)]
-        return [(left+kw*px,top+kh*py) for px,py in points]
+        # The bite is one continuous pillow. Pull back the upper rings at the
+        # lower left so the milk-chocolate coating stands proud of the toasted corner.
+        outline=cup_outline(left,top,kw,kh,.65,0)
+        if inset < .055:
+            return outline
+        dipped=[]
+        for px,py in outline:
+            u=(px-left)/kw
+            edge_y=top+kh*(.61+.96*u+.045*math.sin(math.pi*min(1,u/.41)))
+            dipped.append((px,min(py,edge_y)))
+        return dipped
     if flavor=="PeppermintBark":
         points=[(.02,.03),(.27,.045),(.41,.018),(.58,.042),(.65,0),(.76,.067),(.85,.035),
                 (.92,.13),(.99,.10),(.976,.28),(1,.39),(.98,.75),(.995,.91),(.93,.974),
@@ -257,17 +266,6 @@ def candy_sprinkles(spots,z,scale=1,parent=None):
         obj=plate("Candy sprinkle",pts,z,.012*scale,mat,.004*scale)
         if parent is not None: obj.parent=parent
 
-def pretzel_loop(parent,x,y,w,h,points,dough):
-    curve=bpy.data.curves.new("Twisted dough","CURVE")
-    curve.dimensions="3D"; curve.resolution_u=6; curve.bevel_depth=.055*min(w,h); curve.bevel_resolution=3
-    strand=curve.splines.new("BEZIER"); strand.bezier_points.add(len(points)-1)
-    for vertex,(px,py) in zip(strand.bezier_points,points):
-        vertex.co=(x+w*px,-(y+h*py),.442)
-        vertex.handle_left_type=vertex.handle_right_type="AUTO"
-    strand.use_cyclic_u=True
-    obj=bpy.data.objects.new("Baked pretzel loop",curve)
-    bpy.context.collection.objects.link(obj); obj.data.materials.append(dough); obj.parent=parent
-
 def finish_layered_key(obj,x,y,w,h,filling,edge):
     if flavor=="Smores":
         # The graham stays rigid. Flatten the marshmallow and spread the upper
@@ -284,8 +282,12 @@ def finish_layered_key(obj,x,y,w,h,filling,edge):
         shave=[(.62,.126),(.713,.126),(.875,.288),(.875,.407)]
         plate("Lavender cut face",[(x+w*px,y+h*py) for px,py in shave],.56,.012,filling,.004).parent=obj
     elif flavor=="Pretzel":
-        pretzel_loop(obj,x,y,w,h,[(.11,.34),(.104,.165),(.184,.09),(.33,.086),(.467,.182),(.54,.32),(.34,.36)],filling)
-        pretzel_loop(obj,x,y,w,h,[(.46,.305),(.54,.154),(.69,.068),(.83,.066),(.907,.14),(.88,.24),(.69,.3)],filling)
+        # Two small salt facets sit on the exposed bread, below the chocolate lip.
+        salt=bpy.data.materials.get("Flake salt") or material("Flake salt",(.78,.66,.46),0,.57)
+        for cx,cy,size in ((.138,.806,.032),(.207,.868,.024)):
+            flake=[(cx-size,cy+.18*size),(cx-.12*size,cy-size),
+                   (cx+size,cy-.17*size),(cx+.14*size,cy+.66*size)]
+            plate("Salt on toasted corner",[(x+w*u,y+h*v) for u,v in flake],.466,.008,salt,.002).parent=obj
     elif flavor=="Espresso":
         # The downstroke pulls the front lip back to uncover more crema.
         obj.shape_key_add(name="Basis")
@@ -767,6 +769,10 @@ def build(name,w,h,keys):
                 if flavor=="Espresso":
                     # Keep the crema above the deck and within the cropped hit area.
                     depth,travel=.050,.034
+            if flavor=="Pretzel":
+                # Seat the bite in the mold without burying the shallow toasted corner.
+                depth=min(depth,.095)
+                travel=min(travel,.045)
             if flavor=="Coconut": depth=min(depth,.095)
             obj.location.z-=depth
             obj.location.y-=travel

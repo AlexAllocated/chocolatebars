@@ -73,6 +73,17 @@ def check_marshmallow_press():
                 bands.append(light / middle.width)
         assert bands[0] >= 5 and bands[1] < bands[0]/2, f"S'mores filling did not compress on {cap}"
 
+def check_pretzel_press():
+    # At HUD size the coating sits above the rim even on the downstroke.
+    for cap in ("Keycap", "PadKey"):
+        for state in ("", "Down"):
+            with Image.open(ROOT/"Media"/("Pretzel"+cap+state+".tga")) as texture:
+                key = texture.convert("RGB").resize((36,36),Image.Resampling.LANCZOS)
+            corner = [key.getpixel((x,y)) for x in range(3,11) for y in range(26,36)]
+            crust = sum(r>145 and r-g>28 and g-b>21 for r,g,b in corner)
+            salt = sum(r>178 and g>157 and b>130 for r,g,b in corner)
+            assert crust>=10 and salt>=1, (cap,state,"buried salted pretzel corner",crust,salt)
+
 def check_espresso_press():
     # The front crema crescent stays above the housing and widens on press.
     for cap in ("Keycap", "PadKey"):
@@ -431,6 +442,7 @@ def check():
     check_wrapper_stamps(wrappers,dimensions,wrapper_inks,wrap_widths)
     check_foil_roll()
     check_marshmallow_press()
+    check_pretzel_press()
     check_espresso_press()
     print("Verified printed wrapper ink, exposed decorative squares, the interlocking row seams, right cuffs, wrapper hems, trimmed bare keyboard edges, covered top square, continuous sleeve, distinct flavor stamps and ink contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
 
