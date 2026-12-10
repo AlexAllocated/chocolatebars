@@ -65,6 +65,15 @@ function H.makeTile(parent,secure)
     legend:SetAllPoints()
     legend:EnableMouse(false)
     legend:SetFrameLevel(b.recharge:GetFrameLevel()+2)
+    if secure then
+        b.pressGlow=legend:CreateTexture(nil,"ARTWORK",nil,-1)
+        b.pressGlow:SetTexture("Interface\\Buttons\\ButtonHilight-Square")
+        b.pressGlow:SetAllPoints(b.face)
+        b.pressGlow:SetBlendMode("ADD")
+        b.pressGlow:SetVertexColor(1,.78,.43,.9)
+        b.pressGlow:Hide()
+        b.pressLit=false
+    end
     b.activeGlow=legend:CreateTexture(nil,"BACKGROUND",nil,-1)
     b.activeGlow:SetAllPoints(b.icon)
     b.activeGlow:SetTexture("Interface\\Buttons\\CheckButtonHilight")
@@ -241,12 +250,14 @@ function H.refreshHUD(force)
     if not H.live then return end
     local active=H.layerNow()
     local currentStance=H.currentStance(H.live.stanceBySlot)
+    local activeView
     wipe(rangeTiles)
     for _,v in ipairs(views) do
         if v.root:IsShown() then
             local layer=v.fixed or active
             local stance=layer==1 and currentStance or 0
             local isActive=layer==active
+            if isActive then activeView=v end
             local alpha=isActive and 1 or H.live.inactive
             v.title:SetText(H.layerName(layer,stance).." / "..(H.live.layout.family=="tartarus" and "Tartarus" or "Keyboard"))
             v.header:SetWidth(v.title:GetStringWidth()+16); v.indicator:SetAlpha(isActive and 1 or .3)
@@ -260,8 +271,9 @@ function H.refreshHUD(force)
             end
         end
     end
+    H.trackPressedView(activeView,active)
 end
-local function setupView(v,layout,s,fixed)
+local function setupView(v,layout,s,fixed,pressInputs)
     local root,deck=v.root,v.deck
     v.settings,v.fixed=s,fixed
     local height=layout.height+((layout.palmHeight and H.db.palm) and layout.palmHeight or 0)
@@ -315,6 +327,7 @@ local function setupView(v,layout,s,fixed)
             v.tiles[i]=b
         end
         b.key=k; b.baked=s.background; b.fixedLayer=fixed
+        b.pressInput=pressInputs[k.id]; b.wheelUntil=0
         b.displayLayer=nil
         local r=H.live.records[k.id] or {}
         for n,layer in ipairs(H.layers) do H.setAction(b,layer.prefix,r[fixed or n]) end
@@ -337,15 +350,17 @@ function H.forEachVisibleHUDAction(visit)
     end
 end
 function H.hideHUD()
+    H.trackPressedView(nil,nil)
     wipe(rangeTiles)
     for _,v in ipairs(views) do v.root:Hide() end
 end
 function H.layoutHUD(layout,settings)
     local used=0
+    local pressInputs=H.pressInputs(layout,H.live.inputs)
     local function show(s,fixed)
         used=used+1
         views[used]=views[used] or makeView()
-        setupView(views[used],layout,s,fixed)
+        setupView(views[used],layout,s,fixed,pressInputs)
     end
     if H.db.enabled then
         if H.db.mode=="dynamic" then show(settings.dynamic)

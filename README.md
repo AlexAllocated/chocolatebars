@@ -20,6 +20,8 @@ In **Settings → AddOns → HandCaster → Controls**, select **Base** and open
 
 Open the native AddOns page with **/handcaster** or **/hc** when available. **/handcaster status** reports the client build, device, mode and override count.
 
+Press a key to light its keycap on the active HUD layer. An empty keyboard key such as **F** lights without an assignment. Tartarus controls follow their captured inputs. Simultaneous presses light independently, and typing in a text field suppresses the highlights.
+
 To rearrange abilities on the HUD, click the two-arrow **Arrange abilities** icon beside the device title. Left-drag an ability onto an empty key to move it, or onto another ability to swap them. In a changing view, start dragging on the source layer, then hold or release modifiers before dropping on the destination. In separate layer views, drag directly between the two views. Click the gold checkmark to resume casting by mouse. You can also drag between keys on the Settings diagram.
 
 **Controls** selects the device, layer and physical control. Use the control type menu for native movement. **Options** contains copy, move, swap, remove and reset operations. To transfer an assignment, choose the operation, select a destination key and layer, then apply it.
@@ -47,6 +49,7 @@ lua5.1 tests/test.lua
 lua5.1 tests/interactions.lua
 lua5.1 tests/blizzard_bars.lua
 lua5.1 tests/movement.lua
+lua5.1 tests/key_feedback.lua
 lua5.1 tests/arrange.lua
 lua5.1 tests/spellbook.lua
 lua5.1 tests/stances.lua

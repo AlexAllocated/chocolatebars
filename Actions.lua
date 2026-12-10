@@ -103,6 +103,9 @@ local function target(index)
         b:SetPoint("BOTTOMLEFT",UIParent,"BOTTOMLEFT",0,0)
         b:EnableMouse(false)
         H.initSecureButton(b)
+        b:HookScript("OnClick",function(self)
+            if self.wheelKey then H.flashWheelKey(self.wheelKey,self.wheelLayer) end
+        end)
         targets[index] = b
     end
     return targets[index]
@@ -120,9 +123,13 @@ function H.rebind(layout,inputs,records,enabled)
         if binding.move then
             SetOverrideBinding(H.bindingOwner,false,binding.key,binding.move)
         else
-            if binding.action or binding.stances then
+            local input=inputs[binding.id]
+            local wheel=input=="MOUSEWHEELUP" or input=="MOUSEWHEELDOWN"
+            if binding.action or binding.stances or wheel then
                 active = active + 1
                 b = target(active)
+                b.wheelKey=wheel and binding.id or nil
+                b.wheelLayer=binding.layer
                 H.setAction(b,"*",binding.action)
                 H.setStanceActions(b,binding.stances,false)
             end

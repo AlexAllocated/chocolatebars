@@ -107,6 +107,14 @@ function CopyTable(t)
 end
 function InCombatLockdown() return env.combat end
 function IsLoggedIn() return false end
+env.downKeys={}
+function IsKeyDown(token,excludeBindingState)
+    assert(excludeBindingState==true)
+    return env.downKeys[token]
+end
+function IsMouseButtonDown(name) return env.downKeys[name] or false end
+function GetCurrentKeyBoardFocus() return env.keyboardFocus end
+function GetTime() return env.now or 0 end
 function IsShiftKeyDown() return env.mods%2==1 end
 function IsControlKeyDown() return math.floor(env.mods/2)%2==1 end
 function IsAltKeyDown() return env.mods>=4 end

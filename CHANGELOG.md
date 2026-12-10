@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.15-dev
+
+- Light held keys on the active HUD layer, including empty keyboard keys, movement, abilities and captured Tartarus inputs. HandCaster wheel bindings flash briefly when triggered.
+
 ## 0.2.14-dev
 
 - Show and protect movement keys on Base. All seven modifier layers accept abilities directly, including previously saved assignments. Removed the Modified movement keys setting.
