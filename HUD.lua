@@ -232,19 +232,13 @@ function H.refreshDropTargets(force)
     end
 end
 
-local function arrangeTooltip(button)
-    GameTooltip:SetOwner(button,"ANCHOR_RIGHT")
-    GameTooltip:SetText(H.arranging and "Finish arranging" or "Arrange abilities")
-    ui.tooltipLine(H.arranging and "Click to resume casting by mouse." or "Click to drag abilities between keys.","hudMuted")
-    GameTooltip:Show()
-end
 function H.updateArrangeButtons()
     local left=H.arranging and .5 or 0
     for _,v in ipairs(views) do
         v.arrange.icon:SetTexCoord(left,left+.5,0,1)
         ui.paint(v.arrange.icon,"SetVertexColor",H.arranging and "hudAccent" or "hudInk")
-        if GameTooltip:IsShown() and GameTooltip:GetOwner()==v.arrange then arrangeTooltip(v.arrange) end
     end
+    ui.refreshHelp()
 end
 
 local function tooltip(b)
@@ -308,10 +302,13 @@ local function makeView()
     texture(arrange,"HIGHLIGHT","highlight")
     arrange.icon=arrange:CreateTexture(nil,"ARTWORK")
     arrange.icon:SetTexture(media.."Arrange"); arrange.icon:SetSize(16,16); arrange.icon:SetPoint("CENTER")
-    arrange:SetScript("OnEnter",arrangeTooltip)
-    arrange:SetScript("OnLeave",function() GameTooltip:Hide() end)
+    ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
+        if H.arranging then return "Click to finish arranging and resume casting by mouse. The moves and swaps you made are already saved." end
+        return "Outside combat and Edit Mode, click to arrange the HUD. Drag an ability to an empty key to move it, or onto another ability to swap them. Click the checkmark to finish."
+    end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     header:SetScript("OnClick",function() H.openEditor(nil,v.fixed) end)
+    ui.help(header,"HandCaster settings","Click the device title to open HandCaster in Blizzard AddOn Settings. Use Controls to edit assignments, or Appearance to customize the HUD and enter Edit Mode.")
     return v
 end
 local function paintTile(b,layer,stance,force)

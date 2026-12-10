@@ -5,6 +5,31 @@ H.editor=E
 local refresh
 local W,HEIGHT=720,474
 
+local deviceHelp="Choose the device shown on the HUD and in this editor. Keyboard views share their key assignments. Tartarus has its own controls and physical input bindings."
+local deviceChoices={
+    tartarus="Show the Tartarus keypad, wheel and thumb controls. Use Bind input to capture the key or mouse signal your device sends for each control.",
+    ansi="Show the letters and top-row digits from both keyboard halves. Assignments made in either half are available here.",
+    left="Show the left-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
+    right="Show the right-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
+}
+local modeHelp={
+    dynamic="Use one HUD at one position and size. Holding Shift, Ctrl or Alt changes the assignments shown on that device. Releasing the modifiers returns to Base.",
+    fixed="Give each modifier layer its own HUD. Choose which layers to show and set their size, opacity and Edit Mode position independently.",
+}
+local scopeHelp={
+    shared="Use one set of assignments for this character across specializations and talent loadouts. Each device family still has its own keys.",
+    spec="Keep a separate set of assignments for each specialization. A specialization starts with a copy of this character's Shared mappings and remembers subsequent edits.",
+    loadout="Keep assignments for each saved talent loadout. A new loadout starts with its specialization's mappings. Switching back restores edits made in that loadout.",
+    blizzard="Follow the talent loadout's Use Shared Action Bars choice. Shared loadouts use the specialization's mappings. A loadout with its own action bars gets its own HandCaster assignments.",
+}
+local transferHelp={
+    copy="Pick an empty destination key and layer, then choose Apply copy. Both keys will have the source ability.",
+    move="Pick an empty destination key and layer, then choose Apply move. The ability moves there and the source cell becomes empty.",
+    swap="Pick a destination key and layer, then choose Apply swap. Occupied cells exchange abilities. An empty destination receives the source ability.",
+}
+local inputHelp="Capture the physical key, wheel direction or extra mouse button that WoW receives for this control. The captured input applies across its modifier layers and is shared across characters for this device family."
+local replaceHelp="Assigning an ability permanently clears the WoW shortcut on the same key and modifier combination. Restore that shortcut in WoW Keybindings if you want it back."
+
 local function anchor(f,parent,x,y,w,h)
     f:ClearAllPoints(); f:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
     if w then f:SetSize(w,h) end
@@ -93,19 +118,20 @@ local function menu(button,items)
             b=ui.button(box,4,4+(i-1)*27,210,26,"",function(self) closePopup(); self.pick() end,"quiet")
             E.menuRows[i]=b
         end
-        b:Label(item[1]); b.pick=item[2]; b:Tone(item[3]); b:Show()
+        b:Label(item[1]); b.pick=item[2]; b:Tone(item[3]); ui.help(b,nil,item.help); b:Show()
         b.caption:SetJustifyH(item.palette and "LEFT" or "CENTER")
         themeSwatches(b,item.palette)
     end
     for i=#items+1,#E.menuRows do E.menuRows[i]:Hide() end
-    E.popup:Show()
+    E.popup:Show(); ui.refreshHelp()
 end
 local function themeMenu(button)
     local items={}
     for _,palette in ipairs(ui.themeOrder) do
         items[#items+1]={palette.name,function()
             H.selectTheme(palette.id); refresh()
-        end,palette.id==H.db.theme,palette=palette}
+        end,palette.id==H.db.theme,palette=palette,
+            help=palette.description.." Apply this palette to the HUD and settings on every character."}
     end
     menu(button,items)
 end
@@ -115,14 +141,18 @@ local function deviceMenu(b)
         items[#items+1]={H.layouts[id].name,function()
             if H.layouts[H.db.layout].family~=H.layouts[id].family then E.transfer=nil end
             H.db.layout=id; selected(H.layouts[id].keys[1].id); saved(true)
-        end,id==H.db.layout}
+        end,id==H.db.layout,help=deviceChoices[id]}
     end
     menu(b,items)
 end
 local function layerMenu(b)
     local items={}
     for n,l in ipairs(H.layers) do
-        items[#items+1]={l.name,function() E.layer=n; E.confirm=nil; say(""); refresh() end,n==E.layer}
+        local gesture=n==1 and "when no modifier is held" or ("while holding "..l.name)
+        local purpose=E.tab=="appearance" and "Adjust the visibility, size and opacity of this layer's separate HUD."
+            or "Select a control on the diagram to edit its assignment on this layer."
+        items[#items+1]={l.name,function() E.layer=n; E.confirm=nil; say(""); refresh() end,n==E.layer,
+            help="This layer is active "..gesture..". "..purpose}
     end
     menu(b,items)
 end
@@ -130,10 +160,13 @@ local function stanceMenu(b)
     local function selectStance(id)
         E.stance=id; E.confirm=nil; say(""); refresh()
     end
-    local items={{"Follow current stance",function() selectStance(nil) end,E.stance==nil},
-        {"Default Base",function() selectStance(0) end,E.stance==0}}
+    local items={{"Follow current stance",function() selectStance(nil) end,E.stance==nil,
+        help="Edit the Base mappings for the stance or form you are currently in. The editor follows you when you change form."},
+        {"Default Base",function() selectStance(0) end,E.stance==0,
+        help="Edit the Base abilities used outside a stance and inherited by any stance without its own assignment for that key."}}
     for _,form in ipairs(H.stances) do
-        items[#items+1]={form.name,function() selectStance(form.id) end,E.stance==form.id}
+        items[#items+1]={form.name,function() selectStance(form.id) end,E.stance==form.id,
+            help="Edit Base overrides for "..form.name.." without entering that stance. Unedited keys inherit Default Base. Modifier layers are shared across stances."}
     end
     menu(b,items)
 end
@@ -188,29 +221,37 @@ local function temporarySlotMenu(button)
         record.temporarySlots[E.layer]=value
         saved(true)
     end
-    local items={{"Automatic",function() choose(nil) end,selected==nil},
-        {"Keep normal ability",function() choose(false) end,selected==false}}
+    local items={{"Automatic",function() choose(nil) end,selected==nil,
+        help="Use the main action-bar slot this shortcut replaced, or the usual unmodified number-row slot. Other keys keep their normal ability."},
+        {"Keep normal ability",function() choose(false) end,selected==false,
+        help="Use the assigned ability on this layer even when a vehicle, possession or override action page is active."}}
     for slot=1,12 do
-        items[#items+1]={"Temporary slot "..slot,function() choose(slot) end,selected==slot}
+        items[#items+1]={"Temporary slot "..slot,function() choose(slot) end,selected==slot,
+            help="While a temporary action page is active, use its slot "..slot.." for this control and layer. Leaving the page returns the key to its normal ability."}
     end
     menu(button,items)
 end
 local function more(b)
     local items={}
-    if E.transfer then items[#items+1]={"Cancel "..E.transfer.kind,function() E.transfer=nil; say(""); refresh() end} end
+    if E.transfer then items[#items+1]={"Cancel "..E.transfer.kind,function() E.transfer=nil; say(""); refresh() end,
+        help="Cancel the pending transfer before applying it. Both key assignments stay as they are."} end
     local record=H.record(E.id)
     local stance=H.editorStance()
     if E.layer==1 and record.move then
-        items[#items+1]={"Use WoW binding",function() saved(H.setMovement(E.id,nil)) end}
+        items[#items+1]={"Use WoW binding",function() saved(H.setMovement(E.id,nil)) end,
+            help="Release the saved HandCaster movement override on this control. The movement command currently assigned in WoW then controls the key."}
     end
     if H.cellAction(record,E.layer,stance) then
-        items[#items+1]={"Vehicle / possession slot",function() temporarySlotMenu(b) end}
+        items[#items+1]={"Vehicle / possession slot",function() temporarySlotMenu(b) end,
+            help="Choose what this control and layer do on a temporary action page. Pick a numbered vehicle slot, follow the original shortcut, or keep the assigned ability."}
         if E.selectedAction then
             for _,kind in ipairs({"copy","move","swap"}) do
-                items[#items+1]={kind:gsub("^%l",string.upper).." assignment",function() startTransfer(kind) end}
+                items[#items+1]={kind:gsub("^%l",string.upper).." assignment",function() startTransfer(kind) end,help=transferHelp[kind]}
             end
         end
-        items[#items+1]={E.selectedAction and "Remove ability" or "Remove saved ability",function() local _,msg=H.assignAbility(E.id,E.layer,nil,stance); say(msg); refresh() end}
+        items[#items+1]={E.selectedAction and "Remove ability" or "Remove saved ability",function() local _,msg=H.assignAbility(E.id,E.layer,nil,stance); say(msg); refresh() end,
+            help=stance~=0 and "Leave this key empty in the selected stance, including when Default Base has an ability. Use default Base restores inheritance."
+                or "Remove the saved ability from this key on the selected layer. A previously cleared WoW shortcut must be reassigned in Keybindings to use it again."}
     end
     if stance~=0 and record.stances and record.stances[stance]~=nil then
         items[#items+1]={"Use default Base",function()
@@ -218,14 +259,17 @@ local function more(b)
                 record.stances[stance]=nil; return true
             end)
             say(msg); refresh()
-        end}
+        end,help="Remove this stance override so the key follows its Default Base assignment, including future changes to Base."}
     end
     items[#items+1]={"Clear input binding",function()
         local _,msg=H.commitAssignments(assignedCells(E.id,record),function() return H.map(E.id,nil) end)
         say(msg); refresh()
-    end}
-    items[#items+1]={"Reset this control",function() clearGroup("control",stance) end}
-    items[#items+1]={stance~=0 and "Reset this stance to Base" or "Clear this layer",function() clearGroup("layer",stance) end}
+    end,help="Clear the account-wide physical input for this control across its layers. Its abilities stay assigned and can be clicked on the HUD. Capture an input to use them from the device again."}
+    items[#items+1]={"Reset this control",function() clearGroup("control",stance) end,
+        help="Choose twice to clear this control's assignments on every layer and stance in the current mapping scope, and reset its account-wide input. Other controls keep their assignments."}
+    items[#items+1]={stance~=0 and "Reset this stance to Base" or "Clear this layer",function() clearGroup("layer",stance) end,
+        help=stance~=0 and "Choose twice to remove all overrides for this stance in the current device family and mapping scope. Its keys will inherit Default Base again."
+            or "Choose twice to clear this layer's assignments across the current device family and mapping scope. For a keyboard, this includes both halves. Separate stance overrides are kept."}
     menu(b,items)
 end
 
@@ -261,8 +305,8 @@ local function makeCapture()
     local card=ui.box(c,170,150,380,172,"deep")
     E.captureTitle=ui.text(card,18,18,344,37,21,"accent","","CENTER")
     E.captureHint=ui.text(card,18,60,344,40,13,"ink","","CENTER")
-    ui.button(card,16,121,98,32,"Cancel",cancelCapture,"quiet")
-    E.retry=ui.button(card,121,121,108,32,"Try again",capture)
+    ui.button(card,16,121,98,32,"Cancel",cancelCapture,"quiet","Close input capture and keep the previous physical input. The proposed key takes effect only after you choose Use this input.")
+    E.retry=ui.button(card,121,121,108,32,"Try again",capture,nil,"Discard the proposed signal and listen for another key, wheel direction or extra mouse button for this same control.")
     E.confirmInput=ui.button(card,236,121,128,32,"Use this input",function()
         local ok,why=H.map(E.id,E.proposal)
         if ok then
@@ -270,7 +314,7 @@ local function makeCapture()
             cancelCapture(); saved(true)
             if after then after() end
         else E.captureHint:SetText(why) end
-    end,"primary")
+    end,"primary",function() return "Bind "..(E.proposal or "the captured input").." to this control across its layers. The abilities already assigned to the control will use that input." end)
     c:SetScript("OnKeyDown",function(_,key) if not E.proposal then propose(key) end end)
     c:SetScript("OnMouseDown",function(_,key)
         local n=key=="MiddleButton" and 3 or tonumber(key:match("^Button(%d+)$"))
@@ -280,6 +324,22 @@ local function makeCapture()
     c:Hide()
 end
 
+local function reservedHelp(modifier,move)
+    if modifier then return modifier.." selects modifier layers across the device. Bind a different physical input to assign abilities to this control." end
+    if move then return move[2].." is protected on Base. Select a modifier layer to assign an ability to this key, or change the movement shortcut in WoW Keybindings." end
+end
+local function keyHelp(key)
+    if H.isDraggingAbility() then return end
+    local a,move=key.displayAction,key.displayMove
+    local display=a and H.actionLabel(a) or move and move[2] or key.displayBinding and GetBindingName(key.displayBinding) or "Empty"
+    local detail=reservedHelp(H.modKeys[key.input],move)
+    if not detail then
+        detail=a and "Drag this assignment to another key to move it. Dropping it on an occupied key swaps the two abilities."
+            or "Select this key to choose a mapping, or drop an ability here from your spellbook or action bar."
+        if key.displayBinding then detail=detail.." Dropping an ability clears this WoW shortcut." end
+    end
+    return H.layerName(E.layer,key.displayStance).." / "..display.."\n"..(key.input or "Input unbound").."\n\n"..detail
+end
 local function updateCanvas(layout,inputs,records,stance)
     local wide=layout==H.layouts.ansi
     local width,height=wide and 704 or 408,wide and 217 or 295
@@ -300,17 +360,7 @@ local function updateCanvas(layout,inputs,records,stance)
             b:SetScript("OnReceiveDrag",function(self)
                 if not H.dropAbilityOn(self) and GetCursorInfo() then drop(self.key.id) end
             end)
-            b:SetScript("OnEnter",function(self)
-                if H.isDraggingAbility() then return end
-                local l=H.layouts[H.db.layout]
-                local a,move=self.displayAction,self.displayMove
-                GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
-                GameTooltip:SetText(ui.controlName(self.key,l.family))
-                ui.tooltipLine(H.layerName(E.layer,self.displayStance).." / "..(a and H.actionLabel(a) or move and move[2] or self.displayBinding and GetBindingName(self.displayBinding) or "Empty"),"hudAccent")
-                ui.tooltipLine(self.input or "Input unbound","hudMuted")
-                GameTooltip:Show()
-            end)
-            b:SetScript("OnLeave",function() GameTooltip:Hide() end)
+            ui.help(b,function(key) return ui.controlName(key.key,H.layouts[H.db.layout].family) end,keyHelp)
             b:RegisterForDrag("LeftButton")
             b:SetScript("OnDragStart",H.startAbilityDrag)
             b:SetScript("OnDragStop",H.finishAbilityDrag)
@@ -342,13 +392,13 @@ local function updateCanvas(layout,inputs,records,stance)
     end
 end
 
-local function toggleRow(parent,y,title,fn)
+local function toggleRow(parent,y,title,fn,help)
     local button=ui.button(parent,16,y,316,30,"",fn,"quiet")
     ui.text(button,0,0,258,30,14,"ink",title)
-    return button
+    return ui.help(button,title,help)
 end
-local function slider(f,y,title,min,max,step,get,set)
-    ui.text(f,16,y,232,21,14,"ink",title)
+local function slider(f,y,title,min,max,step,get,set,help)
+    local label=ui.text(f,16,y,232,21,14,"ink",title)
     local value=ui.text(f,242,y,75,21,13,"accent","","RIGHT")
     local s=CreateFrame("Slider",nil,f)
     s:SetPoint("TOPLEFT",17,-y-25); s:SetSize(302,17); s:SetOrientation("HORIZONTAL")
@@ -359,6 +409,8 @@ local function slider(f,y,title,min,max,step,get,set)
         value:SetText(("%d%%"):format(math.floor(v*100+.5)))
         if not E.syncSliders then set(v) end
     end)
+    ui.help(s,title,help)
+    ui.helpLabel(label,s); ui.helpLabel(value,s)
     return function()
         E.syncSliders=true
         local v=get()
@@ -378,55 +430,81 @@ local function buildAppearance()
         nextY=y+height+gap
         return y
     end
-    local function dropdownRow(title,choose)
+    local function dropdownRow(title,choose,help)
         local y=reserveRow(27,5)
-        ui.text(global,16,y,111,27,14,"ink",title)
-        return ui.button(global,130,y,202,27,"",choose,"dropdown")
+        local label=ui.text(global,16,y,111,27,14,"ink",title)
+        local button=ui.button(global,130,y,202,27,"",choose,"dropdown")
+        ui.helpLabel(label,button)
+        return ui.help(button,title,help)
     end
-    E.theme=dropdownRow("Theme",themeMenu)
+    E.theme=dropdownRow("Theme",themeMenu,"Choose the color palette for device artwork, key highlights and settings. Changing the theme applies it immediately to every device and layer across characters.")
     E.theme.caption:SetJustifyH("LEFT")
-    E.appearanceDevice=dropdownRow("Device",deviceMenu)
+    E.appearanceDevice=dropdownRow("Device",deviceMenu,deviceHelp)
     E.mode=dropdownRow("Layer display",function(b)
-        menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end,H.db.mode=="dynamic"},
-            {"Separate layers",function() H.db.mode="fixed"; saved(true) end,H.db.mode=="fixed"}})
-    end)
+        menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end,H.db.mode=="dynamic",help=modeHelp.dynamic},
+            {"Separate layers",function() H.db.mode="fixed"; saved(true) end,H.db.mode=="fixed",help=modeHelp.fixed}})
+    end,"Choose one HUD that follows your modifier keys, or give each layer a separate HUD that you can place and scale in Edit Mode.")
     E.scope=dropdownRow("Mappings",function(b)
         local rows={}
         for _,id in ipairs({"shared","spec","loadout","blizzard"}) do
-            rows[#rows+1]={H.scopeNames[id],function() H.char.mappingScope=id; saved(true) end,(H.char.mappingScope or "shared")==id}
+            rows[#rows+1]={H.scopeNames[id],function() H.char.mappingScope=id; saved(true) end,(H.char.mappingScope or "shared")==id,help=scopeHelp[id]}
         end
         menu(b,rows)
+    end,function()
+        local scope=H.char.mappingScope or "shared"
+        return H.scopeNames[scope].." is selected. "..scopeHelp[scope].."\n\nPhysical inputs stay account-wide. Positions and sizes follow the active Edit Mode profile."
     end)
     ui.rect(global,16,reserveRow(1,4),316,1,"line")
-    E.bg=toggleRow(global,reserveRow(30,2),"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end)
-    E.palm=toggleRow(global,reserveRow(30,4),"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end)
+    E.bg=toggleRow(global,reserveRow(30,2),"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end,
+        "Show the illustrated keyboard or Tartarus body behind the keys on every layer. Switch it off to show individual keycaps and ability icons.")
+    E.palm=toggleRow(global,reserveRow(30,4),"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end,function()
+        local text="Extend the Tartarus artwork to include its palm rest. The HUD and diagram grow to fit the illustration."
+        if H.layouts[H.db.layout].family~="tartarus" then return text.." Select Tartarus V2 under Device to use this option." end
+        if not H.db.artwork then return text.." Turn on Device artwork to use this option." end
+        return text
+    end)
     local inactiveOpacityY=reserveRow(42,6)
     ui.rect(global,16,reserveRow(1,4),316,1,"line")
-    E.enabled=toggleRow(global,reserveRow(30,3),"HandCaster HUD",function() H.db.enabled=not H.db.enabled; saved(true) end)
+    E.enabled=toggleRow(global,reserveRow(30,3),"HandCaster HUD",function() H.db.enabled=not H.db.enabled; saved(true) end,
+        "Enable the device displays and their HandCaster input overrides. Turning this off releases the overrides and restores Blizzard bar visibility. Your saved mappings are available when you enable it again.")
     E.nativeBars=toggleRow(global,reserveRow(30,0),"Show Blizzard bars",function()
         H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true)
+    end,function()
+        local text="Let Blizzard display action bars 1 through 8 alongside HandCaster. Turn this off to use the device HUD as your main bars. Temporary vehicle and possession controls remain available."
+        return H.db.enabled and text or text.." Enable HandCaster HUD to change this setting."
     end)
 
     E.viewTitle=ui.text(layer,16,8,314,32,18,"accent")
     E.viewLayerLabel=ui.text(layer,16,48,105,28,14,"ink","Layer")
     E.viewLayerChoice=ui.button(layer,130,48,200,28,"",layerMenu,"dropdown")
+    ui.help(E.viewLayerChoice,"Layer","Choose which separate HUD to adjust. Show this layer, View size and View opacity apply to the layer selected here.")
+    ui.helpLabel(E.viewLayerLabel,E.viewLayerChoice)
     E.sharedViewHint=ui.text(layer,16,48,314,28,13,"muted","One changing view for all modifier layers.")
     E.visible=toggleRow(layer,84,"Show this layer",function()
         local _,p=view(); p.shown[E.layer]=not p.shown[E.layer]; saved(true)
-    end)
+    end,"Display the selected layer as its own HUD. Hiding it keeps its assignments usable from the device, but spells on the hidden view no longer count as visible in the spellbook.")
     E.viewSliders=CreateFrame("Frame",nil,layer)
     E.sliders={
         slider(E.viewSliders,0,"View size",H.minViewScale,H.maxViewScale,H.viewScaleStep,
             function() return H.viewScale(view(),H.db.mode=="fixed" and E.layer or nil) end,
-            function(v) H.setViewScale(view(),H.db.mode=="fixed" and E.layer or nil,v) end),
+            function(v) H.setViewScale(view(),H.db.mode=="fixed" and E.layer or nil,v) end,function()
+                local which=H.db.mode=="fixed" and ("the "..H.layers[E.layer].name.." HUD") or "the changing device HUD"
+                return "Scale "..which.." from 50% to 150% in 5% steps, including keys, icons and cooldown numbers. Size is saved for this device and view in the current Edit Mode profile."
+            end),
         slider(E.viewSliders,57,"View opacity",.3,1,.05,function() return view().opacity end,
-            function(v) view().opacity=v; H.applyAppearance() end),
+            function(v) view().opacity=v; H.applyAppearance() end,function()
+                local which=H.db.mode=="fixed" and ("the "..H.layers[E.layer].name.." HUD") or "the changing device HUD"
+                return "Set the overall opacity of "..which.." from 30% to 100%. Lower values let more of the world show through the keys and artwork."
+            end),
         slider(global,inactiveOpacityY,"Inactive layer opacity",.2,1,.05,function() return H.db.inactive end,
-            function(v) H.db.inactive=v; H.applyAppearance() end)}
+            function(v) H.db.inactive=v; H.applyAppearance() end,function()
+                local text="Dim separate HUD layers when their modifier combination is inactive. 20% makes them faint and 100% keeps their normal opacity. The active layer keeps its View opacity."
+                return H.db.mode=="fixed" and text or text.." Choose Separate layers under Layer display to see this effect."
+            end)}
     ui.text(positions,16,7,314,28,17,"accent","Edit Mode layout")
     ui.text(positions,16,37,314,23,12,"muted","Positions for this device in the current profile.")
-    ui.button(positions,16,68,169,30,"Move in Edit Mode",function() H.openEditMode() end,"primary")
-    ui.button(positions,194,68,136,30,"Reset positions",function() H.resetEditPositions(); saved(true) end)
+    ui.button(positions,16,68,169,30,"Move in Edit Mode",function() H.openEditMode() end,"primary","Open Blizzard Edit Mode outside combat. Select and drag a HandCaster view to move it, or use its Size buttons. Position and size are saved with the active Edit Mode profile.")
+    ui.button(positions,194,68,136,30,"Reset positions",function() H.resetEditPositions(); saved(true) end,nil,"Immediately return the changing view and every separate layer of this device to their default positions in the current Edit Mode profile. Their sizes and key mappings are preserved.")
 end
 local function build(panel)
     local root=CreateFrame("Frame",nil,panel); E.body=root; E.frame=panel
@@ -435,16 +513,20 @@ local function build(panel)
     ui.image(root,"Panel",0,0,W,HEIGHT,"BORDER"):SetAlpha(.08)
     ui.paint(ui.image(root,"Mark",12,9,38,38),"SetVertexColor","accent")
     ui.text(root,61,8,325,40,23,"ink","HandCaster")
-    E.controlTab=ui.button(root,456,10,118,36,"Controls",function() selectTab("controls") end,"quiet")
-    E.appearanceTab=ui.button(root,580,10,130,36,"Appearance",function() selectTab("appearance") end,"quiet")
+    E.controlTab=ui.button(root,456,10,118,36,"Controls",function() selectTab("controls") end,"quiet","Select a device key, layer and stance to edit its assignment. Use this tab to choose abilities, transfer them between keys or capture physical inputs.")
+    E.appearanceTab=ui.button(root,580,10,130,36,"Appearance",function() selectTab("appearance") end,"quiet","Change the device display, mapping scope and artwork. Select a view to adjust its size and opacity, or open Edit Mode to position it.")
     ui.rect(root,8,54,704,1,"line")
     local selectors=CreateFrame("Frame",nil,root); E.controlSelectors=selectors
     selectors:SetAllPoints(root)
-    ui.text(selectors,10,66,56,28,13,"muted","Device")
+    local deviceLabel=ui.text(selectors,10,66,56,28,13,"muted","Device")
     E.device=ui.button(selectors,66,65,218,30,"",deviceMenu,"dropdown")
-    ui.text(selectors,320,66,48,28,13,"muted","Layer")
+    ui.help(E.device,"Device",deviceHelp); ui.helpLabel(deviceLabel,E.device)
+    local layerLabel=ui.text(selectors,320,66,48,28,13,"muted","Layer")
     E.layerChoice=ui.button(selectors,372,65,180,30,"",layerMenu,"dropdown")
+    ui.help(E.layerChoice,"Layer","Choose the modifier combination to edit. Base uses the unmodified input. For example, assigning Shift+F changes what F does while Shift is held.")
+    ui.helpLabel(layerLabel,E.layerChoice)
     E.stanceChoice=ui.button(selectors,559,65,149,30,"",stanceMenu,"dropdown")
+    ui.help(E.stanceChoice,"Stance","Choose the Base assignments to edit for this character. Follow the current form, edit Default Base, or select a learned stance. Modifier layers use the same assignments in every stance.")
     E.assigned=ui.text(selectors,559,65,149,30,12,"muted","","RIGHT")
     E.controls=CreateFrame("Frame",nil,root); anchor(E.controls,root,8,108,704,336)
     E.appearance=CreateFrame("Frame",nil,root); anchor(E.appearance,root,8,67,704,366)
@@ -453,10 +535,15 @@ local function build(panel)
     E.deck=CreateFrame("Frame",nil,E.canvas); E.art=H.makeDeviceArt(E.deck)
     E.inspector=ui.box(E.controls,420,0,284,295,"deep")
     E.keyTitle=ui.text(E.inspector,14,10,175,31,20,"accent")
-    E.more=ui.button(E.inspector,190,12,82,25,"Options",more,"quiet")
+    E.more=ui.button(E.inspector,190,12,82,25,"Options",more,"quiet","Manage the selected key. Available actions depend on its assignment and stance. Open this menu to copy, move, swap, remove, reset or choose its temporary vehicle slot.")
     E.drop=CreateFrame("Button",nil,E.inspector,"BackdropTemplate"); ui.surfaceFrame(E.drop,"surface")
     E.drop:SetScript("OnReceiveDrag",function() drop(E.id) end)
     E.drop:RegisterForDrag("LeftButton")
+    ui.help(E.drop,"Selected assignment",function()
+        if E.assignmentBlock then return E.assignmentBlock end
+        if InCombatLockdown() then return "Assign an ability after combat. The selected key keeps its current mapping while you fight." end
+        return "Drop an ability from your spellbook or action bar here, or click to browse mappings for the selected key and layer. "..replaceHelp
+    end)
     E.drop:SetScript("OnClick",function() if GetCursorInfo() then drop(E.id) else H.openMappingPicker() end end)
     E.dropIcon=ui.image(E.drop,"Mark",8,8,36,36)
     E.dropName=ui.text(E.drop,52,5,142,26,14,"ink")
@@ -469,9 +556,18 @@ local function build(panel)
             if ok then E.transfer=nil end
             say(why); refresh()
         else H.openMappingPicker() end
-    end,"primary")
+    end,"primary",function()
+        if E.assignmentBlock then return E.assignmentBlock end
+        if E.transfer then return transferHelp[E.transfer.kind] end
+        if InCombatLockdown() then return "Open Choose Mapping after combat to assign a spell, macro, bag item, collection action or WoW key binding." end
+        return "Browse spells, macros, bag items, collection actions and WoW key bindings for the selected key and layer. "..replaceHelp
+    end)
     E.inputLabel=ui.text(E.inspector,0,0,200,20,12,"muted","Physical input")
     E.mapping=ui.button(E.inspector,14,185,256,32,"Bind input",capture)
+    ui.help(E.mapping,"Physical input",function()
+        return InCombatLockdown() and inputHelp.." Capture is available after combat." or inputHelp
+    end)
+    ui.helpLabel(E.inputLabel,E.mapping)
     E.status=ui.text(root,12,443,696,28,12,"muted")
     buildAppearance(); makeCapture()
     E.ready=true
@@ -505,6 +601,7 @@ refresh=function()
         local binding=H.cellBinding(r,E.layer) or (not a and E.layer>1 and r and r.native and r.native[E.layer])
         local modifier=H.modKeys[inputs[k.id]]
         local reserved=modifier or move
+        E.assignmentBlock=reservedHelp(modifier,move)
         E.keyTitle:SetText(ui.controlName(k,layout.family))
         E.choose:SetEnabled(not reserved); E.drop:SetEnabled(not reserved)
         E.dropName:SetText(a and H.actionLabel(a) or move and move[2] or binding and GetBindingName(binding) or modifier and "Modifier" or "Drop an ability")
@@ -543,6 +640,7 @@ refresh=function()
         for _,sync in ipairs(E.sliders) do sync() end
     end
     E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drag between keys to move or swap abilities, or select a key to choose its mapping." or ""))
+    ui.refreshHelp()
 end
 H.refreshEditor=refresh
 function H.registerEditor()

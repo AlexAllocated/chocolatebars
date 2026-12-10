@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3-dev
+
+- Added hover help throughout HandCaster Settings, Choose Mapping, input capture and Edit Mode. Tooltips explain scope, what each choice changes, and why a control is unavailable.
+
 ## 0.3.2-dev
 
 - Gave the Mappings dropdown and Inactive layer opacity slider separate rows in Appearance.

@@ -30,6 +30,8 @@ In **Settings → AddOns → HandCaster → Controls**, select **Base** and open
 
 ## Configure the HUD
 
+Hover a setting, dropdown option or slider label to see what it changes and where it is saved. Unavailable controls explain how to enable them.
+
 Open the native AddOns page with **/handcaster** or **/hc** when available. **/handcaster status** reports the client build, device, mode and override count.
 
 Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and label move with it and rise on release. Empty keyboard keys such as **F** show the same motion. Tartarus controls follow their captured inputs. Simultaneous presses appear independently, and typing in a text field suppresses the effect.
@@ -65,6 +67,7 @@ Run in Ubuntu:
 ```sh
 lua5.1 tests/test.lua
 lua5.1 tests/interactions.lua
+lua5.1 tests/settings_help.lua
 lua5.1 tests/themes.lua
 lua5.1 tests/blizzard_bars.lua
 lua5.1 tests/movement.lua

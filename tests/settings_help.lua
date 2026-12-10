@@ -1,0 +1,118 @@
+local env=dofile("tests/runtime.lua")
+local H={}
+for file in io.lines("HandCaster.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+end
+env.movementBindings={MOVEFORWARD={"W"},TOGGLEAUTORUN={"NUMLOCK","F9"},CUSTOM_VOICE={}}
+env.customBindings={CUSTOM_VOICE=true}
+env.bags[0]={{itemID=77,stackCount=2,iconFileID=123}}
+C_EquipmentSet={GetEquipmentSetIDs=function() return {0} end,GetEquipmentSetInfo=function() return "Fishing",42,0,false end}
+function GetNumShapeshiftForms() return 1 end
+function GetShapeshiftFormInfo() return 3411,false,true,3411 end
+env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+H.db.layout="left"; assert(H.put("F",1,{kind="spell",id=810})); assert(H.apply())
+H.openEditor("F",1)
+local E=H.editor
+local function click(b) b.scripts.OnClick(b) end
+local function hover(f,owner)
+    assert(f.scripts.OnEnter,"Missing hover handler for "..f.kind)
+    f.scripts.OnEnter(f)
+    assert(GameTooltip:IsShown() and GameTooltip:GetOwner()==(owner or f))
+    assert(type(GameTooltip.text)=="string" and #GameTooltip.text>0)
+    assert(type(GameTooltip.detail)=="string" and #GameTooltip.detail>20 and GameTooltip.detail~=GameTooltip.text,GameTooltip.text)
+    if f.kind=="Button" and not f:IsEnabled() then assert(f.motionWhileDisabled) end
+    return GameTooltip.detail
+end
+local function leave(b)
+    b.scripts.OnLeave(b)
+    assert(not GameTooltip:IsShown())
+end
+local function walk(root)
+    -- The invisible popup backdrop dismisses the menu when clicked outside it.
+    for _,f in ipairs(env.all) do
+        local p=f
+        while p and p~=root do p=p:GetParent() end
+        if p and f:IsVisible() and f~=E.popup and (f.kind=="Button" or f.kind=="EditBox" or f.kind=="Slider") then
+            hover(f); leave(f)
+        end
+    end
+end
+local function menu(b,label)
+    click(b)
+    walk(E.menuBox)
+    if not label then click(E.popup); return end
+    for _,row in ipairs(E.menuRows) do
+        if row:IsVisible() and row.caption:GetText()==label then click(row); return end
+    end
+    error("Missing menu choice "..label)
+end
+local function search(term)
+    E.search:SetText(term); E.search.scripts.OnTextChanged(E.search)
+    return E.mappingRows[1]
+end
+
+walk(E.body)
+menu(E.device); menu(E.layerChoice); menu(E.stanceChoice)
+menu(E.more,"Vehicle / possession slot"); walk(E.menuBox); click(E.popup)
+menu(E.more,"Copy assignment"); assert(hover(E.choose):find("empty destination",1,true))
+menu(E.more,"Cancel copy")
+assert(H.put("F",1,{kind="spell",id=812},3411)); H.apply()
+menu(E.stanceChoice,H.stanceNames[3411]); menu(E.more); menu(E.stanceChoice,"Default Base")
+
+H.openEditor("W",1)
+assert(not E.choose:IsEnabled() and hover(E.choose):find("protected on Base",1,true))
+assert(hover(E.drop):find("protected on Base",1,true))
+H.openEditor("F",1)
+click(E.mapping); walk(E.capture)
+E.capture.scripts.OnKeyDown(E.capture,"F8"); walk(E.capture)
+assert(hover(E.confirmInput):find("F8",1,true)); H.cancelCapture()
+
+click(E.choose)
+for _,tab in ipairs(E.mappingTabs) do click(tab); walk(E.picker) end
+click(E.mappingTabs[4])
+local row=search("CUSTOM_VOICE")
+assert(not row:IsEnabled() and hover(row):find("custom binding",1,true))
+search("TOGGLEAUTORUN")
+assert(GameTooltip:GetOwner()==row and GameTooltip.text==row.option.name and not GameTooltip.detail:find("custom binding",1,true))
+click(row); assert(E.slotPrompt:IsShown()); walk(E.slotPrompt)
+assert(hover(E.replaceButtons[1]):find("NUMLOCK",1,true) and hover(E.replaceButtons[2]):find("F9",1,true))
+E.picker:Hide()
+
+H.db.layout="tartarus"; H.apply(); H.openEditor("K1",1); H.openMappingPicker("binding")
+assert(E.bindInput:IsVisible() and hover(E.bindInput):find("Capture",1,true))
+walk(E.picker); E.picker:Hide()
+
+click(E.appearanceTab)
+for _,layout in ipairs(H.layoutOrder) do
+    menu(E.appearanceDevice,H.layouts[layout].name)
+    for _,mode in ipairs({"Changing device","Separate layers"}) do
+        menu(E.mode,mode); walk(E.appearance)
+        if E.viewLayerChoice:IsVisible() then menu(E.viewLayerChoice) end
+    end
+end
+menu(E.theme); menu(E.scope)
+assert(hover(E.palm):find("Select Tartarus",1,true))
+click(E.enabled); assert(not E.nativeBars:IsEnabled() and hover(E.nativeBars):find("Enable HandCaster HUD",1,true))
+click(E.enabled)
+local label
+for _,f in ipairs(env.all) do
+    if f:GetParent()==E.scope:GetParent() and f.text=="Mappings" then label=f end
+end
+assert(label and label.mouseMotion and hover(label,E.scope):find("Shared is selected",1,true))
+leave(label)
+hover(E.scope); GameTooltip:SetOwner(UIParent,"ANCHOR_RIGHT"); E.scope.scripts.OnLeave(E.scope)
+assert(GameTooltip:IsShown() and GameTooltip:GetOwner()==UIParent); GameTooltip:Hide()
+hover(E.scope); hover(E.theme); E.scope.scripts.OnLeave(E.scope)
+assert(GameTooltip:IsShown() and GameTooltip:GetOwner()==E.theme)
+E.theme:Hide(); assert(not GameTooltip:IsShown()); E.theme:Show()
+
+env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
+for v in pairs(H.editMode.handles) do
+    if v.root:IsShown() then
+        assert(hover(v.header):find("AddOn Settings",1,true)); hover(v.arrange)
+        hover(v.handle); v.handle.scripts.OnMouseDown(v.handle,"LeftButton")
+        walk(v.tools); assert(hover(v.undo):find("enable Undo",1,true))
+        click(v.larger); assert(GameTooltip.detail:find("before your most recent",1,true)); break
+    end
+end
+print("Passed settings help for editor controls, devices, layers, popups, protected keys, search row reuse, disabled controls, label hover and Edit Mode.")

@@ -53,6 +53,33 @@ local types={
     {id="collection",name="Collections",search="Search mounts, toys, sets and flyouts",empty="No available collections",load=H.collectionRows},
 }
 
+local categoryHelp={
+    spell="Browse active spells learned by this character. Select a spell to cast it from the chosen key, layer and Base stance.",
+    macro="Browse account and character macros. HandCaster runs the selected macro by name. Give duplicate macros unique names in the WoW macro editor first.",
+    item="Browse items currently in your backpack and equipped bags. Assign an item here to use it from the chosen key while you have it in your inventory.",
+    binding="Assign a WoW command to the physical shortcut in your active WoW binding set. It works with HandCaster disabled. Assigning a Base command also clears this control's HandCaster stance overrides.",
+    collection="Browse learned flyouts, equipment sets, owned mounts and toys. Toys follow your current Toy Box filters. Pick an entry to use it from the selected key and layer.",
+}
+local resultHelp={
+    spell="Cast this learned spell",macro="Run this macro by its saved name",item="Use this bag item",
+    toy="Use this collected toy",mount="Summon this mount",equipmentset="Equip this saved gear set",
+    flyout="Open this flyout and choose one of its learned spells",
+}
+local function optionHelp(button)
+    local row=button.option
+    if not row then return end
+    if row.disabled then
+        if E.mappingType.id=="macro" then return "Multiple macros have this name. Rename one in the WoW macro editor so HandCaster can run the one you choose." end
+        return "This is a custom binding. Assign its shortcut directly in WoW Keybindings."
+    end
+    if E.inputError then return E.inputError end
+    if E.mappingType.id=="binding" then
+        local effect=E.mappingTarget.layer==1 and "This replaces the Base assignment and all stance overrides for this control." or "This replaces the HandCaster assignment on the selected layer."
+        return "Save "..row.name.." in WoW Keybindings for the selected shortcut. If both slots are occupied, choose which shortcut to replace. "..effect
+    end
+    return resultHelp[row.kind or E.mappingType.id].." from "..E.mappingTarget.label..". Assigning it clears any existing WoW shortcut on that key and modifier combination."
+end
+
 local function update()
     local query=(E.search:GetText() or ""):lower()
     local list={}
@@ -75,6 +102,7 @@ local function update()
     E.previous:SetEnabled(E.mappingPage>1); E.next:SetEnabled(E.mappingPage<pages)
     local noResults=query~="" and "No matches. Try another search." or E.mappingType.empty.."."
     E.pageText:SetText(#list==0 and noResults or ("%d results   /   %d of %d"):format(#list,E.mappingPage,pages))
+    ui.refreshHelp()
 end
 
 local function reload()
@@ -151,20 +179,23 @@ local function build()
     local card=ui.box(f,72,7,576,460,"deep")
     ui.text(card,16,9,200,35,20,"accent","Choose Mapping")
     E.pickerTitle=ui.text(card,219,10,243,33,14,"ink","","RIGHT")
-    ui.button(card,474,12,86,28,"Close",function() f:Hide() end,"quiet")
+    ui.button(card,474,12,86,28,"Close",function() f:Hide() end,"quiet","Return to the selected control. Browsing and searching leave its current assignment in place until you choose a result.")
     E.mappingTabs={}
     for i,t in ipairs(types) do
-        E.mappingTabs[i]=ui.button(card,16+(i-1)*110,52,106,30,t.name,function() selectType(t) end)
+        E.mappingTabs[i]=ui.button(card,16+(i-1)*110,52,106,30,t.name,function() selectType(t) end,nil,categoryHelp[t.id])
     end
     E.pickerHint=ui.text(card,16,84,544,25,12,"muted")
     E.bindInput=ui.button(card,448,84,112,24,"Bind input",function()
         H.captureForMapping(function() H.openMappingPicker("binding") end)
-    end,"quiet")
+    end,"quiet","Capture the key, wheel or mouse button for this control so WoW can bind the selected layer to a command. Confirm the input to return to Key Bindings.")
     local field=ui.box(card,16,111,544,32,"surface")
     E.search=CreateFrame("EditBox",nil,field); E.search:SetAutoFocus(false)
     E.search:SetPoint("TOPLEFT",11,-2); E.search:SetPoint("BOTTOMRIGHT",-9,2)
     E.search:SetFontObject(GameFontHighlight); ui.paint(E.search,"SetTextColor","ink"); E.search:SetMaxLetters(72)
     E.placeholder=ui.text(field,12,0,519,32,13,"muted")
+    ui.help(E.search,"Search mappings",function()
+        return "Filter "..E.mappingType.name.." by name, details, group or ID. Press Enter to choose the first result on this page if it is enabled, or Escape to close the picker."
+    end)
     E.search:SetScript("OnTextChanged",function(self)
         E.placeholder:SetShown(self:GetText()==""); E.mappingPage=1; update()
     end)
@@ -173,14 +204,19 @@ local function build()
     E.mappingRows={}
     for i=1,pageSize do
         local b=ui.button(card,16,153+(i-1)*43,544,40,"",function(self) assign(self.option) end,"quiet")
+        ui.help(b,function(self) return self.option and self.option.name end,optionHelp)
         b.icon=b:CreateTexture(nil,"ARTWORK"); b.icon:SetPoint("LEFT",6,0); b.icon:SetSize(30,30)
         b.name=ui.text(b,45,1,318,38,14,"ink")
         b.detail=ui.text(b,367,1,165,38,12,"muted","","RIGHT")
         E.mappingRows[i]=b
     end
     E.pageText=ui.text(card,16,417,324,29,12,"muted")
-    E.previous=ui.button(card,360,419,96,28,"Previous",function() E.mappingPage=E.mappingPage-1; update() end)
-    E.next=ui.button(card,464,419,96,28,"Next",function() E.mappingPage=E.mappingPage+1; update() end)
+    E.previous=ui.button(card,360,419,96,28,"Previous",function() E.mappingPage=E.mappingPage-1; update() end,nil,function()
+        return E.mappingPage==1 and "You are on the first page of results. Use Next to browse more matches when available." or "Show the previous page of results for this category and search. Your selected key stays the same."
+    end)
+    E.next=ui.button(card,464,419,96,28,"Next",function() E.mappingPage=E.mappingPage+1; update() end,nil,function(self)
+        return self:IsEnabled() and "Show the next page of results for this category and search. Your selected key stays the same." or "There are no more pages of matches. Change the search or category to see other mappings."
+    end)
     local prompt=CreateFrame("Frame",nil,card); E.slotPrompt=prompt
     prompt:SetAllPoints(); prompt:SetFrameLevel(card:GetFrameLevel()+10); prompt:EnableMouse(true)
     ui.rect(prompt,0,0,576,460,"scrim")
@@ -189,9 +225,11 @@ local function build()
     ui.text(dialog,16,52,418,35,14,"ink","Both shortcuts are in use. Which one should this key replace?")
     E.replaceButtons={}
     for i=1,2 do
-        E.replaceButtons[i]=ui.button(dialog,16+(i-1)*213,103,205,32,"",function(self) assign(E.replaceRow,self.key) end)
+        E.replaceButtons[i]=ui.button(dialog,16+(i-1)*213,103,205,32,"",function(self) assign(E.replaceRow,self.key) end,nil,function(self)
+            return "Replace "..self.key.." for "..E.replaceRow.name.." with the shortcut for "..E.mappingTarget.label..". WoW saves the change in the active binding set and keeps the other shortcut."
+        end)
     end
-    ui.button(dialog,347,14,86,27,"Back",function() prompt:Hide(); E.search:SetFocus() end,"quiet")
+    ui.button(dialog,347,14,86,27,"Back",function() prompt:Hide(); E.search:SetFocus() end,"quiet","Return to the search results to choose a different command. Both existing WoW shortcuts are kept until you choose one to replace.")
     prompt:Hide()
     f:SetScript("OnHide",function() E.search:ClearFocus(); prompt:Hide() end)
 end

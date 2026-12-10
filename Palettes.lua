@@ -18,20 +18,20 @@ end
 -- Gruvbox uses the original dark palette from morhetz/gruvbox.
 local presets = {
     -- Name          Panel     Control   Border    Text      Muted     Accent    Movement  Hardware
-    {"Gruvbox",     "282828", "3c3836", "665c54", "ebdbb2", "bdae93", "fabd2f", "8ec07c", "ffcb83"},
-    {"Classic",     "16171b", "29292d", "47423d", "f2e8d6", "b3b0ad", "e6c285", "b3f0e8", "ffffff"},
-    {"Fjord",       "1e2c3c", "2d4054", "536c80", "e7f1fb", "b8cad9", "88c9ff", "a4e3de", "95cfff"},
-    {"Ember",       "29201f", "42302d", "70534b", "ffe9d8", "d5b7a9", "ff9973", "ffd070", "ff9877"},
-    {"Orchid",      "292137", "3c2f4b", "69557d", "f3e8ff", "d0bedc", "dbabff", "ffb2cf", "d5a0ff"},
-    {"Tidepool",    "142e30", "214347", "467170", "ddf5ed", "abd2c9", "64e3cb", "afdbff", "72ddd3"},
-    {"Rosewood",    "301d27", "4b2c3b", "7c4f62", "ffebf0", "dfbaca", "ff99ba", "f8cb98", "ff9abe"},
-    {"Moss",        "242b1c", "38412c", "616c46", "eff3d8", "c4cfac", "b5da73", "f5c87c", "bfdf85"},
-    {"Parchment",   "ede4cd", "f9f2dd", "aa9878", "332c25", "655745", "804024", "28645c", "e7ceaa"},
-    {"Monochrome",  "191919", "323232", "616161", "ffffff", "bdbdbd", "f2f2f2", "cdcdcd", "d2d2d2"},
+    {"Gruvbox",     "282828", "3c3836", "665c54", "ebdbb2", "bdae93", "fabd2f", "8ec07c", "ffcb83", description="Warm charcoal panels with cream text, gold highlights and sage green accents."},
+    {"Classic",     "16171b", "29292d", "47423d", "f2e8d6", "b3b0ad", "e6c285", "b3f0e8", "ffffff", description="Charcoal panels with warm ivory text, muted gold highlights and pale aqua accents."},
+    {"Fjord",       "1e2c3c", "2d4054", "536c80", "e7f1fb", "b8cad9", "88c9ff", "a4e3de", "95cfff", description="Slate blue panels with ice blue highlights and pale teal accents."},
+    {"Ember",       "29201f", "42302d", "70534b", "ffe9d8", "d5b7a9", "ff9973", "ffd070", "ff9877", description="Dark brown panels with coral highlights and amber accents."},
+    {"Orchid",      "292137", "3c2f4b", "69557d", "f3e8ff", "d0bedc", "dbabff", "ffb2cf", "d5a0ff", description="Deep violet panels with lavender highlights and soft pink accents."},
+    {"Tidepool",    "142e30", "214347", "467170", "ddf5ed", "abd2c9", "64e3cb", "afdbff", "72ddd3", description="Dark teal panels with turquoise highlights and pale blue accents."},
+    {"Rosewood",    "301d27", "4b2c3b", "7c4f62", "ffebf0", "dfbaca", "ff99ba", "f8cb98", "ff9abe", description="Burgundy panels with rose pink highlights and peach accents."},
+    {"Moss",        "242b1c", "38412c", "616c46", "eff3d8", "c4cfac", "b5da73", "f5c87c", "bfdf85", description="Dark olive panels with leaf green highlights and golden accents."},
+    {"Parchment",   "ede4cd", "f9f2dd", "aa9878", "332c25", "655745", "804024", "28645c", "e7ceaa", description="Light cream panels with dark brown text, copper highlights and deep teal accents."},
+    {"Monochrome",  "191919", "323232", "616161", "ffffff", "bdbdbd", "f2f2f2", "cdcdcd", "d2d2d2", description="Black and gray panels with white text and silver highlights."},
 }
 local roles = {"deep", "surface", "line", "ink", "muted", "accent", "secondary", "hardware"}
 for _, row in ipairs(presets) do
-    local p = {name = row[1], id = row[1]:lower(), white = {1, 1, 1}}
+    local p = {name = row[1], id = row[1]:lower(), description = row.description, white = {1, 1, 1}}
     for i, role in ipairs(roles) do p[role] = rgb(row[i+1]) end
     local light = p.id == "parchment"
     -- Key legends always sit on dark hardware, including with the light settings panel.

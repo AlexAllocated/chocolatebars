@@ -47,6 +47,9 @@ function methods:SetText(v) self.text=v end
 function methods:SetTexture(v) self.tex=v end
 function methods:SetBlendMode(v) self.blendMode=v end
 function methods:SetAlphaFromBoolean(v) self.activeValue=v end
+function methods:SetMotionScriptsWhileDisabled(value) self.motionWhileDisabled=value end
+function methods:SetMouseMotionEnabled(value) self.mouseMotion=value end
+function methods:IsEnabled() return self.enabled~=false end
 function methods:SetEnabled(v)
     local change=self.enabled~=v
     self.enabled=v

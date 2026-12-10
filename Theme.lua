@@ -31,12 +31,57 @@ function ui.tooltipLine(text,role,wrap)
     local color=ui.palette[role]
     GameTooltip:AddLine(text,color[1],color[2],color[3],wrap)
 end
+-- Keep Blizzard's tooltip tied to the hovered control, even when a dropdown
+-- reuses its rows or a dialog disappears without a mouse-leave event.
+local helpOwner
+local function hideHelp(frame)
+    if helpOwner~=frame then return end
+    helpOwner=nil
+    if GameTooltip:GetOwner()==frame then GameTooltip:Hide() end
+end
+local function showHelp(frame)
+    local body=frame.helpText
+    if type(body)=="function" then body=body(frame) end
+    if not body then hideHelp(frame); return end
+    local title=frame.helpTitle
+    if type(title)=="function" then title=title(frame) end
+    title=title or frame.caption:GetText()
+    if GameTooltip:GetOwner()~=frame or not GameTooltip:IsShown() then
+        GameTooltip:SetOwner(frame,"ANCHOR_RIGHT")
+    elseif helpOwner==frame and frame.lastHelpTitle==title and frame.lastHelpText==body then
+        return
+    end
+    helpOwner=frame
+    frame.lastHelpTitle,frame.lastHelpText=title,body
+    GameTooltip:SetText(title)
+    GameTooltip:AddLine(body,1,1,1,true)
+    GameTooltip:Show()
+end
+function ui.refreshHelp()
+    if helpOwner and GameTooltip:IsShown() and GameTooltip:GetOwner()==helpOwner then showHelp(helpOwner) end
+end
+function ui.help(frame,title,body)
+    if not frame.helpText then
+        if frame.SetMotionScriptsWhileDisabled then frame:SetMotionScriptsWhileDisabled(true) end
+        frame:HookScript("OnEnter",showHelp)
+        frame:HookScript("OnLeave",hideHelp)
+        frame:HookScript("OnHide",hideHelp)
+    end
+    frame.helpTitle,frame.helpText=title,body
+    return frame
+end
+-- Hovering a setting's label or percentage shows the same help as its control.
+function ui.helpLabel(label,control)
+    label:SetMouseMotionEnabled(true)
+    label:SetScript("OnEnter",function() showHelp(control) end)
+    label:SetScript("OnLeave",function() hideHelp(control) end)
+end
 function ui.setDirection(texture,index,role)
     ui.paint(texture,"SetVertexColor",role or "hudSecondary")
     local col,row=index%4,math.floor(index/4)
     texture:SetTexCoord(col/4,(col+1)/4,row/2,(row+1)/2)
 end
-function ui.button(parent,x,y,w,h,title,fn,style)
+function ui.button(parent,x,y,w,h,title,fn,style,help)
     local b=CreateFrame("Button",nil,parent)
     b:SetPoint("TOPLEFT",x,-y); b:SetSize(w,h)
     b.bg=ui.rect(b,0,0,w,h,"surface")
@@ -63,11 +108,14 @@ function ui.button(parent,x,y,w,h,title,fn,style)
         ui.paint(self.edge,"SetColorTexture",(active or primary) and "accent" or "line")
     end
     b:Tone(false)
-    b:SetScript("OnEnter",function(self) ui.paint(self.bg,"SetColorTexture",style=="primary" and "primaryHover" or "hover") end)
+    b:SetScript("OnEnter",function(self)
+        if self:IsEnabled() then ui.paint(self.bg,"SetColorTexture",style=="primary" and "primaryHover" or "hover") end
+    end)
     b:SetScript("OnLeave",function(self) self:Tone(self.selected) end)
     b:SetScript("OnDisable",function(self) self:SetAlpha(.43) end)
     b:SetScript("OnEnable",function(self) self:SetAlpha(1); self:Tone(self.selected) end)
     b:SetScript("OnClick",fn)
+    if help then ui.help(b,nil,help) end
     return b
 end
 function ui.controlName(k,family)
