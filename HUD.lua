@@ -120,7 +120,7 @@ function H.styleTile(b,action,command,selected,lit)
     b.rim:SetShown((selected or lit) and not b.wide)
     b.wideRim:SetShown((selected or lit) and b.wide)
     local direction
-    if move then direction=move.direction elseif not action and command~=false then direction=b.dir end
+    if move then direction=move.direction elseif not action and b.displayLayer==1 then direction=b.dir end
     if direction then H.ui.setDirection(b.arrow,direction) end
     b.arrow:SetShown(direction~=nil); b.legend:SetShown(move~=nil or direction==nil)
     b.cap:SetShown(not b.baked)
@@ -235,7 +235,7 @@ local function paintTile(b,layer,stance,force)
     local mod=H.modKeys[input or ""] or (not input and b.key.role)
     local mask=layer-1
     local on=mod=="SHIFT" and mask%2==1 or mod=="CTRL" and math.floor(mask/2)%2==1 or mod=="ALT" and mask>=4
-    H.styleTile(b,a,r and r.moves[layer],false,on)
+    H.styleTile(b,a,layer==1 and r and r.move,false,on)
 end
 function H.refreshHUD(force)
     if not H.live then return end

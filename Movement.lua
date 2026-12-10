@@ -41,40 +41,31 @@ function H.refreshMovementBindings()
     return false
 end
 
-function H.protectsMovement(layer)
-    return layer==1 or H.db.movementLayers[layer]
-end
-
-function H.movementAt(record,token,layer)
+function H.baseMovement(record,token)
     local native=H.nativeMovement[token]
-    local command=(record and record.move) or (native and (native[layer] or native[1]))
-    -- False marks a movement input rendered as an ordinary key on this layer.
-    -- Nil leaves unassigned physical D-pad directions with their normal artwork.
-    if command then return H.protectsMovement(layer) and command end
+    return (record and record.move) or (native and native[1])
 end
 
--- Snapshot what each key displays and executes. A protected cell can retain
--- a saved ability underneath it, including one created before a WoW rebind.
+-- A Base movement binding masks saved Base and stance abilities until the
+-- binding changes. Modifier assignments always use their saved actions.
 function H.resolveRecords(layout,inputs,saved)
     local records={}
     for _,key in ipairs(layout.keys) do
         local id=key.id
         local source=saved[id]
-        if source or H.nativeMovement[inputs[id]] then
-            local record={moves={}}
+        local move=H.baseMovement(source,inputs[id])
+        if source or move then
+            local record={move=move}
             records[id]=record
-            for n=1,#H.layers do
-                local action=source and source[n]
-                local move=H.movementAt(source,inputs[id],n)
-                record.moves[n]=move
-                if not move then
-                    record[n]=action
-                    if n==1 and source and source.stances then
-                        for stance,variant in pairs(source.stances) do
-                            if H.stanceNames[stance] then
-                                record.stances=record.stances or {}
-                                record.stances[stance]=variant
-                            end
+            if source then
+                for n=1,#H.layers do
+                    if n~=1 or not move then record[n]=source[n] end
+                end
+                if not move and source.stances then
+                    for stance,variant in pairs(source.stances) do
+                        if H.stanceNames[stance] then
+                            record.stances=record.stances or {}
+                            record.stances[stance]=variant
                         end
                     end
                 end

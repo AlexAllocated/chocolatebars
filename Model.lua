@@ -24,13 +24,7 @@ function H.openDB(account, character)
     if not H.layouts[account.layout] then account.layout = "tartarus" end
     if account.mode ~= "fixed" then account.mode = "dynamic" end
     if account.enabled == nil then account.enabled = true end
-    local movementLayers=tableAt(account,"movementLayers")
-    for layer=2,#H.layers do
-        if type(movementLayers[layer])~="boolean" then
-            -- The old switch enabled ability assignments, the new ones enable movement.
-            movementLayers[layer]=not account.allowModifiedMovement
-        end
-    end
+    account.movementLayers=nil
     account.allowModifiedMovement=nil
     if account.hideBlizzardBars == nil then account.hideBlizzardBars = true end
     if account.palm == nil then account.palm = false end
@@ -117,7 +111,7 @@ function H.effectiveInputs(layout, configured, records)
         for _, key in ipairs(keyboard.keys) do
             local id = key.id
             local r=records[id]
-            local used=H.nativeMovement[id] or (r and r.move) or H.hasActions(r)
+            local used=H.baseMovement(r,id) or H.hasActions(r)
             if configured[id] == nil and used and not inputOwner(keyboard, configured, id) then
                 inputs[id] = id
             end
@@ -134,7 +128,7 @@ function H.canAssign(layout, inputs, records, id, layer)
         token=id
     end
     if H.modKeys[token] then return nil,"This control is reserved for modifiers." end
-    local move=H.movementAt(records[id],token,layer)
+    local move=layer==1 and H.baseMovement(records[id],token)
     if move then
         return nil,H.moves[move][2].." is protected on "..H.layers[layer].name.."."
     end
@@ -194,9 +188,7 @@ function H.setMovement(id,command)
     if continuousWheel(inputs[id],command) then return nil,"Held movement needs a key or button with a release event." end
     if command then
         if hasStanceAction(r) or H.modKeys[inputs[id]] then return nil,"Clear stance abilities or choose a non-modifier input first." end
-        for n,layer in ipairs(H.layers) do
-            if r[n] and H.protectsMovement(n) then return nil,"Clear the ability on "..layer.name.." before assigning movement." end
-        end
+        if r[1] then return nil,"Clear the ability on Base before assigning movement." end
     end
     r.move = command
     return true
@@ -235,10 +227,12 @@ function H.bindingPlan(layout,inputs,records)
             local native=H.nativeMovement[token]
             local hasActions=H.hasActions(r)
             for n,layer in ipairs(H.layers) do
-                local move=r.moves[n]
-                -- WoW already dispatches its exact movement binding on both key edges.
-                local needsMovementBinding=move and not (native and native[n]==move)
-                if needsMovementBinding or (not move and hasActions) then
+                local move=n==1 and r.move or nil
+                local nativeMove=native and native[n]
+                -- Leave empty movement chords to WoW. Ordinary ability keys
+                -- still consume their empty layers so Base casts cannot leak through.
+                local bindAbility=hasActions and not move and (r[n] or (not r.move and not nativeMove))
+                if (move and move~=nativeMove) or bindAbility then
                     plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[n],stances=n==1 and r.stances or nil}
                 end
             end

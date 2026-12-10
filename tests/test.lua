@@ -60,7 +60,8 @@ for _,layoutID in ipairs(H.layoutOrder) do
     check(H.map(moveID,"G")); check(H.setMovement(moveID,"MOVEFORWARD"))
     check(not H.put(moveID,1,a)); check(not H.map(layout.keys[3].id,"G"))
     H.changed()
-    for _,l in ipairs(H.layers) do eq(env.overrides[l.prefix:upper().."G"].move,"MOVEFORWARD") end
+    eq(env.overrides.G.move,"MOVEFORWARD")
+    for n=2,#H.layers do eq(env.overrides[H.layers[n].prefix:upper().."G"],nil) end
     check(H.setMovement(moveID,nil)); check(H.map(moveID,nil))
     check(H.put(id,1,nil)); check(H.put(id,2,nil)); H.changed()
     eq(H.boundCount,0); check(H.map(id,nil))

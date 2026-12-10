@@ -242,7 +242,7 @@ local function updateCanvas(layout,inputs,records,stance)
         b.displayStance=stance
         b.displayAction=H.cellAction(r,E.layer,stance)
         H.paintAction(b,b.displayAction); b.baked=true
-        H.styleTile(b,b.displayAction,r and r.moves[E.layer],k.id==E.id,false)
+        H.styleTile(b,b.displayAction,E.layer==1 and r and r.move,k.id==E.id,false)
     end
     for i=#layout.keys+1,#E.keys do E.keys[i]:Hide() end
     if wide then
@@ -269,9 +269,8 @@ end
 
 local function toggleRow(f,y,name,detail,fn)
     ui.text(f,16,y,224,23,15,ui.ink,name)
-    local description=ui.text(f,16,y+22,238,28,12,ui.muted,detail)
-    local b=ui.button(f,246,y+4,90,28,"",fn,"quiet")
-    return b,description
+    ui.text(f,16,y+22,238,28,12,ui.muted,detail)
+    return ui.button(f,246,y+4,90,28,"",fn,"quiet")
 end
 local function slider(f,y,title,min,max,step,get,set)
     local label=ui.text(f,16,y,232,21,14,ui.ink,title)
@@ -294,16 +293,11 @@ local function buildAppearance()
     E.mode=toggleRow(left,39,"Layer presentation","One changing device or fixed layer views.",function(b)
         menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end},{"Separate layers",function() H.db.mode="fixed"; saved(true) end}})
     end)
-    E.visible=toggleRow(left,87,"Show selected layer","Applies to separate layer views.",function()
+    E.visible=toggleRow(left,98,"Show selected layer","Applies to separate layer views.",function()
         local _,p=view(); p.shown[E.layer]=not p.shown[E.layer]; saved(true)
     end)
-    E.bg=toggleRow(left,135,"Device artwork","Show the physical housing behind the keys.",function() local s=view(); s.background=not s.background; saved(true) end)
-    E.palm=toggleRow(left,183,"Palm rest","Extend the Tartarus palm support.",function() H.db.palm=not H.db.palm; saved(true) end)
-    E.modifiedMovement,E.movementHint=toggleRow(left,231,"Modified movement keys","",function()
-        if E.layer==1 then return end
-        H.db.movementLayers[E.layer]=not H.protectsMovement(E.layer)
-        saved(true)
-    end)
+    E.bg=toggleRow(left,157,"Device artwork","Show the physical housing behind the keys.",function() local s=view(); s.background=not s.background; saved(true) end)
+    E.palm=toggleRow(left,216,"Palm rest","Extend the Tartarus palm support.",function() H.db.palm=not H.db.palm; saved(true) end)
     E.enabled=ui.button(left,16,281,150,27,"",function() H.db.enabled=not H.db.enabled; saved(true) end)
     E.nativeBars=ui.button(left,172,281,160,27,"",function()
         H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true)
@@ -381,13 +375,13 @@ refresh=function()
     E.stanceChoice:SetShown(chooseStance); E.assigned:SetShown(not chooseStance)
     E.stanceChoice:Label(H.stanceNames[stance] or "Default Base")
     local used=0
-    for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and (r.moves[E.layer] or H.cellAction(r,E.layer,stance)) then used=used+1 end end
+    for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and ((E.layer==1 and r.move) or H.cellAction(r,E.layer,stance)) then used=used+1 end end
     E.assigned:SetText(used.." / "..#layout.keys.." assigned")
     if E.tab=="controls" then
         updateCanvas(layout,inputs,resolved,stance)
         local r=resolved[k.id]
         local a=H.cellAction(r,E.layer,stance)
-        local move=r and H.moves[r.moves[E.layer]]
+        local move=E.layer==1 and r and H.moves[r.move]
         E.selectedAction=a
         local modifier=H.modKeys[inputs[k.id]]
         local reserved=modifier or move
@@ -407,17 +401,13 @@ refresh=function()
         end
         E.choose:Label(E.transfer and ("Apply "..E.transfer.kind) or "Choose spell")
         E.mapping:Label(inputs[k.id] and ("Rebind / "..inputs[k.id]) or "Bind input")
+        E.role:SetEnabled(E.layer==1)
         E.role:Label(move and move[2] or "Ability key")
     else
         local s,p=view()
         E.mode:Label(H.db.mode=="fixed" and "Separate" or "Changing")
         E.visible:SetEnabled(H.db.mode=="fixed"); ui.toggle(E.visible,p.shown[E.layer],H.db.mode=="fixed")
         ui.toggle(E.bg,s.background,true)
-        local protected=H.protectsMovement(E.layer)
-        E.modifiedMovement:SetShown(E.layer~=1)
-        ui.toggle(E.modifiedMovement,protected,true)
-        local detail=protected and " keeps movement keys." or " accepts abilities on movement keys."
-        E.movementHint:SetText(E.layer==1 and "Base movement is always protected." or H.layers[E.layer].name..detail)
         E.palm:SetEnabled(layout.family=="tartarus"); ui.toggle(E.palm,H.db.palm,layout.family=="tartarus")
         E.enabled:Label(H.db.enabled and "HUD enabled" or "HUD disabled")
         E.nativeBars:Label(not H.db.enabled and "Blizzard bars restored" or H.db.hideBlizzardBars and "Show Blizzard bars" or "Hide Blizzard bars")

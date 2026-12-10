@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.14-dev
+
+- Show and protect movement keys on Base. All seven modifier layers accept abilities directly, including previously saved assignments. Removed the Modified movement keys setting.
+
 ## 0.2.13-dev
 
 - Move HUD views through Blizzard Edit Mode. Removed the header drag gesture and its lock toggle from Appearance. Clicking a device title opens HandCaster settings.

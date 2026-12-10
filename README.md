@@ -30,11 +30,11 @@ HandCaster uses Blizzard’s **Options → Action Bars → Show Numbers for Cool
 
 HandCaster hides Blizzard action bars 1–8 by default. **Show Blizzard bars** brings them back while HandCaster is running, and disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
-HandCaster recognizes your WoW movement bindings on visible keyboard keys and captured Tartarus inputs. Directional movement shows an arrow beside the key label. By default, movement carries through all eight layers and the key rejects ability drops. To assign Shift+W, open **Appearance**, select **Shift** in the layer menu, and turn **Modified movement keys** off. Movement keys on Shift immediately show ordinary key labels and accept ability drops. Base stays protected. Ctrl, Ctrl+Shift and the other combinations each have their own switch. Turning Shift back on restores its arrows and movement, and keeps its saved abilities for later.
+On Base, HandCaster shows directional arrows on your WoW movement keys and protects them from ability drops. On every modifier layer, those keys show their normal labels and accept abilities. Hold **Shift** in the changing HUD and drop a spell onto **W** to bind Shift+W. Plain W still moves forward. Empty combinations on a movement key stay available to WoW.
 
 While HandCaster is enabled, the Blizzard spellbook highlights eligible spells missing from both the visible HUD and visible Blizzard action buttons. A changing HUD counts the layer currently on screen. In separate layer mode, every shown layer counts. Spells on hidden Blizzard bars, other action-bar pages or the other keyboard half can still glow.
 
-A keyboard ability uses the key's own letter or digit unless you capture a different input. Ordinary ability keys reserve all eight combinations, with empty layers silent. Device input mappings are account-wide and ability assignments are character-specific. If a WoW rebind puts movement on an assigned key, HandCaster keeps the saved ability and shows it again when that chord is available.
+A keyboard ability uses the key's own letter or digit unless you capture a different input. Ordinary ability keys reserve all eight combinations, with empty layers silent. Device input mappings are account-wide and ability assignments are character-specific. Binding a key to movement in WoW temporarily hides its saved Base ability. Changing the movement binding back restores that ability.
 
 ## Development
 
