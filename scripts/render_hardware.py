@@ -32,6 +32,8 @@ recipes={
     "Neapolitan": ((.072,.026,.015),(.064,.024,.014),(.16,.34,.31),.53),
     "Espresso": ((.017,.008,.006),(.021,.011,.009),(.46,.153,.057),.37),
     "PeppermintBark": ((.19,.09,.055),(.85,.73,.59),(.46,.025,.045),.54),
+    "Brownie": ((.061,.023,.015),(.047,.014,.008),(.14,.016,.041),.39),
+    "Macadamia": ((.31,.181,.10),(.70,.52,.31),(.067,.239,.251),.55),
     "Coconut": ((.068,.033,.021),(.052,.022,.015),(.113,.246,.148),.47),
 }
 
@@ -57,6 +59,10 @@ layer_profiles={
     "Neapolitan": [(0,.28,"face"),(.028,.35,"face"),(.092,.51,"face"),(.12,.548,"face")],
     "Espresso": [(0,.28,"edge"),(.023,.34,"edge"),(.066,.397,"filling"),(.11,.473,"face"),(.16,.53,"face")],
     "PeppermintBark": [(0,.28,"edge"),(.025,.382,"edge"),(.059,.425,"filling"),(.09,.53,"face")],
+    "Brownie": [(0,.28,"edge"),(.018,.35,"edge"),(.045,.416,"filling"),(.065,.473,"filling"),
+               (.091,.501,"edge"),(.094,.534,"face"),(.111,.552,"face")],
+    "Macadamia": [(0,.28,"edge"),(.034,.354,"edge"),(.070,.412,"filling"),
+                  (.082,.451,"filling"),(.117,.511,"face"),(.149,.567,"face")],
     "Coconut": [(0,.28,"edge"),(.033,.34,"edge"),(.059,.396,"filling"),(.155,.452,"filling"),(.18,.51,"face"),(.20,.55,"face")],
 }
 layer_colors={
@@ -73,6 +79,8 @@ layer_colors={
     "Neapolitan": ((.09,.034,.017),(.71,.54,.35)),
     "Espresso": ((.025,.011,.008),(.52,.277,.114)),
     "PeppermintBark": ((.053,.024,.015),(.53,.38,.247)),
+    "Brownie": ((.041,.011,.006),(.118,.039,.014)),
+    "Macadamia": ((.18,.087,.033),(.46,.25,.088)),
     "Coconut": ((.070,.034,.016),(.83,.68,.47)),
 }
 src="""local h={}; assert(loadfile('prototype/Tartarus.lua'))('chocolatebars',h); assert(loadfile('Layouts.lua'))('chocolatebars',h); assert(loadfile('Palettes.lua'))('chocolatebars',h)
@@ -231,6 +239,17 @@ def layered_outline(x,y,w,h,inset):
             outline[14:14]=piping
         return outline
     top=y+h*inset
+    if flavor=="Brownie":
+        # Shift the crackly lid back to reveal the dense cut face at the front.
+        points=[(.04,.018),(.40,0),(.46,.023),(.93,.010),(.98,.06),
+                (1,.65),(.983,.72),(.99,.925),(.89,1),(.79,.967),
+                (.70,.987),(.56,.974),(.08,.997),(.013,.94),(0,.12)]
+        return [(left+kw*u,y+h*inset*.35+kh*v) for u,v in points]
+    if flavor=="Macadamia":
+        # A near-round kernel with one flattened shoulder, set off-center over
+        # its toasted rim. Use the same outline for the white-chocolate icon mask.
+        outline=cup_outline(left+w*inset*.15,y+h*inset*.72,kw,kh,.88,0)
+        return [(px,min(py,y+h*inset*.72+kh*(.85+.30*(px-left)/kw))) for px,py in outline]
     if flavor=="Pretzel":
         # The bite is one continuous pillow. Pull back the upper rings at the
         # lower left so the milk-chocolate coating stands proud of the toasted corner.
@@ -281,6 +300,18 @@ def finish_layered_key(obj,x,y,w,h,filling,edge):
     elif flavor=="Ube":
         shave=[(.62,.126),(.713,.126),(.875,.288),(.875,.407)]
         plate("Lavender cut face",[(x+w*px,y+h*py) for px,py in shave],.56,.012,filling,.004).parent=obj
+    elif flavor=="Brownie":
+        # One lifted shard of crust at the front, with a sliver of dark fudge
+        # between it and the lid. The broad middle stays clear for bindings.
+        crust=plate("Lifted brownie crust",[(x+w*u,y+h*v) for u,v in
+            ((.65,.842),(.79,.866),(.885,.823),(.833,.896),(.70,.908))],.507,.027,edge,.006)
+        crust.parent=obj
+    elif flavor=="Macadamia":
+        # A crescent of pale kernel showing through the toasted skin.
+        chip=plate("Macadamia kernel sliver",[(x+w*u,y+h*v) for u,v in
+            ((.20,.769),(.25,.787),(.35,.844),(.47,.858),(.36,.874),(.26,.837))],
+            .454,.012,obj.data.materials[0],.004)
+        chip.parent=obj
     elif flavor=="Pretzel":
         # Two small salt facets sit on the exposed bread, below the chocolate lip.
         salt=bpy.data.materials.get("Flake salt") or material("Flake salt",(.78,.66,.46),0,.57)
@@ -773,7 +804,7 @@ def build(name,w,h,keys):
                 # Seat the bite in the mold without burying the shallow toasted corner.
                 depth=min(depth,.095)
                 travel=min(travel,.045)
-            if flavor=="Coconut": depth=min(depth,.095)
+            if flavor in ("Coconut","Brownie","Macadamia"): depth=min(depth,.095)
             obj.location.z-=depth
             obj.location.y-=travel
         pressed_tint=.78

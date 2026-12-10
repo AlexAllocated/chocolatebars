@@ -24,7 +24,7 @@ local function readable(palette,fg,bg)
 end
 
 local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butter Chocolate","Cookies & Cream","Caramel Chocolate","Mint Chocolate","Chocolate Orange","Chocolate Cherry",
-    "S'mores","Honeycomb Crunch","Ruby Chocolate","Pistachio Praline","Chocolate Wafer","Birthday Cake","Red Velvet","Ube White Chocolate","Chocolate-Dipped Pretzel","Neapolitan","Espresso Truffle","Peppermint Bark","Toasted Coconut"}
+    "S'mores","Honeycomb Crunch","Ruby Chocolate","Pistachio Praline","Chocolate Wafer","Birthday Cake","Red Velvet","Ube White Chocolate","Chocolate-Dipped Pretzel","Neapolitan","Espresso Truffle","Peppermint Bark","Toasted Coconut","Brownie","Macadamia"}
 assert(ui.palette.name==flavors[1] and ui.themeOrder[1]==ui.palette and #ui.themeOrder==#flavors)
 for i,palette in ipairs(ui.themeOrder) do
     assert(palette.name==flavors[i])
@@ -120,13 +120,18 @@ for i,palette in ipairs(ui.themeOrder) do
         local path=ui.media..shape.texture
         assert(key.iconShape==shape and key.icon:GetWidth()==key.keyExtent*shape.span)
         assert(key.icon.point[4]==shape.x*key.keyExtent and key.icon.point[5]==shape.y*key.keyExtent)
-        for _,region in ipairs({key.icon,key.farMask,key.lowMask,key.unusableMask,key.activeGlow,key.repeatTexture}) do
+        for _,region in ipairs({key.icon,key.arrow,key.farMask,key.lowMask,key.unusableMask,key.activeGlow,key.repeatTexture}) do
             assert(region.mask.tex==path and region.mask.allPoints==key.icon)
         end
+        assert(key.arrow:GetWidth()==key.icon:GetWidth()*shape.glyphScale)
+        assert(key.arrow.point[2]==key.icon and key.arrow.point[5]==key.icon:GetWidth()*shape.glyphY)
         assert(key.cd.swipeTexture==path and key.lockout.swipeTexture==path)
         assert(key.currentSpellBorder.tex==path.."Border" and key.procBorder.tex==path.."Border")
     end
-    sameColor(tile(views[1],"W").arrow.tint,palette.lightKeySecondary)
+    local forward=tile(views[1],"W")
+    assert(forward.directionGlyph and forward.arrow.mask==forward.icon.mask)
+    assert(forward.arrow:GetWidth()==forward.icon:GetWidth() and forward.arrow.point[5]==0)
+    sameColor(forward.arrow.tint,palette.lightKeySecondary)
     sameColor(tile(views[1],"1").legend.textColor,palette.lightKeyInk)
     local empty=tile(views[1],"G").legend
     sameColor(empty.textColor,palette.lightKeyInk)
@@ -206,4 +211,4 @@ for _,palette in ipairs(ui.themeOrder) do
         assert(restored.theme==palette.id and restored.wrapped==wrapped and ui.palette==palette)
     end
 end
-print("Passed twenty-two chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")
+print("Passed twenty-four chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")

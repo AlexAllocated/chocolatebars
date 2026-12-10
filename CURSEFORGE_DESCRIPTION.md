@@ -10,7 +10,7 @@ Choose the **full QWERTY keyboard**, **left-hand keyboard**, or **right-hand key
 - **Give forms their own keys.** Put Maul on **F** in Bear Form and a heal on **F** in caster form. Modifier layers stay consistent across forms, and you can save separate mappings for each specialization or talent loadout.
 - **Keep movement keys safe.** Your Base movement keys show arrows and reject spell drops. You can still assign an ability to **Shift+W** while **W** keeps you moving.
 - **See what your next press will do.** Keycaps depress as you press them. Spell icons show cooldowns, charges, procs, and range. A queued next-swing attack stays outlined until it fires or you cancel it.
-- **Fit the bars to your UI.** Move and scale each view in Blizzard Edit Mode. Each Edit Mode profile remembers its layout. Choose from 22 flavors, including Neapolitan with bands of strawberry, vanilla and cocoa, Espresso Truffle with a crema filling that opens on press, and Peppermint Bark in candy-striped paper. Mix flavors and wrappers across modifier layers, or let each layer follow your global choices. Wrapped Milk Chocolate is the default.
+- **Fit the bars to your UI.** Move and scale each view in Blizzard Edit Mode. Each Edit Mode profile remembers its layout. Choose from 24 flavors, including Neapolitan with bands of strawberry, vanilla and cocoa, Espresso Truffle with a crema filling that opens on press, and Peppermint Bark in candy-striped paper. Mix flavors and wrappers across modifier layers, or let each layer follow your global choices. Wrapped Milk Chocolate is the default.
 
 ## Set up your first bar
 

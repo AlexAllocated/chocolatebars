@@ -100,7 +100,7 @@ function H.makeTile(parent,secure)
         return mask
     end
     b.actionMasks={
-        maskArt(face,b.icon,b.unusableMask,b.lowMask,b.farMask),
+        maskArt(face,b.icon,b.arrow,b.unusableMask,b.lowMask,b.farMask),
         maskArt(legend,b.activeGlow),
         maskArt(b.repeatFlash,b.repeatTexture),
     }
@@ -146,6 +146,11 @@ local function fitActionFace(b)
     local side=shape.span*b.keyExtent
     b.icon:SetSize(side,side)
     b.icon:SetPoint("CENTER",b.face,"CENTER",shape.x*b.keyExtent,shape.y*b.keyExtent)
+    -- The directions atlas already leaves more space around each arrow.
+    local glyphSize=b.directionGlyph and side or side*shape.glyphScale
+    local glyphY=b.directionGlyph and 0 or side*shape.glyphY
+    b.arrow:SetSize(glyphSize,glyphSize)
+    b.arrow:SetPoint("CENTER",b.icon,"CENTER",b.arrowOffsetX,glyphY+b.arrowOffsetY)
 end
 
 function H.setKeyDepressed(tile,down)
@@ -200,7 +205,6 @@ function H.placeTile(b,deck,k,size,fixedLayer)
         ui.setHardwareTexture(pressed,cap.."Down","keycaps",b.band)
         pressed:SetTexCoord(0,1,0,1)
     end
-    H.setKeyDepressed(b,b.depressed)
     local short={BACKSPACE="Bksp",PRINTSCREEN="Prt",SCROLLLOCK="Scr",PAGEUP="PgU",PAGEDOWN="PgD",NUMPADENTER="Ent",WC="Mid",WU="Up",WD="Dn"}
     short.PAUSE="Pau"; short.HOME="Hm"
     b.keyLabel=size<33 and short[k.id] or nil
@@ -211,8 +215,10 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b.dir=directions[k.id]
     local shift=k.id:match("^PAD") and size*.19 or 0
     local angle=(b.dir or 0)*math.pi/4
-    b.arrow:ClearAllPoints(); b.arrow:SetPoint("CENTER",-math.sin(angle)*shift,-math.cos(angle)*shift)
-    local arrowSize=math.min(k.w,k.h)*size*.82; b.arrow:SetSize(arrowSize,arrowSize)
+    local offsetX,offsetY=-math.sin(angle)*shift,-math.cos(angle)*shift
+    if b.arrowOffsetX~=offsetX or b.arrowOffsetY~=offsetY then b.iconExtent=nil end
+    b.arrowOffsetX,b.arrowOffsetY=offsetX,offsetY
+    H.setKeyDepressed(b,b.depressed)
     b.wheel=k.id=="WU" or k.id=="WC" or k.id=="WD"
     b.count:ClearAllPoints()
     b.count:SetPoint(b.wheel and "BOTTOMLEFT" or "BOTTOMRIGHT",b.wheel and 2 or -2,2)
@@ -255,6 +261,12 @@ function H.styleTile(b,action,command,selected,lit,binding)
     b.wideRim:SetShown((selected or lit) and b.wide)
     local direction
     if move then direction=move.direction elseif not action and not binding and b.displayLayer==1 then direction=b.dir end
+    local printedMove=H.moves[binding or command]
+    local directionGlyph=(printedMove and printedMove.direction~=nil) or (not binding and direction~=nil)
+    if b.directionGlyph~=directionGlyph then
+        b.directionGlyph=directionGlyph
+        b.iconExtent=nil
+    end
     local keyAccent=b.band and "lightKeyAccent" or "keyAccent"
     if binding then H.showBindingIcon(b.arrow,binding,keyAccent)
     elseif direction then

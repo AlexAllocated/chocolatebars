@@ -56,6 +56,30 @@ def chocolate_keycaps(folder,layouts,flavor):
             crop.putalpha(ImageChops.multiply(crop.getchannel("A"),mask))
             crop.resize(size,Image.Resampling.LANCZOS).save(root/"Media"/(flavor+name+suffix+".tga"))
 
+def binding_ink():
+    # Superimpose the native shortcut pictograms to fit even the widest strokes.
+    with Image.open(root/"Media"/"Bindings.tga") as atlas:
+        alpha=atlas.getchannel("A")
+    ink=Image.new("L",(64,64))
+    for x in range(0,alpha.width,64):
+        for y in range(0,alpha.height,64):
+            ink=ImageChops.lighter(ink,alpha.crop((x,y,x+64,y+64)))
+    return ink
+
+def binding_print_box(alpha,ink):
+    size=ink.width
+    face=alpha.resize(ink.size,Image.Resampling.LANCZOS).filter(ImageFilter.MinFilter(3))
+    face=face.point(lambda value: 255 if value>=200 else 0)
+    offsets=sorted(range(-size//8,size//8+1),key=abs)
+    for side in range(size,0,-1):
+        glyph=ink.resize((side,side),Image.Resampling.LANCZOS).point(lambda value: 255 if value>=36 else 0)
+        left=(size-side)//2
+        for shift in offsets:
+            top=left+shift
+            if ImageChops.subtract(glyph,face.crop((left,top,left+side,top+side))).getbbox() is None:
+                return side/size,.5-(top+side/2)/size
+    raise ValueError("Key face has no clear binding area")
+
 def bake_action_faces():
     with tempfile.TemporaryDirectory(prefix="chocolatebars-faces-") as folder:
         subprocess.run([os.environ.get("BLENDER","blender"),"-b","--python-exit-code","1",
@@ -69,6 +93,7 @@ def bake_action_faces():
     def save(texture,asset):
         texture.resize((64,64),Image.Resampling.LANCZOS).save(root/"Media"/(asset+".tga"))
 
+    ink=binding_ink()
     seen={}
     for flavor,points in forms.items():
         xs,ys=zip(*points)
@@ -95,7 +120,9 @@ def bake_action_faces():
             border.putalpha(edge); save(border,name+"Border")
         x=round(cx-.5,5) or 0
         y=round(.5-cy,5) or 0
-        metrics.append(f'    {flavor}={{texture="{name}", span={span:.5f}, x={x:g}, y={y:g}}},')
+        glyph_scale,glyph_y=binding_print_box(alpha,ink)
+        metrics.append(f'    {flavor}={{texture="{name}", span={span:.5f}, x={x:g}, y={y:g}, '
+                       f'glyphScale={glyph_scale:.5f}, glyphY={glyph_y:.5f}}},')
     (root/"ActionFaces.lua").write_text("\n".join(metrics+["}",""]))
 
 def bake_devices(flavor,wrapped):
@@ -118,6 +145,7 @@ def bake_devices(flavor,wrapped):
 if __name__=="__main__":
     catalog="""local H={}; assert(loadfile("Palettes.lua"))("chocolatebars",H)
 for _,palette in ipairs(H.ui.themeOrder) do print(palette.artwork) end"""
+    bake_binding_icons()
     bake_action_faces()
     for flavor in subprocess.check_output(["lua5.1","-"],input=catalog,text=True,cwd=root).splitlines():
         for wrapped in (True,False):
@@ -126,4 +154,3 @@ for _,palette in ipairs(H.ui.themeOrder) do print(palette.artwork) end"""
     bake_wrapper_headers()
     bake_wrapper_stamps()
     finish_media()
-    bake_binding_icons()

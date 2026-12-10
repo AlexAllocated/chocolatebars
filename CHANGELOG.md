@@ -2,6 +2,10 @@
 
 ## 0.7.2-dev
 
+- Native shortcut symbols and movement arrows now fit inside the same molded keytops as mapped spell icons.
+
+- Added Brownie and Macadamia flavors with molded keytops, fitted action icons and ingredient stamps.
+
 - Mapped action icons, cooldown shading and highlights follow the molded keytops of each chocolate flavor, leaving the bevels and fillings visible.
 
 - With Arrange unlocked, click a mapped ability to use it or drag it to move or swap it.

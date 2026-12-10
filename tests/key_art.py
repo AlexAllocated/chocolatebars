@@ -65,14 +65,22 @@ assert(loadfile("ActionFaces.lua"))("chocolatebars",H)
 for _,p in ipairs(H.ui.themeOrder) do
     for _,suffix in ipairs({"","Down"}) do
         local shape=H.actionFaces[p.artwork..suffix] or H.actionFaces[p.artwork]
-        print(p.artwork,shape.texture,shape.span,shape.x,shape.y)
+        print(p.artwork,shape.texture,shape.span,shape.x,shape.y,shape.glyphScale,shape.glyphY)
     end
 end
 """
     rows=subprocess.check_output(["lua5.1","-"],input=catalog,text=True,cwd=ROOT).splitlines()
+    glyphs={}
+    for atlas in ("Bindings","Directions"):
+        with Image.open(ROOT/"Media"/(atlas+".tga")) as tex:
+            ink=tex.getchannel("A")
+        glyphs[atlas]=Image.new("L",(64,64))
+        for x in range(0,tex.width,64):
+            for y in range(0,tex.height,64):
+                glyphs[atlas]=ImageChops.lighter(glyphs[atlas],ink.crop((x,y,x+64,y+64)))
     for row in rows:
         flavor,name,*box=row.split()
-        span,cx,cy=map(float,box)
+        span,cx,cy,glyph_scale,glyph_y=map(float,box)
         assert 0.5 < span < 0.9 and max(abs(cx),abs(cy))+span/2 < 0.5, row
         with Image.open(ROOT/"Media"/(name+".tga")) as tex:
             alpha=tex.getchannel("A")
@@ -81,6 +89,14 @@ end
         assert alpha.size==border.size==(64,64)
         assert alpha.getpixel((32,32))==255 and border.getpixel((32,32))==0
         assert border.getextrema()[1]==255 and alpha.getpixel((0,0))<12
+        # No solid stroke of any shipped atlas glyph may land on the bevel.
+        for atlas,ink in glyphs.items():
+            side=64 if atlas=="Directions" else round(64*glyph_scale)
+            top=0 if atlas=="Directions" else round((64-side)/2-64*glyph_y)
+            left=(64-side)//2
+            strokes=ink.resize((side,side),Image.Resampling.LANCZOS).point(lambda v: 255 if v>=72 else 0)
+            usable=alpha.crop((left,top,left+side,top+side)).point(lambda v: 255 if v>=150 else 0)
+            assert not ImageChops.subtract(strokes,usable).getbbox(), (flavor,atlas,"cropped glyph")
         if flavor=="WhiteChocolate":
             assert alpha.getpixel((60,4))<12 and alpha.getpixel((5,5))>220  # hand-cut corner
         elif flavor=="ChocolateCherry":
@@ -427,7 +443,7 @@ def check():
             bare, role, *color = rest
             flavors.setdefault((name, bare), {})[role] = luminance(tuple(round(float(c)*255) for c in color))
     assert {"WhiteChocolate","CookiesCream","PeanutButter","MintChocolate","ChocolateOrange","ChocolateCherry",
-            "Smores","Honeycomb","Ruby","Pistachio","Wafer","BirthdayCake","RedVelvet","Ube","Pretzel","Neapolitan","Espresso","PeppermintBark","Coconut"} <= {name for name,_ in flavors}
+            "Smores","Honeycomb","Ruby","Pistachio","Wafer","BirthdayCake","RedVelvet","Ube","Pretzel","Neapolitan","Espresso","PeppermintBark","Coconut","Brownie","Macadamia"} <= {name for name,_ in flavors}
     for (flavor, bare), inks in flavors.items():
         base_inks = {role: ink for role, ink in inks.items() if not role.startswith("light")}
         light_band_inks = {role: ink for role, ink in inks.items() if role.startswith("light")} or base_inks
