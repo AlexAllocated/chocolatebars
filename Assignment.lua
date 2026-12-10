@@ -23,6 +23,7 @@ function H.watchPickups()
     end)
 end
 function H.cursorChanged()
+    if GetCursorInfo() then H.cancelAbilityDrag() end
     if pickup and not matches(pickup.cursor,carried()) then pickup=nil end
     H.refreshDropTargets()
 end
@@ -64,7 +65,7 @@ function H.receiveCursor(control,layer)
     if not cursor then return nil,"Pick up a spell, item, or macro first." end
     local layout,inputs,records=H.current()
     if not layout.byID[control] or not H.layers[layer] then return nil,"Select a visible control first." end
-    local allowed,why=H.canAssign(layout,inputs,records,control)
+    local allowed,why=H.canAssign(layout,inputs,records,control,layer)
     if not allowed then return nil,why end
 
     local source=pickup and matches(pickup.cursor,cursor) and pickup

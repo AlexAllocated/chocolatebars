@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.7-dev
+
+- Show directional arrows on visible WoW movement inputs and protect them across modifier layers. Modified movement keys can accept abilities through an opt-in in Appearance.
+- Use Arrange on a device header to drag abilities between HUD keys or layers. Dropping onto an occupied key swaps both assignments.
+
 ## 0.2.6-dev
 
 - Hide Blizzard’s eight standard player action bars while HandCaster is enabled. Use Show Blizzard bars in Appearance to access them again.

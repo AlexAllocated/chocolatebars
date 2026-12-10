@@ -2,7 +2,7 @@
 
 ## Offline checks
 
-From the Ubuntu checkout run `lua5.1 tests/test.lua` and `lua5.1 tests/interactions.lua`, parse each runtime Lua file with `luac5.1 -p`, and run `python3 scripts/package.py`. The suite loads modules in TOC order, drives initialization, editor events and a simulated combat boundary, and checks geometry, overrides, empty layers, character storage and secret-value rendering paths. The packaging script compares every archived file with its source. These checks do not establish live casting, hardware behavior or taint-free gameplay.
+From the Ubuntu checkout run the Lua suites listed in the README, parse each runtime Lua file with `luac5.1 -p`, and run `python3 scripts/package.py`. The suite loads modules in TOC order, drives initialization, editor events and a simulated combat boundary, and checks geometry, overrides, empty layers, character storage and secret-value rendering paths. The packaging script compares every archived file with its source. These checks do not establish live casting, hardware behavior or taint-free gameplay.
 
 A second offline check runs HandCaster buttons through Blizzard's exported secure action dispatch. Run `lua5.1 tests/template.lua /path/to/SecureTemplates.lua` with the Forever or Retail export. Pass the matching Blizzard_ActionBar/Shared/StanceBar.lua as a second argument to exercise Blizzard’s stance click handler. Native casts and the frame API are simulated. The check covers both click edges, mouse and keyboard routes, empty combinations, named macros, items, self/focus modifiers and fixed-view clicks.
 
@@ -21,6 +21,13 @@ A second offline check runs HandCaster buttons through Blizzard's exported secur
 3. Map a thumb direction to native Forward. While moving, hold and release Shift, then stop. Repeat while releasing the movement key first. Repeat in combat. Expect exactly one intended cast per press, continuous movement and an immediate stop on release.
 4. Open the editor in combat and change an assignment. Expect a pending message and the current action to remain active until combat ends. Type the same mapped characters into chat and a search field. Expect ordinary text entry.
 5. Turn the HUD off. Check that the original WoW behavior returns. Re-enable it, clear the final assignment, and check restoration again. Report the status line, exact control, modifier, expected and observed result for any failure.
+
+## Movement protection and arranging abilities
+
+1. In the full keyboard view, check your actual Forward, Backward, Turn and Strafe keys. Hold Shift, Ctrl, Alt and combinations while moving, and release the modifiers and movement key in both orders. Verify the arrows, continuous movement and immediate stop on key release.
+2. Drag a spell from your spellbook or a temporarily visible native action bar onto a movement key. The drop should be rejected, with the spell still available on the cursor. Repeat on Shift. Enable **Modified movement keys** in Appearance, assign a Shift spell and check Base and Ctrl still move. Switch the option off and back on to check retention.
+3. Change a WoW movement binding to an already assigned visible key. Check the HUD and Settings diagram immediately. Change the binding back and verify the ability returns. Repeat with a captured Tartarus input and each keyboard half.
+4. Choose **Arrange** on the HUD. Drag to an empty key, then swap two occupied keys. Start a Base drag and hold Shift before dropping. Try dropping outside the HUD or onto a protected movement key. Confirm the original assignment survives both canceled drops. Choose **Done**, then click the moved spell to cast. In separate views, drag between Base and Shift. Repeat on Forever and Retail.
 
 ## Action bars and Edit Mode size
 

@@ -100,6 +100,7 @@ function IsShiftKeyDown() return env.mods%2==1 end
 function IsControlKeyDown() return math.floor(env.mods/2)%2==1 end
 function IsAltKeyDown() return env.mods>=4 end
 function UnitExists() return true end
+GameTooltip=frame("Frame","GameTooltip",UIParent); GameTooltip:Hide()
 SettingsPanel=frame("Frame","SettingsPanel"); SettingsPanel:Hide()
 Settings={RegisterCanvasLayoutCategory=function(panel,name)
     env.panel=panel; env.categoryName=name; panel:SetSize(720,510); panel:Hide()
@@ -117,6 +118,7 @@ EditModeManagerFrame.Grid={gridSpacing=20}
 function EditModeManagerFrame:IsEditModeActive() return env.editActive end
 function EditModeManagerFrame:IsSnapEnabled() return env.snap end
 function EditModeManagerFrame:GetActiveLayoutInfo() return env.nativeLayout end
+function GetMouseFoci() return env.mouseFoci or {} end
 function GetCursorPosition() return env.pointerX or 500, env.pointerY or 350 end
 C_ActionBar={HasAction=function(slot) return env.slots[slot]~=nil end}
 env.slots={}
@@ -153,6 +155,7 @@ function SetOverrideBinding(_,_,key,cmd) assert(not env.combat); env.overrides[k
 function SetOverrideBindingClick(_,_,key,name,button) assert(not env.combat); env.overrides[key]={target=_G[name],button=button} end
 function SetBinding() error("persistent binding mutation") end
 function SaveBindings() error("persistent binding mutation") end
+function GetBindingKey(command) return unpack((env.movementBindings or {})[command] or {}) end
 function GetBindingAction() error("native binding read") end
 C_Timer={After=function(_,fn) fn() end,NewTicker=function(_,fn) env.timers[#env.timers+1]=fn; return {} end}
 C_EventUtils={IsEventValid=function() return true end}

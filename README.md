@@ -14,13 +14,17 @@ HandCaster places your abilities on a rendered Tartarus V2 or ANSI keyboard. The
 
 Open the native AddOns page with **/handcaster** or **/hc** when available. **/handcaster status** reports the client build, device, mode and override count.
 
+To rearrange abilities on the HUD, select **Arrange** beside the device title. Left-drag an ability onto an empty key to move it, or onto another ability to swap them. In a changing view, start dragging on the source layer, then hold or release modifiers before dropping on the destination. In separate layer views, drag directly between the two views. Select **Done** to resume casting by mouse. You can also drag between keys on the Settings diagram.
+
 **Controls** selects the device, layer and physical control. Use the control type menu for native movement. **Options** contains copy, move, swap, remove and reset operations. To transfer an assignment, choose the operation, select a destination key and layer, then apply it.
 
 **Appearance** controls the layer presentation, artwork, optional palm rest, size and opacity. To move a view, open **Esc → Edit Mode** or **Move in Edit Mode**. Select and drag anywhere on the HandCaster device, even with its ordinary header locked. Separate layer views can each be moved and scaled. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected view in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size follow the active Blizzard layout when available. Closing Edit Mode keeps the positions.
 
 HandCaster hides Blizzard action bars 1–8 by default. **Show Blizzard bars** brings them back while HandCaster is running, and disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
-A keyboard key uses its own letter or digit when you assign an ability. A captured input takes precedence. HandCaster does not import native bindings or scan other action bars. An assigned physical input reserves its eight modifier combinations. Unassigned layers on that input are silent. Clearing its last assignment releases its temporary overrides. Device mappings are account-wide and ability assignments are character-specific.
+HandCaster recognizes your WoW movement bindings on visible keyboard keys and captured Tartarus inputs. Directional movement shows an arrow beside the key label. By default, movement carries through all eight layers and the key rejects ability drops. Enable **Appearance → Modified movement keys** to assign an ability to a modified chord such as Shift+W. Base W stays protected, and each unassigned modifier combination still moves.
+
+A keyboard ability uses the key's own letter or digit unless you capture a different input. Ordinary ability keys reserve all eight combinations, with empty layers silent. Device input mappings are account-wide and ability assignments are character-specific. If a WoW rebind puts movement on an assigned key, HandCaster keeps the saved ability and shows it again when that chord is available.
 
 ## Development
 
@@ -32,6 +36,8 @@ Run in Ubuntu:
 lua5.1 tests/test.lua
 lua5.1 tests/interactions.lua
 lua5.1 tests/blizzard_bars.lua
+lua5.1 tests/movement.lua
+lua5.1 tests/arrange.lua
 python3 scripts/package.py
 ```
 

@@ -1,0 +1,82 @@
+local env=dofile("tests/runtime.lua")
+local H={}
+for file in io.lines("HandCaster.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("HandCaster",H) end
+end
+env.movementBindings={MOVEFORWARD={"W"}}
+env.event("ADDON_LOADED","HandCaster"); env.event("PLAYER_LOGIN")
+H.db.layout="ansi"; H.db.mode="dynamic"
+local flame={kind="spell",id=810}
+local ice={kind="spell",id=812}
+local function assigned(id,layer) return H.record(id)[layer or 1] end
+assert(H.put("F",1,flame) and H.put("J",2,ice) and H.apply())
+local function view(layer)
+    for v in pairs(H.editMode.handles) do if v.fixed==layer and v.root:IsShown() then return v end end
+    error("Missing view")
+end
+local function key(id,layer)
+    for _,b in ipairs(view(layer).tiles) do if b.key.id==id then return b end end
+    error("Missing key")
+end
+local function press(b,event) b.scripts[event or "OnClick"](b) end
+local function start(id,layer) press(key(id,layer).dropTarget,"OnDragStart") end
+local function release(from,to,srcLayer,destLayer)
+    env.mouseFoci=to and {key(to,destLayer).dropTarget} or {}
+    press(key(from,srcLayer).dropTarget,"OnDragStop")
+end
+local function held(n) env.mods=n-1; env.event("MODIFIER_STATE_CHANGED") end
+
+assert(not key("F").dropTarget:IsShown())
+press(view().arrange); assert(H.arranging and view().arrange.caption:GetText()=="Done")
+assert(key("F").dropTarget:IsVisible() and key("G").dropTarget:IsVisible())
+press(key("F").dropTarget); assert(assigned("F")==flame)
+start("F"); release("F","G")
+assert(not assigned("F") and assigned("G")==flame and key("G").displayAction==flame)
+assert(not env.overrides.F and env.overrides.G.target.attrs["*spell1"]==810)
+
+-- Pin the source on mouse-down and resolve the release layer independently.
+start("G"); held(2); release("G","J")
+assert(assigned("G")==ice and assigned("J",2)==flame and not assigned("G",2))
+start("J"); held(1); release("J","J")
+assert(assigned("J")==flame and not assigned("J",2))
+start("J"); release("J","W"); assert(assigned("J")==flame and not assigned("W"))
+start("J"); release("J",nil); assert(assigned("J")==flame)
+start("J"); env.mouseFoci={SettingsPanel,key("H").dropTarget}
+press(key("J").dropTarget,"OnDragStop"); assert(assigned("J")==flame and not assigned("H"))
+start("W"); release("W","H"); assert(not assigned("H"))
+
+-- Native receive and drag-stop notifications in either order may only move once.
+start("J"); press(key("K").dropTarget,"OnReceiveDrag"); release("J","K")
+assert(assigned("K")==flame and not assigned("J"))
+start("K"); release("K","J"); press(key("J").dropTarget,"OnReceiveDrag")
+assert(assigned("J")==flame and not assigned("K"))
+start("J"); assert(H.put("J",1,ice)); release("J","H")
+assert(assigned("J")==ice and not assigned("H"))
+assert(H.apply())
+start("J"); env.cursor={"spell",0,0,810}; env.event("CURSOR_CHANGED"); release("J","H")
+assert(assigned("J")==ice and env.cursor and not assigned("H"))
+press(key("H").dropTarget,"OnReceiveDrag"); assert(assigned("H").id==810 and not env.cursor)
+
+start("J"); press(view().arrange); release("J","K")
+assert(not H.arranging and not key("J").dropTarget:IsShown() and assigned("J")==ice)
+press(view().arrange); start("J"); env.combat=true; env.event("PLAYER_REGEN_DISABLED")
+release("J","K"); assert(not H.arranging and not assigned("K") and not key("J").dropTarget:IsShown())
+press(view().arrange); assert(not H.arranging)
+env.combat=false; env.event("PLAYER_REGEN_ENABLED")
+press(view().arrange); start("J"); EventRegistry.callbacks["EditMode.Enter"]()
+release("J","K"); assert(not H.arranging and not assigned("K")); EventRegistry.callbacks["EditMode.Exit"]()
+
+-- Each fixed HUD has its own destination layer, independent of physical modifiers.
+H.db.mode="fixed"; assert(H.apply()); press(view(1).arrange)
+start("J",1); release("J","G",1,2)
+assert(not assigned("J") and assigned("G",2)==ice and assigned("G")==ice)
+assert(view(2).arrange.caption:GetText()=="Done"); press(view(2).arrange)
+H.openEditor("G",2)
+local function editorKey(id)
+    for _,b in ipairs(H.editor.keys) do if b:IsVisible() and b.key.id==id then return b end end
+end
+press(editorKey("G"),"OnDragStart"); env.mouseFoci={editorKey("L")}
+press(editorKey("G"),"OnDragStop"); assert(assigned("L",2)==ice and not assigned("G",2))
+press(view(1).arrange); start("H",1); H.db.layout="tartarus"; assert(H.apply())
+assert(not H.arranging and H.char.assignments.keyboard.H[1].id==810 and not H.record("K1")[1])
+print("Passed HUD and settings drag-to-move, swaps, cross-layer drops, protected destinations, cancellation and combat interruption.")

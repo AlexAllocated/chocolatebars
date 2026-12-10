@@ -82,13 +82,10 @@ function H.placeTile(b,deck,k,size)
     b.legendPlate:SetSize(math.min(k.w*size-4,5+#b.keyLabel*6),13)
     local directions={PADN=0,PADNE=1,PADE=2,PADSE=3,PADS=4,PADSW=5,PADW=6,PADNW=7,UP=0,RIGHT=2,DOWN=4,LEFT=6}
     b.dir=directions[k.id]
-    if b.dir then
-        H.ui.setDirection(b.arrow,b.dir)
-        local shift=k.id:match("^PAD") and size*.19 or 0
-        local angle=b.dir*math.pi/4
-        b.arrow:ClearAllPoints(); b.arrow:SetPoint("CENTER",-math.sin(angle)*shift,-math.cos(angle)*shift)
-        local aSize=math.min(k.w,k.h)*size*.82; b.arrow:SetSize(aSize,aSize)
-    end
+    local shift=k.id:match("^PAD") and size*.19 or 0
+    local angle=(b.dir or 0)*math.pi/4
+    b.arrow:ClearAllPoints(); b.arrow:SetPoint("CENTER",-math.sin(angle)*shift,-math.cos(angle)*shift)
+    local arrowSize=math.min(k.w,k.h)*size*.82; b.arrow:SetSize(arrowSize,arrowSize)
     b.wheel=k.id=="WU" or k.id=="WC" or k.id=="WD"
     b.wide=k.w>1.8*k.h or k.h>1.8*k.w
     b:Show()
@@ -97,8 +94,10 @@ end
 function H.styleTile(b,action,move,selected,lit)
     b.rim:SetShown((selected or lit) and not b.wide)
     b.wideRim:SetShown((selected or lit) and b.wide)
-    local useArrow=b.dir~=nil and not action and not move
-    b.arrow:SetShown(useArrow); b.legend:SetShown(not useArrow)
+    local direction
+    if move then direction=move.direction elseif not action then direction=b.dir end
+    if direction then H.ui.setDirection(b.arrow,direction) end
+    b.arrow:SetShown(direction~=nil); b.legend:SetShown(move~=nil or direction==nil)
     b.cap:SetShown(not b.baked)
     b.cap:SetVertexColor(unpack(move and {.70,.94,.91} or {1,1,1}))
     b.legend:ClearAllPoints()
@@ -106,10 +105,10 @@ function H.styleTile(b,action,move,selected,lit)
     else b.legend:SetPoint("CENTER",0,1) end
     b.legend:SetTextColor(unpack(selected and H.ui.gold or action and H.ui.ink or {.79,.78,.75}))
     b.legendPlate:ClearAllPoints()
-    if b.wheel and not action then b.legendPlate:SetPoint("CENTER")
+    if b.wheel and not action and not move then b.legendPlate:SetPoint("CENTER")
     else b.legendPlate:SetPoint("BOTTOMLEFT",2,2) end
-    b.legendPlate:SetShown(action~=nil or b.wheel)
-    b.symbol:SetText(move and move[3] or "")
+    b.legendPlate:SetShown(action~=nil or move~=nil or b.wheel)
+    b.symbol:SetText(move and not direction and move[3] or "")
 end
 
 local dropActive
@@ -120,11 +119,18 @@ local function receive(b,fixed)
     H.refreshDropTargets(true)
 end
 function H.refreshDropTargets(force)
-    local active=H.live and not InCombatLockdown() and GetCursorInfo()~=nil or false
+    local active=H.live and not InCombatLockdown() and (H.arranging or GetCursorInfo()~=nil) or false
     if active==dropActive and not force then return end
     dropActive=active
     for _,v in ipairs(views) do
         for _,b in ipairs(v.tiles) do b.dropTarget:SetShown(active and v.root:IsShown() and b:IsShown()) end
+    end
+end
+
+function H.updateArrangeButtons()
+    for _,v in ipairs(views) do
+        v.arrange:Label(H.arranging and "Done" or "Arrange")
+        v.arrange:Tone(H.arranging)
     end
 end
 
@@ -134,13 +140,14 @@ local function tooltip(b)
     local a = b.displayAction
     if a and a.kind=="spell" then GameTooltip:SetSpellByID(b.displaySpellID or a.id)
     elseif a and a.kind=="item" then GameTooltip:SetItemByID(a.id)
-    else GameTooltip:SetText((a and H.actionLabel(a)) or b.key.label) end
+    else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or b.key.label) end
     local input = H.live.inputs[b.key.id] or "Unmapped"
     GameTooltip:AddLine(b.key.label.."  /  "..input.."  /  "..H.layers[b.displayLayer].name,.55,.85,.8)
     if b.key.pair and input=="Unmapped" then
         GameTooltip:AddLine("Paired direction when the device sends both cardinals.",.78,.8,.8,true)
     end
-    GameTooltip:AddLine("Drop an action here. Right-click to edit.",.82,.74,.58)
+    local locked=b.displayMove and H.protectsMovement(b.displayLayer,H.live.allowModifiedMovement)
+    GameTooltip:AddLine(locked and "Movement protected. Right-click to edit." or "Drop an action here. Right-click to edit.",.82,.74,.58)
     GameTooltip:Show()
 end
 local artFiles={tartarus="TartarusV2",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
@@ -174,6 +181,9 @@ local function makeView()
     v.indicator=header:CreateTexture(nil,"ARTWORK")
     v.indicator:SetPoint("LEFT",3,0); v.indicator:SetSize(2,12); v.indicator:SetColorTexture(.86,.70,.44,1)
     v.title = font(header,12,"LEFT",7,0)
+    v.arrange=H.ui.button(root,0,0,62,18,"Arrange",function() H.setArranging(not H.arranging) end,"quiet")
+    v.arrange:SetFrameLevel(header:GetFrameLevel()+1)
+    v.arrange:ClearAllPoints(); v.arrange:SetPoint("LEFT",v.rail,"RIGHT",4,0)
     header:RegisterForDrag("LeftButton")
     header:SetScript("OnDragStart",function()
         if H.db.locked or InCombatLockdown() then return end
@@ -217,7 +227,8 @@ local function paintTile(b,layer,force)
     local a=r and r[layer]
     if a~=b.displayAction or (force and a) then H.paintAction(b,a) end
     b.displayLayer,b.displayAction=layer,a
-    local move=r and H.moves[r.move]
+    local move=r and H.moves[r.moves[layer]]
+    b.displayMove=move
     local mod=H.modKeys[input or ""] or (not input and b.key.role)
     local mask=layer-1
     local on=mod=="SHIFT" and mask%2==1 or mod=="CTRL" and math.floor(mask/2)%2==1 or mod=="ALT" and mask>=4
@@ -263,26 +274,42 @@ local function setupView(v,layout,s,fixed)
             b:HookScript("OnClick",function(self,button,down)
                 if button=="RightButton" and not down then H.openEditor(self.key.id,v.fixed or H.layerNow()) end
             end)
-            local function place() receive(b,v.fixed) end
+            local function place()
+                if H.dropAbilityOn(b) then return end
+                if GetCursorInfo() then receive(b,v.fixed) end
+            end
             b:SetScript("OnReceiveDrag",place)
             local target=CreateFrame("Button",nil,b)
             target:SetAllPoints(b); target:SetFrameLevel(b.recharge:GetFrameLevel()+5)
-            target:RegisterForClicks("LeftButtonUp"); target:RegisterForDrag("LeftButton")
-            target:SetScript("OnReceiveDrag",place); target:SetScript("OnClick",place)
+            H.registerDragTarget(target,b)
+            target:RegisterForClicks("LeftButtonUp","RightButtonUp"); target:RegisterForDrag("LeftButton")
+            target:SetScript("OnDragStart",function() if H.arranging then H.startAbilityDrag(b) end end)
+            target:SetScript("OnDragStop",H.finishAbilityDrag)
+            target:SetScript("OnReceiveDrag",place)
+            target:SetScript("OnClick",function(_,button)
+                if button=="RightButton" and not GetCursorInfo() then H.openEditor(b.key.id,v.fixed or H.layerNow())
+                elseif GetCursorInfo() then receive(b,v.fixed) end
+            end)
             target:SetScript("OnEnter",function()
-                b.rim:Show()
-                GameTooltip:SetOwner(target,"ANCHOR_RIGHT")
-                GameTooltip:SetText("Drop onto "..H.ui.controlName(b.key,H.live.layout.family))
                 local layer=v.fixed or H.layerNow()
-                GameTooltip:AddLine(H.layers[layer].name,.9,.76,.52)
-                if not v.fixed and layer~=1 then GameTooltip:AddLine("Release modifiers to drop on Base.",.85,.84,.79) end
+                local locked=b.displayMove and H.protectsMovement(layer,H.live.allowModifiedMovement)
+                b.rim:SetShown(not locked)
+                if H.isDraggingAbility() then return end
+                GameTooltip:SetOwner(target,"ANCHOR_RIGHT")
+                local arranging=H.arranging and not GetCursorInfo()
+                local hint=arranging and b.displayAction and H.actionLabel(b.displayAction)
+                    or "Drop onto "..H.ui.controlName(b.key,H.live.layout.family)
+                GameTooltip:SetText(locked and b.displayMove[2] or hint)
+                GameTooltip:AddLine(locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,.9,.76,.52)
+                if arranging and b.displayAction then GameTooltip:AddLine("Drag to move or swap abilities.",.85,.84,.79)
+                elseif not locked and not v.fixed and layer~=1 then GameTooltip:AddLine("Release modifiers to drop on Base.",.85,.84,.79) end
                 GameTooltip:Show()
             end)
             target:SetScript("OnLeave",function() b.rim:Hide(); GameTooltip:Hide() end)
             target:Hide(); b.dropTarget=target
             v.tiles[i]=b
         end
-        b.key=k; b.baked=s.background
+        b.key=k; b.baked=s.background; b.fixedLayer=fixed
         b.displayLayer=nil
         local r=H.live.records[k.id] or {}
         for n,layer in ipairs(H.layers) do H.setAction(b,layer.prefix,r[fixed or n]) end
@@ -311,6 +338,7 @@ function H.layoutHUD(layout,settings)
     for i=used+1,#views do views[i].root:Hide() end
     H.refreshHUD(true)
     H.refreshDropTargets(true)
+    H.updateArrangeButtons()
 end
 
 function H.refreshRange()

@@ -4,19 +4,13 @@ local repaintQueued,editorDirty,macroQueued
 local function message(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cff76e6ceHandCaster|r  "..text)
 end
-local function copyRecords(records)
-    local out={}
-    for id,record in pairs(records) do
-        local r={}
-        for k,v in pairs(record) do r[k]=v end
-        out[id]=r
-    end
-    return out
-end
 local function apply()
     local layout,inputs,records=H.current()
-    H.live={layout=layout,inputs=H.effectiveInputs(layout,inputs,records),records=copyRecords(records),inactive=H.db.inactive}
-    H.rebind(layout,H.live.inputs,records,H.db.enabled)
+    if H.live and (layout~=H.live.layout or not H.db.enabled) then H.setArranging(false) end
+    local effective=H.effectiveInputs(layout,inputs,records)
+    H.live={layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records),
+        inactive=H.db.inactive,allowModifiedMovement=H.db.allowModifiedMovement}
+    H.rebind(layout,H.live.inputs,H.live.records,H.db.enabled)
     H.layoutHUD(layout,H.viewSettings(H.db.layout))
     H.watchBlizzardBars()
     H.showBlizzardBars(not (H.db.enabled and H.db.hideBlizzardBars))
@@ -69,6 +63,7 @@ local function start()
     H.started=true
     H.reindexMacros()
     H.refreshForms()
+    H.refreshMovementBindings()
     H.watchPickups()
     registerCommands()
     H.registerEditor()
@@ -95,13 +90,16 @@ local function onEvent(_,event,name)
     elseif H.started then
         if event=="EDIT_MODE_LAYOUTS_UPDATED" then C_Timer.After(0,H.layoutSwitched)
         elseif event=="CURSOR_CHANGED" then H.cursorChanged()
+        elseif event=="UPDATE_BINDINGS" then
+            if H.refreshMovementBindings() then H.apply(); H.refreshEditor() end
         elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(false)
         elseif event=="PLAYER_REGEN_DISABLED" then
-            H.stopDragging(); H.cancelCapture(); H.endEditing(); H.refreshDropTargets(true)
+            H.setArranging(false); H.stopDragging(); H.cancelCapture(); H.endEditing()
         elseif event=="PLAYER_REGEN_ENABLED" then
             H.refreshDropTargets(true)
             if H.pending then H.apply(); H.editor.notice="Combat ended. Settings applied."; H.refreshEditor() end
         elseif event=="UPDATE_SHAPESHIFT_FORM" or event=="UPDATE_SHAPESHIFT_FORMS" or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then
+            if event=="PLAYER_ENTERING_WORLD" then H.refreshMovementBindings() end
             local rosterChanged=H.refreshForms()
             if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
             refreshSoon(true)
@@ -119,7 +117,7 @@ local function onEvent(_,event,name)
 end
 frame:SetScript("OnEvent",onEvent)
 for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
-    "EDIT_MODE_LAYOUTS_UPDATED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_MACROS","SPELLS_CHANGED","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
+    "EDIT_MODE_LAYOUTS_UPDATED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
     "UPDATE_SHAPESHIFT_FORM","UPDATE_SHAPESHIFT_FORMS","ACTIONBAR_UPDATE_STATE","SPELL_UPDATE_ICON",
     "SPELL_UPDATE_USABLE","ACTIONBAR_UPDATE_USABLE","BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","PLAYER_TARGET_CHANGED",
     "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD"}) do

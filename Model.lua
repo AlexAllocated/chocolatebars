@@ -5,14 +5,6 @@ H.layers = {
     {name="Alt+Shift",prefix="alt-shift-"}, {name="Alt+Ctrl",prefix="alt-ctrl-"},
     {name="Alt+Ctrl+Shift",prefix="alt-ctrl-shift-"},
 }
-H.movement = {
-    {"MOVEFORWARD","Forward","Fwd"}, {"MOVEBACKWARD","Backward","Back"},
-    {"STRAFELEFT","Strafe left","SL"}, {"STRAFERIGHT","Strafe right","SR"},
-    {"TURNLEFT","Turn left","TL"}, {"TURNRIGHT","Turn right","TR"},
-    {"JUMP","Jump","Jump"}, {"TOGGLEAUTORUN","Autorun","Run"},
-}
-H.moves = {}
-for _, m in ipairs(H.movement) do H.moves[m[1]] = m end
 H.modKeys = {LSHIFT="SHIFT",RSHIFT="SHIFT",SHIFT="SHIFT",LCTRL="CTRL",RCTRL="CTRL",
     CTRL="CTRL",LALT="ALT",RALT="ALT",ALT="ALT"}
 function H.layerNow()
@@ -32,6 +24,7 @@ function H.openDB(account, character)
     if not H.layouts[account.layout] then account.layout = "tartarus" end
     if account.mode ~= "fixed" then account.mode = "dynamic" end
     if account.enabled == nil then account.enabled = true end
+    if account.allowModifiedMovement == nil then account.allowModifiedMovement = false end
     if account.hideBlizzardBars == nil then account.hideBlizzardBars = true end
     if account.palm == nil then account.palm = false end
     if account.locked == nil then account.locked = true end
@@ -92,15 +85,17 @@ local function conflictMessage(token, owner)
     return token.." is already mapped to "..owner.." in HandCaster. Rebind or clear that input first."
 end
 
--- Captured inputs are account-wide. A keyboard ability without one uses its own
--- key on this character. An explicitly cleared input is false (click only).
+-- Captured inputs are account-wide. Keyboard movement and abilities default
+-- to the physical key printed on the cap. An explicitly cleared input is false (click only).
 function H.effectiveInputs(layout, configured, records)
     local inputs = CopyTable(configured)
     if layout.family == "keyboard" then
         local keyboard = H.familyLayouts.keyboard
         for _, key in ipairs(keyboard.keys) do
             local id = key.id
-            if configured[id] == nil and H.hasActions(records[id]) and not inputOwner(keyboard, configured, id) then
+            local r=records[id]
+            local used=H.nativeMovement[id] or (r and r.move) or H.hasActions(r)
+            if configured[id] == nil and used and not inputOwner(keyboard, configured, id) then
                 inputs[id] = id
             end
         end
@@ -108,19 +103,23 @@ function H.effectiveInputs(layout, configured, records)
     return inputs
 end
 
-function H.canAssign(layout, inputs, records, id)
-    if (records[id] and records[id].move) or H.modKeys[inputs[id] or ""] then
-        return nil,"This control is reserved for movement or modifiers."
+function H.canAssign(layout, inputs, records, id, layer)
+    local token=inputs[id]
+    if layout.family=="keyboard" and token==nil then
+        local owner=inputOwner(H.familyLayouts.keyboard,inputs,id)
+        if owner then return nil,conflictMessage(id,owner) end
+        token=id
     end
-    if layout.family == "keyboard" and inputs[id] == nil then
-        local owner = inputOwner(H.familyLayouts.keyboard, inputs, id)
-        if owner then return nil,conflictMessage(id, owner) end
+    if H.modKeys[token] then return nil,"This control is reserved for modifiers." end
+    local move=H.movementAt(records[id],token,layer)
+    if move and H.protectsMovement(layer,H.db.allowModifiedMovement) then
+        return nil,H.moves[move][2].." is protected on "..H.layers[layer].name.."."
     end
     return true
 end
 local function continuousWheel(input,command)
     return (input=="MOUSEWHEELUP" or input=="MOUSEWHEELDOWN") and command
-        and command~="TOGGLEAUTORUN" and command~="JUMP"
+        and command~="TOGGLEAUTORUN" and command~="TOGGLERUN" and command~="FOLLOWTARGET" and command~="JUMP"
 end
 function H.map(id,input)
     local layout,inputs,records = H.current()
@@ -133,7 +132,13 @@ function H.map(id,input)
         if not mod then
             local effective = H.effectiveInputs(layout, inputs, records)
             local owner = inputOwner(H.familyLayouts[layout.family], effective, input, id)
-            if owner then return nil,conflictMessage(input, owner) end
+            if owner then
+                local record=records[owner]
+                -- A displayed native arrow alone does not constitute a captured input.
+                if inputs[owner] or H.hasActions(record) or (record and record.move) then
+                    return nil,conflictMessage(input,owner)
+                end
+            end
         end
     elseif layout.family == "keyboard" then
         input = false
@@ -146,7 +151,7 @@ function H.put(id,layer,action)
     local device=H.familyLayouts[layout.family]
     if not device.byID[id] or not H.layers[layer] then return nil,"Unknown control or layer." end
     if action then
-        local ok, why = H.canAssign(layout, inputs, records, id)
+        local ok, why = H.canAssign(layout, inputs, records, id, layer)
         if not ok then return nil, why end
     end
     tableAt(records,id)[layer] = action
@@ -157,7 +162,7 @@ function H.setMovement(id,command)
     if not layout.byID[id] or (command and not H.moves[command]) then return nil,"Unknown movement command." end
     local r = H.record(id)
     if continuousWheel(inputs[id],command) then return nil,"Held movement needs a key or button with a release event." end
-    if command and (H.hasActions(r) or H.modKeys[inputs[id] or ""]) then return nil,"Clear abilities or choose a non-modifier input first." end
+    if command and (r[1] or (not H.db.allowModifiedMovement and H.hasActions(r)) or H.modKeys[inputs[id] or ""]) then return nil,"Clear abilities or choose a non-modifier input first." end
     r.move = command
     return true
 end
@@ -172,7 +177,7 @@ function H.transfer(from,fromLayer,to,toLayer,kind)
     if not a then return nil,"The source cell is empty." end
     if b and kind ~= "swap" then return nil,"The destination is occupied. Choose Swap or clear it first." end
     if kind == "swap" and b then
-        local ok, why = H.canAssign(layout, inputs, records, from)
+        local ok, why = H.canAssign(layout, inputs, records, from, fromLayer)
         if not ok then return nil, why end
     end
     local ok, why = H.put(to,toLayer,a)
@@ -186,9 +191,16 @@ function H.bindingPlan(layout,inputs,records)
     local plan = {}
     for _, k in ipairs(layout.keys) do
         local token,r = inputs[k.id],records[k.id]
-        if token and not H.modKeys[token] and r and (r.move or H.hasActions(r)) then
-            for n, layer in ipairs(H.layers) do
-                plan[#plan+1] = {key=layer.prefix:upper()..token,id=k.id,layer=n,move=r.move,action=r[n]}
+        if token and not H.modKeys[token] and r then
+            local native=H.nativeMovement[token]
+            local hasActions=H.hasActions(r)
+            for n,layer in ipairs(H.layers) do
+                local move=r.moves[n]
+                -- WoW already dispatches its exact movement binding on both key edges.
+                local needsMovementBinding=move and not (native and native[n]==move)
+                if needsMovementBinding or (not move and hasActions) then
+                    plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[n]}
+                end
             end
         end
     end

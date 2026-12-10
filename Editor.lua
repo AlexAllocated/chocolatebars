@@ -95,7 +95,7 @@ local function layerMenu(b)
 end
 local function movementMenu(b)
     local r=H.record(E.id)
-    local items={{"Ability key",function() saved(H.setMovement(E.id,nil)) end,not r.move}}
+    local items={{"Automatic",function() saved(H.setMovement(E.id,nil)) end,not r.move}}
     for _,m in ipairs(H.movement) do
         items[#items+1]={m[2],function() saved(H.setMovement(E.id,m[1])) end,r.move==m[1]}
     end
@@ -122,10 +122,12 @@ local function more(b)
     local items={}
     if E.transfer then items[#items+1]={"Cancel "..E.transfer.kind,function() E.transfer=nil; say(""); refresh() end} end
     if H.record(E.id)[E.layer] then
-        for _,kind in ipairs({"copy","move","swap"}) do
-            items[#items+1]={kind:gsub("^%l",string.upper).." assignment",function() startTransfer(kind) end}
+        if E.selectedAction then
+            for _,kind in ipairs({"copy","move","swap"}) do
+                items[#items+1]={kind:gsub("^%l",string.upper).." assignment",function() startTransfer(kind) end}
+            end
         end
-        items[#items+1]={"Remove ability",function() saved(H.put(E.id,E.layer,nil)) end}
+        items[#items+1]={E.selectedAction and "Remove ability" or "Remove saved ability",function() saved(H.put(E.id,E.layer,nil)) end}
     end
     items[#items+1]={"Clear input binding",function() saved(H.map(E.id,nil)) end}
     items[#items+1]={"Reset this control",function() clearGroup("control") end}
@@ -192,34 +194,31 @@ local function updateCanvas(layout,inputs,records)
             b:SetScript("OnClick",function(self)
                 if GetCursorInfo() then drop(self.key.id) else selected(self.key.id); refresh() end
             end)
-            b:SetScript("OnReceiveDrag",function(self) drop(self.key.id) end)
+            H.registerDragTarget(b,b)
+            b:SetScript("OnReceiveDrag",function(self)
+                if not H.dropAbilityOn(self) and GetCursorInfo() then drop(self.key.id) end
+            end)
             b:SetScript("OnEnter",function(self)
-                local l,_,rs=H.current()
-                local a=rs[self.key.id] and rs[self.key.id][E.layer]
+                if H.isDraggingAbility() then return end
+                local l=H.layouts[H.db.layout]
+                local a,move=self.displayAction,self.displayMove
                 GameTooltip:SetOwner(self,"ANCHOR_RIGHT")
                 GameTooltip:SetText(ui.controlName(self.key,l.family))
-                GameTooltip:AddLine(H.layers[E.layer].name.." / "..(a and H.actionLabel(a) or "Empty"),.90,.76,.52)
+                GameTooltip:AddLine(H.layers[E.layer].name.." / "..(a and H.actionLabel(a) or move and move[2] or "Empty"),.90,.76,.52)
                 GameTooltip:AddLine(self.input or "Input unbound",.76,.75,.72)
                 GameTooltip:Show()
             end)
             b:SetScript("OnLeave",function() GameTooltip:Hide() end)
             b:RegisterForDrag("LeftButton")
-            b:SetScript("OnDragStart",function(self)
-                if not GetCursorInfo() and H.record(self.key.id)[E.layer] then E.dragSource=self.key.id end
-            end)
-            b:SetScript("OnDragStop",function()
-                local from=E.dragSource; E.dragSource=nil
-                if from then
-                    for _,dest in ipairs(E.keys) do
-                        if dest:IsShown() and MouseIsOver(dest) then saved(H.transfer(from,E.layer,dest.key.id,E.layer,"swap")); break end
-                    end
-                end
-            end)
+            b:SetScript("OnDragStart",H.startAbilityDrag)
+            b:SetScript("OnDragStop",H.finishAbilityDrag)
         end
-        b.key=k; b.input=inputs[k.id]; H.placeTile(b,E.deck,k,units)
-        local r=records[k.id] or {}
-        H.paintAction(b,r[E.layer]); b.baked=true
-        H.styleTile(b,r[E.layer],H.moves[r.move],k.id==E.id,false)
+        b.key=k; b.input=inputs[k.id]; b.displayLayer=E.layer; b.fixedLayer=E.layer; H.placeTile(b,E.deck,k,units)
+        local r=records[k.id]
+        b.displayAction=r and r[E.layer]
+        b.displayMove=r and H.moves[r.moves[E.layer]]
+        H.paintAction(b,b.displayAction); b.baked=true
+        H.styleTile(b,b.displayAction,b.displayMove,k.id==E.id,false)
     end
     for i=#layout.keys+1,#E.keys do E.keys[i]:Hide() end
     if wide then
@@ -267,15 +266,18 @@ end
 local function buildAppearance()
     local f=E.appearance
     local left=ui.box(f,0,0,348,321,ui.deep); local right=ui.box(f,358,0,346,321,ui.deep)
-    ui.text(left,16,8,310,30,18,ui.gold,"Device display")
-    E.mode=toggleRow(left,46,"Layer presentation","One changing device or fixed layer views.",function(b)
+    ui.text(left,16,8,310,30,18,ui.gold,"Device & controls")
+    E.mode=toggleRow(left,39,"Layer presentation","One changing device or fixed layer views.",function(b)
         menu(b,{{"Changing device",function() H.db.mode="dynamic"; saved(true) end},{"Separate layers",function() H.db.mode="fixed"; saved(true) end}})
     end)
-    E.visible=toggleRow(left,105,"Show selected layer","Applies to separate layer views.",function()
+    E.visible=toggleRow(left,87,"Show selected layer","Applies to separate layer views.",function()
         local _,p=view(); p.shown[E.layer]=not p.shown[E.layer]; saved(true)
     end)
-    E.bg=toggleRow(left,164,"Device artwork","Show the physical housing behind the keys.",function() local s=view(); s.background=not s.background; saved(true) end)
-    E.palm=toggleRow(left,223,"Palm rest","Extend the Tartarus palm support.",function() H.db.palm=not H.db.palm; saved(true) end)
+    E.bg=toggleRow(left,135,"Device artwork","Show the physical housing behind the keys.",function() local s=view(); s.background=not s.background; saved(true) end)
+    E.palm=toggleRow(left,183,"Palm rest","Extend the Tartarus palm support.",function() H.db.palm=not H.db.palm; saved(true) end)
+    E.modifiedMovement=toggleRow(left,231,"Modified movement keys","Allow abilities with Shift, Ctrl, or Alt.",function()
+        H.db.allowModifiedMovement=not H.db.allowModifiedMovement; saved(true)
+    end)
     E.enabled=ui.button(left,16,281,150,27,"",function() H.db.enabled=not H.db.enabled; saved(true) end)
     E.nativeBars=ui.button(left,172,281,160,27,"",function()
         H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true)
@@ -346,27 +348,38 @@ refresh=function()
     E.controls:SetShown(E.tab=="controls"); E.appearance:SetShown(E.tab=="appearance")
     E.controlTab:Tone(E.tab=="controls"); E.appearanceTab:Tone(E.tab=="appearance")
     E.device:Label(layout.name); E.layerChoice:Label(H.layers[E.layer].name)
+    inputs=H.effectiveInputs(layout,inputs,records)
+    local resolved=H.resolveRecords(layout,inputs,records)
     local used=0
-    for _,key in ipairs(layout.keys) do local r=records[key.id]; if r and (r.move or r[E.layer]) then used=used+1 end end
+    for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and (r.moves[E.layer] or r[E.layer]) then used=used+1 end end
     E.assigned:SetText(used.." / "..#layout.keys.." assigned")
     if E.tab=="controls" then
-        inputs=H.effectiveInputs(layout,inputs,records)
-        updateCanvas(layout,inputs,records)
-        local r=records[k.id] or {}; local a=r[E.layer]
+        updateCanvas(layout,inputs,resolved)
+        local r=resolved[k.id]
+        local a=r and r[E.layer]
+        local move=r and H.moves[r.moves[E.layer]]
+        E.selectedAction=a
+        local modifier=H.modKeys[inputs[k.id]]
+        local reserved=modifier or (move and H.protectsMovement(E.layer,H.db.allowModifiedMovement))
         E.keyTitle:SetText(ui.controlName(k,layout.family))
-        local reserved=r.move or H.modKeys[inputs[k.id] or ""]
         E.choose:SetEnabled(not reserved); E.drop:SetEnabled(not reserved)
-        E.dropName:SetText(a and H.actionLabel(a) or r.move and H.moves[r.move][2] or reserved and "Modifier" or "Drop an ability")
-        E.dropHint:SetText(reserved and "All modifier layers" or a and H.layers[E.layer].name or "From your bar or spellbook")
-        E.dropIcon:SetTexture(a and H.actionIcon(a) or ui.media.."Mark")
+        E.dropName:SetText(a and H.actionLabel(a) or move and move[2] or modifier and "Modifier" or "Drop an ability")
+        E.dropHint:SetText(move and (reserved and "Movement protected" or "Drop to replace on this layer") or modifier and "All modifier layers" or a and H.layers[E.layer].name or "From your bar or spellbook")
+        if move and move.direction then
+            E.dropIcon:SetTexture(ui.media.."Directions"); ui.setDirection(E.dropIcon,move.direction)
+        else
+            E.dropIcon:SetTexture(a and H.actionIcon(a) or ui.media.."Mark"); E.dropIcon:SetTexCoord(0,1,0,1)
+        end
         E.choose:Label(E.transfer and ("Apply "..E.transfer.kind) or "Choose spell")
         E.mapping:Label(inputs[k.id] and ("Rebind / "..inputs[k.id]) or "Bind input")
-        E.role:Label(r.move and H.moves[r.move][2] or "Ability key")
+        local direction=H.movementAt(records[k.id],inputs[k.id],E.layer)
+        E.role:Label(direction and H.moves[direction][2] or "Ability key")
     else
         local s,p=view()
         E.mode:Label(H.db.mode=="fixed" and "Separate" or "Changing")
         E.visible:SetEnabled(H.db.mode=="fixed"); ui.toggle(E.visible,p.shown[E.layer],H.db.mode=="fixed")
         ui.toggle(E.bg,s.background,true)
+        ui.toggle(E.modifiedMovement,H.db.allowModifiedMovement,true)
         E.palm:SetEnabled(layout.family=="tartarus"); ui.toggle(E.palm,H.db.palm,layout.family=="tartarus")
         E.enabled:Label(H.db.enabled and "HUD enabled" or "HUD disabled")
         E.nativeBars:Label(not H.db.enabled and "Blizzard bars restored" or H.db.hideBlizzardBars and "Show Blizzard bars" or "Hide Blizzard bars")
@@ -374,7 +387,7 @@ refresh=function()
         E.lock:Label(H.db.locked and "HUD headers locked" or "HUD headers draggable")
         for _,sync in ipairs(E.sliders) do sync() end
     end
-    E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drop directly onto a key, or select one and choose a learned spell." or "Edit Mode moves each visible layer view independently."))
+    E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drag between keys to move or swap abilities, or select a key to choose a spell." or "Edit Mode moves each visible layer view independently."))
 end
 H.refreshEditor=refresh
 function H.registerEditor()
@@ -385,7 +398,7 @@ function H.registerEditor()
         refresh()
     end)
     panel:SetScript("OnSizeChanged",resizePanel)
-    panel:SetScript("OnHide",function() cancelCapture(); closePopup(); E.dragSource=nil; E.transfer=nil end)
+    panel:SetScript("OnHide",function() cancelCapture(); closePopup(); H.cancelAbilityDrag(); E.transfer=nil end)
     E.category=Settings.RegisterCanvasLayoutCategory(panel,"HandCaster")
     Settings.RegisterAddOnCategory(E.category)
 end

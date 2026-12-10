@@ -210,6 +210,7 @@ local function saveBaseline()
 end
 local function enter()
     if InCombatLockdown() then return end
+    H.setArranging(false)
     edit.active=true
     saveBaseline()
     for v in pairs(edit.handles) do if v.root:IsShown() then H.editView(v) end end
