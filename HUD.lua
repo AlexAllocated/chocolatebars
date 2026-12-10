@@ -271,17 +271,27 @@ function H.updateArrangeButtons()
     ui.refreshHelp()
 end
 
+local hoveredKey
 local function tooltip(b)
     if not b.key then return end
+    hoveredKey=b
     GameTooltip:SetOwner(b,"ANCHOR_RIGHT")
     local a = b.displayAction
+    local subtext=H.keySpellSubtext(b)
     if b.nativeSlot then GameTooltip:SetAction(b.nativeSlot)
-    elseif b.displaySpellID then GameTooltip:SetSpellByID(b.displaySpellID)
+    elseif b.displaySpellID then GameTooltip:SetSpellByID(subtext and b.assignedSpellID or b.displaySpellID)
     elseif b.displayItemID then GameTooltip:SetItemByID(b.displayItemID)
     else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or (b.displayBinding and GetBindingName(b.displayBinding)) or b.key.label) end
     if a and a.kind=="macro" and (b.displaySpellID or b.displayItemID) then ui.tooltipLine(a.id,"hudMuted") end
     local input = H.live.inputs[b.key.id] or "Unmapped"
-    ui.tooltipLine(b.key.label.."  /  "..input.."  /  "..H.layerName(b.displayLayer,b.displayStance),"hudSecondary")
+    local binding=b.key.label.."  /  "..input.."  /  "..H.layerName(b.displayLayer,b.displayStance)
+    if subtext then
+        -- Some clients already put the rank to the right of the spell name.
+        local header=GameTooltipTextRight1
+        local nativeText=header and header:IsShown() and header:GetText()
+        if not H.public(nativeText) or nativeText~=subtext then binding=binding.."  /  "..subtext end
+    end
+    ui.tooltipLine(binding,"hudSecondary")
     if a and a.kind=="spell" and H.heldUnavailable(a.id) then
         ui.tooltipLine("Held casting needs a free slot on a Blizzard secondary action bar.","hudMuted",true)
     end
@@ -290,6 +300,32 @@ local function tooltip(b)
     end
     ui.tooltipLine(b.displayMove and "Movement protected. Right-click to edit." or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.","hudAccent")
     GameTooltip:Show()
+end
+local function dropTooltip(target)
+    local b=target:GetParent()
+    local v=b.widget
+    local layer=v.routes[H.layerNow()]
+    local locked=b.displayMove
+    b.rim:SetShown(not locked)
+    if H.isDraggingAbility() then return end
+    hoveredKey=target
+    GameTooltip:SetOwner(target,"ANCHOR_RIGHT")
+    local arranging=H.arranging and not GetCursorInfo()
+    local subtext=H.keySpellSubtext(b)
+    local label=b.displayAction and H.actionLabel(b.displayAction)
+    if subtext and label then label=label.." ("..subtext..")" end
+    local hint=arranging and label
+        or "Drop onto "..H.ui.controlName(b.key,H.live.layout.family)
+    GameTooltip:SetText(locked and b.displayMove[2] or hint)
+    if subtext and label and not arranging and not locked then ui.tooltipLine(label,"hudSecondary") end
+    ui.tooltipLine(locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,"hudAccent")
+    if arranging and b.displayAction then ui.tooltipLine("Drag to move or swap. Right-click off the layer to remove.","hudMuted")
+    elseif not locked and v.routes[1]==1 and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
+    GameTooltip:Show()
+end
+function H.refreshKeyTooltip()
+    if not hoveredKey or not GameTooltip:IsShown() or GameTooltip:GetOwner()~=hoveredKey then return end
+    if hoveredKey.dropTarget then tooltip(hoveredKey) else dropTooltip(hoveredKey) end
 end
 function H.makeDeviceArt(deck)
     return {palm=deck:CreateTexture(nil,"BACKGROUND",nil,-2),shell=deck:CreateTexture(nil,"BACKGROUND",nil,-1)}
@@ -387,10 +423,7 @@ function H.refreshHUD(force)
         end
     end
     H.trackPressedView(activeView,active)
-    if force and GameTooltip:IsShown() then
-        local owner=GameTooltip:GetOwner()
-        if owner and owner.dropTarget and owner.key then tooltip(owner) end
-    end
+    if force then H.refreshKeyTooltip() end
 end
 function H.hudAnchor(id,layer)
     for _,v in ipairs(views) do
@@ -442,21 +475,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
                     elseif not GetCursorInfo() then H.openEditor(b.key.id,v.routes[H.layerNow()]) end
                 else place() end
             end)
-            target:SetScript("OnEnter",function()
-                local layer=v.routes[H.layerNow()]
-                local locked=b.displayMove
-                b.rim:SetShown(not locked)
-                if H.isDraggingAbility() then return end
-                GameTooltip:SetOwner(target,"ANCHOR_RIGHT")
-                local arranging=H.arranging and not GetCursorInfo()
-                local hint=arranging and b.displayAction and H.actionLabel(b.displayAction)
-                    or "Drop onto "..H.ui.controlName(b.key,H.live.layout.family)
-                GameTooltip:SetText(locked and b.displayMove[2] or hint)
-                ui.tooltipLine(locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,"hudAccent")
-                if arranging and b.displayAction then ui.tooltipLine("Drag to move or swap. Right-click off the layer to remove.","hudMuted")
-                elseif not locked and v.routes[1]==1 and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
-                GameTooltip:Show()
-            end)
+            target:SetScript("OnEnter",dropTooltip)
             target:SetScript("OnLeave",function() b.rim:Hide(); GameTooltip:Hide() end)
             target:Hide(); b.dropTarget=target
             v.tiles[i]=b

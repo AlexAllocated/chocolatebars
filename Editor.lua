@@ -366,6 +366,8 @@ local function keyHelp(key)
     if H.isDraggingAbility() then return end
     local a,move=key.displayAction,key.displayMove
     local display=a and H.actionLabel(a) or move and move[2] or key.displayBinding and GetBindingName(key.displayBinding) or "Empty"
+    local subtext=H.keySpellSubtext(key)
+    if subtext then display=display.." ("..subtext..")" end
     local detail=reservedHelp(H.modKeys[key.input],move)
     if not detail then
         detail=a and "Drag to another key to move this ability, or onto an occupied key to swap. Right-click off the layer to remove it. Press Escape to cancel."

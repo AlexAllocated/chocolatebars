@@ -27,6 +27,52 @@ local function leave(b)
     b.scripts.OnLeave(b)
     assert(not GameTooltip:IsShown())
 end
+-- The tooltip must describe the assigned rank even if both ranks display the
+-- same override icon, or the spellbook search returns a higher-rank slot.
+do
+    local ranks={[812]="Rang 4"}
+    local originalSubtext,originalOverride=C_Spell.GetSpellSubtext,C_Spell.GetOverrideSpell
+    local originalFind=C_SpellBook.FindSpellBookSlotForSpell
+    C_Spell.GetSpellSubtext=function(id) return ranks[id] end
+    C_Spell.GetOverrideSpell=function(id) return id==810 and 812 or originalOverride(id) end
+    local bookSlot=1
+    C_SpellBook.FindSpellBookSlotForSpell=function(id)
+        if id==810 then return bookSlot,Enum.SpellBookSpellBank.Player end
+    end
+    assert(H.put("F",2,{kind="spell",id=812}) and H.apply()); H.refreshEditor()
+    local key=H.hudAnchor("F",1)
+    assert(key.assignedSpellID==810 and key.displaySpellID==812)
+    local lines={}
+    local addLine=GameTooltip.AddLine
+    function GameTooltip:AddLine(text,...) lines[#lines+1]=text; addLine(self,text,...) end
+    local function shows(text) return table.concat(lines,"\n"):find(text,1,true) end
+    key.scripts.OnEnter(key)
+    assert(GameTooltip.tooltipSpell==810 and shows("Rank 2") and not shows("Rang 4"))
+    GameTooltipTextRight1=GameTooltip:CreateFontString()
+    GameTooltipTextRight1:SetText("Rank 2")
+    lines={}; H.refreshKeyTooltip(); assert(not shows("Rank 2"))
+    GameTooltipTextRight1=nil
+    lines={}; bookSlot=3; env.event("SPELL_TEXT_UPDATE")
+    assert(not shows("Rank 2") and not shows("Rang 4"))
+    ranks[810]="Rang 2"; lines={}; env.event("SPELL_TEXT_UPDATE"); assert(shows("Rang 2"))
+    H.setArranging(true); hover(key.dropTarget); assert(GameTooltip.text:find("Rang 2",1,true))
+    env.mods=1; env.event("MODIFIER_STATE_CHANGED")
+    assert(GameTooltip.text:find("Rang 4",1,true) and not GameTooltip.text:find("Rang 2",1,true))
+    leave(key.dropTarget); H.setArranging(false)
+    env.mods=0; env.event("MODIFIER_STATE_CHANGED")
+    env.cursor={"spell",0,0,812}; env.event("CURSOR_CHANGED"); lines={}
+    key.dropTarget.scripts.OnEnter(key.dropTarget); assert(shows("Rang 2"))
+    leave(key.dropTarget); ClearCursor(); env.event("CURSOR_CHANGED")
+    local editorKey
+    for _,b in ipairs(E.keys) do if b.key.id=="F" then editorKey=b; break end end
+    assert(hover(editorKey):find("Rang 2",1,true))
+    ranks[810]=nil; env.event("SPELL_TEXT_UPDATE"); assert(not GameTooltip.detail:find("Rang",1,true))
+    leave(editorKey)
+    GameTooltip.AddLine=addLine
+    C_Spell.GetSpellSubtext,C_Spell.GetOverrideSpell=originalSubtext,originalOverride
+    C_SpellBook.FindSpellBookSlotForSpell=originalFind
+    assert(H.put("F",2,nil) and H.apply()); H.refreshEditor()
+end
 local function walk(root)
     -- The invisible popup backdrop dismisses the menu when clicked outside it.
     for _,f in ipairs(env.all) do

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2-dev
+
+- Key tooltips show the bound spell’s localized rank on the HUD, in Arrange mode and in the Controls keyboard or Tartarus diagram.
+
 ## 0.6.1-dev
 
 - Dropping or choosing an ability on an occupied key puts the displaced ability on the cursor. Click another key to continue the swap or press Escape to discard it.

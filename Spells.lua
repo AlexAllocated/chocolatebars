@@ -41,6 +41,25 @@ function H.layerName(layer,stance)
     return layer==1 and H.stanceNames[stance] or H.layers[layer].name
 end
 
+-- Tooltip ranks belong to the exact mapping. An override or another learned
+-- rank with the same name can have a different spell ID.
+function H.keySpellSubtext(key)
+    local id=key.assignedSpellID or key.displaySpellID
+    if not H.public(id) or not id then return end
+    local text=C_Spell.GetSpellSubtext(id)
+    if H.public(text) and type(text)=="string" and text~="" then return text end
+    if C_SpellBook.FindSpellBookSlotForSpell then
+        local slot,bank=C_SpellBook.FindSpellBookSlotForSpell(id,true,false)
+        if H.public(slot) and H.public(bank) and slot and bank then
+            local info=C_SpellBook.GetSpellBookItemInfo(slot,bank)
+            if H.public(info) and info and H.public(info.spellID) and info.spellID==id then
+                text=info.subName
+                if H.public(text) and type(text)=="string" and text~="" then return text end
+            end
+        end
+    end
+end
+
 function H.spellDispatch(id)
     local base = baseSpell(id)
     local slot = formSlots[id] or formSlots[base]
