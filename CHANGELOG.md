@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.23-dev
+
+- Fixed Action Bar 1 appearing on flight paths. Blizzard’s early landing button stays available throughout the flight.
+
 ## 0.2.22-dev
 
 - Device artwork is now account-wide across HUD layers, devices and Edit Mode profiles. Upgrading takes the artwork choice from the active device’s changing view or first visible fixed layer.

@@ -2,12 +2,28 @@ local _, H = ...
 H.playerBarNames = {"MainActionBar", "MultiBarBottomLeft", "MultiBarBottomRight", "MultiBarRight",
     "MultiBarLeft", "MultiBar5", "MultiBar6", "MultiBar7"}
 local holders = {}
-local watchedMain
-local mainVisibility = "[vehicleui][canexitvehicle][overridebar][possessbar][shapeshift][bonusbar:5] show; hide"
+local watchedMain, detachedLeaveButton
+local mainVisibility = "[vehicleui][overridebar][possessbar][shapeshift][bonusbar:5] show; hide"
+
+-- Blizzard uses this same button to request an early landing on flight paths.
+-- Its Edit Mode anchor and click handler belong to Blizzard.
+local function updateVehicleLeaveButton(showBars)
+    local button = MainMenuBarVehicleLeaveButton
+    if showBars then
+        if detachedLeaveButton and detachedLeaveButton:GetParent() == UIParent then
+            detachedLeaveButton:SetParent(MainActionBar)
+        end
+        detachedLeaveButton = nil
+    elseif button and MainActionBar and button:GetParent() == MainActionBar then
+        button:SetParent(UIParent)
+        detachedLeaveButton = button
+    end
+end
 
 -- Blizzard continues to manage the bars' own shown state, anchors and slots.
 -- A separate parent controls visibility without replacing their state drivers.
 function H.showBlizzardBars(show)
+    updateVehicleLeaveButton(show)
     for _, name in ipairs(H.playerBarNames) do
         local bar = _G[name]
         if bar then

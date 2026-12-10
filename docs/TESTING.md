@@ -49,7 +49,7 @@ To exercise the actual Blizzard glow code offline, run `lua5.1 tests/spellbook.l
 
 ## Action bars and Edit Mode size
 
-On a fresh or upgraded profile, enable HandCaster and verify that the main player bar and enabled multibars disappear. Choose **Show Blizzard bars** with HandCaster running, then hide them again. Disable HandCaster and check that previously disabled Blizzard bars stay disabled. Test a vehicle with its exit control and a quest extra action.
+On a fresh or upgraded profile, enable HandCaster and verify that the main player bar and enabled multibars disappear. Choose **Show Blizzard bars** with HandCaster running, then hide them again. Disable HandCaster and check that previously disabled Blizzard bars stay disabled. With Blizzard bars hidden, take a multi-stop flight path. Check that Action Bar 1 stays hidden on boarding and after landing, and that the native early landing button lets you stop at the next flight point. Test a vehicle with its own abilities and exit control, then a quest extra action.
 
 Select a HandCaster view in Edit Mode. Change **Size** and check the percentage, center position, and clickable keys. With separate layers enabled, resize just one. Try Undo, switch layouts, and reload to check persistence.
 

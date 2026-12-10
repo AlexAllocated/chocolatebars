@@ -6,7 +6,10 @@ local parent=CreateFrame("Frame",nil,UIParent)
 local names={"MainActionBar","MultiBarBottomLeft","MultiBarBottomRight","MultiBarRight","MultiBarLeft","MultiBar5","MultiBar6","MultiBar7"}
 for _,name in ipairs(names) do CreateFrame("Frame",name,parent,"SecureActionButtonTemplate") end
 function MainActionBar:DetachFromFrame() end
-local exit=CreateFrame("Button",nil,MainActionBar)
+local exit=CreateFrame("Button","MainMenuBarVehicleLeaveButton",MainActionBar)
+exit:SetPoint("BOTTOM",UIParent,"BOTTOM",35,80)
+local exitPoint=exit.point
+exit:Hide()
 local extras={}
 for _,name in ipairs({"OverrideActionBar","PossessActionBar","PetActionBar","StanceBar","ExtraAbilityContainer","MicroMenu"}) do
     extras[name]=CreateFrame("Frame",name,UIParent)
@@ -14,10 +17,24 @@ end
 MultiBar7:Hide()
 env.slots[1]={kind="spell",id=810}
 local driver
+local conditions={}
+local function updateDriver()
+    -- This rule is a list of alternative bracket groups followed by a fallback.
+    local showWhen=assert(driver.rule:match("^(.+) show; hide$"))
+    for condition in showWhen:gmatch("%[([^%]]+)%]") do
+        if conditions[condition] then driver.frame:Show(); return end
+    end
+    driver.frame:Hide()
+end
+local function setBarState(active)
+    conditions=active
+    exit:SetShown(active.canexitvehicle or false)
+    if driver then updateDriver() end
+end
 function RegisterStateDriver(holder,state,rule)
     assert(not env.combat and state=="visibility")
     driver={frame=holder,rule=rule}
-    holder:Hide()
+    updateDriver()
 end
 function UnregisterStateDriver(holder,state)
     assert(not env.combat and driver.frame==holder and state=="visibility")
@@ -28,15 +45,26 @@ assert(H.db.hideBlizzardBars and env.slots[1].id==810)
 for _,name in ipairs(names) do assert(not _G[name]:IsVisible(),name) end
 for name,frame in pairs(extras) do assert(frame:IsVisible() and frame:GetParent()==UIParent,name) end
 MultiBarBottomLeft:Show(); assert(not MultiBarBottomLeft:IsVisible())
-for _,condition in ipairs({"vehicleui","canexitvehicle","overridebar","possessbar","shapeshift","bonusbar:5"}) do
-    assert(driver.rule:find("["..condition.."]",1,true))
+-- Taxis provide a landing button while the main bar still contains player spells.
+setBarState({canexitvehicle=true})
+assert(not MainActionBar:IsVisible(),"boarding a flight path revealed Action Bar 1")
+assert(exit:IsVisible() and exit.point==exitPoint,"native landing control must keep its Edit Mode anchor")
+setBarState({})
+assert(not MainActionBar:IsVisible() and not exit:IsVisible(),"landing should hide the exit button")
+
+-- Actual replacement pages can appear and disappear during combat.
+env.combat=true
+for _,condition in ipairs({"vehicleui","overridebar","possessbar","shapeshift","bonusbar:5"}) do
+    setBarState({[condition]=true,canexitvehicle=true})
+    assert(MainActionBar:IsVisible() and exit:IsVisible(),condition)
+    assert(not MultiBarBottomLeft:IsVisible())
+    setBarState({canexitvehicle=true})
+    assert(not MainActionBar:IsVisible() and exit:IsVisible(),condition.." ended")
 end
--- The client's secure visibility driver may show the main bar in combat.
-env.combat=true; driver.frame:Show(); assert(MainActionBar:IsVisible() and exit:IsVisible())
-assert(not MultiBarBottomLeft:IsVisible())
 H.db.enabled=false; H.changed(); assert(H.pending and driver)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
 assert(not driver and not MultiBar7:IsVisible())
+assert(exit:GetParent()==MainActionBar and exit:IsVisible() and exit.point==exitPoint)
 for _,name in ipairs(names) do assert(_G[name]:GetParent()==parent,name) end
 
 -- The Appearance button can restore the bars without disabling assigned keys.
@@ -46,7 +74,9 @@ H.openEditor("F",1); H.editor.appearanceTab.scripts.OnClick()
 H.editor.nativeBars.scripts.OnClick()
 assert(MainActionBar:IsVisible() and not MultiBar7:IsVisible() and not driver and env.overrides.F.target==binding)
 assert(H.editor.nativeBars.switch.tex==H.ui.media.."ToggleOn")
-H.editor.nativeBars.scripts.OnClick(); assert(not MainActionBar:IsVisible() and driver)
+assert(exit:GetParent()==MainActionBar and exit:IsVisible())
+H.editor.nativeBars.scripts.OnClick(); assert(not MainActionBar:IsVisible() and exit:IsVisible() and driver)
+setBarState({})
 
 -- A Blizzard attachment controls the bar until it detaches. Later-loaded bars
 -- inherit the current policy. Disabling restores their own current shown state.
@@ -56,4 +86,4 @@ MainActionBar.attachedFrame=nil; env.hooks.DetachFromFrame(); assert(not MainAct
 MultiBar7=CreateFrame("Frame","MultiBar7",parent)
 env.event("ADDON_LOADED","Blizzard_ActionBar"); assert(not MultiBar7:IsVisible())
 H.db.enabled=false; assert(H.apply()); assert(MultiBar7:IsVisible() and not driver)
-print("Passed default bar replacement, native state restoration, special actions, late load and combat deferral.")
+print("Passed flight path and vehicle transitions, exit button restoration, default bar replacement, late load and combat deferral.")
