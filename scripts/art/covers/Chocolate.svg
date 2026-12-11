@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="400" viewBox="0 0 1000 400">
+<title>Mooquake ? Milk Chocolate, Thunder Bluff Creamery</title>
+<desc>Editable spot-ink wrapper proof. An escaped glass milk bottle kicks its cowboy boots against the red mesas of Mulgore.</desc>
+<defs>
+<linearGradient id="redfade"><stop stop-color="white" stop-opacity="0"/><stop offset=".14" stop-color="white"/><stop offset=".84" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+<mask id="horizon"><rect x="52" y="205" width="749" height="148" fill="url(#redfade)"/></mask>
+<pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><circle r="1.9" cx="3.5" cy="3.5" fill="#ffe0a9"/></pattern>
+<g id="spark"><path d="M0 -9 Q2 -2 7 0 Q2 2 0 10 Q-1 2 -7 0 Q-2 -1 0 -9Z"/></g>
+<g id="brandword" fill-rule="evenodd" stroke-linejoin="round">
+<path transform="translate(0 4)" d="M2 4 L28 2 L40 44 L52 2 L77 0 L74 13 L70 15 L71 91 L76 93 L75 104 L47 105 L48 93 L52 90 L52 49 L39 79 L35 80 L25 50 L24 92 L29 95 L28 105 L1 106 L2 94 L7 91 L9 18 L2 17Z"/>
+<path transform="translate(77 2)" d="M32 2 Q59 -3 62 25 L62 77 Q61 104 33 106 Q4 109 3 83 L4 32 Q4 7 32 2Z M33 23 Q26 24 25 36 L24 76 Q24 87 32 86 Q40 86 41 74 L42 37 Q43 23 33 23Z"/>
+<path transform="translate(141 0)" d="M32 2 Q59 -3 62 25 L62 77 Q61 104 33 106 Q4 109 3 83 L4 32 Q4 7 32 2Z M33 23 Q26 24 25 36 L24 76 Q24 87 32 86 Q40 86 41 74 L42 37 Q43 23 33 23Z"/>
+<path transform="translate(205 -2)" d="M32 2 Q59 -3 62 25 L62 76 Q62 89 53 98 L68 109 L60 118 L41 104 Q35 106 29 107 Q3 108 3 82 L4 32 Q4 7 32 2Z M33 23 Q26 24 25 36 L24 76 Q24 87 32 86 Q40 86 41 74 L42 37 Q43 23 33 23Z"/>
+<path transform="translate(272 -2)" d="M1 4 L32 1 L31 13 L26 16 L24 74 Q24 87 32 86 Q41 86 42 73 L44 16 L39 14 L40 3 L68 0 L67 13 L62 16 L60 75 Q59 105 31 107 Q4 110 3 81 L5 18 L0 16Z"/>
+<path transform="translate(340 0)" d="M19 4 L49 1 L64 89 L68 90 L67 102 L39 105 L40 93 L44 91 L42 80 L24 81 L22 93 L27 94 L26 106 L0 107 L1 96 L5 93Z M29 63 L40 62 L35 32Z"/>
+<path transform="translate(408 2)" d="M2 4 L32 1 L31 13 L26 15 L25 47 L44 15 L40 13 L41 2 L69 0 L68 11 L61 15 L43 46 L60 88 L67 90 L66 102 L38 104 L39 93 L42 90 L29 64 L24 71 L23 91 L28 93 L27 105 L0 106 L1 95 L6 92 L8 17 L1 16Z"/>
+<path transform="translate(477 4)" d="M2 5 L60 1 L58 33 L48 34 L45 20 L27 21 L26 45 L43 44 L44 39 L52 39 L51 68 L43 68 L41 62 L25 63 L24 87 L45 85 L50 70 L59 69 L57 102 L0 106 L1 94 L6 91 L8 18 L1 17Z"/>
+</g></defs>
+<!-- Mesas printed directly onto the burgundy paper. -->
+<g data-ink="field" mask="url(#horizon)">
+<path fill="#d78667" opacity=".74" d="M31 310 L56 283 L78 278 L92 254 L114 252 L124 234 L146 232 L151 220 L201 216 L217 231 L227 236 L242 259 L263 261 L286 282 L313 288 L340 311 L367 294 L387 290 L405 268 L431 268 L447 247 L472 244 L475 231 L513 228 L520 243 L532 248 L541 273 L556 271 L581 298 L609 302 L644 277 L652 265 L675 264 L684 233 L710 228 L715 206 L750 201 L761 215 L774 218 L787 245 L812 254 L839 286 L859 333 L859 354 L36 353Z"/>
+<path fill="#863f42" d="M40 326 L101 303 L141 300 L179 283 L225 283 L267 300 L324 309 L356 300 L422 313 L455 307 L516 314 L559 308 L599 313 L642 293 L684 281 L695 267 L721 263 L728 251 L751 250 L762 258 L784 260 L798 276 L834 285 L840 353 L25 353Z"/>
+<path fill="#582e35" opacity=".78" d="M26 342 Q95 331 151 335 Q204 340 263 327 Q321 314 374 323 Q438 335 504 329 Q565 323 611 329 Q663 336 718 321 Q778 304 845 315 L849 356 L25 356Z"/>
+<g stroke="#f6b778" opacity=".65" stroke-width="2.4" fill="none">
+<path d="M70 282l21 -3m21 -22l11 -2m19 -25l23 -2m520 36l21 -3m21 -51l19 -2m19 10l10 2m-28 33l21 -2m-66 42l45 -5m-517 19l36 2m-134 11l26 -3"/></g></g>
+<!-- Bronze sunburst behind the bucking bottle. Purposefully asymmetric old rodeo poster. -->
+<path data-ink="scene" fill="#f1b66f" stroke="#713e38" stroke-width="2.8" d="M155 120 L161 90 L176 109 L199 79 L200 105 L227 84 L224 108 L261 97 L247 117 L281 118 L258 136 L288 146 L258 158 L284 182 L252 181 L275 209 L242 201 L250 231 L224 218 L224 249 L202 230 L193 261 L179 235 L157 253 L155 228 L132 245 L137 218 L106 227 L119 202 L88 204 L109 186 L79 177 L102 165 L80 147 L111 144 L94 122 L122 129 L114 101 L138 117 L137 91Z"/>
+<ellipse data-ink="scene" cx="184" cy="167" rx="72" ry="61" fill="url(#dots)" opacity=".8"/>
+<!-- Flying cap, drops, and broken speed lines. -->
+<g data-ink="scene" fill="none" stroke="#502a32" stroke-width="3.6" stroke-linecap="round">
+<path d="M64 158l43 -4m-57 16l42 -2m-24 15l32 -2m2 41l19 -5m117 -117l15 -12m-4 22l22 -12"/>
+</g>
+<g data-ink="scene" fill="#fff1c9" stroke="#512932" stroke-width="2.7">
+<path d="M211 138 Q218 118 221 111 Q224 105 229 108 Q237 113 231 122 L221 141Z"/>
+<path d="M221 138 Q235 126 243 128 Q249 129 246 134 Q242 140 225 145Z"/>
+<path d="M215 132 Q209 115 211 111 Q213 107 216 111 L218 127Z"/>
+<ellipse cx="235" cy="101" rx="4" ry="6" transform="rotate(30 235 101)"/>
+</g>
+<g data-ink="scene" transform="translate(243 85) rotate(22)" stroke="#46262c" stroke-width="3.2" stroke-linejoin="round">
+<path fill="#d88049" d="M-14 0 L14 -3 L16 3 L14 8 L-11 10 L-16 5Z"/><ellipse cy="-.5" rx="16" ry="5" fill="#ffe5a9"/><path d="M-10 5l1 4m7 -5l1 4m7 -5l1 4" stroke-width="1.5"/>
+</g>
+<!-- Bucking milk bottle with heeled boots, spurs, vintage glass and a hoof-brand label. -->
+<g data-ink="scene" stroke="#40272d" stroke-linejoin="round" stroke-linecap="round">
+<path d="M153 226 Q145 249 129 249 Q119 249 116 240" fill="none" stroke-width="11"/>
+<path d="M197 237 Q201 252 213 257 Q220 261 219 268" fill="none" stroke-width="11"/>
+<g transform="translate(116 241) rotate(-59)" stroke-width="3.5">
+<path fill="#b9633e" d="M-7 -3 L8 -5 L12 8 Q16 14 24 13 Q29 13 30 18 Q16 25 7 23 L-4 18 L-7 21 L-14 17 L-9 8Z"/>
+<path d="M-13 16l8 4 3 -3q18 12 33 0" fill="none"/><path d="M-5 1l3 8 6 -8" stroke="#ffd292" fill="none" stroke-width="2.4"/>
+<path d="M-12 12l-7 0" stroke-width="3"/><path fill="#ffc671" d="M-20 7l2 3 4 -1 -2 4 1 3 -4 -1 -3 2 1 -4 -2 -3 3 0Z" stroke-width="1.3"/>
+</g>
+<g transform="translate(219 270) rotate(10)" stroke-width="3.5">
+<path fill="#ba6b43" d="M-9 -4 L8 -7 L11 8 Q17 13 25 10 Q31 9 33 15 Q25 22 13 23 Q8 23 2 20 L-5 18 L-6 22 L-14 21 L-14 13Z"/>
+<path d="M-14 17l9 2 2 -3q15 11 35 -1" fill="none"/><path d="M-6 0l3 7 7 -9" stroke="#ffd292" fill="none" stroke-width="2.4"/>
+<path d="M-12 12l-8 -1" stroke-width="3"/><path fill="#ffc671" d="M-21 5l2 3 4 0 -2 4 1 3 -4 -1 -3 2 0 -4 -2 -3 3 0Z" stroke-width="1.3"/>
+</g>
+<g transform="translate(178 191) rotate(18)" stroke-width="4.4">
+<path fill="#b6d4c3" d="M-16 -57 Q-20 -58 -20 -62 L-18 -66 L17 -66 Q21 -65 20 -60 L17 -56 L18 -35 Q20 -29 28 -20 Q35 -12 36 1 L36 47 Q36 55 25 58 Q1 61 -26 58 Q-35 56 -35 48 L-35 4 Q-35 -8 -27 -19 Q-19 -30 -17 -36Z"/>
+<path fill="#ffecc5" stroke="none" d="M-12 -45 Q-5 -50 5 -47 Q9 -45 13 -47 L14 -32 Q16 -26 23 -19 Q31 -9 31 3 L31 45 Q31 50 24 52 Q1 55 -24 53 Q-30 52 -30 46 L-30 3 Q-29 -7 -23 -16 Q-14 -26 -12 -34Z"/>
+<path d="M-18 -59q18 4 36 -1m-31 8l0 9m-15 29q-6 9 -5 17m60 33l0 8m-49 8q18 3 32 0" fill="none" stroke-width="2.5"/>
+<path d="M-10 -56l0 12m-13 26q-6 9 -6 17" fill="none" stroke="#fff8db" stroke-width="3.6"/>
+<path fill="#bc5849" d="M-30 15 L-4 -5 Q0 -8 5 -5 L31 12 L30 31 L6 45 Q2 48 -3 46 L-30 34Z" stroke-width="2.7"/>
+<path fill="#fff0c1" stroke="none" d="M-5 8 Q-16 13 -16 25 Q-16 32 -10 33 Q-3 33 0 25 Q2 18 0 8 Q-2 6 -5 8Z M6 7 Q2 16 4 25 Q6 32 12 31 Q20 28 17 20 Q14 10 6 7Z"/>
+</g></g>
+<!-- Typesetting is centered on the broad printed panel rather than the already-open side. -->
+<g data-ink="brand" fill="#fff0c2" stroke-linecap="round">
+<path fill="#6e343a" d="M309 97 Q516 62 748 77 L741 106 Q517 94 318 124Z"/>
+<path fill="none" stroke="#ecc48b" stroke-width="2" d="M318 94 Q520 62 744 74"/>
+<g transform="translate(528 101) rotate(-2)">
+<text text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="17" letter-spacing="2">THUNDER BLUFF CREAMERY</text>
+<use xlink:href="#spark" x="-180" y="-5" transform="scale(1 .8)"/><use xlink:href="#spark" x="180" y="-5" transform="scale(1 .8)"/></g>
+</g>
+<g data-ink="brand" transform="translate(287 120) rotate(-3) scale(.878 .83)">
+<use xlink:href="#brandword" transform="translate(2 12)" fill="#47252d" stroke="#47252d" stroke-width="8"/>
+<use xlink:href="#brandword" transform="translate(1 7)" fill="#d38551" stroke="#47252d" stroke-width="7"/>
+<use xlink:href="#brandword" fill="#ffe9b9" stroke="#46262b" stroke-width="5.2"/>
+</g>
+<!-- The lightning split is also the lower border of the lettering. -->
+<path data-ink="brand" d="M284 229 L480 207 L460 227 L754 202 L514 235 L533 216 L284 233Z" fill="#512a31"/>
+<path data-ink="brand" d="M283 225 L476 205 L454 223 L755 199 L505 229 L526 211Z" fill="#f9bd72"/>
+<g data-ink="brand" transform="rotate(-3 530 249)">
+<path fill="#713d3b" d="M347 236l36 -1 0 33 -35 4 8 -17z M682 232l41 3 -11 14 8 12 -39 0z"/>
+<path fill="#f5c57f" stroke="#563038" stroke-width="2.6" d="M372 230 Q527 222 693 231 L687 264 Q523 257 378 270Z"/>
+<text x="533" y="252" text-anchor="middle" font-family="DejaVu Serif" font-weight="bold" font-size="24" letter-spacing="1.8" fill="#502a30">MILK CHOCOLATE</text>
+</g>
+<g data-ink="caption" transform="rotate(-3 537 289)" fill="#ffe7b4">
+<path d="M348 284l45 0 -6 2 -39 1z M680 284l46 0 -2 2 -43 1z"/>
+<text x="537" y="289" text-anchor="middle" font-family="Liberation Serif" font-style="italic" font-weight="bold" font-size="21">Shake well. Stand back.</text>
+</g>
+<!-- Dust cloud and kicked-up gravel under the dangling boots. -->
+<g data-ink="scene" fill="#eebc85" stroke="#7d4943" stroke-width="1.5">
+<path d="M112 309 q6 -12 19 -10 q2 -12 17 -13 q14 -2 20 8 q9 -5 19 1 q7 4 7 9 q13 -2 18 4 q-26 1 -51 -3 q-22 -5 -49 4Z"/>
+<path d="M197 292 q8 -9 17 -6 q3 2 4 5 q8 -1 11 4 q-16 -3 -32 -3Z"/><path d="M101 294l5 -4 4 2 -5 3z M158 281l5 -2 2 2 -5 2z"/>
+</g></svg>

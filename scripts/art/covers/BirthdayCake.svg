@@ -1,0 +1,284 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="400" viewBox="0 0 1000 400">
+<title>WISH! Birthday Cake — One slice per test subject.</title>
+<desc>A tiny slice of confetti cake is left on the party cake stand. Almost the entire cake, candle and all, has been served onto one dessert plate with a fork.</desc>
+<defs>
+ <linearGradient id="paper" x2=".18" y2="1"><stop stop-color="#a88bc7"/><stop offset=".52" stop-color="#dbc2de"/><stop offset="1" stop-color="#f3d2ce"/></linearGradient>
+ <linearGradient id="sugar" x1="0" y1="0" x2=".2" y2="1"><stop stop-color="#fff6df"/><stop offset=".32" stop-color="#ffc8cf"/><stop offset="1" stop-color="#ed93ab"/></linearGradient>
+ <linearGradient id="iced" x1="0" x2="1" y1=".5" y2=".45"><stop stop-color="#c86892"/><stop offset=".42" stop-color="#ffb1cd"/><stop offset=".70" stop-color="#e48fb8"/><stop offset="1" stop-color="#b96b9a"/></linearGradient>
+ <linearGradient id="porcelain" x2=".2" y2="1"><stop stop-color="#edf7d9"/><stop offset=".5" stop-color="#93c9bf"/><stop offset="1" stop-color="#68a7a4"/></linearGradient>
+ <pattern id="cloth" width="25" height="25" patternUnits="userSpaceOnUse" patternTransform="matrix(1 0 -.32 .5 0 0)"><rect width="25" height="25" fill="#edc5cb"/><path d="M0 6h25M6 0v25" stroke="#fff6e6" stroke-width="9" opacity=".56"/></pattern>
+ <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".08" stop-color="white"/><stop offset=".92" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <mask id="feather"><rect x="38" y="71" width="812" height="266" fill="url(#fade)"/></mask>
+ <clipPath id="panel"><path d="M40 90Q258 73 467 82T850 81v238q-144 15-367 10T39 323z"/></clipPath>
+ <g id="shell"><path d="M-7 2c0-3 2-6 4-6q1-3 3-3 2 0 2 2 4 0 5 5 2 2 4 2-4 3-9 2-7 2-9-2z" fill="#fff2d8" stroke="#97566e" stroke-width="1.4"/><path d="M-4 1q2-6 4-5m1 5q2-3 1-4" fill="none" stroke="#e6b5ab" stroke-width="1.2"/></g>
+ <path id="glint" d="M0-6q.7 4.6 5.1 5.7Q.8.6 0 6q-.9-5-5-6.3Q-.6-1.7 0-6z"/>
+ </defs><g mask="url(#feather)" clip-path="url(#panel)">
+ <rect data-ink="field" x="38" y="73" width="813" height="260" fill="url(#paper)"/>
+ <path data-ink="field" d="M38 255q267-17 494-4t318-2v92H38z" fill="url(#cloth)"/>
+ <path data-ink="field" d="M39 255q269-16 492-4t318-2" fill="none" stroke="#aa7190" stroke-width="2" opacity=".55"/>
+<g data-ink="field" transform="translate(0 1)"><path d="M317 65Q524 144 783 74" fill="none" stroke="#74526f" stroke-width="3"/>
+<path d="M367 80.2l24 6.1 -12 17z" fill="#6cbcb4" stroke="#956f8a" stroke-width="1.1"/><path d="M370 83.2l17 6.1" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M402 88.9l24 4.9 -12 17z" fill="#fcdaa3" stroke="#956f8a" stroke-width="1.1"/><path d="M405 91.9l17 4.9" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M437 95.8l24 3.8 -12 17z" fill="#e881a4" stroke="#956f8a" stroke-width="1.1"/><path d="M440 98.8l17 3.8" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M472 101.1l24 2.6 -12 17z" fill="#b09ecf" stroke="#956f8a" stroke-width="1.1"/><path d="M475 104.1l17 2.6" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M507 104.7l24 1.5 -12 17z" fill="#6cbcb4" stroke="#956f8a" stroke-width="1.1"/><path d="M510 107.7l17 1.5" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M542 106.6l24 0.3 -12 17z" fill="#fcdaa3" stroke="#956f8a" stroke-width="1.1"/><path d="M545 109.6l17 0.3" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M577 106.8l24 -0.8 -12 17z" fill="#e881a4" stroke="#956f8a" stroke-width="1.1"/><path d="M580 109.8l17 -0.8" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M612 105.3l24 -2.0 -12 17z" fill="#b09ecf" stroke="#956f8a" stroke-width="1.1"/><path d="M615 108.3l17 -2.0" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M647 102.2l24 -3.1 -12 17z" fill="#6cbcb4" stroke="#956f8a" stroke-width="1.1"/><path d="M650 105.2l17 -3.1" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M682 97.3l24 -4.3 -12 17z" fill="#fcdaa3" stroke="#956f8a" stroke-width="1.1"/><path d="M685 100.3l17 -4.3" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M717 90.8l24 -5.4 -12 17z" fill="#e881a4" stroke="#956f8a" stroke-width="1.1"/><path d="M720 93.8l17 -5.4" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+<path d="M752 82.7l24 -6.6 -12 17z" fill="#b09ecf" stroke="#956f8a" stroke-width="1.1"/><path d="M755 85.7l17 -6.6" fill="none" stroke="#fff0ce" stroke-width="1.3"/>
+</g>
+<use data-ink="field" href="#glint" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#glint" transform="translate(79 133) rotate(-18)" fill="#ffe2a4"/>
+<use data-ink="field" href="#glint" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#glint" transform="translate(88 211) rotate(10)" fill="#e17d9f"/>
+<use data-ink="field" href="#glint" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#glint" transform="translate(324 107) rotate(20)" fill="#fff4dd"/>
+<use data-ink="field" href="#glint" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#glint" transform="translate(348 196) rotate(15)" fill="#fff1cf"/>
+<use data-ink="field" href="#glint" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#glint" transform="translate(380 148) rotate(-10)" fill="#e47e9f"/>
+<use data-ink="field" href="#glint" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#glint" transform="translate(431 130) rotate(10)" fill="#fff3ca"/>
+<use data-ink="field" href="#glint" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#glint" transform="translate(520 156) rotate(22)" fill="#fff5d1"/>
+<use data-ink="field" href="#glint" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#glint" transform="translate(748 143) rotate(-15)" fill="#f8dda7"/>
+<use data-ink="field" href="#glint" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#glint" transform="translate(784 223) rotate(24)" fill="#fff5d1"/>
+<g data-ink="brand" transform="translate(0 5)" fill="none" stroke="#805674" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 0q2 33 5 58Q9 67 14 54L31 16l1 38q.3 13 8 3Q58 33 64 4" transform="translate(99 136) rotate(-7)"/>
+<path d="M3 3q4-2 18-3M12 3l-6 49m-7 2q8 0 16-2" transform="translate(178 141) rotate(5)"/>
+<path d="M43 5C32-4 10-3 6 11 1 25 36 22 35 38c-1 17-25 22-41 12" transform="translate(209 138) rotate(-6)"/>
+<path d="M3 1l-3 55M45-1l-5 52M1 29q19-7 40-6" transform="translate(264 133) rotate(2)"/>
+<path d="M5 0l-2 33M2 51h.3" transform="translate(329 131) rotate(11)"/>
+</g>
+<g data-ink="brand" transform="translate(0 1)" fill="none" stroke="#8f476b" stroke-width="17" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 0q2 33 5 58Q9 67 14 54L31 16l1 38q.3 13 8 3Q58 33 64 4" transform="translate(99 136) rotate(-7)"/>
+<path d="M3 3q4-2 18-3M12 3l-6 49m-7 2q8 0 16-2" transform="translate(178 141) rotate(5)"/>
+<path d="M43 5C32-4 10-3 6 11 1 25 36 22 35 38c-1 17-25 22-41 12" transform="translate(209 138) rotate(-6)"/>
+<path d="M3 1l-3 55M45-1l-5 52M1 29q19-7 40-6" transform="translate(264 133) rotate(2)"/>
+<path d="M5 0l-2 33M2 51h.3" transform="translate(329 131) rotate(11)"/>
+</g>
+<g data-ink="brand" transform="translate(0 0)" fill="none" stroke="#dd769a" stroke-width="13" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 0q2 33 5 58Q9 67 14 54L31 16l1 38q.3 13 8 3Q58 33 64 4" transform="translate(99 136) rotate(-7)"/>
+<path d="M3 3q4-2 18-3M12 3l-6 49m-7 2q8 0 16-2" transform="translate(178 141) rotate(5)"/>
+<path d="M43 5C32-4 10-3 6 11 1 25 36 22 35 38c-1 17-25 22-41 12" transform="translate(209 138) rotate(-6)"/>
+<path d="M3 1l-3 55M45-1l-5 52M1 29q19-7 40-6" transform="translate(264 133) rotate(2)"/>
+<path d="M5 0l-2 33M2 51h.3" transform="translate(329 131) rotate(11)"/>
+</g>
+<g data-ink="brand" transform="translate(0 -1)" fill="none" stroke="#fff0cb" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 0q2 33 5 58Q9 67 14 54L31 16l1 38q.3 13 8 3Q58 33 64 4" transform="translate(99 136) rotate(-7)"/>
+<path d="M3 3q4-2 18-3M12 3l-6 49m-7 2q8 0 16-2" transform="translate(178 141) rotate(5)"/>
+<path d="M43 5C32-4 10-3 6 11 1 25 36 22 35 38c-1 17-25 22-41 12" transform="translate(209 138) rotate(-6)"/>
+<path d="M3 1l-3 55M45-1l-5 52M1 29q19-7 40-6" transform="translate(264 133) rotate(2)"/>
+<path d="M5 0l-2 33M2 51h.3" transform="translate(329 131) rotate(11)"/>
+</g>
+<g data-ink="brand" transform="translate(0 -2.5)" fill="none" stroke="#fff8e0" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 0q2 33 5 58Q9 67 14 54L31 16l1 38q.3 13 8 3Q58 33 64 4" transform="translate(99 136) rotate(-7)"/>
+<path d="M3 3q4-2 18-3M12 3l-6 49m-7 2q8 0 16-2" transform="translate(178 141) rotate(5)"/>
+<path d="M43 5C32-4 10-3 6 11 1 25 36 22 35 38c-1 17-25 22-41 12" transform="translate(209 138) rotate(-6)"/>
+<path d="M3 1l-3 55M45-1l-5 52M1 29q19-7 40-6" transform="translate(264 133) rotate(2)"/>
+<path d="M5 0l-2 33M2 51h.3" transform="translate(329 131) rotate(11)"/>
+</g>
+<g data-ink="brand" transform="rotate(-3 218 211)">
+ <path d="M113 209h20m173 0h20" stroke="#854e70" stroke-width="2"/>
+ <text x="219" y="215" fill="#674362" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="middle" letter-spacing="2.3">BIRTHDAY CAKE</text></g>
+ <g data-ink="caption" transform="rotate(-4 218 272)">
+ <path d="M103 244h194l25 24-23 24H103q-5 0-5-6v-35q0-7 5-7z" fill="#a87286" opacity=".46" transform="translate(3 4)"/>
+ <path d="M102 241h195l25 25-25 24H102q-5 0-5-6v-36q0-7 5-7z" fill="#fff1ce" stroke="#93617b" stroke-width="2"/>
+ <path d="M102 247h191l19 19-18 18H103" fill="none" stroke="#e2b5a6" stroke-width="1.3" stroke-dasharray="4 3"/>
+ <circle cx="308" cy="265" r="4.2" fill="#ac8092"/><path d="M309 264q20-17 31-13 8 2 1 9-6 4-10-2 5 5 24 2" fill="none" stroke="#ae6082" stroke-width="2"/>
+ <path d="M116 257h23m122 0h23" stroke="#bc8b8f" stroke-width="1.3" stroke-linecap="round"/>
+ <text x="200" y="262" text-anchor="middle" font-family="DejaVu Sans" font-size="14" font-weight="bold" letter-spacing="2" fill="#78495e">ONE SLICE</text>
+ <text x="200" y="280" text-anchor="middle" font-family="DejaVu Serif" font-size="18" font-weight="bold" fill="#704358">per test subject.</text></g>
+ <!-- What's left for everyone else: a narrow sliver on a nearly empty footed stand. -->
+ <ellipse data-ink="scene" cx="430" cy="275" rx="61" ry="7" fill="#997185" opacity=".32"/>
+ <g data-ink="scene" stroke="#5a6473" stroke-width="2.5" stroke-linejoin="round">
+ <path d="M408 215q17 20 13 35-2 13-30 17-7 2-5 5 15 8 43 8t40-7q4-4-4-7-25-4-26-16-1-16 13-34z" fill="url(#porcelain)"/>
+ <path d="M355 206q7 19 72 21t77-19l1-9q-76-13-151-1z" fill="#84b4ad"/>
+ <ellipse cx="429" cy="199" rx="76" ry="15" fill="#dcebd4"/>
+ <ellipse cx="429" cy="198" rx="59" ry="9.5" fill="none" stroke="#92b8ab" stroke-width="1.6"/>
+ <path d="M359 207q71 24 139 1m-107 61q40 11 72 1" fill="none" stroke="#f6edcf" stroke-width="2"/>
+ </g>
+ <path data-ink="scene" d="M386 190l10 12 39 0z" fill="#916c70" opacity=".36"/>
+ <path data-ink="scene" d="M389 165l6-7 46 10-2 29-43 4-7-6z" fill="#e7b375" stroke="#785366" stroke-width="2.4" stroke-linejoin="round"/>
+ <path data-ink="scene" d="M394 172l44 3v4l-45-2zm1 13l44-1v4l-44 3z" fill="#fff2c8"/><path data-ink="scene" d="M395 183l44-1v2l-44 3z" fill="#d67894"/>
+ <path data-ink="scene" d="M389 165l6-9 47 12-46 3z" fill="url(#sugar)" stroke="#87536f" stroke-width="2"/>
+ <use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(393 159) scale(.63 .64)"/>
+ <path data-ink="scene" d="M389 165l6 5v29l-6-5z" fill="#e28aa8" stroke="#935977" stroke-width="1.3"/>
+ <path data-ink="scene" d="M401 178l2 2m7 11 2 1m9-15 2-1m-19 17 2 1" fill="none" stroke="#c67d85" stroke-width="2"/>
+ <path data-ink="scene" d="M452 200l3 .7m-5 3 1 .2" stroke="#b2856b" stroke-width="2.5" stroke-linecap="round"/>
+ <!-- Almost a whole cake on a single person's dessert plate. -->
+ <ellipse data-ink="scene" cx="635" cy="281" rx="132" ry="14" fill="#927086" opacity=".40"/>
+ <path data-ink="scene" d="M495 255c4 37 232 53 267 5v-7H495z" fill="#859fa4" stroke="#665772" stroke-width="2.8"/>
+ <ellipse data-ink="scene" cx="629" cy="254" rx="134" ry="27" fill="#fff2dd" stroke="#695b76" stroke-width="2.8"/>
+ <ellipse data-ink="scene" cx="629" cy="254" rx="122" ry="21" fill="#ebe0e6" stroke="#c39ebe" stroke-width="1.4"/>
+ <path data-ink="scene" d="M511 257q91 41 233 3" fill="none" stroke="#9b8bad" stroke-width="1.6"/>
+<defs><clipPath id="top"><path d="M626 184L560.43 205.55A98 29 0 1 1 608.98 212.56Z"/></clipPath></defs>
+<path data-ink="scene" d="M626 184L560.43 205.55v65L626 249z" fill="#cca073" stroke="#855568" stroke-width="2.4" stroke-linejoin="round"/>
+<path data-ink="scene" d="M626 188l-65.57 21.55v4L626 192z" fill="#fad7c5"/>
+<path data-ink="scene" d="M626 205l-65.57 21.55v6L626 211z" fill="#fff0c9"/>
+<path data-ink="scene" d="M626 212l-65.57 21.55v2.5L626 214.5z" fill="#cc6e8e"/>
+<path data-ink="scene" d="M626 228l-65.57 21.55v6L626 234z" fill="#fff2d4"/>
+<path data-ink="scene" d="M626 235l-65.57 21.55v2L626 237z" fill="#c46e8f"/>
+<ellipse data-ink="scene" cx="597.2" cy="231.5" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="569.5" cy="213.6" rx="1.8" ry="1.15" fill="#8bb8a5"/>
+<ellipse data-ink="scene" cx="613.8" cy="244.0" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="606.6" cy="228.4" rx="1.8" ry="1.15" fill="#8bb8a5"/>
+<ellipse data-ink="scene" cx="609.2" cy="227.5" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="583.2" cy="236.1" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="581.4" cy="236.7" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="575.2" cy="256.7" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="575.4" cy="238.6" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="569.9" cy="218.4" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="575.4" cy="256.6" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="586.3" cy="231.1" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="590.5" cy="206.7" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="612.1" cy="199.6" rx="1.8" ry="1.15" fill="#8bb8a5"/>
+<ellipse data-ink="scene" cx="606.1" cy="206.6" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="618.3" cy="224.5" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="576.4" cy="238.3" rx="1.8" ry="1.15" fill="#c4838b"/>
+<path data-ink="scene" d="M626 184L608.98 212.56v65L626 249z" fill="#eeca81" stroke="#855568" stroke-width="2.4" stroke-linejoin="round"/>
+<path data-ink="scene" d="M626 188l-17.02 28.56v4L626 192z" fill="#fad7c5"/>
+<path data-ink="scene" d="M626 205l-17.02 28.56v6L626 211z" fill="#fff0c9"/>
+<path data-ink="scene" d="M626 212l-17.02 28.56v2.5L626 214.5z" fill="#cc6e8e"/>
+<path data-ink="scene" d="M626 228l-17.02 28.56v6L626 234z" fill="#fff2d4"/>
+<path data-ink="scene" d="M626 235l-17.02 28.56v2L626 237z" fill="#c46e8f"/>
+<ellipse data-ink="scene" cx="622.5" cy="227.9" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="614.2" cy="264.8" rx="1.8" ry="1.15" fill="#8bb8a5"/>
+<ellipse data-ink="scene" cx="618.2" cy="208.1" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="622.8" cy="250.3" rx="1.8" ry="1.15" fill="#8bb8a5"/>
+<ellipse data-ink="scene" cx="620.7" cy="253.8" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="610.6" cy="243.8" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="620.1" cy="210.0" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="622.6" cy="223.8" rx="1.8" ry="1.15" fill="#8bb8a5"/>
+<ellipse data-ink="scene" cx="615.4" cy="217.8" rx="1.8" ry="1.15" fill="#8bb8a5"/>
+<ellipse data-ink="scene" cx="610.5" cy="266.0" rx="1.8" ry="1.15" fill="#8bb8a5"/>
+<ellipse data-ink="scene" cx="611.3" cy="246.7" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="612.0" cy="268.6" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="622.0" cy="246.8" rx="1.8" ry="1.15" fill="#8bb8a5"/>
+<ellipse data-ink="scene" cx="622.5" cy="246.0" rx="1.8" ry="1.15" fill="#c4838b"/>
+<ellipse data-ink="scene" cx="621.8" cy="202.1" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="621.1" cy="230.2" rx="1.8" ry="1.15" fill="#cb996e"/>
+<ellipse data-ink="scene" cx="611.0" cy="247.2" rx="1.8" ry="1.15" fill="#c4838b"/>
+<path data-ink="scene" d="M724.00 184.00A98 29 0 0 1 608.98 212.56L608.98 277.56A98 29 0 0 0 724.00 249.00Z" fill="url(#iced)" stroke="#835169" stroke-width="2.7" stroke-linejoin="round"/>
+<path data-ink="scene" d="M724.00 200.00A98 29 0 0 1 608.98 228.56" fill="none" stroke="#e287a9" stroke-width="2.0"/>
+<path data-ink="scene" d="M724.00 210.00A98 29 0 0 1 608.98 238.56" fill="none" stroke="#e793b1" stroke-width="1.4"/>
+<path data-ink="scene" d="M724.00 225.00A98 29 0 0 1 608.98 253.56" fill="none" stroke="#f4b2c4" stroke-width="2"/>
+<path data-ink="scene" d="M724.00 239.00A98 29 0 0 1 608.98 267.56" fill="none" stroke="#c57e9d" stroke-width="1.7"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(723.6 248.5) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(721.9 252.0) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(718.7 255.4) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(714.1 258.7) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(708.2 261.8) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(701.1 264.6) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(692.8 267.2) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(683.6 269.5) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(673.5 271.4) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(662.7 272.9) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(651.4 274.0) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(639.6 274.7) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(627.7 275.0) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(615.8 274.8) scale(.83 .76)"/>
+<path data-ink="scene" d="M560.43 205.55A98 29 0 0 1 528.00 184.00L528.00 249.00A98 29 0 0 0 560.43 270.55Z" fill="url(#iced)" stroke="#835169" stroke-width="2.7" stroke-linejoin="round"/>
+<path data-ink="scene" d="M560.43 221.55A98 29 0 0 1 528.00 200.00" fill="none" stroke="#e287a9" stroke-width="2.0"/>
+<path data-ink="scene" d="M560.43 231.55A98 29 0 0 1 528.00 210.00" fill="none" stroke="#e793b1" stroke-width="1.4"/>
+<path data-ink="scene" d="M560.43 246.55A98 29 0 0 1 528.00 225.00" fill="none" stroke="#f4b2c4" stroke-width="2"/>
+<path data-ink="scene" d="M560.43 260.55A98 29 0 0 1 528.00 239.00" fill="none" stroke="#c57e9d" stroke-width="1.7"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(554.3 265.8) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(546.7 263.0) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(540.3 260.1) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(535.1 256.9) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(531.3 253.5) scale(.83 .76)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(529.0 250.0) scale(.83 .76)"/>
+<path data-ink="scene" d="M626 184L560.43 205.55A98 29 0 1 1 608.98 212.56Z" fill="url(#sugar)" stroke="#865570" stroke-width="2.7" stroke-linejoin="round"/>
+<g data-ink="scene" clip-path="url(#top)" stroke-linecap="round">
+<path d="M583.1 187.9l4.3 -0.6" stroke="#f7d676" stroke-width="2.4"/>
+<path d="M690.8 194.1l2.1 0.0" stroke="#f7d676" stroke-width="2.4"/>
+<path d="M662.1 191.1l3.9 -1.9" stroke="#b86591" stroke-width="2.4"/>
+<path d="M671.9 204.3l3.8 0.2" stroke="#fff1d1" stroke-width="2.4"/>
+<path d="M585.3 164.5l3.9 -1.1" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M597.4 167.5l2.8 1.5" stroke="#fff1d1" stroke-width="2.4"/>
+<path d="M654.1 198.1l3.9 1.7" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M681.5 184.6l2.4 -0.1" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M594.4 194.1l4.3 0.9" stroke="#b86591" stroke-width="2.4"/>
+<path d="M573.1 192.3l2.5 -1.1" stroke="#b86591" stroke-width="2.4"/>
+<path d="M668.9 172.0l2.6 -0.7" stroke="#fff1d1" stroke-width="2.4"/>
+<path d="M626.3 190.6l2.1 -1.8" stroke="#fff1d1" stroke-width="2.4"/>
+<path d="M617.3 175.4l3.3 1.0" stroke="#f7d676" stroke-width="2.4"/>
+<path d="M655.1 163.9l4.4 -0.0" stroke="#b86591" stroke-width="2.4"/>
+<path d="M660.8 171.5l3.6 0.7" stroke="#fff1d1" stroke-width="2.4"/>
+<path d="M673.7 162.9l3.8 -0.5" stroke="#b86591" stroke-width="2.4"/>
+<path d="M625.0 207.1l3.6 0.4" stroke="#fff1d1" stroke-width="2.4"/>
+<path d="M634.9 196.6l3.0 1.5" stroke="#b86591" stroke-width="2.4"/>
+<path d="M676.6 183.6l2.5 0.6" stroke="#b86591" stroke-width="2.4"/>
+<path d="M614.2 177.8l2.2 1.9" stroke="#b86591" stroke-width="2.4"/>
+<path d="M676.6 197.2l4.2 0.7" stroke="#b86591" stroke-width="2.4"/>
+<path d="M573.6 179.7l3.8 -1.0" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M641.9 199.4l3.4 1.1" stroke="#b86591" stroke-width="2.4"/>
+<path d="M586.9 178.0l3.8 -1.7" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M618.6 197.0l2.5 -1.9" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M671.9 197.7l3.0 0.6" stroke="#87b9ae" stroke-width="2.4"/>
+<path d="M566.7 173.1l4.2 0.3" stroke="#87b9ae" stroke-width="2.4"/>
+<path d="M628.9 170.3l2.9 1.9" stroke="#fff1d1" stroke-width="2.4"/>
+<path d="M562.5 168.8l3.7 1.9" stroke="#b86591" stroke-width="2.4"/>
+<path d="M626.2 203.6l4.0 -0.5" stroke="#fff1d1" stroke-width="2.4"/>
+<path d="M621.5 200.5l2.5 -1.1" stroke="#fff1d1" stroke-width="2.4"/>
+<path d="M676.2 182.1l2.7 1.6" stroke="#b86591" stroke-width="2.4"/>
+<path d="M592.7 185.7l2.5 1.8" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M588.3 168.5l3.1 0.8" stroke="#f7d676" stroke-width="2.4"/>
+<path d="M569.2 169.8l2.5 -0.9" stroke="#fff1d1" stroke-width="2.4"/>
+<path d="M552.1 186.0l3.9 1.6" stroke="#b86591" stroke-width="2.4"/>
+<path d="M583.4 187.6l3.4 -1.0" stroke="#87b9ae" stroke-width="2.4"/>
+<path d="M661.8 205.9l3.2 -1.9" stroke="#b86591" stroke-width="2.4"/>
+<path d="M546.2 178.5l2.6 0.3" stroke="#87b9ae" stroke-width="2.4"/>
+<path d="M655.0 169.7l4.2 0.6" stroke="#b86591" stroke-width="2.4"/>
+<path d="M671.7 186.8l2.4 -1.0" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M574.0 185.1l3.7 1.5" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M622.8 198.7l2.4 -1.8" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M541.4 184.0l3.6 -0.9" stroke="#9f88bb" stroke-width="2.4"/>
+<path d="M634.9 203.1l3.2 1.2" stroke="#87b9ae" stroke-width="2.4"/>
+</g>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(528.5 181.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(531.8 176.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(537.9 171.3) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(546.7 167.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(557.9 163.1) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(571.2 160.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(586.1 157.5) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(602.3 155.9) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(619.2 155.1) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(636.2 155.2) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(653.0 156.1) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(669.0 157.9) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(683.6 160.5) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(696.5 163.9) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(707.2 167.8) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(715.5 172.2) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(721.1 177.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(723.8 182.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(724.0 184.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(723.0 188.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(720.2 192.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(715.5 195.8) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(709.1 199.4) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(701.1 202.6) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(691.6 205.6) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(680.8 208.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(669.0 210.1) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(656.3 211.6) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(643.0 212.6) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(629.4 213.0) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(615.8 212.8) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(559.2 205.2) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(549.8 202.3) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(542.0 198.9) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(535.8 195.3) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(531.3 191.5) scale(.84 .88)"/>
+<use data-ink="scene" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#shell" transform="translate(528.7 187.5) scale(.84 .88)"/>
+<ellipse data-ink="scene" cx="637" cy="181" rx="12" ry="3" fill="#cb94a4"/>
+ <g data-ink="scene" transform="translate(638 178) rotate(6) scale(1 .87)">
+ <rect x="-4.6" y="-42" width="9.2" height="44" rx="2" fill="#b7e5d4" stroke="#755269" stroke-width="2"/>
+ <path d="M-4-33l8-5m-8 15 8-5m-8 16 8-5m-8 15 8-5" stroke="#5daaa5" stroke-width="3"/>
+ <path d="M0-43q-1-4 1-7" fill="none" stroke="#725162" stroke-width="2"/>
+ <path d="M0-46c-13-4-4-13 1-20 3 7 10 15 3 19z" fill="#ffca6a" stroke="#b87977" stroke-width="1.8"/>
+ <path d="M0-46q-4-5 2-11 3 7-2 11z" fill="#fff5bb"/></g>
+ <!-- One place setting. A proper four-tine dessert fork, polished and slightly crooked. -->
+ <g data-ink="scene" transform="translate(728 304) rotate(-49)" stroke-linejoin="round">
+ <path d="M-5 0q-1 4 4 5 6 0 6-5l-3-40q1-4 5-7 2-3 2-9v-16l-2-1-1 17-2 1-.2-18H2L1-55l-2 .1-.5-18h-2L-5-55l-2-1-1-16-2 1v17q.4 5 3 8l5 5z" fill="#b6c5c8" stroke="#696073" stroke-width="1.8"/>
+ <path d="M0-35l.9 32" fill="none" stroke="#f7eee4" stroke-width="1.7"/></g>
+ </g></svg>

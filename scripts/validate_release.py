@@ -17,7 +17,8 @@ def validate(root, lua):
     for path in sorted((root/"tests").glob("*.lua")):
         if path.name not in {"runtime.lua","template.lua"}:
             subprocess.run([lua,path],cwd=root,check=True)
-    subprocess.run([sys.executable,"tests/key_art.py"],cwd=root,check=True)
+    for test in ("tests/key_art.py","tests/peel_art.py"):
+        subprocess.run([sys.executable,test],cwd=root,check=True)
 
 
 if __name__ == "__main__":

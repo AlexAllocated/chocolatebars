@@ -57,6 +57,91 @@ def check_face(image, center, size, inks, label):
         contrast = min(ratio(ink, lower), ratio(ink, upper)) if ink < lower or ink > upper else 1
         assert contrast >= 4.5, f"{label} has {contrast:.2f}:1 contrast for {role}"
 
+def feedback_colors():
+    catalog = """
+local H={}
+assert(loadfile("Palettes.lua"))("chocolatebars",H)
+for _,p in ipairs(H.ui.themeOrder) do
+    for _,role in ipairs({"queueInk","procInk","hudMuted","resourceInk","warningInk"}) do
+        print(p.artwork,role,unpack(p[role]))
+    end
+end
+"""
+    colors = {}
+    for row in subprocess.check_output(["lua5.1","-"],input=catalog,text=True,cwd=ROOT).splitlines():
+        flavor,role,*rgb = row.split()
+        colors.setdefault(flavor,{})[role] = tuple(round(float(channel)*255) for channel in rgb)
+    return colors
+
+def tint_feedback(sprite,rgb):
+    return ImageChops.multiply(sprite,Image.new("RGBA",sprite.size,(*rgb,255)))
+
+def check_antialiased_alpha(image, name):
+    # A smooth outline has multiple levels of partial coverage, including at
+    # the diagonal tips. A binary alpha mask makes the edge jump as bars scale.
+    levels=image.getchannel("A").histogram()[32:224]
+    assert sum(levels)>=12 and sum(n>0 for n in levels)>=8,(name,"hard pixel edges")
+
+
+def check_feedback_ink(flavors):
+    colors = feedback_colors()
+    assert len({p["queueInk"] for p in colors.values()}) == len(flavors)
+    roles = ("queueInk","procInk","procInk","procInk","hudMuted","resourceInk","warningInk","warningInk")
+    with Image.open(ROOT/"Media"/"CombatMarks.tga") as tex:
+        marks = [tex.crop((i*32,0,(i+1)*32,32)) for i in range(8)]
+        for i,mark in enumerate(marks):
+            check_antialiased_alpha(mark,("combat mark",i))
+    with Image.open(ROOT/"Media/WrapperSeal.tga") as ring:
+        check_antialiased_alpha(ring,"wrapper control ring")
+    with Image.open(ROOT/"Media/Directions.tga") as arrows:
+        for i in range(8):
+            x,y=i%4*64,i//4*64
+            check_antialiased_alpha(arrows.crop((x,y,x+64,y+64)),("movement arrow",i))
+    outlines = {}
+    for flavor, _ in flavors:
+        with Image.open(ROOT/"Media"/(flavor+"KeyRims.tga")) as tex:
+            assert tex.size == (512,128)
+            for row, pressed in enumerate(("","Down")):
+                rims = [tex.crop((i*64,row*64,(i+1)*64,(row+1)*64)) for i in range(5)]
+                for rim in rims:
+                    assert rim.getpixel((32,32))[3] == 0 and rim.getbbox(), (flavor,pressed,"covered or missing cue")
+                if not pressed:
+                    outlines[flavor] = rims[0].getchannel("A")
+                with Image.open(ROOT/"Media"/(flavor+"Keycap"+pressed+".tga")) as tex_cap:
+                    cap = tex_cap.convert("RGBA")
+                for side in (17,34,51):
+                    key = cap.resize((side,side), Image.Resampling.BILINEAR)
+                    queue = tint_feedback(rims[0],colors[flavor]["queueInk"]).resize(key.size, Image.Resampling.BILINEAR)
+                    result = Image.alpha_composite(key,queue)
+                    for turn in range(4):
+                        # Start at the actual contour, including the cleft of
+                        # a heart or the recessed sides of a depressed key.
+                        x = side//2
+                        start = next(y for y in range(side//2) if queue.getpixel((x,y))[3]>=75)
+                        line = [luminance(result.getpixel((x,y))[:3]) for y in range(start,min(side,start+max(4,side//5)))]
+                        assert ratio(max(line),min(line)) >= 3, (flavor,pressed,side,turn,"indistinct queue outline")
+                        result = result.transpose(Image.Transpose.ROTATE_90)
+                        queue = queue.transpose(Image.Transpose.ROTATE_90)
+    assert len({a.tobytes() for a in outlines.values()}) >= 14, "Flavor silhouettes collapsed to one mold"
+    def span(flavor,y):
+        ink = outlines[flavor]
+        xs = [x for x in range(64) if ink.getpixel((x,y))>100]
+        return max(xs)-min(xs)
+    # Witness points on the exterior, independent of the icon masks.
+    assert span("Chocolate",54)>58 and span("ChocolateCherry",54)<24
+    assert outlines["ChocolateCherry"].getpixel((32,4))<12
+    assert span("Espresso",4)<50 and span("Espresso",32)>58
+    assert outlines["WhiteChocolate"].getpixel((60,4))<12
+    for flavor,palette in colors.items():
+        for side in (17,34,51):
+            for sprite,role in zip(marks,roles):
+                mark = tint_feedback(sprite,palette[role]).resize((round(side*.34),)*2, Image.Resampling.BILINEAR)
+                for ground in ("white","#151015","#e7b579"):
+                    rendered = Image.alpha_composite(Image.new("RGBA",mark.size,ground),mark)
+                    pixels = [luminance(rendered.getpixel((x,y))[:3]) for x in range(mark.width)
+                              for y in range(mark.height) if mark.getpixel((x,y))[3]>=225]
+                    assert pixels and ratio(max(pixels),min(pixels)) >= 3, (flavor,role,side,ground,"indistinct status mark")
+
 def check_action_masks():
     catalog="""
 local H={}
@@ -178,16 +263,32 @@ def check_wrapper_stamps(flavors,dimensions,inks,wrap_widths):
     for flavor,_ in flavors:
         with Image.open(ROOT/"Media"/(flavor+"WrapperStamp.tga")) as im:
             stamp=im.convert("RGBA")
-        assert stamp.size==(64,64) and stamp.getpixel((32,32))[:3]==inks[flavor],(flavor,"mismatched print ink")
-        mask=stamp.getchannel("A")
-        assert mask.getextrema()==(0,255)
-        assert mask.tobytes() not in silhouettes, (flavor,"duplicate stamp")
-        silhouettes.add(mask.tobytes())
+        ink=inks[flavor]
+        assert stamp.size==(128,128) and stamp.getchannel("A").getextrema()==(0,255)
+        check_antialiased_alpha(stamp,(flavor,"sleeve print"))
+        with Image.open(ROOT/"Media"/(flavor+"WrapperLabel.tga")) as label:
+            assert label.size==(64,32)
+            assert label.getpixel((48,16))==(*ink,255), (flavor,"active printer's mark")
+            control_stock=label.getpixel((16,16))
+            assert control_stock[3]==255 and ratio(luminance(control_stock[:3]),luminance(ink))>=7
+        alpha=stamp.getchannel("A")
+        silhouette=alpha.point(lambda a:255 if a>=150 else 0)
+        box=silhouette.getbbox()
+        assert 0<box[0]<box[2]<stamp.width and 0<box[1]<box[3]<stamp.height,(flavor,"clipped logo")
+        assert box[2]-box[0]>=107 and box[3]-box[1]>=88,(flavor,"undersized logo")
+        shape=silhouette.tobytes()
+        assert shape not in silhouettes,(flavor,"duplicate logo")
+        silhouettes.add(shape)
+        # Check substantial ink colors in the actual package texture, without
+        # counting nearly transparent edge pixels or anti-aliasing as colors.
+        colors=stamp.getcolors(stamp.width*stamp.height)
+        solid=[rgb[:3] for count,rgb in colors if count>=40 and rgb[3]==255]
+        assert len(solid)>=5 and sum(max(rgb)-min(rgb)>=50 for rgb in solid)>=3,(flavor,"missing color plates")
         for layout in ("ansi","left","right","palm"):
             palm=layout=="palm"
             w,h=dimensions[layout]
             file="TartarusPalm" if palm else layouts[layout]
-            cx,cy,side=(3.04,6.70,.90) if palm else (.62,h-.621,.72)
+            cx,cy,side=(3.04,6.70,.90) if palm else (.62,h-.621,1.1)
             pixels=round(side*36)
             with Image.open(ROOT/"Media"/(flavor+file+".tga")) as body:
                 box=tuple(round(n*f) for n,f in zip((cx-side/2,cy-side/2,cx+side/2,cy+side/2),(body.width/w,body.height/h)*2))
@@ -201,12 +302,17 @@ def check_wrapper_stamps(flavors,dimensions,inks,wrap_widths):
                     box=(round(cw*(cx-side/2-w/2)/(width-w/2)),ch+round(ch*(cy-side/2)/h),
                          round(cw*(cx+side/2-w/2)/(width-w/2)),ch+round(ch*(cy+side/2)/h))
                     papers.append(atlas.crop(box).resize((pixels,pixels),Image.Resampling.LANCZOS))
-            ink=stamp.resize(paper.size,Image.Resampling.LANCZOS)
+            imprint=stamp.resize(paper.size,Image.Resampling.LANCZOS)
             for paper in papers:
-                printed=Image.alpha_composite(paper,ink)
-                contrast=sorted(ratio(luminance(printed.getpixel((x,y))[:3]),luminance(paper.getpixel((x,y))[:3]))
-                                for y in range(pixels) for x in range(pixels) if ink.getpixel((x,y))[3]>235)
-                assert len(contrast)>35 and contrast[len(contrast)//20]>=3, (flavor,layout,"stamp ink",min(contrast))
+                printed=Image.alpha_composite(paper,imprint)
+                # The light trap, dark outline and colored fills work together.
+                # Count visible high-contrast ink on both light and dark cuffs.
+                contrast=[ratio(luminance(printed.getpixel((x,y))[:3]),luminance(paper.getpixel((x,y))[:3]))
+                          for y in range(pixels) for x in range(pixels) if imprint.getpixel((x,y))[3]>=200]
+                assert sum(c>=3 for c in contrast)>=len(contrast)*.18,(flavor,layout,"logo contrast")
+                assert not ImageChops.subtract(imprint.getchannel("A"),paper.getchannel("A")).point(
+                    lambda a:255 if a>45 else 0).getbbox(),(flavor,layout,"logo outside wrapper")
+
 
 def check_keyboard_wrapper(flavors,dimensions,keys):
     # Sample the gutter beside the first key of all four rows at native HUD size.
@@ -274,9 +380,16 @@ def check_peppermint_header(wrap_widths,keys):
     columns=wrap_widths["ansi"]-2*seam
     stagger=min(k[2] for k in keys["ansi"] if k[3]==max(row[3] for row in keys["ansi"]))-first[2]
     with Image.open(ROOT/"Media/PeppermintBarkWrapperHeaderEnds.tga") as atlas:
-        def red(x,y):
+        def chroma(x,y):
             r,g,_,_=atlas.getpixel((x,y))
-            return r-g>55
+            return r-g
+        def red(x,y):
+            return chroma(x,y)>22
+        # The candy stripe remains continuous through the names, with lighter
+        # ink in the print line and full saturation along the wrapper fold.
+        fold=max(chroma(x,12) for x in range(140,760))
+        field=max(chroma(x,40) for x in range(140,760))
+        assert 26<field<.6*fold, "peppermint lettering field"
         row=[red(x,40) for x in range(140,760)]
         assert sum(a!=b for a,b in zip(row,row[1:]))>=25, "solid peppermint header"
         # A stripe slopes left as it descends across the paper.
@@ -300,7 +413,7 @@ def check_wrapper_headers(inks,columns):
                 for dx in (-22,0,22):
                     for y in (24,48,65):
                         pixel=image.getpixel((x+dx,y))
-                        assert pixel[3]==255 and ratio(luminance(ink),luminance(pixel[:3]))>=4.5, (flavor,"paper ink")
+                        assert pixel[3]==255 and ratio(luminance(ink),luminance(pixel[:3]))>=6, (flavor,"paper ink")
                 strip=[image.getpixel((x,y)) for y in range(75,126)]
                 assert any(min(p[:3])>145 and max(p[:3])-min(p[:3])<=15 for p in strip), (flavor,"foil")
                 assert strip[-1][3]>230 and strip[-1][:3]!=image.getpixel((x,45))[:3], (flavor,"molded square")
@@ -505,10 +618,11 @@ def check():
     check_wrapper_stamps(wrappers,dimensions,wrapper_inks,wrap_widths)
     check_foil_roll()
     check_action_masks()
+    check_feedback_ink(wrappers)
     check_marshmallow_press()
     check_pretzel_press()
     check_espresso_press()
-    print("Verified printed wrapper ink, exposed decorative squares, the interlocking row seams, right cuffs, wrapper hems, trimmed bare keyboard edges, covered top square, continuous sleeve, distinct flavor stamps and ink contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
+    print("Verified printed wrapper ink, exposed decorative squares, the interlocking row seams, right cuffs, wrapper hems, trimmed bare keyboard edges, covered top square, continuous sleeve, illustrated candy logos and print contrast, clear legend fields, pressed-state contrast, Neapolitan bands, S'mores compression and Espresso crema.")
 
 if __name__ == "__main__":
     check()

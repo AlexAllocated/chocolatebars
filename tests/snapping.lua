@@ -34,6 +34,9 @@ close(base.rollRight.point[4]+base.rollRight:GetWidth(),(base.layout.keys[#base.
 local shiftName=H.layers[2].name
 H.layers[2].name=string.rep("Long layer ",5); H.refreshHUD()
 assert(side.title:GetText()==H.layers[2].name and side.title:GetWidth()<side.title:GetStringWidth())
+local labelEnd=side.header.point[4]+side.title.point[4]+side.title:GetWidth()+(side.layerDiamond:IsShown() and side.layerDiamond:GetWidth()+3 or 0)
+local gearStart=side.arrange.point[4]-side.arrange:GetWidth()/2+side.settingsButton.point[4]-side.settingsButton:GetWidth()
+assert(labelEnd<gearStart)
 side.header.scripts.OnEnter(side.header)
 assert(GameTooltip:GetText()==H.layers[2].name)
 side.header.scripts.OnLeave(side.header)
@@ -44,6 +47,8 @@ E.widgetRows[2].scripts.OnClick(E.widgetRows[2]); local ends=E.styleRows.wrapSid
 E.menuRows[5].scripts.OnClick(E.menuRows[5])
 assert(child.wrapSide=="both" and side.wrappedLeft and side.wrappedRight and side.topHem:IsShown() and side.bottomHem:IsShown())
 assert(not side.tornLeft and not side.tornRight and side.rollLeft:IsShown() and side.rollRight:IsShown())
+assert(side.leftStamp:IsShown() and not side.rightStamp:IsShown())
+assert(E.previewArt.leftStamp:IsShown() and not E.previewArt.rightStamp:IsShown())
 -- Title dragging also works before Blizzard's Edit Mode selection handles exist.
 H.setArranging(true)
 local function titleDrag(v,x,y)
@@ -127,7 +132,9 @@ assert(side.dockParent==base and not H.viewPosition(side).dockTo)
 assert(base.wrappedLeft and not base.wrappedRight and side.wrappedRight and not side.wrappedLeft)
 assert(base.topHem:IsShown() and side.bottomHem:IsShown() and side.cutLeft:IsShown())
 assert(base.leftStamp:IsShown() and not base.rightStamp:IsShown())
-assert(side.rightStamp:IsShown() and not side.leftStamp:IsShown())
+assert(not side.rightStamp:IsShown() and not side.leftStamp:IsShown())
+H.selectLayerTheme(2,"mint"); assert(base.leftStamp:IsShown() and side.rightStamp:IsShown())
+H.selectLayerTheme(2,nil); assert(base.leftStamp:IsShown() and not side.rightStamp:IsShown())
 assert(base.rollBody:IsShown() and side.rollBody:IsShown())
 assert(not base.tornRight and not side.tornLeft)
 assert(not base.rollRight:IsShown() and not side.rollLeft:IsShown())
@@ -147,8 +154,13 @@ H.selectWrapper(true,2); assert(base.topHem:IsShown() and side.rollBody:IsShown(
 third.wrapSide="right"; assert(H.apply())
 drag(tail,side.barX+pitch,side.barY); release(tail)
 assert(tail.dockParent==side and side.leftBar==base and side.rightBar==tail)
+assert(tail.settingsButton:IsVisible() and not side.settingsButton:IsVisible() and not base.settingsButton:IsVisible())
+H.openEditor("F",2); tail.settingsButton.scripts.OnClick()
+assert(E.tab=="bars" and E.shared and E.styleLayer==nil and E.styleRows.theme.source:GetText()=="Shared default")
 assert(not base.arrange:IsShown() and not side.arrange:IsShown() and tail.arrange:IsShown())
 assert(not side.wrappedLeft and not side.wrappedRight and side.topHem:IsShown())
+assert(side.layerDiamond.point[2]==side.title)
+assert(not side.leftStamp:IsShown() and not side.rightStamp:IsShown())
 assert(side.headerPaper:IsShown() and not side.leftFlap:IsShown() and not side.rightFlap:IsShown())
 assert(side.headerPaper.kind=="Texture" and #side.tiles==#side.layout.keys)
 local tile=side.tiles[1]
@@ -156,10 +168,12 @@ local position,attrs=tile.point,CopyTable(tile.attrs)
 env.combat=true; H.selectWrapper(false,2)
 assert(not side.headerPaper:IsShown() and side.arrange.rail:IsShown() and not side.arrange.seal:IsShown())
 assert(base.tornRight and tail.tornLeft and base.rollRight:IsShown() and tail.rollLeft:IsShown())
+assert(base.leftStamp:IsShown() and tail.rightStamp:IsShown())
 assert(base.rollRight.texCoord[3]==.5 and tail.rollLeft.texCoord[3]==.5)
 assert(not base.topHem:IsShown() and not side.topHem:IsShown() and not tail.bottomHem:IsShown())
 H.selectWrapper(true,2); assert(side.headerPaper:IsShown() and side.arrange.seal:IsShown())
 assert(not base.tornRight and not tail.tornLeft and base.topHem:IsShown() and tail.bottomHem:IsShown())
+assert(base.leftStamp:IsShown() and not tail.rightStamp:IsShown())
 assert(tile.point==position and tile.attrs.type==attrs.type)
 env.combat=false
 drag(base,base.barX+54,base.barY+45); release(base)
@@ -224,10 +238,22 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
     H.saveViewPosition(a,530,410)
     if id~="tartarus" then
         a.settings.wrapSide="both"; s.wrapSide="both"; assert(H.apply())
+        local preferRight=id=="right"
+        assert(a.leftStamp:IsShown()==not preferRight and a.rightStamp:IsShown()==preferRight)
+        for _,stamp in ipairs({a.leftStamp,a.rightStamp}) do
+            local x,y=stamp.point[4]/a.units,-stamp.point[5]/a.units
+            local w,h=stamp:GetWidth()/a.units,stamp:GetHeight()/a.units
+            assert(w>1 and h>1 and x>=0 and y>=0 and x+w<=a.layout.wrapWidth and y+h<=a.layout.height)
+            for _,key in ipairs(a.layout.keys) do
+                assert(x+w<=key.x or key.x+key.w<=x or y+h<=key.y or key.y+key.h<=y,
+                    id.." wrapper logo overlaps "..key.id)
+            end
+        end
         -- Snap at first contact with the outside paper. The padding disappears,
         -- the row pitch stays the same and pulling away restores the chocolate.
         drag(b,a.barX+36*(a.layout.wrapWidth-.042),a.barY); release(b)
         assert(b.dockParent==a and not a.wrappedRight)
+        assert(a.leftStamp:IsShown()==not preferRight and b.rightStamp:IsShown()==preferRight)
         close(b.barX-a.barX,36*a.layout.dockPitch)
         if id=="right" then
             -- Both hems meet the same straight edge on the outer bar of the group.
@@ -238,6 +264,8 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
         end
         drag(b,b.barX+36,b.barY); release(b)
         assert(not b.dockParent and a.wrappedRight)
+        assert(a.leftStamp:IsShown()==not preferRight and a.rightStamp:IsShown()==preferRight)
+        assert(b.leftStamp:IsShown()==not preferRight and b.rightStamp:IsShown()==preferRight)
         close(a.rightFlap.point[4]+a.rightFlap:GetWidth(),(a.layout.wrapWidth-.021)*36)
         close(a.arrange.point[4],(a.layout.wrapWidth-a.layout.seam-.34)*36)
         assert(#a.layout.keys==#a.tiles or not a.tiles[#a.layout.keys+1]:IsShown())

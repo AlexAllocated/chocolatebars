@@ -1,137 +1,237 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">
-  <title>ChocolateBars wrapper printing plates</title>
-  <g id="Chocolate">
-    <title>Milk carton</title>
-    <path d="M5 8.5 8 4V2.5h9V4l3 4.5v12.7H5z M5 8.5h11l4-1 M16 8.5v12.7 M8 4h9"/>
-    <path fill="white" stroke="none" d="M10.4 10.7c-.5 1.5-2.8 3.6-2.8 5.2a2.8 2.8 0 0 0 5.6 0c0-1.7-2.2-3.8-2.8-5.2z"/>
-  </g>
-  <g id="DarkChocolate">
-    <title>Broken bittersweet chocolate square</title>
-    <g transform="rotate(-15 12 12)">
-      <path d="M4 3.5h12.8l-.6 3.1 3.6.9-1.9 3 2.1 1.1v9H4z"/>
-      <path d="M4 12h15.5M11.7 3.5v17 M6.6 6.2h2.7M6.6 14.8h2.7M14.2 14.8h2.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" stroke-linejoin="round" stroke-linecap="round" stroke-width="2.4">
+  <title>ChocolateBars confectionery labels</title>
+  <!-- Each plate pairs an original candy mascot with its short package wordmark.
+       The lettering is fitted below the illustration by wrapper_stamps.py. -->
+  <g id="Chocolate" data-name="MOO!" data-letter="lemon" data-word-y="55" stroke="#402432" stroke-width="1.5">
+    <title>MOO! - the white-furred Tauren dairyman with painted cheeks and a horn feather</title>
+    <g transform="translate(0 -1) scale(1 1.08)">
+      <!-- The spaces inside the swept horns define the head at HUD size. -->
+      <path fill="#a47756" d="M6 44q0-6 8-11l4-3 5-6h18l4 7 9 5 5 9-16 3H21Z"/>
+      <path fill="#ebcc9e" stroke="none" d="m8 42 10-9 8 4-5 9Zm36-8 9 5 4 5-12 1Z"/>
+      <path fill="#518e89" d="m15 34 5-2 13 11 10-9 5 3-15 12Z"/>
+      <path fill="#ffebbe" d="M21 11C12 15 3 12 7 2-1 7 0 17 7 20q7 4 16-2l2-5Zm22 0c9 4 18 1 14-9 8 5 7 15 0 18-4 3-10 3-16-1l-1-5Z"/>
+      <path fill="#573744" stroke="none" d="M7 3q-5 4-4 9l2 2 2-3q-2-3 0-8Zm50 0q6 5 4 10l-3-2q1-4-1-8Z"/>
+      <path fill="#be8956" stroke="none" d="M4 14q5 6 16 1l-1 3Q8 23 4 14Zm40 1q12 5 16-2-1 5-6 7l-10-2Z"/>
+      <!-- A brass horn binding carries one broad, split turquoise feather. -->
+      <path fill="#f8bd46" d="m50 13 4 1-1 7-5-1Z"/>
+      <path d="m53 20 4 5" fill="none" stroke="#6c493c" stroke-width="2"/>
+      <path fill="#fae7bc" d="M56 22q8 4 6 21l-5-4-1-4-2 1-2-6Z"/>
+      <path fill="#c34745" stroke="none" d="m55 24 4 2 1 4-6-2Z"/>
+      <path fill="#47c9c2" stroke="none" d="m56 35 6 1 0 7-5-4Z"/>
+      <path fill="#a75c38" d="m20 21-11-3q1 8 12 10Zm24-1 11-3q-1 9-11 10Z"/>
+      <path fill="#fff0cd" d="M16 19q0-10 15-11 16-1 18 10l-2 13-6 9-9 5-9-5-5-7Z"/>
+      <!-- One broad forelock above the eyes, then clear cheek paint and a pale blaze. -->
+      <path fill="#f8e3bc" d="M15 20q-4-5 0-9l4 2q0-6 6-6l2 2 4-7 3 4 6-3-1 5q9-1 10 7l-2 4-6-3-7-1-4 5-1-4-7 4-2-3Z"/>
+      <path fill="#bd906a" stroke="none" d="m21 14 5-5 2 4Zm10 1 4-7 2 3Z"/>
+      <path fill="#158e90" stroke="none" d="m29 17 4-4 4 4-3 4-1 6-2-6Z"/>
+      <path fill="#229d9f" stroke="none" d="m16 23 10 2 2 3-11-1Zm20 3 12-4-1 6-10 2Z"/>
+      <path fill="#fff1c2" d="M19 21q4-3 10 1l-3 4-6-1Zm17 1q5-4 10-3l-1 5-5 1Z"/>
+      <path fill="#392530" stroke="none" d="m24 21 3 1-1 3-2-1Zm15 1 3-1-1 3Z"/>
+      <!-- Hair hangs in two heavy braids outside the muzzle. -->
+      <path fill="#684031" d="M14 23q6 0 7 5l-3 4 2 4-3 4 1 3-5 4-5-6 3-4-2-4 3-5Zm32 2q5-2 8 2l-1 6 2 3-3 4 1 3-5 4-4-6 2-4-2-4 3-4Z"/>
+      <path fill="#d7aa79" stroke="none" d="m13 27 4 1-3 4-2-2Zm-1 7 4 1-2 3-3-2Zm37-6 3-1-1 4-3 2Zm-2 8 4-2-1 4-3 1Z"/>
+      <path fill="#52d9c9" d="m9 38 9 1-1 4-8-1Zm35 1 9-2 1 4-9 2Z"/>
+      <path fill="#e9c299" d="M18 29q2-5 13-5 12-1 16 4 4 8-4 12-5 4-14 3-13-1-12-9Z"/>
+      <path fill="#6c4548" d="M21 29q4-5 12-4 8-1 12 3 1 5-6 6l-6 1-7-2q-5-1-5-4Z"/>
+      <g fill="#301e28" stroke="none"><ellipse cx="26.5" cy="29" rx="2.8" ry="1.9"/><ellipse cx="39.5" cy="28.6" rx="2.8" ry="1.9"/></g>
+      <path fill="#fff5dc" stroke-width="1.3" d="M25 36q12 4 20-2-2 7-12 7-5-1-8-5Z"/>
+      <path d="M28 31q-1 5 4 5 5 0 5-5" fill="none" stroke="#80492e" stroke-width="3.2"/>
+      <path d="M28 31q-1 5 4 5 5 0 5-5" fill="none" stroke="#ffcf55" stroke-width="1.9"/>
     </g>
   </g>
-  <g id="WhiteChocolate">
-    <title>Vanilla blossom</title>
-    <path fill="white" stroke="none" fill-rule="evenodd" d="M11.8 8C8.1 1.8 15.7-.5 15.3 5.1c-.1 1.3-.7 2.4-1.5 3.8 5.6-5.7 10.9.2 6.1 3.1-1.2.7-2.7.8-4.2.8 7.2 2.7 3.7 10.1-1.3 7.3-1.4-.9-2.2-2.6-2.5-4-1.4 7.4-9 5.4-7.9.6.4-1.9 2.2-3.4 4-4.3-7.4 1-8.7-6.7-3-7.2C7 5.1 9.8 6.9 11.8 8zM14 11.4a2.3 2.3 0 1 0-4.6 0 2.3 2.3 0 0 0 4.6 0z"/>
+  <g id="DarkChocolate" data-name="HEX" data-letter="orchid" stroke="#211632">
+    <title>Hex ? midnight cocoa bat</title>
+    <path fill="#9563f8" d="M24 19 10 9 4 11l3 7-5 5q8-2 9 6 7-3 12 5l8-9m9-7 12-11 8 2-4 9 6 3q-8 1-10 8-6-1-12 6Z"/>
+    <path fill="#613549" d="m18 15 7-9 5 6 10-3 6 16-7 12-17-4Z"/>
+    <path fill="#9a5674" d="m22 17 13-4 4 11-13 4Z"/><path fill="#ffe557" stroke="none" d="m22 19 8 2-3 4Zm10 1 8-6-2 8Z"/>
+    <path fill="#fff6e4" stroke-width=".8" d="m28 28 3 4 2-5m2 0 2 3 2-4"/><path fill="#ffe393" stroke="none" d="m46 4 1-4 2 4 4 1-4 2-1 4-2-4-4-1Z"/>
   </g>
-  <g id="PeanutButter">
-    <title>Bitten fluted peanut butter cup</title>
-    <path d="M2.2 9.8c-.3-3 4.9-5.2 10.1-5.3 2.5-.1 4.6.2 6.2.9-1.5.4-2.2 1.2-1.7 2.1-.9.8-.3 1.6 1.3 1.8.7 1.2 2.4 1.6 3.7 1.1l-.4 1.5c-1.8 1.9-5.1 3-9.6 2.9-4.4 0-7.6-1.3-9.6-3.2z"/>
-    <path d="m2.3 10.8 2.4 7.2c2.9 3.7 12.1 3.7 15.1-.1l1.8-6.3 M6.7 14l1.2 4.8 M11.9 15.1v4.8 M17 14.6l-1.1 4.5"/>
-    <path d="M16.9 7.7v2.2l1.7 1.5" stroke-width="1.2"/>
+  <g id="WhiteChocolate" data-name="BLANC" data-letter="ice" stroke="#51326b">
+    <title>Maison Blanc ? a vanilla orchid with a golden heart</title>
+    <path fill="#78bfab" d="M31 34Q6 36 9 15q14 2 22 15 8-17 25-16-4 20-25 20Z"/>
+    <path fill="#fff9da" d="M25 19C8 16 10 4 20 5q7 1 12 11C29 0 42-2 45 6q2 7-8 14C53 10 60 19 53 26q-4 4-14 2C48 39 40 44 33 38l-4-7c-9 12-20 9-18 1q0-8 14-13Z"/>
+    <path fill="#efb63a" d="m26 20 6-4 7 5-2 7-7 1-5-5Z"/>
+    <path d="m30 23 2-3 3 2" fill="none" stroke="#fff4ae"/><path fill="#be82bf" stroke="none" d="m5 7 2-4 2 4 4 1-4 2-2 4-1-4-4-2Z"/>
   </g>
-  <g id="CookiesCream">
-    <title>Bitten chocolate cookie</title>
-    <path d="M13.2 2.6a9.6 9.6 0 1 0 8.4 10.8c-2 .7-4.1-.5-4.4-2.5-2.7.4-4.6-1.9-3.6-4.5-1.2-.9-1.3-2.4-.4-3.8z"/>
-    <g fill="white" stroke="none"><circle cx="7.9" cy="9.4" r="1.45"/><circle cx="6.8" cy="15.2" r="1.35"/><circle cx="12.5" cy="16.8" r="1.6"/><circle cx="11.4" cy="12.2" r="1.05"/><circle cx="19" cy="5.1" r="1.3"/></g>
+  <g id="PeanutButter" data-name="CUPS!" data-letter="lemon" stroke="#522036">
+    <title>Cups! ? a bitten peanut butter cup in a comic-book burst</title>
+    <path fill="#ffbf31" d="M5 33 12 24 4 17l13 2-1-12 10 9 5-14 4 13 14-11-3 13 14-2-7 12 6 7-19 1Z"/>
+    <path fill="#824235" d="m11 21 7 15q14 7 30-2l4-13-12-4-24 1Z"/>
+    <path fill="#f1a33e" d="M11 21q1-10 21-12l9 1q-5 3-1 6-3 4 4 4 3 4 9 1-3 9-24 8-14 0-18-8Z"/>
+    <path fill="#713638" d="M12 19Q17 7 38 9q-5 4 0 7-4 2-2 5-15 5-24-2Z"/>
+    <path fill="none" stroke="#f59a5b" d="m19 28 3 7m5-5 1 6m7-6v6m7-8-1 6"/>
   </g>
-  <g id="Caramel">
-    <title>Twist-wrapped caramel</title>
-    <g transform="rotate(-18 12 12)">
-      <rect x="6.7" y="7.8" width="10.6" height="8.4" rx="2.6"/>
-      <path d="m6.7 10.6-4.9-3 .8 4.4-.8 4.4 4.9-3m10.6-2.8 4.9-3-.8 4.4.8 4.4-4.9-3"/>
-      <path d="M9.6 10.2h4.8"/>
+  <g id="CookiesCream" data-name="DUNK!" data-letter="ice" stroke="#292038">
+    <title>Dunk! ? cannonballing sandwich cookie</title>
+    <path fill="#69cfff" d="M5 32 2 23l12 6-3-13 12 9 11-13 3 15 14-11-3 13 13-4-5 11q-21 7-51-4Z"/>
+    <g transform="rotate(14 32 20)"><ellipse cx="32" cy="24" rx="17" ry="11" fill="#57323c"/><ellipse cx="32" cy="20" rx="17" ry="11" fill="#fff5d8"/><ellipse cx="32" cy="16" rx="16" ry="11" fill="#904d40"/>
+    <path fill="#42253b" d="m22 14 3-2 2 3-3 2Zm12-4 4 1-1 3-4-1Zm5 8 3-1 1 3-3 1Z"/>
+    <path fill="none" stroke="#ffc35e" stroke-width="3" d="m23 20 6 2"/></g>
+  </g>
+  <g id="Caramel" data-name="YOINK!" data-letter="butter" stroke="#71334d">
+    <title>Yoink! ? the impossibly stretchy caramel</title>
+    <path fill="#54d5d1" d="m4 29 3-9-4-7 13 2 6 11-6 6Zm42-12 2-10 11-4-2 9 5 6-12 5Z"/>
+    <path fill="#ca6843" d="m7 21 8 2m37-10 4-3" stroke-width="2"/>
+    <path fill="#ffa82d" d="M12 18q6-7 11-1c6 12 14 7 20-2q3-7 9-3 4 5-2 11-15 19-29 9-11-3-9-14Z"/>
+    <path fill="none" stroke="#fff29c" stroke-width="4" d="M16 20q4-2 7 4 12 10 23-7"/>
+    <path fill="none" d="m7 34-4 2m48-7 5-4"/>
+  </g>
+  <g id="MintChocolate" data-name="BRR!" data-letter="ice" stroke="#194c64">
+    <title>Brr! ? a frosty mountain sprouting mint</title>
+    <path fill="#59cbbb" d="M6 36 28 7l8 13 7-9 15 24Z"/>
+    <path fill="#e9ffff" d="m17 22 11-15 9 15-8-3-4 5-3-5Zm20 0 6-11 8 13-7-3-3 4Z"/>
+    <path fill="#39b279" d="M22 31q-4-10-7-13 14 0 19 13 3-16 18-16-1 17-18 21Z"/>
+    <path d="m29 29-8-6m14 8 10-10" fill="none" stroke="#acf5a9"/>
+    <path d="M7 6v9M3 10h8m43-7v8m-4-4h8" fill="none" stroke="#83eaff"/>
+  </g>
+  <g id="ChocolateOrange" data-name="ZOOM!" data-letter="lemon" stroke="#662749">
+    <title>Zoom! ? a citrus comet</title>
+    <path fill="#ff6059" d="m6 6 20 6-7-10L50 15l-4 13-17 6-18-6 10-4-17-6 14 1Z"/>
+    <path fill="#ff9c20" d="m17 20 30-13 8 18C46 44 24 43 17 20Z"/>
+    <path fill="#ffcd39" stroke="#fff1a1" d="m23 22 24-10 5 14q-15 18-29-4Z"/>
+    <path stroke="#fff8e4" d="m46 15-17 11m18-12-8 19m9-18 2 13" fill="none"/>
+    <path fill="#53b868" d="M45 10Q46 1 58 2q-2 10-13 8Z"/>
+  </g>
+  <g id="ChocolateCherry" data-name="POP'S" data-letter="blush" stroke="#571734">
+    <title>Pop's Soda Shop - twin cherries on a sparkling stem</title>
+    <path d="M18 25Q20 13 36 8t14 3m-10 15q3-11-4-18" fill="none" stroke="#317556" stroke-width="4"/>
+    <path fill="#5ac67c" d="M34 9Q24-1 15 4q4 11 19 5Z"/>
+    <path fill="#ffce33" d="m48 8 3-6 2 5 6-2-3 5 5 2-7 1-2 5-1-5-6 1Z"/>
+    <circle cx="19" cy="27" r="10" fill="#f84a62"/><circle cx="41" cy="28" r="10.5" fill="#d52958"/>
+    <path fill="none" stroke="#ffd6b9" stroke-width="3.4" d="M13 25q1-4 5-4m17 6q1-5 5-5"/>
+  </g>
+  <g id="Smores" data-name="BUFF" data-letter="butter" data-word-y="49" stroke="#513040">
+    <title>BUFF — a campfire on two crossed logs</title>
+    <g transform="translate(-4.16 1.4) scale(1.13 .96)">
+      <path d="M17 28q-5-6-1-13q2-4 1-8q6 3 8 10q0-6 5-11q3-3 3-6q9 6 7 14l-1 4q4-2 8-8q-1 5 1 8q5 8-.5 14q-5 5-16 5q-10 0-15-9z" fill="#f8793f" stroke-width="2.1"/>
+      <path d="M22 29q-4-5-.5-10q1 4 4 5q2-5 3-8q2-4 5-7q-.9 7 3 12q4-1 6-5q3 8-.8 13q-3 4-10 4q-7 0-10-4z" fill="#ffb64b" stroke="none"/>
+      <path d="M27 29q-2-4 1.7-8q0 4 2 4q2-2 3-7q4 5 3.5 8q2 0 3-2q0 7-7 8q-4 0-6-3z" fill="#fff0a4" stroke="none"/>
+      <path d="M9 29l3-3.1 39 8.3q4 1 3 5q-1 3.5-5 3l-39-9q-3-.6-1-4.2z" fill="#98603f" stroke-width="2.25"/>
+      <ellipse cx="50.7" cy="38.1" rx="3.6" ry="4.4" transform="rotate(15 50.7 38.1)" fill="#dfaa70" stroke-width="1.4"/>
+      <path d="M52 27q3 .3 3.4 2.7q.7 2.6-2.8 4l-39 10q-4 .6-5-3.2q-1.3-3.7 2.6-5.2z" fill="#b97949" stroke-width="2.2"/>
+      <path d="M20 36.1l13.6-3.5m6-1.4l10-2.5" fill="none" stroke="#e5af70" stroke-width="1.45"/>
+      <ellipse cx="12.3" cy="39.5" rx="3.6" ry="4.15" transform="rotate(-16 12.3 39.5)" fill="#eaba7d" stroke-width="1.45"/>
+      <path d="M11.8 38.4q1-.4 1.5 1.2" fill="none" stroke="#976142" stroke-width="1.05"/>
     </g>
   </g>
-  <g id="MintChocolate">
-    <title>Mint sprig</title>
-    <path d="M4 20c3-2.3 5.3-4.6 8.2-7.8 M10.3 14.8C6 14.1 5.3 11.4 5 7c4.3.7 7.3 2 7.2 5.2 M12 13.5c-2.1-6.3 2.7-9.2 9.1-10.6-.4 6.6-3.2 11.7-9.1 10.6zM12.5 12.4l4.6-5.1 M8 17.1c3.5-.8 6.3-.4 9.5 1.9-3.6 2.6-7.4 2.7-9.5-1.9z"/>
+  <g id="Honeycomb" data-name="BUZZ" data-letter="lemon" stroke="#473144">
+    <title>Queen Buzz ? royal honeybee</title>
+    <path fill="#9de5f5" d="M27 21Q9 8 8 18q0 11 19 8-17 2-13 8 8 6 19-7Z"/>
+    <path fill="#fbc02f" d="M15 21q3-6 15-6 16-2 20 10-6 12-21 10-9-1-11-7l-7-1Z"/>
+    <path fill="#49283a" d="m25 17 5-1q-3 12 1 18l-5-1q-5-8-1-16Z"/>
+    <circle cx="42" cy="25" r="9.5" fill="#ffda55"/>
+    <path fill="#ff9666" d="m34 17-3-10 7 4 4-8 3 7 8-4-3 10Z"/><path d="m39 23 1 1m5-3 1 1m-5 6q3 2 6-2" fill="none"/>
   </g>
-  <g id="ChocolateOrange">
-    <title>Orange wedge</title>
-    <g transform="rotate(-18 12 12)">
-      <path d="M2.1 8.4h19.8a9.9 9.9 0 0 1-19.8 0z"/>
-      <path d="M5.2 11a7.1 7.1 0 0 0 13.6 0m-6.9-2.2-5.2 5.4m5.2-5.4v7.5m0-7.5 5.2 5.4"/>
+  <g id="Ruby" data-name="GEM!" data-letter="blush" stroke="#54224e">
+    <title>Gem! ? a jewel with a raspberry fire inside</title>
+    <path fill="#f83d83" d="m9 15 10-11 25 1 11 12-25 23Z"/>
+    <path fill="#ff9cb6" d="m9 15 13 1-3-12Zm13 1 9-12 9 12Z"/>
+    <path fill="#b51f76" d="m9 15 13 1 8 24Zm31 1 15 1-25 23Z"/>
+    <path fill="#ffdee4" stroke="none" d="m20 7 8-1-6 7-7 0Z"/>
+    <path fill="#ffdf54" d="m51 6 2-5 2 5 5 2-5 2-2 5-2-5-5-2Z"/>
+  </g>
+  <g id="Pistachio" data-name="CRACK!" data-letter="lime" stroke="#414139">
+    <title>Crack! ? pistachio going off like a firework</title>
+    <path fill="#efc465" d="M6 25Q6 7 23 5l4 6-7 7 2 8-8 8Z"/>
+    <path fill="#86c43e" d="M17 29Q14 13 32 8q14-1 17 10-6 16-24 19Z"/>
+    <path fill="#c3ee75" stroke="none" d="M21 26q0-13 16-15-11 7-13 16Z"/>
+    <path fill="#fee4a4" d="m27 35 7-6 5 1 4-10 6-1 6-7q8 24-19 27Z"/>
+    <path d="m6 14-4-3m29-7 2-3m21 6 5-3" stroke="#f3a739"/>
+  </g>
+  <g id="Wafer" data-name="STACK" data-letter="butter" stroke="#513138">
+    <title>STACK - cocoa and cream poker chips</title>
+    <g transform="rotate(-9 32 21)">
+      <path d="M5 21q1-10 22-11q20-1 26 9v7q-2 9-25 9Q7 34 5 27z" fill="#c48a58"/>
+      <path d="M6 23q13 12 44 1v4q-27 11-43-.8z" fill="#6f423a" stroke="none"/>
+      <path d="M12 12q3-9 22-9 20 0 23 10v7q-4 9-24 9-20 0-21-8z" fill="#edba7f"/>
+      <ellipse cx="34" cy="13" rx="23" ry="10" fill="#aa5247"/>
+      <path d="M12 10l6 1-1 4-6-1zm12-6 3 3 5-1-1-3zm20 .5-3 3 5 2 4-2zm7 9 6-.5-1 3-6 1zm-14 5 3 3 5-1-1-3zm-19-2-4 2 4 2 5-2z" fill="#ffe6ae" stroke="none"/>
+      <ellipse cx="34" cy="13" rx="14.5" ry="6.5" fill="#efc285" stroke="#764b42" stroke-width="1.4"/>
+      <path d="M34 8q-3 3-6 4-2 3 2 4l3-1-1 3h5l-2-3q6 3 6-1-1-2-7-6z" fill="#644137" stroke="none"/>
+  </g></g>
+  <g id="BirthdayCake" data-name="WISH!" data-letter="lemon" stroke="#401731">
+    <title>Wish! ? party cupcake</title>
+    <path fill="#188e9b" d="m17 24 5 14q11 4 22-1l5-14Z"/><path stroke="#083f68" d="m24 27 2 8m7-8v9m9-10-2 8"/>
+    <path fill="#ffb4dd" d="M13 23q0-7 9-9 2-7 10-8 0 5 6 7 11-2 13 7 8 7-1 10-7 1-10-3-6 6-13 2-9 3-14-6Z"/>
+    <path fill="#fdf7d9" d="m31 13-1-9 5-1 2 10Z"/><path fill="#ffc844" d="M30 5q-2-3 3-5 5 4 1 6Z" stroke-width="1.3"/>
+    <path d="m20 22 4-1m14-1 1 3" stroke="#fff08a"/><path d="m30 20 2 3m11 1 3-2" stroke="#7840de"/>
+    <path d="m7 12 3 3m44-7 2-4m0 17 3-1" stroke="#48bda9"/>
+  </g>
+  <g id="RedVelvet" data-name="DIVA" data-letter="blush" stroke="#58233c">
+    <title>Diva ? a red velvet cake wearing a tiara</title>
+    <path fill="#c93959" d="m8 21 29-10 17 7-1 14-29 8-16-6Z"/>
+    <path fill="#ffdbb9" d="m9 26 15 5 29-9v4l-29 9-15-5Z"/>
+    <path fill="#fff1dc" d="m8 21 29-10 17 7-30 10Z"/>
+    <path fill="#ffd053" d="m21 17-3-11 8 5 6-9 5 8 10-6-4 12-15 4Z"/>
+    <path fill="#e83970" d="m29 12 4-5 4 4-4 5Z" stroke-width="1.5"/>
+  </g>
+  <g id="Ube" data-name="LOOP!" data-letter="orchid" stroke="#43245c">
+    <title>Loop! ? a lilac ube cake rolled into a spiral</title>
+    <path fill="#ac77db" d="M13 15 27 5q14-8 23 5 10 17-4 24l-13 5Z"/>
+    <path d="m33 7 8-2m-2 7 10-4" stroke="#f1c2ff"/>
+    <ellipse cx="26" cy="25" rx="16" ry="14.5" fill="#f5cdf2"/>
+    <path d="M15 29c-6-13 11-21 18-10 7 12-11 17-13 7-1-5 6-7 8-3" fill="none" stroke="#8643ad" stroke-width="4.4"/>
+    <path fill="#6acb9a" d="M40 7Q42-2 53 2q-3 8-13 5Z"/>
+  </g>
+  <g id="Pretzel" data-name="KNOTS!" data-letter="butter" stroke="#4c2938">
+    <title>Knots! - a dipped bakery pretzel with chunky salt</title>
+    <g transform="rotate(-8 32 22)" fill="none">
+      <defs><path id="pretzel-rope" d="M12 33C28 29 34 9 43 8c12-2 16 9 7 20-8 10-21 14-34 6C5 26 4 12 13 8c10-5 18 13 25 19l14 9"/></defs>
+      <use href="#pretzel-rope" stroke-width="10"/>
+      <use href="#pretzel-rope" stroke="#eda64c" stroke-width="5"/>
+      <path d="M11 26q8 16 24 9" stroke="#783d41" stroke-width="9"/>
+      <path d="m14 13 2-2m27 3 2 1m-21 8 1 2m14 9 2-1m-21 0 1 1" stroke="#fff2c8" stroke-width="2.6"/>
     </g>
   </g>
-  <g id="ChocolateCherry">
-    <title>Pair of cherries</title>
-    <path d="M7.1 14.5C8.8 10.7 12.8 7.8 14.3 3.6c-.2 4 1 7.7 2.5 11.2 M14.1 4c3.1-2 6.1-1.2 8 .4-3.1 1.6-5.6 1.8-8-.4z"/>
-    <g fill="white" stroke="none"><circle cx="6.3" cy="16.4" r="4.5"/><circle cx="17.3" cy="17.1" r="4.5"/></g>
+  <g id="Neapolitan" data-name="TRIO!" data-letter="blush" stroke="#61364b">
+    <title>Trio! ? the three-scoop traveling ice cream show</title>
+    <path fill="#edb461" d="m15 24 33-1-13 18-9-1Z"/><path fill="none" stroke="#a06b42" d="m20 27 11 12m-5-13 10 10m4-11-14 10"/>
+    <circle cx="20" cy="22" r="10" fill="#995957"/><circle cx="43" cy="22" r="11" fill="#fff0ba"/><circle cx="31" cy="13" r="11" fill="#ff91ab"/>
+    <path stroke="#ffdfb8" d="m15 19 3-2m7-6 3-2" fill="none"/>
+    <path fill="#ea375d" d="M35 6q-6-3-2-6 5 1 5 5Z" stroke-width="1.3"/>
   </g>
-  <g id="Smores">
-    <title>Graham cracker and marshmallow sandwich</title>
-    <path d="m2.1 8.9 12.5-5.1 7.4 3.3-12.7 5.1zM2.6 11.8c1.5 2.3 3.1 1.5 4.3 2.9 1.4 1.5 3.6 1.8 5.4.1 2-1.7 3.8-.3 5.4-2.2 1.3-1.4 2.8-.7 3.8-2.5 M2.1 15.7l7.2 4 12.7-5.3"/>
-    <path d="m8.8 8.3 1.1-.5m4 .1 1.1-.5" stroke-width="1.3"/>
+  <g id="Espresso" data-name="WIRED" data-letter="lemon" stroke="#38243c">
+    <title>Wired ? espresso with lightning for steam</title>
+    <path fill="#ffce42" d="m23 17 4-9-5 1L30 1h9l-7 8 6-1-9 11Z"/>
+    <path fill="#ff7669" d="m41 20 8-2q13 1 6 11-3 5-14 4l2-5 7-1q5-6-2-5l-4 2Z"/>
+    <path fill="#64c9bd" d="m9 19 37-4-1 11q-2 13-17 14-15-1-18-12Z"/>
+    <ellipse cx="27" cy="18" rx="18" ry="4" fill="#855046" transform="rotate(-6 27 18)"/>
+    <path fill="#fff3b0" d="m17 25 8 2-3 4Zm13 1 8-5-2 8Z"/>
+    <path d="m5 13 5 2m42-5 4-3" stroke="#ef8e4e"/>
   </g>
-  <g id="Honeycomb">
-    <title>Three honeycomb cells</title>
-    <path d="m7.4 3 4.6 2.7v5.4l-4.6 2.7-4.6-2.7V5.7z M12 5.7l4.6-2.7 4.6 2.7v5.4l-4.6 2.7-4.6-2.7 M7.4 13.8v5.3l4.6 2.7 4.6-2.7v-5.3"/>
-  </g>
-  <g id="Ruby">
-    <title>Faceted ruby</title>
-    <path d="M2 9 6.5 3.7h11L22 9 12 21z M2 9h20 M9.2 4 7.7 9 12 21l4.3-12-1.5-5"/>
-  </g>
-  <g id="Pistachio">
-    <title>Split pistachio shell</title>
-    <path d="M3 18.8C2.2 10.6 8.6 3.5 18.2 2.7c-1 8.5-5.9 14.4-15.2 16.1z M4 20.2c8.6 2.1 15.9-3.5 17.4-12.2"/>
-    <path d="M6.6 15.8c1.8-4.6 4.4-7.4 7.9-9.6"/>
-  </g>
-  <g id="Wafer">
-    <title>Scored wafer biscuit</title>
-    <g transform="rotate(-20 12 12)">
-      <rect x="3.3" y="6" width="17.4" height="11.8" rx="1.8"/>
-      <path d="m4 10 3.6-3.6M5.3 17.2 10.7 12l5.8-5.7M13 17.6l7.5-7.2M6 6.6l11.5 10.8M13 6.6l7.4 7.2M4 12l6.3 5.4" stroke-width="1.35"/>
+  <g id="PeppermintBark" data-name="TWIRL" data-letter="ice" stroke="#492b50">
+    <title>Twirl ? a peppermint pinwheel in green twist paper</title>
+    <path fill="#39ba9e" d="m18 22-13-2 3 7-4 8 14-2 6-9Zm23-9 5-8 14-2-4 8 4 6-12 2Z"/>
+    <circle cx="32" cy="21" r="17" fill="#fff7dc"/>
+    <g fill="#ef3e62" stroke="none">
+      <path id="peppermint-swirl" d="M32 21q-6-7 0-16 5 0 9 3-10 2-9 13Z"/>
+      <use href="#peppermint-swirl" transform="rotate(72 32 21)"/><use href="#peppermint-swirl" transform="rotate(144 32 21)"/><use href="#peppermint-swirl" transform="rotate(216 32 21)"/><use href="#peppermint-swirl" transform="rotate(288 32 21)"/>
     </g>
+    <path d="m7 26 8 2m36-16 6-4" stroke="#c9f291" fill="none"/>
   </g>
-  <g id="BirthdayCake">
-    <title>Birthday cupcake with a candle</title>
-    <path d="M3.5 13.6c0-2.7 2.1-4.3 4.4-4.1.7-2 2.3-2.9 4.2-2.9s3.5.9 4.2 2.9c2.5 0 4.3 1.7 4.3 4.1-2 1.5-3.4.2-5.2.6-1.3.5-2.6 1.3-3.6.5-1.2-.9-2.6-.1-3.7.2-1.3.4-3.3-.1-4.6-1.3zM4.8 15.1l2.6 5.7h9.3l2.8-5.7M12 6.4V4.5"/>
-    <path fill="white" stroke="none" d="M11.8.5c1.1 1 1.8 2 1.5 2.8-.4 1-1.6 1.4-2.4.6-.8-.9.1-2 1-3.4z"/>
+  <g id="Coconut" data-name="ALOHA" data-letter="lime" stroke="#483342">
+    <title>Aloha ? a coconut with its own paper parasol</title>
+    <path fill="#956044" d="M9 22q1 17 20 18 20-2 22-19Z"/>
+    <ellipse cx="30" cy="22" rx="21" ry="8" fill="#fff1c5"/><ellipse cx="30" cy="22" rx="14" ry="4" fill="#9ce2d6" stroke="none"/>
+    <path d="m35 21 10-17"/><path fill="#ff8b83" d="M31 10Q40-4 51 4l8 7-8-2-3 4-7-3-6 4Z"/><path d="m45 4-4 6m5-5 4 4" stroke="#fff0a0" fill="none"/>
+    <path d="m15 30 5 4m3-2 4 4m12-5 4-2" stroke="#d49364"/>
   </g>
-  <g id="RedVelvet">
-    <title>Slice of layered red velvet cake</title>
-    <path d="m2.8 9.8 14.5-6.2 4.1 4v11l-4.9 2-13.7-2.7z M2.9 9.9l13.8 2.5 4.5-4.2 M16.7 12.4v8 M3.1 14l13.5 2.7 4.4-2.6"/>
+  <g id="Brownie" data-name="SLAB!" data-letter="butter" stroke="#47243d">
+    <title>Slab! ? a fault line through a block of fudge</title>
+    <path fill="#e9484f" d="m7 27 8-5-7-10 13 5 4-13 7 10 13-12-2 12 12-4-5 12 10 5-13 5Z"/>
+    <path fill="#764044" d="m6 21 21-11 12 5-4 6 5 3-8 13-11 3-15-7Z"/>
+    <path fill="#b67055" d="m6 21 21-11 12 5-6 6 6 3-18 6Z"/>
+    <path fill="#6f3b42" d="m41 19 4-5 12 5-2 12-18 8 1-10 6-6Z"/>
+    <path stroke="#ffd08c" d="M17 20q5-7 10-4t-2 4m19 1 5-1" fill="none"/>
+    <path stroke="#b46e52" d="m11 30 6 3m28-2 5-2"/>
   </g>
-  <g id="Ube">
-    <title>Ube roll cake on a dessert plate</title>
-    <g transform="translate(1 -.5) scale(.91)">
-      <path d="M10.4 6.6c-4.6.1-8 3.9-8 8.5 0 2.3.8 4.2 2.3 5.5h11.1c1.7-1.3 2.7-3.4 2.7-5.6 0-4.7-3.5-8.5-8.1-8.4z"/>
-      <path d="m6.5 7.6 4-2.8c4.2-2.9 9.5-.6 11 3.6 1.3 3.9.4 7.1-2.4 9.4l-3.3 2.8"/>
-      <path d="M5.9 16.7c-1.1-3.5 1.7-6.9 5.1-6.5 3.3.3 5.1 3.8 3.4 6.1-1.7 2.3-5.3 1.9-5.8-.3-.4-1.7 1.4-2.9 2.8-2.1" stroke-width="1.65"/>
-    </g>
-    <path d="M2 19.2q2 2.6 6.3 2.6h8.5q3.9-.1 5.3-2.7" stroke-width="1.55"/>
-  </g>
-  <g id="Pretzel">
-    <title>Salted pretzel with a chocolate-dipped belly</title>
-    <g transform="rotate(-9 12 12)">
-      <path stroke="none" fill="white" fill-rule="evenodd" d="
-        M12 6.7C10.4 4.2 8.2 2.8 5.6 3.1 2.4 3.5.9 6.2 1.4 9.6c.3 2.2 1.3 4.1 2.5 5.8l-.7.5c-.9.7-.7 2.1.2 2.6.7.5 1.5.4 2.3-.1l.6-.4c3.6 3.3 8.3 3.3 11.9.1l.7.4c1 .6 2.1.3 2.5-.6.4-.9.1-1.7-.6-2.2l-.7-.5c1.4-2 2.5-4.3 2.6-6.8.2-3.1-1.6-5.3-4.3-5.6-2.8-.3-5 1.5-6.4 3.9Z
-        M4.5 9.6c-.4-2.4.5-3.8 2.1-3.8 1.6 0 2.6 1.6 3.8 3.4-1.2 1.9-2.7 3.5-4.3 4.6-.8-1.2-1.4-2.8-1.6-4.2Z
-        M13.6 9.1c1.3-2.1 2.6-3.6 4.2-3.6 1.6.1 2.1 1.7 1.8 3.3-.3 1.7-1 3.4-2.1 4.9-1.4-1.1-2.7-2.7-3.9-4.6Z
-        M11.1 19.1l.68-.61.69.4-.67.62Z
-        M8.5 16.3c1.4-1 2.8-2.4 3.7-3.8 1 1.3 2.3 2.6 3.7 3.7-2.4 1.8-5 1.9-7.4.1Z"/>
-    </g>
-  </g>
-  <g id="Neapolitan">
-    <title>Three-scoop ice cream cone</title>
-    <path d="m6 13.5 6 8 6-8M3.9 11.8c-.8-3.1 1.9-5.6 4.8-5.1C8.3 1.8 15.6.9 16 6.7c3.7-.9 6.5 3.1 4.2 5.8-1.8 2.2-4.1 1.9-6 .8-1.7 1.6-4.1 1.5-5.8-.1-1.8 1.1-3.6.9-4.5-1.4z"/>
-    <path d="m9.8 7.3 1.3 1.2"/>
-  </g>
-  <g id="Espresso">
-    <title>Espresso cup</title>
-    <path d="M3.3 8.7h13.9v4.7a6.9 6.9 0 0 1-13.9 0zM17.2 10h2.1c3.4 0 3.4 5.4-.3 5.4h-2 M2.8 21h15.4M7.5 5.9c1.8-1.6-1.1-2.6.6-4.3M11.7 5.9c1.8-1.6-1.1-2.6.6-4.3"/>
-  </g>
-  <g id="PeppermintBark">
-    <title>Striped candy cane</title>
-    <path d="m5.3 19 8.1-12.7c2.5-4 7.9-.6 5.4 3.2l-.9 1.5 2.6 1.6 1-1.5c4.7-7.6-5.8-14.1-10.6-6.5L2.5 17.2z M5.2 13l3.1 1.1M7.9 8.8l3.2 1.2M14.6 2.8l1.7 2.8"/>
-  </g>
-  <g id="Coconut">
-    <title>Open coconut half</title>
-    <path d="M2.4 10.2c.8 7.4 5.1 11.4 11.1 10.6 5.1-.7 7.6-5.7 8.1-12.1"/>
-    <ellipse cx="12" cy="9.1" rx="9.7" ry="4.7" transform="rotate(-6 12 9.1)"/>
-    <path d="M5.8 9.4C7.3 6.9 13 6 17.7 7.6M6.6 14.8l1.5 2.1m3-1.5 1.4 2.8m3.7-4.3.6 2"/>
-  </g>
-  <g id="Brownie">
-    <title>A cut square of cheesecake-swirled brownie</title>
-    <path d="M2 9.4 13 4.1l9 4.2-.6 6.1-11 5.3-8.2-4.1z M2 9.4l8.6 4.3L22 8.3 M10.6 13.7l-.2 6 M7.7 6.6c-.5 2.1 4.7 3 6.4 1.7 1.4-1-1.9-1.5-2.7-.5"/>
-    <path stroke-width="1.25" d="m3.6 13.4 1.5.3 1.4 1.1 1.8.5 m4.3 1.1 2-.8 1.1-1 2.1-.7 1.5-1"/>
-  </g>
-  <g id="Macadamia">
-    <title>Macadamia in its split husk with an orchard leaf</title>
-    <path d="M10.4 7.6C6 6.5 2.4 9.8 2.8 14.5c.3 4.8 4.1 7.5 8.6 6.8 4.6-.7 7.3-4.8 6.1-9.1-.8-2.9-3.7-4.8-7.1-4.6Z M5.2 19.1c2.7.8 5.1-.4 6.1-2.9 1.1-2.8 2.5-4.3 5.8-4.7 M10.5 7.5c.7-4.3 4.6-6.2 10.8-5.5-1.3 4.4-4.8 6.5-9.3 5.3"/>
-    <circle cx="7.2" cy="11.7" r="1" fill="white" stroke="none"/>
+  <g id="Macadamia" data-name="MAC!" data-letter="lime" stroke="#38483d">
+    <title>Mac! ? an orchard nut busting out of its shell</title>
+    <path fill="#50a765" d="M29 17Q13 19 6 5q16-4 25 10Q32 1 46 2q-3 13-17 15Z"/>
+    <path d="m13 8 14 8m5-4 7-6" stroke="#b0d96d" fill="none"/>
+    <path fill="#a86e39" d="M13 29q-2-10 11-15 13-4 22 7 6 12-6 18l-16 1Z"/>
+    <ellipse cx="33" cy="26" rx="13" ry="11" fill="#fff1b3" transform="rotate(-15 33 26)"/>
+    <path fill="#c58b52" d="m12 25 6 2 3 6 6-1 6 7-9 1q-10-2-12-15Z"/>
+    <path fill="#73b78a" d="m46 28 5-8 7-2q-2 13-11 18l-8 3 2-6Z"/><path d="m26 23 4-3" stroke="#fffdf0"/>
   </g>
 </svg>

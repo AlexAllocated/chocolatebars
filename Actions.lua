@@ -39,12 +39,19 @@ end
 
 function H.actionLabel(a)
     if not a then return "Empty" end
+    if a.kind=="native" then
+        local mapped=H.slotAssignment(a.id)
+        if mapped then return H.actionLabel(mapped) end
+        local text=C_ActionBar.GetActionText and C_ActionBar.GetActionText(a.id)
+        return public(text) and type(text)=="string" and text~="" and text or ("WoW action slot "..a.id)
+    end
     if a.kind=="spell" then return C_Spell.GetSpellName(a.id) or ("Spell "..a.id) end
     if a.kind=="item" then return C_Item.GetItemNameByID(a.id) or ("Item "..a.id) end
     local name=H.collectionInfo(a.kind,a.id)
     return name or tostring(a.id)
 end
 function H.actionIcon(a)
+    if a.kind=="native" then return C_ActionBar.GetActionTexture(a.id) end
     if a.kind=="spell" then local _, icon = H.spellAppearance(a.id); return icon end
     if a.kind=="item" then return C_Item.GetItemIconByID(a.id) or 134400 end
     if H.collectionTypes[a.kind] then return select(2,H.collectionInfo(a.kind,a.id)) or 134400 end
@@ -93,6 +100,24 @@ end
 -- a native stance-button click). The secure wrapper chooses a preloaded suffix
 -- on the physical click, including combat, without rewriting any bindings.
 local castHeader
+-- Native action buttons use their explicit actionpage or the current main page.
+-- Read that same secure attribute at click time, including combat transitions.
+function H.prepareSlotClick(tile,prefix,index,command)
+    local route,button,slot=H.slotRoute(command)
+    local ref=route and (route.main and "main" or route.name)
+    if button and ref~="main" then castHeader:SetFrameRef(ref,button) end
+    tile:SetAttribute(prefix.."hc-linked1",ref)
+    tile:SetAttribute(prefix.."hc-index1",route and route.paged and route.index or nil)
+    tile:SetAttribute(prefix.."hc-slot1",route and not route.paged and slot or nil)
+    tile:SetAttribute(prefix.."hc-temp1",index)
+    if index or route then
+        tile:SetAttribute("hc-has-slot",true)
+        tile:SetAttribute("hc-native-casts",true)
+        tile:SetAttribute("*type-HCBarSlot","action")
+        tile:SetAttribute("*typerelease-HCBarSlot","actionrelease")
+        tile:SetAttribute("*checkmouseovercast-HCBarSlot",true)
+    end
+end
 function H.refreshMouseoverCasting()
     if not castHeader or InCombatLockdown() then return end
     local modifier=GetCVarBool("enableMouseoverCast") and GetModifiedClick("MOUSEOVERCAST") or nil
@@ -104,16 +129,30 @@ end
 -- form and let the secure click handler use the hovered unit for this click.
 local selectCast=[[
     if button~="LeftButton" then return end
-    local temporary=self:GetAttribute("hc-has-temp") and self:GetEffectiveAttribute("hc-temp",button)
-    if temporary and SecureCmdOptionParse("[vehicleui][overridebar][possessbar][shapeshift][bonusbar:5] yes")=="yes" then
-        local override=control:GetFrameRef("overridebar")
-        local prefix=override and override:IsShown() and "OverrideActionBarButton" or "ActionButton"
-        local native=control:GetFrameRef(prefix..temporary)
-        if not native then return false end
-        local page=native:GetEffectiveAttribute("actionpage","LeftButton") or GetActionBarPage()
-        self:SetAttribute("*action-HCTemporary",(page-1)*12+temporary)
-        self:SetAttribute("pressAndHoldAction",false)
-        return "HCTemporary"
+    if self:GetAttribute("hc-has-slot") then
+        local ref=self:GetEffectiveAttribute("hc-linked",button)
+        local index=self:GetEffectiveAttribute("hc-index",button)
+        local slot=self:GetEffectiveAttribute("hc-slot",button)
+        local temporary=self:GetEffectiveAttribute("hc-temp",button)
+        if temporary and SecureCmdOptionParse("[vehicleui][overridebar][possessbar][shapeshift][bonusbar:5] yes")=="yes" then
+            ref,index,slot="main",temporary,nil
+        end
+        if ref then
+            if ref=="main" then
+                local override=control:GetFrameRef("overridebar")
+                ref=(override and override:IsShown() and "OverrideActionBarButton" or "ActionButton")..index
+            end
+            local native=control:GetFrameRef(ref)
+            if not native then return false end
+            if index then
+                local page=native:GetEffectiveAttribute("actionpage","LeftButton") or GetActionBarPage()
+                slot=(page-1)*12+index
+            end
+            if not slot then return false end
+            self:SetAttribute("*action-HCBarSlot",slot)
+            self:SetAttribute("pressAndHoldAction",native:GetAttribute("pressAndHoldAction") or false)
+            return "HCBarSlot"
+        end
     end
     local rule=self:GetAttribute("hc-stance-rule")
     if rule and (not self:GetAttribute("hc-widget") or self:GetEffectiveAttribute("hc-base",button)) then
@@ -252,7 +291,8 @@ local function itemPresentation(tile,id)
 end
 function H.updateCurrentSpell(tile)
     local current=false
-    if tile.displaySpellID then current=C_Spell.IsCurrentSpell(tile.displaySpellID) end
+    if tile.nativeSlot and C_ActionBar.IsCurrentAction then current=C_ActionBar.IsCurrentAction(tile.nativeSlot)
+    elseif tile.displaySpellID then current=C_Spell.IsCurrentSpell(tile.displaySpellID) end
     tile.currentSpellBorder:SetAlphaFromBoolean(current)
 end
 
@@ -292,10 +332,11 @@ function H.paintAction(tile,a)
     tile.flyoutID,tile.nativeSlot,tile.toyID=nil,nil,nil
     tile.activeGlow:SetAlpha(0)
     tile.icon:SetTexture(nil)
-    tile.icon:SetVertexColor(1,1,1); tile.icon:SetDesaturated(false)
+    H.ui.paint(tile.icon,"SetVertexColor","white"); tile.icon:SetDesaturated(false)
     tile.count:SetText("")
     tile.cd:Clear(); tile.recharge:Clear()
     tile.lowMask:SetAlpha(0); tile.farMask:SetAlpha(0); tile.unusableMask:SetAlpha(0)
+    tile.lowMark:SetAlpha(0); tile.farMark:SetAlpha(0); tile.unusableMark:SetAlpha(0)
     local kind=a and a.kind
     if kind=="spell" then spellPresentation(tile,a.id)
     elseif kind=="item" or kind=="toy" then
@@ -314,7 +355,18 @@ function H.paintAction(tile,a)
         local slot=a.id
         tile.nativeSlot=slot
         local act,id=GetActionInfo(slot)
-        if public(act) and public(id) and act=="spell" then tile.displaySpellID=id end
+        if public(act) and public(id) then
+            if act=="spell" then tile.displaySpellID=H.nativeSpellID(slot)
+            elseif act=="item" then tile.displayItemID=id
+            elseif act=="flyout" then tile.flyoutID=id
+            elseif act=="macro" and GetMacroSpell then
+                local text=C_ActionBar.GetActionText(slot)
+                if public(text) and text then
+                    local spell=GetMacroSpell(text)
+                    if public(spell) then tile.displaySpellID=spell end
+                end
+            end
+        end
         if C_ActionBar.GetActionTexture then tile.icon:SetTexture(C_ActionBar.GetActionTexture(slot)) end
         if C_ActionBar.GetActionDisplayCount then tile.count:SetText(C_ActionBar.GetActionDisplayCount(slot)) end
         if C_ActionBar.GetActionCooldownDuration then

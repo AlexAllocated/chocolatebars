@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 400" width="1000" height="400">
+<title>ALOHA Toasted Coconut — A Warm Getaway</title>
+<desc>A vintage island postcard. Two coconut halves relax in the slots of a polished chrome toaster on a striped beach towel. One has a paper cocktail parasol and the other wears sunglasses.</desc>
+<defs>
+ <linearGradient id="sky" x1=".15" y1="0" x2=".35" y2="1"><stop stop-color="#df9a7f"/><stop offset=".43" stop-color="#f1bd91"/><stop offset=".85" stop-color="#ffe1ac"/><stop offset="1" stop-color="#f9d5a1"/></linearGradient>
+ <linearGradient id="ocean" x1=".15" y1=".06" x2=".78" y2="1"><stop stop-color="#83b8aa"/><stop offset=".5" stop-color="#65aaa3"/><stop offset="1" stop-color="#c3d8bd"/></linearGradient>
+ <linearGradient id="sand" x1=".07" y1=".15" x2=".86" y2="1"><stop stop-color="#ffe8c2"/><stop offset=".6" stop-color="#f1d5ab"/><stop offset="1" stop-color="#dec399"/></linearGradient>
+ <linearGradient id="chrome" x1=".04" y1="0" x2=".14" y2="1"><stop stop-color="#eadcc0"/><stop offset=".13" stop-color="#fcdfb1"/><stop offset=".36" stop-color="#c9c5b0"/><stop offset=".42" stop-color="#9cb6ad"/><stop offset=".54" stop-color="#60999a"/><stop offset=".61" stop-color="#a1c2b5"/><stop offset=".68" stop-color="#e7d6b4"/><stop offset=".88" stop-color="#d4be9f"/><stop offset="1" stop-color="#9b9589"/></linearGradient>
+ <linearGradient id="edgeMetal" x1=".06" y1=".1" x2=".94" y2=".77"><stop stop-color="#b4b8aa"/><stop offset=".25" stop-color="#efe4cb"/><stop offset=".52" stop-color="#bbc9ba"/><stop offset=".79" stop-color="#829792"/><stop offset="1" stop-color="#cfbda5"/></linearGradient>
+ <linearGradient id="bronze" x1=".22" y1="0" x2=".82" y2="1"><stop stop-color="#edc596"/><stop offset=".49" stop-color="#b78a6c"/><stop offset="1" stop-color="#f2d0a4"/></linearGradient>
+ <linearGradient id="shell" x1=".05" y1=".12" x2=".86" y2="1"><stop stop-color="#b17d59"/><stop offset=".30" stop-color="#95664e"/><stop offset=".68" stop-color="#805644"/><stop offset="1" stop-color="#5b4740"/></linearGradient>
+ <linearGradient id="flesh" x1=".09" y1=".05" x2=".86" y2=".95"><stop stop-color="#fff5d9"/><stop offset=".55" stop-color="#ffe7bd"/><stop offset="1" stop-color="#ddb482"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".06" stop-color="white"/><stop offset=".94" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <mask id="soft"><rect x="38" y="71" width="812" height="264" fill="url(#fade)"/></mask>
+ <clipPath id="panel"><path d="M38 91q169-16 380-8t432-4v243q-167 13-405 8t-407-3z"/></clipPath>
+ <pattern id="tooth" width="6" height="7" patternUnits="userSpaceOnUse"><path d="M.4 1.3l1.2-.65m2.5 3.8.9-.5" stroke="#6f6457" opacity=".13" stroke-width=".65"/></pattern>
+ <!-- Original block capitals for the souvenir lettering. The island landscape is printed inside them. -->
+ <path id="aloha" fill-rule="evenodd" d="M0 80L16 3l25-3 21 66-20 3-3-13-17 2-2 15z M24 44l12-1-8-25z
+ M67 0l19-2 1 50 28-2 1 16-48 5z
+ M143-8c20-2 33 10 34 33 1 22-8 36-29 38-21 2-32-11-33-32-1-24 8-37 28-39z M144 8c-7 1-11 8-10 22 0 10 4 18 12 17 8-.4 11-8 11-21-.5-13-5-18-13-18z
+ M183-8l18-1 1 24 17-.4-1-23 19-.5 2 65-20 1-.6-26-17 1 1 26-18 1z
+ M240 58l19-66 24 1 19 69-20-1-4-13-18-.7-4 12z M263 32l12 .5-6.4-24z"/>
+ <clipPath id="letterWindows"><use xlink:href="#aloha"/></clipPath>
+ <path id="frond" d="M0 0q10-14 25-17 9-2 16 1-5 0-8 2l-5 3 1-2-6 4 1-2-6 5 1-3-6 5 .2-2-6 5 .2-2z"/>
+ <path id="ripple" d="M0 0q11 1 17-.5t15 .1" fill="none" stroke="#d7e8c9" stroke-width="1.3"/>
+ <path id="frontwall" d="M453 211q5-11 15-10l184-7q22 1 23 19l2 57q0 11-12 14l-189 8q-16-1-18-15z"/>
+ <clipPath id="frontpaint"><use xlink:href="#frontwall"/></clipPath>
+ <clipPath id="leftslot"><path d="M453 83h163v113l-15 6-133 3-15-4z"/></clipPath>
+ <clipPath id="rightslot"><path d="M563 85h128v93l-37 8-91 4z"/></clipPath>
+</defs>
+<g mask="url(#soft)" clip-path="url(#panel)" stroke-linecap="round" stroke-linejoin="round">
+ <rect data-ink="field" x="36" y="69" width="817" height="266" fill="url(#sky)"/>
+ <circle data-ink="field" cx="689" cy="139" r="33" fill="#ffe7b3"/>
+ <path data-ink="field" d="M45 141q35-12 72-7 32-15 77-9 10 3 21 6-56-4-84 6-42-.4-86 10zm318-30q24-8 54-6 27-8 59-.6-32-2-53 4-31-2-58 6zm333 51q30-9 52-5 35-10 76-4-36 1-64 8-42-2-64 3z" fill="#fbd4aa" opacity=".95"/>
+ <path data-ink="field" d="M49 203l38-8 37 .4 31-8 12 1 41-24 20 5 26-3 19 10 12-.5 30 17 51 6.5 38 4z" fill="#afad91"/><path data-ink="field" d="M41 203l58-4 53 2 50-7 26-9 18 2 14-7 17 11 16-.5 27 9 66 2v6H41z" fill="#7a9e8a"/>
+ <path data-ink="field" d="M38 204q153-3 366-.3t443-2.9v65H38z" fill="url(#ocean)"/>
+ <path data-ink="field" d="M38 203q145-2 369-.1t441-3.1" fill="none" stroke="#f8e5b6" stroke-width="1.45"/>
+ <path data-ink="field" d="M42 227q124 9 229-1 97-9 192-3-95-.7-171 10-169 19-249 .5zm660-16 123-5-53 4-46 3z" fill="#b8d1b7" opacity=".75"/>
+ <path data-ink="field" d="M36 265q97-13 167-13 101 1 164-2 99-4 183-22 139-27 297-13v123H36z" fill="url(#sand)"/>
+ <path data-ink="field" d="M35 263q97-14 181-12 144 3 228-12 40-4 102-15 78-16 129-19" fill="none" stroke="#e9e5c4" stroke-width="4.3"/>
+ <path data-ink="field" d="M45 267q99-14 174-11 121 2 192-8" fill="none" stroke="#dcc79e" stroke-width="1.3"/>
+ <rect data-ink="field" x="37" y="72" width="815" height="262" fill="url(#tooth)"/>
+ <!-- Palm silhouettes at the edge of the postcard. -->
+ <g data-ink="field" transform="translate(798 122) rotate(13)" fill="#658572">
+ <path d="M-7 111Q-14 55 0 1l4-1q-14 58-3 106z"/>
+ <use xlink:href="#frond" transform="rotate(-29) scale(1.33 1.15)"/><use xlink:href="#frond" transform="rotate(6) scale(1.15)"/><use xlink:href="#frond" transform="rotate(39) scale(1.17)"/><use xlink:href="#frond" transform="rotate(64) scale(1.15)"/>
+ <use xlink:href="#frond" transform="scale(-1 1) rotate(-32) scale(1.30)"/><use xlink:href="#frond" transform="scale(-1 1) rotate(9) scale(1.17)"/><use xlink:href="#frond" transform="scale(-1 1) rotate(43) scale(1.16)"/><use xlink:href="#frond" transform="scale(-1 1) rotate(68) scale(.9)"/>
+ </g>
+ <!-- The print inside each letter continues into the next one like a real postcard. -->
+ <g data-ink="brand" transform="translate(92 142) rotate(-4 156 32)">
+ <use xlink:href="#aloha" transform="translate(4 7)" fill="#4a655c" stroke="#4a655c" stroke-width="5"/>
+ <use xlink:href="#aloha" transform="translate(1.6 3)" fill="#cc8367" stroke="#9d6357" stroke-width="4.2"/>
+ <use xlink:href="#aloha" fill="#ffebbf" stroke="#ffedc9" stroke-width="3.8"/>
+ <g clip-path="url(#letterWindows)">
+  <rect x="-5" y="-12" width="315" height="100" fill="#f6ce99"/>
+  <circle cx="90" cy="12" r="12" fill="#fff0bf"/>
+  <path d="M-8 47L30 38l19 1 33-15 12 3 22-12 20 9 13-5 17 9 22-3 21 10 18-3 12 6 19-3 55 7v43H-8z" fill="#d58a76"/>
+  <path d="M-5 56l52-12 35-.4 44-14 19 3 37-8 24 8 31 1 27 9 48 1v42H-5z" fill="#8d9f85"/>
+  <path d="M-6 59q88-13 159-16t159 4v49H-6z" fill="#7fb2a3"/>
+  <path d="M-6 68q100-15 178-18m6 1 49 1m-171 8 17-2" fill="none" stroke="#e9e6bd" stroke-width="2.4"/>
+ </g>
+ <use xlink:href="#aloha" fill="none" stroke="#694e4c" stroke-width="1.7"/>
+ </g>
+ <g data-ink="brand" transform="rotate(-4 238 241)">
+ <path d="M114 233q103-3 248-7l-8 25q-129 1-235 8z" fill="#365f56"/>
+ <path d="M122 236q108-3 229-6m-224 25 218-8" fill="none" stroke="#80a38a" stroke-width="1.1"/>
+ <text x="237" y="247" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="15.5" letter-spacing="2.1" fill="#fff0cc">TOASTED COCONUT</text>
+ </g>
+ <!-- A woven beach towel under the appliance, with a few tassels on the near edge. -->
+ <path data-ink="scene" d="M392 293l87-26 221-13 80 26-123 34-213 6z" fill="#9a9276" opacity=".37" transform="translate(4 4)"/>
+ <path data-ink="scene" d="M392 292l87-26 219-13 81 26-123 33-214 7z" fill="#f4ddba" stroke="#ad977b" stroke-width="1.2"/>
+ <path data-ink="scene" d="M402 289l12-3 57 32-15 .4zm30-9 14-4 65 39-16 .6zm218-24 13-1 73 36-12 3zm25-2 12-1 75 32-12 3z" fill="#c87d73"/>
+ <path data-ink="scene" d="M452 317l-3 7m9-6-2 6m9-6-1 5m10-5-1 5m11-5-1 4m12-4-1 4m16-5v4m16-5v4m119-8 2 5m8-6 3 4m8-7 2 4m9-7 1.5 4m8-6 3 3" fill="none" stroke="#c0ab87" stroke-width="1.1"/>
+ <ellipse data-ink="scene" cx="591" cy="288" rx="126" ry="12.5" transform="rotate(-3 591 288)" fill="#8c826d" opacity=".54"/>
+ <!-- The taper of the side panel and the long bread slots establish the toaster in three-quarter view. -->
+ <g data-ink="scene" stroke="#584f49" stroke-width="2.1">
+ <path d="M473 279l4 14q5 5 13 2l10-5 1-10z" fill="#534c46"/>
+ <path d="M659 271l6 15q5 4 12 1l9-7-4-11z" fill="#534c46"/>
+ <path d="M468 200l25-21q6-5 14-5l153-8q15-.5 24 7l21 14q10 6 10 18l-1 49q-1 15-11 22l-28 11-196-.5z" fill="url(#edgeMetal)"/>
+ <path d="M468 201l28-22 17-3 149-7q11 0 19 6l21 12q6 4 5 9l-30 15-208 8z" fill="#bcbaa7"/>
+ <path d="M467 201l28-21q9-5 16-5l150-7q14 0 22 7l19 12-34 17-201 9z" fill="url(#edgeMetal)" stroke="#877e70" stroke-width="1.35"/>
+ </g>
+ <path data-ink="scene" d="M508 184l14-7 122-5 17 3-13 8-130 7z" fill="#5a4b48" stroke="#928472" stroke-width="1.5"/>
+ <path data-ink="scene" d="M516 185l15-6 110-4m1.5 6 11-6" fill="none" stroke="#da8c68" stroke-width="1.35"/>
+ <!-- Back coconut: the face is a cut piece of coconut, with a broken rim around the cream flesh. -->
+ <g data-ink="scene" clip-path="url(#rightslot)">
+ <g transform="translate(620 155) rotate(14)">
+ <path d="M-35 27q-9-15-7-36 2-17 13-28 15-14 33-11l4-.6 2 2 6 .4 1.4 2.4q19 7 25 26 6 24-7 47-12 18-32 22-25 2-39-24z" fill="url(#shell)" stroke="#674c42" stroke-width="2.25"/>
+ <path d="M-30 24q-8-12-8-28 .1-17 12-29 13-13 29-12l4-1 3 2 5 1 3 2q19 8 22 26 4 22-9 41-13 17-29 18-19 1-32-20z" fill="url(#flesh)" stroke="#b38761" stroke-width="1.45"/>
+ <path d="M-31 4q-3-18 10-30m1-3 9-4m24-4 8 4m12 19q4 16-1 27" fill="none" stroke="#ebce9e" stroke-width="1.8"/>
+ <path d="M-34 23l2 3m-3-8 1.5 3m51-50 3 1m2 2 1.5 1m-42 60 4 2m36-6 3-2" fill="none" stroke="#c2976d" stroke-width="1.4"/>
+ <!-- The recessed cavity and thick white ring distinguish the cut side from a flat slice of toast. -->
+ <path d="M-19 8q-6-16 1-28 6-12 18-14 14-3 22 10 9 15 4 35-4 15-16 18-18 5-29-21z" fill="#d2bc93" stroke="#c5a581" stroke-width="1.1"/>
+ <path d="M-16 8q-5-14 2-25 5-8 13-11 11-3 19 6 8 11 7 25-2 15-12 20-16 6-29-15z" fill="#e1d4ac"/>
+ <path d="M-10 17q11 14 24 5m3-1.5 4-5" fill="none" stroke="#f5dfb1" stroke-width="1.3"/>
+ <!-- Sunglasses set on the coconut, with no drawn face underneath them. -->
+ <g transform="translate(-1 -7) rotate(-6)" stroke="#514447">
+ <path d="M-36-5l7 2 3 2-2 4-12-5z" fill="#b86d59" stroke-width="1.5"/>
+ <path d="M-28-4q9-3.5 22-1.2l5 3 5-3.2q16-3 27-.4l-.8 4.8-3 2.2q-2 13-12 15-9 2-12-6l-2.4-8q-2.2-2-5 .1l-2.5 8q-3 8-11 8-12-.6-14-12l-2-5-2-1.7z" fill="#53474b" stroke-width="1.6"/>
+ <path d="M-26 .2q7-2 16-1l3 2q-1.4 9-5 12-8 4-12-3zM5 1q9-4 22-2l-2 7q-2 6-7 7-9 3-12-5z" fill="#4c7270" stroke-width="1"/>
+ <path d="M-23 3l7-2-6 6zm35-2 6-1-8 8z" fill="#a7c3ad" stroke="none"/>
+ <path d="M30-4l10-5-2 4-8 6" fill="#986859" stroke-width="1.3"/>
+ </g></g></g>
+ <!-- Front slot and coconut cocktail. -->
+ <path data-ink="scene" d="M470 197l17-9 149-6 17 4-18 12-153 8z" fill="#584d48" stroke="#938775" stroke-width="1.55"/>
+ <path data-ink="scene" d="M479 198l17-7 134-5m-10 10 13-2.3" fill="none" stroke="#d99676" stroke-width="1.4"/>
+ <g data-ink="scene" clip-path="url(#leftslot)">
+ <g transform="translate(538 174) rotate(-9)">
+ <path d="M-47-5l5 22q5 20 26 30 18 9 35 2 22-9 30-35l3-21z" fill="url(#shell)" stroke="#61483e" stroke-width="2.3"/>
+ <path d="M-40 2q4 25 22 34m-14-25 5 12m-12-5 8 15m35-12q-4 13-12 19m41-28-5 16m-3 0-6 9" fill="none" stroke="#bf8c66" stroke-width="1.65"/>
+ <path d="M-38 12l3 9m6-10 2 7m11 18 2 3m45-27-2 9m-16 14-2 3" fill="none" stroke="#694b40" stroke-width="1.4"/>
+ <path d="M-46-7q5-10 35-14 21-4 44 .1l6-.1 4 2.2q10 2.2 11.5 8 2 11-31 16-24 4-46 .5-26-4-23.5-12.7z" fill="url(#flesh)" stroke="#79533f" stroke-width="2.3"/>
+ <path d="M-31-8q4-6 21-9.2t37-.6q8 1.4 11 5-1 6.9-18 11-20 3.6-40-.1-12-2.7-11-6.1z" fill="#bed3b9" stroke="#cda77b" stroke-width="1.4"/>
+ <path d="M-24-10q10-5 25-5.8m4-.1 11-.2m-23 10q13 1.1 25-1.5" fill="none" stroke="#f6ebce" stroke-width="1.35"/>
+ <path d="M-36 0l3 1m5 .4 2 .8m48-.9 2-.7m9-17 3 .3" fill="none" stroke="#c08b5f" stroke-width="1.35"/>
+ </g>
+ </g>
+ <!-- Paper parasol; bamboo ribs and the drooped scallops distinguish it from a beach umbrella. -->
+ <g data-ink="scene" transform="translate(519 133) rotate(-15)">
+ <path d="M-.8-17l.3 49" fill="none" stroke="#806451" stroke-width="2.65"/><path d="M.2 5l.8 27" stroke="#dfb97f" stroke-width="1.25"/>
+ <path d="M-39 1Q-20-12 0-20 24-15 39 1q-7 2-13-.7-6 4-13 1.6-7 4-14 1.6-7 3-14-.5-11 3-16-1.5z" fill="#cb7467" stroke="#805756" stroke-width="1.55"/>
+ <path d="M0-19Q-17-13-30 .1l14 2Q-10-9 0-19zm1 0q4 9 12 21l13-1.7Q12-13 1-19z" fill="#f6cf93"/>
+ <path d="M0-18l-15 21m15-21 .5 20.8m-.5-21L14 3m-13-21 25 18" stroke="#ad7064" stroke-width="1" fill="none"/>
+ <ellipse cy="-20" rx="2.4" ry="1.4" fill="#715446"/>
+ </g>
+ <!-- Front of the chrome toaster reflects sky, sea, and sand. -->
+ <use data-ink="scene" xlink:href="#frontwall" fill="url(#chrome)" stroke="#655e58" stroke-width="2.4"/>
+ <g data-ink="scene" clip-path="url(#frontpaint)">
+ <path d="M449 236q48 9 100 6 57-1 131-10v5q-77 10-133 10-49 2-97-5z" fill="#aac7bb"/>
+ <path d="M450 254q51 7 113 3 62-2 119-9v3q-65 8-121 10-60 2-111-1z" fill="#ead2b3"/>
+ <path d="M454 206l16-.5 14 87-16-.8z" fill="#fff0d2" opacity=".3"/>
+ <path d="M630 195l12-1.5 8 94-10 .3z" fill="#f7eace" opacity=".32"/>
+ </g>
+ <path data-ink="scene" d="M459 217l2 52q1 14 12 16m6 1.5 46-2" fill="none" stroke="#f9ebcf" stroke-width="2"/>
+ <path data-ink="scene" d="M466 203q11 3 30 1l146-6m32 18 2 49q0 10-7 14" stroke="#fbebc9" stroke-width="1.7" fill="none"/>
+ <!-- A bake-lite carriage lever and browning dial on the end of the appliance. -->
+ <path data-ink="scene" d="M684 205.5l22-14-1 53-21 12z" fill="#8d9691" stroke="#808480" stroke-width="1.4"/>
+ <path data-ink="scene" d="M692 207.7l5-2.8-.5 31.5-5 2.5z" fill="#534f50" stroke="#756f68" stroke-width=".8"/>
+ <path data-ink="scene" d="M693.5 214l18-7 4 3-19 9-3-1z" fill="url(#bronze)" stroke="#705e51" stroke-width="1.55"/>
+ <path data-ink="scene" d="M708 203l15-4.2q3.6-.4 5 2l1.2 4.6q-.2 2.2-2.1 3.2l-15 4.3-4.6-2z" fill="#5a4e48" stroke="#4c4646" stroke-width="1.65"/>
+ <path data-ink="scene" d="M712 204l11-3" stroke="#ad9781" stroke-width="1.35"/>
+ <g data-ink="scene" transform="translate(694 256) rotate(15)">
+ <ellipse rx="9" ry="12" fill="#d9c9ab" stroke="#7a7368" stroke-width="1.5"/>
+ <ellipse cx=".9" rx="6" ry="9" fill="#65594f" stroke="#58514f" stroke-width="1.1"/>
+ <path d="M1-2l3-5" stroke="#eed6a5" stroke-width="1.55"/>
+ </g>
+ <path data-ink="scene" d="M683 261l1 2m-.2-14 1.3 1m13.5-9-1 2m7 6-2 1" stroke="#747169" stroke-width="1.2"/>
+ <!-- A small embossed sunburst on the front enamel. -->
+ <g data-ink="scene" transform="translate(558 246) rotate(-3)" fill="none">
+ <path d="M-23 2h12q2-10 11-10 8 .3 11 10h24m-47 4h21m-14-17 1-3m13 4 2-3m-21 8-3-1" stroke="#779792" stroke-width="1.45"/>
+ <path d="M-21 2.8h11q2-9 10-9.4m5 2 3 3m4 4.3h17" stroke="#d1d9c4" stroke-width="1.1"/>
+ </g>
+ <!-- A few cool sea ripples and sand marks; all the ink remains on the peel. -->
+ <g data-ink="field" opacity=".8"><use xlink:href="#ripple" transform="translate(91 227) scale(.66)"/><use xlink:href="#ripple" transform="translate(388 214)"/><use xlink:href="#ripple" transform="translate(710 214) scale(.75)"/></g>
+ <path data-ink="field" d="M146 286q29-5 55-3m8-.3 12-.8m100 14 27-3.3m386 13 13-2.4" fill="none" stroke="#ccb38f" stroke-width="1.2"/>
+</g></svg>

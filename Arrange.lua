@@ -42,8 +42,14 @@ end
 
 local function currentSource(from)
     local _,_,records=H.current()
-    return not InCombatLockdown() and H.db.layout==from.layout and records==from.records
-        and H.cellAction(records[from.id],from.layer,from.stance)==from.action
+    if InCombatLockdown() or H.db.layout~=from.layout or records~=from.records then return false end
+    if from.slot then
+        local slot,command=H.linkedCell(from.id,from.layer,from.stance)
+        if not slot or slot.id~=from.slot or command~=from.command then return false end
+        local current=H.slotAssignment(slot.id)
+        return current and current.kind==from.action.kind and current.id==from.action.id
+    end
+    return H.cellAction(records[from.id],from.layer,from.stance)==from.action
 end
 
 function H.isDraggingAbility()
@@ -92,7 +98,9 @@ local function removeOffLayer()
     H.cancelAbilityDrag()
     if not from.id or (cursor and not H.sameCursorPayload(from.cursor,cursor)) or not currentSource(from) then return end
     local replacement=H.vacatedCellValue(from.records[from.id],from.layer,from.stance)
-    local ok,msg=H.assignAbility(from.id,from.layer,replacement,from.stance)
+    local ok,msg
+    if from.slot then ok,msg=H.unbindLinkedCell(from.id,from.layer,from.stance)
+    else ok,msg=H.assignAbility(from.id,from.layer,replacement,from.stance) end
     if ok then
         local layout=H.current()
         msg="Removed "..H.actionLabel(from.action).." from "..H.layerName(from.layer,from.stance).." "..layout.byID[from.id].label.."."
@@ -157,6 +165,11 @@ function H.startAbilityDrag(tile)
     if drag or InCombatLockdown() or GetCursorInfo() or not tile.displayAction then return end
     local _,_,records=H.current()
     local from={layout=H.db.layout,records=records,id=tile.key.id,layer=tile.displayLayer,stance=tile.displayStance or 0,action=tile.displayAction}
+    if from.action.kind=="native" then
+        from.slot,from.command=from.action.id,tile.displayBinding
+        from.action=H.slotAssignment(from.slot)
+        if not from.command or not from.action then return end
+    end
     if currentSource(from) then beginCarry(from) end
 end
 

@@ -110,7 +110,9 @@ local function start()
     end)
 end
 local function onEvent(_,event,name,...)
-    if event=="ADDON_LOADED" then
+    if event=="LOADING_SCREEN_ENABLED" or event=="LOADING_SCREEN_DISABLED" then
+        H.setPeelLoadingScreen(event=="LOADING_SCREEN_ENABLED")
+    elseif event=="ADDON_LOADED" then
         if name=="Blizzard_PlayerSpells" and H.started then H.attachSpellBook() end
         if name=="Blizzard_EditMode" and H.started then H.attachEditManager() end
         if name=="Blizzard_ActionBar" and H.started then H.refreshForms(); H.apply() end
@@ -133,7 +135,9 @@ local function onEvent(_,event,name,...)
             H.cursorChanged()
             if H.awaitingCursor and not GetCursorInfo() then refreshRoutes() end
         elseif event=="ACTIONBAR_SLOT_CHANGED" then
-            if H.heldSlotChanged(name) then refreshRoutes() else refreshSoon() end
+            if H.heldSlotChanged(name) then refreshRoutes() else refreshSoon(true,true) end
+        elseif event=="ACTIONBAR_PAGE_CHANGED" or event=="UPDATE_BONUS_ACTIONBAR" or event=="UPDATE_OVERRIDE_ACTIONBAR"
+            or event=="UPDATE_VEHICLE_ACTIONBAR" or event=="UPDATE_POSSESS_BAR" then refreshSoon(true,true)
         elseif event=="EQUIPMENT_SETS_CHANGED" or event=="SPELL_FLYOUT_UPDATE" then
             H.flyoutGeneration=(H.flyoutGeneration or 0)+1; refreshRoutes()
         elseif event=="UNIT_ENTERED_VEHICLE" or event=="UNIT_EXITED_VEHICLE" then
@@ -143,7 +147,9 @@ local function onEvent(_,event,name,...)
             if H.refreshNativeBindings() then H.apply(); H.refreshEditor() end
         elseif event=="UI_SCALE_CHANGED" or event=="DISPLAY_SIZE_CHANGED" then H.queueLayoutRefresh()
         elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(true); H.refreshSpellBook(); H.refreshEditor()
+        elseif event=="PLAYER_LEAVING_WORLD" then H.finishWrapperPeels()
         elseif event=="PLAYER_REGEN_DISABLED" then
+            H.finishWrapperPeels()
             H.refreshMappingPicker(event); H.setArranging(false); H.cancelCapture(); H.endEditing()
         elseif event=="PLAYER_REGEN_ENABLED" then
             H.refreshMouseoverCasting()
@@ -155,6 +161,7 @@ local function onEvent(_,event,name,...)
             local rosterChanged=H.refreshForms()
             if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
             refreshSoon(true,true)
+            if event=="PLAYER_ENTERING_WORLD" then H.revealStartupBars(name) end
         elseif event=="SPELL_TEXT_UPDATE" then
             H.refreshKeyTooltip(); H.ui.refreshHelp()
         elseif event=="CURRENT_SPELL_CAST_CHANGED" then H.refreshCurrentSpells()
@@ -173,11 +180,11 @@ local function onEvent(_,event,name,...)
     end
 end
 frame:SetScript("OnEvent",onEvent)
-for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
+for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","LOADING_SCREEN_ENABLED","LOADING_SCREEN_DISABLED","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
     "EDIT_MODE_LAYOUTS_UPDATED","UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED","PLAYER_SPECIALIZATION_CHANGED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","SPELL_TEXT_UPDATE","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
     "UPDATE_SHAPESHIFT_FORM","UPDATE_SHAPESHIFT_FORMS","ACTIONBAR_UPDATE_STATE","CURRENT_SPELL_CAST_CHANGED","SPELL_UPDATE_ICON",
     "SPELL_UPDATE_USABLE","ACTIONBAR_UPDATE_USABLE","BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","PLAYER_TARGET_CHANGED",
-    "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD","LOSS_OF_CONTROL_ADDED","LOSS_OF_CONTROL_UPDATE",
+    "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","LOSS_OF_CONTROL_ADDED","LOSS_OF_CONTROL_UPDATE",
     "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW","SPELL_ACTIVATION_OVERLAY_GLOW_HIDE","START_AUTOREPEAT_SPELL","STOP_AUTOREPEAT_SPELL",
     "PLAYER_ENTER_COMBAT","PLAYER_LEAVE_COMBAT","UPDATE_MOUSEOVER_UNIT","PLAYER_EQUIPMENT_CHANGED","EQUIPMENT_SETS_CHANGED",
     "SPELL_FLYOUT_UPDATE","TOYS_UPDATED","NEW_TOY_ADDED","NEW_MOUNT_ADDED","ACTIONBAR_SLOT_CHANGED","ACTIONBAR_PAGE_CHANGED",

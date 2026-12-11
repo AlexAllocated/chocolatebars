@@ -25,6 +25,9 @@ function methods:RegisterForClicks(...) writable(self); self.clicks={...} end
 function methods:CreateMaskTexture() return frame("MaskTexture",nil,self) end
 function methods:AddMaskTexture(mask) assert(mask.parent==self.parent); self.mask=mask end
 function methods:SetSwipeTexture(path,r,g,b,a) self.swipeTexture=path; self.swipeColor={r,g,b,a} end
+function methods:SetSwipeColor(...) self.swipeColor={...} end
+function methods:SetEdgeColor(...) self.edgeColor={...} end
+function methods:SetStatusBarColor(...) self.barColor={...} end
 function methods:CreateTexture(_,layer,_,level) local f=frame("Texture",nil,self); f.drawLayer=layer; f.sublevel=level; return f end
 function methods:CreateFontString() return frame("Text",nil,self) end
 function methods:SetScript(k,fn) self.scripts[k]=fn end
@@ -51,8 +54,12 @@ function methods:SetFrameLevel(v) self.level=v end
 function methods:GetText() return self.text end
 function methods:SetText(v) self.text=v end
 function methods:SetTexture(v) self.tex=v end
+function methods:IsObjectLoaded() return not self.loading end
 function methods:SetBlendMode(v) self.blendMode=v end
-function methods:SetAlphaFromBoolean(v) self.activeValue=v end
+function methods:SetAlphaFromBoolean(v,on,off)
+    self.activeValue=v
+    if type(v)=="boolean" then self.alpha=v and (on or 1) or (off or 0) end
+end
 function methods:SetMotionScriptsWhileDisabled(value) self.motionWhileDisabled=value end
 function methods:SetMouseMotionEnabled(value) self.mouseMotion=value end
 function methods:IsEnabled() return self.enabled~=false end
@@ -73,11 +80,12 @@ function methods:IsShown() return self.shown end
 function methods:SetCooldownFromDurationObject(v) self.duration=v end
 function methods:Clear() self.duration=nil end
 for _,k in ipairs({"SetWordWrap","SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
-    "SetStatusBarTexture","SetStatusBarColor","SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
+    "SetStatusBarTexture","SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
     "EnableMouseWheel","SetHighlightTexture","SetClampedToScreen","SetFrameStrata",
     "SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
 function methods:SetColorTexture(...) self.color={...} end
 function methods:SetTextColor(...) self.textColor={...} end
+function methods:SetShadowColor(...) self.shadowColor={...} end
 function methods:GetShadowOffset() return self.shadowX or 1,self.shadowY or -1 end
 function methods:SetShadowOffset(x,y) self.shadowX,self.shadowY=x,y end
 function methods:SetFont(file,size,outline) self.fontFile=file; self.fontSize=size; self.outline=outline end
@@ -87,6 +95,7 @@ function methods:SetVertexColor(...) self.tint={...} end
 function methods:SetDesaturated(value) self.desaturated=value end
 function methods:SetTexCoord(...) self.texCoord={...} end
 function methods:SetAlpha(alpha) self.alpha=alpha end
+function methods:GetAlpha() return self.alpha or 1 end
 function methods:SetJustifyH(align) self.align=align end
 function methods:SetBackdropColor(...) self.backdropColor={...} end
 function methods:SetBackdropBorderColor(...) self.borderColor={...} end
@@ -136,7 +145,11 @@ function GetModifiedClick(name) return name=="MOUSEOVERCAST" and (env.mouseoverM
 function GetTime() return env.now or 0 end
 function IsShiftKeyDown() return env.mods%2==1 end
 env.sounds={}
-function PlaySoundFile(path,channel) env.sounds[#env.sounds+1]={path=path,channel=channel} end
+function PlaySoundFile(path,channel)
+    env.sounds[#env.sounds+1]={path=path,channel=channel}
+    return true,#env.sounds
+end
+function StopSound(handle,fade) env.sounds[handle].stopFade=fade end
 function IsControlKeyDown() return math.floor(env.mods/2)%2==1 end
 function IsAltKeyDown() return env.mods>=4 end
 function UnitExists() return true end
@@ -151,7 +164,10 @@ SettingsPanel=frame("Frame","SettingsPanel"); SettingsPanel:Hide()
 Settings={RegisterCanvasLayoutCategory=function(panel,name)
     env.panel=panel; env.categoryName=name; panel:SetSize(720,510); panel:Hide()
     return {GetID=function() return 55 end}
-end,RegisterAddOnCategory=noop,OpenToCategory=function(id) assert(id==55); SettingsPanel:Show(); env.panel:Show() end}
+end,RegisterAddOnCategory=noop,OpenToCategory=function(id)
+    assert(not InCombatLockdown(),"protected OpenSettingsPanel called in combat")
+    assert(id==55); SettingsPanel:Show(); env.panel:Show()
+end}
 EventRegistry={callbacks={},RegisterCallback=function(self,event,cb,owner) self.callbacks[event]=function(...) cb(owner,...) end end}
 CVarCallbackRegistry={callbacks={},
     SetCVarCachable=noop,

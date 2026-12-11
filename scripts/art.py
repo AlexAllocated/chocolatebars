@@ -7,6 +7,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from finish_media import main as finish_media
 from binding_icons import bake as bake_binding_icons
+from indicator_art import bake as bake_indicators
 from bar_edges import bake as bake_bar_edges
 from wrapper_headers import bake as bake_wrapper_headers
 from wrapper_stamps import bake as bake_wrapper_stamps
@@ -86,6 +87,7 @@ def bake_action_faces():
                         "--python",str(root/"scripts/render_hardware.py"),"--",folder,
                         "Chocolate","bare","key-faces"],check=True)
         forms=json.loads((Path(folder)/"faces.json").read_text())
+        bake_indicators(json.loads((Path(folder)/"outlines.json").read_text()))
 
     metrics=["-- Generated from the molded keyboard tops by scripts/art.py.",
              "-- Values are the square image span and center offsets in key units.",

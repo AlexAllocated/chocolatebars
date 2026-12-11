@@ -5,6 +5,13 @@ for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 local ui=H.ui
+local fonts={
+    bounce="DejaVuSans-Bold.ttf", crest="DejaVuSerif-Bold.ttf",
+    punch="LiberationSans-BoldItalic.ttf", swing="LiberationSerif-BoldItalic.ttf",
+}
+local locale=GetLocale and GetLocale()
+local useGameFace=locale=="koKR" or locale=="zhCN" or locale=="zhTW"
+
 local function click(button) button.scripts.OnClick(button) end
 local function sameColor(actual,expected)
     assert(actual and #actual==#expected)
@@ -23,7 +30,7 @@ local function readable(palette,fg,bg)
     assert((math.max(a,b)+.05)/(math.min(a,b)+.05)>=4.5, palette.name.." "..fg.." on "..bg)
 end
 
-local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butter Chocolate","Cookies & Cream","Caramel Chocolate","Mint Chocolate","Chocolate Orange","Chocolate Cherry",
+local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butter Chocolate","Cookies & Cream","Caramel Chocolate","Mint Chocolate","Chocolate Orange","Chocolate Cherry Float",
     "S'mores","Honeycomb Crunch","Ruby Chocolate","Pistachio Praline","Chocolate Wafer","Birthday Cake","Red Velvet","Ube White Chocolate","Chocolate-Dipped Pretzel","Neapolitan","Espresso Truffle","Peppermint Bark","Toasted Coconut","Brownie","Macadamia"}
 assert(ui.palette.name==flavors[1] and ui.themeOrder[1]==ui.palette and #ui.themeOrder==#flavors)
 for i,palette in ipairs(ui.themeOrder) do
@@ -90,7 +97,17 @@ for i,palette in ipairs(ui.themeOrder) do
         click(paper); click(E.menuRows[wrapped and 1 or 2])
         assert(H.db.wrapped==wrapped and H.db.theme==palette.id and paper.caption:GetText()==(wrapped and "Wrapped" or "Unwrapped"))
         local art=ui.media..(wrapped and palette.artwork or palette.bare)
+        local labelArt=ui.media..palette.artwork.."WrapperLabel"
+        assert(E.previewDiamond:IsShown()==wrapped and E.previewDiamond.tex==labelArt)
         for _,view in ipairs(views) do
+            assert(view.layerDiamond:IsShown()==(wrapped and view.activeCaption) and view.layerDiamond.tex==labelArt)
+            for _,button in ipairs({view.arrange,view.settingsButton}) do
+                assert(button.sealStock:IsShown()==wrapped and button.sealStock.tex==labelArt)
+            end
+            local alpha=view.activeCaption and 1 or H.live.inactive
+            assert(view.header.alpha==(wrapped and math.sqrt(alpha) or alpha))
+            assert(view.header.alpha==view.leftStamp.alpha and view.header.alpha==view.settingsButton.alpha)
+            assert(view.shell.alpha==alpha and view.indicator:IsShown()~=wrapped)
             assert(view.shell.tex==art.."TypingKeysFull" and view.palm.tex==art.."TartarusPalm")
             assert(tile(view,"F").pressedCap.tex==art.."TypingKeysFullDown")
             sameColor(view.shell.tint,palette.hardware)
@@ -101,8 +118,15 @@ for i,palette in ipairs(ui.themeOrder) do
             assert(view.settingsButton.seal:IsShown()==wrapped)
             sameColor(view.settingsButton.icon.tint,wrapped and palette.wrapperInk or palette.hudInk)
             assert(view.rail:IsShown()~=wrapped and view.arrange.rail:IsShown()~=wrapped)
+            local expected=wrapped and not useGameFace and ui.media.."Fonts\\"..fonts[palette.lettering] or STANDARD_TEXT_FONT
+            assert(view.title.fontFile==expected and view.title.fontSize==(wrapped and 15 or 12))
+            assert(E.previewCaption.fontFile==expected)
             if wrapped then
                 sameColor(view.title.textColor,palette.wrapperInk)
+                for channel=1,3 do
+                    assert(view.title.shadowColor[channel]==palette.wrapperShadow[channel])
+                    assert(E.previewCaption.shadowColor[channel]==palette.wrapperShadow[channel])
+                end
                 for _,button in ipairs({view.arrange,view.settingsButton}) do
                     sameColor(button.icon.tint,palette.wrapperInk)
                     sameColor(button.seal.tint,palette.wrapperInk)
@@ -120,13 +144,24 @@ for i,palette in ipairs(ui.themeOrder) do
         local path=ui.media..shape.texture
         assert(key.iconShape==shape and key.icon:GetWidth()==key.keyExtent*shape.span)
         assert(key.icon.point[4]==shape.x*key.keyExtent and key.icon.point[5]==shape.y*key.keyExtent)
-        for _,region in ipairs({key.icon,key.arrow,key.farMask,key.lowMask,key.unusableMask,key.activeGlow,key.repeatTexture}) do
+        for _,region in ipairs({key.icon,key.arrow,key.farMask,key.lowMask,key.unusableMask}) do
             assert(region.mask.tex==path and region.mask.allPoints==key.icon)
         end
         assert(key.arrow:GetWidth()==key.icon:GetWidth()*shape.glyphScale)
         assert(key.arrow.point[2]==key.icon and key.arrow.point[5]==key.icon:GetWidth()*shape.glyphY)
         assert(key.cd.swipeTexture==path and key.lockout.swipeTexture==path)
-        assert(key.currentSpellBorder.tex==path.."Border" and key.procBorder.tex==path.."Border")
+        sameColor(key.currentSpellBorder.tint,palette.queueInk)
+        sameColor(key.keyRims[2].tint,palette.procInk)
+        sameColor(key.lowMark.tint,palette.resourceInk); sameColor(key.farMark.tint,palette.warningInk)
+        sameColor(key.lowMask.color,palette.lowTint); sameColor(key.farMask.color,palette.farTint)
+        sameColor(key.cd.swipeColor,palette.cooldownSwipe); sameColor(key.lockout.swipeColor,palette.lockoutSwipe)
+        sameColor(key.recharge.edgeColor,palette.procInk); sameColor(key.lockout:GetCountdownFontString().textColor,palette.warningInk)
+        local row=key.depressed and .5 or 0
+        for index,rim in ipairs(key.keyRims) do
+            assert(rim.tex==ui.media..palette.artwork.."KeyRims" and rim.allPoints==key)
+            assert(rim.texCoord[1]==math.min(index-1,4)/8 and rim.texCoord[3]==row and rim.texCoord[4]==row+.5)
+        end
+        for _,mark in ipairs(key.feedbackMarks) do assert(mark.tex==ui.media.."CombatMarks" and mark.point[2]==key) end
     end
     local forward=tile(views[1],"W")
     assert(forward.directionGlyph and forward.arrow.mask==forward.icon.mask)

@@ -11,45 +11,71 @@ H.castEvents=castEvents
 local function matches(id,state,base)
     return state and id and (state.id==id or state.id==base)
 end
+local markInks={"queueInk","procInk","procInk","procInk","hudMuted","resourceInk","warningInk","warningInk"}
 function H.addCombatFeedback(b,legend)
+    -- Rim art encodes the outer bevel and its downstroke in whole-key coordinates.
     local function layer()
         local f=CreateFrame("Frame",nil,legend)
-        f:SetAllPoints(b.icon); f:EnableMouse(false); f:SetAlpha(0)
+        f:SetAllPoints(b); f:EnableMouse(false); f:SetAlpha(0)
         return f
     end
+    local function rim(parent,role)
+        local t=parent:CreateTexture(nil,"ARTWORK")
+        t:SetAllPoints(b)
+        H.ui.paint(t,"SetVertexColor",role)
+        return t
+    end
+    b.feedbackMarks={}
+    local function mark(parent,cell,anchor,x,y,order)
+        local t=parent:CreateTexture(nil,"OVERLAY",nil,order or 0)
+        t:SetTexture(H.ui.media.."CombatMarks")
+        t:SetTexCoord(cell/8,(cell+1)/8,0,1)
+        H.ui.paint(t,"SetVertexColor",markInks[cell+1])
+        t:SetPoint(anchor,b,anchor,x,y)
+        b.feedbackMarks[#b.feedbackMarks+1]=t
+        return t
+    end
+    b.currentSpellBorder=rim(legend,"queueInk")
+    b.currentSpellBorder:SetAlpha(0)
     b.proc=layer()
-    local glow=b.proc:CreateTexture(nil,"ARTWORK")
-    glow:SetAllPoints()
-    b.procBorder=glow
-    glow:SetVertexColor(1,.69,.17); glow:SetBlendMode("ADD")
-    local spark=b.proc:CreateTexture(nil,"OVERLAY")
-    spark:SetTexture("Interface\\Cooldown\\star4"); spark:SetSize(14,14); spark:SetPoint("TOPRIGHT",4,4)
-    spark:SetVertexColor(1,.8,.3); spark:SetBlendMode("ADD")
+    local procRim=rim(b.proc,"procInk")
+    mark(b.proc,1,"TOPLEFT",1,-1)
+    b.activeGlow=layer()
+    local activeRim=rim(b.activeGlow,"queueInk")
+    mark(b.activeGlow,0,"BOTTOMLEFT",1,1)
     b.repeatFlash=layer()
-    local flash=b.repeatFlash:CreateTexture(nil,"OVERLAY")
-    b.repeatTexture=flash
-    flash:SetAllPoints(); flash:SetTexture("Interface\\Buttons\\CheckButtonHilight")
-    flash:SetVertexColor(1,.35,.16); flash:SetBlendMode("ADD")
-    -- Animate only while a visible key has a repeating attack.
+    local flash=rim(b.repeatFlash,"procInk")
+    b.keyRims={b.currentSpellBorder,procRim,flash,activeRim,b.rim}
+    mark(b.repeatFlash,2,"LEFT",0,0)
     if flash.CreateAnimationGroup then
         local group=flash:CreateAnimationGroup()
         for i=1,2 do
             local a=group:CreateAnimation("Alpha"); a:SetOrder(i); a:SetDuration(.4)
-            a:SetFromAlpha(i==1 and .15 or .95); a:SetToAlpha(i==1 and .95 or .15)
+            a:SetFromAlpha(i==1 and .5 or 1); a:SetToAlpha(i==1 and 1 or .5)
         end
         group:SetLooping("REPEAT"); b.repeatPulse=group
     end
-    b.assisted=legend:CreateTexture(nil,"OVERLAY")
-    b.assisted:SetSize(13,13); b.assisted:SetPoint("TOPLEFT",b.icon,"TOPLEFT",-2,2)
-    b.assisted:SetTexture("Interface\\Buttons\\UI-SpellbookIcon-NextPage-Up")
-    b.assisted:SetVertexColor(.4,1,.9); b.assisted:Hide()
+    b.assisted=mark(legend,3,"RIGHT",0,0); b.assisted:Hide()
+    -- On a key with several restrictions, put the most specific mark on top.
+    -- Solid-backed marks also work over spell art of the same hue.
+    b.unusableMark=mark(legend,4,"BOTTOM",0,0,1)
+    b.lowMark=mark(legend,5,"BOTTOM",0,0,2)
+    b.farMark=mark(legend,6,"BOTTOM",0,0,3)
+    b.lockoutMark=mark(legend,7,"BOTTOM",0,0,4)
+    for _,t in ipairs({b.unusableMark,b.lowMark,b.farMark,b.lockoutMark}) do t:SetAlpha(0) end
     b.castBar=CreateFrame("StatusBar",nil,legend)
     b.castBar:SetPoint("BOTTOMLEFT",b.icon,"BOTTOMLEFT",0,1)
     b.castBar:SetPoint("BOTTOMRIGHT",b.icon,"BOTTOMRIGHT",0,1)
-    b.castBar:SetHeight(3); b.castBar:EnableMouse(false)
+    b.castBar:SetHeight(4); b.castBar:EnableMouse(false)
     b.castBar:SetStatusBarTexture("Interface\\Buttons\\WHITE8X8"); b.castBar:Hide()
+    local track=b.castBar:CreateTexture(nil,"BACKGROUND")
+    track:SetAllPoints(); H.ui.paint(track,"SetColorTexture","castGround")
     b.castLabel=legend:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
-    b.castLabel:SetPoint("CENTER",b.icon); b.castLabel:SetFont(STANDARD_TEXT_FONT,9,"OUTLINE")
+    b.castLabel:SetPoint("CENTER",b.icon); b.castLabel:SetFont(STANDARD_TEXT_FONT,10,"OUTLINE")
+    b.castPlate=legend:CreateTexture(nil,"ARTWORK")
+    b.castPlate:SetPoint("TOPLEFT",b.castLabel,"TOPLEFT",-2,1)
+    b.castPlate:SetPoint("BOTTOMRIGHT",b.castLabel,"BOTTOMRIGHT",2,-1)
+    H.ui.paint(b.castPlate,"SetColorTexture","castGround"); b.castPlate:Hide()
 end
 function H.readAssisted()
     assistantSpell,nextSpell=nil,nil
@@ -104,14 +130,15 @@ function H.combatFeedback(b)
     local running=matches(id,cast,base) and cast.hasDuration and b.castBar.SetTimerDuration
     if running and b.castTrack~=cast then
         local direction=Enum.StatusBarTimerDirection
-        b.castBar:SetStatusBarColor(cast.label=="Emp" and 1 or .3,cast.label=="Emp" and .68 or .86,cast.label=="Emp" and .24 or 1)
+        H.ui.paint(b.castBar,"SetStatusBarColor",cast.label=="Emp" and "procInk" or "queueInk")
         b.castBar:SetTimerDuration(cast.duration,Enum.StatusBarInterpolation.Immediate,
             cast.label=="Ch" and direction.RemainingTime or direction.ElapsedTime)
     end
     b.castTrack=running and cast or nil
     b.castBar:SetShown(not not running)
     b.castLabel:SetText(mark)
-    if mark=="X" then b.castLabel:SetTextColor(1,.35,.28) else b.castLabel:SetTextColor(.85,1,1) end
+    b.castPlate:SetShown(mark~="")
+    H.ui.paint(b.castLabel,"SetTextColor",mark=="X" and "warningInk" or mark=="+" and "procInk" or "hudInk")
 end
 function H.onCastEvent(event,unit,guid,id,complete)
     if not H.public(unit) or unit~="player" then return end
@@ -164,7 +191,10 @@ function H.updateLockout(b,id,actionSlot)
             b.lockout:SetCooldown(info.startTime,info.duration,info.modRate)
         end
         b.lockout:SetAlphaFromBoolean(info.isActive)
-    else b.lockout:SetAlpha(0) end
+        b.lockoutMark:SetAlphaFromBoolean(info.isActive)
+    else
+        b.lockout:SetAlpha(0); b.lockoutMark:SetAlpha(0)
+    end
     b.cd:SetAlphaFromBoolean(replace,0,1)
     b.recharge:SetAlphaFromBoolean(replace,0,1)
 end
@@ -189,14 +219,22 @@ function H.updateUsability(b)
     local missing=H.public(usable) and usable==false
     local resource=H.public(low) and low==true
     b.icon:SetDesaturated(missing and not resource and not far)
-    if far then b.icon:SetVertexColor(1,.42,.38)
-    elseif resource then b.icon:SetVertexColor(.42,.58,1)
-    elseif missing then b.icon:SetVertexColor(.55,.55,.55)
-    else b.icon:SetVertexColor(1,1,1) end
+    H.ui.paint(b.icon,"SetVertexColor",far and "farTint" or resource and "lowTint" or missing and "unusableTint" or "white")
     -- Secret range and resource flags may pass directly into a native widget.
     -- Each mask has a separate draw order, so range retains highest priority.
-    if H.public(low) then b.lowMask:SetAlpha(0) else b.lowMask:SetAlphaFromBoolean(low,.35,0) end
-    if H.public(usable) then b.unusableMask:SetAlpha(0) else b.unusableMask:SetAlphaFromBoolean(usable,0,.55) end
-    if H.public(range) then b.farMask:SetAlpha(0)
-    else b.farMask:SetAlphaFromBoolean(range,0,.35) end
+    if H.public(low) then
+        b.lowMark:SetAlpha(resource and 1 or 0); b.lowMask:SetAlpha(0)
+    else
+        b.lowMark:SetAlphaFromBoolean(low); b.lowMask:SetAlphaFromBoolean(low,.35,0)
+    end
+    if H.public(usable) then
+        b.unusableMark:SetAlpha(missing and 1 or 0); b.unusableMask:SetAlpha(0)
+    else
+        b.unusableMark:SetAlphaFromBoolean(usable,0,1); b.unusableMask:SetAlphaFromBoolean(usable,0,.55)
+    end
+    if H.public(range) then
+        b.farMark:SetAlpha(far and 1 or 0); b.farMask:SetAlpha(0)
+    else
+        b.farMark:SetAlphaFromBoolean(range,0,1); b.farMask:SetAlphaFromBoolean(range,0,.35)
+    end
 end

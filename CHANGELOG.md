@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Every flavor has its own illustrated wrapper now. Watch the Buttercups fly over Thunder Bluff or see what’s brewing on Espresso Truffle. The foil rolls down to reveal your keys. Snap bars of the same flavor together and they share one big label.
+- Try a flavor or change which ends are wrapped in Settings to see the peel in the preview. Under General you can turn off animations or sound, or set the paper tear and the snap to different volumes.
+- Starting with a keyboard full of empty keys? ChocolateBars now shows what’s already on your bound Blizzard action-bar slots. Drop something new on a key when you’re ready to make it yours.
+- Queued attacks like Maul, procs, range warnings, and other combat cues now follow the shape and colors of each flavor. The gear on a single bar or a fully snapped row opens Shared defaults. If you open Settings during combat, the bar lets you know to try again afterward.
+
 ## 1.0.0
 
 - Place spells, macros, items and WoW shortcuts on a full, left-hand or right-hand keyboard for Retail and Forever.

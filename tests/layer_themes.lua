@@ -35,9 +35,16 @@ local function checkView(v,id,name,wrapped)
     local paper=wrapped and H.db.artwork
     assert(v.rollBody:IsShown()==(paper and v.layout.family=="keyboard"))
     assert(v.leftStamp:IsShown()==(paper and v.wrappedLeft and (v.layout.family=="keyboard" or v.hemPalm==true)))
+    if paper then
+        color(v.title.shadowColor,p.wrapperShadow)
+    else
+        assert(v.title.fontFile==STANDARD_TEXT_FONT)
+    end
     color(v.indicator.color,paper and p.wrapperInk or p.hudAccent)
     assert(v.headerPaper:IsShown()==paper and v.arrange.seal:IsShown()==paper)
     assert(v.settingsButton.seal:IsShown()==paper)
+    assert(v.layerDiamond:IsShown()==(paper and v.activeCaption))
+    assert(v.settingsButton.sealStock:IsShown()==paper and v.settingsButton.sealStock.tex==ui.media..p.artwork.."WrapperLabel")
     color(v.settingsButton.icon.tint,paper and p.wrapperInk or p.hudInk)
     if paper then
         assert(v.headerPaper.tex==ui.media..p.artwork.."WrapperHeaderEnds")
@@ -48,7 +55,10 @@ local function checkView(v,id,name,wrapped)
     assert(b.cap.tex==ui.media..p.artwork..cap)
     assert(b.pressedCap.tex==ui.media..(b.baked and (prefix..name.."Down") or (p.artwork..cap.."Down")))
     assert(b.iconShape==(b.depressed and H.actionFaces[p.artwork.."Down"] or H.actionFaces[p.artwork]))
-    color(b.currentSpellBorder.tint,p.hudAccent)
+    assert(b.currentSpellBorder.tex==ui.media..p.artwork.."KeyRims" and b.currentSpellBorder.allPoints==b)
+    color(b.currentSpellBorder.tint,p.queueInk); color(b.keyRims[2].tint,p.procInk)
+    color(b.assisted.tint,p.procInk); color(b.lowMark.tint,p.resourceInk); color(b.lockoutMark.tint,p.warningInk)
+    color(b.cd.swipeColor,p.cooldownSwipe); color(b.lockout.swipeColor,p.lockoutSwipe)
     color(b.legend.textColor,p.lightKeyInk)
     assert(b.legend.outline==(p.plainPrint and "" or "OUTLINE"))
 end
@@ -74,7 +84,7 @@ local held=key(base.tiles,"F")
 local snapshot,route,spellIcon=H.live,env.overrides.F.target,held.icon.tex
 env.combat=true
 inspect(2)
-assert(paper.caption:GetText()=="Wrapped" and E.styleRows.theme.source:GetText()=="From shared defaults")
+assert(paper.caption:GetText()=="Wrapped" and E.styleRows.theme.source:GetText()=="Inherited from Bar 2 (shared defaults)")
 choose(paper,"Unwrapped")
 checkView(shift,"chocolate","TypingKeysFull",false); checkView(base,"chocolate","TypingKeysFull",true)
 assert(H.db.layerWrappers[2]==false and not H.db.layerThemes[2])
@@ -97,10 +107,10 @@ checkView(base,"redvelvet","TypingKeysFull",false); checkView(shift,"ruby","Typi
 -- Either preference can match the current global setting and still be pinned.
 inspect(2); choose(flavor,"Red Velvet"); shared(flavor,"Dark Chocolate")
 checkView(shift,"redvelvet","TypingKeysFull",true)
-inspect(2); choose(flavor,"Use Bar 2")
+inspect(2); choose(flavor,"Inherit from Bar 2")
 assert(not H.db.layerThemes[2] and flavor.caption:GetText()=="Dark Chocolate")
 checkView(shift,"dark","TypingKeysFull",true)
-choose(paper,"Use Bar 2")
+choose(paper,"Inherit from Bar 2")
 assert(H.db.layerWrappers[2]==nil and paper.caption:GetText()=="Unwrapped")
 checkView(shift,"dark","TypingKeysFull",false)
 env.combat=false
@@ -119,9 +129,9 @@ for mask=0,7 do
     checkView(changing,ids[mask+1],"TypingKeysFull",wrappers[mask+1])
     assert(key(changing.tiles,"F").depressed and ui.palette.id=="dark" and H.live==snapshot and not H.pending)
 end
-choose(flavor,"Use Base bar"); ids[8]="dark"
+choose(flavor,"Inherit from Base bar"); ids[8]="dark"
 checkView(changing,"dark","TypingKeysFull",true)
-choose(paper,"Use Base bar"); wrappers[8]=nil
+choose(paper,"Inherit from Base bar"); wrappers[8]=nil
 shared(paper,"Wrapped"); checkView(changing,"dark","TypingKeysFull",true)
 env.combat=false; env.mods=0; env.downKeys.F=false
 -- The same eight choices follow the device and survive switching display modes and logging in.

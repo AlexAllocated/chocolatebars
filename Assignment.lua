@@ -33,13 +33,13 @@ local function macro(id)
     if name and H.macro(name) then return {kind="macro",id=name} end
     return nil,"Give the macro a unique name before assigning it."
 end
-local function slotAction(slot)
+function H.slotAssignment(slot)
     if not positive(slot) or not GetActionInfo then return end
     local ok,kind,id=pcall(GetActionInfo,slot)
-    if not ok then return end
+    if not ok or not H.public(kind) or not H.public(id) then return end
     if kind=="macro" then
         local text=C_ActionBar and C_ActionBar.GetActionText and C_ActionBar.GetActionText(slot)
-        return macro(text or id)
+        return macro(H.public(text) and text or id)
     end
     if kind=="spell" then id=H.nativeSpellID(slot) end
     local collection=H.collectionAction(kind,id)
@@ -49,7 +49,7 @@ end
 local function cursorAction(cursor)
     local collection=H.collectionAction(cursor.kind,cursor.id)
     if collection then return collection end
-    if cursor.kind=="action" then return slotAction(cursor.id) end
+    if cursor.kind=="action" then return H.slotAssignment(cursor.id) end
     if cursor.kind=="macro" then return macro(cursor.id) end
     if cursor.kind=="item" and positive(cursor.id) then return {kind="item",id=cursor.id} end
     if cursor.kind=="spell" then
@@ -191,11 +191,35 @@ local function carryReplacement(control,layer,stance,previous)
     return true,notice
 end
 
+-- Resolve the source again at drop time. A page, binding or macro may have
+-- changed since pickup. Never put the transient slot number in saved mappings.
+function H.linkedCell(id,layer,stance)
+    local layout,inputs,saved=H.current()
+    inputs=H.effectiveInputs(layout,inputs,saved)
+    local record=H.resolveRecords(layout,inputs,saved)[id]
+    local action=H.displayCellAction(record,layer,stance)
+    if not action or action.kind~="native" then return end
+    local command=H.cellBinding(record,layer)
+    if select(2,H.nativeShortcut(inputs[id],layer))==command then return action,command end
+end
+function H.unbindLinkedCell(id,layer,stance)
+    if not H.linkedCell(id,layer,stance) then return nil,"This key no longer links to a WoW action slot." end
+    return H.commitAssignments({{id,layer}},function() return true end)
+end
+
 function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance)
     fromStance=fromLayer==1 and fromStance or 0
     toStance=toLayer==1 and toStance or 0
     if from==to and fromLayer==toLayer and fromStance==toStance then return true,"Saved." end
     local _,_,records=H.current()
+    local linked
+    if not H.cellAction(records[from],fromLayer,fromStance) then
+        local slot=H.linkedCell(from,fromLayer,fromStance)
+        if slot then
+            linked=H.slotAssignment(slot.id)
+            if not linked then return nil,"This WoW action can be used from its slot but cannot be saved as a ChocolateBars mapping." end
+        end
+    end
     local previous=kind=="swap" and H.savedCellValue(records[to],toLayer,toStance)
     if previous then
         if InCombatLockdown() then return nil,"Swap abilities after combat." end
@@ -203,7 +227,7 @@ function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance)
     end
     local cells={{to,toLayer,new=true}}
     if kind~="copy" then cells[#cells+1]={from,fromLayer} end
-    local ok,why=H.commitAssignments(cells,function() return H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance) end)
+    local ok,why=H.commitAssignments(cells,function() return H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked) end)
     if ok and previous then return carryReplacement(to,toLayer,toStance,previous) end
     return ok,why
 end
@@ -334,12 +358,12 @@ function H.receiveCursor(control,layer,stance)
     end
     local action,reason=cursorAction(cursor)
     local supported=cursor.kind=="action" or cursor.kind=="spell" or cursor.kind=="item" or cursor.kind=="macro" or H.collectionTypes[cursor.kind]
-    if not action and source and source.copy and supported then action=slotAction(source.slot) end
+    if not action and source and source.copy and supported then action=H.slotAssignment(source.slot) end
     if not action and not (source and supported and not source.copy) then
         return nil,reason or "This action cannot be copied. Choose a learned spell in the editor."
     end
     if source and not source.copy then
-        local existing=slotAction(source.slot)
+        local existing=H.slotAssignment(source.slot)
         local occupied=C_ActionBar.HasAction(source.slot)
         if occupied and not (action and existing and existing.kind==action.kind and existing.id==action.id) then
             return nil,"The source slot changed. Return the carried action to your bar."
@@ -347,7 +371,7 @@ function H.receiveCursor(control,layer,stance)
             -- Restore only the emptied slot that supplied this exact cursor payload.
             if not PlaceAction then return nil,"Return the action to your bar and use Choose Mapping." end
             PlaceAction(source.slot)
-            existing=slotAction(source.slot)
+            existing=H.slotAssignment(source.slot)
             if GetCursorInfo() or not existing or (action and action.kind~=existing.kind) then
                 return nil,"Could not confirm the source action. Choose the spell from the editor."
             end

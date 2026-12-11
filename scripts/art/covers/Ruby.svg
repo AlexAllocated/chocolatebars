@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="400" viewBox="0 0 1000 400">
+<title>GEM! Ruby Chocolate | The Four Cs</title>
+<desc>A jeweler opens a little velvet box to present a rose-colored chocolate cut like a ruby, nested in a gold bonbon cup. On the grading certificate, the last of the four Cs has been amended in pink ink from carat to chocolate.</desc>
+<defs>
+ <linearGradient id="silk" x1=".06" y1="0" x2=".89" y2="1"><stop stop-color="#9c667d"/><stop offset=".25" stop-color="#85526c"/><stop offset=".54" stop-color="#664058"/><stop offset=".83" stop-color="#78455f"/><stop offset="1" stop-color="#a0617c"/></linearGradient>
+ <linearGradient id="suede" x2=".38" y2="1"><stop stop-color="#463244"/><stop offset=".34" stop-color="#603848"/><stop offset=".72" stop-color="#824559"/><stop offset="1" stop-color="#9a5865"/></linearGradient>
+ <linearGradient id="case" x1=".08" y1="0" x2=".85" y2="1"><stop stop-color="#cb8293"/><stop offset=".3" stop-color="#b56a80"/><stop offset=".74" stop-color="#a05c73"/><stop offset="1" stop-color="#77475e"/></linearGradient>
+ <linearGradient id="trim" x1=".05" y1="0" x2=".82" y2="1"><stop stop-color="#fce7c2"/><stop offset=".19" stop-color="#d5ad89"/><stop offset=".46" stop-color="#b98c77"/><stop offset=".70" stop-color="#ecd1a8"/><stop offset=".85" stop-color="#ffdfad"/><stop offset="1" stop-color="#b78b78"/></linearGradient>
+ <linearGradient id="bed" x1=".12" y1="0" x2=".48" y2="1"><stop stop-color="#d99ca8"/><stop offset=".27" stop-color="#dda7ac"/><stop offset=".68" stop-color="#ba8698"/><stop offset="1" stop-color="#a77387"/></linearGradient>
+ <linearGradient id="foil" x1="0" y1=".1" x2=".98" y2=".8"><stop stop-color="#bc8c67"/><stop offset=".16" stop-color="#ffdda3"/><stop offset=".34" stop-color="#d59e6b"/><stop offset=".49" stop-color="#f6d09a"/><stop offset=".71" stop-color="#d5a57e"/><stop offset=".9" stop-color="#f8d59c"/><stop offset="1" stop-color="#b58267"/></linearGradient>
+ <linearGradient id="rubyA" x1=".16" y1="0" x2=".91" y2="1"><stop stop-color="#ffbfbd"/><stop offset=".42" stop-color="#f4a0aa"/><stop offset=".72" stop-color="#df8394"/><stop offset="1" stop-color="#c16d85"/></linearGradient>
+ <linearGradient id="rubyB" x2=".68" y2="1"><stop stop-color="#ef96a4"/><stop offset=".46" stop-color="#de8295"/><stop offset="1" stop-color="#b95d79"/></linearGradient>
+ <linearGradient id="ink" x2=".16" y2="1"><stop stop-color="#fff0dd"/><stop offset=".42" stop-color="#ffdfcf"/><stop offset=".8" stop-color="#f0b8bd"/><stop offset="1" stop-color="#e29ca7"/></linearGradient>
+ <linearGradient id="card" x1="0" y1="0" x2=".83" y2="1"><stop stop-color="#fff0d9"/><stop offset=".51" stop-color="#f8dfc5"/><stop offset="1" stop-color="#edc9b5"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".08" stop-color="white"/><stop offset=".92" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <mask id="fader"><rect x="48" y="62" width="754" height="288" fill="url(#fade)"/></mask>
+ <clipPath id="field"><path d="M48 112q110 -38 238 -22q100 13 199 -2q141 -20 308 2l9 214q-95 34 -204 24q-120 -8 -227 5q-159 21 -321 -.5z"/></clipPath>
+ <path id="glint" d="M0 -12Q1 -2 8 0Q1 1 0 12Q-1 2 -8 0Q-1 -1 0 -12Z"/>
+ <!-- Small pinched serifs, wide bowls, and a cut-stone point below the exclamation. -->
+ <g id="gem" fill-rule="evenodd" stroke-linejoin="round">
+  <path d="M78 2l-1 25h-5Q65 7 47 7Q21 7 20 42Q19 72 46 75Q57 76 65 69V48l-13 -2 0 -5h42v5l-10 2v26Q64 84 45 84Q4 84 1 48Q-2 9 34 1Q52 -4 68 4l6 -2z"/>
+  <path d="M99 3l74 -1 2 24h-5q-5 -13 -12 -16l-28 -1v27l24 -1 3 -7h5l-1 25h-5l-2 -9 -24 -1v32l29 -1q9 -2 15 -19h5l-3 27 -78 1v-5l11 -3V11l-10 -3z"/>
+  <path d="M186 3l27 -1 31 52 29 -53 26 -.6v5l-10 3 1 65 11 3v5l-42 1v-5l11 -3 -.5 -50 -30 54 -3 .5 -31 -53 0 48 11 3v5l-32 1v-5l10 -3V12l-9 -4z"/>
+  <path d="M315 2q3 -7 11 -6q9 0 10 8l-9 50 -7 1zM313 71l11 -12 12 11 -11 13z"/>
+ </g>
+ <g id="tick"><path d="M-6 0l4 4 10 -11" fill="none" stroke="#916975" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+</defs>
+<g data-ink="field" mask="url(#fader)" clip-path="url(#field)">
+ <rect x="46" y="62" width="761" height="290" fill="url(#silk)"/>
+ <!-- Woven folds disappear into the original mulberry sleeve at the torn edges. -->
+ <path d="M40 275q128 -35 240 -12q45 11 111 3q-68 20 -160 12q-98 -9 -189 21z" fill="#623c56" opacity=".7"/>
+ <path d="M53 312q105 -30 200 -17q69 10 140 .5q-65 18 -156 9q-96 -10 -179 14z" fill="#ac7286" opacity=".64"/>
+ <path d="M91 107q143 -21 255 -1m-241 9q85 -11 161 -10m163 -12q66 -9 117 -8m194 228l48 -11" fill="none" stroke="#c18b9b" opacity=".42" stroke-width="1.7"/>
+</g>
+<!-- Independent masthead stamped directly on the silk, without an armor or inventory frame. -->
+<g data-ink="brand" transform="rotate(-2 594 141)">
+ <g transform="translate(460 95) scale(.9 .81)">
+  <use xlink:href="#gem" transform="translate(1.8 4.1)" fill="#a76b80" stroke="#462f44" stroke-width="4.3"/>
+  <use xlink:href="#gem" fill="url(#ink)" stroke="#653d55" stroke-width="1.6"/>
+ </g>
+ <text x="607" y="184" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="16.4" letter-spacing="3" fill="#ffe4cb">RUBY CHOCOLATE</text>
+ <g fill="none" stroke="#d4a698" stroke-width="1.4"><path d="M462 177h30m233 0h26"/></g>
+</g>
+<!-- Rose velvet box. The rear half is upright. The front half lies obliquely on the cloth. -->
+<g data-ink="scene" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M89 258q75 -34 166 -30q83 0 146 26q17 6 7 13q-55 29 -139 39q-91 11 -162 -19q-32 -14 -18 -29z" fill="#473246" opacity=".62"/>
+ <path d="M108 121q-3 -19 20 -23l188 -15q19 -2 26 12l36 89q6 15 -13 19l-190 29q-19 4 -26 -11z" fill="url(#case)" stroke="#693d57" stroke-width="3.15"/>
+ <path d="M116 120q-2 -12 13 -15l184 -15q17 -2 22 12l34 81q4 10 -10 14l-184 27q-14 2 -19 -10z" fill="url(#trim)" stroke="#9c657a" stroke-width="1.55"/>
+ <path d="M122 119q-1 -10 10 -12l177 -14q15 -1 20 10l32 77q5 9 -5 11l-182 27q-10 1 -15 -10z" fill="url(#suede)" stroke="#775060" stroke-width="1.7"/>
+ <path d="M129 119q0 -6 8 -7l173 -14q9 -1 13 5m18 51l12 28 -34 5m-163 -1l9 22" fill="none" stroke="#b37882" stroke-width="1.35"/>
+ <path d="M152 141q23 -18 55 -25m87 61q20 -2 36 -9" fill="none" stroke="#9d606e" opacity=".7" stroke-width="1.75"/>
+ <!-- Hinge visible in the narrow join behind the cup. -->
+ <path d="M177 217l34 -5 2 5 -34 6zm147 -22l28 -4 2 5 -30 5z" fill="url(#trim)" stroke="#735a65" stroke-width="1.2"/>
+ <path d="M98 227l224 -38 67 32 2 39q1 11 -13 15l-182 40q-14 3 -25 -2l-72 -34q-11 -5 -11 -14l-.5 -29q1 -6 10.5 -9z" fill="url(#case)" stroke="#684457" stroke-width="2.85"/>
+ <path d="M88 238l86 39q13 6 27 3l187 -42 1.5 23q-.6 10 -12 14l-183 40q-13 3 -25 -2l-72 -34q-10 -4 -11 -13z" fill="#9f667c"/>
+ <path d="M93 265l80 38q11 5 22 3l190 -44m-290 10l77 37q9 4 19 2" fill="none" stroke="#c98c9a" stroke-width="1.6"/>
+ <path d="M97 228l220 -38q8 -1 15 2l51 25q14 6 6 13l-189 44q-12 2 -22 -2l-86 -34q-5 -5 5 -10z" fill="url(#trim)" stroke="#9a7781" stroke-width="1.8"/>
+ <path d="M106 228l211 -34q7 -.8 12 1.2l48 24q6 4 -3 6l-176 40q-9 2 -17 -1l-76 -29q-6 -4 1 -7z" fill="url(#bed)" stroke="#8b6177" stroke-width="1.55"/>
+ <path d="M108 230l68 27m154 -54l31 15m-166 42l30 -6" fill="none" stroke="#f1c4c0" stroke-width="1.7"/>
+ <path d="M268 259l17 -3q5 -.7 6 3l1.5 8q0 4 -3.5 4.8l-17 3.7q-3 .5 -4 -2.4l-2 -10q-.6 -2.6 2 -4z" fill="url(#trim)" stroke="#825e6e" stroke-width="1.5"/>
+ <path d="M274 261l9 -2 2 5 -10 2z" fill="#976f74"/>
+ <!-- Crimped gold confectioner's cup. Deep folded pleats grow narrower toward the center of the tray. -->
+ <ellipse cx="242" cy="226" rx="76" ry="17.5" fill="#8f6373" opacity=".62"/>
+ <path d="M167 198l7 -7 9 3 7 -7 10 3 9 -6 10 3 10 -7 9 4 11 -6 10 5 12 -4 8 4 10 -2 7 5 9 .5 5 6 9 2 -8 25q-5 14 -23 19q-46 14 -81 4q-19 -4 -27 -17z" fill="url(#foil)" stroke="#9e7964" stroke-width="2.1"/>
+ <g fill="#b88363"><path d="M168 198l10 1 11 28 -7 -4zM186 198l6 -7 8 41 -6 -3zM208 192l6 2 6 43 -5 -1zM229 190l7 1 3 49 -5 -.6zM252 190l7 -3 -2 52 -5 1zM278 191l6 2 -9 41 -6 2zM297 196l6 1 -12 29 -5 3z"/></g>
+ <path d="M181 201l6 18m15 -18l5 26m16 -29l4 31m18 -30v34m22 -36l-3 34m21 -32l-6 26" fill="none" stroke="#ffe0a3" stroke-width="1.55"/>
+ <!-- Rose-cut bonbon in the gold cup. -->
+ <g id="ruby-bonbon" transform="translate(246 182) rotate(-7)" stroke-linejoin="round">
+  <defs>
+   <linearGradient id="ruby-table" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#ffc0c1"/><stop offset=".38" stop-color="#ed8b9e"/><stop offset="1" stop-color="#ca5678"/></linearGradient>
+   <linearGradient id="ruby-center" x1=".15" y1="0" x2=".83" y2="1"><stop stop-color="#f392a4"/><stop offset=".55" stop-color="#d96585"/><stop offset="1" stop-color="#a74969"/></linearGradient>
+   <linearGradient id="ruby-right" x1="0" y1="0" x2=".85" y2=".95"><stop stop-color="#bc5574"/><stop offset="1" stop-color="#783b58"/></linearGradient>
+   <linearGradient id="ruby-rim"><stop stop-color="#ffd9c8"/><stop offset=".23" stop-color="#ee9ba9"/><stop offset=".52" stop-color="#ffe4d0"/><stop offset=".78" stop-color="#ec98a5"/><stop offset="1" stop-color="#a54e70"/></linearGradient>
+  </defs>
+  <ellipse cx="0" cy="43" rx="33" ry="3.8" fill="#865363" opacity=".34"/>
+  <polygon points="-71,-6 -55,-30 -26,-42 26,-42 54,-30 71,-6 71,-3.4 2,48 -71,-3.4" fill="#9d4e69" stroke="#73384f" stroke-width="2.55"/>
+  <polygon points="-71,-6 -55,-30 -32,-31 -42,-23" fill="#f89fb0" stroke="#f89fb0" stroke-width=".42"/>
+  <polygon points="-55,-30 -26,-42 -18,-35 -32,-31" fill="#ffe0ce" stroke="#ffe0ce" stroke-width=".42"/>
+  <polygon points="-26,-42 26,-42 19,-35 -18,-35" fill="#f6acb2" stroke="#f6acb2" stroke-width=".42"/>
+  <polygon points="26,-42 54,-30 34,-31 19,-35" fill="#d77993" stroke="#d77993" stroke-width=".42"/>
+  <polygon points="54,-30 71,-6 42,-23 34,-31" fill="#b95678" stroke="#b95678" stroke-width=".42"/>
+  <polygon points="71,-6 47,1 29,-18 42,-23" fill="#da7192" stroke="#da7192" stroke-width=".42"/>
+  <polygon points="47,1 17,4 13,-16 29,-18" fill="#b95274" stroke="#b95274" stroke-width=".42"/>
+  <polygon points="17,4 -16,4 -13,-16 13,-16" fill="#f59bb0" stroke="#f59bb0" stroke-width=".42"/>
+  <polygon points="-16,4 -47,1 -30,-18 -13,-16" fill="#d56c88" stroke="#d56c88" stroke-width=".42"/>
+  <polygon points="-47,1 -71,-6 -42,-23 -30,-18" fill="#f8a5b4" stroke="#f8a5b4" stroke-width=".42"/>
+  <polygon points="-71,-6 -55,-30 -42,-23" fill="#ffe1d1" stroke="#ffe1d1" stroke-width=".42"/>
+  <polygon points="26,-42 54,-30 34,-31" fill="#f3a2af" stroke="#f3a2af" stroke-width=".42"/>
+  <polygon points="54,-30 71,-6 42,-23" fill="#da8098" stroke="#da8098" stroke-width=".42"/>
+  <polygon points="47,1 17,4 29,-18" fill="#ef859f" stroke="#ef859f" stroke-width=".42"/>
+  <polygon points="-16,4 -47,1 -13,-16" fill="#ffb7bd" stroke="#ffb7bd" stroke-width=".42"/>
+  <polygon points="-42,-23 -32,-31 -18,-35 19,-35 34,-31 42,-23 29,-18 13,-16 -13,-16 -30,-18" fill="url(#ruby-table)" stroke="url(#ruby-table)" stroke-width=".42"/>
+  <polygon points="-71,-3.4 -47,3.6 2,48" fill="#c76885" stroke="#c76885" stroke-width=".42"/>
+  <polygon points="-47,3.6 -16,6.6 2,48" fill="#e3839b" stroke="#e3839b" stroke-width=".42"/>
+  <polygon points="-16,6.6 17,6.6 2,48" fill="url(#ruby-center)" stroke="url(#ruby-center)" stroke-width=".42"/>
+  <polygon points="17,6.6 47,3.6 2,48" fill="#bd577a" stroke="#bd577a" stroke-width=".42"/>
+  <polygon points="47,3.6 71,-3.4 2,48" fill="url(#ruby-right)" stroke="url(#ruby-right)" stroke-width=".42"/>
+  <polygon points="-71,-6 -47,1 -16,4 17,4 47,1 71,-6 71,-3.4 47,3.6 17,6.6 -16,6.6 -47,3.6 -71,-3.4" fill="url(#ruby-rim)" stroke="url(#ruby-rim)" stroke-width=".42"/>
+  <path d="M-35 -30l16 -7 33 .1" fill="none" stroke="#ffe1d0" stroke-width="1.5"/>
+  <path d="M-46 4l17 15m15 -12 6.5 17" fill="none" stroke="#ffbac0" stroke-width="1.05" opacity=".8"/>
+  <use xlink:href="#glint" transform="translate(-52 -29) scale(.7)" fill="#fff5dc"/>
+ </g>
+</g>
+<!-- The grading card and the correction are part of the illustration. -->
+<g data-ink="caption" transform="translate(422 207) rotate(-3)" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M4 1l330 -2 10 9 1 99 -9 10 -333 2 -8 -8 -1 -99z" fill="#4e344d" opacity=".56" transform="translate(2 5)"/>
+ <path d="M4 1l330 -2 10 9 1 99 -9 10 -333 2 -8 -8 -1 -99z" fill="url(#card)" stroke="#936378" stroke-width="1.8"/>
+ <path d="M4 11l5 -5 319 -1 9 7 1 91 -6 8 -325 2 -6 -7z" fill="none" stroke="#c49194" stroke-width="1.25"/>
+ <g fill="none" stroke="#bb9188" stroke-width="1.15"><path d="M14 27h52M262 26.5h61M17 42h308"/><path d="M12 24l3 -2 3 2 -3 2zM321 24l3 -2 3 2 -3 2z" fill="#bf9490" stroke="none"/></g>
+ <text x="169" y="33.8" text-anchor="middle" font-family="DejaVu Serif" font-weight="bold" font-size="24" fill="#6a4056">The Four Cs</text>
+ <g fill="#5f4655" font-family="DejaVu Serif" font-size="19.4">
+  <text x="42" y="68">Cut</text><text x="162" y="68">Color</text>
+  <text x="42" y="98">Clarity</text><text x="162" y="98" fill="#977e83">Carat</text>
+ </g>
+ <g><use xlink:href="#tick" transform="translate(27 61)"/><use xlink:href="#tick" transform="translate(147 61)"/><use xlink:href="#tick" transform="translate(27 90)"/><use xlink:href="#tick" transform="translate(147 90)"/></g>
+ <path d="M160 94q19 -7 52 -9m-45 12q19 -5 37 -7" fill="none" stroke="#b14867" stroke-width="2"/>
+ <g transform="rotate(-6 274 94)">
+  <text x="227" y="96" font-family="Liberation Serif" font-style="italic" font-weight="bold" font-size="21" fill="#a33760">Chocolate</text>
+  <path d="M231 100q34 -2 73 -1" stroke="#c88192" stroke-width="1.2" fill="none"/>
+ </g>
+ <!-- The two fine rules separate the little cells of the report. -->
+ <path d="M18 74h296m-188 -28v58" fill="none" stroke="#cc9e99" stroke-width=".85" opacity=".65"/>
+</g>
+<!-- A small gilded dessert fork and a sample on the cloth. -->
+<g data-ink="scene" transform="translate(310 303) rotate(8)" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M0 3l26 .6q10 .4 15 5q5 3 11 3l31 -1q8 -.4 11 -3q2 -3 5 -.6q4 3 3 6q-1 4 -8 4l-44 -2q-9 -.4 -16 -5q-5 -4 -15 -4L0 5z" fill="url(#trim)" stroke="#806273" stroke-width="1.35"/>
+ <path d="M25 4l-28 -9m30 10l-30 -7m27 8l-29 -4" fill="none" stroke="#c8ac9b" stroke-width="2.05"/>
+ <path d="M53 12l35 -.1" fill="none" stroke="#f7dfbc" stroke-width="1"/>
+ <path d="M-18 -9l11 -5 11 4 .6 8 -11 4 -12 -4z" fill="#e498a5" stroke="#965f76" stroke-width="1.4"/>
+ <path d="M-18 -9l12 -4 10 3 -12 3z" fill="#f7b4b8"/>
+</g>
+</svg>

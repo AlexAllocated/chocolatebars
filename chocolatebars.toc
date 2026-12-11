@@ -19,6 +19,7 @@ Libs/libchev/SelfTests.lua
 Layouts.lua
 BindingIcons.lua
 Movement.lua
+Sounds.lua
 Model.lua
 Loadouts.lua
 Collections.lua
@@ -34,6 +35,8 @@ EditMode.lua
 Arrange.lua
 KeyFeedback.lua
 ActionFaces.lua
+PeelPaper.lua
+WrapperPeel.lua
 HUD.lua
 Editor.lua
 Picker.lua

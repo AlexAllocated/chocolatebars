@@ -644,6 +644,22 @@ def keyboard_perimeter(keys, margin):
         right.extend([(outer_right,top),(outer_right,base)])
     return [left[0],*right,*reversed(left[1:])]
 
+def depress_key(obj,depth=.21,travel=.065):
+    if obj.data.shape_keys:
+        obj.data.shape_keys.key_blocks[1].value=1
+        depth=.135
+        if flavor=="Espresso":
+            # Keep the crema above the deck and within the cropped hit area.
+            depth,travel=.050,.034
+    if flavor=="Pretzel":
+        # Seat the bite in the mold without burying the shallow toasted corner.
+        depth=min(depth,.095)
+        travel=min(travel,.045)
+    if flavor in ("Coconut","Brownie","Macadamia"): depth=min(depth,.095)
+    obj.location.z-=depth
+    obj.location.y-=travel
+
+
 def build(name,w,h,keys):
     sc=scene(name,w,h)
     strokes=[]
@@ -823,19 +839,7 @@ def build(name,w,h,keys):
         # Bake the same camera and stationary housing at the bottom of the stroke.
         # The HUD samples only the rectangle of each held control.
         for obj,depth,travel in strokes:
-            if obj.data.shape_keys:
-                obj.data.shape_keys.key_blocks[1].value=1
-                depth=.135
-                if flavor=="Espresso":
-                    # Keep the crema above the deck and within the cropped hit area.
-                    depth,travel=.050,.034
-            if flavor=="Pretzel":
-                # Seat the bite in the mold without burying the shallow toasted corner.
-                depth=min(depth,.095)
-                travel=min(travel,.045)
-            if flavor in ("Coconut","Brownie","Macadamia"): depth=min(depth,.095)
-            obj.location.z-=depth
-            obj.location.y-=travel
+            depress_key(obj,depth,travel)
         pressed_tint=.78
         for surface in (*faces.values(),mods,rubber):
             base=surface.node_tree.nodes.get("Principled BSDF").inputs["Base Color"]
@@ -849,11 +853,36 @@ def build(name,w,h,keys):
         sc.render.filepath=str(OUT/(name+"Down.png"))
         bpy.ops.render.render(write_still=True)
 
+def visible_key_faces(cap,w,h):
+    # Project the beveled mesh from the keyboard camera. The slab hides the
+    # lower rings on the downstroke, even though they remain part of the mesh.
+    bpy.context.view_layer.update()
+    key=cap.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    vertices=[key.matrix_world @ vertex.co for vertex in key.data.vertices]
+    faces=[]
+    deck_z=.27  # Both keyboard slabs rise from -.11 by .38.
+    for polygon in key.data.polygons:
+        points=[vertices[i] for i in polygon.vertices]
+        clipped=[]
+        previous=points[-1]
+        for point in points:
+            if (point.z>=deck_z)!=(previous.z>=deck_z):
+                t=(deck_z-previous.z)/(point.z-previous.z)
+                clipped.append(previous.lerp(point,t))
+            if point.z>=deck_z:
+                clipped.append(point)
+            previous=point
+        if len(clipped)>=3:
+            faces.append([(round(p.x/w,6),round(-p.y/h,6)) for p in clipped])
+    return faces
+
+
 if args[3:]==["key-faces"]:
     # The plan camera looks straight down. Project the same mesh polygon that
     # forms the key's flat top, including any shape key used on the downstroke.
     _,_,_,kw,kh=layouts["ansi"][2][0]
     forms={}
+    outlines={}
     for flavor in recipes:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         surfaces=[material(name,(.3,.2,.1),0,.5) for name in ("face","edge","filling")]
@@ -864,7 +893,11 @@ if args[3:]==["key-faces"]:
         forms[flavor]=projected(cap.data.vertices)
         if cap.data.shape_keys:
             forms[flavor+"Down"]=projected(cap.data.shape_keys.key_blocks[1].data)
+        up=visible_key_faces(cap,kw,kh)
+        depress_key(cap)
+        outlines[flavor]=[up,visible_key_faces(cap,kw,kh)]
     (OUT/"faces.json").write_text(json.dumps(forms))
+    (OUT/"outlines.json").write_text(json.dumps(outlines,separators=(",",":")))
 else:
     devices={**layouts,"Palm":(8.15,8.92,[])}
     for name in (args[3:] or devices):

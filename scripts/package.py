@@ -11,7 +11,8 @@ def keyboard_art(path):
     return "Tartarus" not in path.stem and not path.stem.endswith(("PadKey", "PadKeyDown", "Roller", "RollerDown"))
 
 files = [toc, *(root / line for line in lines if line and not line.startswith("#")),
-         *sorted(p for p in (root / "Media").glob("*.tga") if keyboard_art(p)), *sorted((root / "Media").glob("*.ogg")), root / "README.md", root / "LICENSE",
+         *sorted(p for p in (root / "Media").glob("*.tga") if keyboard_art(p)), *sorted(p for p in (root / "Media").glob("*.blp") if not p.stem.startswith("PeelMask")), *sorted((root / "Media").glob("*.ogg")), root / "README.md", root / "LICENSE",
+         *sorted((root / "Media/Fonts").glob("*.ttf")), *sorted((root / "Media/Fonts").glob("*-LICENSE.txt")),
          root / "Libs/libchev/LICENSE", root / "Libs/libchev/manifest.json",
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
 dest = root / "dist" / f"ChocolateBars-{version}.zip"

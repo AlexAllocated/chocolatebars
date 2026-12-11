@@ -3,6 +3,7 @@ local ui = H.ui
 local unit = 36
 local hotkeyFace = NumberFontNormalSmallGray:GetFont()
 local views = {}
+local hudPeeling=false
 local allTiles={}
 local countdownFonts={}
 local countdownSetting="countdownForCooldowns"
@@ -40,7 +41,7 @@ function H.makeTile(parent,secure)
     b.cap=face:CreateTexture(nil,"BACKGROUND")
     b.cap:SetAllPoints()
     b.rim=face:CreateTexture(nil,"BORDER")
-    b.rim:SetAllPoints(); b.rim:SetTexture(media.."KeyRim")
+    b.rim:SetAllPoints(b)
     ui.paint(b.rim,"SetVertexColor","hudAccent")
     b.rim:Hide()
     b.arrow=face:CreateTexture(nil,"ARTWORK"); b.arrow:SetTexture(media.."Directions"); b.arrow:Hide()
@@ -53,13 +54,16 @@ function H.makeTile(parent,secure)
         local cd = CreateFrame("Cooldown",nil,face,"CooldownFrameTemplate")
         cd:SetAllPoints(b.icon)
         cd:EnableMouse(false)
-        cd:SetDrawEdge(false)
+        cd:SetDrawEdge(true)
+        if cd.SetEdgeColor then
+            ui.paint(cd,"SetEdgeColor",field=="lockout" and "warningInk" or field=="recharge" and "procInk" or "queueInk")
+        end
         if field=="recharge" then
             cd:SetDrawSwipe(false)
-            cd:SetDrawEdge(true)
             cd:SetHideCountdownNumbers(true)
         else
             cd:SetHideCountdownNumbers(CVarCallbackRegistry:GetCVarValueBool(countdownSetting)~=true)
+            ui.paint(cd,"SetSwipeColor",field=="lockout" and "lockoutSwipe" or "cooldownSwipe")
         end
         if field=="lockout" then
             cd:SetFrameLevel(b.recharge:GetFrameLevel()+1)
@@ -74,43 +78,31 @@ function H.makeTile(parent,secure)
     b.pressedCap:Hide()
     b.depressed=false
     H.watchKeyClicks(b,b)
-    b.activeGlow=legend:CreateTexture(nil,"BACKGROUND",nil,-2)
-    b.activeGlow:SetAllPoints(b.icon)
-    b.activeGlow:SetTexture("Interface\\Buttons\\CheckButtonHilight")
-    b.activeGlow:SetBlendMode("ADD")
-    b.activeGlow:SetAlpha(0)
-    b.currentSpellBorder=legend:CreateTexture(nil,"BACKGROUND",nil,-1)
-    b.currentSpellBorder:SetAllPoints(b.icon)
-    ui.paint(b.currentSpellBorder,"SetVertexColor","hudAccent")
-    b.currentSpellBorder:SetAlpha(0)
     H.addCombatFeedback(b,legend)
+    local maskInks={"unusableTint","lowTint","farTint"}
     for i,mask in ipairs({"unusableMask","lowMask","farMask"}) do
         local t=face:CreateTexture(nil,"ARTWORK",nil,i)
         t:SetAllPoints(b.icon); t:SetAlpha(0)
-        if i==1 then t:SetColorTexture(.2,.2,.2) elseif i==2 then t:SetColorTexture(.1,.3,.9) else t:SetColorTexture(1,.1,.05) end
+        ui.paint(t,"SetColorTexture",maskInks[i])
         b[mask]=t
     end
-    local function maskArt(parent,...)
-        local mask=parent:CreateMaskTexture()
-        mask:SetAllPoints(b.icon)
-        for i=1,select("#",...) do
-            local region=select(i,...)
-            region:AddMaskTexture(mask)
-        end
-        return mask
+    b.actionMask=face:CreateMaskTexture()
+    b.actionMask:SetAllPoints(b.icon)
+    for _,region in ipairs({b.icon,b.arrow,b.unusableMask,b.lowMask,b.farMask}) do
+        region:AddMaskTexture(b.actionMask)
     end
-    b.actionMasks={
-        maskArt(face,b.icon,b.arrow,b.unusableMask,b.lowMask,b.farMask),
-        maskArt(legend,b.activeGlow),
-        maskArt(b.repeatFlash,b.repeatTexture),
-    }
     b.legend = font(legend,11,"CENTER",0,1)
     b.legendPlate=legend:CreateTexture(nil,"BACKGROUND")
     b.legendPlate:SetPoint("CENTER")
     ui.paint(b.legendPlate,"SetColorTexture","plate")
     b.count = font(legend,11,"BOTTOMRIGHT",-2,2)
     b.symbol = font(legend,12,"CENTER",0,2)
-    b:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square","ADD")
+    local hover=face:CreateTexture(nil,"BORDER",nil,-1)
+    hover:SetAllPoints(b); ui.paint(hover,"SetVertexColor","hudInk"); hover:SetAlpha(.8); hover:Hide()
+    b.keyRims[6]=hover
+    b:HookScript("OnEnter",function() hover:Show() end)
+    b:HookScript("OnLeave",function() hover:Hide() end)
+    b:HookScript("OnHide",function() hover:Hide() end)
     allTiles[#allTiles+1]=b
     return b
 end
@@ -131,16 +123,24 @@ end
 -- Icons, cooldowns and feedback all follow the top polygon of the same mold.
 local function fitActionFace(b)
     if not b.keyExtent then return end
-    local flavor=ui.paletteFor(b).artwork
+    local palette=ui.paletteFor(b)
+    local flavor=palette.artwork
+    if b.rimFlavor~=flavor or b.rimPressed~=b.depressed then
+        local v=b.depressed and .5 or 0
+        for index,rim in ipairs(b.keyRims) do
+            if b.rimFlavor~=flavor then rim:SetTexture(media..flavor.."KeyRims") end
+            local u=math.min(index-1,4)/8 -- Selection and hover share the fifth cell.
+            rim:SetTexCoord(u,u+.125,v,v+.5)
+        end
+        b.rimFlavor,b.rimPressed=flavor,b.depressed
+    end
     local shape=b.depressed and H.actionFaces[flavor.."Down"] or H.actionFaces[flavor]
     if shape==b.iconShape and b.iconExtent==b.keyExtent then return end
     if not b.iconShape or b.iconShape.texture~=shape.texture then
         local path=media..shape.texture
-        for _,mask in ipairs(b.actionMasks) do mask:SetTexture(path,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE") end
-        b.cd:SetSwipeTexture(path,0,0,0,.8)
-        b.lockout:SetSwipeTexture(path,.62,.04,.03,.8)
-        b.currentSpellBorder:SetTexture(path.."Border")
-        b.procBorder:SetTexture(path.."Border")
+        b.actionMask:SetTexture(path,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+        b.cd:SetSwipeTexture(path,unpack(palette.cooldownSwipe))
+        b.lockout:SetSwipeTexture(path,unpack(palette.lockoutSwipe))
     end
     b.iconShape,b.iconExtent=shape,b.keyExtent
     local side=shape.span*b.keyExtent
@@ -173,6 +173,8 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b:SetSize(k.w*size,k.h*size)
     b.face:SetSize(k.w*size,k.h*size)
     b.keyExtent=math.min(k.w,k.h)*size
+    local markSize=math.min(13,math.max(8,b.keyExtent*.34))
+    for _,mark in ipairs(b.feedbackMarks) do mark:SetSize(markSize,markSize) end
     -- Font size is in local keycap units. The native countdown inherits the
     -- view scale through its cooldown frame, including separate layer views.
     local digitSize=math.max(6,math.floor(math.min(b.keyExtent-7,size-5)*.48+.5))
@@ -182,6 +184,10 @@ function H.placeTile(b,deck,k,size,fixedLayer)
         countdownFonts[digitSize]=name
     end
     b.cd:SetCountdownFont(countdownFonts[digitSize]); b.lockout:SetCountdownFont(countdownFonts[digitSize])
+    if b.cd.GetCountdownFontString then
+        ui.paint(b.cd:GetCountdownFontString(),"SetTextColor","hudInk")
+        ui.paint(b.lockout:GetCountdownFontString(),"SetTextColor","warningInk")
+    end
     b.legendSize=math.max(8,math.min(11,k.h*size*.45))
     b.hotkeySize=math.max(7,math.min(9,math.floor(k.h*size*.32+.5)))
     local cap=k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"
@@ -343,6 +349,7 @@ local function tooltip(b)
     elseif b.displaySpellID then GameTooltip:SetSpellByID(subtext and b.assignedSpellID or b.displaySpellID)
     elseif b.displayItemID then GameTooltip:SetItemByID(b.displayItemID)
     else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or (b.displayBinding and GetBindingName(b.displayBinding)) or b.key.label) end
+    if a and a.kind=="native" and b.displayBinding then ui.tooltipLine("Linked to "..GetBindingName(b.displayBinding),"hudMuted",true) end
     if a and a.kind=="macro" and (b.displaySpellID or b.displayItemID) then ui.tooltipLine(a.id,"hudMuted") end
     local input = H.live.inputs[b.key.id] or "Unmapped"
     local binding=b.key.label.."  /  "..input.."  /  "..H.layerName(b.displayLayer,b.displayStance)
@@ -416,6 +423,61 @@ local function region(tex,deck,x,y,w,h,units)
     tex:ClearAllPoints(); tex:SetPoint("TOPLEFT",deck,"TOPLEFT",x*units,-y*units)
     tex:SetSize(w*units,h*units)
 end
+local diamondGap,diamondSize=3,5
+local function printedRegion(parent,left,right,top,bottom)
+    local texture=parent:CreateTexture(nil,"BACKGROUND",nil,3)
+    ui.setHardwareTexture(texture,"WrapperLabel","print")
+    texture:SetTexCoord(left,right,top,bottom)
+    return texture
+end
+function H.makeLayerDiamond(parent,title)
+    local diamond=printedRegion(parent,.5,1,0,1)
+    diamond:SetPoint("LEFT",title,"RIGHT",diamondGap,0)
+    diamond:SetSize(diamondSize,diamondSize)
+    return diamond
+end
+local titleFaces={
+    bounce=media.."Fonts\\DejaVuSans-Bold.ttf",
+    crest=media.."Fonts\\DejaVuSerif-Bold.ttf",
+    punch=media.."Fonts\\LiberationSans-BoldItalic.ttf",
+    swing=media.."Fonts\\LiberationSerif-BoldItalic.ttf",
+}
+local locale=GetLocale and GetLocale()
+local useGameFace=locale=="koKR" or locale=="zhCN" or locale=="zhTW"
+
+function H.fitWrapperTitle(title,diamond,name,room,wrapped,active)
+    local palette=ui.paletteFor(title)
+    local face=wrapped and not useGameFace and titleFaces[palette.lettering] or STANDARD_TEXT_FONT
+    if title.wrapperFace~=face or title.onPaper~=wrapped then
+        title:SetFont(face,wrapped and 15 or 12,wrapped and "" or "OUTLINE")
+        title:SetShadowOffset(1,-1)
+        title.wrapperFace,title.onPaper=face,wrapped
+    end
+    if wrapped then
+        local shadow=palette.wrapperShadow
+        title:SetShadowColor(shadow[1],shadow[2],shadow[3],1)
+    else
+        title:SetShadowColor(0,0,0,1)
+    end
+    local marked=wrapped and active~=false
+    diamond:SetShown(marked)
+    local margin=marked and diamondGap+diamondSize or 0
+    title:SetWidth(0); title:SetText(name)
+    local available=math.max(1,room-margin)
+    if wrapped or title:GetStringWidth()>available then
+        title:SetWidth(math.min(math.ceil(title:GetStringWidth()),available))
+    end
+end
+local function setPrintOpacity(v,alpha)
+    v.captionOpacity=alpha
+    -- Fading the ink more gently keeps inactive names readable through patterned paper.
+    local ink=v.paperHeader and math.sqrt(math.max(0,math.min(1,alpha))) or alpha
+    v.header:SetAlpha(ink); v.arrange:SetAlpha(ink); v.settingsButton:SetAlpha(ink)
+    local stamps=v.peeling and v.peeling.stamps
+    local left=stamps and stamps[v.leftStamp] or v.leftStamp
+    local right=stamps and stamps[v.rightStamp] or v.rightStamp
+    left:SetAlpha(ink); right:SetAlpha(ink)
+end
 local function styleCaption(v)
     local on=v.paperHeader
     local header,lock,gear,title=v.header,v.arrange,v.settingsButton,v.title
@@ -429,19 +491,19 @@ local function styleCaption(v)
     local lockX=right-(on and keyboard and v.wrappedRight and seam+.319 or .43)
     if on and v.tornRight then lockX=right-1.20 end
     local textX=math.max(left+(on and v.tornLeft and 1.05 or .12),seam+.14)*u
-    local room=(v.joinRight and right*u-5 or lockX*u-lock:GetWidth()/2-2-gear:GetWidth()-4)-textX-8
+    local room=(v.joinRight and right*u-5 or lockX*u-lock:GetWidth()/2-2-gear:GetWidth()-4)-textX
     local label=v.layerLabel or "Base"
     if v.captionMode~=on then
         v.captionMode=on
+        setPrintOpacity(v,v.captionOpacity or 1)
         header:ClearAllPoints(); lock:ClearAllPoints()
-        v.rail:SetShown(not on)
+        v.rail:SetShown(not on); v.indicator:SetShown(not on)
         for _,button in ipairs({lock,gear}) do
             button.rail:SetShown(not on); button.highlight:SetShown(not on)
-            button.seal:SetShown(on); button.sealHighlight:SetShown(on)
+            button.sealStock:SetShown(on); button.seal:SetShown(on); button.sealHighlight:SetShown(on)
             button.icon:SetSize(on and 12 or 16,on and 12 or 16)
         end
         ui.paint(gear.icon,"SetVertexColor",on and "wrapperInk" or "hudInk")
-        printFont(title,12,on)
         paintLock(v)
     end
     local height=on and H.wrapperHeaderHeight*u or 20
@@ -449,15 +511,16 @@ local function styleCaption(v)
     header:SetPoint("LEFT",v.deck,"TOPLEFT",left*u,center)
     header:SetSize((right-left)*u,height)
     local inkY=on and (H.wrapperHeaderHeight-.36)*u-center or 0
-    title:SetPoint("LEFT",header,"LEFT",textX-left*u+8,inkY)
+    local inset=on and 0 or 8
+    title:SetPoint("LEFT",header,"LEFT",textX-left*u+inset,inkY)
+    H.fitWrapperTitle(title,v.layerDiamond,label,room-inset,on,v.activeCaption)
     v.indicator:SetPoint("LEFT",header,"LEFT",textX-left*u+3,inkY)
     lock:SetPoint("CENTER",v.deck,"TOPLEFT",lockX*u,center+inkY)
     lock:SetShown(not v.joinRight); gear:SetShown(not v.joinRight)
-    title:SetWidth(0); title:SetText(label)
-    if title:GetStringWidth()>room then title:SetWidth(math.max(1,room)) end
     ui.paint(title,"SetTextColor",on and "wrapperInk" or (v.activeCaption and "hudAccent" or "hudMuted"))
     ui.paint(v.indicator,"SetColorTexture",on and "wrapperInk" or "hudAccent")
-    v.indicator:SetAlpha(v.activeCaption and 1 or .3)
+    v.indicator:SetSize(v.activeCaption and 4 or 2,v.activeCaption and 12 or 6)
+    v.indicator:SetAlpha((hudPeeling or v.activeCaption) and 1 or .3)
 end
 
 local function headerTears(art)
@@ -546,6 +609,17 @@ local function placeHems(art)
         else tex:SetTexCoord(u1,u2,bottom and .75 or .5,bottom and 1 or .75) end
     end
 end
+function H.foilSpan(art,continuousOnly)
+    local layout=art.layout
+    local seam=layout.seam+layout.bottomStagger
+    local last=layout.keys[#layout.keys]
+    local joinedLeft=art.joinLeft and (not continuousOnly or not art.tornLeft)
+    local joinedRight=art.joinRight and (not continuousOnly or not art.tornRight)
+    local start=joinedLeft and seam or (art.wrappedLeft and 1.62 or seam-.12)
+    local finish=joinedRight and seam+layout.dockPitch or (art.wrappedRight and layout.wrapWidth-.64 or last.x+last.w+.17)
+    return start,finish
+end
+
 local function placeFoilRoll(art)
     local l=art.layout
     local visible=art.showArtwork and art.wrapped and l.family=="keyboard"
@@ -554,10 +628,13 @@ local function placeFoilRoll(art)
     local rightCap=art.wrappedRight or art.tornRight
     art.rollLeft:SetShown(visible and leftCap); art.rollRight:SetShown(visible and rightCap)
     if not visible then return end
-    local seam=l.seam+l.bottomStagger
-    local last=l.keys[#l.keys]
-    local start=art.joinLeft and seam or (art.wrappedLeft and 1.62 or seam-.12)
-    local finish=art.joinRight and seam+l.dockPitch or (art.wrappedRight and l.wrapWidth-.64 or last.x+last.w+.17)
+    local geometry=H.peelGeometry(art)
+    if geometry and art.foilGeometry~=geometry then
+        art.foilGeometry=geometry
+        local path=media.."PeelRest"..geometry
+        art.rollLeft:SetTexture(path); art.rollBody:SetTexture(path); art.rollRight:SetTexture(path)
+    end
+    local start,finish=H.foilSpan(art,false)
     local y,cap=l.height-rollOverlap,.50
     region(art.rollLeft,art.deck,start,y,cap,rollHeight,art.units)
     local leftRow=art.tornLeft and .5 or 0
@@ -568,6 +645,19 @@ local function placeFoilRoll(art)
     local bodyEnd=finish-(rightCap and cap or 0)
     region(art.rollBody,art.deck,bodyStart,y,bodyEnd-bodyStart,rollHeight,art.units)
     region(art.rollRight,art.deck,finish-cap,y,cap,rollHeight,art.units)
+end
+
+local function showWrapperStamps(art,left,right)
+    local keyboard=art.layout.family=="keyboard"
+    local sameFlavor=keyboard and left.wrappedLeft and right.wrappedRight
+        and ui.paletteFor(left.deck)==ui.paletteFor(right.deck)
+    -- A continuous wrapper prints each exposed flavor once. When the two
+    -- ends match, keep the mark on the keyboard's usual wrapping side.
+    local preferRight=art.layoutID=="right"
+    art.leftStamp:SetShown(art.showArtwork and art.wrappedLeft and (keyboard or art.hemPalm)
+        and not (sameFlavor and preferRight))
+    art.rightStamp:SetShown(art.showArtwork and art.wrappedRight and keyboard
+        and not (sameFlavor and not preferRight))
 end
 
 function H.paintBarEnds(art,palette)
@@ -591,9 +681,7 @@ function H.paintBarEnds(art,palette)
     art.rightShell:SetShown(art.showArtwork and not right)
     art.endRight:SetShown(art.showArtwork and right)
     if art.joinRight then art.endRight:SetTexCoord(.5,1,0,.5) else art.endRight:SetTexCoord(0,.5,.5,1) end
-    local keyboard=art.layout.family=="keyboard"
-    art.leftStamp:SetShown(art.showArtwork and art.wrappedLeft and (keyboard or art.hemPalm))
-    art.rightStamp:SetShown(art.showArtwork and art.wrappedRight and keyboard)
+    showWrapperStamps(art,art,art)
     local both=art.showArtwork and art.wrappedLeft and art.wrappedRight
     art.topHem:SetShown(both); art.bottomHem:SetShown(both)
 end
@@ -610,7 +698,7 @@ function H.deviceArt(deck,art,layout,units,settings)
     art.hemPalm=layout.palmHeight and H.db.palm
     -- The printing stays upright on either cuff. The Tartarus palm uses its wider paper field.
     if layout.family=="keyboard" then
-        local size=.72
+        local size=1.1
         region(art.leftStamp,deck,.62-size/2,layout.height-.621-size/2,size,size,units)
         region(art.rightStamp,deck,layout.wrapWidth-.62-size/2,.621-size/2,size,size,units)
     else
@@ -638,6 +726,7 @@ function H.updateWrapHems()
             local left,right=v,v
             while left.leftBar and left.leftBar.wrapped do left=left.leftBar end
             while right.rightBar and right.rightBar.wrapped do right=right.rightBar end
+            showWrapperStamps(v,left,right)
             local hem=v.showArtwork and v.wrapped and left.wrappedLeft and right.wrappedRight
             v.topHem:SetShown(hem); v.bottomHem:SetShown(hem)
             if v.paperHeader then
@@ -657,7 +746,9 @@ local function titleButton(root,header,icon)
     button:SetSize(24,20)
     button.rail=texture(button,"BACKGROUND","rail")
     button.highlight=texture(button,"HIGHLIGHT","highlight")
-    button.seal=button:CreateTexture(nil,"BACKGROUND")
+    button.sealStock=printedRegion(button,0,.5,0,1)
+    button.sealStock:SetPoint("CENTER"); button.sealStock:SetSize(21,21)
+    button.seal=button:CreateTexture(nil,"BORDER")
     button.sealHighlight=button:CreateTexture(nil,"HIGHLIGHT")
     for _,stamp in ipairs({button.seal,button.sealHighlight}) do
         stamp:SetTexture(media.."WrapperSeal"); stamp:SetPoint("CENTER")
@@ -687,12 +778,23 @@ local function makeView()
     v.indicator:SetPoint("LEFT",3,0); v.indicator:SetSize(2,12); ui.paint(v.indicator,"SetColorTexture","hudAccent")
     v.title = font(header,12,"LEFT",8,0)
     v.title:SetJustifyH("LEFT"); v.title:SetWordWrap(false)
+    v.layerDiamond=H.makeLayerDiamond(header,v.title)
     local arrange=titleButton(root,header,"Arrange")
     local gear=titleButton(root,header,"SettingsGear")
     v.arrange,v.settingsButton=arrange,gear
     gear:SetPoint("RIGHT",arrange,"LEFT",-2,0)
-    ui.help(gear,"ChocolateBars settings","Open ChocolateBars in Blizzard AddOn Settings. For a snapped group, the gear selects the active layer if it belongs to the group, or the layer shown on this bar.")
+    local function onlySettingsButton()
+        for _,other in ipairs(views) do
+            if other~=v and other.settingsButton:IsVisible() then return false end
+        end
+        return true
+    end
+    ui.help(gear,"ChocolateBars settings",function()
+        if onlySettingsButton() then return "Open Shared defaults for all your bars in Blizzard AddOn Settings outside combat." end
+        return "Open settings for this bar or its snapped group outside combat. The gear selects the active layer if it belongs to this group."
+    end)
     gear:SetScript("OnClick",function()
+        if onlySettingsButton() then H.openSharedDefaults(); return end
         local layer=H.layerNow()
         local member=v
         while member and member.displayLayer~=layer do member=member.leftBar end
@@ -715,7 +817,7 @@ end
 local function paintTile(b,layer,stance,force)
     local id=b.key.id
     local input,r=H.live.inputs[id],H.live.records[id]
-    local a=H.cellAction(r,layer,stance)
+    local a=H.displayCellAction(r,layer,stance)
     local temporary=b.temporaryIndices and b.temporaryIndices[layer]
     if temporary and H.isTemporaryPage() and GetActionButtonForID then
         local native=GetActionButtonForID(temporary)
@@ -728,6 +830,31 @@ local function paintTile(b,layer,stance,force)
     local on=mod=="SHIFT" and mask%2==1 or mod=="CTRL" and math.floor(mask/2)%2==1 or mod=="ALT" and mask>=4
     H.styleTile(b,a,layer==1 and r and r.move,false,on,H.cellBinding(r,layer))
 end
+local function paintViewOpacity(v,active)
+    local alpha=(hudPeeling or active) and 1 or H.live.inactive
+    local rootAlpha=hudPeeling and 1 or v.barOpacity
+    if v.root:GetAlpha()~=rootAlpha then v.root:SetAlpha(rootAlpha) end
+    if v.captionOpacity~=alpha then setPrintOpacity(v,alpha) end
+    v.indicator:SetAlpha((hudPeeling or active) and 1 or .3)
+    v.headerPaper:SetAlpha(alpha); v.leftFlap:SetAlpha(alpha); v.rightFlap:SetAlpha(alpha)
+    v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
+    v.rightShell:SetAlpha(alpha); v.cutLeft:SetAlpha(alpha); v.endRight:SetAlpha(alpha)
+    v.topHem:SetAlpha(alpha); v.bottomHem:SetAlpha(alpha)
+    H.setFoilOpacity(v,alpha)
+    for _,b in ipairs(v.tiles) do
+        b.face:SetAlpha(alpha); b.pressedCap:SetAlpha(alpha)
+    end
+end
+
+function H.setHUDPeeling(playing)
+    if hudPeeling==playing then return end
+    hudPeeling=playing
+    local active=H.layerNow()
+    for _,v in ipairs(views) do
+        if v.root:IsShown() and v.displayLayer then paintViewOpacity(v,v.displayLayer==active) end
+    end
+end
+
 function H.refreshHUD(force)
     if not H.live then return end
     local active=H.layerNow()
@@ -742,28 +869,21 @@ function H.refreshHUD(force)
             local stance=layer==1 and currentStance or 0
             local isActive=layer==active
             if isActive then activeView=v end
-            local alpha=isActive and 1 or H.live.inactive
             local label=H.layerName(layer,stance)
             if v.layerLabel~=label or v.activeCaption~=isActive then
                 v.layerLabel,v.activeCaption=label,isActive
                 styleCaption(v)
             end
-            v.header:SetAlpha(alpha); v.arrange:SetAlpha(alpha); v.settingsButton:SetAlpha(alpha)
-            v.headerPaper:SetAlpha(alpha); v.leftFlap:SetAlpha(alpha); v.rightFlap:SetAlpha(alpha)
-            v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
-            v.rightShell:SetAlpha(alpha); v.cutLeft:SetAlpha(alpha); v.endRight:SetAlpha(alpha)
-            v.topHem:SetAlpha(alpha); v.bottomHem:SetAlpha(alpha)
-            v.leftStamp:SetAlpha(alpha); v.rightStamp:SetAlpha(alpha)
-            v.rollLeft:SetAlpha(alpha); v.rollBody:SetAlpha(alpha); v.rollRight:SetAlpha(alpha)
+            paintViewOpacity(v,isActive)
             for i=1,#H.live.layout.keys do
                 local b=v.tiles[i]
-                b.face:SetAlpha(alpha); b.pressedCap:SetAlpha(alpha)
                 if force or b.displayLayer~=layer or b.displayStance~=stance then paintTile(b,layer,stance,force) end
                 if b.nativeSlot or b.displaySpellID or b.displayItemID then rangeTiles[#rangeTiles+1]=b end
             end
         end
     end
     H.updateWrapHems()
+    H.refreshHUDPeels()
     H.trackPressedView(activeView,active)
     if force then H.refreshKeyTooltip() end
 end
@@ -789,7 +909,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
     -- never needs to reposition the secure keys, including on snapped bars.
     deck:SetPoint("TOPLEFT",0,-headroom); deck:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+headroom)
-    root:SetAlpha(s.opacity)
+    v.barOpacity=s.opacity
     H.deviceArt(deck,v,layout,unit,s)
     for i,k in ipairs(layout.keys) do
         local b=v.tiles[i]
@@ -831,7 +951,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
         b.displayLayer=nil
         local r=H.live.records[k.id] or {}
         b.temporaryIndices={}
-        b:SetAttribute("hc-has-temp",nil)
+        b:SetAttribute("hc-has-slot",nil)
         for n,layer in ipairs(H.layers) do
             local shown=v.routes[n]
             b:SetAttribute(layer.prefix.."hc-base1",shown==1)
@@ -839,7 +959,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
             local owned=r[shown] or (shown==1 and r.hasStanceAction)
             local index=owned and H.specialIndex(token and H.layers[shown].prefix:upper()..token,r.temporarySlots and r.temporarySlots[shown])
             b.temporaryIndices[shown]=index
-            H.prepareTemporaryClick(b,layer.prefix,index)
+            H.prepareSlotClick(b,layer.prefix,index,H.cellBinding(r,shown))
             H.setAction(b,layer.prefix,r[shown])
         end
         b:SetAttribute("hc-widget",true)
@@ -861,7 +981,14 @@ function H.forEachVisibleHUDAction(visit)
         end
     end
 end
+function H.refreshHUDPeels(wrapperEdit)
+    for _,v in ipairs(views) do H.refreshWrapperPeel(v,wrapperEdit) end
+    H.syncSnappedPeels()
+end
+function H.revealStartupBars(initialLogin) H.playStartupPeels(views,initialLogin) end
+
 function H.hideHUD()
+    H.finishWrapperPeels()
     H.trackPressedView(nil,nil)
     wipe(rangeTiles)
     for _,v in ipairs(views) do v.root:Hide() end
@@ -896,7 +1023,7 @@ function H.applyAppearance()
     H.live.inactive=H.db.inactive
     for _,v in ipairs(views) do
         if v.root:IsShown() then
-            v.root:SetAlpha(v.settings.opacity)
+            v.barOpacity=v.settings.opacity
         end
     end
     H.positionBars(true)

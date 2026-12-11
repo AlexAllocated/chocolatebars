@@ -94,27 +94,34 @@ end
 local f=tile("F")
 assert(f.attrs["action1"]==170 and f.attrs["typerelease1"]=="actionrelease" and f.attrs["hc-empower1"])
 assert(f.proc.activeValue and f.assisted:IsShown() and not f.currentSpellBorder.activeValue)
-assert(f.lockout.duration==lock and f.cd.activeValue and f.recharge.activeValue)
-assert(f.icon.tint[3]==1 and f.icon.tint[1]<.5)
-far=true; H.refreshRange(); assert(f.icon.tint[1]==1 and f.icon.tint[3]<.5)
-far=false; H.refreshRange(); assert(f.icon.tint[1]<.5)
+assert(f.lockout.duration==lock and f.cd.activeValue and f.recharge.activeValue and f.lockoutMark.activeValue)
+assert(f.icon.tint[2]==H.ui.paletteFor(f).lowTint[2])
+assert(f.lowMark.alpha==1 and f.unusableMark.alpha==1 and f.farMark.alpha==0)
+far=true; H.refreshRange(); assert(f.icon.tint[2]==H.ui.paletteFor(f).farTint[2] and f.farMark.alpha==1)
+far=false; H.refreshRange(); assert(f.icon.tint[2]==H.ui.paletteFor(f).lowTint[2] and f.farMark.alpha==0)
 env.combat=true
 route("F","special","ACTIONBUTTON3")
 env.event("START_AUTOREPEAT_SPELL"); assert(f.repeatFlash.activeValue)
 env.event("STOP_AUTOREPEAT_SPELL"); assert(not f.repeatFlash.activeValue)
 env.event("UNIT_SPELLCAST_CHANNEL_START","player","guid1",42); assert(f.castLabel.text=="Ch" and f.castBar.timer==channelDuration and f.castBar.direction==1)
+H.selectLayerTheme(1,"espresso")
+assert(f.castBar.timer==channelDuration and f.castBar.barColor[2]==H.ui.themes.espresso.queueInk[2])
+assert(f.lowMark.tint[1]==H.ui.themes.espresso.resourceInk[1] and f.proc.activeValue)
 env.event("UNIT_SPELLCAST_CHANNEL_STOP","player","old",42); assert(f.castLabel.text=="Ch")
 env.event("UNIT_SPELLCAST_CHANNEL_STOP","player","guid1",42); assert(f.castLabel.text=="")
 local after=C_Timer.After
 local clear
 C_Timer.After=function(_,fn) clear=fn end
 env.event("UNIT_SPELLCAST_INTERRUPTED","player","guid1",42)
-assert(f.castLabel.text=="X" and not f.castBar:IsShown())
-clear(); C_Timer.After=after; assert(f.castLabel.text=="")
+assert(f.castLabel.text=="X" and f.castPlate:IsShown() and not f.castBar:IsShown())
+clear(); C_Timer.After=after; assert(f.castLabel.text=="" and not f.castPlate:IsShown())
 env.event("UNIT_SPELLCAST_RETICLE_TARGET","player","guid2",42); assert(f.castLabel.text=="+")
 env.event("UNIT_SPELLCAST_RETICLE_CLEAR","player","guid2",42); assert(f.castLabel.text=="")
 route("F","base","MULTIACTIONBAR7BUTTON2")
 route("F",nil,nil)
+-- Empty recycled tiles must lose restriction marks as well as their icon tint.
+H.paintAction(f,nil)
+for _,m in ipairs({f.unusableMark,f.lowMark,f.farMark,f.lockoutMark}) do assert(m.alpha==0) end
 env.combat=false
 castingHeld=true
 assert(H.assignAbility("G",1,{kind="spell",id=88}))

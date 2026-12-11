@@ -33,13 +33,14 @@ local function checkTint(expected)
     assert(plain.icon.tint[2]==1)
 end
 checkTint(1) -- No target or no usable range result.
-range=false; env.event("PLAYER_TARGET_CHANGED"); checkTint(.42)
+range=false; env.event("PLAYER_TARGET_CHANGED"); checkTint(H.ui.paletteFor(item).farTint[2])
 env.combat=true
 range=true; for _,tick in ipairs(env.timers) do tick() end; checkTint(1)
 range=secretRange; H.refreshRange()
-assert(item.farMask.activeValue==secretRange and plain.farMask.alpha==0)
-range=nil; H.refreshRange(); checkTint(1); assert(item.farMask.alpha==0)
+assert(item.farMask.activeValue==secretRange and item.farMark.activeValue==secretRange)
+assert(plain.farMask.alpha==0 and plain.farMark.alpha==0)
+range=nil; H.refreshRange(); checkTint(1); assert(item.farMask.alpha==0 and item.farMark.alpha==0)
 C_Item.IsUsableItem=function() return false,true end
 H.refreshRange()
-assert(item.icon.tint[2]==.58 and plain.icon.tint[2]==.58)
+assert(item.icon.tint[2]==H.ui.paletteFor(item).lowTint[2] and plain.icon.tint[2]==H.ui.paletteFor(plain).lowTint[2])
 print("Passed saved item, toy and item-macro range feedback at login, on target changes and during combat refresh.")

@@ -1,5 +1,7 @@
 # Ways to play with ChocolateBars
 
+Your existing action-bar shortcuts work right away. For example, if WoW binds 1 to the first main-bar slot, ChocolateBars shows whatever you put there. The icon follows the active page, even with Blizzard's bars hidden.
+
 If you usually remember a spell as "the thing on F," start there. Type **/chocolatebars**, go to **Bars**, pick the keyboard you use, then drop a spell on F outside combat. Press F or click its keycap. You can build out the rest a key at a time.
 
 ## Pick a keyboard and decide where your layers live
@@ -11,7 +13,7 @@ If you usually remember a spell as "the thing on F," start there. Type **/chocol
 | Save space with one bar | Leave the layers on Base. Hold Shift, Ctrl, Alt, any pair, or all three to see the corresponding spells. Release them to return to Base. |
 | See several layers at once | Choose **Add bar**, then assign layers to it. For example, let Base also show Alt and give a second bar Shift and Ctrl. Set its **Resting layer** to the one you want to see while another bar is active. You can click a spell on that resting layer. |
 | Keep your bars in different places | Give movement and combat the center of the screen and park a utility layer off to the side. All bars use the selected keyboard shape. **General** controls inactive opacity. Each bar also has its own opacity. |
-| Make a row, or a row plus a spare bar | Open the padlock and drag the title strip to either free end of a neighbor. The touching ends unwrap and the group shares a gear and padlock. Add more bars at the ends, or leave some free. Drag the anchor to move the whole row. Pull an attached bar away to restore its wrapper and independent size. Snapping and breaking have different pitches in game. |
+| Make a row, or a row plus a spare bar | Open the padlock and drag the title strip to either free end of a neighbor. The touching ends unwrap and the group shares a gear and padlock. If there is just one gear on screen, it opens Shared defaults. With multiple groups, each gear opens its own bar settings. Add more bars at the ends, or leave some free. Drag the anchor to move the whole row. Pull an attached bar away to restore its wrapper and independent size. Snapping and breaking have different pitches in game. |
 | Set up a different screen for raiding | In Blizzard **Edit Mode**, drag anywhere on the bar. Use the size controls to scale from 50% to 150% in 5% steps. Ctrl-drag snaps to the global grid. Alt-drag allows free placement near another bar. Undo restores the previous placement. Reset positions separates the bars in the current profile. Switching profiles restores the placement, scale and joins saved in each. |
 
 See the [keyboard halves](gallery/Left%20and%20right%20keyboards.jpg), [single, spread-out, snapped and mixed layouts](gallery/One%20bar%20and%20multi-bar%20layouts.gif), [left-hand snap](gallery/Snap%20left-hand%20bars%20together.gif), [right-hand break](gallery/Break%20right-hand%20bars%20apart.gif), [modifier highlights](gallery/Switch%20and%20highlight%20modifier%20layers.gif) and [Edit Mode profile switch](gallery/Edit%20Mode%20placement%20and%20scale.gif).
@@ -28,7 +30,7 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 | Mount or toy | Give a utility layer a favorite mount or toy. **Collections** lists owned entries. The toy list follows your Toy Box filters. |
 | Spell flyout | Put a learned flyout on one key, then open it to choose a spell. This works well for portals. |
 | Equipment set | Put an existing set on a key so you can equip your fishing or combat gear. |
-| WoW key binding | Assign Autorun, Sheathe/Unsheathe, Toggle UI, bags, maps or another command using **Key Bindings**. It saves into WoW's active binding set and works with ChocolateBars disabled. Normal action-bar and page bindings have an empty-looking cap. |
+| WoW key binding | Assign Autorun, Sheathe/Unsheathe, Toggle UI, bags, maps or another command using **Key Bindings**. It saves into WoW's active binding set and works with ChocolateBars disabled. A key bound to an occupied WoW action slot shows and uses that slot. Empty slots and paging shortcuts leave the cap clear. |
 | Movement | The Base layer puts arrows on your actual movement keys and protects them from ability drops. Shift+W can hold a spell while plain W still moves forward. An empty modified movement combination stays available to WoW. |
 | A different physical input | Choose **Bind input** to capture another key, the wheel or an extra mouse button. A mouse button programmed to emit Shift switches layers like keyboard Shift. Physical inputs are account-wide. Character abilities are saved separately. |
 
@@ -56,9 +58,9 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 | --- | --- |
 | Keyboard or mouse casting | A pressed cap sinks and rises on release, even when empty. Several keys can be held together. A click uses the layer shown on that bar. Keyboard input uses the exact held modifier combination. |
 | Healing or buffing a party member | With WoW's mouseover casting enabled, hover a valid friendly unit or party frame and press the spell key. If you configured a mouseover modifier in WoW, hold it and put the spell on that ChocolateBars layer. Harmful spells use eligible hostile mouseover units. |
-| Cooldowns, charges and resources | Cooldown and recharge swipes, spell uses and item counts appear on the key. Blizzard's **Show Numbers for Cooldowns** controls countdown digits, which scale with the bar. Blue indicates insufficient resources, red indicates a supported out-of-range check, and a dim icon indicates an unusable action. |
-| Queues, procs and repeating attacks | A theme-colored outline marks a queued action such as Maul until it fires or is cancelled. A gold spark marks a proc. A pulsing red highlight marks a repeating attack. A red swipe indicates a loss-of-control lockout. |
-| Casts, channels and ground targeting | Look for **Cast**, **Ch** or **Emp** and the progress indicator where the client supplies timing. A red **X** marks an interruption or failure. **+** means the spell is waiting for you to place its target on the ground. |
+| Cooldowns, charges and resources | Cooldown and recharge swipes, spell uses and item counts appear on the key. Blizzard's **Show Numbers for Cooldowns** controls countdown digits, which scale with the bar. A drop means insufficient resources, an exclamation mark means out of range when WoW supplies that check, and a dimmed icon with a slash means unusable. |
+| Queues, procs and repeating attacks | An outline in the current flavor’s primary color means an attack such as Maul is queued for the next swing. Corners and a star in its second color mark a proc. A check means an ability is toggled on. Pulsing side lights and double arrows mark a repeating attack. A padlock and tinted swipe show a loss-of-control lockout. |
+| Casts, channels and ground targeting | Look for **Cast**, **Ch** or **Emp** and the progress indicator where the client supplies timing. An **X** marks an interruption or failure. **+** means the spell is waiting for you to place its target on the ground. |
 | Hold-to-cast, empowered spells and Assisted Combat | Supported held casts use native press and release behavior. ChocolateBars can reuse a matching fixed secondary slot or fill an empty one. If those slots are full, the tooltip explains the direct-cast fallback. On clients with Assisted Combat, the suggestion follows Blizzard's highlight setting and the assistant key shows the recommended spell. |
 
 [See the illustrated combat cues.](gallery/Combat%20feedback%20on%20the%20keys.gif)
@@ -71,7 +73,7 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 
 ## Give the bars their own look
 
-Start with **Bars → Shared defaults** to choose a flavor, wrap state and ends. Select **Whole bar** to override one bar, or an assigned layer under **Editing** to override just that layer. Each property shows where it came from. Choose **Use shared defaults** on a bar or the parent-bar option on a layer to inherit again. Moving a layer carries its explicit choices to its new bar and picks up the new parent's inherited choices.
+Start with **Bars → Shared defaults** to choose a flavor, wrap state and ends. Select **Whole bar** to override one bar, or an assigned layer under **Editing** to override just that layer. Each dropdown shows its current value and source. The first menu choice, **Inherit from**, previews the value you will receive. Choosing a value under **Override** keeps that choice even when its parent changes. Moving a layer carries its explicit choices to its new bar and picks up the new parent's inherited choices.
 
 Try left wrap, right wrap, both ends for a continuous sleeve, or unwrapped for a bare bar. For just the individual caps, turn off **Device artwork** in General. Set a distinct flavor for Shift if you'd like the held layer to be obvious even before you read its title. The full keyboard starts with a left wrapper.
 
@@ -81,4 +83,4 @@ Compare [left, right and both wrapper ends](gallery/Left%20right%20and%20both%20
 
 Open the gear to inspect the bar and layer in question. Hover a control for its tooltip. **/chocolatebars status** shows the device and override count. **/chocolatebars debug** opens a searchable log, and **/chocolatebars diag** prepares a report you can copy. Use **Run Tests** for the built-in checks or attach the report when you [open an issue](https://github.com/AlexAllocated/chocolatebars/issues).
 
-The gallery uses rendered keyboard examples with sample mappings. The combat gallery is an illustrated reference. The [in-game keycap detail](gallery/In-game%20keyboard%20detail.jpg) is from WoW.
+The gallery uses rendered keyboards with sample mappings. [See Peppermint Bark up close](gallery/In-game%20keyboard%20detail.jpg) for a look at spell icons, movement arrows, and WoW shortcuts.

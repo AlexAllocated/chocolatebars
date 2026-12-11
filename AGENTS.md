@@ -7,3 +7,5 @@ Keep control IDs stable. The ANSI keyboard and its hand views share input and ch
 Protect action attributes, overrides and HUD geometry from insecure changes during combat. Keep staged settings separate from the active snapshot. Keep artwork in the same coordinate system as the controls and retain the original offline art source.
 
 Run the Lua checks, syntax validation and private packaging script before delivery. Record live testing separately. Do not publish releases without explicit authorization.
+
+Maintain the user’s ChocolateBars request checklist in docs/REQUESTS.md when a request, decision, or delivery status changes. Distinguish local implementation, live client verification, and public release.

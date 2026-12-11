@@ -48,6 +48,10 @@ function H.openDB(account, character)
     local previousLayout=account.layout
     if not H.layouts[previousLayout] then account.layout=H.layoutOrder[1] end
     if account.enabled == nil then account.enabled = true end
+    if type(account.wrapperAnimations)~="boolean" then account.wrapperAnimations=true end
+    if type(account.soundEffects)~="boolean" then account.soundEffects=true end
+    account.tearVolume=H.roundSoundVolume(type(account.tearVolume)=="number" and account.tearVolume or .25)
+    account.breakVolume=H.roundSoundVolume(type(account.breakVolume)=="number" and account.breakVolume or 1)
     account.movementLayers=nil
     account.allowModifiedMovement=nil
     if account.hideBlizzardBars == nil then account.hideBlizzardBars = true end
@@ -349,7 +353,7 @@ function H.setMovement(id,command)
     r.move = command
     return true
 end
-function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance)
+function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked)
     local layout,inputs,records=H.current()
     local device=H.familyLayouts[layout.family]
     if not device.byID[from] or not device.byID[to] or not H.layers[fromLayer] or not H.layers[toLayer] then
@@ -361,7 +365,7 @@ function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance)
         return nil,"This stance is no longer available."
     end
     if from == to and fromLayer == toLayer and fromStance==toStance then return true end
-    local a=H.cellAction(records[from],fromLayer,fromStance)
+    local a=linked or H.cellAction(records[from],fromLayer,fromStance)
     if not a then return nil,"The source cell is empty." end
     if kind~="swap" and H.savedCellValue(records[to],toLayer,toStance) then
         return nil,"The destination is occupied. Choose Swap or clear it first."
@@ -373,7 +377,7 @@ function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance)
     local replacement=H.vacatedCellValue(records[from],fromLayer,fromStance)
     local ok, why = H.put(to,toLayer,a,toStance)
     if not ok then return nil,why end
-    if kind ~= "copy" then return H.put(from,fromLayer,replacement,fromStance) end
+    if kind ~= "copy" and not linked then return H.put(from,fromLayer,replacement,fromStance) end
     return true
 end
 

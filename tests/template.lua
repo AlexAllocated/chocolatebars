@@ -424,3 +424,40 @@ override:Show(); wipe(edges); env.dispatch(key,"LeftButton",false,false,true)
 assert(#edges==1 and edges[1][2]==181)
 env.temporary=false; env.dispatch(key,"LeftButton",false,false,true); assert(results[#results].id==99)
 print("Verified HUD mouse dispatch on possession and skinned override pages, followed by normal casting.")
+
+-- Fresh native links use Blizzard's secure slot dispatcher for HUD clicks.
+-- Leave the physical shortcut entirely native, including its down/up behavior.
+env.combat=false; override:Hide(); env.mods=0
+assert(H.put("1",1,nil))
+SetBinding("1","ACTIONBUTTON1")
+SetBinding("SHIFT-1","MULTIACTIONBAR7BUTTON2")
+GetActionButtonForID=function(n)
+    if override:IsShown() then return _G["OverrideActionBarButton"..n] end
+    return _G["ActionButton"..n]
+end
+local livePage=1
+C_ActionBar.GetActionBarPage=function() return livePage end
+main.CalculateAction=function() return (livePage-1)*12+1 end
+veh.CalculateAction=function() return 181 end
+env.slots[1]={kind="spell",id=810}; env.slots[121]={kind="spell",id=812}
+env.slots[181]={kind="spell",id=813}
+H.refreshNativeBindings(); assert(H.apply())
+assert(not env.overrides["1"] and not env.overrides["SHIFT-1"])
+local function clickSlot(slot)
+    wipe(edges); env.dispatch(key,"LeftButton",false,false,true)
+    assert(#edges==1 and edges[1][2]==slot,"wrong mirrored slot "..slot)
+end
+clickSlot(1)
+env.combat=true; livePage=11; env.event("ACTIONBAR_PAGE_CHANGED"); clickSlot(121)
+assert(key.nativeSlot==121 and edges[1][4]=="mouseover")
+override:Show(); env.event("UPDATE_OVERRIDE_ACTIONBAR"); clickSlot(181); assert(key.nativeSlot==181)
+override:Hide(); env.mods=1; env.event("MODIFIER_STATE_CHANGED")
+key=H.hudAnchor("1",2)
+key.GetID=function() return 0 end; key.CalculateAction=SecureActionButtonMixin.CalculateAction
+clickSlot(170)
+env.mods=2; env.event("MODIFIER_STATE_CHANGED"); wipe(edges)
+key=H.hudAnchor("1",3)
+key.GetID=function() return 0 end; key.CalculateAction=SecureActionButtonMixin.CalculateAction
+env.dispatch(key,"LeftButton",false,false,true)
+assert(#edges==0 and not key.displayAction)
+print("Verified native linked HUD clicks, mouseover, page changes in combat, fixed multibar slots and exact modifier isolation.")

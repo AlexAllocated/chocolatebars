@@ -3,9 +3,9 @@ from io import BytesIO
 from math import cos, pi, sin
 from random import Random
 import subprocess
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 from bar_edges import ROOT, MEDIA, NAMES, SCALE, catalog, load, px
-from wrapper_stamps import print_field, shade, wrapper_inks
+from wrapper_stamps import luminance, mix, print_field, shade, wrapper_inks
 from wrapper_outline import PEPPERMINT_FREQUENCY
 
 # Each pair of rows holds the keyboard header and the contoured Tartarus header.
@@ -37,13 +37,21 @@ def peppermint_paper(sleeve, ink):
     colors = [sleeve.getpixel((px(sample_x),px(start_y+t/(256*pitch_y)))) for t in range(256)]
     # Leave room for the Lanczos filter at the boundary between red and white.
     colors = [shade(c,1.04*print_field(c,ink)) for c in colors]
+    # Screen the red ink across the fold where the names are printed. Stripe
+    # phase and full-strength ink at the crimp and tear continue into the cuffs.
+    plain = max(colors,key=luminance)
+    screened = []
+    for y in range(H):
+        t = max(0,min(1,(y-6)/21,(87-y)/19))
+        amount = .64*t*t*(3-2*t)
+        screened.append([mix(c,plain,amount) for c in colors])
     def paint(column, phase_at_deck, edge, foil, cuff, stock):
         for y in range(H):
             if y>edge and (not cuff or y<=edge+foil):
                 continue
             world_y=(y+.5)/H-.90
             phase=phase_at_deck-pitch_x*sample_x+pitch_y*(world_y-start_y)
-            color=colors[int((phase%1)*256)]
+            color=screened[y][int((phase%1)*256)]
             light=column.getpixel((0,y))[0]/stock[0]
             column.putpixel((0,y),shade(color,light))
         return column
@@ -71,7 +79,7 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff
     torn.paste(margin.resize((12,H),RESAMPLE),(LEFT-12,0))
     paper = sleeve.getpixel((px(.19), px(1.75)))
     sheen = -.006 if ink[0]>128 else .042
-    field = print_field(paper,ink)
+    field = print_field(paper,ink,6.5)
     rng = Random(2431)
     # A half keyboard uses five cells from this strip. Finish each half on
     # the same fold so the neighboring flavor and either flap line up.
@@ -181,6 +189,15 @@ def pad_header(strip, pad):
     return result.resize((W,H),RESAMPLE)
 
 
+def control_ring():
+    # Bake coverage into the alpha channel (the ring is tinted at runtime).
+    mask=Image.new("L",(256,256))
+    ImageDraw.Draw(mask).ellipse((20,20,235,235),outline=255,width=12)
+    ring=Image.new("RGBA",(64,64),"white")
+    ring.putalpha(mask.filter(ImageFilter.GaussianBlur(2.8)).resize(ring.size,RESAMPLE))
+    return ring
+
+
 def bake():
     flavors,layouts=catalog()
     inks=wrapper_inks()
@@ -215,9 +232,7 @@ def bake():
     png = subprocess.check_output(["rsvg-convert", "-z", "4", str(svg)])
     Image.open(BytesIO(png)).convert("RGBA").resize((512,128),RESAMPLE).save(MEDIA/"FoilRollEnds.tga")
     # A small ink seal surrounds the functional lock. Its center is transparent.
-    seal=Image.new("RGBA",(64,64)); draw=ImageDraw.Draw(seal)
-    draw.ellipse((5,5,58,58),outline=(255,255,255,255),width=3)
-    seal.save(MEDIA/"WrapperSeal.tga")
+    control_ring().save(MEDIA/"WrapperSeal.tga")
     print(f"Baked wrapper headers for {len(flavors)} flavors.")
 
 

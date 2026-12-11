@@ -1,0 +1,284 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="400" viewBox="0 0 1000 400">
+<title>Peel Out! | Chocolate Orange</title>
+<desc>The Mooquake dairyman pilots a custom Horde chopper around an orange-peel racetrack. Two swept ivory fork tusks flank its armored front wheel. A red tread guard, spiked sidecar, and bolt-on plates protect the chocolate-orange cargo.</desc>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#f9dda4"/><stop offset=".56" stop-color="#ffdea1"/><stop offset="1" stop-color="#eab37a"/></linearGradient>
+ <linearGradient id="peel" x1="0" y1="0" x2=".28" y2="1"><stop stop-color="#ef913f"/><stop offset=".35" stop-color="#ffac43"/><stop offset="1" stop-color="#e47c36"/></linearGradient>
+ <linearGradient id="fruit" x1=".08" y1="0" x2=".84" y2=".8"><stop stop-color="#ffcd66"/><stop offset=".56" stop-color="#ffa23c"/><stop offset="1" stop-color="#da7333"/></linearGradient>
+ <linearGradient id="brass" x1=".03" y1="0" x2=".75" y2="1"><stop stop-color="#e4cc86"/><stop offset=".4" stop-color="#c5a267"/><stop offset=".80" stop-color="#9c8059"/><stop offset="1" stop-color="#dcc48b"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2=".65" y2=".9"><stop stop-color="#d1c5a2"/><stop offset=".30" stop-color="#aaa88d"/><stop offset=".72" stop-color="#757d73"/><stop offset="1" stop-color="#525d59"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2=".7" y2=".95"><stop stop-color="#db7651"/><stop offset=".45" stop-color="#b84b3b"/><stop offset="1" stop-color="#813b36"/></linearGradient>
+ <linearGradient id="leather" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#ab7453"/><stop offset=".67" stop-color="#795340"/><stop offset="1" stop-color="#58413b"/></linearGradient>
+ <linearGradient id="cocoa" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#92614c"/><stop offset=".48" stop-color="#68443b"/><stop offset="1" stop-color="#463438"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".12" stop-color="white"/><stop offset=".90" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <mask id="margin"><rect x="46" y="64" width="760" height="285" fill="url(#fade)"/></mask>
+ <clipPath id="field"><path d="M49 118Q158 114 249 87Q317 72 402 82Q465 92 516 84Q666 66 788 83L804 292L779 325Q678 346 565 338L462 330Q339 331 259 346L51 342Z"/></clipPath>
+ <!-- Hand-lettered brush script. The wide P loop doubles as a long return stroke. -->
+ <g id="script" fill-rule="evenodd">
+  <path d="M3 92C-1 89 2 78 8 67L42 22C31 24 15 30 13 38C12 42 17 44 23 39C20 48 10 53 5 49C-2 45 3 32 15 24C40 6 72 0 88 8C108 18 95 40 74 54C59 65 44 69 31 67C22 76 15 89 13 94C11 98 6 96 3 92Z M52 17C45 28 35 45 29 60C41 65 64 52 78 37C92 22 85 11 74 11C66 10 58 13 52 17Z"/>
+  <path id="e" d="M63 69C67 54 83 40 98 40C110 39 110 49 102 57C95 65 81 71 74 71C72 76 74 81 80 81C88 82 103 74 111 63L114 65C104 80 89 89 75 89C62 89 58 81 63 69Z M77 65C84 63 95 57 99 50C102 44 98 44 95 45C87 49 80 57 77 65Z"/>
+  <use xlink:href="#e" transform="translate(39.5 -1)"/>
+  <path d="M143 74C149 57 162 30 178 13C184 6 195 -2 202 1C208 4 206 14 198 24C186 40 172 50 161 57C153 72 151 82 158 83C165 84 177 74 188 64L191 66C181 79 166 93 152 91C144 90 140 85 143 74Z M166 48C178 39 191 24 197 14C201 6 197 7 193 10C185 17 173 34 166 48Z"/>
+  <path d="M183 69Q194 59 207 57Q227 53 245 61Q222 57 209 62Q201 65 194 71Q186 78 183 75Z"/>
+ </g>
+ <g id="out" fill-rule="evenodd" stroke-linejoin="round">
+  <path d="M23 0H39Q57 0 54 16L46 45Q43 57 28 58H13Q-1 57 1 44L9 11Q13 1 23 0Z M25 12Q21 13 20 18L13 41Q12 46 17 46H26Q30 45 31 41L39 16Q40 11 36 12Z"/>
+  <path d="M65 0H79L69 39Q68 46 75 46H78Q83 46 85 39L96 0H110L98 43Q94 58 79 58H68Q51 57 54 42Z"/>
+  <path d="M116 0H164L161 12H144L132 57H117L130 12H113Z"/>
+  <path d="M174 0H189L176 38H168Z M166 45H178L174 58H162Z"/>
+ </g>
+ <g id="roadwheel" stroke-linejoin="round" stroke-linecap="round">
+  <ellipse rx="39" ry="42" fill="#494945" stroke="#313b37" stroke-width="4.0"/>
+  <ellipse cx="-3.3" rx="34.3" ry="40.4" fill="#453e3d" stroke="#333b37" stroke-width="2.2"/>
+  <ellipse cx="-3.4" rx="25.6" ry="30.6" fill="#654b3e" stroke="#ba8d64" stroke-width="2.6"/>
+  <ellipse cx="-3.4" rx="21.3" ry="26.1" fill="#64766a" stroke="#423e38" stroke-width="2.15"/>
+  <g fill="url(#steel)" stroke="#42493f" stroke-width="1.2">
+<path transform="translate(-3 0) rotate(0)" d="M-3 -1l-3 -24 5 -2 5 25z"/>
+<path transform="translate(-3 0) rotate(72)" d="M-3 -1l-3 -24 5 -2 5 25z"/>
+<path transform="translate(-3 0) rotate(144)" d="M-3 -1l-3 -24 5 -2 5 25z"/>
+<path transform="translate(-3 0) rotate(216)" d="M-3 -1l-3 -24 5 -2 5 25z"/>
+<path transform="translate(-3 0) rotate(288)" d="M-3 -1l-3 -24 5 -2 5 25z"/>
+</g><ellipse cx="-3.4" rx="8" ry="9.2" fill="url(#brass)" stroke="#49463d" stroke-width="1.9"/><circle cx="-3.7" r="3.2" fill="#788075"/>
+  <g fill="none" stroke="#77756a" stroke-width="1.8"><path d="M-26 -28l4 -2m-7 35l2 8m8 10l4 3m29 -52l4 7m3 19l-2 6"/></g>
+ </g>
+ <g id="orchardtree" stroke-linecap="round"><path d="M0 12l1 -12m-1 5l-5 -5m6 2l5 -5" stroke="#636b52" stroke-width="3.6"/><path d="M-10 0q-4 -4 0 -8q1 -4 5 -4q5 -6 10 -2q8 1 9 6q6 8 -2 10l-7 1 -8 0z" fill="#8fa683"/><path d="M-6 -4q2 -3 5 -3" fill="none" stroke="#c7c59a" stroke-width="1.2"/></g>
+ <linearGradient id="nearIvory" gradientUnits="userSpaceOnUse" x1="508" y1="201" x2="388" y2="300"><stop stop-color="#997653"/><stop offset=".31" stop-color="#c69d6e"/><stop offset=".59" stop-color="#e6c99a"/><stop offset=".86" stop-color="#ffdf9f"/><stop offset="1" stop-color="#fff3c3"/></linearGradient>
+<linearGradient id="farIvory" gradientUnits="userSpaceOnUse" x1="495" y1="192" x2="380" y2="271"><stop stop-color="#a18062"/><stop offset=".56" stop-color="#c3a57b"/><stop offset="1" stop-color="#e6d5a5"/></linearGradient>
+<linearGradient id="battleiron" x1="0" y1="0" x2=".72" y2="1"><stop stop-color="#968e7e"/><stop offset=".42" stop-color="#757976"/><stop offset=".7" stop-color="#535a57"/><stop offset="1" stop-color="#3c4644"/></linearGradient>
+</defs>
+<!-- Orange grove printed in pale pistachio and warm cream. The opening at left and the silver tear remain part of the stationery. -->
+<g data-ink="field" mask="url(#margin)"><g clip-path="url(#field)">
+ <rect x="45" y="65" width="760" height="285" fill="url(#sky)"/>
+ <path d="M43 182Q157 138 272 169Q390 199 493 161Q629 118 798 143V270H42Z" fill="#bdc4a0"/>
+ <path d="M40 215Q113 183 169 187Q277 185 374 199Q454 204 543 179Q638 154 804 166V287H40Z" fill="#8fa990"/>
+ <path d="M41 235Q164 208 264 216Q385 233 494 204Q626 171 810 179V282Q657 289 511 283Q271 262 147 289L44 291Z" fill="#739684"/>
+ <path d="M43 238q138 -30 231 -16m80 -4q77 -2 170 -25m87 -18q74 -9 182 -5" fill="none" stroke="#cbd2ab" stroke-width="2"/>
+ <g>
+<use xlink:href="#orchardtree" transform="translate(71 201) scale(0.85)"/>
+<use xlink:href="#orchardtree" transform="translate(99 196) scale(0.72)"/>
+<use xlink:href="#orchardtree" transform="translate(159 192) scale(0.54)"/>
+<use xlink:href="#orchardtree" transform="translate(315 199) scale(0.6)"/>
+<use xlink:href="#orchardtree" transform="translate(338 200) scale(0.48)"/>
+<use xlink:href="#orchardtree" transform="translate(405 194) scale(0.65)"/>
+<use xlink:href="#orchardtree" transform="translate(425 190) scale(0.44)"/>
+<use xlink:href="#orchardtree" transform="translate(461 187) scale(0.5)"/>
+<use xlink:href="#orchardtree" transform="translate(491 181) scale(0.45)"/>
+<use xlink:href="#orchardtree" transform="translate(525 174) scale(0.62)"/>
+<use xlink:href="#orchardtree" transform="translate(549 171) scale(0.55)"/>
+<use xlink:href="#orchardtree" transform="translate(772 167) scale(0.6)"/>
+<use xlink:href="#orchardtree" transform="translate(800 167) scale(0.92)"/>
+</g>
+ <path d="M46 278Q198 241 335 266Q441 286 555 253Q670 224 807 234V348H42Z" fill="#457567"/>
+ <path d="M44 299q128 -40 260 -24m48 5q91 11 164 -5" fill="none" stroke="#82a68e" stroke-width="2.3"/>
+ </g></g>
+<!-- A mostly peeled fruit feeds one uninterrupted ribbon around the bend and out into the foreground. -->
+<g data-ink="field" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M738 87q-3 -9 0 -17q1 -4 5 -4q2 1 0 5l-3 15z" fill="#805c3e" stroke="#79513b" stroke-width="1.35"/>
+ <path d="M739 80q8 -16 28 -13q-7 14 -28 13z" fill="#427b5b" stroke="#527451" stroke-width="1.2"/><path d="M744 77l13 -6" fill="none" stroke="#a6b880" stroke-width="1.2"/>
+ <path d="M712 92q8 -14 23 -12q8 2 15 -1q15 1 23 14q11 21 -3 36q-17 18 -40 10q-19 -5 -24 -23q-4 -13 6 -24z" fill="url(#fruit)" stroke="#a76a48" stroke-width="1.75"/>
+ <path d="M716 96q6 -10 16 -11m22 0q7 1 11 8" fill="none" stroke="#ffe9a5" stroke-width="2"/>
+ <path d="M709 107q22 11 63 -8l4 9q-30 17 -66 13z" fill="#fbe4a1" stroke="#d39048" stroke-width="1.55"/>
+ <path d="M717 111q19 4 36 -2m-24 7q15 1 24 -4" fill="none" stroke="#e5b778" stroke-width="1"/>
+</g>
+<g data-ink="field" mask="url(#margin)" clip-path="url(#field)" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M710 119Q741 127 775 107Q791 98 788 90Q810 104 785 122Q762 140 709 145Q655 150 630 160Q618 167 641 168L735 160Q789 164 801 184Q833 238 743 266Q692 293 607 310Q481 327 356 355Q271 371 208 395H42L76 358Q248 306 426 281Q556 259 680 241Q736 233 759 205Q775 190 745 181Q721 175 657 183Q595 188 587 176Q574 160 613 148Q665 131 720 130Q749 127 758 121Q733 128 712 125Z" fill="#94583f" opacity=".45" transform="translate(0 5)"/>
+ <path d="M710 119Q741 127 775 107Q791 98 788 90Q808 102 786 119Q756 140 708 142Q653 146 624 159Q617 167 642 166L732 157Q781 158 799 178Q836 233 748 259Q701 287 608 303Q487 321 359 349Q280 365 215 390H40L76 354Q244 300 427 273Q562 252 679 237Q737 229 759 202Q775 189 749 180Q723 174 658 181Q592 187 584 173Q576 159 614 146Q658 131 718 130Q745 128 758 121Q732 128 710 125Z" fill="url(#peel)" stroke="#bb7849" stroke-width="1.7"/>
+ <path d="M587 174Q601 185 658 178Q724 170 746 178Q765 182 770 194Q773 205 760 214Q735 243 671 252Q565 269 542 274Q370 302 236 340Q152 366 98 388L41 362L76 356Q240 304 426 276Q552 255 678 239Q736 231 757 204Q773 192 752 183Q728 173 662 181Q599 188 587 177Z" fill="#f7cf8d"/>
+ <path d="M711 122q28 5 55 -6m-175 52q8 -8 32 -14m102 10q35 0 52 11M117 345q77 -31 150 -53m32 -8q92 -23 196 -39" fill="none" stroke="#ffe1a2" stroke-width="2.6"/>
+ <path d="M243 355q106 -37 171 -54m47 -10q53 -12 89 -18m180 -26q33 -13 44 -27" fill="none" stroke="#c87d44" stroke-width="1.55"/>
+ <g fill="#da914d"><path d="M236 338l9 -4 -3 3zM251 333l8 -4 -2 3zM290 333l6 -2 -1 2zM317 321l7 -3 -2 2zM336 314l8 -3 -4 3zM368 305l6 -2 -2 2zM740 253l6 -3 -2 2z"/></g>
+</g>
+<!-- Cream-edged racing script, originally drawn for the wrapper. -->
+<g data-ink="brand" transform="translate(92 110) rotate(-7) scale(1.33 1.01)" stroke-linejoin="round">
+ <use xlink:href="#script" transform="translate(1.8 6)" fill="#af673e" stroke="#af673e" stroke-width="5"/>
+ <use xlink:href="#script" transform="translate(.8 2)" fill="#fff0cb" stroke="#fff0cb" stroke-width="7"/>
+ <use xlink:href="#script" fill="#216556" stroke="#215d50" stroke-width="1.3"/>
+</g>
+<g data-ink="brand" transform="translate(131 205) rotate(-6) scale(1.48 .91)">
+ <use xlink:href="#out" transform="translate(1.2 5.2)" stroke="#454139" fill="#454139" stroke-width="4.3"/>
+ <use xlink:href="#out" fill="#b64e34" stroke="#fff0c5" stroke-width="4.1" paint-order="stroke fill"/>
+ <path d="M8 47q-1 -6 3 -18m50 15l4 -13m69 -24l13 -1m28 6l2 -6" fill="none" stroke="#ef9964" stroke-width="1.45" stroke-linecap="round"/>
+</g>
+<g data-ink="brand" transform="rotate(-6 257 276)">
+ <path d="M105 267H375l-9 22H99Z" fill="#236251"/>
+ <path d="M100 288l265 -1 -3 3 -264 2z" fill="#f5d6a0"/>
+ <text x="237" y="283" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="14.5" letter-spacing="1.8" fill="#fff1cb">CHOCOLATE ORANGE</text>
+</g>
+<!-- The Mechano-Hog. The sidecar is deployed on the near side. Big red-edged fenders, piggyback boiler, green dynamo, raked sprung fork and round lamps define the bike. -->
+<g data-ink="scene" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M404 309Q433 296 503 284Q600 263 674 242Q735 228 738 233Q751 243 673 267Q505 304 434 315Q403 319 404 309Z" fill="#654a3b" opacity=".53"/>
+ <!-- Broad continuous tread tucked behind the sidecar. The machined guard follows the belt rather than a round fender. -->
+ <g stroke="#37403c" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M657 232q-1 -9 9 -17l40 -22q9 -5 19 -1l19 9q9 5 12 14l3 13q1 9 -7 14l-58 26q-10 4 -19 -2l-17 -11q-8 -6 -5 -14z" fill="#434847" stroke-width="3.1"/>
+  <path d="M663 235q0 -7 9 -13l39 -21q7 -4 12 -1l18 9q6 3 9 10l2 9q0 6 -6 9l-56 25q-7 3 -12 -1l-17 -11q-4 -3 -2 -8z" fill="#5c6058" stroke-width="1.8"/>
+  <path d="M669 235l45 -28q6 -4 11 -1l14 6q6 4 7 10q1 7 -6 11l-52 23q-8 3 -14 -2l-9 -8q-3 -6 4 -11z" fill="#393f3c" stroke="#7f806d" stroke-width="1.65"/>
+  <g fill="url(#battleiron)" stroke-width="1.5">
+   <ellipse cx="686" cy="244.2" rx="11" ry="10.5"/><ellipse cx="709" cy="237" rx="8.5" ry="8.1"/><ellipse cx="731" cy="222" rx="11.8" ry="12.7"/>
+  </g>
+  <g fill="#b99a75" stroke-width="1.35"><circle cx="686" cy="244" r="3.7"/><circle cx="709" cy="237" r="3.1"/><circle cx="731" cy="222" r="4"/></g>
+  <path d="M687 242l5 1m39 -29l4 1" fill="none" stroke="#babc9c" stroke-width="1.2"/>
+  <!-- A few wide shoes, instead of high-frequency teeth that would vanish at HUD size. -->
+  <g stroke="#858273" stroke-width="2.1" fill="none">
+   <path d="M687 264l4 4m10 -11l4 5m8 -11l5 5m8 -11l5 5m8 -11l5 3m7 -14l7 1m-8 -12l6 -2m-13 -7l4 -5"/>
+  </g>
+  <path d="M657 226q2 -16 15 -23l27 -15 22 -9 11 0 17 9 13 18 -5 6 -21 -11 -16 -7 -18 6 -28 12 -9 11z" fill="url(#battleiron)" stroke-width="2.6"/>
+  <path d="M668 210l29 -18 24 -9 9 1 17 10 8 11 -19 -9 -16 -6 -20 7 -22 10z" fill="url(#red)" stroke="#633f39" stroke-width="1.6"/>
+  <path d="M729 190l6 -19 3 17 9 6 -4 4z M711 188l3 -14 4 11 -1 6z" fill="#88908a" stroke-width="1.8"/>
+ </g>
+ <path d="M506 232l23 29 61 -5 91 -35 25 11 -18 13 -99 23 -69 1 -28 -27z" fill="url(#steel)" stroke="#42443b" stroke-width="2.8"/>
+ <path d="M558 238l20 -28 39 -20 51 -3 16 24 -33 21 -68 18z" fill="#565c52" stroke="#343f3b" stroke-width="2.55"/>
+ <path d="M603 189q3 -11 14 -11l51 -4 15 9 -10 12 -56 8 -21 -5Z" fill="url(#leather)" stroke="#443f38" stroke-width="2.7"/>
+ <path d="M615 191l48 -5 11 -5" fill="none" stroke="#c88f66" stroke-width="1.7"/>
+ <!-- Twin upright stacks, strapped brass cylinder and leather touring backrest. -->
+ <path d="M682 168l-10 -39 1 -12 10 9 9 39zM700 159l-6 -40 1 -13 10 10 6 42z" fill="url(#battleiron)" stroke="#404641" stroke-width="2.15"/>
+ <path d="M673 119l8 8 -4 0z M695 108l8 9 -5 .4z" fill="#333c39"/>
+ <path d="M677 136l8 -1m13 -10l8 -1" stroke="#beaa8b" stroke-width="1.6" fill="none"/>
+ <path d="M670 165l30 -8q12 -1 16 9q4 11 -6 18l-30 6q-12 -1 -14 -12q-2 -9 4 -13z" fill="url(#brass)" stroke="#48453c" stroke-width="2.2"/>
+ <path d="M680 164q12 7 8 23m10 -27q12 7 8 23" fill="none" stroke="#785f49" stroke-width="3"/>
+ <ellipse cx="672" cy="177" rx="7" ry="10" transform="rotate(-16 672 177)" fill="#bca073" stroke="#795f4a" stroke-width="1.6"/>
+ <path d="M666 182l-8 -20 1 -13 7 -4 8 5 1 18 -3 12z" fill="url(#leather)" stroke="#483e37" stroke-width="1.8"/>
+ <path d="M662 152l4 -3 4 2" fill="none" stroke="#d2a579" stroke-width="1.4"/>
+ <!-- Red tank and engineering housings, including a ribbed cast engine block. -->
+ <path d="M526 189q7 -13 22 -16l26 2 20 13 -8 12 -33 11 -22 -4 -8 -10z" fill="url(#red)" stroke="#493c37" stroke-width="3"/>
+ <path d="M531 185l13 -8 26 1 14 8 -23 -3 -24 7z" fill="#df8760"/>
+ <path d="M562 177l9 -.5 3 2 -2 3 -11 1z" fill="url(#brass)" stroke="#5a5040" stroke-width="1.3"/>
+ <path d="M524 205l17 -2 12 8 8 21 -10 12 -12 0 -9 -12z M561 208l14 -6 11 2 -1 23 -14 10 -12 -4z" fill="url(#steel)" stroke="#41473e" stroke-width="2.2"/>
+ <g stroke="#565c4f" fill="none" stroke-width="2.4"><path d="M527 211l15 -3m-13 9l15 -3m-13 8l16 -3m17 -7l17 -5m-19 11l17 -5m-17 10l16 -5"/></g>
+ <ellipse cx="559" cy="238" rx="17" ry="16" fill="url(#brass)" stroke="#494a3f" stroke-width="2.2"/>
+ <ellipse cx="557" cy="237" rx="10" ry="10" fill="#74a99b" stroke="#65756b" stroke-width="2.2"/>
+ <path d="M551 233q3 -5 8 -5" fill="none" stroke="#d4e6b6" stroke-width="1.7"/>
+ <!-- Far fork tusk. Its tip and outer arc stay visibly separated from the near tusk. -->
+ <g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M483 183q6 -2 14 2q-3 23 -17 39q-24 25 -56 32q-25 6 -52 -2q29 -1 49 -12q27 -14 42 -37q8 -12 13 -23z" fill="url(#farIvory)" stroke="#5e564a" stroke-width="2.25"/>
+  <path d="M380 254q29 1 59 -13q24 -11 37 -34" fill="none" stroke="#f3dda8" stroke-width="1.75"/>
+  <path d="M470 194l11 4 -3 8 -11 -3z" fill="url(#battleiron)" stroke="#454843" stroke-width="1.75"/>
+ </g>
+ <!-- Mudguard and wheel profile deliberately differ from the sidecar's little drive wheel. -->
+ <use xlink:href="#roadwheel" transform="translate(457 271) rotate(-12) scale(1.14 1.09)"/>
+ <path d="M403 279q1 -35 23 -54q21 -21 50 -14q22 5 34 24l-4 11 -19 -12 -20 -8 -23 1 -21 13 -13 28 -1 10z" fill="url(#steel)" stroke="#35403a" stroke-width="3"/>
+ <path d="M411 255q13 -31 39 -39q20 -6 35 3l11 9 -21 -6 -18 1 -20 9 -13 12 -8 19z" fill="url(#red)" stroke="#71473b" stroke-width="1.65"/>
+ <path d="M419 267q9 -31 28 -41q18 -10 37 -1l14 10 -19 -5 -16 -1 -19 7 -16 17z" fill="#936d51" stroke="#504a42" stroke-width="1.8"/>
+ <path d="M429 246q21 -19 41 -18m-46 25q16 -17 28 -21m14 -6l17 3" fill="none" stroke="#c8a57b" stroke-width="1.45"/>
+ <!-- Raised angular red fender and an inset rim guard around the front tire. -->
+ <path d="M409 260l7 -18 17 -18 24 -12 20 0 16 5 9 10 -25 -7 -17 1 -17 7 -14 13 -9 16z" fill="url(#red)" stroke="#47443b" stroke-width="2.05"/>
+ <path d="M425 240l11 -12 20 -10m16 -.6l8 1" fill="none" stroke="#da9973" stroke-width="1.6"/>
+ <path d="M432 227l-5 -14 14 8 6 1 -9 7z M454 216l2 -13 7 11 -3 4z" fill="url(#battleiron)" stroke="#41453e" stroke-width="1.75"/>
+ <!-- A huge ridged, tapered tusk runs from the headstock alongside the hub and sweeps past the tire. -->
+ <g stroke-linejoin="round" stroke-linecap="round">
+  <path d="M499 186q8 -5 20 0q-1 20 -11 41q-10 22 -28 39q-19 19 -46 29q-29 10 -66 7q26 -6 47 -18q25 -14 43 -34q24 -26 34 -63z" fill="url(#nearIvory)" stroke="#554a40" stroke-width="2.7"/>
+  <path d="M371 302q33 -9 53 -20q37 -20 57 -52q9 -14 16 -33q-7 35 -28 61q-33 37 -98 44Z" fill="#f3d8a1" stroke="none"/>
+  <path d="M507 198q-7 33 -29 58q-16 19 -38 30m-8 3q-15 7 -28 9" fill="none" stroke="#ae8861" stroke-width="1.85"/>
+  <path d="M496 207q-4 16 -12 31m-26 32q-9 9 -19 14" fill="none" stroke="#ffedbf" stroke-width="2.0"/>
+  <!-- Cast iron straps bite into the fork, with a real transverse axle boss. -->
+  <path d="M491 190l25 6 -4 11 -28 -6 2 -8z M482 212l25 6 -4 10 -25 -8z" fill="url(#battleiron)" stroke="#3c413d" stroke-width="2.0"/>
+  <path d="M490 194l21 5m-28 17l17 5" fill="none" stroke="#b8b7a4" stroke-width="1.4"/>
+  <path d="M448 262l9 -8 13 2 7 8 -10 9 -12 3 -8 -6z" fill="url(#battleiron)" stroke="#414540" stroke-width="2"/>
+  <circle cx="458" cy="265" r="5" fill="#c3ae86" stroke="#5d594b" stroke-width="1.4"/>
+  <circle cx="457.5" cy="265" r="1.9" fill="#687269" stroke="none"/>
+  <g fill="#c6b596" stroke="#50554b" stroke-width=".85"><circle cx="489.5" cy="198" r="2"/><circle cx="509" cy="201" r="2"/><circle cx="484" cy="218" r="1.8"/><circle cx="499" cy="223.5" r="1.8"/></g>
+ </g>
+ <path d="M488 185l7 -16 17 -6 14 9 -2 19 -18 12 -12 -4z" fill="url(#red)" stroke="#443f37" stroke-width="2.2"/>
+ <path d="M492 173l-5 -11 11 5 7 3 -6 6z M515 169l5 -11 4 13 -5 5z" fill="url(#battleiron)" stroke="#465048" stroke-width="1.75"/>
+ <path d="M495 173l13 -6 13 6 -4 4 -14 2z" fill="url(#brass)" stroke-width="1.4" stroke="#554b3d"/>
+ <ellipse cx="499" cy="184" rx="10" ry="13" transform="rotate(22 499 184)" fill="#ffdf81" stroke="#7d6947" stroke-width="3.2"/>
+ <path d="M493 184q-.2 -7 5 -9" stroke="#fff3bb" fill="none" stroke-width="2.15"/>
+ <path d="M503 169l2 -12 17 -8m-10 24l8 -19 19 -3" fill="none" stroke="#464b40" stroke-width="5.3"/>
+ <path d="M504 169l2 -10 16 -8m-10 22l9 -17 17 -3" fill="none" stroke="#d1c59c" stroke-width="2.7"/>
+ <path d="M517 150l10 -4m6 8l10 -2" stroke="#5b3c35" fill="none" stroke-width="5.5"/>
+</g>
+<!-- The same white-furred Mooquake dairyman, newly posed on the saddle. Both hands meet the grips. -->
+<g data-ink="scene" stroke="#443637" stroke-linejoin="round" stroke-linecap="round">
+ <!-- Tail of a turquoise driving scarf. -->
+ <path d="M607 130q14 -7 29 -4q12 3 25 -3q16 -6 27 -1l-13 2 9 4q-14 0 -26 7q-14 8 -29 2q-12 -3 -22 1z" fill="#50978a" stroke-width="2.1"/>
+ <path d="M623 130q12 4 21 2m12 -1l14 -5" fill="none" stroke="#98c8a5" stroke-width="1.6"/>
+ <!-- Far arm and hand on the far grip. -->
+ <path d="M581 126q-12 -2 -21 7l-12 8 -8 7 -12 -2 -6 1 -4 7 3 5 13 1 23 -8 22 -8z" fill="#d9bb90" stroke-width="2.1"/>
+ <path d="M522 148l-5 2 -3 5 4 3 3 -3 8 0 4 -5 -4 -3z" fill="#a27856" stroke-width="1.5"/>
+ <!-- Broad shoulders, white forearm, red dairy apron and split-hoof trademark. -->
+ <path d="M579 127q16 -9 32 -4q18 5 28 22l7 24 -5 12 -26 7 -27 -10 -20 -13 -4 -22z" fill="#c4a179" stroke-width="2.8"/>
+ <path d="M569 139q15 -13 29 -10q17 2 20 12l-14 13 -26 -1z" fill="#f1d7ac" stroke="none"/>
+ <path d="M590 127l9 -2 6 15 15 -2 1 -11 8 4 1 18 12 23 -7 9 -23 4 -16 -7 -11 -23 10 -9z" fill="#a95748" stroke-width="2.2"/>
+ <path d="M596 129l5 14 17 -1 4 -6" stroke="#e3b579" stroke-width="1.6" fill="none"/>
+ <path d="M616 154q-6 1 -6 7q-1 3 3 3q4 0 6 -7l0 -3zM623 153q-3 3 -2 8q1 4 5 2q3 -2 2 -6l-3 -4z" fill="#ffdf9b" stroke="none"/>
+ <path d="M608 177q16 1 30 -8l3 6q-16 11 -32 10z" fill="#745143" stroke-width="1.6"/>
+ <!-- Thigh leads clearly to the rider's front boot on the footplate. -->
+ <path d="M626 181q-1 7 -12 10l-28 5 -13 18 -13 -4 10 -23q3 -5 14 -7l24 -7z" fill="#5c625e" stroke-width="2.6"/>
+ <path d="M579 189q15 -6 27 -6" fill="none" stroke="#a0997c" stroke-width="1.7"/>
+ <path d="M562 205l16 5 -5 13 -18 7 -14 -1 -2 -5 14 -7z" fill="url(#leather)" stroke-width="2.2"/>
+ <path d="M542 225q10 3 28 -6l3 4 -16 8 -17 -1z" fill="#454440" stroke-width="1.5"/>
+ <path d="M560 209l12 3 -2 4 -12 -3z" fill="url(#brass)" stroke-width="1.2"/>
+ <!-- Near hand wraps around the bar, not around the headlamp. -->
+ <path d="M579 137q-11 -3 -20 9l-16 7 -10 -1 -6 4 2 8 10 3 23 -6q16 -3 25 -14z" fill="#f4d7a9" stroke-width="2.2"/>
+ <path d="M542 152l7 -3 6 14 -9 3z" fill="#53968a" stroke-width="1.45"/>
+ <path d="M541 155l-7 -2 -8 1 -3 4q-1 4 4 5l5 -1 2 5 5 1 5 -3z" fill="#c6a27a" stroke-width="1.8"/>
+ <path d="M527 157l4 -1m0 4l6 -2m-3 5l5 -2" fill="none" stroke="#927657" stroke-width="1.25"/>
+</g>
+<g data-ink="scene" id="mooquake-dairyman" transform="translate(549 82) rotate(-8 42 35) scale(1.31 1.30)" stroke="#402432" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path fill="#ffebbe" d="M21 11C12 15 3 12 7 2-1 7 0 17 7 20q7 4 16-2l2-5Zm22 0c9 4 18 1 14-9 8 5 7 15 0 18-4 3-10 3-16-1l-1-5Z" />
+      <path fill="#573744" stroke="none" d="M7 3q-5 4-4 9l2 2 2-3q-2-3 0-8Zm50 0q6 5 4 10l-3-2q1-4-1-8Z" />
+      <path fill="#be8956" stroke="none" d="M4 14q5 6 16 1l-1 3Q8 23 4 14Zm40 1q12 5 16-2-1 5-6 7l-10-2Z" />
+
+      <path fill="#f8bd46" d="m50 13 4 1-1 7-5-1Z" />
+      <path d="m53 20 4 5" fill="none" stroke="#6c493c" stroke-width="2" />
+      <path fill="#fae7bc" d="M56 22q8 4 6 21l-5-4-1-4-2 1-2-6Z" />
+      <path fill="#c34745" stroke="none" d="m55 24 4 2 1 4-6-2Z" />
+      <path fill="#47c9c2" stroke="none" d="m56 35 6 1 0 7-5-4Z" />
+      <path fill="#a75c38" d="m20 21-11-3q1 8 12 10Zm24-1 11-3q-1 9-11 10Z" />
+      <path fill="#fff0cd" d="M16 19q0-10 15-11 16-1 18 10l-2 13-6 9-9 5-9-5-5-7Z" />
+
+      <path fill="#f8e3bc" d="M15 20q-4-5 0-9l4 2q0-6 6-6l2 2 4-7 3 4 6-3-1 5q9-1 10 7l-2 4-6-3-7-1-4 5-1-4-7 4-2-3Z" />
+      <path fill="#bd906a" stroke="none" d="m21 14 5-5 2 4Zm10 1 4-7 2 3Z" />
+      <path fill="#158e90" stroke="none" d="m29 17 4-4 4 4-3 4-1 6-2-6Z" />
+      <path fill="#229d9f" stroke="none" d="m16 23 10 2 2 3-11-1Zm20 3 12-4-1 6-10 2Z" />
+      <path fill="#fff1c2" d="M19 21q4-3 10 1l-3 4-6-1Zm17 1q5-4 10-3l-1 5-5 1Z" />
+      <path fill="#392530" stroke="none" d="m24 21 3 1-1 3-2-1Zm15 1 3-1-1 3Z" />
+
+      <path fill="#684031" d="M14 23q6 0 7 5l-3 4 2 4-3 4 1 3-5 4-5-6 3-4-2-4 3-5Zm32 2q5-2 8 2l-1 6 2 3-3 4 1 3-5 4-4-6 2-4-2-4 3-4Z" />
+      <path fill="#d7aa79" stroke="none" d="m13 27 4 1-3 4-2-2Zm-1 7 4 1-2 3-3-2Zm37-6 3-1-1 4-3 2Zm-2 8 4-2-1 4-3 1Z" />
+      <path fill="#52d9c9" d="m9 38 9 1-1 4-8-1Zm35 1 9-2 1 4-9 2Z" />
+      <path fill="#e9c299" d="M18 29q2-5 13-5 12-1 16 4 4 8-4 12-5 4-14 3-13-1-12-9Z" />
+      <path fill="#6c4548" d="M21 29q4-5 12-4 8-1 12 3 1 5-6 6l-6 1-7-2q-5-1-5-4Z" />
+      <g fill="#301e28" stroke="none"><ellipse cx="26.5" cy="29" rx="2.8" ry="1.9" /><ellipse cx="39.5" cy="28.6" rx="2.8" ry="1.9" /></g>
+      <path fill="#fff5dc" stroke-width="1.3" d="M25 36q12 4 20-2-2 7-12 7-5-1-8-5Z" />
+      <path d="M28 31q-1 5 4 5 5 0 5-5" fill="none" stroke="#80492e" stroke-width="3.2" />
+      <path d="M28 31q-1 5 4 5 5 0 5-5" fill="none" stroke="#ffcf55" stroke-width="1.9" />
+    </g>
+<!-- The passenger is a single candied orange wedge. The sidecar has a metal tub and a lamp separate from the motorcycle. -->
+<g data-ink="scene" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M552 251l23 12 50 -8m-27 -27l26 15 48 -7" fill="none" stroke="#41483f" stroke-width="6"/>
+ <path d="M552 250l24 11 48 -8m-25 -25l25 13 47 -6" fill="none" stroke="#a7aa8f" stroke-width="2.3"/>
+ <use xlink:href="#roadwheel" transform="translate(670 259) rotate(-10) scale(.62 .64)"/>
+ <path d="M575 231q23 -12 76 -21l34 -2 10 16 -12 18 -77 20 -27 -9z" fill="#4e4c43" stroke="#3a4037" stroke-width="2.4"/>
+ <path d="M577 230l76 -19 29 -2 7 7 -36 4 -55 17z" fill="#bd956a" stroke="#695a48" stroke-width="1.8"/>
+ <!-- Orange flesh, pale pith and unmistakable chocolate dip across one end of the wedge. -->
+ <g transform="translate(636 211) rotate(-19)" stroke-width="2.0" stroke="#624439">
+  <path d="M-48 -16Q-17 -23 43 -17L49 -8Q42 17 18 27Q-12 39 -34 20Q-48 7 -51 -8z" fill="#ce783b"/>
+  <path d="M-49 -17Q-11 -25 42 -18Q38 8 17 19Q-12 34 -34 16Q-46 6 -49 -17Z" fill="#ffd582"/>
+  <path d="M-43 -15Q-13 -20 36 -15Q33 5 13 16Q-12 27 -30 12Q-40 3 -43 -15Z" fill="url(#fruit)" stroke="#fff0bb" stroke-width="2.2"/>
+  <path d="M-4 -16l-27 23m29 -23l-17 33m18 -33l0 34m4 -34l10 28m-8 -28l20 18" fill="none" stroke="#ffeea9" stroke-width="2"/>
+  <path d="M-47 -18q19 -4 34 -4q4 3 1 9q-3 6 1 12q3 4 1 7q-3 4 -2 11l0 9q-20 -1 -30 -13q-9 -12 -9 -25z" fill="url(#cocoa)" stroke="#5f4036" stroke-width="1.8"/>
+  <path d="M-45 -16q13 -3 23 -3m-18 8q2 10 8 17" fill="none" stroke="#bc8b68" stroke-width="2"/>
+  <path d="M-14 -11q-3 9 1 14m2 8l0 4" stroke="#8e624c" fill="none" stroke-width="1.25"/>
+ </g>
+ <!-- Two raised blade-like guards on the outside passenger tub, with room behind the orange. -->
+ <path d="M673 224q7 -8 10 -26q6 11 3 20l-3 8z M687 223q8 -6 13 -17q2 8 -4 18l-8 5z" fill="url(#battleiron)" stroke="#41473e" stroke-width="1.85"/>
+ <!-- Near wall masks the lower rind; its cream headlamp and exposed rivets read as the Mechano-Hog's sidecar. -->
+ <path d="M573 233l31 4 79 -20 13 2 1 14 -13 15 -87 27 -25 -15 -3 -15z" fill="url(#steel)" stroke="#42463c" stroke-width="2.75"/>
+ <path d="M605 242l83 -22 3 11 -11 12 -74 23z" fill="url(#red)" stroke="#715449" stroke-width="1.6"/>
+ <path d="M612 246l64 -18 -5 6 -54 16z" fill="#dc8960" opacity=".86"/>
+ <!-- Horde colors in raised, riveted plate with a tusked war-crest. -->
+ <g transform="translate(632 246) rotate(-15) scale(.84)" stroke-linejoin="round">
+  <path d="M-16 -11l10 0 6 -3 6 3 10 0 -2 14 -14 12 -14 -9z" fill="#733d39" stroke="#5b443e" stroke-width="1.6"/>
+  <path d="M0 -8l5 6 -5 7 -5 -6z M-11 -8l4 5 -2 4 6 9 -8 -5 -2 -9z M11 -8l2 4 -3 10 -8 5 7 -10 -2 -4z" fill="#edc18c" stroke="none"/>
+ </g>
+ <path d="M603 240l5 2 -4 17 -5 1z M680 222l7 -2 3 9 -4 6 -2 -7z" fill="url(#battleiron)" stroke="#57594e" stroke-width="1.25"/>
+ <path d="M571 238l8 -5 23 5 -1 27 -5 5 -23 -13z" fill="#9b947b" stroke="#57584a" stroke-width="1.7"/>
+ <ellipse cx="585" cy="250" rx="8.2" ry="9.8" transform="rotate(-12 585 250)" fill="#f4e5a7" stroke="#6d725f" stroke-width="2"/>
+ <path d="M581 249q0 -4 4 -6m23 20l67 -19" fill="none" stroke="#f0d9a4" stroke-width="1.35"/>
+ <g fill="#d5c197" stroke="#6a6451" stroke-width="1"><circle cx="576" cy="239" r="1.7"/><circle cx="597" cy="243" r="1.7"/><circle cx="577" cy="257" r="1.55"/><circle cx="596" cy="264" r="1.7"/><circle cx="687" cy="226" r="1.65"/></g>
+ <path d="M649 255q3 -14 17 -20q13 -4 22 4l3 7 -7 -3q-11 -7 -20 0l-10 12z" fill="url(#steel)" stroke="#36453d" stroke-width="1.75"/>
+</g>
+<!-- A few tire and peel flicks give the turn a direction at HUD scale. -->
+<g data-ink="scene" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M717 245q15 -1 28 -10m-19 18q13 -3 21 -7" stroke="#f9d68c" stroke-width="2"/>
+ <path d="M703 271q12 -1 23 -6m12 -15l12 -7M412 300l-14 7" stroke="#a56e47" stroke-width="1.7"/>
+ <path d="M399 233l-20 4m28 -11l-14 2" stroke="#d5c794" stroke-width="2"/>
+</g></svg>

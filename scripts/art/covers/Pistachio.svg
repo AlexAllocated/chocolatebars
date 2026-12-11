@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="400" viewBox="0 0 1000 400">
+<title>CRACK! Pistachio Praline — Bench Vise Sold Separately</title>
+<desc>A vintage hardware advertisement. A heavy cast-iron bench vise grips the last stubborn pistachio. A few easy ones are already open on the bench.</desc>
+<defs>
+ <linearGradient id="enamel" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#849471"/><stop offset=".46" stop-color="#56765d"/><stop offset="1" stop-color="#36594b"/></linearGradient>
+ <linearGradient id="cast" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#54735b"/><stop offset=".55" stop-color="#355c4c"/><stop offset="1" stop-color="#264a40"/></linearGradient>
+ <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#faf0ca"/><stop offset=".28" stop-color="#c8c8aa"/><stop offset=".58" stop-color="#95a498"/><stop offset="1" stop-color="#647c70"/></linearGradient>
+ <linearGradient id="shell" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#fff1c6"/><stop offset=".39" stop-color="#efd69d"/><stop offset=".75" stop-color="#d9af76"/><stop offset="1" stop-color="#b98b5a"/></linearGradient>
+ <linearGradient id="kernel" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#d5df73"/><stop offset=".5" stop-color="#9bb94f"/><stop offset="1" stop-color="#688841"/></linearGradient>
+ <linearGradient id="sunink" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#f5db91"/><stop offset="1" stop-color="#d9aa66"/></linearGradient>
+ <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#9a7e4d"/></pattern>
+ <clipPath id="sun"><ellipse cx="247" cy="197" rx="143" ry="112" transform="rotate(-6 247 197)"/></clipPath>
+ <!-- Original condensed, slightly flared hardware-store lettering. -->
+ <path id="c" d="M54 3L48 25H35l1-7q-12-5-17 8q-7 18-4 33q2 9 12 7q10-2 12-16h14q-4 26-31 29Q-2 81-2 57q0-19 7-37Q14-3 35-2q8 0 12 5l2-3z"/>
+ <path id="r" fill-rule="evenodd" d="M5 0h26q22-1 23 17q1 17-16 25l9 24 7 1-2 10H31l-9-32h-4l-3 22 6 1-2 9H-4l2-10 4-1 7-55-6-1zM22 12l-3 21h7q12-2 13-13q1-8-8-8z"/>
+ <path id="a" fill-rule="evenodd" d="M27-1h21l9 68 5 1-2 9H32l1-10 8-1-1-13H21l-5 13 7 1-2 10H-3l2-10 5-2zM36 15L24 41h15z"/>
+ <path id="k" d="M5 0h28l-2 10-7 2-3 22L42 12l-6-2 2-10h26l-2 10-7 3-22 24 14 29 8 2-2 9H30l-13-32-3 21 8 2-2 9H-4l2-10 5-2 7-54-7-1z"/>
+ <path id="bang" d="M12-3q5-4 13-2q6 1 5 7l-13 49-9 1zM6 62q4-7 11-6q7 2 6 8l-3 9q-4 6-11 3q-5-2-5-7z"/>
+ <g id="brand"><use xlink:href="#c"/><use xlink:href="#r" x="58"/><use xlink:href="#a" x="114"/><use xlink:href="#c" x="176"/><use xlink:href="#k" x="232"/><use xlink:href="#bang" x="294"/></g>
+ <g id="openNut" stroke="#654e37" stroke-linejoin="round" stroke-width="1.8">
+  <path d="M-20 3q0-12 13-18q15-6 27 2q-1 17-15 24q-15 6-25-8z" fill="url(#shell)"/>
+  <path d="M-16 1q8-14 21-14q8-1 13 3q-6 14-18 18q-10 2-16-7z" fill="#926a54"/>
+  <path d="M-12 0q4-11 15-13q9-1 13 4q-4 12-13 16q-9 4-15-7z" fill="url(#kernel)"/>
+  <path d="M-13 2q5-9 12-13M-14 5q9 11 24 2" stroke="#fbdea0" fill="none" stroke-width="1.5"/>
+ </g>
+</defs>
+<!-- A warm spot-color sun printed straight onto the olive paper. -->
+<ellipse data-ink="scene" cx="247" cy="197" rx="143" ry="112" transform="rotate(-6 247 197)" fill="url(#sunink)"/>
+<g data-ink="scene" clip-path="url(#sun)" opacity=".42"><path fill="url(#dots)" d="M80 70h335v250H80z"/><path d="M63 221l145-39L83 201M102 139l108 22L89 125M160 71l66 81-47-88M285 63l-36 88 57-86M372 94l-98 66 116-46" fill="#fff0bb"/></g>
+<g data-ink="scene" fill="none" stroke="#65552e" opacity=".6" stroke-linecap="round"><path d="M107 211q-6-41 31-82m11-9q15-13 34-20M333 104q37 17 48 50" stroke-width="1.8"/></g>
+<!-- The bench vise is shown from the screw side. The fixed and sliding jaws meet on the shell. -->
+<g data-ink="scene" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M76 309q43-11 117-15l135-3 95 4q-30 7-86 10l-185 9-79-1z" fill="#5e603d" opacity=".66"/>
+ <path d="M88 310l111 2 160-10m-190 16 93-5m67-20 69-4" fill="none" stroke="#726841" stroke-width="2"/>
+ <!-- Rectangular slide rail and cast-iron foot bolted to the bench. -->
+ <path d="M180 202l135-13 18 10-2 22-141 15-19-10z" fill="#687e6d" stroke="#293e32" stroke-width="3"/>
+ <path d="M179 203l136-13 12 6-137 16z" fill="url(#steel)"/>
+ <path d="M194 217l132-13m-113 17 84-8" stroke="#c1b98f" stroke-width="2"/>
+ <path d="M132 278l55-16 59-3 28 15 2 15-73 19-65-7-12-9z" fill="url(#cast)" stroke="#293f32" stroke-width="3.2"/>
+ <path d="M130 281l58-16 56-3 27 13-67 18-62-6z" fill="#839278"/>
+ <path d="M145 292l56 7 66-16m-67 17 .3 5" fill="none" stroke="#a6af8b" stroke-width="2.1"/>
+ <g stroke="#344735" stroke-width="1.6" fill="#d5c49a"><path d="M145 282l5-4 5 2 0 3-5 2zM250 275l6-3 4 2-1 3-5 1z"/></g>
+ <!-- Fixed jaw, curved pedestal and inset maker's plate. -->
+ <path d="M131 159l60-16 36 9-2 26-14 10q-11 12-9 28l2 19q1 9 12 13l22 8-2 14q-13 13-42 16q-29 0-45-9l2-13 14-8q9-6 7-18l-6-32q-2-8-9-11l-26-13z" fill="url(#enamel)" stroke="#283e32" stroke-width="3.7"/>
+ <path d="M132 163l19 9 6 19 16 9q7 4 8 18l5 26q2 16-12 25l-17 8-8-4 3-11 13-8q7-6 5-18l-6-30-8-13-23-10z" fill="#36594a"/>
+ <path d="M194 189q-11 13-10 28l4 24m8 22q10 5 26 0" fill="none" stroke="#a1b497" stroke-width="2.2"/>
+ <path d="M135 151l63-15 29 8-2 15-65 17-27-11z" fill="#819586" stroke="#35473b" stroke-width="2.5"/>
+ <path d="M135 153l64-15 26 7-65 17z" fill="url(#steel)"/>
+ <path d="M159 162l65-15-1 10-63 15z" fill="#6c7c70"/>
+ <path d="M164 165l3 3m4-5 3 3m5-5 3 3m5-5 3 3m5-4 3 2m5-5 3 3m4-4 3 3m4-5 2 3" fill="none" stroke="#b5b8a2" stroke-width="1.3"/>
+ <path d="M182 253l21-4 6 10-24 6z" fill="#d8b76c" stroke="#43543f" stroke-width="1.5"/>
+ <path d="M188 258l12-3" stroke="#726847" stroke-width="1.7"/>
+ <!-- Movable jaw and spindle collar. -->
+ <path d="M259 145l26-8 34 9q12 4 13 17l3 33q2 8 11 12l13 4 1 20-36 11-30-12q-9-4-10-15l-3-34-20-10z" fill="url(#enamel)" stroke="#293f32" stroke-width="3.8"/>
+ <path d="M264 165l17 7 7 7 3 33q0 12 8 16l26 10 7-3-3 8-7 2-26-12q-11-5-13-16l-3-34-18-8z" fill="#365849"/>
+ <path d="M306 169q13 3 15 12l2 17q1 7 9 9" fill="none" stroke="#a7b79a" stroke-width="2"/>
+ <path d="M253 145l26-12 46 10 2 15-26 13-47-11z" fill="#9baca2" stroke="#344739" stroke-width="2.7"/>
+ <path d="M254 145l26-10 44 9-24 11z" fill="#e3dfb9"/>
+ <path d="M256 147l43 10 .5 11-44-9z" fill="#829385"/><path d="M262 150l4 6m3-5 5 7m4-5 5 7m4-5 5 7" fill="none" stroke="#c4c5ae" stroke-width="1.7"/>
+ <!-- Fly handle. Highlights and a broad offset shadow separate it from the casting. -->
+ <path d="M339 208l11-3 17 6q8 3 7 14q-1 10-10 12l-13-2-14-7z" fill="url(#steel)" stroke="#344838" stroke-width="2.4"/>
+ <ellipse cx="364" cy="222" rx="11" ry="14" transform="rotate(-14 364 222)" fill="#8a9a88" stroke="#3e5241" stroke-width="2"/>
+ <path d="M372 188l-24 72" stroke="#3b4a39" stroke-width="9"/><path d="M372 188l-24 72" stroke="#e3d9b4" stroke-width="5.2"/><path d="M371 191l-23 65" stroke="#fff0c3" stroke-width="1.6"/>
+ <g fill="url(#steel)" stroke="#3c4b39" stroke-width="2.3"><ellipse cx="373" cy="184" rx="7.5" ry="6.5" transform="rotate(18 373 184)"/><ellipse cx="346" cy="264" rx="7.5" ry="6.5" transform="rotate(18 346 264)"/></g>
+ <!-- The tiny opening in one almost-shut shell. -->
+ <g transform="rotate(8 239 130)">
+  <path d="M225 165q-11-6-12-22q-2-19 12-37q8-11 20-15q10 4 17 17q9 15 6 32q-3 17-15 27q-13 10-28-2z" fill="url(#shell)" stroke="#624934" stroke-width="3.1"/>
+  <path d="M247 95q-14 9-19 26q-8 23-2 40l7 6q-4-10-3-23q2-18 10-30q6-10 9-17z" fill="#79583e"/>
+  <path d="M244 104q-14 14-16 33q-1 11 1 18q0-21 14-43z" fill="#adbf55"/>
+  <path d="M222 120q-8 16-3 30m37-38q8 15 3 31m-6 6q-2 8-8 13" fill="none" stroke="#fae9b8" stroke-width="2.4"/>
+ </g>
+ <!-- A few easy ones and the spent shell explain the lone holdout. -->
+ <use xlink:href="#openNut" transform="translate(104 288) rotate(19) scale(.82)"/>
+ <use xlink:href="#openNut" transform="translate(299 303) rotate(-7) scale(.82)"/>
+ <path d="M321 296q15 3 29-12q0 14-11 19q-10 5-18-2z" fill="#f6dfa7" stroke="#795d3d" stroke-width="2"/>
+ <path d="M326 298q13 .3 20-8" stroke="#ba945f" fill="none" stroke-width="1.5"/>
+ <path d="M210 101l-12-10m28 3-4-14m31 8 5-13m14 30 12-8" fill="none" stroke="#475443" stroke-width="3"/>
+</g>
+<!-- The two inks have a deliberately offset shadow like an old hardware box. -->
+<g data-ink="brand" transform="translate(411 129) rotate(-4) scale(1.13 1.14)" stroke-linejoin="round">
+ <use xlink:href="#brand" transform="translate(3 7)" fill="#9c533b" stroke="#48492f" stroke-width="5.5"/>
+ <use xlink:href="#brand" fill="#fff0be" stroke="#394733" stroke-width="2.7" paint-order="stroke fill"/>
+</g>
+<g data-ink="brand" transform="translate(589 235) rotate(-4)">
+ <path d="M-166-12q64 0 164-2l158-1 3 25-162 2-164 2z" fill="#384f3e"/>
+ <text x="0" y="5" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="18.5" letter-spacing="3.3" fill="#fff1c6">PISTACHIO PRALINE</text>
+</g>
+<g data-ink="caption" transform="translate(589 288) rotate(-4)">
+ <path d="M-155 12h21m269 0h20" fill="none" stroke="#687247" stroke-width="2"/>
+ <text text-anchor="middle" font-family="Liberation Serif" font-weight="bold" font-style="italic" font-size="28.5" fill="#25372a">Bench vise sold separately.</text>
+</g>
+</svg>

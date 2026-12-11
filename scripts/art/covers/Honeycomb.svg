@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="400" viewBox="0 0 1000 400">
+<title>BUZZ Honeycomb Crunch | The Royal Reserve</title>
+<desc>A royal honey vault stands open. Inside are little stacks of gold ingots. Outside, a bite out of a chocolate ingot reveals crunchy amber honeycomb. Its crumbs lead back toward the crowned bee on the wrapper.</desc>
+<defs>
+ <linearGradient id="stock" x1=".1" x2=".7" y2="1"><stop stop-color="#f2d498"/><stop offset=".45" stop-color="#e3bd79"/><stop offset=".8" stop-color="#dfb371"/><stop offset="1" stop-color="#c49863"/></linearGradient>
+ <linearGradient id="green" x2=".7" y2="1"><stop stop-color="#325850"/><stop offset=".55" stop-color="#324c46"/><stop offset="1" stop-color="#243934"/></linearGradient>
+ <linearGradient id="letters" x2=".2" y2="1"><stop stop-color="#fff1bd"/><stop offset=".39" stop-color="#ffe39a"/><stop offset=".76" stop-color="#efc46d"/><stop offset="1" stop-color="#dab268"/></linearGradient>
+ <linearGradient id="brass" x1=".12" y1="0" x2=".84" y2="1"><stop stop-color="#fff0b6"/><stop offset=".15" stop-color="#e7c17b"/><stop offset=".42" stop-color="#a88056"/><stop offset=".53" stop-color="#dac187"/><stop offset=".67" stop-color="#f5d891"/><stop offset=".89" stop-color="#b08d62"/><stop offset="1" stop-color="#917c5d"/></linearGradient>
+ <linearGradient id="case" x1=".05" x2="1" y2=".85"><stop stop-color="#698779"/><stop offset=".58" stop-color="#476a61"/><stop offset="1" stop-color="#37574f"/></linearGradient>
+ <linearGradient id="cavity" x1=".22" x2=".65" y2="1"><stop stop-color="#283934"/><stop offset=".56" stop-color="#3a4740"/><stop offset="1" stop-color="#685c44"/></linearGradient>
+ <linearGradient id="gold" x2=".34" y2="1"><stop stop-color="#ffe5a0"/><stop offset=".47" stop-color="#e9b850"/><stop offset=".73" stop-color="#d39944"/><stop offset="1" stop-color="#bc8541"/></linearGradient>
+ <linearGradient id="sweet" x2=".42" y2="1"><stop stop-color="#b18059"/><stop offset=".3" stop-color="#875a45"/><stop offset=".65" stop-color="#724938"/><stop offset="1" stop-color="#583c33"/></linearGradient>
+ <linearGradient id="honey" x2=".54" y2="1"><stop stop-color="#ffd98b"/><stop offset=".32" stop-color="#efb85d"/><stop offset=".73" stop-color="#dda049"/><stop offset="1" stop-color="#c28643"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".09" stop-color="white"/><stop offset=".91" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <mask id="fieldFade"><rect x="46" y="64" width="762" height="289" fill="url(#fade)"/></mask>
+ <clipPath id="field"><path d="M48 116q92 -31 206 -28q113 12 221 -5q164 -25 326 16l3 202q-77 35 -197 28q-110 -8 -234 4q-188 16 -325 -3z"/></clipPath>
+ <path id="spark" d="M0 -12q1 10 8 12q-7 1 -8 12q-1 -10 -8 -12q7 -2 8 -12z"/>
+ <g id="buzz" fill-rule="evenodd" stroke-linejoin="round">
+  <path d="M1 4L45 1L64 13L64 34L55 42L68 50L67 73L54 85L0 89Z M21 18V37l17-2 7-7V20l-7-4Z M21 51v20l19-2 7-7v-8l-8-5z"/>
+  <path d="M74 0l22-1-.5 56 7 9 9-1 9-9 1-57 22-2-.9 63-19 23-30 2-20-18z"/>
+  <path id="z" d="M153 -6l62 -4 -1 18 -39 50 40-4 -1 20 -67 6 1-19 39-50 -35 3z"/>
+  <use xlink:href="#z" x="73" y="-3"/>
+ </g>
+ <g id="crown" stroke-linejoin="round"><path d="M-20 -11l11 6 8 -12 9 11 14 -9 -4 20 -34 2z"/><path d="M-15 7l33-2 1 4 -33 2z"/></g>
+ <g id="bolt"><circle r="3.5" fill="#334944"/><circle cy="-.75" r="2.6" fill="url(#brass)"/><path d="M-1.3 0l2.1 -1.3" fill="none" stroke="#796f53" stroke-width=".8"/></g>
+ <g id="ingot" stroke-linejoin="round">
+  <path d="M0 0l41 -4 12 5 7 17 -47 5 -19 -7z" fill="url(#gold)" stroke="#755a3d" stroke-width="1.55"/>
+  <path d="M0 0l41 -4 12 5 -43 6z" fill="#ffdc83" stroke="#ad8544" stroke-width="1.2"/>
+  <path d="M10 7l3 16 -19 -7 6 -16z" fill="#c28e4b"/>
+  <path d="M13 9l36 -4m-33 13l12 -1" fill="none" stroke="#f6ce75" stroke-width="1.35"/>
+ </g>
+ <g id="crumb"><path d="M-6 0l3 -4 6 -.8 4 4 -3 4 -7 .8z" fill="#e6ad5b" stroke="#92653f" stroke-width="1.3"/><path d="M-4 -1l3 -2 3 .5 -1 2z" fill="#ffdc86"/></g>
+</defs>
+<g data-ink="field" mask="url(#fieldFade)" clip-path="url(#field)">
+ <rect x="46" y="65" width="760" height="283" fill="url(#stock)"/>
+ <!-- Fine pressed-banknote linework confined to the margins. -->
+ <g fill="none" stroke="#ac8a5a" stroke-width="1.35" opacity=".65">
+  <path d="M45 125q86 -25 191 -23q160 12 294 -6q135 -20 275 14M45 131q86 -25 191 -23m280 -5q157 -23 288 16"/>
+  <path d="M51 310q169 20 329 -1q132 -17 232 -8q114 11 191 -8M53 316q154 20 333 -2m284 -7q95 4 133 -7"/>
+ </g>
+ <path d="M46 280q128 -20 257 -13q91 5 175 -9q108 -18 322 -7v9q-178 -13 -323 7q-91 15 -193 10q-148 -7 -237 11z" fill="#bc9b6b" opacity=".55"/>
+</g>
+<!-- The word BUZZ is struck like a royal mint mark into a green enamel cartouche. -->
+<g data-ink="brand" transform="rotate(-3 218 192)" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M68 138l21 -18q47 -7 81 -23q33 -20 60 -18q29 3 64 19q31 11 62 11l21 15 -3 110 -16 13q-72 8 -133 42q-9 5 -17 1q-57 -21 -119 -25l-20 -15z" fill="#947657" opacity=".47" transform="translate(3 6)"/>
+ <path d="M68 138l21 -18q47 -7 81 -23q33 -20 60 -18q29 3 64 19q31 11 62 11l21 15 -3 110 -16 13q-72 8 -133 42q-9 5 -17 1q-57 -21 -119 -25l-20 -15z" fill="url(#green)" stroke="#596653" stroke-width="2.6"/>
+ <path d="M76 141l18 -14q49 -6 80 -23q29 -17 54 -17q30 3 63 18q35 11 62 11l16 11 -3 102 -14 11q-67 9 -131 40q-7 4 -13 1q-58 -20 -115 -24l-15 -12z" fill="none" stroke="#d7bd7d" stroke-width="1.8"/>
+ <g transform="translate(221 112) scale(.72)" fill="#f4cc80"><use xlink:href="#crown"/><circle cx="-.8" cy="-17" r="2.7"/><circle cx="-20" cy="-11" r="2.1"/><circle cx="22" cy="-14" r="2.1"/></g>
+ <g fill="none" stroke="#bcad79" stroke-width="1.35"><path d="M111 145q35 -2 66 -14m90 -7q34 8 64 5"/></g>
+ <g transform="translate(90 145) scale(.92 .96)">
+  <use xlink:href="#buzz" x="2.6" y="5.2" fill="#956e46" stroke="#253c39" stroke-width="6.2"/>
+  <use xlink:href="#buzz" x=".6" y="2.2" fill="#b5925d" stroke="#be9c64" stroke-width="3.1"/>
+  <use xlink:href="#buzz" fill="url(#letters)" stroke="#4e453c" stroke-width="2.1"/>
+  <path d="M6 9l33 -2m40 -2v16m53 -21l7 -.7m18 -.7l46 -3.3m27 -.1l46 -3.4" fill="none" stroke="#fff1c2" stroke-width="2"/>
+ </g>
+ <text x="218" y="246.5" text-anchor="middle" fill="#fff0ca" font-family="DejaVu Sans" font-weight="bold" font-size="15.9" letter-spacing=".96">HONEYCOMB CRUNCH</text>
+</g>
+<g data-ink="scene" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M397 276q9 -10 53 -14q103 -8 193 -6q70 0 113 10q6 4 -10 8q-50 8 -113 12q-107 7 -182 1q-37 -3 -54 -11z" fill="#a6895f" opacity=".62"/>
+ <!-- Cast iron honeycomb vault and thick polished-brass opening. -->
+ <path d="M499 185l56 -85 120 -7 31 8 56 76 -52 78 -112 16 -43 -2z" fill="#89907a" stroke="#635f4c" stroke-width="2.7"/>
+ <path d="M672 100l31 1 55 76 -28 -1zm59 77l27 2 -49 75 -29 4z" fill="#687769"/>
+ <path d="M497 182l55 -85 121 -6 63 82 -49 82 -127 13z" fill="url(#case)" stroke="#455a4e" stroke-width="3.3"/>
+ <path d="M503 182l54 -79 114 -6 58 77 -47 76 -119 12z" fill="url(#brass)" stroke="#617060" stroke-width="1.95"/>
+ <path d="M514 181l47 -67 103 -6 52 67 -41 65 -107 11z" fill="#38524b" stroke="#6b755e" stroke-width="2.2"/>
+ <path d="M520 181l44 -62 98 -6 47 63 -38 59 -101 10z" fill="url(#cavity)" stroke="#33453b" stroke-width="2"/>
+ <path d="M521 181l44 -62 95 -5 -8 8 -83 6 -42 58z" fill="#273c36"/>
+ <path d="M525 184l4 5 44 44 92 -8 34 -47 7 -2 -35 58 -100 10z" fill="#7f7559"/>
+ <defs><clipPath id="hexBay"><path d="M520 181l44-62 98-6 47 63-38 59-101 10z"/></clipPath></defs>
+ <g clip-path="url(#hexBay)">
+  <path d="M531 213l127 -16 47 6 -33 35 -100 9z" fill="#947c53"/>
+  <g transform="translate(548 201) scale(.86)"><use xlink:href="#ingot"/></g>
+  <g transform="translate(598 196) scale(.86)"><use xlink:href="#ingot"/></g>
+  <g transform="translate(649 191) scale(.86)"><use xlink:href="#ingot"/></g>
+  <g transform="translate(570 179) scale(.89)"><use xlink:href="#ingot"/></g>
+  <g transform="translate(622 174) scale(.89)"><use xlink:href="#ingot"/></g>
+  <g transform="translate(593 157) scale(.91)"><use xlink:href="#ingot"/></g>
+  <path d="M620 139v-10m7 14l5 -5" stroke="#cda866" fill="none" stroke-width="1.65"/>
+ </g>
+ <!-- Vault maker's plate. -->
+ <g transform="rotate(-3 612 104)">
+  <path d="M551 92h120l7 9 -7 11H552l-7 -8z" fill="#8b714f" stroke="#526050" stroke-width="1.95"/>
+  <path d="M553 93h117l6 8 -6 9H553l-5 -7z" fill="#f5d79a"/>
+  <text x="611.5" y="106.6" text-anchor="middle" fill="#4b4c3c" font-family="DejaVu Sans" font-size="12.3" font-weight="bold" letter-spacing=".45">ROYAL RESERVE</text>
+ </g>
+ <g><use xlink:href="#bolt" transform="translate(510 183)"/><use xlink:href="#bolt" transform="translate(548 117)"/><use xlink:href="#bolt" transform="translate(684 122)"/><use xlink:href="#bolt" transform="translate(720 175)"/><use xlink:href="#bolt" transform="translate(676 247)"/><use xlink:href="#bolt" transform="translate(564 255)"/></g>
+ <!-- The open door is foreshortened; two knuckles keep it physically joined to the housing. -->
+ <path d="M499 136l28 4 10 8 -1 8 -14 -3 -24 -2zM494 215l30 -3 15 12 -1 6 -18 -4 -26 6z" fill="url(#brass)" stroke="#61715d" stroke-width="2.15"/>
+ <path d="M405 147l33 -34 43 -12 26 9 1 129 -47 28 -29 1 -34 -43z" fill="#797b66" stroke="#566051" stroke-width="3.1"/>
+ <path d="M480 103l24 8 1 124 -27 17z" fill="#92947a" stroke="#626c59" stroke-width="1.5"/>
+ <path d="M402 146l31 -32 45 -12 15 36 -2 80 -36 37 -31 8 -26 -39z" fill="url(#brass)" stroke="#5e6854" stroke-width="2.3"/>
+ <path d="M410 149l27 -29 36 -11 11 32 -1 73 -31 33 -26 7 -21 -34z" fill="url(#case)" stroke="#8b9172" stroke-width="1.7"/>
+ <path d="M414 150l26 -26 28 -8m11 35l-1 55m-58 25l9 14" fill="none" stroke="#b6b995" stroke-width="1.4"/>
+ <g transform="translate(443 184) rotate(10)">
+  <ellipse rx="25" ry="36" fill="none" stroke="#2b433d" stroke-width="7.7"/>
+  <ellipse rx="24" ry="35" fill="none" stroke="url(#brass)" stroke-width="5.8"/>
+  <path d="M-.5 -31L.3 -4m20 19l-17 -14m-21 17l15 -14" fill="none" stroke="#53634f" stroke-width="6.4"/>
+  <path d="M-.5 -31L.3 -4m20 19l-17 -14m-21 17l15 -14" fill="none" stroke="#e2bd77" stroke-width="4.1"/>
+  <ellipse rx="6" ry="9.2" fill="url(#brass)" stroke="#5d664f" stroke-width="1.7"/>
+  <path d="M-16 -23q5 -8 12 -9" fill="none" stroke="#f4d9a3" stroke-width="1.55"/>
+ </g>
+ <path d="M494 131l7 -3 4 4 -1 17 -7 4 -3 -3zm-1 79l6 -3 5 3 -1 17 -7 5 -3 -4z" fill="url(#brass)" stroke="#596959" stroke-width="1.8"/>
+ <g fill="#ffebac"><use xlink:href="#spark" transform="translate(426 142) scale(.56)"/><use xlink:href="#spark" transform="translate(647 147) scale(.53)"/></g>
+ <!-- A stolen chocolate ingot, half stripped of gold foil. The bite cuts through the shell and reveals air pockets in the honeycomb. -->
+ <path d="M517 287q55 -19 119 -32q62 -3 97 14l-12 21 -108 36q-56 2 -97 -20q-13 -8 1 -19z" fill="#846c52" opacity=".50"/>
+ <path d="M517 273l108 -30 100 19 -3 21 -62 22 -68 18 -69 -22z" fill="url(#sweet)" stroke="#5d4639" stroke-width="2.8"/>
+ <path d="M518 273l108 -29 97 18 -7 6 -8 -2 -8 6 -9 -1 -6 8 -12 -2 -10 8 -12 -1 -60 18z" fill="#946448" stroke="#674831" stroke-width="1.75"/>
+ <path d="M524 275l68 22m7 -2l43 -11" fill="none" stroke="#ba8156" stroke-width="1.7"/>
+ <path d="M592 301l.3 19m-56 -25l44 13" fill="none" stroke="#a87252" stroke-width="1.5"/>
+ <path d="M520 273l39 -11 13 2 -7 7 9 .7 -11 6 8 2 -6 7 8 5 -3 4 -45 -14z" fill="url(#brass)" stroke="#9d7b4f" stroke-width="1.55"/>
+ <path d="M522 281l47 14 -4 17 -40 -13z" fill="#daab60" stroke="#9a744c" stroke-width="1.4"/>
+ <path d="M541 270l16 -4 6 1 -12 4m-18 17l24 8m9 -19l-6 4 3 2" fill="none" stroke="#ffe195" stroke-width="1.65"/>
+ <path d="M650 285l12 .5 8 -8 12 2 9 -7 10 1 7 -6 8 1 7 -6 -2.5 18 -7 5 -10 -.8 -4 7 -11 .6 -4 7 -10 -1 -8 7 -14 -1 -5 -6z" fill="url(#honey)" stroke="#865c39" stroke-width="1.8"/>
+ <g fill="#a76e37" stroke="#fbd17d" stroke-width="1.3"><path d="M655 291l4 -2 5 1 -1 4 -5 2 -3 -1zM670 286l4 -4 5 .5 1 3 -4 4 -5 -.5zM670 296l3 -3 5 -.5 2 2 -3 4 -5 1zM682 290l4 -5 5 -1 2 3 -5 5 -5 1zM699 279l4 -3 3 1 -1 4 -5 2zM711 273l4 -.7 3 1.3 -2 4 -5 1z"/></g>
+ <!-- An embossed little crown in the couverture is the last intact mark on the bar. -->
+ <g transform="translate(623 267) rotate(-14) scale(.59 .43)" fill="#6f4a37" stroke="#b07d52" stroke-width="2"><use xlink:href="#crown"/></g>
+ <g data-ink="wide"><use xlink:href="#crumb" transform="translate(697 308) rotate(-19) scale(.97)"/><use xlink:href="#crumb" transform="translate(686 313) scale(.50)"/><use xlink:href="#crumb" transform="translate(551 316) rotate(12) scale(.9)"/><use xlink:href="#crumb" transform="translate(478 312) rotate(-18) scale(.77)"/><use xlink:href="#crumb" transform="translate(467 315) scale(.43)"/><use xlink:href="#crumb" transform="translate(386 324) rotate(8) scale(.70)"/><use xlink:href="#crumb" transform="translate(301 319) rotate(29) scale(.65)"/><use xlink:href="#crumb" transform="translate(235 318) scale(.59)"/><use xlink:href="#crumb" transform="translate(165 327) rotate(-13) scale(.73)"/><use xlink:href="#crumb" transform="translate(113 332) scale(.53)"/></g>
+</g></svg>

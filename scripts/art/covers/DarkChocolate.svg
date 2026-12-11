@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="400" viewBox="0 0 1000 400">
+<title>Count Cacao ? Dark Chocolate</title>
+<desc>A midnight matinee on plum foil. A dapper, fanged chocolate count raises a glass of milk under a harvest moon. Best before sunrise.</desc>
+<defs>
+  <linearGradient id="moon" x2=".38" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff1bf"/><stop offset=".62" stop-color="#f5cf9f"/><stop offset="1" stop-color="#d6a588"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff3ce"/><stop offset=".48" stop-color="#ffdfad"/><stop offset="1" stop-color="#e4ad88"/></linearGradient>
+  <linearGradient id="cape" x1="0" y1="0" x2=".25" y2="1"><stop stop-color="#4c2747"/><stop offset=".55" stop-color="#342139"/><stop offset="1" stop-color="#231c30"/></linearGradient>
+  <linearGradient id="silk" x2="1" y2=".3"><stop stop-color="#f6989f"/><stop offset=".4" stop-color="#bf596f"/><stop offset="1" stop-color="#803951"/></linearGradient>
+  <linearGradient id="choc" x2=".2" y2="1"><stop stop-color="#966054"/><stop offset=".65" stop-color="#6e4841"/><stop offset="1" stop-color="#583536"/></linearGradient>
+  <linearGradient id="mist"><stop stop-color="white" stop-opacity="0"/><stop offset=".11" stop-color="white"/><stop offset=".90" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+  <linearGradient id="vert" x2="0" y2="1"><stop stop-color="white" stop-opacity="0"/><stop offset=".22" stop-color="white"/><stop offset=".90" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+  <mask id="edge"><rect x="58" y="63" width="740" height="292" fill="url(#mist)"/></mask>
+  <mask id="edgeY"><rect x="55" y="62" width="750" height="295" fill="url(#vert)"/></mask>
+  <g id="twinkle"><path d="M0 -8Q1 -1.5 6.2 0Q1 1.5 0 8Q-1 1.5 -6.2 0Q-1 -1.5 0 -8Z"/></g>
+  <g id="bat"><path d="M0 4Q-5 -2 -16 -5Q-10 0 -12 4Q-7 1 -4 6Q-1 4 0 8Q2 5 4 6Q7 1 12 4Q10 0 16 -5Q6 -2 2 3L2 0L0 1L-1 -1Z"/></g>
+  <g id="petal" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M0 0C18 1 30 -3 32 -12C33 -20 25 -22 22 -18C18 -13 22 -9 26 -11M3 0C18 3 30 4 39 -3C44 -7 45 -14 43 -18M14 1Q27 7 37 6"/>
+    <path d="M39 -5Q41 -11 49 -14Q46 -8 39 -5Z"/>
+  </g>
+  <!-- Contrasting broad and hairline strokes, engraved notches, angular crescent terminals. -->
+  <path id="C" d="M72 9L74 2L77 2L77 40L74 41Q65 10 47 9Q23 6 19 48Q14 98 41 103Q59 106 73 79L78 81Q65 114 36 112Q-1 109 0 61Q0 25 19 9Q40 -8 61 5Z"/>
+  <path id="A" fill-rule="evenodd" d="M37 0L43 0L74 102L85 106L85 110L47 110L47 106L57 103L49 78L23 78L17 102L29 106L29 110L0 110L0 106L10 102Z M25 71L47 71L36 33Z"/>
+  <path id="O" fill-rule="evenodd" d="M41 0Q80 -2 83 52Q85 105 47 111Q10 117 2 75Q-4 34 12 13Q22 1 41 0Z M41 6Q18 6 19 54Q18 105 43 106Q66 105 66 58Q66 8 41 6Z"/>
+  <g id="word">
+    <use xlink:href="#C"/><use x="78" xlink:href="#A"/><use x="162" xlink:href="#C"/><use x="240" xlink:href="#A"/><use x="324" xlink:href="#O"/>
+  </g>
+</defs>
+<!-- Indigo theater curtain ink and an engraved skyline fading into the factory's plum paper. -->
+<g data-ink="field" mask="url(#edgeY)"><g mask="url(#edge)">
+  <path fill="#37273b" opacity=".64" d="M54 357V274Q73 182 106 114Q152 86 202 82Q330 56 448 74Q517 79 600 70Q715 58 805 102V356Z"/>
+  <g fill="#ab7890" opacity=".34"><path d="M73 268L104 120L122 111Z M89 262L132 108L139 107Z M759 102L779 107L794 265Z M785 111L797 116L804 242Z"/></g>
+  <path fill="#523449" d="M58 327L111 309L125 313L143 301L184 325L223 319L258 326L285 312L325 310L356 318L386 310L443 317L463 296L486 306L532 302L568 315L626 301L656 304L714 289L743 293L804 267V352H55Z"/>
+  <path fill="#312534" d="M65 343L118 331L124 312L120 313L131 290L141 312L137 312L139 327L164 332L197 329L215 334L248 325L287 335L333 331L372 336L419 331L456 324L471 328L501 318L512 301L512 288L509 289L516 273L522 289L520 289L521 302L534 298L538 277L534 277L545 252L555 277L551 277L553 301L563 309L594 314L623 323L652 324L684 301L709 296L717 302L727 278L727 267L724 267L732 250L739 267L736 267L739 282L754 272L758 254L754 254L765 228L776 254L773 254L775 281L797 283L812 273V356H58Z"/>
+  <g fill="#ddb091"><path d="M543 286q2 -4 4 -1v6h-4z M730 272h2v6h-2z M762 260q2 -4 4 -1v6h-4z M129 316h2v5h-2z"/></g>
+</g></g>
+<!-- Letterpress star flecks and a plumed crown above the Count's name. -->
+<g data-ink="field" fill="#ecc6a5">
+ <use xlink:href="#twinkle" transform="translate(116 136) scale(.75)"/><use xlink:href="#twinkle" transform="translate(143 102) scale(.42)"/>
+ <use xlink:href="#twinkle" transform="translate(517 77) scale(.74)"/><use xlink:href="#twinkle" transform="translate(475 101) scale(.34)"/>
+ <use xlink:href="#twinkle" transform="translate(740 94) scale(.76)"/><use xlink:href="#twinkle" transform="translate(762 136) scale(.45)"/>
+ <use xlink:href="#twinkle" transform="translate(106 245) scale(.38)"/><use xlink:href="#twinkle" transform="translate(481 237) scale(.48)"/>
+ <circle cx="126" cy="115" r="1.3"/><circle cx="155" cy="93" r="1.2"/><circle cx="482" cy="88" r="1.4"/><circle cx="500" cy="95" r="1.1"/><circle cx="752" cy="108" r="1.3"/><circle cx="770" cy="120" r="1.4"/>
+</g>
+<g data-ink="brand" transform="translate(305 74)" stroke="#e0ae8f" stroke-linecap="round" stroke-linejoin="round">
+ <g fill="none"><path d="M-89 23Q-57 19 -29 28M89 23Q57 19 29 28" stroke-width="1.5"/>
+ <use xlink:href="#petal" transform="translate(-75 23) scale(-.54 .54)" stroke-width="3.3"/><use xlink:href="#petal" transform="translate(75 23) scale(.54)" stroke-width="3.3"/></g>
+ <path fill="#452638" stroke-width="2" d="M-21 11L-12 16L-8 6L-2 13L0 1L5 13L11 6L13 16L22 11L16 24Q0 20 -16 24Z"/>
+ <path fill="none" d="M-15 27Q0 23 15 27"/><path fill="#f8dcb2" stroke="none" d="M0 -4l3 4 -3 4 -3 -4z"/>
+</g>
+<text data-ink="brand" x="305" y="133" text-anchor="middle" fill="#f4dabd" font-family="DejaVu Serif" font-size="29" letter-spacing="6.6">COUNT</text>
+<g data-ink="brand" transform="translate(122 141) scale(.912 .78)">
+ <use xlink:href="#word" transform="translate(2.5 4)" fill="#2a1a29" stroke="#2a1a29" stroke-width="4" stroke-linejoin="round"/>
+ <use xlink:href="#word" fill="url(#gold)"/>
+ <g stroke="#fff0cc" fill="none" opacity=".72" stroke-width="1.8"><path d="M9 48Q12 16 32 9M44 27l17 65M171 48Q174 16 194 9M283 27l17 65M334 47Q337 17 355 9"/></g>
+</g>
+<g data-ink="brand" fill="#efc5a2" stroke="#daaa8e" stroke-linecap="round" stroke-linejoin="round">
+ <path fill="none" stroke-width="1.25" d="M170 242Q206 238 252 242Q270 245 291 244 M322 244Q350 245 372 242Q409 238 445 242"/>
+ <path stroke="none" d="M300 244l6 -4 6 4 -6 4zM287 244l5 -2 4 2 -4 2zM316 244l4 -2 5 2 -5 2z"/>
+</g>
+<text data-ink="brand" x="308" y="272" text-anchor="middle" fill="#fae4cb" font-family="DejaVu Sans" font-weight="bold" font-size="19" letter-spacing="3.2">DARK CHOCOLATE</text>
+<text data-ink="caption" x="306" y="302" text-anchor="middle" fill="#edc2ae" font-family="Liberation Serif" font-style="italic" font-size="24">Best before sunrise.</text>
+<!-- Harvest moon, old engraved rings and raised quatrefoil. -->
+<g data-ink="scene" transform="translate(636 169)">
+ <circle fill="none" r="96" stroke="#d3a18c" stroke-width="1.4" stroke-dasharray="101 8 3 8 45 7" opacity=".85"/>
+ <circle fill="none" r="90" stroke="#947081" stroke-width="3"/>
+ <circle r="84" fill="url(#moon)" stroke="#332237" stroke-width="2.2"/>
+ <g fill="#cc9f87" opacity=".48">
+ <path d="M-58 -49q7 -13 18 -10q-11 1 -15 11q-1 4 -6 5z M-29 -69q5 -6 12 -4q-7 2 -10 5z M54 -45q6 0 11 7q-2 1 -7 -2z"/>
+ <path d="M52 5q19 -6 28 6q-10 -4 -22 -1zM55 19q8 -3 16 2q-10 -1 -16 1z"/>
+ <circle cx="-62" cy="-27" r="3.5"/><circle cx="-54" cy="-33" r="2.3"/><circle cx="34" cy="-61" r="2.8"/>
+ </g>
+ <g fill="#593346"><use xlink:href="#bat" transform="translate(-58 -40) rotate(-16) scale(.65)"/><use xlink:href="#bat" transform="translate(45 -53) rotate(15) scale(.62)"/><use xlink:href="#bat" transform="translate(63 -43) rotate(19) scale(.35)"/></g>
+</g>
+<!-- The Count, a six-square bar in full opera dress, turning to toast the shopper. -->
+<g data-ink="scene" stroke="#291b2b" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+ <!-- The high collar and crimson lining show up over the moon. -->
+ <path fill="url(#silk)" d="M611 222Q578 217 546 170Q570 174 575 166Q587 185 610 186L664 186Q694 179 713 145Q715 171 703 199Q692 219 659 232Z"/>
+ <path fill="#5a2b45" stroke="none" d="M548 171Q573 184 603 208L612 221Q581 212 564 194Z M675 201Q702 173 713 149Q707 182 693 200L666 219Z"/>
+ <path fill="none" stroke="#f2a2a6" stroke-width="1.8" d="M553 174q15 4 22 -2q11 14 23 16m89 -6q11 -8 22 -23"/>
+ <!-- Swing of the cape and bow-shaped bottom hem. -->
+ <path fill="url(#cape)" d="M602 205Q581 211 575 229Q558 276 533 298Q550 291 560 296Q553 310 542 317Q561 321 580 309Q587 309 593 320Q610 312 626 316Q640 318 647 327Q661 311 678 311Q695 308 708 315Q704 302 712 296Q728 284 758 286Q731 270 719 246Q704 218 670 204Z"/>
+ <path fill="#70405b" stroke="none" d="M586 221Q578 268 561 298Q579 278 595 243Z M680 222Q693 265 710 287Q723 276 738 280Q716 265 709 246Z"/>
+ <path fill="#a25673" stroke="none" d="M688 230Q704 277 713 281L722 279Q701 260 688 230Z"/>
+ <!-- Shirt, waistcoat, and crumpled silver where the bar breaks out of its evening suit. -->
+ <path fill="#523040" d="M600 214Q627 204 652 206L671 215Q663 246 659 268L628 288L600 267L590 229Z"/>
+ <path fill="#f0d7be" d="M604 212L632 210L655 205L637 257L616 249Z"/>
+ <path fill="#b5a9b6" stroke-width="1.7" d="M600 210l8 -6 8 4 10 -5 7 3 7 -5 13 2 6 -4 3 8 -9 12 -10 -3 -9 7 -8 -4 -11 2 -7 -7z"/>
+ <path fill="#fff1db" stroke="none" d="M606 209l7 -3 3 5 10 -4 -6 8zM633 210l10 -6 -3 7 -10 6zM646 208l6 -3 5 1 -5 5z"/>
+ <path fill="#342339" d="M593 216L609 208L620 245L637 258L613 248L603 242L599 236L605 230L595 230Z M658 207L673 209L668 225L660 226L665 231L653 247L637 258Z"/>
+ <path fill="none" stroke="#c18ca3" stroke-width="1.7" d="M597 218l4 9 8 -1 -6 10 12 9 M669 213l-4 9 -7 3 4 6 -9 12"/>
+ <circle cx="632" cy="237" r="1.8" fill="#433144" stroke="none"/><circle cx="634" cy="245" r="1.6" fill="#433144" stroke="none"/>
+ <!-- Dark chocolate head; molded squares, chipped upper corner and raised bevel. -->
+ <g transform="rotate(-6 632 168)">
+  <path fill="#38252d" d="M592 122L599 115L656 113L665 122L674 123L677 129L682 132L676 199Q676 205 668 208L606 214L592 207Z"/>
+  <path fill="url(#choc)" d="M590 122L594 116L655 113Q653 120 662 123Q661 131 670 130L675 134L669 196Q669 201 663 202L599 207L592 201Z"/>
+  <path fill="#b9816c" stroke="none" d="M592 122l4 -5 58 -3 -3 4 -51 5 -3 65 -3 8z"/>
+  <g stroke="#533134" stroke-width="1.8">
+   <path fill="#9a6654" d="M599 127l20 -2 1 21 -21 2Z"/><path fill="#865547" d="M623 124l22 -1 -1 20 -22 3Z"/>
+   <path fill="#8e594c" d="M648 122l6 -1q1 6 7 6q2 5 9 6l-1 7 -21 3Z"/>
+   <path fill="none" stroke="#bd8871" stroke-width="1.4" d="M602 143l0 -13 13 -2m11 12l0 -13 13 -1m12 11l0 -10"/>
+  </g>
+  <!-- Hooded eyes, one wickedly raised brow, and an unmistakable pair of ivory fangs. -->
+  <path fill="#f5d49f" stroke-width="2.5" d="M602 154Q609 153 621 159Q615 169 606 165Q602 162 602 154Z M632 155Q643 146 660 146Q653 164 642 164Q635 163 632 155Z"/>
+  <path fill="#291b28" stroke="none" d="M610 157q2 -2 5 -1q3 7 -1 9q-4 -1 -4 -8zM641 153q3 -2 6 -2q2 8 -3 11q-4 -3 -3 -9z"/>
+  <path fill="none" stroke="#34222b" stroke-width="4.8" d="M600 149Q610 150 619 154M631 150Q645 136 659 139"/>
+  <path fill="none" stroke="#ba806b" stroke-width="1.6" d="M603 169q6 4 12 1m21 -3q7 2 13 -1m-22 -7l-5 9 5 1"/>
+  <path fill="#392333" stroke-width="2.4" d="M606 181Q624 187 653 172Q644 193 628 195Q615 196 606 181Z"/>
+  <path fill="#fff1cb" stroke-width="1.2" d="M611 183l8 1 -2 12zM643 178l7 -4 -5 15z"/>
+  <path fill="#cc7e82" stroke="none" d="M621 191q9 -5 16 -2q-8 6 -16 2z"/>
+  <path fill="none" stroke="#ad725e" stroke-width="1.7" d="M599 195l2 5 14 -1m37 -3l9 -2 2 -6"/>
+ </g>
+ <!-- Bow tie and a fine gold watch chain. -->
+ <path fill="#bd627b" d="M626 220l-15 -6 1 13 15 -4 11 4 5 -14 -15 6z" stroke-width="2.2"/>
+ <path fill="#efd1a0" d="M624 219l5 -2 3 4 -4 4 -4 -2z" stroke-width="1.5"/>
+ <path fill="none" stroke="#dcac8d" stroke-width="1.6" d="M651 250q8 11 16 2m-15 -4q8 7 15 0"/>
+ <!-- Elbow out, pinky up. The goblet contains a teaspoon of milk. -->
+ <path fill="#443044" d="M603 222Q586 213 576 227L562 238L551 220L540 225Q544 244 555 253Q563 258 573 250L595 238"/>
+ <path fill="none" stroke="#a67385" stroke-width="2" d="M578 232l-11 11q-3 2 -6 1"/>
+ <path fill="#edccb1" d="M537 223l8 -7 10 7 -7 10z" stroke-width="2"/>
+ <path fill="#9c6d5a" d="M543 225Q535 225 529 218Q526 214 521 211Q518 209 520 207Q523 204 528 208L532 211L528 201Q527 198 530 197Q533 198 536 207L534 196Q534 193 536 193Q539 193 542 205L545 201Q546 199 548 201Q550 204 546 210L550 215Q550 220 543 225Z" stroke-width="2.3"/>
+ <g transform="rotate(-13 529 200)">
+  <path fill="#937889" stroke="#332638" stroke-width="2.5" d="M514 170Q529 167 543 170Q544 184 538 190Q535 193 530 194L530 207Q537 208 537 211Q530 214 520 211Q520 209 526 207L526 194Q513 191 514 170Z"/>
+  <path fill="#fae9cf" stroke="none" d="M517 176q8 -3 22 -1q1 11 -5 14q-5 4 -11 0q-6 -4 -6 -13z"/>
+  <ellipse cx="528.5" cy="170.7" rx="14" ry="2.3" fill="#b7a0ae" stroke-width="1.4"/><path fill="none" stroke="#fff3d1" stroke-width="1.5" d="M517 173q0 9 4 14m0 23l11 .5"/>
+ </g>
+</g>
+<!-- Coda engraved beneath the billowing cape. -->
+<g data-ink="caption" fill="none" stroke="#d3a48c" stroke-width="1.4" stroke-linecap="round" opacity=".84">
+ <path d="M160 317Q199 319 215 312M393 312Q411 319 449 317"/>
+ <use xlink:href="#petal" transform="translate(270 322) scale(-.54 .54)"/>
+ <use xlink:href="#petal" transform="translate(340 322) scale(.54)"/>
+ <path d="M267 322q23 -2 31 2m14 0q11 -4 31 -2"/>
+</g>
+<path data-ink="caption" fill="#e8bc96" d="M300 324l6 -4 6 4 -6 4z"/>
+</svg>

@@ -21,11 +21,21 @@ local function addSpell(spellID)
         if id(base) then scratch.spells[base]=true end
     end
 end
+local function visibleSlot(slot)
+    scratch.slots[slot]=true
+    -- A resolved macro spell is also available from its visible button.
+    local kind,actionID=GetActionInfo(slot)
+    if not H.public(kind) then return end
+    if kind=="spell" then addSpell(actionID); addSpell(H.nativeSpellID(slot))
+    elseif kind=="macro" then
+        local name=C_ActionBar.GetActionText(slot)
+        if H.public(name) and name then addSpell(GetMacroSpell(name)) end
+    end
+end
 local function hudAction(action)
     if action.kind=="spell" then addSpell(action.id)
     elseif action.kind=="native" and id(action.id) then
-        scratch.slots[action.id]=true
-        addSpell(H.nativeSpellID(action.id))
+        visibleSlot(action.id)
     elseif action.kind=="flyout" then scratch.flyouts[action.id]=true
     elseif action.kind=="mount" then addSpell(select(4,H.collectionInfo(action.kind,action.id)))
     elseif action.kind=="macro" then
@@ -37,15 +47,7 @@ local function actionButton(button)
     if not onScreen(button) then return end
     local slot=button.action
     if not id(slot) then return end
-    scratch.slots[slot]=true
-    -- A resolved macro spell is also available from its visible button.
-    local kind,actionID=GetActionInfo(slot)
-    if not H.public(kind) then return end
-    if kind=="spell" then addSpell(actionID)
-    elseif kind=="macro" then
-        local name=C_ActionBar.GetActionText(slot)
-        if H.public(name) and name then addSpell(GetMacroSpell(name)) end
-    end
+    visibleSlot(slot)
 end
 local function collectBar(bar)
     if onScreen(bar) then

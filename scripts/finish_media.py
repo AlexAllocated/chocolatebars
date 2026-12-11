@@ -2,7 +2,7 @@
 from pathlib import Path
 import math
 import random
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 MEDIA=Path(__file__).resolve().parents[1]/"Media"
 rng=random.Random(249)
@@ -34,9 +34,12 @@ def cap():
     im.paste(material(im.size,(43,45,48),19,1.6),(0,0),mask)
     ImageDraw.Draw(im).line([(17,11),(109,11)],fill="#626061",width=1)
     save(im,"Keycap")
-    rim=Image.new("RGBA",im.size)
-    rounded(rim,(3,3,124,121),13,None,"white",5)
-    rounded(rim,(8,8,119,116),10,None,(255,255,255,90),3)
+    selection_rim()
+
+def selection_rim():
+    rim=Image.new("RGBA",(128,128))
+    rounded(rim,(3,3,124,121),13,None,"#111722",12)
+    rounded(rim,(6,6,121,118),10,None,"white",5)
     save(rim,"KeyRim")
 
 def current_spell_border():
@@ -132,17 +135,26 @@ def settings_icon():
     icon.putalpha(mask.resize(icon.size,Image.Resampling.LANCZOS))
     save(icon,"SettingsGear")
 
+def direction_arrows():
+    scale=4
+    mask=Image.new("L",(256*scale,128*scale))
+    draw=ImageDraw.Draw(mask)
+    outline=[(0,-17),(14,-2),(5,-2),(5,15),(-5,15),(-5,-2),(-14,-2)]
+    for i in range(8):
+        a=i*math.pi/4
+        cx,cy=32+i%4*64,32+i//4*64
+        draw.polygon([((cx+x*math.cos(a)-y*math.sin(a))*scale,
+                       (cy+x*math.sin(a)+y*math.cos(a))*scale) for x,y in outline],fill=255)
+    arrows=Image.new("RGBA",(256,128),"white")
+    arrows.putalpha(mask.filter(ImageFilter.GaussianBlur(.6*scale)).resize(arrows.size,Image.Resampling.LANCZOS))
+    return arrows
+
+
 def controls():
     dropdown_caret()
     arrange_icon()
     settings_icon()
-    arrows=Image.new("RGBA",(256,128))
-    d=ImageDraw.Draw(arrows)
-    for i in range(8):
-        a=i*math.pi/4
-        outline=[(0,-17),(14,-2),(5,-2),(5,15),(-5,15),(-5,-2),(-14,-2)]
-        d.polygon([(32+i%4*64+x*math.cos(a)-y*math.sin(a),32+i//4*64+x*math.sin(a)+y*math.cos(a)) for x,y in outline],fill="white")
-    save(arrows,"Directions")
+    save(direction_arrows(),"Directions")
     for active in [False,True]:
         im=Image.new("RGBA",(128,64))
         d=ImageDraw.Draw(im)

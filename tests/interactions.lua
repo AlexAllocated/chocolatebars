@@ -105,6 +105,36 @@ local function checkPanelLayout(panel)
 end
 checkPanelLayout(E.bg:GetParent())
 checkPanelLayout(E.nativeBars:GetParent())
+checkPanelLayout(E.peelToggle:GetParent())
+local tearSlider,breakSlider
+for _,f in ipairs(env.all) do
+    if f.kind=="Slider" and f:GetParent()==E.soundsToggle:GetParent() then
+        if f.helpTitle=="Wrapper tear volume" then tearSlider=f else breakSlider=f end
+    end
+end
+assert(tearSlider.value==.25 and breakSlider.value==1)
+local before=#env.sounds
+tearSlider:SetValue(.25); breakSlider:SetValue(.7)
+assert(H.db.tearVolume==.25 and H.db.breakVolume==.7 and #env.sounds==before)
+tearSlider.scripts.OnMouseUp(tearSlider,"LeftButton")
+assert(env.sounds[#env.sounds].path==H.ui.media.."WrapperTear-Paper01-V25.ogg")
+breakSlider.scripts.OnMouseUp(breakSlider,"LeftButton")
+assert(env.sounds[#env.sounds].path==H.ui.media.."BarBreak-Foley01-V70.ogg")
+press(E.soundsToggle)
+assert(not H.db.soundEffects and not tearSlider:IsEnabled() and not breakSlider:IsEnabled())
+assert(env.sounds[before+1].stopFade and env.sounds[before+2].stopFade)
+H.playBarSound("snap"); breakSlider.scripts.OnMouseUp(breakSlider,"LeftButton")
+assert(#env.sounds==before+2)
+press(E.peelToggle); press(E.soundsToggle)
+assert(not H.db.wrapperAnimations and not tearSlider:IsEnabled() and breakSlider:IsEnabled())
+assert(tearSlider.value==.25 and breakSlider.value==.7)
+H.playBarSound("snap"); assert(env.sounds[#env.sounds].path==H.ui.media.."BarJoin-Foley02-V70.ogg")
+breakSlider:SetValue(0)
+assert(env.sounds[#env.sounds].stopFade)
+breakSlider.scripts.OnMouseUp(breakSlider,"LeftButton")
+assert(not H.playBarSound("snap") and #env.sounds==before+3)
+press(E.peelToggle)
+assert(tearSlider:IsEnabled() and tearSlider.value==.25)
 local function menuChoice(button,index)
     press(button); press(E.menuRows[index])
 end

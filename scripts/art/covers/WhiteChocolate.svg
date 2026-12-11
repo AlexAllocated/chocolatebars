@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="400" viewBox="0 0 1000 400">
+<title>Eau de Bonbon ? Maison Blanc White Chocolate</title>
+<desc>A Belle ?poque perfume advertisement for a bar of white chocolate. A satin-gloved hand squeezes a rose atomizer bulb. Vanilla blossoms float from a cut-glass bottle filled with molded ivory chocolate.</desc>
+<defs>
+ <linearGradient id="ivory" x2=".45" y2="1"><stop stop-color="#fff5d6"/><stop offset=".62" stop-color="#f5e7c4"/><stop offset="1" stop-color="#dfc9a3"/></linearGradient>
+ <linearGradient id="glass" x2=".88" y2=".65"><stop stop-color="#caf2d9"/><stop offset=".29" stop-color="#f0fae2"/><stop offset=".59" stop-color="#93c7af"/><stop offset=".85" stop-color="#dbf1d0"/><stop offset="1" stop-color="#6aa18f"/></linearGradient>
+ <linearGradient id="chocolate" x2=".38" y2="1"><stop stop-color="#fff5d5"/><stop offset=".50" stop-color="#fae7b9"/><stop offset="1" stop-color="#d6b97e"/></linearGradient>
+ <linearGradient id="gold" x2="1" y2=".18"><stop stop-color="#a67440"/><stop offset=".27" stop-color="#f7d68d"/><stop offset=".47" stop-color="#fff1b5"/><stop offset=".74" stop-color="#c39b5a"/><stop offset="1" stop-color="#e8c383"/></linearGradient>
+ <linearGradient id="blush" x2=".33" y2="1"><stop stop-color="#ffe2cf"/><stop offset=".55" stop-color="#e0a1a0"/><stop offset="1" stop-color="#ad7881"/></linearGradient>
+ <linearGradient id="leaf" x2="1" y2="1"><stop stop-color="#90b29c"/><stop offset=".4" stop-color="#538a7d"/><stop offset="1" stop-color="#356963"/></linearGradient>
+ <g id="orchid" stroke="#79755b" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M-2 -1C-16 -10 -19 -25 -12 -32C-6 -36 1 -28 5 -9C13 -29 24 -32 28 -24C32 -15 20 -6 8 -2C19 0 28 8 25 14C22 22 11 16 1 4C-2 20 -14 25 -17 17C-20 11 -12 3 -6 0C-19 4 -29 0 -29 -7C-28 -15 -15 -13 -2 -1Z" fill="url(#ivory)" stroke-width="1.65"/>
+  <path d="M-10 -25q4 13 10 20m23 -17q-6 9 -17 16m12 18Q8 7 5 2m-18 12l9 -10m-20 -12q11 -1 18 5" stroke="#d0af86" stroke-width="1.4" fill="none"/>
+  <path d="M-6 -6Q-3 -9 1 -5Q9 -10 11 -6Q11 -2 5 0Q7 7 2 10Q-3 11 -8 5Q-9 3 -5 0Q-10 -3 -6 -6Z" fill="#e6ae7b" stroke-width="1.25"/>
+  <path d="M-2 -3Q1 -6 5 -3L2 1L0 4L-4 2Z" fill="#9f665e" stroke="none"/>
+ </g>
+ <g id="leafpair" stroke="#3d7168" stroke-width="1.35">
+  <path d="M0 0Q-11 -16 -31 -17Q-25 -5 0 0Z M0 0Q3 -12 16 -20Q17 -8 0 0Z" fill="url(#leaf)"/>
+  <path d="M-24 -13l22 12m5 -3l10 -11" fill="none" stroke="#bdd1af" stroke-width=".95"/>
+ </g>
+ <g id="gleam"><path d="M0 -8Q2 -1.6 7 0Q2 1.2 0 8Q-1.2 1.4 -7 0Q-2 -.8 0 -8Z"/></g>
+ <!-- Original brush lettering. The two counter shapes in the capital are cut out of the same plate. -->
+ <g id="bonbon" fill-rule="evenodd">
+  <path d="M7 84C2 77 6 62 12 53C24 33 35 17 49 9C34 11 19 18 13 24C10 27 10 31 12 32C16 34 23 28 25 24C25 33 17 40 9 39C0 38 0 29 5 22C15 9 41 3 58 4C71 4 83 10 82 21C81 32 71 42 58 46C70 48 77 57 73 69C68 84 52 94 33 95C20 96 11 92 7 84Z M53 12C45 19 36 32 29 45C39 47 58 40 67 29C75 20 74 10 64 10C60 10 57 10 53 12Z M25 51C17 64 12 81 18 86C26 94 49 86 58 75C67 63 64 50 48 49C42 48 32 50 25 51Z"/>
+  <path id="round-o" d="M64 77C65 62 77 47 92 45C100 44 105 48 105 55C105 59 103 63 101 65C104 67 110 64 115 59L116 61C111 68 104 72 97 70C91 80 82 87 74 87C67 87 63 83 64 77Z M91 52C85 52 76 63 73 73C71 79 72 83 75 83C80 84 88 77 93 68C89 65 90 59 94 57C96 56 98 56 99 57C100 51 96 49 91 52Z"/>
+  <path id="brush-n" d="M109 53L122 48C120 53 116 61 111 71C128 51 136 44 142 46C151 49 142 62 137 71C133 79 132 83 136 83C141 84 150 76 158 65L160 67C151 80 139 91 130 90C120 89 122 81 128 71L135 59C137 56 136 54 135 55C130 55 119 68 110 80L104 87L95 87Z"/>
+  <path d="M149 78C155 56 165 29 181 11C191 -.5 199 -3 205 1C210 6 204 21 194 32C185 43 175 50 167 56L163 68C173 55 185 43 194 46C200 48 200 58 197 66C201 68 205 65 210 61L211 63C207 70 201 73 194 72C185 85 171 93 159 91C151 90 147 86 149 78Z M172 46C185 36 194 25 199 15C202 9 202 5 200 5C195 5 188 14 179 29Z M162 80C160 86 163 88 168 86C176 85 184 78 188 70C184 67 185 63 188 60C190 58 192 57 194 58C195 54 194 51 192 51C184 50 168 68 162 80Z"/>
+  <use xlink:href="#round-o" transform="translate(134 0)"/>
+  <use xlink:href="#brush-n" transform="translate(134 -1)"/>
+  <path d="M282 76C291 64 297 58 302 58C306 57 307 61 305 65C302 68 298 67 298 64C294 64 290 69 284 78Z"/>
+  <path d="M41 99C102 99 161 92 199 94C222 95 243 101 264 97C243 108 219 103 198 101C158 97 96 108 59 107C49 107 42 105 41 103C40 102 40 101 41 99Z"/>
+ </g>
+ <g id="square">
+  <path d="M2 0H20L23 3V18L19 22H2L0 19V3Z" fill="#c09c63" stroke="#927651" stroke-width="1"/>
+  <path d="M3 1H19L21 3L18 6H5L2 4Z" fill="#fff6d7"/>
+  <path d="M2 4L5 7V16L2 20Z" fill="#fae9c1"/><path d="M5 6H18L19 8V15L17 17H5Z" fill="#f4d69f"/>
+ </g>
+</defs>
+<!-- An asymmetrical ivory lithograph panel. Native green paper remains the margin. -->
+<path data-ink="field" d="M54 262C66 220 66 165 92 126C128 72 189 70 260 83C308 92 332 90 375 77C429 60 479 66 524 74C590 87 634 72 692 80C752 89 782 110 784 159C786 218 757 249 733 289C708 334 672 346 612 338C527 328 474 326 423 339C371 353 326 347 280 333C225 314 211 310 176 312C126 318 92 314 70 291Z" fill="#44776b" opacity=".72" transform="translate(2 4)"/>
+<path data-ink="field" d="M54 262C66 220 66 165 92 126C128 72 189 70 260 83C308 92 332 90 375 77C429 60 479 66 524 74C590 87 634 72 692 80C752 89 782 110 784 159C786 218 757 249 733 289C708 334 672 346 612 338C527 328 474 326 423 339C371 353 326 347 280 333C225 314 211 310 176 312C126 318 92 314 70 291Z" fill="url(#ivory)" stroke="#467669" stroke-width="2.8"/>
+<path data-ink="field" d="M66 260C75 214 77 165 102 130C137 83 193 81 254 91C308 102 338 96 377 84M690 89C743 97 775 119 775 161C775 201 758 234 735 269" fill="none" stroke="#b29a65" stroke-width="1.4"/>
+<!-- Fine lines flow from the stems into the paper's scalloped die cut. -->
+<g data-ink="field" fill="none" stroke-linecap="round">
+ <path d="M83 269C105 281 129 290 152 279C178 267 199 271 211 288C229 316 253 330 288 333C322 337 352 327 381 318C423 304 458 316 496 321C559 330 597 311 626 300C676 281 702 297 730 261C720 291 702 296 676 295C640 294 614 316 586 325C552 336 522 330 495 326C454 320 429 313 400 320C366 327 334 345 295 339C253 332 234 323 213 301C192 279 181 278 156 286C131 295 107 290 83 269Z" fill="#81ab93" stroke="#649583" stroke-width="1.35"/>
+ <path d="M67 269Q81 308 133 305C170 305 192 294 221 307C248 317 268 348 323 346C373 348 392 327 431 326C476 323 519 345 573 330C625 315 649 290 691 300C710 305 724 283 730 268" fill="none" stroke="#d1c295" stroke-width="2.4"/>
+ <path d="M70 277C111 318 164 282 211 306M279 337Q337 356 388 334M562 335Q606 325 634 311" stroke="#e5d5aa" stroke-width="1.2"/>
+</g>
+<!-- Atomizer mist curls into individual vanilla blossoms. -->
+<g data-ink="scene" fill="none" stroke-linecap="round">
+ <path d="M163 143C143 135 153 124 153 121C155 117 154 111 149 110C142 109 138 116 141 121C143 124 147 124 149 122" stroke="#5b8e81" stroke-width="2.2"/>
+ <path d="M161 150C141 151 123 139 124 125C125 111 123 104 111 102M166 137C166 121 177 114 182 111C197 104 193 93 185 90M125 137Q110 132 107 122" stroke="#809e83" stroke-width="1.8"/>
+</g>
+<use data-ink="scene" xlink:href="#orchid" transform="translate(111 103) rotate(-21) scale(.69)"/>
+<use data-ink="scene" xlink:href="#orchid" transform="translate(185 91) rotate(20) scale(.48)"/>
+<use data-ink="scene" xlink:href="#leafpair" transform="translate(128 135) rotate(60) scale(.64)"/>
+<g data-ink="scene" fill="#b78377"><circle cx="132" cy="97" r="2.2"/><circle cx="138" cy="92" r="1.5"/><circle cx="170" cy="98" r="1.7"/><circle cx="152" cy="134" r="1.25"/></g>
+<!-- Cut-glass perfume bottle with a visibly bitten bar behind its facets. -->
+<g data-ink="scene" stroke="#375b51" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M178 167Q175 177 160 181L139 185Q128 188 125 198L116 267Q115 284 128 291L147 300L233 303L254 295Q263 289 262 277L251 204Q250 194 238 188L213 179Q206 176 205 169Z" fill="url(#glass)" stroke-width="3.8"/>
+ <path d="M138 193L168 184L211 184L243 197L237 275L222 295L148 292L133 277Z" fill="#f5eac4" stroke="#97b39e" stroke-width="1.8"/>
+ <g transform="translate(148 194) rotate(4 44 45)">
+  <!-- Three bites out of the chocolate; the glass vessel is intact. -->
+  <path d="M5 2H65Q64 9 72 10Q71 19 81 19Q80 25 88 26V84L82 90H6L1 85V7Z" fill="url(#chocolate)" stroke="#9d805c" stroke-width="1.8"/>
+  <use xlink:href="#square" transform="translate(6 8) scale(.98 1.02)"/><use xlink:href="#square" transform="translate(33 8) scale(.98 1.02)"/>
+  <path d="M61 9l4 0q0 6 8 6q0 8 10 9l0 6 -22 0z" fill="#f2daa7" stroke="#c3a571" stroke-width="1.1"/>
+  <use xlink:href="#square" transform="translate(6 35) scale(.98 1.02)"/><use xlink:href="#square" transform="translate(33 35) scale(.98 1.02)"/><use xlink:href="#square" transform="translate(61 35) scale(.98 1.02)"/>
+  <use xlink:href="#square" transform="translate(6 62) scale(.98 1.02)"/><use xlink:href="#square" transform="translate(33 62) scale(.98 1.02)"/><use xlink:href="#square" transform="translate(61 62) scale(.98 1.02)"/>
+ </g>
+ <path d="M132 195L125 271L146 288L145 283L134 267L139 205Z M241 201L251 276L241 283L237 278L240 245Z" fill="#b3cfb8" stroke="none" opacity=".9"/>
+ <path d="M122 271l20 20 84 5 30 -15m-110 9l-4 -7m84 12l10 -13M132 199l-6 55m121 -41l5 43M144 191l23 -6" fill="none" stroke="#fffbe3" stroke-width="2.6"/>
+ <path d="M122 277l15 15m95 3l18 -10" fill="none" stroke="#669383" stroke-width="2"/>
+ <!-- Gilt throat and piston with shaped collars. -->
+ <path d="M178 141Q178 136 183 135L195 135Q202 136 202 142L202 165L206 172Q190 177 175 169L178 163Z" fill="url(#gold)" stroke-width="2.8"/>
+ <path d="M172 167q17 -5 36 1l0 9q-16 4 -35 -2z" fill="url(#gold)" stroke-width="2.4"/>
+ <path d="M174 171q15 3 32 0M181 142v14m4 -16v18" stroke="#846c50" stroke-width="1.35" fill="none"/>
+ <path d="M173 144l-11 -2q-4 2 -3 6l14 3 6 1 0 -8Z" fill="url(#gold)" stroke-width="2.1"/>
+ <path d="M162 144l-1 3" fill="none" stroke="#715b47" stroke-width="2"/>
+ <!-- An elongated braid leads to the unmistakable pink squeeze bulb. -->
+ <path d="M202 147C224 131 255 131 274 146C294 163 291 185 306 200" stroke="#375d53" fill="none" stroke-width="8.2"/>
+ <path d="M202 147C224 131 255 131 274 146C294 163 291 185 306 200" stroke="#e5c887" fill="none" stroke-width="5.2"/>
+ <path d="M202 147C224 131 255 131 274 146C294 163 291 185 306 200" stroke="#95795e" fill="none" stroke-width="3.6" stroke-dasharray="1.8 3.7"/>
+ <g transform="translate(319 213) rotate(-36)">
+  <path d="M-6 -26l0 -6 12 -1 1 7z" fill="url(#gold)" stroke-width="2.2"/>
+  <path d="M-5 -25Q-21 -20 -22 -4Q-23 12 -9 24Q0 31 10 25Q24 16 22 -2Q21 -19 6 -25Z" fill="url(#blush)" stroke-width="2.5"/>
+  <g fill="none" stroke="#ab777d" stroke-width="1.15"><path d="M-16 -13l29 26m-32 -18l34 29m-35 -20l27 23m-22 -32l30 27m-23 -32l25 24m-17 -24l17 16M-18 9l25 -32m-27 24l17 -22m-9 41l29 -38m-23 41l27 -35m-19 37l20 -28"/></g>
+  <path d="M-13 -14q3 -6 9 -8" stroke="#ffe7d3" stroke-width="2.2" fill="none"/>
+ </g>
+</g>
+<!-- A long ivory opera glove, with separate articulated fingers curled around the bulb. -->
+<g data-ink="scene" stroke="#667d6b" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M330 337Q312 323 305 302Q296 281 294 271Q281 264 273 255L267 250Q260 246 263 241Q266 237 271 240L285 247L297 248Q287 235 279 231Q273 225 276 221Q279 217 286 220L301 230L310 236Q301 219 294 215Q289 208 294 205Q299 202 304 207L319 220L326 229Q325 215 331 211Q335 208 338 211Q341 214 337 220L337 235Q342 248 333 260L324 273Q329 291 342 305Q353 317 372 326Q357 338 330 337Z" fill="url(#ivory)" stroke-width="2.35"/>
+ <g stroke="#aeaa8c" stroke-width="1.4" fill="none"><path d="M281 244q5 9 16 10m-3 -27q7 13 16 17m-5 -30q7 11 13 15m14 -7q-4 9 2 17m-11 28q-9 1 -18 -4m12 12q-11 2 -17 -1m27 24q5 10 13 17"/></g>
+ <path d="M320 315Q332 323 348 312L375 326Q355 343 332 340Z" fill="#a8bd9d" stroke-width="1.8"/>
+ <path d="M325 319q15 8 27 -4" fill="none" stroke="#e5cd90" stroke-width="2.3"/>
+ <ellipse cx="338" cy="329" rx="4.4" ry="3.2" transform="rotate(-17 338 329)" fill="url(#gold)" stroke-width="1.3"/>
+</g>
+<!-- Maison typography and hand-lettered product name. -->
+<g data-ink="brand" fill="#335d52">
+ <text x="557" y="112" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="15.5" letter-spacing="3">MAISON BLANC</text>
+ <path d="M404 106Q428 107 458 105Q439 111 415 109Z M711 106Q690 108 659 105Q680 111 702 109Z" fill="#9f996d"/>
+ <path d="M458 107l4 -2 4 2 -4 2zM650 107l4 -2 4 2 -4 2z" fill="#8f8e65"/>
+ <text x="542" y="154" text-anchor="middle" font-family="Liberation Serif" font-weight="bold" font-style="italic" font-size="40">Eau de</text>
+</g>
+<g data-ink="brand" transform="translate(365 153) skewX(-3) scale(1.32 .91)">
+ <use xlink:href="#bonbon" transform="translate(1.7 3.7)" fill="#c4b68e"/>
+ <use xlink:href="#bonbon" fill="#24594e"/>
+</g>
+<text data-ink="brand" x="543" y="276" text-anchor="middle" font-family="DejaVu Sans" font-size="18.5" font-weight="bold" letter-spacing="2.75" fill="#345d53">WHITE CHOCOLATE</text>
+<text data-ink="caption" x="543" y="301" text-anchor="middle" font-family="Liberation Serif" font-style="italic" font-size="23" fill="#665651">Wear it on your teeth.</text>
+<!-- Corner corsage and curling vanilla vine. -->
+<g data-ink="field" fill="none" stroke-linecap="round">
+ <path d="M716 279C755 274 771 254 764 246C757 238 744 249 749 256C752 261 759 256 756 253M715 279C741 259 737 241 745 231" stroke="#557e70" stroke-width="2.6"/>
+ <path d="M693 300C709 285 733 288 760 279C774 274 774 264 770 259" stroke="#b4a16e" stroke-width="1.8"/>
+</g>
+<use data-ink="field" xlink:href="#leafpair" transform="translate(725 272) rotate(-92) scale(.68)"/>
+<use data-ink="field" xlink:href="#orchid" transform="translate(744 233) rotate(35) scale(.58)"/>
+<g data-ink="field" fill="#b8a575"><use xlink:href="#gleam" transform="translate(249 112) scale(.61)"/><use xlink:href="#gleam" transform="translate(353 126) scale(.44)"/><use xlink:href="#gleam" transform="translate(698 140) scale(.54)"/></g>
+</svg>

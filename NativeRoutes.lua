@@ -1,5 +1,57 @@
 local _,H=...
 local bars={"MultiBarBottomLeft","MultiBarBottomRight","MultiBarRight","MultiBarLeft","MultiBar5","MultiBar6","MultiBar7"}
+-- Only commands which address an actual player action slot can be mirrored.
+-- Pet orders, stance selectors and paging commands have separate game semantics.
+local slotRoutes={}
+local function addSlot(name,index,parent,command,paged)
+    local route={name=name,index=index,parent=parent,paged=paged}
+    slotRoutes["CLICK "..name..":LeftButton"]=route
+    if command then slotRoutes[command]=route end
+end
+for index=1,12 do
+    local main="ActionButton"..index
+    slotRoutes["ACTIONBUTTON"..index]={name=main,index=index,parent="MainActionBar",paged=true,main=true}
+    addSlot(main,index,"MainActionBar",nil,true)
+    addSlot("OverrideActionBarButton"..index,index,nil,nil,true)
+    for bar,parent in ipairs(bars) do
+        addSlot(parent.."Button"..index,index,parent,"MULTIACTIONBAR"..bar.."BUTTON"..index)
+    end
+end
+addSlot("ExtraActionButton1",1,nil,"EXTRAACTIONBUTTON1")
+
+local function routeButton(route)
+    if route.main and GetActionButtonForID then return GetActionButtonForID(route.index) end
+    local parent=route.parent and _G[route.parent]
+    return _G[route.name] or (parent and parent.actionButtons and parent.actionButtons[route.index])
+end
+local function buttonSlot(button)
+    if not button then return end
+    local slot=button.CalculateAction and button:CalculateAction("LeftButton")
+    if H.public(slot) and not slot then slot=button.action end
+    if H.public(slot) and type(slot)=="number" and slot>0 then return slot end
+end
+
+function H.slotRoute(command)
+    local route=slotRoutes[command]
+    if not route then return end
+    local button=routeButton(route)
+    return route,button,buttonSlot(button)
+end
+
+local slotActions={}
+function H.displayCellAction(record,layer,stance)
+    local action=H.cellAction(record,layer,stance)
+    if action or (record and layer==1 and record.stances and record.stances[stance]==false) then return action end
+    local _,_,slot=H.slotRoute(H.cellBinding(record,layer))
+    if slot then
+        local occupied=C_ActionBar.HasAction(slot)
+        if H.public(occupied) and occupied then
+            if not slotActions[slot] then slotActions[slot]={kind="native",id=slot} end
+            return slotActions[slot]
+        end
+    end
+end
+
 local owners={}
 local special="[vehicleui][overridebar][possessbar][shapeshift][bonusbar:5] special; "
 local numberKeys={["0"]=10,["-"]=11,["="]=12}
@@ -103,7 +155,8 @@ function H.prepareNativeSlots(plan,layout,records)
     for id in pairs(heldSpells) do
         if not bySpell[id] and C_Spell.PickupSpell and PlaceAction then
             for _,entry in ipairs(slots) do
-                if not C_ActionBar.HasAction(entry.slot) then
+                local click="CLICK "..slotRoutes[entry.command].name..":LeftButton"
+                if not C_ActionBar.HasAction(entry.slot) and not GetBindingKey(entry.command) and not GetBindingKey(click) then
                     local picked=pcall(C_Spell.PickupSpell,id)
                     local kind,_,_,cursorID=GetCursorInfo()
                     if picked and kind=="spell" and (not cursorID or cursorID==id) and not C_ActionBar.HasAction(entry.slot) then
@@ -187,17 +240,6 @@ function H.routeKey(index,b)
     RegisterStateDriver(owner,"route",table.concat(rules).."base")
 end
 
--- Native action buttons use their explicit actionpage or the current main page.
--- Read that same secure attribute at click time, including combat transitions.
-function H.prepareTemporaryClick(tile,prefix,index)
-    tile:SetAttribute(prefix.."hc-temp1",index)
-    if index then
-        tile:SetAttribute("hc-has-temp",true)
-        tile:SetAttribute("*type-HCTemporary","action")
-        tile:SetAttribute("*typerelease-HCTemporary","actionrelease")
-        tile:SetAttribute("*checkmouseovercast-HCTemporary",true)
-    end
-end
 function H.prepareBarReferences(header)
     if not header.SetFrameRef then return end
     if OverrideActionBar then header:SetFrameRef("overridebar",OverrideActionBar) end

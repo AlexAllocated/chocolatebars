@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1000 400" width="1000" height="400">
+<title>WIRED Espresso Truffle — Coffee, “black”!</title>
+<desc>An anonymous voice orders coffee with air quotes around the word black. A ceramic mug materializes in a starship replicator.</desc>
+<defs>
+ <path id="head" fill-rule="evenodd" d="M0 0h14l2 43 15-43h12l1 43L59 0h15L49 65H33l-1-42-15 42H3z M80 0h15l-5 65H75z M103 0h31q17 0 15 17l-1 11q-1 13-15 16l11 21h-18l-11-22h-3l-2 22H98z M116 12l-2 20h10q8 0 9-6l.6-9q.2-5-6-5z M157 0h40l-1 12h-25l-1 14h20l-1 12h-20l-1 15h26l-1 12h-41z M204 0h27q20 0 18 18l-2.2 27Q245 65 224 65h-25z M218 12l-3 41h9q7 0 8-8l2-23q1-10-7-10z"/>
+ <linearGradient id="wall" x1=".08" y1=".02" x2=".96" y2="1"><stop stop-color="#473b43"/><stop offset=".45" stop-color="#6c5350"/><stop offset="1" stop-color="#9c7462"/></linearGradient>
+ <linearGradient id="moulding" x1=".05" y1=".02" x2=".8" y2="1"><stop stop-color="#c5a391"/><stop offset=".23" stop-color="#aa8c83"/><stop offset=".61" stop-color="#927a78"/><stop offset="1" stop-color="#695b64"/></linearGradient>
+ <linearGradient id="sill" x1=".11" y1="0" x2=".60" y2="1"><stop stop-color="#b1a29b"/><stop offset=".27" stop-color="#9d9995"/><stop offset=".56" stop-color="#797a7f"/><stop offset=".68" stop-color="#c1adaa"/><stop offset="1" stop-color="#8d7d82"/></linearGradient>
+ <linearGradient id="well" x1=".12" y1="0" x2=".8" y2="1"><stop stop-color="#262b3a"/><stop offset=".51" stop-color="#354553"/><stop offset="1" stop-color="#50616b"/></linearGradient>
+ <linearGradient id="hood" x1="0" y1="0" x2=".12" y2="1"><stop stop-color="#665762"/><stop offset=".54" stop-color="#897c80"/><stop offset="1" stop-color="#514b59"/></linearGradient>
+ <linearGradient id="wave" x1=".03" y1=".16" x2=".97" y2=".79"><stop stop-color="#f1b888"/><stop offset=".43" stop-color="#ffe1a2"/><stop offset=".65" stop-color="#e8c798"/><stop offset="1" stop-color="#edc3ae"/></linearGradient>
+ <radialGradient id="pool"><stop stop-color="#d0f4ea" stop-opacity=".72"/><stop offset=".52" stop-color="#97dbd6" stop-opacity=".35"/><stop offset="1" stop-color="#71b4d2" stop-opacity="0"/></radialGradient>
+ <linearGradient id="field" x1="0" y1=".1" x2="1" y2=".1"><stop stop-color="#a0eded" stop-opacity="0"/><stop offset=".18" stop-color="#9ddbdb" stop-opacity=".17"/><stop offset=".49" stop-color="#e0ebe8" stop-opacity=".22"/><stop offset=".8" stop-color="#b2f0ec" stop-opacity=".18"/><stop offset="1" stop-color="#a0eded" stop-opacity="0"/></linearGradient>
+ <linearGradient id="glaze" x1="0" y1=".05" x2="1" y2=".25"><stop stop-color="#3e757c"/><stop offset=".22" stop-color="#87c9bb"/><stop offset=".42" stop-color="#76bbaa"/><stop offset=".74" stop-color="#56a39d"/><stop offset="1" stop-color="#356a75"/></linearGradient>
+ <linearGradient id="handle" x1=".1" y1=".07" x2=".75" y2=".9"><stop stop-color="#b1ddc7"/><stop offset=".48" stop-color="#72b5ad"/><stop offset="1" stop-color="#3e7383"/></linearGradient>
+ <linearGradient id="coffee" x1="0" y1=".05" x2=".81" y2=".93"><stop stop-color="#32252b"/><stop offset=".46" stop-color="#251f25"/><stop offset="1" stop-color="#533b36"/></linearGradient>
+ <linearGradient id="foil" x1=".09" y1="0" x2=".44" y2="1"><stop stop-color="#fff0bf"/><stop offset=".6" stop-color="#f8d8a3"/><stop offset="1" stop-color="#dea474"/></linearGradient>
+ <linearGradient id="feather"><stop stop-color="white" stop-opacity="0"/><stop offset=".07" stop-color="white"/><stop offset=".95" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <mask id="blend"><rect x="38" y="70" width="809" height="266" fill="url(#feather)"/></mask>
+ <clipPath id="panel"><path d="M38 90q180-16 392-8t417-4v247q-194 13-413 6t-397-5z"/></clipPath>
+ <pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 4l1.7-1m3-1.3 1.1-.7" stroke="#ffddbd" stroke-width=".7" opacity=".13"/></pattern>
+ <path id="body" d="M537 189q43-9 88-2l-3.1 44q-.5 12-11 18-21 10-50 5-16-2-18-18z"/>
+ <clipPath id="onMug"><use xlink:href="#body"/></clipPath>
+ <g id="spark"><path d="M0-4.8Q.6-1.2 4.5 0 .6.8 0 5.3-.7 1-4.6 0-.7-1 0-4.8z" fill="#e6ffed"/></g>
+</defs>
+<g mask="url(#blend)" clip-path="url(#panel)" stroke-linejoin="round" stroke-linecap="round">
+ <rect data-ink="field" x="36" y="70" width="817" height="266" fill="url(#wall)"/>
+ <path data-ink="field" d="M38 117l172-36h127L44 151zM44 159l335-74h25L42 167z" fill="#936d5c" opacity=".58"/>
+ <path data-ink="field" d="M39 308l205-29 129 4 47 47H40z" fill="#59484c" opacity=".63"/>
+ <path data-ink="field" d="M45 310l199-28m125 6 41 39m-26-143 34-81h35" fill="none" stroke="#c38c74" stroke-width="1.3" opacity=".75"/>
+ <rect data-ink="field" x="38" y="72" width="808" height="262" fill="url(#grain)"/>
+ <!-- Warm copper-foil letterpress wordmark against the dark starship wall. -->
+ <g data-ink="brand" transform="translate(99 124) skewX(-8) rotate(-4 126 33)">
+ <use xlink:href="#head" transform="translate(5 7)" fill="#392d38" stroke="#392d38" stroke-width="3"/>
+ <use xlink:href="#head" transform="translate(2.5 3.7)" fill="#bb795d" stroke="#c48a68" stroke-width="2.8"/>
+ <use xlink:href="#head" fill="url(#foil)" stroke="#ffedc6" stroke-width="1"/>
+ </g>
+ <g data-ink="brand" transform="rotate(-4 217 212)"><path d="M99 211h17m200 0h19" stroke="#cba583" stroke-width="1.3"/>
+ <text x="216" y="216" fill="#f8ddb7" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="15" letter-spacing="2.1">ESPRESSO TRUFFLE</text></g>
+ <!-- Tail leaves the picture on the left: the voice comes from outside the alcove. -->
+ <g data-ink="caption" transform="translate(0 8)">
+ <path d="M105 248Q109 230 154 228q57-4 118 2 58 6 67 25 10 20-28 30-42 12-130 8-58-1-75-20-5-6-4-12L37 229q37 13 68 19z" fill="#372e39" opacity=".53" transform="translate(3 4)"/>
+ <path d="M105 248Q109 230 154 228q57-4 118 2 58 6 67 25 10 20-28 30-42 12-130 8-58-1-75-20-5-6-4-12L37 229q37 13 68 19z" fill="#fff0d4" stroke="#4d4149" stroke-width="2.2"/>
+ <text x="219" y="269" text-anchor="middle" fill="#42353c" font-family="DejaVu Serif" font-style="italic" font-weight="bold" font-size="24.5">Coffee, “black”!</text>
+ </g>
+ <!-- Open service bay: the back panel, angled side reveals, overhead emitter and projecting sill are separate planes. -->
+ <path data-ink="scene" d="M366 293l22-164 41-43 337-.5 36 32v165l-28 33-374-2z" fill="#524752" opacity=".6" transform="translate(4 6)"/>
+ <path data-ink="scene" d="M366 289l22-160 41-43 337-.5 36 32v165l-28 30-374-1z" fill="url(#moulding)" stroke="#514954" stroke-width="2.6"/>
+ <path data-ink="scene" d="M372 281l21-149 38-40 329-1m5 2 31 28v155" fill="none" stroke="#dfbea3" stroke-width="2.2"/>
+ <path data-ink="scene" d="M397 250l14-110 31-25 273-1 32 25-3 117-23 20H422z" fill="#464552" stroke="#59515b" stroke-width="2.5"/>
+ <path data-ink="scene" d="M405 248l14-103 27-23 266-1 27 22-2 107-20 17H424z" fill="url(#well)" stroke="#302e3c" stroke-width="2.1"/>
+ <path data-ink="scene" d="M417 147l32 12-4 70-38 19z" fill="#4d5262"/><path data-ink="scene" d="M739 145l-32 15 2 69 28 17z" fill="#616471"/>
+ <path data-ink="scene" d="M448 160h258m-259 67h260m-243-64-.9 60m222-60 .8 60" stroke="#71828a" fill="none" stroke-width="1" opacity=".53"/>
+ <path data-ink="scene" d="M421 144l25-22 265 .2 25 21-31 18H450z" fill="url(#hood)" stroke="#564e5b" stroke-width="1.7"/>
+ <path data-ink="scene" d="M449 146l23-9h204l31 9-9 5H463z" fill="#373941" stroke="#464555" stroke-width="1.6"/>
+ <path data-ink="scene" d="M472 146l7-4h193l7 4z" fill="#ffd9a0"/><path data-ink="scene" d="M484 144h181" stroke="#fff4c3" stroke-width="1.4"/>
+ <path data-ink="scene" d="M412 250l36-21h261l29 19-22 25-286 2z" fill="#718087" stroke="#526069" stroke-width="1.8"/>
+ <path data-ink="scene" d="M447 237h257m-283 13 18-2m279 .5 12 1.2" stroke="#9cabad" stroke-width="1.2"/>
+ <ellipse data-ink="scene" cx="581" cy="252" rx="85" ry="14" fill="#56636d" stroke="#a9a6a1" stroke-width="1.9"/>
+ <ellipse data-ink="scene" cx="581" cy="251.1" rx="78" ry="10.8" fill="#739194" stroke="#b6cbc1" stroke-width="1.35"/>
+ <ellipse data-ink="scene" cx="581" cy="251" rx="66" ry="7.7" fill="#9db2ad"/>
+ <path data-ink="scene" d="M515 250q13-6 31-7m53-.3q26 .8 43 4.2" fill="none" stroke="#d8f2d9" stroke-width="1.65"/>
+ <path data-ink="scene" d="M404 252l24 13h288l27-15 22 17-22 19-314 2-40-20z" fill="url(#sill)" stroke="#645c67" stroke-width="2.2"/>
+ <path data-ink="scene" d="M397 265l30 16 315-1 16-12" fill="none" stroke="#ceb9a3" stroke-width="1.7"/>
+ <path data-ink="scene" d="M409 268l20 8h302l16-6" fill="none" stroke="#736b72" stroke-width="2"/>
+ <!-- Inset voice terminal: warm touch bars run along the side jamb, clear of the serving shelf. -->
+ <path data-ink="scene" d="M751 141l13-11h24v106l-13 10h-24z" fill="#322f40" stroke="#786979" stroke-width="2"/>
+ <path data-ink="scene" d="M755 145l11-10h18v12h-15q-5 0-5 5v19h-9z" fill="#d8aa87"/>
+ <path data-ink="scene" d="M755 175h9v19h-9z" fill="#a292b1"/><path data-ink="scene" d="M755 198h9v32h14v6h-23z" fill="#c58978"/>
+ <path data-ink="scene" d="M769 153h13v5h-13zm0 9h13v4h-13z" fill="#c199a4"/>
+ <path data-ink="scene" d="M768 181h12m-12 5h9m-8 24h12m-12 5h7" fill="none" stroke="#9798a3" stroke-width="1.3"/>
+ <g data-ink="scene" transform="translate(493 97)">
+ <path d="M7 0h171l4 4-7 10H0l1-7z" fill="#48424e"/>
+ <path d="M7 4h30l-2 5H4z" fill="#e8b58e"/>
+ <text x="96" y="10.4" fill="#f6d7ae" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="9" letter-spacing="2">REPLICATOR</text>
+ <path d="M155 5h16m-18 3h12" stroke="#c5a5a8" stroke-width="1.4"/>
+ </g>
+ <!-- Pattern field and reflection on the serving tray. -->
+ <path data-ink="scene" d="M525 148h120l19 104-157 1z" fill="url(#field)"/>
+ <ellipse data-ink="scene" cx="579" cy="248" rx="77" ry="18" fill="url(#pool)"/>
+ <g data-ink="scene" stroke="#caf8ed" fill="none">
+ <path d="M535 150l-7 79m16-61-4 57m75-75 4 45m16-22 7 64" opacity=".23" stroke-width="1"/>
+ <path d="M552 156l-.5 14m50-11 .8 14m25 47 1 10" opacity=".54" stroke-width="1.2"/>
+ </g>
+ <!-- Ceramic mug, high curved handle, and dark coffee. -->
+ <path data-ink="scene" d="M617 195q12-11 25-10 13 1 14 14 2 16-12 29-10 10-24 10l-.5-9q12-2 20-11 8-9 7-17-.7-7-7-7-10 0-19 11z" fill="url(#handle)" stroke="#354f5c" stroke-width="2.3"/>
+ <path data-ink="scene" d="M628 192q9-6 17-3m6 6q2 6-.5 12" fill="none" stroke="#c5e4d3" stroke-width="1.7"/>
+ <use data-ink="scene" xlink:href="#body" fill="url(#glaze)" stroke="#345361" stroke-width="2.6"/>
+ <path data-ink="scene" d="M544 200q1 23 4 31m3 9 3 3" fill="none" stroke="#bde1cd" stroke-width="2.1"/>
+ <path data-ink="scene" d="M551 240q3 8 21 10m29-1q10-2 15-7" fill="none" stroke="#44838b" stroke-width="1.45"/>
+ <ellipse data-ink="scene" cx="580.9" cy="188.8" rx="44.3" ry="10.3" fill="#cee4ce" stroke="#3a5962" stroke-width="2.2"/>
+ <ellipse data-ink="scene" cx="580.9" cy="188.4" rx="39.8" ry="7.35" fill="url(#coffee)"/>
+ <path data-ink="scene" d="M547 187.8q7-3.2 20-4.2m28-.2q9 1 13 2.4" fill="none" stroke="#816f67" stroke-width="1.1"/>
+ <path data-ink="scene" d="M542 191.6q8 4.1 26 5.3" fill="none" stroke="#e7f3d9" stroke-width="1.15"/>
+ <!-- Short scan bands are confined to the ceramic, catching its curvature as the last rows resolve. -->
+ <g data-ink="scene" clip-path="url(#onMug)" fill="none">
+ <path d="M535 228q46 12 96-1m-93 5q44 14 92-.3m-88 5q42 13 88 1m-83 5q32 10 66 1.5" stroke="#d9feeb" opacity=".80" stroke-width="1.55"/>
+ <path d="M552 235q11 4 28 4.6m24 .1 13-2.6m-61 7.4 12 2.3m25-.3 13-1.8" stroke="#efffec" stroke-width="2"/>
+ </g>
+ <path data-ink="scene" d="M530 243q-5 3 4 5m93-8q16 .4 18 3m-8 4q-4 2-12 3" fill="none" stroke="#b7eee2" stroke-width="1.4"/>
+ <use data-ink="scene" xlink:href="#spark" transform="translate(548 173) scale(0.62)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(609 162) scale(0.51)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(536 210) scale(0.5)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(626 225) scale(0.65)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(554 237) scale(0.83)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(590 246) scale(0.55)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(611 238) scale(0.87)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(648 207) scale(0.52)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(575 232) scale(0.36)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(532 232) scale(0.36)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(626 174) scale(0.37)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(529 190) scale(0.4)"/>
+<use data-ink="scene" xlink:href="#spark" transform="translate(637 238) scale(0.38)"/>
+</g></svg>

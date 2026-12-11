@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="400" viewBox="0 0 1000 400">
+<title>Cold Snap | Mint Chocolate</title>
+<desc>A Dun Morogh confectionery label. A pink-haired gnome frost mage takes a bite of a mint-filled chocolate bar and finds herself in an Ice Block, with her palm pressed against the glassy front. The serving suggestion reads ?Serve slightly chilled.?</desc>
+<defs>
+ <linearGradient id="night" x1=".1" x2=".85" y1="0" y2="1"><stop stop-color="#24575a"/><stop offset=".57" stop-color="#42766c"/><stop offset="1" stop-color="#709480"/></linearGradient>
+ <linearGradient id="crystal" x1="0" y1="0" x2=".84" y2="1"><stop stop-color="#6cb1b3"/><stop offset=".27" stop-color="#9cd8cd"/><stop offset=".64" stop-color="#78b7b3"/><stop offset="1" stop-color="#4a969e"/></linearGradient>
+ <linearGradient id="side" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#5596a2"/><stop offset=".5" stop-color="#38818e"/><stop offset="1" stop-color="#549f9f"/></linearGradient>
+ <linearGradient id="robe" x1="0" y1="0" x2=".9" y2="1"><stop stop-color="#9c81b1"/><stop offset=".5" stop-color="#766a9f"/><stop offset="1" stop-color="#544e82"/></linearGradient>
+ <linearGradient id="hair" x1="0" y1="0" x2=".6" y2="1"><stop stop-color="#f39ab3"/><stop offset=".48" stop-color="#dd739b"/><stop offset="1" stop-color="#ac5d86"/></linearGradient>
+ <linearGradient id="skin" x1="0" y1="0" x2=".82" y2=".9"><stop stop-color="#ffdab2"/><stop offset=".63" stop-color="#efb78e"/><stop offset="1" stop-color="#d59883"/></linearGradient>
+ <linearGradient id="fudge" x1="0" y1="0" x2=".35" y2="1"><stop stop-color="#926049"/><stop offset=".5" stop-color="#68483c"/><stop offset="1" stop-color="#483338"/></linearGradient>
+ <linearGradient id="mint" x1="0" y1="0" x2=".8" y2=".8"><stop stop-color="#d1f2a4"/><stop offset=".50" stop-color="#95c980"/><stop offset="1" stop-color="#7baf79"/></linearGradient>
+ <linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".13" stop-color="white"/><stop offset=".89" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+ <mask id="paper"><rect x="46" y="60" width="759" height="294" fill="url(#fade)"/></mask>
+ <g id="spruce" fill="#316862">
+  <path d="M0 -23L-7 -11L-3 -12L-11 -4L-6 -5L-14 3L-2 2L-2 7H2V2L14 2L6 -5L11 -4L3 -12L7 -10Z"/>
+ </g>
+ <g id="spark"><path d="M0 -8Q2 -1 6.5 0Q2 1 0 9Q-1 2 -7 0Q-1 -1 0 -8Z"/></g>
+ <g id="mint-leaf" stroke="#356754" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round">
+  <path d="M0 0Q-16 -2 -26 -20l4 .5 -1 -5 5 1 1 -4 5 4 2 -2q13 9 10 25Z" fill="url(#mint)"/>
+  <path d="M-3 -2l-17 -18m7 10l-6 -2m2 -3l0 -6" stroke="#5b966c" stroke-width="1.15" fill="none"/>
+ </g>
+ <g id="snow" fill="none" stroke-linecap="round"><path id="branch" d="M0 0v-10m0 6l-3 -2m3 2l3 -2"/><use xlink:href="#branch" transform="rotate(60)"/><use xlink:href="#branch" transform="rotate(120)"/><use xlink:href="#branch" transform="rotate(180)"/><use xlink:href="#branch" transform="rotate(240)"/><use xlink:href="#branch" transform="rotate(300)"/></g>
+ <!-- Cut uphill lettering: the triangular counters and ice chips belong to the display face. -->
+
+<g id="cold" fill-rule="evenodd" stroke-linejoin="round">
+<path transform="translate(0 -1)" d="M61 6L58 23L48 27L44 18Q39 14 33 17Q20 21 19 45Q17 64 26 68Q37 73 51 55L60 64Q48 85 28 87Q6 88 2 69Q-2 53 5 33Q11 12 29 6Q41 1 51 7L55 4Z"/>
+<path transform="translate(65 1)" d="M37 2Q63 -1 65 22Q68 42 57 65Q48 84 29 87Q8 90 2 73Q-3 53 8 28Q18 5 37 2Z M35 18Q25 20 20 40Q14 61 19 68Q22 75 31 70Q41 65 46 44Q51 24 46 19Q42 15 35 18Z"/>
+<path transform="translate(133 0)" d="M15 6L44 2L42 13L35 17L24 66L40 64L49 48L58 47L54 79L0 87L2 76L8 72L20 19L13 18Z"/>
+<path transform="translate(192 -1)" d="M13 7L40 2Q63 0 65 21Q69 42 58 65Q50 82 31 85L0 89L2 77L8 73L20 19L12 18Z M35 18L22 70L29 69Q39 68 46 49Q56 17 40 17Z"/>
+</g>
+<g id="snap" fill-rule="evenodd" stroke-linejoin="round">
+<path transform="translate(0 -1)" d="M57 7L54 25L45 27Q41 15 32 18Q20 21 23 29Q24 33 34 38Q55 48 51 63Q49 80 30 86Q12 93 0 80L3 64L13 62Q16 74 27 71Q37 68 36 61Q34 56 23 52Q5 43 7 30Q8 11 29 5Q46 0 57 7Z"/>
+<path transform="translate(58 1)" d="M14 7L34 4L44 47L53 17L46 15L48 5L73 1L71 12L65 16L45 83L33 86L22 38L14 71L21 73L19 83L-3 86L-1 76L5 72L21 20L12 18Z"/>
+<path transform="translate(131 0)" d="M39 5L55 2L59 68L66 69L64 80L36 85L38 74L44 71L43 59L22 63L17 77L24 77L21 87L-4 91L-1 80L4 77Z M29 49L43 47L43 24Z"/>
+<path transform="translate(203 -1)" d="M13 7L40 2Q59 0 62 15Q67 32 54 47Q44 56 27 57L22 69L29 72L26 82L0 87L3 75L8 71L20 19L11 18Z M35 18L29 42L34 41Q46 39 47 25Q48 15 39 17Z"/>
+</g>
+</defs>
+<!-- Broad flat alpine inks and a low salmon winter sun, printed on the jade wrapper. -->
+<g data-ink="field" mask="url(#paper)">
+ <path d="M43 129Q96 101 161 99Q241 82 328 82Q444 65 522 81Q629 100 800 92V322Q724 339 611 335Q459 327 389 340Q189 352 47 334Z" fill="url(#night)"/>
+ <path d="M70 163L172 102L200 102L219 91L247 99L264 91L324 118L351 110L381 128L409 108L427 108L450 90L515 132L543 125L593 166L647 140L674 139L708 116L746 145L767 140L812 161V247H50Z" fill="#7fa89b"/>
+ <path d="M140 126l32 -24 27 1 20 -12 26 10 18 -9 32 19 -23 -7 -10 7 -13 -2 -11 4 -17 -10 -11 6 -12 -2 -13 11 -10 -3zM385 130l23 -20 18 0 24 -20 34 22 -24 -7 -6 8 -12 -3 -17 12 -11 -3zM665 150l43 -34 38 29 -23 -8 -10 5 -7 -9 -15 10 -6 -2z" fill="#c7d8b7"/>
+ <path d="M48 217l80 -50 28 6 58 -22 57 38 64 -31 55 26 48 -30 36 14 32 -7 57 38 45 -18 28 11 44 -31 91 37 42 -27v115H48Z" fill="#598981"/>
+ <path d="M50 266q78 -45 172 -47q56 0 113 19q57 20 119 6q82 -18 144 0q71 21 207 -31v66q-110 41 -241 29q-102 -10 -170 7q-155 26 -344 2Z" fill="#396e68"/>
+ <path d="M45 294q103 -44 227 -18q83 22 160 10q69 -15 152 -9q104 7 223 -38v20q-128 51 -211 41q-74 -9 -169 8q-105 16 -182 -10Q139 272 44 315Z" fill="#a3c4aa"/>
+ <path d="M57 314q83 -33 166 -11q88 25 193 11q144 -18 201 -10q94 7 183 -30v54Q692 349 565 336Q437 330 356 342Q163 352 51 333Z" fill="#547f74"/>
+ <g fill="none" stroke="#c3d7b8" stroke-width="1.6" opacity=".8"><path d="M79 288q30 -14 55 -13m182 32q39 6 70 2m284 -16q58 -11 98 -31"/></g>
+ <g><use xlink:href="#spruce" transform="translate(87 260) scale(.57)"/><use xlink:href="#spruce" transform="translate(99 257) scale(.77)"/><use xlink:href="#spruce" transform="translate(318 267) scale(.74)"/><use xlink:href="#spruce" transform="translate(329 269) scale(.47)"/><use xlink:href="#spruce" transform="translate(757 248) scale(.75)"/><use xlink:href="#spruce" transform="translate(772 241) scale(.65)"/></g>
+</g>
+<!-- The ice has a top plane, an end plane, and a broad clear face. Heavy frost stays out of the character's eyes. -->
+<ellipse data-ink="scene" cx="207" cy="318" rx="113" ry="9" fill="#294f52" opacity=".68"/>
+<path data-ink="scene" d="M95 302l19 -16 165 -8 45 15 9 14 -63 13 -136 5 -48 -12z" fill="#a7cebe" stroke="#446f73" stroke-width="1.9" stroke-linejoin="round"/>
+<path data-ink="scene" d="M104 307l32 8 44 -2m69 2l31 -4 36 -11" fill="none" stroke="#dceacb" stroke-width="2.2" stroke-linecap="round"/>
+<g data-ink="scene" stroke-linejoin="round">
+ <path d="M98 143l38 -38 117 -13 47 30 10 156 -25 24 -152 11 -33 -19Z" fill="url(#crystal)" stroke="#294754" stroke-width="3.8"/>
+ <path d="M101 143l36 -36 115 -12 45 28 -42 16 -123 14Z" fill="#b5e4d1" stroke="#6ca5a5" stroke-width="1.65"/>
+ <path d="M253 139l44 -16 10 152 -25 24 -21 -12Z" fill="url(#side)" stroke="#507a88" stroke-width="1.9"/>
+ <path d="M103 149l28 7 3 145 -28 -15Z" fill="#8dc8c4"/>
+ <path d="M128 151l129 -14 6 151 -128 15Z" fill="url(#crystal)"/>
+ <path d="M105 150l20 8 0 95 -6 11 -3 -35z M145 151l38 -6 -33 85 -10 19z M206 143l17 -1 -18 43 -10 13z" fill="#d9f2da" opacity=".47"/>
+ <path d="M265 143l22 -10 0 54 -7 25 -6 -14z M287 260l13 -21 1 33 -16 18z" fill="#9ed8c9" opacity=".64"/>
+ <path d="M140 111l33 -1 37 -10m17 7l24 -7 20 13 -22 -6 -20 3z" fill="none" stroke="#e4f5d9" stroke-width="2"/>
+</g>
+<!-- Pink-haired gnome: pinned hat, split copper goggles, open palm, and a half-chewed square of mint chocolate. -->
+<g data-ink="scene" transform="translate(196 213)" stroke="#374553" stroke-linejoin="round" stroke-linecap="round">
+ <!-- Boots floating crookedly in an Ice Block, with snow pooling beneath them. -->
+ <path d="M-18 45l14 0 0 11 -10 7 -15 0q-5 -5 3 -9l9 -2z M7 45l15 -2 5 13 8 2q6 2 6 7l-28 0 -6 -7z" fill="#695a74" stroke-width="2.8"/>
+ <path d="M-27 59q7 3 19 -1l-2 5 -18 1zM10 61q11 3 30 1l1 5 -26 0z" fill="#514b61" stroke-width="1.5"/>
+ <path d="M-23 54l11 -2m27 0l8 -2" fill="none" stroke="#d6b78c" stroke-width="1.8"/>
+ <!-- Robe and winter collar; the faceted skirt catches the mint-colored ice. -->
+ <path d="M-27 -1q8 -10 23 -11q17 -2 31 9l8 14 -4 14 12 24q-13 9 -39 11q-25 0 -44 -9l11 -25 -6 -11Z" fill="url(#robe)" stroke-width="2.9"/>
+ <path d="M-12 11l15 5 14 -3 -4 13 9 27 -19 4 -16 -3 7 -25z" fill="#ada4c0" stroke="#746c91" stroke-width="1.4"/>
+ <path d="M-29 43q33 15 64 0l4 6q-35 19 -75 0z" fill="#c7ccbd" stroke-width="1.7"/>
+ <path d="M-18 21q20 8 44 0l2 7q-25 11 -48 0z" fill="#77605f" stroke-width="1.55"/>
+ <path d="M0 24l8 -1 3 6 -7 5 -7 -4z" fill="#e0c98d" stroke-width="1.4"/><path d="M2 26l4 0 1 3 -3 2 -3 -2z" fill="#83d1d0" stroke-width=".95"/>
+ <!-- Gloved cuff projects towards us. Fingers are spread against the ice. -->
+ <path d="M-24 1q-8 0 -14 9l-11 -9 -9 7q4 22 18 25q11 1 18 -9l6 -10z" fill="url(#robe)" stroke-width="2.6"/>
+ <path d="M-60 8l14 -10 9 9 -16 13z" fill="#a8c7c5" stroke-width="2"/>
+ <path d="M-54 9q-8 -2 -12 -10l-8 -7q-4 -4 -1 -6q2 -2 7 3l6 3 -8 -13q-2 -6 1 -7q3 -1 6 4l7 11 -3 -15q-1 -5 2 -5q4 0 5 5l4 12 1 -12q0 -5 3 -5q4 1 3 7l-1 16 5 -5q3 -4 5 -1q2 2 -1 6l-9 13q-5 5 -12 4z" fill="url(#skin)" stroke-width="2.35"/>
+ <path d="M-62 -6q6 3 8 8m6 -1l7 -7" fill="none" stroke="#bb8c82" stroke-width="1.45"/>
+ <!-- Connected back arm. -->
+ <path d="M24 0q6 -4 12 2l8 7 4 -11 11 2q4 15 -4 23q-11 9 -23 -1l-10 -8z" fill="url(#robe)" stroke-width="2.5"/>
+ <path d="M43 0l12 -4 6 6 -2 7 -17 1z" fill="#bad0c7" stroke-width="1.8"/>
+ <!-- Face framed by elaborate baker's buns. One ear is turned up towards the chocolate. -->
+ <path d="M-23 -24q-18 -1 -19 -14q-1 -11 11 -13q10 -1 13 7l6 6z" fill="url(#hair)" stroke-width="2.3"/>
+ <path d="M-35 -46q-7 5 -1 13m5 -15q8 2 8 9" fill="none" stroke="#eaa5b9" stroke-width="1.4"/>
+ <path d="M20 -37q8 -13 21 -8q13 5 10 18q-1 9 -11 13l-14 -4z" fill="url(#hair)" stroke-width="2.4"/>
+ <path d="M33 -43q12 2 14 13m-11 -9q11 10 3 18" stroke="#ef9eb7" stroke-width="1.45" fill="none"/>
+ <path d="M-31 -20q-7 -7 -11 -5q-6 3 -4 12q2 10 16 10z M25 -20q12 -10 16 -9q4 12 -6 18l-9 2z" fill="url(#skin)" stroke-width="2.15"/>
+ <path d="M-40 -18q5 -2 7 5m67 -6l3 -6" fill="none" stroke="#c78a84" stroke-width="1.4"/>
+ <path d="M-32 -17q-4 -19 9 -31q12 -10 29 -7q21 2 28 15q10 18 3 34q-4 14 -22 19q-16 6 -30 -3q-14 -7 -17 -27z" fill="url(#skin)" stroke-width="2.8"/>
+ <path d="M-34 -21q-2 -14 9 -27q10 -14 31 -11q19 0 29 15l-9 5 -4 9 -1 -10q-5 10 -15 13l2 -11q-8 11 -18 12l1 -10q-9 8 -11 20l-5 9 -5 -4z" fill="url(#hair)" stroke-width="2.3"/>
+ <path d="M-25 -28q6 -11 14 -15m7 5l8 -7m8 4l5 -6" fill="none" stroke="#f7b8c6" stroke-width="1.65"/>
+ <path d="M-22 -18q0 -10 7 -13q4 -2 8 2l3 8q-2 8 -10 8q-7 -1 -8 -5z M5 -20q1 -13 9 -14q7 1 9 11q1 6 -5 9q-9 4 -13 -6z" fill="#fff3d4" stroke-width="1.85"/>
+ <ellipse cx="-9.7" cy="-20" rx="3.2" ry="4.4" fill="#405866" stroke="none"/><ellipse cx="18" cy="-21" rx="3.3" ry="4.6" fill="#405866" stroke="none"/>
+ <path d="M-23 -31q6 -7 11 -7m17 1q6 -7 13 -4" fill="none" stroke="#985c74" stroke-width="2.4"/>
+ <path d="M-1 -13q3 -8 9 -8q7 1 10 6q2 4 -4 5q-7 2 -15 -3z" fill="#e3a282" stroke-width="1.65"/>
+ <path d="M-7 0q5 -6 11 -5q8 1 9 5q-1 7 -10 7q-7 -1 -10 -7z" fill="#754951" stroke-width="1.65"/><path d="M-4 -1q5 -3 12 -2l-1 3 -10 2z" fill="#ffebd4" stroke-width="1"/>
+ <path d="M-21 -5l4 .5m-1 -3l3 1m36 -4l3 -.5" fill="none" stroke="#cc9086" stroke-width="1.4"/>
+ <!-- The hat tip bends abruptly where it meets the ice ceiling. Bronze goggles perch on the brim. -->
+ <path d="M-32 -44q7 -16 14 -33l9 -13 5 -14 16 -5 21 1 -5 6 -15 5 -3 17q-1 15 11 33z" fill="url(#robe)" stroke-width="2.8"/>
+ <path d="M-3 -88l13 -11 11 -4 -8 7 -3 15 -3 11z" fill="#aca9c5"/>
+ <path d="M-31 -53q22 -2 46 -13l5 9q-18 12 -50 17z" fill="#68617c" stroke-width="1.55"/>
+ <path d="M-45 -38q21 -8 39 -17q11 -4 23 -6q15 -1 26 5l-4 6q-11 -3 -24 2q-22 9 -42 17l-15 -1z" fill="#9186ac" stroke-width="2.35"/>
+ <path d="M-41 -37q13 -1 28 -8m36 -10q10 -2 17 0" fill="none" stroke="#d6d3d5" stroke-width="1.7"/>
+ <g transform="translate(-4 -55) rotate(-18)" stroke-width="1.5">
+  <path d="M-12 -2l27 -1 -1 4 -26 1z" fill="#c9a67f"/>
+  <ellipse cx="-8" cy="0" rx="7.6" ry="6.8" fill="#d4af80"/><ellipse cx="-8" cy="0" rx="4.8" ry="4.4" fill="#8cc7c7"/>
+  <ellipse cx="12" cy="-.7" rx="7.3" ry="6.6" fill="#ddbc8e"/><ellipse cx="12" cy="-.7" rx="4.5" ry="4.4" fill="#93d1ce"/>
+  <path d="M-10 -2l3 -2m17 2l3 -2" stroke="#f1f5d2" stroke-width="1.05"/>
+ </g>
+ <!-- One bite takes out the same scallop through both cocoa wafers and the green filling. -->
+ <g transform="translate(50 -12) rotate(-14)" stroke-width="1.9">
+  <path d="M-19 -22h19q-1 7 6 8q1 7 10 5l3 3 -1 22 -6 6 -29 1 -6 -6 0 -33z" fill="#4a393e"/>
+  <path d="M-20 -25h20q-1 6 6 8q0 7 9 5l3 4 -1 20 -6 6 -29 1 -5 -4 0 -34z" fill="url(#mint)"/>
+  <path d="M-20 -28l20 -1q-2 6 4 8q-1 6 8 6l3 3 0 16 -6 5 -27 1 -6 -4 0 -29z" fill="url(#fudge)"/>
+  <path d="M-17 -22l13 -.5q0 4 4 6l-1 6 -16 1 -3 -4z M-17 -5l23 -.6 -1 7 -20 1z" fill="#996751" stroke="#5d4444" stroke-width="1.2"/>
+  <path d="M-14 -20l9 -.3m-9 17l15 -.5m-21 14l11 -.3" stroke="#d8a881" fill="none" stroke-width="1.2"/>
+  <path d="M-16 14l21 -1m8 -3l2 -3m-8 -22l5 2" fill="none" stroke="#d9eca4" stroke-width="1.4"/>
+ </g>
+ <path d="M44 3q-3 -5 1 -7l3 1 2 -3q2 -3 5 -1l-1 3 4 -1q3 1 2 4l-3 4 -5 3 -8 -1z" fill="url(#skin)" stroke-width="1.6"/>
+</g>
+<!-- Edges over the foreground. A clear reflective stripe deliberately clears the mage's face and the chocolate. -->
+<g data-ink="scene" stroke-linejoin="round" stroke-linecap="round">
+ <path d="M99 145l7 142 27 25 149 -11 26 -25 -1 -22 -13 24 -17 9 -29 1 -20 7 -78 6 -16 -6 -19 -17 -7 -127z" fill="#b7e4d1" opacity=".72"/>
+ <path d="M99 143l33 9 124 -15 41 -14m-164 30l2 119m125 -127l5 88m-163 59l32 19 145 -12 25 -24" fill="none" stroke="#e5f5da" stroke-width="2.85"/>
+ <path d="M130 149l16 -15 63 -13 -37 13 -13 10z M272 126l13 -9 -6 -5 -7 2 -15 13z M267 255l13 -13 -8 20 -1 9z" fill="#eeffe5" opacity=".63"/>
+ <path d="M134 274l14 -10 -4 10 13 0 -10 4 17 10 -17 -3 -10 6z M266 185l6 -13 4 4 -5 11 5 -3 -7 11z" fill="#b2e0d1" opacity=".87"/>
+ <path d="M108 180l1 24m30 87l11 4 23 -2m102 -25l2 -13m-15 -100l4 27" fill="none" stroke="#f3fadc" stroke-width="1.9"/>
+ <use xlink:href="#snow" transform="translate(117 254) scale(.68)" stroke="#f3f8db" stroke-width="1.55"/>
+ <use xlink:href="#snow" transform="translate(280 161) scale(.55)" stroke="#d9eed3" stroke-width="1.7"/>
+ <!-- Three short fog lines off the palm. -->
+ <path d="M123 182l-4 -4m3 15l-5 -1m11 -20l-1 -4" fill="none" stroke="#ecf8db" stroke-width="2"/>
+</g>
+<!-- Alpine confectionery lettering. Mint leaves crown the uphill end of the wordmark. -->
+<g data-ink="brand" fill="#e0ead1" stroke-linecap="round">
+ <path d="M368 91l31 -2 -5 2 -27 2zM670 85l33 -2 -3 2 -30 2z"/>
+ <text x="533" y="91" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="13.7" letter-spacing="2.0" fill="#f1f3d8" stroke="#27534e" stroke-width="2.1" paint-order="stroke fill">DUN MOROGH CONFECTIONS</text>
+</g>
+<g data-ink="brand" fill="none" stroke-linecap="round">
+ <path d="M345 148l48 -8m-34 14l18 -3m314 -34l52 -8m-34 12l48 -7M347 207l56 -10m-44 16l31 -5" stroke="#b6d8b8" stroke-width="2.8"/>
+ <path d="M351 148l25 -4m321 -25l17 -2m-353 89l27 -5" stroke="#d1e7c3" stroke-width="1.1"/>
+</g>
+<g data-ink="brand" transform="translate(365 99) scale(1.14 .72)">
+ <use xlink:href="#cold" transform="translate(1.8 5)" fill="#193f49" stroke="#193f49" stroke-width="6.2"/>
+ <use xlink:href="#cold" transform="translate(1 2.5)" fill="#74aea1" stroke="#294e51" stroke-width="4.7"/>
+ <use xlink:href="#cold" fill="#e6f3cf" stroke="#315550" stroke-width="1.7"/>
+ <g fill="none" stroke="#faffdf" stroke-width="2.3" stroke-linecap="round"><path d="M8 46q5 -20 16 -28m51 31q4 -18 15 -29m64 -6l9 -2m49 10l4 -4"/></g>
+</g>
+<g data-ink="brand" transform="translate(403 169) scale(1.23 .74)">
+ <use xlink:href="#snap" transform="translate(1.8 5)" fill="#173b46" stroke="#173b46" stroke-width="6.5"/>
+ <use xlink:href="#snap" transform="translate(1 2.6)" fill="#65a293" stroke="#24484b" stroke-width="4.9"/>
+ <use xlink:href="#snap" fill="#b5e9c0" stroke="#244948" stroke-width="1.8"/>
+ <g fill="none" stroke="#edfbd4" stroke-width="2.3" stroke-linecap="round"><path d="M11 26q3 -9 13 -14m55 1l10 -2m87 3l3 -4m44 4l18 -2"/></g>
+</g>
+<g data-ink="brand" transform="translate(713 161) rotate(-8)">
+ <path d="M-11 20Q0 11 3 -1" fill="none" stroke="#355c49" stroke-width="4"/>
+ <use xlink:href="#mint-leaf" transform="rotate(-11) scale(.87)"/><use xlink:href="#mint-leaf" transform="translate(1 3) rotate(86) scale(1.10)"/>
+</g>
+<!-- The flavor ribbon is a clean slice through dark chocolate and pale green filling. -->
+<path data-ink="brand" d="M367 249l358 -12 -12 20 -353 14z" fill="#345953" opacity=".75" transform="translate(2 3)"/>
+<path data-ink="brand" d="M367 247l358 -12 -12 20 -353 14z" fill="#4d3537" stroke="#2d4745" stroke-width="1.7"/>
+<path data-ink="brand" d="M362 264l352 -12 -1 3 -353 14z" fill="#b2dda5"/>
+<text data-ink="brand" x="541" y="257" transform="rotate(-2 541 254)" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="17" letter-spacing="3.15" fill="#fff1d1">MINT CHOCOLATE</text>
+<!-- Printed serving suggestion; the picture supplies the punchline. -->
+<g data-ink="caption" transform="rotate(-2 542 295)">
+ <path d="M341 308q97 -35 230 -32q79 1 145 -8l-10 23q-65 16 -138 14q-111 -1 -218 12z" fill="#2c605a" opacity=".82"/>
+ <text x="544" y="301" text-anchor="middle" font-family="Liberation Serif" font-style="italic" font-weight="bold" font-size="26" fill="#fff4d7" stroke="#28524f" stroke-width="1.9" paint-order="stroke fill">Serve slightly chilled.</text>
+</g>
+<g data-ink="field" fill="#ebf3cf"><use xlink:href="#spark" transform="translate(321 122) scale(.64)"/><use xlink:href="#spark" transform="translate(342 105) scale(.32)"/><use xlink:href="#spark" transform="translate(748 220) scale(.49)"/></g>
+</svg>
