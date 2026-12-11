@@ -55,12 +55,17 @@ def publish_github(root, tag, branch, notes_file, archive, digest):
     else:
         subprocess.run(["git","-c","credential.helper=","-c","credential.helper=!gh auth git-credential",
                         "push","--atomic","origin",commit+":refs/heads/"+branch,"refs/tags/"+tag],cwd=root,check=True)
-    tags=gh(root,"api","--paginate","repos/"+repo+"/releases?per_page=100","--jq",".[].tag_name").splitlines()
-    if tag not in tags:
-        subprocess.run(["gh","release","create",tag,"--repo",repo,"--verify-tag","--draft","--title",
-                        "ChocolateBars "+tag[1:],"--notes-file",notes_file],cwd=root,check=True)
     release_id=gh(root,"api","--paginate","repos/"+repo+"/releases?per_page=100",
                   "--jq",'.[] | select(.tag_name == "'+tag+'") | .id')
+    if not release_id:
+        # A new draft may take a moment to appear in the paginated release list.
+        # Its creation response already identifies the draft for all later stages.
+        body={"tag_name":tag,"target_commitish":commit,"draft":True,
+              "name":"ChocolateBars "+tag[1:],"body":notes_file.read_text()}
+        result=subprocess.run(["gh","api","--method","POST","repos/"+repo+"/releases",
+                               "--input","-","--jq",".id"],cwd=root,input=json.dumps(body),
+                              text=True,capture_output=True,check=True)
+        release_id=result.stdout.strip()
     if not release_id.isdecimal():
         raise ValueError("Could not resolve the unique GitHub release.")
     def release():
