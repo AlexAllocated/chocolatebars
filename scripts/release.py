@@ -80,7 +80,9 @@ def publish_github(root, tag, branch, notes_file, archive, digest):
     if data["draft"]:
         gh(root,"api","--method","PATCH","repos/"+repo+"/releases/"+str(data["id"]),"-F","draft=false",
            "-F","prerelease="+("true" if "-" in tag else "false"),"--jq",".html_url")
-    if release()["draft"]: raise ValueError("GitHub release is still a draft.")
+    published=release()
+    if published["draft"]: raise ValueError("GitHub release is still a draft.")
+    asset=next(a for a in published["assets"] if a["name"]==archive.name)
     print("Published "+asset["browser_download_url"],flush=True)
 
 
