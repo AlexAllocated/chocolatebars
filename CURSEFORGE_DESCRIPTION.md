@@ -1,6 +1,6 @@
 I kept looking at my action bars to remember where I'd put a spell. What I really wanted was to look down at the screen and see the same keys my hand was on. That's the idea behind **ChocolateBars**. Put a heal on F and you'll see it on F. Hold Shift and you can see what Shift+F will do, too. Somewhere along the way those little squares started looking an awful lot like pieces of chocolate, so I leaned into it.
 
-[![Spells and movement arrows on the full Milk Chocolate keyboard](https://media.forgecdn.net/attachments/2375/291/full-keyboard-jpg.jpg)](https://media.forgecdn.net/attachments/2375/291/full-keyboard-jpg.jpg)
+[![Full Milk Chocolate keyboard with the default left wrapper and spell mappings](https://media.forgecdn.net/attachments/2375/575/1-full-keyboard-jpg.jpg)](https://media.forgecdn.net/attachments/2375/575/1-full-keyboard-jpg.jpg)
 
 ## Try it with one spell
 
@@ -8,13 +8,13 @@ Type **/chocolatebars**, pick the full keyboard or the half you play on, and dra
 
 ChocolateBars hides the ordinary Blizzard action bars by default. If you'd like to copy spells from them, turn on **General > Show Blizzard bars**. Assigning an ability replaces the WoW shortcut on that exact key and modifier. If you want the shortcut back later, you can set it again in WoW Keybindings.
 
-[![The left-hand Mint Chocolate and right-hand Macadamia keyboard layouts](https://media.forgecdn.net/attachments/2375/292/left-and-right-keyboards-jpg.jpg)](https://media.forgecdn.net/attachments/2375/292/left-and-right-keyboards-jpg.jpg)
+[![Left-hand and right-hand Milk Chocolate keyboards with their default wrapper orientations](https://media.forgecdn.net/attachments/2375/576/2-left-and-right-keyboards-jpg.jpg)](https://media.forgecdn.net/attachments/2375/576/2-left-and-right-keyboards-jpg.jpg)
 
 ## Make room for the way you play
 
 You can keep everything on one bar that changes when you hold Shift, Ctrl or Alt. Or give Shift its own bar so you can see both sets of spells at once. Modifier combinations work too, for up to eight layers. Move or resize your bars in Blizzard Edit Mode, or snap their ends together. Each Edit Mode profile remembers its arrangement.
 
-[![Brownie Base and Neapolitan Shift snapped into a single row](https://media.forgecdn.net/attachments/2375/293/snapped-modifier-bars-jpg.jpg)](https://media.forgecdn.net/attachments/2375/293/snapped-modifier-bars-jpg.jpg)
+[![Two Milk Chocolate left-hand keyboards snapped together for Base and Shift](https://media.forgecdn.net/attachments/2375/577/3-snapped-modifier-bars-jpg.jpg)](https://media.forgecdn.net/attachments/2375/577/3-snapped-modifier-bars-jpg.jpg)
 
 If you play a druid, you might want a heal on F most of the time and Maul there in Bear Form. Give Bear its own F and the other forms keep the heal. Remove that override and Bear gets the heal back. You can also keep separate mappings for specializations and talent loadouts.
 
@@ -22,8 +22,8 @@ The padlock beside the bar title lets you rearrange spells. Drop one onto an occ
 
 ## Pick a flavor
 
-Milk Chocolate is the default. There are 23 more, from the three bands of Neapolitan to the cheesecake swirl on Brownie. Use one flavor everywhere, or give each layer its own so you can tell at a glance which one you're on. Wrap the left end, the right end or both, or leave the chocolate bare.
+The default is a full Milk Chocolate keyboard wrapped on the left. There are 23 more, from the three bands of Neapolitan to the cheesecake swirl on Brownie. Use one flavor everywhere, or give each layer its own so you can tell at a glance which one you're on. Wrap the left end, the right end or both, or leave the chocolate bare.
 
-[![Animated full keyboard cycling through all 24 ChocolateBars flavors](https://media.forgecdn.net/attachments/2375/296/chocolatebars-flavor-collection-gif.gif)](https://media.forgecdn.net/attachments/2375/296/chocolatebars-flavor-collection-gif.gif)
+[![Full keyboard with a left wrapper cycling through all 24 chocolate flavors](https://media.forgecdn.net/attachments/2375/580/6-chocolatebars-flavor-collection-gif.gif)](https://media.forgecdn.net/attachments/2375/580/6-chocolatebars-flavor-collection-gif.gif)
 
 **ChocolateBars supports WoW Retail and WoW Forever.** If something feels off, **/chocolatebars diag** gives you a report you can copy into a [bug report on GitHub](https://github.com/AlexAllocated/chocolatebars/issues).

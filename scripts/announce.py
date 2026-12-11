@@ -67,7 +67,7 @@ def announce(tag, notes, output):
     embed={"title":marker,"url":url,"description":intro+"\n\n[Download the ZIP]("+url+")  |  "
            "[ChocolateBars on CurseForge](https://www.curseforge.com/wow/addons/chocolatebars)","color":0x8A4841}
     if tag=="v1.0.0":
-        embed["image"]={"url":"https://media.forgecdn.net/attachments/2375/296/chocolatebars-flavor-collection-gif.gif"}
+        embed["image"]={"url":"https://media.forgecdn.net/attachments/2375/580/6-chocolatebars-flavor-collection-gif.gif"}
     message=request("/channels/"+CHANNEL+"/messages",{"embeds":[embed],"allowed_mentions":{"parse":[]},
         "nonce":hashlib.sha256(url.encode()).hexdigest()[:24],"enforce_nonce":True})
     if not matches(message): raise ValueError("Discord did not confirm the release announcement.")

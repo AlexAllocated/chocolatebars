@@ -9,3 +9,5 @@ ChocolateBars uses QuestTogether's local deployment worker. A detached user serv
 The launcher uses authenticated GitHub CLI, the CurseForge upload token already configured for QuestTogether (or `CURSEFORGE_API_TOKEN`), and the shared Bumblebee release bot. Supply `DISCORD_BOT_TOKEN` when the workstation's Honeycomb configuration is unavailable. Install Python 3, Pillow, Lua 5.1 and systemd user services in the Ubuntu build environment. The archive checksum and CurseForge game version IDs are verified before announcement.
 
 Keep the illustrated project copy in CURSEFORGE_DESCRIPTION.md. The published gallery sources are in docs/gallery, outside the addon ZIP. The individual full-keyboard flavor frames are in docs/gallery/flavors so players can open any flavor at full resolution.
+
+Render gallery examples from a fresh bar configuration so wrapper orientation follows the device. Use Milk Chocolate on both left-hand bars in the snapped Base and Shift example. For the flavor GIF, change only the flavor of the full keyboard.
