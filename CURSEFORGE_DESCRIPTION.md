@@ -14,9 +14,9 @@ If you'd rather copy spells from your Blizzard bars, turn on **General > Show Bl
 
 [![Left-hand and right-hand Milk Chocolate keyboards with their default wrapper orientations](https://media.forgecdn.net/attachments/2375/576/2-left-and-right-keyboards-jpg.jpg)](https://media.forgecdn.net/attachments/2375/576/2-left-and-right-keyboards-jpg.jpg)
 
-If you'd rather see just the buttons, turn off **General > Device artwork**. That leaves the individual keycaps, their spell icons and the small title strip on every bar. If you like the chocolate behind the keys and just want the paper and foil gone, choose **Unwrapped** under **Bars > Shared defaults**. Here's the difference on Chocolate Cherry and Macadamia.
+If you'd rather see just the buttons, turn off **General > Device artwork**. That leaves the individual keycaps, their spell icons and the small title strip on every bar. If you like the chocolate behind the keys and just want the paper and foil gone, choose **Unwrapped** under **Bars > Shared defaults**. Here's the difference on Espresso Truffle and Pistachio Praline.
 
-[![Chocolate Cherry heart-shaped keys and round Macadamia keys, each shown unwrapped and with Device artwork turned off](https://media.forgecdn.net/attachments/2375/778/14-unwrapped-and-individual-keycaps-png.png)](https://media.forgecdn.net/attachments/2375/778/14-unwrapped-and-individual-keycaps-png.png)
+[![Espresso Truffle and Pistachio Praline keyboards, each shown unwrapped and with Device artwork turned off](https://media.forgecdn.net/attachments/2375/816/espresso-pistachio-unwrapped-and-keycaps-png.png)](https://media.forgecdn.net/attachments/2375/816/espresso-pistachio-unwrapped-and-keycaps-png.png)
 
 ## Layers and layouts
 
@@ -44,9 +44,9 @@ You can set this up without shifting back and forth. In **Key mappings**, select
 
 ## Flavors and wrappers
 
-The full keyboard starts in Milk Chocolate with a left wrapper. The left-hand keyboard wraps on the left by default, and the right-hand keyboard wraps on the right. To change it, open **Bars > Shared defaults** and pick **Left end**, **Right end** or **Both ends** under **Wrap ends**. Here's Peppermint Bark all three ways.
+The full keyboard starts in Milk Chocolate with a left wrapper. The left-hand keyboard wraps on the left by default, and the right-hand keyboard wraps on the right. To change it, open **Bars > Shared defaults** and pick **Left end**, **Right end** or **Both ends** under **Wrap ends**. Here's Peanut Butter Chocolate all three ways.
 
-[![The same full Peppermint Bark keyboard with its left end, right end and both ends wrapped](https://media.forgecdn.net/attachments/2375/777/13-left-right-and-both-wrapper-ends-png.png)](https://media.forgecdn.net/attachments/2375/777/13-left-right-and-both-wrapper-ends-png.png)
+[![The same full Peanut Butter Chocolate keyboard with its left end, right end and both ends wrapped](https://media.forgecdn.net/attachments/2375/809/peanut-butter-chocolate-wrapper-ends-png.png)](https://media.forgecdn.net/attachments/2375/809/peanut-butter-chocolate-wrapper-ends-png.png)
 
 There are 24 flavors. You can use one everywhere or give a bar or layer its own flavor and wrapper. Base can stay wrapped in Milk Chocolate while holding Alt brings up bare Neapolitan. [See how one keyboard changes as you hold each modifier.](https://media.forgecdn.net/attachments/2375/631/8-eight-layers-and-appearance-overrides-gif.gif)
 
