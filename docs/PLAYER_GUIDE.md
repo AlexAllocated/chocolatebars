@@ -75,7 +75,7 @@ Start with **Bars → Shared defaults** to choose a flavor, wrap state and ends.
 
 Try left wrap, right wrap, both ends for a continuous sleeve, or unwrapped for a bare bar. For just the individual caps, turn off **Device artwork** in General. Set a distinct flavor for Shift if you'd like the held layer to be obvious even before you read its title. The full keyboard starts with a left wrapper.
 
-[Compare the four wrapper styles](gallery/Four%20wrapper%20styles.gif), [see all eight layers and artwork-off mode](gallery/Eight%20layers%20and%20appearance%20overrides.gif), or [browse all 24 flavors](gallery/ChocolateBars%20flavor%20collection.gif).
+Compare [left, right and both wrapper ends](gallery/Left%20right%20and%20both%20wrapper%20ends.png) or [unwrapped bars and individual keycaps](gallery/Unwrapped%20and%20individual%20keycaps.png) side by side. For animated examples, see [four wrapper styles on one keyboard](gallery/Four%20wrapper%20styles.gif), [appearance overrides across eight layers](gallery/Eight%20layers%20and%20appearance%20overrides.gif), and [all 24 flavors](gallery/ChocolateBars%20flavor%20collection.gif).
 
 ## Check a setup that feels wrong
 
