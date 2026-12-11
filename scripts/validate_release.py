@@ -1,0 +1,24 @@
+"""Run the same offline checks in the tagged deployment snapshot."""
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+
+def validate(root, lua):
+    manifest = json.loads((root/"Libs/libchev/manifest.json").read_text())
+    for name, digest in manifest["files"].items():
+        if hashlib.sha256((root/"Libs/libchev"/name).read_bytes()).hexdigest() != digest:
+            raise ValueError("LibChev vendor checksum mismatch: " + name)
+    for pattern in ("*.lua","Libs/libchev/*.lua","tests/*.lua","prototype/*.lua"):
+        for path in sorted(root.glob(pattern)):
+            subprocess.run(["luac5.1","-p",path],check=True)
+    for path in sorted((root/"tests").glob("*.lua")):
+        if path.name not in {"runtime.lua","template.lua"}:
+            subprocess.run([lua,path],cwd=root,check=True)
+    subprocess.run([sys.executable,"tests/key_art.py"],cwd=root,check=True)
+
+
+if __name__ == "__main__":
+    validate(Path(__file__).resolve().parents[1],"lua5.1")

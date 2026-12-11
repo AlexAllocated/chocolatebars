@@ -25,6 +25,7 @@ function H.apply()
     H.pending=false
     local ok,why=pcall(apply)
     if not ok then
+        H.debug:Append(H.LibChev.Text(why,"Setup failed"),"SETUP")
         H.clearNativeRoutes()
         if H.bindingOwner then ClearOverrideBindings(H.bindingOwner) end
         H.boundCount=0
@@ -59,6 +60,8 @@ local function refreshRoutes()
     end)
 end
 local function slash(msg)
+    if H.debug:HandleCommand(msg) then return end
+    if not H.db then message("Settings are unavailable. Use /chocolatebars diag for details."); return end
     if msg:lower():match("^%s*status%s*$") then
         local version,build,_,interface=GetBuildInfo()
         message(("%s (%s), interface %s. Layout: %s. Bars: %d. Overrides: %d. Pending edits: %s."):format(
@@ -80,6 +83,7 @@ end
 local function start()
     if not H.db or H.started then return end
     H.started=true
+    H.debug:Append("Starting "..H.db.layout.." keyboard layout.","LIFECYCLE")
     H.readAssisted()
     H.reindexMacros()
     H.refreshForms()
@@ -112,7 +116,7 @@ local function onEvent(_,event,name,...)
         if name=="Blizzard_ActionBar" and H.started then H.refreshForms(); H.apply() end
         if name~=addon then return end
         local a,c=H.openDB(HandCasterDB,HandCasterCharacterDB)
-        if not a then message(c); return end
+        if not a then H.debug:Append(c,"STORAGE"); registerCommands(); message(c); return end
         HandCasterDB,HandCasterCharacterDB=a,c
         if IsLoggedIn() then start() end
     elseif event=="PLAYER_LOGIN" then start()

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0
+
+- Place spells, macros, items and WoW shortcuts on a full, left-hand or right-hand keyboard for Retail and Forever.
+- Switch between up to eight modifier layers, group them onto bars, snap bars together and save positions per Edit Mode profile. Give stances their own Base overrides.
+- Choose from 24 chocolate flavors. Mix flavors, wrapper styles and wrapped ends across layers.
+- Use `/chocolatebars debug` for the searchable LibChev log, or `/chocolatebars diag` for a copyable support report.
+
 ## 0.7.2-dev
 
 - Dropping onto an inherited stance ability sets an override. Replacing an explicit assignment puts its ability on your cursor, including when dragging from another key or using **Swap assignment** in Settings. Click a key to place it or press Escape to discard it.

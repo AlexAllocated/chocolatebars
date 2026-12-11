@@ -164,6 +164,7 @@ function H.commitAssignments(cells,edit)
         end
     end
     if not ok then
+        H.debug:Append(why or "Assignment failed","BINDINGS")
         H.char.temporaryKeys=oldTemporary
         for id,backup in pairs(backups) do records[id]=backup.record; inputs[id]=backup.input end
         if not restoreShortcuts(shortcuts,removed,set) then why="Check Blizzard Keybindings. WoW could not restore the previous shortcuts." end

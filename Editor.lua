@@ -35,6 +35,7 @@ local function say(msg)
     if E.status then E.status:SetText(E.notice) end
 end
 function H.feedback(msg,ok)
+    H.debug:Append(msg,ok and "ARRANGE" or "INPUT")
     if E.panel and E.panel:IsShown() and SettingsPanel and SettingsPanel:IsShown() then say(msg); refresh(); return end
     if not E.toast then
         E.toast=CreateFrame("Frame",nil,UIParent,"BackdropTemplate")

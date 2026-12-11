@@ -1,6 +1,6 @@
 """Build and verify the installable zip from the runtime TOC."""
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parents[1]
 toc = root / "chocolatebars.toc"
@@ -12,12 +12,16 @@ def keyboard_art(path):
 
 files = [toc, *(root / line for line in lines if line and not line.startswith("#")),
          *sorted(p for p in (root / "Media").glob("*.tga") if keyboard_art(p)), *sorted((root / "Media").glob("*.ogg")), root / "README.md", root / "LICENSE",
+         root / "Libs/libchev/LICENSE", root / "Libs/libchev/manifest.json",
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
 dest = root / "dist" / f"ChocolateBars-{version}.zip"
 dest.parent.mkdir(exist_ok=True)
 with ZipFile(dest, "w", ZIP_DEFLATED) as archive:
     for path in files:
-        archive.write(path, (Path(toc.stem) / path.relative_to(root)).as_posix())
+        name = (Path(toc.stem) / path.relative_to(root)).as_posix()
+        entry = ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+        entry.external_attr = 0o100644 << 16
+        archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
 with ZipFile(dest) as archive:
     assert not archive.testzip()
     assert len(archive.namelist()) == len(files)

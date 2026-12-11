@@ -80,6 +80,10 @@ While ChocolateBars is enabled, the Blizzard spellbook highlights eligible spell
 
 A keyboard ability uses the key's own letter or digit unless you capture a different input. Each layer shows icons for shortcuts such as Autorun, Sheathe/Unsheathe, Toggle UI, bags, maps and targeting commands. Keys bound to action-bar slots or page switching use the empty keycap appearance. Hover a shortcut to see its Blizzard name. A mapped ability takes precedence on its layer. Device input mappings are account-wide and ability assignments are character-specific. Binding a key to movement in WoW temporarily hides its saved Base ability. Changing the movement binding back restores that ability.
 
+## Troubleshooting
+
+Type `/chocolatebars debug` to open the searchable debug log. Type `/chocolatebars diag` to copy a report with your client build, bar and layer setup, binding counts, and recent events. The **Run Tests** button checks the library and keyboard model using isolated data.
+
 ## Development
 
 To test a development checkout, link it to `Interface/AddOns/chocolatebars` inside your client folder. Restart WoW after the first install or a directory rename. For subsequent code changes, use **/reload**.
@@ -116,5 +120,7 @@ Runtime textures ship in the addon. To rebuild the original device artwork, run 
 ## License
 
 ChocolateBars source code, documentation, and original artwork are licensed under the GNU General Public License, version 3 only (`GPL-3.0-only`). [Full license](LICENSE)
+
+The embedded LibChev library is MIT licensed. Its license and revision manifest ship with the addon.
 
 The break and join sounds use the final snap from Finnssound’s dark chocolate recording, released under CC0 1.0. ChocolateBars trims it to a single break and plays that clip two semitones higher when bars join. [Original recording](https://freesound.org/people/Finnssound/sounds/660866/) · [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/)

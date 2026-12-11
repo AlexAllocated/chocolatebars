@@ -5,11 +5,17 @@
 ## IconTexture: Interface\AddOns\chocolatebars\Media\AddonIcon.tga
 ## Notes: Full, left-hand and right-hand keyboard action bars with modifier layers and stance-specific mappings.
 ## Author: Chev
-## Version: 0.7.2-dev
+## Version: 1.0.0
 ## X-License: GPL-3.0-only
+## X-Curse-Project-ID: 1865047
 ## SavedVariables: HandCasterDB
 ## SavedVariablesPerCharacter: HandCasterCharacterDB
 
+Libs/libchev/libchev.lua
+Libs/libchev/Debug.lua
+Libs/libchev/DebugWindow.lua
+Libs/libchev/ReportWindow.lua
+Libs/libchev/SelfTests.lua
 Layouts.lua
 BindingIcons.lua
 Movement.lua
@@ -33,4 +39,5 @@ Editor.lua
 Picker.lua
 BlizzardBars.lua
 SpellBook.lua
+Diagnostics.lua
 Core.lua

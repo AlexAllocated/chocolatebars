@@ -1,23 +1,29 @@
-# ChocolateBars
+I kept looking at my action bars to remember where I'd put a spell. What I really wanted was to look down at the screen and see the same keys my hand was on. That's the idea behind **ChocolateBars**. Put a heal on F and you'll see it on F. Hold Shift and you can see what Shift+F will do, too. Somewhere along the way those little squares started looking an awful lot like pieces of chocolate, so I leaned into it.
 
-ChocolateBars replaces WoW’s action bars with a layout that mirrors the keys under your hand. Put a spell on **F** and that’s where you’ll see its icon and cooldown. Hold Shift and your **Shift+F** spell appears on the bar assigned to Shift.
+[![Spells and movement arrows on the full Milk Chocolate keyboard](https://media.forgecdn.net/attachments/2375/291/full-keyboard-jpg.jpg)](https://media.forgecdn.net/attachments/2375/291/full-keyboard-jpg.jpg)
 
-Choose the **full QWERTY keyboard**, **left-hand keyboard**, or **right-hand keyboard**. The full keyboard includes letters, top-row numbers and nine punctuation keys. Switch to either hand to see just its letters and numbers with their existing assignments.
+## Try it with one spell
 
-## What you can do
+Type **/chocolatebars**, pick the full keyboard or the half you play on, and drag a spell from your spellbook onto a key outside combat. Press that key or click its icon to cast. The arrows mark your movement keys so you won't accidentally drop a spell on W. You can still put something on Shift+W.
 
-- **Build up to eight layers.** Use Shift, Ctrl, Alt, and their combinations. Keep them on the Base bar or group them across several bars. For example, place Shift and Ctrl together on a second bar. Snap bars side by side in Edit Mode and choose left, right, or double wrappers for their outer ends.
-- **Give forms their own keys.** Put Maul on **F** in Bear Form and a heal on **F** in caster form. Modifier layers stay consistent across forms, and you can save separate mappings for each specialization or talent loadout.
-- **Keep movement keys safe.** Your Base movement keys show arrows and reject spell drops. You can still assign an ability to **Shift+W** while **W** keeps you moving.
-- **See what your next press will do.** Keycaps depress as you press them. Spell icons show cooldowns, charges, procs, and range. A queued next-swing attack stays outlined until it fires or you cancel it.
-- **Fit the bars to your UI.** Move and scale each view in Blizzard Edit Mode. Each Edit Mode profile remembers its layout. Choose from 24 flavors, including Neapolitan with bands of strawberry, vanilla and cocoa, Espresso Truffle with a crema filling that opens on press, and Peppermint Bark in candy-striped paper. Mix flavors and wrappers across modifier layers, or let each layer follow your global choices. Wrapped Milk Chocolate is the default.
+ChocolateBars hides the ordinary Blizzard action bars by default. If you'd like to copy spells from them, turn on **General > Show Blizzard bars**. Assigning an ability replaces the WoW shortcut on that exact key and modifier. If you want the shortcut back later, you can set it again in WoW Keybindings.
 
-## Set up your first bar
+[![The left-hand Mint Chocolate and right-hand Macadamia keyboard layouts](https://media.forgecdn.net/attachments/2375/292/left-and-right-keyboards-jpg.jpg)](https://media.forgecdn.net/attachments/2375/292/left-and-right-keyboards-jpg.jpg)
 
-1. Type `/chocolatebars` and choose your keyboard layout.
-2. Outside combat, drag a spell from your spellbook onto an on-screen key. **Choose Mapping** also lets you browse macros, bag items, mounts, toys, equipment sets, spell flyouts, and WoW key bindings.
-3. Click the **padlock** beside the device title to rearrange abilities. Drag an ability to move it. If you replace a mapped ability, it goes on your cursor. Click a key to place it or press Escape to discard it. To remove an assignment, drag it off the layer and right-click.
+## Make room for the way you play
 
-Blizzard’s main action bars are hidden by default. Enable **Appearance → Show Blizzard bars** to see them alongside ChocolateBars or copy a spell from one. Assigning an ability to a key replaces the WoW shortcut for that exact key combination. If you later remove the ability, you can restore the old shortcut in Blizzard Keybindings.
+You can keep everything on one bar that changes when you hold Shift, Ctrl or Alt. Or give Shift its own bar so you can see both sets of spells at once. Modifier combinations work too, for up to eight layers. Move or resize your bars in Blizzard Edit Mode, or snap their ends together. Each Edit Mode profile remembers its arrangement.
 
-**For WoW Retail and WoW Forever.**
+[![Brownie Base and Neapolitan Shift snapped into a single row](https://media.forgecdn.net/attachments/2375/293/snapped-modifier-bars-jpg.jpg)](https://media.forgecdn.net/attachments/2375/293/snapped-modifier-bars-jpg.jpg)
+
+If you play a druid, you might want a heal on F most of the time and Maul there in Bear Form. Give Bear its own F and the other forms keep the heal. Remove that override and Bear gets the heal back. You can also keep separate mappings for specializations and talent loadouts.
+
+The padlock beside the bar title lets you rearrange spells. Drop one onto an occupied key and the old spell is now on your cursor, ready for whichever key you choose next. **Choose Mapping** in Settings also includes macros, bag items, mounts, toys, equipment sets, spell flyouts and WoW shortcuts.
+
+## Pick a flavor
+
+Milk Chocolate is the default. There are 23 more, from the three bands of Neapolitan to the cheesecake swirl on Brownie. Use one flavor everywhere, or give each layer its own so you can tell at a glance which one you're on. Wrap the left end, the right end or both, or leave the chocolate bare.
+
+[![Animated full keyboard cycling through all 24 ChocolateBars flavors](https://media.forgecdn.net/attachments/2375/296/chocolatebars-flavor-collection-gif.gif)](https://media.forgecdn.net/attachments/2375/296/chocolatebars-flavor-collection-gif.gif)
+
+**ChocolateBars supports WoW Retail and WoW Forever.** If something feels off, **/chocolatebars diag** gives you a report you can copy into a [bug report on GitHub](https://github.com/AlexAllocated/chocolatebars/issues).
