@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.1
 
 - Choose **Unwrapped** and watch the paper peel, the spare chocolate snap off, and the foil slide away. Your keys stay put through the whole reveal.
 - With two or more bars on screen, a small foil tab marks the active one and idle bars fade to 80% by default. In **General → Layer activity cues**, you can mix in a matte finish or a printed diamond and underline. A single bar keeps a plain title as you switch layers.
