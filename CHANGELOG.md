@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.1.0
 
 - Every flavor has its own illustrated wrapper now. Watch the Buttercups fly over Thunder Bluff or see what’s brewing on Espresso Truffle. The foil rolls down to reveal your keys. Snap bars of the same flavor together and they share one big label.
 - Try a flavor or change which ends are wrapped in Settings to see the peel in the preview. Under General you can turn off animations or sound, or set the paper tear and the snap to different volumes.
