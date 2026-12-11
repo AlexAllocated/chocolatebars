@@ -10,7 +10,7 @@ Updated December 11, 2026. Checked items describe work present in the developmen
 
 - [x] **Animate the Unwrapped finish on the HUD and in the settings preview.** Start with a full illustrated wrapper on the selected keyboard, tear it open, play one chocolate break, and pull both decorative ends, the torn sleeve and the finished coil away. Keep joined edges and playable keys fixed. Verified with local renders and automated tests. Live client verification is pending.
 
-- [ ] **Publish patch 1.1.1.** Release the tested keyboard build through GitHub and CurseForge and announce it in the shared changelog.
+- [x] **Publish patch 1.1.1.** The tagged build passed the automated suite and produced an 894-file keyboard ZIP. GitHub published the stable release. CurseForge accepted the same archive for Retail and Forever as file 10226499, and the shared Discord changelog announcement was delivered. The GitHub asset digest matches the CurseForge submission receipt. CurseForge moderation is unconfirmed. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.1.1) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10226499) · [Discord announcement](https://discord.com/channels/1553951084941156502/1553981217039187978/1581060655127990397)
 
 ## Illustrated wrappers · version 1.1.0
 
