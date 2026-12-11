@@ -1,4 +1,8 @@
-I kept looking at my action bars to remember where I'd put a spell. What I really wanted was to look down at the screen and see the same keys my hand was on. That's the idea behind **ChocolateBars**. Put a heal on F and you'll see it on F. Hold Shift and you can see what Shift+F will do, too. Somewhere along the way those little squares started looking an awful lot like pieces of chocolate, so I leaned into it.
+My wife Nikki and I both set up our WoW action bars the same way. We'd arrange a few bars to look like the left half of a keyboard and bind every slot to the key that belonged there. Then we'd build a second little keyboard and do the whole thing again, this time with Shift held down. We loved playing that way. Binding all those slots by hand was tedious, though, and any time we wanted to change the layout we were right back in the keybindings menu.
+
+**ChocolateBars** is that setup as an addon. Now I can drop a spell on F, hold Shift and drop another spell on F, and I'm done. I can still see both sets of spells side by side the way Nikki and I had them, or let one bar switch when I hold Shift.
+
+As for the name, Nikki and I have been watching Holiday Baking Championship while I've been working on the addon on the couch. She said the little keyboard looked like a chocolate bar. I thought that was a brilliant name. I may have gotten a little carried away with the flavors after that.
 
 [![Full Milk Chocolate keyboard with the default left wrapper and spell mappings](https://media.forgecdn.net/attachments/2375/575/1-full-keyboard-jpg.jpg)](https://media.forgecdn.net/attachments/2375/575/1-full-keyboard-jpg.jpg)
 
