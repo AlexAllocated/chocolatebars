@@ -15,4 +15,4 @@ if __name__ == "__main__":
     encode_levels(MASTER, "WrapperTear-Paper01", (
         "atrim=start=0.335:end=1.049", "asetpts=PTS-STARTPTS",
         "afade=t=in:d=0.012", "afade=t=out:st=0.677:d=0.037", "volume=-9dB",
-    ))
+    ), percents=sorted([*range(5, 101, 5), 2.5, 7.5, 12.5, 17.5, 22.5]))

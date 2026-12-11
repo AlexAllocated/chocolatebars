@@ -117,8 +117,37 @@ def check_paper(flavor, device, layout, closed):
         assert mean < (5 if patterned else 3), (flavor,device,edge,'paper seam RGB error',round(mean,2))
 
 
-layouts = catalog()[1]
+def check_offcuts(device, layout, themes):
+    body, height, width, keys = layout
+    # The moving pieces use native art on the same two planes as the HUD.
+    # No playable cap may end up in either departing piece.
+    planes = ((0,body/2,'Left'),(body/2,width-body/2,'Right'))
+    for origin, span, side in planes:
+        with Image.open(media/f'Unwrap{device}{side}Mask.tga') as texture:
+            mask = texture.getchannel('A')
+            assert mask.getextrema()==(0,255)
+        def on_piece(x,y):
+            if not origin<=x<origin+span:
+                return False
+            return mask.getpixel((min(mask.width-1,int((x-origin)/span*mask.width)),
+                                  min(mask.height-1,int(y/height*mask.height))))>128
+        for x,y,w,h in keys:
+            for fx,fy in product((.04,.96),(.06,.5,.94)):
+                assert not on_piece(x+w*fx,y+h*fy),(device,side,'playable cap in broken mold')
+        for name, bare in themes.items():
+            with Image.open(media/(bare+NAMES[device.lower()]+'.tga')) as im:
+                silhouette=im.getchannel('A')
+            for y in sorted({k[1]+k[3]/2 for k in keys}):
+                iy=int(y/height*silhouette.height)
+                extent=silhouette.crop((0,iy,silhouette.width,iy+1)).point(lambda a: 255 if a>=128 else 0).getbbox()
+                edge=extent[0 if side=='Left' else 2]*body/silhouette.width
+                outward=-1 if side=='Left' else 1
+                assert on_piece(edge+.1*outward,y) and not on_piece(edge-.13*outward,y),(device,side,name,'mold edge')
+
+
+bare_themes, layouts = catalog()
 for device in ('Ansi','Left','Right'):
+    check_offcuts(device,layouts[device.lower()],bare_themes)
     with Image.open(media/('PeelMask'+device+'WW.blp')) as closed_atlas:
         closed = cell(closed_atlas.getchannel('A'),0).point(lambda v: 255 if v>=128 else 0)
     for flavor in flavors:

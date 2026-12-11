@@ -1,17 +1,17 @@
-"""Bake 5% gain steps for addon files played on WoW's SFX channel."""
+"""Bake gain steps for addon files played on WoW's SFX channel."""
 from pathlib import Path
 import subprocess
 
 MEDIA = Path(__file__).resolve().parents[2] / "Media"
 
 
-def encode_levels(master, name, filters=()):
-    for percent in range(5, 101, 5):
+def encode_levels(master, name, filters=(), percents=range(5, 101, 5)):
+    for percent in percents:
         chain = list(filters)
         suffix = ""
         if percent < 100:
-            chain.append(f"volume={percent / 100:.2f}")
-            suffix = f"-V{percent:02d}"
+            chain.append(f"volume={percent / 100:g}")
+            suffix = f"-V{int(percent):02d}" + ("p5" if percent % 1 else "")
         effect = ["-af", ",".join(chain)] if chain else []
         subprocess.run([
             "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(master),

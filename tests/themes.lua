@@ -47,6 +47,7 @@ for _,save in ipairs({{version=1},{theme="chocolate"},{theme="unwrapped"},{theme
     assert(H.openDB(db,char).wrapped==wrapped)
 end
 env.movementBindings={MOVEFORWARD={"W"}}
+HandCasterDB={inactiveCues={matte=false,foil=false,fade=true}} -- Check each flavor at its original finish.
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.db.theme=="chocolate" and H.db.wrapped)
 H.db.layout="ansi"; env.widgetLayout(H,true)
@@ -98,22 +99,21 @@ for i,palette in ipairs(ui.themeOrder) do
         assert(H.db.wrapped==wrapped and H.db.theme==palette.id and paper.caption:GetText()==(wrapped and "Wrapped" or "Unwrapped"))
         local art=ui.media..(wrapped and palette.artwork or palette.bare)
         local labelArt=ui.media..palette.artwork.."WrapperLabel"
-        assert(E.previewDiamond:IsShown()==wrapped and E.previewDiamond.tex==labelArt)
+        assert(E.previewCaption:IsShown()==wrapped)
         for _,view in ipairs(views) do
-            assert(view.layerDiamond:IsShown()==(wrapped and view.activeCaption) and view.layerDiamond.tex==labelArt)
+            assert(not view.foilTab:IsShown() and not view.printMark:IsShown() and not view.underline:IsShown())
             for _,button in ipairs({view.arrange,view.settingsButton}) do
                 assert(button.sealStock:IsShown()==wrapped and button.sealStock.tex==labelArt)
             end
             local alpha=view.activeCaption and 1 or H.live.inactive
             assert(view.header.alpha==(wrapped and math.sqrt(alpha) or alpha))
             assert(view.header.alpha==view.leftStamp.alpha and view.header.alpha==view.settingsButton.alpha)
-            assert(view.shell.alpha==alpha and view.indicator:IsShown()~=wrapped)
+            assert(view.shell.alpha==alpha)
             assert(view.shell.tex==art.."TypingKeysFull" and view.palm.tex==art.."TartarusPalm")
             assert(tile(view,"F").pressedCap.tex==art.."TypingKeysFullDown")
             sameColor(view.shell.tint,palette.hardware)
             assert(not view.shell.desaturated)
             sameColor(tile(view,"F").pressedCap.tint,palette.hardware)
-            sameColor(view.indicator.color,wrapped and palette.wrapperInk or palette.hudAccent)
             assert(view.headerPaper:IsShown()==wrapped and view.arrange.seal:IsShown()==wrapped)
             assert(view.settingsButton.seal:IsShown()==wrapped)
             sameColor(view.settingsButton.icon.tint,wrapped and palette.wrapperInk or palette.hudInk)

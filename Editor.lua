@@ -491,40 +491,56 @@ local function scopeMenu(button)
     end
     menu(button,rows)
 end
+local cueLabels={
+    matte={"Matte finish","Soften the color and shine of inactive chocolate, wrapper paper and individual keycaps. Spell icons, cooldown numbers and combat indicators keep their colors. Bars regain their finish while a wrapper peels."},
+    foil={"Foil tab","Mark the active bar with a folded silver tab above its title. The tab follows your held modifiers, including across a snapped row and on bars with artwork turned off."},
+    print={"Printed mark","Print a solid diamond and underline beside the active layer name. Other visible bars have a hollow diamond. The shape works with every flavor and on bare title bars."},
+    fade={"Opacity fade","Set inactive bars to the opacity chosen below. This combines with each bar's own opacity and resumes when the last HUD peel finishes. Switching it off remembers the slider value."},
+}
 local function buildGeneral()
     local general=ui.box(E.general,0,0,346,133,"deep")
-    local art=ui.box(E.general,0,143,346,212,"deep")
-    local effects=ui.box(E.general,356,0,348,269,"deep")
+    local cues=ui.box(E.general,0,143,346,221,"deep")
+    local effects=ui.box(E.general,356,0,348,231,"deep")
+    local art=ui.box(E.general,356,241,348,H.layouts.tartarus and 123 or 88,"deep")
     ui.text(general,16,10,316,30,18,"accent","Action bars")
     E.enabled=toggleRow(general,52,"ChocolateBars HUD",function() H.db.enabled=not H.db.enabled; saved(true) end,
         "Enable ChocolateBars and its input overrides. Turning it off restores Blizzard bar visibility and keeps your saved mappings.")
     E.nativeBars=toggleRow(general,91,"Show Blizzard bars",function() H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true) end,
         "Show Blizzard action bars alongside ChocolateBars, including when copying abilities. Temporary vehicle and possession controls remain available while the regular Blizzard bars are hidden.")
     ui.text(art,16,10,316,30,18,"accent","HUD appearance")
-    E.bg=toggleRow(art,52,"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end,
+    E.bg=toggleRow(art,44,"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end,
         "Show the chocolate and wrapper around the keys. Turning this off shows individual keycaps on every bar and preserves each appearance choice.")
     if H.layouts.tartarus then
-        E.palm=toggleRow(art,90,"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end,
+        E.palm=toggleRow(art,79,"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end,
             "Extend the illustrated keypad with its palm rest. This setting is available with Tartarus artwork enabled.")
     end
-    E.inactiveSlider=slider(art,E.palm and 148 or 109,"Inactive bar opacity",.2,1,.05,function() return H.db.inactive end,
-        function(v) H.db.inactive=v; H.applyAppearance() end,
-        "Dim bars whose layers are inactive. Wrapper labels fade more gently so you can still read the layer names. This combines with each bar's opacity and resumes when the last wrapper finishes peeling.")
+    ui.text(cues,16,6,316,28,18,"accent","Layer activity cues")
+    E.inactiveCues={}
+    for i,id in ipairs(H.inactiveCueOrder) do
+        local option=cueLabels[id]
+        E.inactiveCues[id]=toggleRow(cues,35+(i-1)*32,option[1],function()
+            H.db.inactiveCues[id]=not H.db.inactiveCues[id]
+            H.refreshInactiveCues(); refresh()
+        end,option[2].." Applies when two or more HUD bars are visible.")
+    end
+    E.inactiveSlider=slider(cues,170,"Inactive bar opacity",.2,1,.05,function() return H.db.inactive end,
+        function(v) H.db.inactive=v; H.refreshInactiveCues() end,
+        "Choose how visible inactive bars are with Opacity fade enabled. At 100% they keep their usual opacity. Wrapper labels fade more gently so layer names stay readable.")
 
     ui.text(effects,16,10,316,30,18,"accent","Animation and sound")
-    E.peelToggle=toggleRow(effects,48,"Animate wrapper peels",function()
+    E.peelToggle=toggleRow(effects,40,"Animate wrapper peels",function()
         H.setWrapperAnimations(not H.db.wrapperAnimations); refresh()
-    end,"Hold the printed cover briefly, then peel it open on login or when its flavor or wrapper changes outside combat. All HUD bars show at full opacity until the last peel finishes. Turn this off to show the keys immediately.")
-    E.soundsToggle=toggleRow(effects,83,"Play bar sounds",function()
+    end,"Hold the printed cover briefly, then peel it open on login or when its flavor or wrapper changes outside combat. Unwrapped bars also snap off the spare chocolate and pull the sleeve away. All bars return to their usual opacity after the animation. Turn this off to show the keys immediately.")
+    E.soundsToggle=toggleRow(effects,73,"Play bar sounds",function()
         H.setBarSounds(not H.db.soundEffects); refresh()
     end,"Play the paper tear and the chocolate break and snap sounds through WoW's Sound Effects channel. Turning this off remembers both volume levels.")
-    E.tearSlider=slider(effects,129,"Wrapper tear volume",0,1,.05,function() return H.db.tearVolume end,
+    E.tearSlider=slider(effects,115,"Wrapper tear volume",0,1,.05,H.tearSliderValue,
         function(v) H.setBarVolume("tear",v) end,
-        "Set how loud the paper sounds as a wrapper begins to peel. Release the slider to listen. Zero silences the tear. Enable wrapper peels and bar sounds to use this control.",
+        "Set how loud the paper sounds as a wrapper begins to peel. The default is 50%. The lower half of the slider gives you finer control over quiet tears. Release the slider to listen. Zero silences the tear. Enable wrapper peels and bar sounds to use this control.",
         function() H.playBarSound("tear") end)
-    E.breakSlider=slider(effects,197,"Break and snap volume",0,1,.05,function() return H.db.breakVolume end,
+    E.breakSlider=slider(effects,172,"Break and snap volume",0,1,.05,function() return H.db.breakVolume end,
         function(v) H.setBarVolume("fracture",v) end,
-        "Set the volume when bars break apart or snap together. Release the slider to hear the break. Zero silences both sounds. Enable bar sounds to use this control.",
+        "Set the volume for snapping bars together, breaking them apart, and snapping the spare chocolate off an unwrapped bar. Release the slider to hear the break. Zero silences both sounds. Enable bar sounds to use this control.",
         function() H.playBarSound("fracture") end)
 end
 
@@ -579,7 +595,7 @@ local function styleMenu(button)
         end
     elseif field=="wrapped" then
         add("Wrapped",true,source==scope and current==true,"Show the flavor's wrapper on the selected ends.")
-        add("Unwrapped",false,source==scope and current==false,"Expose the chocolate. Your choice of wrap ends is remembered.")
+        add("Unwrapped",false,source==scope and current==false,"Peel the full wrapper, snap off the spare chocolate, and leave only the playable bar. Your wrap ends are remembered for Wrapped.")
     else
         for _,side in ipairs({"auto","left","right","both"}) do
             add(styleName(field,side),side,source==scope and current==side,
@@ -628,6 +644,7 @@ local function buildStyle(d)
     E.stylePane=CreateFrame("Frame",nil,d); anchor(E.stylePane,d,0,65,438,301)
     local pane=E.stylePane
     E.previewBox=ui.box(pane,14,0,410,104,"panel")
+    E.previewBox:SetClipsChildren(true)
     E.previewDeck=CreateFrame("Frame",nil,E.previewBox); ui.registerDevice(E.previewDeck)
     E.previewArt=H.makeDeviceArt(E.previewDeck); E.previewKeys={}
     E.previewArt.root=E.previewDeck
@@ -635,7 +652,6 @@ local function buildStyle(d)
     E.previewDeck:HookScript("OnHide",function() H.clearWrapperPeel(E.previewArt) end)
     E.previewCaption=ui.text(E.previewDeck,0,0,180,20,14,"wrapperInk")
     E.previewCaption:SetWordWrap(false); E.previewCaption:SetShadowOffset(0,0)
-    E.previewDiamond=H.makeLayerDiamond(E.previewDeck,E.previewCaption)
     E.targetLabel=ui.text(pane,14,112,80,27,13,"muted","Editing")
     E.styleTarget=ui.button(pane,94,112,330,27,"",styleTargetMenu,"dropdown",
         "Edit the whole bar or choose one of its assigned layers. Each appearance property follows its own parent until you set it here.")
@@ -713,7 +729,7 @@ local function refreshStyle(layout,inputs,records)
     local inset=((layout.seam or .30)+(E.previewArt.tornLeft and 1.05 or .14))*36
     anchor(E.previewCaption,deck,inset,-head+3,180,20)
     local printWidth=(E.previewArt.wrappedRight and layout.wrapWidth or (layout.seam or 0)+(layout.dockPitch or layout.width))*36
-    H.fitWrapperTitle(E.previewCaption,E.previewDiamond,H.layerName(shown,stance),printWidth-inset-(E.previewArt.tornRight and 36 or 8),head>0)
+    H.fitWrapperTitle(E.previewCaption,H.layerName(shown,stance),printWidth-inset-(E.previewArt.tornRight and 36 or 8),head>0)
     for i,k in ipairs(layout.keys) do
         local b=E.previewKeys[i]
         if not b then b=H.makeTile(deck,false); b:EnableMouse(false); E.previewKeys[i]=b end
@@ -724,7 +740,7 @@ local function refreshStyle(layout,inputs,records)
         H.styleTile(b,b.displayAction,shown==1 and r and r.move,false,false,H.cellBinding(r,shown))
     end
     for i=#layout.keys+1,#E.previewKeys do E.previewKeys[i]:Hide() end
-    H.refreshWrapperPeel(art,true)
+    H.refreshWrapperPeel(art)
 end
 
 local function buildWidgets()
@@ -982,7 +998,8 @@ refresh=function()
         end
         ui.toggle(E.enabled,H.db.enabled,true)
         E.nativeBars:SetEnabled(H.db.enabled); ui.toggle(E.nativeBars,not H.db.enabled or not H.db.hideBlizzardBars,H.db.enabled)
-        E.inactiveSlider()
+        for _,id in ipairs(H.inactiveCueOrder) do ui.toggle(E.inactiveCues[id],H.db.inactiveCues[id],true) end
+        E.inactiveSlider(H.db.inactiveCues.fade)
         ui.toggle(E.peelToggle,H.db.wrapperAnimations,true)
         ui.toggle(E.soundsToggle,H.db.soundEffects,true)
         E.tearSlider(H.db.soundEffects and H.db.wrapperAnimations)

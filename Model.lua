@@ -38,6 +38,13 @@ local function migrateArtwork(account,previousLayout)
         end
     end
 end
+H.inactiveCueOrder={"matte","foil","print","fade"}
+function H.snapshotInactiveCues(live)
+    local cues=H.db.inactiveCues
+    live.matte,live.foil,live.printMark=cues.matte,cues.foil,cues.print
+    live.inactive=cues.fade and H.db.inactive or 1
+end
+
 function H.openDB(account, character)
     account = type(account) == "table" and account or {}
     character = type(character) == "table" and character or {}
@@ -50,14 +57,18 @@ function H.openDB(account, character)
     if account.enabled == nil then account.enabled = true end
     if type(account.wrapperAnimations)~="boolean" then account.wrapperAnimations=true end
     if type(account.soundEffects)~="boolean" then account.soundEffects=true end
-    account.tearVolume=H.roundSoundVolume(type(account.tearVolume)=="number" and account.tearVolume or .25)
+    account.tearVolume=H.roundSoundVolume(type(account.tearVolume)=="number" and account.tearVolume or .25,"tear")
     account.breakVolume=H.roundSoundVolume(type(account.breakVolume)=="number" and account.breakVolume or 1)
     account.movementLayers=nil
     account.allowModifiedMovement=nil
     if account.hideBlizzardBars == nil then account.hideBlizzardBars = true end
     if H.layouts.tartarus and account.palm == nil then account.palm = false end
     account.locked = nil -- Retire the old HUD header drag preference.
-    if type(account.inactive) ~= "number" then account.inactive = 0.52 end
+    if type(account.inactive) ~= "number" then account.inactive = 0.80 end
+    local cues=tableAt(account,"inactiveCues")
+    for _,id in ipairs(H.inactiveCueOrder) do
+        if type(cues[id])~="boolean" then cues[id]=id=="fade" or id=="foil" end
+    end
     for family in pairs(H.familyLayouts) do
         tableAt(tableAt(account,"inputs"),family)
         tableAt(tableAt(character,"assignments"),family)

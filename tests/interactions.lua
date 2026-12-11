@@ -106,15 +106,16 @@ end
 checkPanelLayout(E.bg:GetParent())
 checkPanelLayout(E.nativeBars:GetParent())
 checkPanelLayout(E.peelToggle:GetParent())
+checkPanelLayout(E.inactiveCues.matte:GetParent())
 local tearSlider,breakSlider
 for _,f in ipairs(env.all) do
     if f.kind=="Slider" and f:GetParent()==E.soundsToggle:GetParent() then
         if f.helpTitle=="Wrapper tear volume" then tearSlider=f else breakSlider=f end
     end
 end
-assert(tearSlider.value==.25 and breakSlider.value==1)
+assert(tearSlider.value==.5 and breakSlider.value==1)
 local before=#env.sounds
-tearSlider:SetValue(.25); breakSlider:SetValue(.7)
+tearSlider:SetValue(.5); breakSlider:SetValue(.7)
 assert(H.db.tearVolume==.25 and H.db.breakVolume==.7 and #env.sounds==before)
 tearSlider.scripts.OnMouseUp(tearSlider,"LeftButton")
 assert(env.sounds[#env.sounds].path==H.ui.media.."WrapperTear-Paper01-V25.ogg")
@@ -127,14 +128,29 @@ H.playBarSound("snap"); breakSlider.scripts.OnMouseUp(breakSlider,"LeftButton")
 assert(#env.sounds==before+2)
 press(E.peelToggle); press(E.soundsToggle)
 assert(not H.db.wrapperAnimations and not tearSlider:IsEnabled() and breakSlider:IsEnabled())
-assert(tearSlider.value==.25 and breakSlider.value==.7)
+assert(tearSlider.value==.5 and breakSlider.value==.7)
 H.playBarSound("snap"); assert(env.sounds[#env.sounds].path==H.ui.media.."BarJoin-Foley02-V70.ogg")
 breakSlider:SetValue(0)
 assert(env.sounds[#env.sounds].stopFade)
 breakSlider.scripts.OnMouseUp(breakSlider,"LeftButton")
 assert(not H.playBarSound("snap") and #env.sounds==before+3)
 press(E.peelToggle)
-assert(tearSlider:IsEnabled() and tearSlider.value==.25)
+assert(tearSlider:IsEnabled() and tearSlider.value==.5)
+-- Every fader detent has its own audible recording. Halfway selects the
+-- existing quarter-gain file and the endpoints still mute or play the master.
+local tearClips={"V02p5","V05","V07p5","V10","V12p5","V15","V17p5","V20","V22p5","V25",
+    "V30","V35","V40","V45","V50","V60","V70","V80","V90",""}
+tearSlider:SetValue(0)
+assert(not H.playBarSound("tear"))
+for step,suffix in ipairs(tearClips) do
+    tearSlider:SetValue(step/20)
+    assert(math.abs(H.tearSliderValue()-step/20)<.000001)
+    assert(H.playBarSound("tear") and H.db.breakVolume==0)
+    local file="WrapperTear-Paper01"..(suffix~="" and "-"..suffix or "")..".ogg"
+    assert(env.sounds[#env.sounds].path==H.ui.media..file)
+    assert(io.open("Media/"..file,"rb")):close()
+end
+tearSlider:SetValue(.5)
 local function menuChoice(button,index)
     press(button); press(E.menuRows[index])
 end

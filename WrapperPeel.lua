@@ -9,6 +9,7 @@ local started,pending,loadingScreen,waitForScreen
 local settled=0
 local frameCount,hold,duration=48,1.12,1.65
 local startupHold=1.40
+local withdrawTime=.81
 
 local function edge(wrapped,torn)
     if wrapped then return "W" end
@@ -19,6 +20,14 @@ function H.peelGeometry(v)
     local layout=layouts[v.layoutID]
     if layout and v.showArtwork and v.wrapped then
         return layout..edge(v.wrappedLeft,v.tornLeft)..edge(v.wrappedRight,v.tornRight)
+    end
+end
+
+local function revealGeometry(v)
+    if v.wrapped then return H.peelGeometry(v) end
+    local layout=layouts[v.layoutID]
+    if layout and v.showArtwork then
+        return layout..(v.joinLeft and "J" or "W")..(v.joinRight and "J" or "W")
     end
 end
 
@@ -34,7 +43,7 @@ function H.setFoilOpacity(v,alpha)
             peel.strips[i]:SetAlpha(alpha)
             peel.strips[i].ink:SetAlpha(alpha)
         end
-        peel.foil:SetAlpha(alpha*(peel.foilFade or 1))
+        peel.foil:SetAlpha(alpha)
     end
 end
 
@@ -46,9 +55,15 @@ local function finish(v)
     peel.run.printsDirty=true
     if not next(peel.run.views) then
         if peel.run.soundHandle then H.stopBarSound("tear",peel.run.soundHandle) end
+        if peel.run.breakHandle then H.stopBarSound("fracture",peel.run.breakHandle) end
         runs[peel.run]=nil
     end
     peel.frame:Hide()
+    if peel.stock then
+        H.releaseUnwrapCaption(v)
+        for _,texture in ipairs(peel.stock.textures) do texture:Hide() end
+        if peel.stock.caption then peel.stock.caption:Hide() end
+    end
     for original,copy in pairs(peel.stamps) do
         original:SetAlpha(copy:GetAlpha())
         copy:Hide()
@@ -97,7 +112,7 @@ end
 
 local function valid(v)
     local p=v.peeling
-    return v.root:IsVisible() and not blocked(v) and p.bar==v.settings and p.targetGeometry==H.peelGeometry(v)
+    return v.root:IsVisible() and not blocked(v) and p.bar==v.settings and p.geometry==revealGeometry(v) and p.removing==(not v.wrapped)
         and v.showArtwork and p.layout==v.layoutID
         and p.leftBar==v.leftBar and p.rightBar==v.rightBar
         and p.flavor==H.ui.paletteFor(v.deck).artwork
@@ -247,10 +262,6 @@ local function pose(v,index)
     local t,b=y/8+insetV,(y+1)/8-insetV
     drawPaper(peel,index)
     peel.foil:SetTexCoord(l,r,t,b)
-    if peel.removing and index>=frameCount-8 then
-        peel.foilFade=(frameCount-1-index)/7
-        peel.foil:SetAlpha((peel.alpha or 1)*peel.foilFade)
-    end
     -- An exposed end snapped to a bare neighbor still lands at the shared mold
     -- seam. Ease only the loose coil to that position during its final turn.
     if peel.fitScale then
@@ -263,7 +274,31 @@ local function pose(v,index)
 end
 
 local function loaded(p)
+    if p.stock then
+        for _,region in ipairs(p.stock.textures) do
+            if region:IsShown() and not region:IsObjectLoaded() then return false end
+        end
+        if p.stock.wrappedLeft and p.stock.leftMask.IsObjectLoaded and not p.stock.leftMask:IsObjectLoaded() then return false end
+        if p.stock.wrappedRight and p.stock.rightMask.IsObjectLoaded and not p.stock.rightMask:IsObjectLoaded() then return false end
+    end
     return (not p.visibleInk or p.visibleInk:IsObjectLoaded()) and p.strips[1]:IsObjectLoaded() and p.foil:IsObjectLoaded()
+end
+
+-- First open a gap at the scored mold edges. Then take the two broken ends,
+-- torn header and spent coil off the bar together, accelerating as they leave.
+local function withdraw(v,elapsed)
+    local p=v.peeling
+    local stock=p.stock
+    H.releaseUnwrapCaption(v)
+    local split=math.min(elapsed/.14,1)
+    local gap=(1-(1-split)^3)*.26*v.units
+    stock.leftAnchor:SetPoint("TOPLEFT",stock.deck,"TOPLEFT",-gap,0)
+    stock.rightAnchor:SetPoint("TOPLEFT",stock.deck,"TOPLEFT",gap,0)
+    local pull=math.min(1,math.max(0,(elapsed-.20)/(withdrawTime-.20)))
+    local down=(.16*pull+.84*pull*pull)*(p.frame:GetHeight()+v.units*.3)
+    p.frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",.32*v.units*pull,H.wrapperHeaderHeight*v.units-down)
+    local fade=math.max(0,(pull-.55)/.45)
+    p.frame:SetAlpha(1-fade*fade*(3-2*fade))
 end
 
 local function step(run,delta)
@@ -286,9 +321,23 @@ local function step(run,delta)
         return -- present the fully loaded, closed wrapper before starting its clock
     end
     run.elapsed=run.elapsed+delta
-    local index=math.max(0,math.floor((run.elapsed-(run.hold or hold))/duration*frameCount))
+    local motion=run.elapsed-(run.hold or hold)
+    local index=math.max(0,math.floor(motion/duration*frameCount))
     for v in pairs(run.views) do
-        if index>=frameCount or not valid(v) then finish(v) else pose(v,index) end
+        if not valid(v) then
+            finish(v)
+        elseif index<frameCount then
+            pose(v,index)
+        elseif v.peeling.removing and motion<duration+withdrawTime then
+            pose(v,frameCount-1)
+            if not run.fractured then
+                run.fractured=true
+                run.breakHandle=H.playBarSound("fracture")
+            end
+            withdraw(v,motion-duration)
+        else
+            finish(v)
+        end
     end
     if index>0 and next(run.views) and not run.heard then
         run.heard=true
@@ -338,11 +387,12 @@ local function syncStamps(v)
     end
 end
 
-local function begin(v,geometry,run,removing)
+local function begin(v,geometry,run)
     local r=v.peelRegions or createRegions(v)
     v.peelRegions=r
     local frame,foil=r.frame,r.foil
     frame:SetFrameLevel(v.deck:GetFrameLevel()+12)
+    frame:SetAlpha(1)
     frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,H.wrapperHeaderHeight*v.units)
     frame:SetSize(v.layout.wrapWidth*v.units,(v.layout.height+H.wrapperHeaderHeight+.47)*v.units)
     foil:ClearAllPoints()
@@ -353,12 +403,13 @@ local function begin(v,geometry,run,removing)
     v.peeling={run=run,frame=frame,stamps={},strips=r.strips,used=0,printPath=path,foil=foil,
         paperU=geometry:sub(-2,-2)=="J" and .5 or 0,paperV=geometry:sub(-1)=="J" and .5 or 0,
         inkPath=media..flavor..(v.layoutID=="ansi" and "CoverFull.blp" or "CoverHalf.blp"),
-        geometry=geometry,targetGeometry=H.peelGeometry(v),removing=not not removing,layout=v.layoutID,
+        geometry=geometry,removing=not v.wrapped,layout=v.layoutID,
         bar=v.settings,flavor=flavor,leftBar=v.leftBar,rightBar=v.rightBar}
+    if v.peeling.removing then H.prepareUnwrapStock(v,v.peeling) end
     syncStamps(v)
     local originalLeft,originalRight=H.foilSpan(v,true)
     local actualLeft,actualRight=H.foilSpan(v,false)
-    if originalLeft~=actualLeft or originalRight~=actualRight then
+    if not v.peeling.removing and (originalLeft~=actualLeft or originalRight~=actualRight) then
         local scale=(actualRight-actualLeft)/(originalRight-originalLeft)
         v.peeling.fitScale=scale
         v.peeling.fitOffset=(actualLeft-scale*originalLeft)*v.units
@@ -389,7 +440,7 @@ local function prepare(_,delta)
     local run={views={},elapsed=0,wait=0,hold=startupHold}
     for _,v in ipairs(pending) do
         if v.root:IsVisible() then
-            local geometry=H.peelGeometry(v)
+            local geometry=revealGeometry(v)
             if geometry then begin(v,geometry,run) end
         end
     end
@@ -406,7 +457,7 @@ function H.playStartupPeels(views,initialLogin)
     waitForScreen=initialLogin and (not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid("LOADING_SCREEN_DISABLED"))
     pending=views
     for _,v in ipairs(views) do
-        if v.root:IsShown() and H.peelGeometry(v) then H.setHUDPeeling(true); break end
+        if v.root:IsShown() and revealGeometry(v) then H.setHUDPeeling(true); break end
     end
     driver:SetScript("OnUpdate",prepare)
 end
@@ -428,22 +479,23 @@ function H.syncSnappedPeels()
             run.extend=nil
             local rows={}
             for v in pairs(run.views) do
-                if not v.peeling.removing and (v.leftBar or v.rightBar) then
+                if v.leftBar or v.rightBar then
                     local first=v
                     while first.leftBar do first=first.leftBar end
-                    rows[first]=v.peeling.flavor
+                    rows[first]=v.peeling
                 end
             end
-            for first,flavor in pairs(rows) do
+            for first,representative in pairs(rows) do
                 local member=first
-                while member and member.root:IsVisible() and not blocked(member) and H.peelGeometry(member)
-                    and H.ui.paletteFor(member.deck).artwork==flavor do member=member.rightBar end
+                while member and member.root:IsVisible() and not blocked(member) and revealGeometry(member)
+                    and (not member.wrapped)==representative.removing
+                    and H.ui.paletteFor(member.deck).artwork==representative.flavor do member=member.rightBar end
                 if not member then
                     member=first
                     while member do
                         if not run.views[member] then
                             finish(member)
-                            begin(member,H.peelGeometry(member),run)
+                            begin(member,revealGeometry(member),run)
                         end
                         member=member.rightBar
                     end
@@ -454,7 +506,7 @@ function H.syncSnappedPeels()
     for run in pairs(runs) do layoutPrints(run) end
 end
 
-function H.refreshWrapperPeel(v,wrapperEdit)
+function H.refreshWrapperPeel(v)
     if v.peeling then
         if valid(v) then syncStamps(v) else finish(v) end
     end
@@ -463,18 +515,16 @@ function H.refreshWrapperPeel(v,wrapperEdit)
         return
     end
     local flavor=H.ui.paletteFor(v.deck).artwork
-    local geometry=H.peelGeometry(v)
+    local geometry=revealGeometry(v)
     local sameBar=v.peelFlavor and v.peelBar==v.settings and v.peelLayout==v.layoutID
-    local changed=v.peelFlavor~=flavor or v.peelWrapped~=v.wrapped or v.peelSide~=v.side
-    local removing=wrapperEdit and v.showArtwork and v.peelWrapped and not v.wrapped
-    local printGeometry=geometry or (removing and v.lastPeelGeometry)
+    local changed=v.peelFlavor~=flavor or v.peelWrapped~=v.wrapped or (v.wrapped and v.peelSide~=v.side)
     v.peelBar,v.peelLayout,v.peelFlavor=v.settings,v.layoutID,flavor
-    v.peelWrapped,v.peelSide,v.lastPeelGeometry=v.wrapped,v.side,geometry
-    if sameBar and changed and printGeometry and (started or v.isSettingsPreview)
+    v.peelWrapped,v.peelSide=v.wrapped,v.side
+    if sameBar and changed and geometry and (started or v.isSettingsPreview)
         and not pending and not loadingScreen and not blocked(v) and v.root:IsVisible() then
         finish(v)
         local run=changeRun()
-        begin(v,printGeometry,run,removing)
+        begin(v,geometry,run)
         if v.leftBar or v.rightBar then run.extend=true end
         driver:SetScript("OnUpdate",advance)
     end

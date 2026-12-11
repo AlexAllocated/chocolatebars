@@ -152,6 +152,8 @@ for _, row in ipairs(presets) do
     p.plate = translucent(rgb("101012"), .90)
     p.highlight = translucent(p.hudAccent, .2)
     p.moveCap = mix(p.hardware, p.hudSecondary, .65)
+    p.matteHardware = {.84,.84,.84}
+    p.matteMoveCap = {p.moveCap[1]*.84,p.moveCap[2]*.84,p.moveCap[3]*.84}
     p.selected = mix(p.deep, p.accent, .13)
     p.hover = mix(p.surface, p.accent, .12)
     p.primary = p.accent
@@ -273,13 +275,13 @@ function ui.showDeviceLayer(root,layer)
     repaintDevice(group)
 end
 
-local function refreshThemes(wrapperEdit)
+local function refreshThemes()
     local changed=repaint(global,ui.palette,H.db.wrapped)
     for _,group in ipairs(devices) do
         changed=repaintDevice(group) or changed
     end
     if H.updateWrapHems then H.updateWrapHems() end
-    if H.refreshHUDPeels then H.refreshHUDPeels(wrapperEdit) end
+    if H.refreshHUDPeels then H.refreshHUDPeels() end
     if changed and H.refreshKeyFonts then H.refreshKeyFonts() end
 end
 
@@ -300,7 +302,7 @@ function H.setStyle(field,bar,layer,value)
     else
         H.db[field]=value
     end
-    refreshThemes(field=="wrapped")
+    refreshThemes()
     if field=="wrapSide" then
         if InCombatLockdown() then H.pending=true else H.positionBars() end
     end

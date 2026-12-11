@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Choose **Unwrapped** and watch the paper peel, the spare chocolate snap off, and the foil slide away. Your keys stay put through the whole reveal.
+- With two or more bars on screen, a small foil tab marks the active one and idle bars fade to 80% by default. In **General → Layer activity cues**, you can mix in a matte finish or a printed diamond and underline. A single bar keeps a plain title as you switch layers.
+- The wrapper tear slider now gives you finer control over quiet sounds. Its new 50% default plays at the old 25% loudness. Your saved tear loudness carries over, and the break and snap sounds still have their own slider.
+
 ## 1.1.0
 
 - Every flavor has its own illustrated wrapper now. Watch the Buttercups fly over Thunder Bluff or see what’s brewing on Espresso Truffle. The foil rolls down to reveal your keys. Snap bars of the same flavor together and they share one big label.

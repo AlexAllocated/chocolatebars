@@ -9,8 +9,8 @@ local function apply()
     local layout,inputs,records=H.current()
     if H.live and (layout~=H.live.layout or not H.db.enabled) then H.setArranging(false) end
     local effective=H.effectiveInputs(layout,inputs,records)
-    H.live={stanceBySlot=H.stanceBySlot,enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records),
-        inactive=H.db.inactive}
+    H.live={stanceBySlot=H.stanceBySlot,enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records)}
+    H.snapshotInactiveCues(H.live)
     local plan=H.db.enabled and H.bindingPlan(layout,H.live.inputs,H.live.records) or {}
     H.prepareNativeSlots(plan,H.db.enabled and layout,H.live.records)
     H.closeFlyouts()

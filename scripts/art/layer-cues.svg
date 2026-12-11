@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64" viewBox="0 0 128 64">
+  <defs>
+    <linearGradient id="foil" x2="1" y2=".65" gradientUnits="objectBoundingBox">
+      <stop stop-color="#737b81"/><stop offset=".20" stop-color="#fffff6"/>
+      <stop offset=".47" stop-color="#e4e0d9"/><stop offset=".67" stop-color="#9cabb2"/>
+      <stop offset=".84" stop-color="#f7f2e6"/><stop offset="1" stop-color="#a0a1a1"/>
+    </linearGradient>
+  </defs>
+  <!-- Left cell: the fold hooks over the top edge and points down onto the paper. -->
+  <path d="M6 29 23 6H58V41L39 57 17 42V29Z" fill="url(#foil)" stroke="#463e3b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M7 28 23 7 18 28Z" fill="#716e71"/>
+  <path d="M24 10H54V39" fill="none" stroke="#fffaf0" stroke-width="2.5"/>
+  <path d="m28 32 10 9 12-10" fill="none" stroke="#655e5c" stroke-width="3.5" stroke-linejoin="round"/>
+  <!-- Right cells: solid and hollow versions of the same printed diamond. -->
+  <path d="m80 3 13 13-13 13-13-13Z" fill="#fff"/>
+  <path d="m112 5 11 11-11 11-11-11Z" fill="none" stroke="#fff" stroke-width="4"/>
+</svg>

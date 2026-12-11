@@ -130,9 +130,9 @@ assert(not base.peeling and shift.peeling.flavor=="DarkChocolate")
 H.setStyle("theme",base.settings,nil,nil)
 assert(base.peeling.flavor=="DarkChocolate")
 H.setStyle("wrapped",base.settings,nil,false)
-assert(base.peeling and base.peeling.removing and base.peeling.targetGeometry==nil)
+assert(base.peeling and base.peeling.removing and base.peeling.geometry=="LeftWJ")
 H.setStyle("theme",base.settings,nil,"ruby")
-assert(not base.peeling and not base.rollBody:IsShown())
+assert(base.peeling.removing and base.peeling.flavor=="Ruby" and not base.rollBody:IsShown())
 
 env,H=login({layout="right",layerThemes={[2]="mint"}})
 base=view(H,H.viewSettings("right").widgets[1])
@@ -153,7 +153,7 @@ assert(not base.peeling and base.rollBody:IsShown())
 env.combat=false;env.event("PLAYER_REGEN_ENABLED");assert(not base.peeling)
 env.mods=0;env.event("MODIFIER_STATE_CHANGED");assert(base.peeling.flavor=="Chocolate")
 
-for _,config in ipairs({{wrapped=false},{artwork=false},{enabled=false},{wrapperAnimations=false}}) do
+for _,config in ipairs({{artwork=false},{enabled=false},{wrapperAnimations=false}}) do
     env,H=login(config);enter(env)
     assert(not driver(env) and #env.sounds==0)
 end
@@ -193,7 +193,7 @@ assert(not base.peeling and #env.sounds==0)
 local settings=CopyTable(H.db)
 env,H=login(settings);enter(env);base=view(H,H.viewSettings("ansi").widgets[1])
 assert(not base.peeling and not H.db.soundEffects and not H.db.wrapperAnimations)
-assert(H.db.tearVolume==.25 and H.db.breakVolume==.7)
+assert(H.db.tearVolume==.25 and H.tearSliderValue()==.5 and H.db.breakVolume==.7)
 H.setBarSounds(true);H.setWrapperAnimations(true);H.refreshHUDPeels()
 assert(not base.peeling and #env.sounds==0)
 H.setStyle("theme",nil,nil,"mint");tick=assert(driver(env));update(tick,.1,16)
@@ -227,7 +227,9 @@ chooseStyle("wrapSide","Both ends")
 assert(preview.peeling.geometry=="LeftWW" and preview.peeling.index==0 and preview.peeling.run==base.peeling.run)
 chooseStyle("wrapped","Unwrapped")
 assert(preview.peeling.removing and preview.peeling.geometry=="LeftWW" and preview.peeling.run==base.peeling.run)
-update(tick,.1,32)
+local beforeUnwrapSounds=#env.sounds
+update(tick,.1,40)
+assert(#env.sounds==beforeUnwrapSounds+2 and env.sounds[#env.sounds].path:find("BarBreak",1,true),"HUD and Settings share one tear and one fracture")
 assert(not preview.peeling and not base.peeling and not preview.rollBody:IsShown() and not base.rollBody:IsShown())
 chooseStyle("wrapped","Wrapped")
 assert(preview.peeling.geometry=="LeftWW" and preview.peeling.run==base.peeling.run)
@@ -323,7 +325,7 @@ end
 
 -- A bare, detached bar stays bright while *any* HUD cover peels. Restore
 -- the live slider values and the modifier held at completion or cancellation.
-env,H=login({layout="left",inactive=.25})
+env,H=login({layout="left",inactive=.25,inactiveCues={fade=true}})
 group=H.viewSettings("left")
 second=H.addWidget("left");assert(H.toggleWidgetLayer(group,second,2))
 local third=H.addWidget("left");assert(H.toggleWidgetLayer(group,third,3))
@@ -345,12 +347,12 @@ barAlpha(base,.45,1);barAlpha(shift,.65,.25);barAlpha(bare,.8,.25)
 env.event("PLAYER_ENTERING_WORLD",false,true)
 tick=assert(driver(env))
 for _,v in ipairs({base,shift,bare}) do barAlpha(v,1,1) end
-update(tick,.1,23);assert(base.peeling and shift.peeling and not bare.peeling)
+update(tick,.1,23);assert(base.peeling and shift.peeling and bare.peeling.removing)
 H.setStyle("theme",second,nil,"ruby")
 second.opacity=.55;H.applyAppearance()
 env.mods=1;env.event("MODIFIER_STATE_CHANGED")
 update(tick,.1,19)
-assert(not base.peeling and shift.peeling and not bare.peeling)
+assert(not base.peeling and shift.peeling and bare.peeling.run.fractured)
 for _,v in ipairs({base,shift,bare}) do barAlpha(v,1,1) end
 update(tick,.1,15)
 barAlpha(base,.45,.25);barAlpha(shift,.55,1);barAlpha(bare,.8,.25)
@@ -378,4 +380,70 @@ for _,device in ipairs({"ansi","left","right"}) do
     env.combat=true;env.event("PLAYER_REGEN_DISABLED")
     assert(not base.peeling and env.sounds[#env.sounds].stopFade)
 end
+-- An unwrapped bar starts as a whole package on the same playable keyboard.
+-- The fracture follows the tear, and only the loose mold and paper move.
+for _,device in ipairs({"left","right","ansi"}) do
+    env,H=login({layout=device,wrapped=false,wrapSide="left",breakVolume=.35})
+    base=view(H,H.viewSettings(device).widgets[1])
+    local key=base.tiles[1]
+    local keyX,keyY=key.point[4],key.point[5]
+    local oldHeaderLevel=base.header:GetFrameLevel()
+    tick=enter(env)
+    local p=assert(base.peeling)
+    local s=assert(p.stock)
+    assert(p.geometry==device:gsub("^%l",string.upper).."WW" and p.removing)
+    assert(s.shell:IsShown() and s.endRight:IsShown() and s.headerPaper:IsShown())
+    assert(s.shell.mask==s.leftMask and s.endRight.mask==s.rightMask)
+    assert(s.leftStamp:IsShown()==(device~="right") and s.rightStamp:IsShown()==(device=="right"))
+    assert(base.captionStock==s and base.header:GetFrameLevel()>p.frame:GetFrameLevel())
+    -- Test readiness on a fresh run, before it has presented a loaded frame.
+    H.setStyle("theme",nil,nil,"espresso")
+    p=base.peeling;assert(s==p.stock)
+    s.rightMask.loading=true
+    update(tick,.1,18);assert(p.index==0 and #env.sounds==0)
+    s.rightMask.loading=false
+    update(tick,.1,15)
+    assert(p.index>0 and #env.sounds==1 and env.sounds[1].path:find("WrapperTear",1,true))
+    while not p.run.fractured do update(tick,.03) end
+    assert(p.index==47 and p.foil:IsVisible() and p.foil:GetAlpha()==1)
+    assert(#env.sounds==2 and env.sounds[2].path==H.ui.media.."BarBreak-Foley01-V35.ogg")
+    update(tick,.05,2)
+    assert(s.leftAnchor.point[4]<0 and s.rightAnchor.point[4]>0)
+    assert(not base.captionStock and base.header:GetFrameLevel()==oldHeaderLevel)
+    local before=p.frame.point[5]
+    update(tick,.1,5)
+    assert(p.frame.point[5]<before and p.frame:GetAlpha()<1)
+    assert(key:IsVisible() and key.point[4]==keyX and key.point[5]==keyY)
+    update(tick,.1,4)
+    assert(not base.peeling and not p.frame:IsShown() and not base.rollBody:IsShown())
+    for _,tex in ipairs(s.textures) do assert(not tex:IsShown()) end
+    assert(base.tiles[1]==key and #env.sounds==2)
+    H.setStyle("theme",nil,nil,"ruby")
+    assert(base.peeling.stock==s and base.peeling.frame:GetAlpha()==1 and s.leftAnchor.point[4]==0)
+    env.combat=true;env.event("PLAYER_REGEN_DISABLED")
+    assert(not base.peeling and not base.captionStock and base.header:GetFrameLevel()==oldHeaderLevel)
+    assert(not s.headerPaper:IsShown() and #env.sounds==2)
+end
+
+env,H=login({layout="left",wrapped=false})
+group=H.viewSettings("left")
+second=H.addWidget("left");assert(H.toggleWidgetLayer(group,second,2))
+assert(H.apply())
+base,shift=view(H,group.widgets[1]),view(H,second)
+place=H.viewPosition(shift);place.dockTo,place.dockSide=base.settings.id,1
+H.positionBars();H.refreshHUD(true);tick=enter(env)
+assert(base.peeling.geometry=="LeftWJ" and shift.peeling.geometry=="LeftJW")
+assert(base.peeling.groupLast==shift and base.peeling.stock.shell:IsShown() and not base.peeling.stock.endRight:IsShown())
+assert(shift.peeling.stock.endRight:IsShown() and not shift.peeling.stock.shell:IsShown())
+update(tick,.1,46)
+assert(not base.peeling and not shift.peeling and #env.sounds==2)
+for _,config in ipairs({{soundEffects=false},{tearVolume=0,breakVolume=0}}) do
+    config.wrapped=false
+    env,H=login(config);tick=enter(env)
+    base=view(H,H.viewSettings("ansi").widgets[1])
+    local p=assert(base.peeling)
+    update(tick,.1,45)
+    assert(p.run.fractured and not base.peeling and #env.sounds==0)
+end
+
 print("Verified visible login and reload peels, loading-screen order, streamed textures, stalled frames, synchronized bars, global and scoped themes, modifier flavors, reusable overlays and combat interruption.")

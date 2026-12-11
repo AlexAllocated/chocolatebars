@@ -2,6 +2,16 @@
 
 Updated December 11, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Unwrapped bars and activity cues · version 1.1.1
+
+- [x] **Recalibrate the wrapper tear slider.** Its 50% default plays the original 25% recording. Saved tear loudness carries forward, and the break and snap slider keeps its own range. Verified locally. Live client verification is pending.
+
+- [x] **Mix and match layer activity cues.** General has independent Matte finish, Foil tab, Printed mark and Opacity fade controls. Opacity fade and Foil tab are enabled by default. Inactive opacity starts at 80% and remembers its slider value. Turning both title cues off leaves the title plain in wrapped and unwrapped layouts. All activity cues are suppressed with a single visible HUD bar and resume when another bar appears. Empty bar configurations do not count. Snapped bars still count individually. Local tests cover all 16 combinations and modifier changes on separate and snapped bars. Live client verification is pending.
+
+- [x] **Animate the Unwrapped finish on the HUD and in the settings preview.** Start with a full illustrated wrapper on the selected keyboard, tear it open, play one chocolate break, and pull both decorative ends, the torn sleeve and the finished coil away. Keep joined edges and playable keys fixed. Verified with local renders and automated tests. Live client verification is pending.
+
+- [ ] **Publish patch 1.1.1.** Release the tested keyboard build through GitHub and CurseForge and announce it in the shared changelog.
+
 ## Illustrated wrappers · version 1.1.0
 
 - [x] **Apply the wrapper feedback to all 24 flavors.** The full keyboard and both halves fit the lettering and figures inside the tear. Wide snapped rows spread the landscape, illustration and wordmark across the paper. The scenery fades into the flavor’s wrapper while the foreground stays crisp.

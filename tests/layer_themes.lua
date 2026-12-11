@@ -40,10 +40,11 @@ local function checkView(v,id,name,wrapped)
     else
         assert(v.title.fontFile==STANDARD_TEXT_FONT)
     end
-    color(v.indicator.color,paper and p.wrapperInk or p.hudAccent)
     assert(v.headerPaper:IsShown()==paper and v.arrange.seal:IsShown()==paper)
     assert(v.settingsButton.seal:IsShown()==paper)
-    assert(v.layerDiamond:IsShown()==(paper and v.activeCaption))
+    local visible=0
+    for other in pairs(H.editMode.handles) do if other.root:IsVisible() then visible=visible+1 end end
+    assert(v.foilTab:IsShown()==(visible>1 and v.activeCaption) and not v.printMark:IsShown())
     assert(v.settingsButton.sealStock:IsShown()==paper and v.settingsButton.sealStock.tex==ui.media..p.artwork.."WrapperLabel")
     color(v.settingsButton.icon.tint,paper and p.wrapperInk or p.hudInk)
     if paper then

@@ -50,6 +50,7 @@ function methods:GetWidth() return self.width end
 function methods:GetHeight() return self.height end
 function methods:GetName() return self.name end
 function methods:GetFrameLevel() return self.level end
+function methods:SetClipsChildren(v) self.clipsChildren=v end
 function methods:SetFrameLevel(v) self.level=v end
 function methods:GetText() return self.text end
 function methods:SetText(v) self.text=v end
@@ -92,7 +93,8 @@ function methods:SetFont(file,size,outline) self.fontFile=file; self.fontSize=si
 function methods:GetFont() return self.fontFile,self.fontSize,self.outline end
 function methods:SetAllPoints(target) self.allPoints=target or self.parent end
 function methods:SetVertexColor(...) self.tint={...} end
-function methods:SetDesaturated(value) self.desaturated=value end
+function methods:SetDesaturated(value) self.desaturated=value; self.desaturation=value and 1 or 0 end
+function methods:SetDesaturation(value) self.desaturation=value; self.desaturated=value>0 end
 function methods:SetTexCoord(...) self.texCoord={...} end
 function methods:SetAlpha(alpha) self.alpha=alpha end
 function methods:GetAlpha() return self.alpha or 1 end
