@@ -4,6 +4,8 @@ ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors
 
 The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. The left and right halves show their letters and digits. All three views share assignments for the keys they display.
 
+[Explore the illustrated player guide](docs/PLAYER_GUIDE.md) for bar layouts, mapping ideas, forms, Edit Mode profiles and combat feedback.
+
 ## Install or upgrade
 
 Players updating from a development build with Tartarus selected start on the full keyboard. Their saved keypad mappings and bar positions are retained for future keypad support.
