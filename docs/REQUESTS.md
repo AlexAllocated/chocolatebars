@@ -1,0 +1,113 @@
+# ChocolateBars request checklist
+
+Updated December 11, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Next update
+
+- [x] **Apply the wrapper feedback to all 24 flavors.** The full keyboard and both halves fit the lettering and figures inside the tear. Wide snapped rows spread the landscape, illustration and wordmark across the paper. The scenery fades into the flavor’s wrapper while the foreground stays crisp.
+- [x] **Match the closed cover to its side wrappers in every flavor.** The moving paper now takes its color from the actual left and right sleeves on that keyboard. Snapping bars keeps the paper and Peppermint stripes at their native scale beneath the single wide illustration.
+- [x] **Use one cover across a matching snapped row.** Two matching half keyboards can share the full illustration. Wider matching rows use its panoramic composition. Mixed flavors keep individual prints. A missing end cuff changes the tear without shrinking or raising the last printed label.
+- [x] **Keep every visible bar fully opaque until the last HUD peel ends.** This includes inactive layers, detached and unwrapped bars, titles, stamps and keys. On completion or interruption, the current modifier and saved bar opacities take effect. Changing only an inactive flavor in the settings preview leaves the HUD at its normal opacity.
+- [x] **Hold, peel and sound.** Keep the original peel speed, give the closed label an extra second on screen, and play a softer paper rip. Animate on a visible login or reload, flavor changes, out-of-combat modifier flavor switches, and wrapper changes. Animate the settings preview too. General has independent animation and sound switches, a tear volume default of 25%, and a separate break/join slider.
+- [x] **Build and check the result.** All 24 flavors have full, compact and panoramic print assets. Local previews show each flavor on a full keyboard, both halves and a four-bar row. The offline suite checked 72 covers and 1,296 paper poses. Packaging verified 882 files. Forever and Retail both resolve the modified modules and art through their installed addon links.
+- [x] **See the newest build in game.** On December 11 the author confirmed that the updated artwork and animation had been validated in game and looked great. The installer and automated suite also verified the same build for both client installations.
+- [ ] **Refresh the public CurseForge presentation.** All 23 gallery images and GIFs were verified against the CDN, including the full-keyboard 24-flavor peel tour and the new four-bar Buttercups panorama. Check the public description and retire the superseded images. The repository also has 24 individual full-keyboard flavor frames.
+- [ ] **Publish the addon update after the in-game check.** Write the new version’s patch notes, commit and tag the checked build, release the installable ZIP to GitHub and CurseForge for Forever and Retail, and announce it in the shared Discord changelog. The first release already went through this workflow.
+
+The client checks are in [Testing ChocolateBars](TESTING.md). The release procedure is in [Releasing ChocolateBars](RELEASING.md).
+
+## Keyboard bars, settings and layout
+
+- [x] Replace normal Blizzard action bars with keyboard-shaped action bars, using original device art. Start fresh with the full keyboard at bottom center, 100% bar scale, Milk Chocolate and a left wrapper. Personal keybindings and the old HUD screenshot are references, not installation presets.
+- [x] Offer full, left-hand and right-hand keyboards. Show letters and digits on the halves. The full layout also includes minus, equals, both brackets, semicolon, apostrophe, comma, period and slash. Decorative squares stay unbindable.
+- [x] Support Base and all seven exact Shift, Ctrl and Alt combinations. Configure one bar or several, all using the same keyboard. Base always belongs to the first bar, which also gets unassigned layers. Other bars can have independent groups and resting layers.
+- [x] Put the editor in Blizzard’s AddOns settings. Separate General, shared defaults, bar/layer appearance and key mappings. Keep wrap state and wrap ends together. Show where each dropdown value comes from and whether it is inherited or overridden. Add explanatory tooltips to controls, disabled choices and options.
+- [x] Move and scale bars in Blizzard Edit Mode. Save placements and scale per Edit Mode profile and keyboard. Support title-strip dragging in Arrange, normal Edit Mode placement, Ctrl-drag to the global grid and restoration after a profile change.
+- [x] Interlock opposing keyboard edges. Snap and break apart rows, hide wrappers at joined seams, and show a single gear and Arrange padlock per group. The title shows the layer or stance without a device suffix. Open Shared defaults when only one gear is visible.
+- [x] Address the broken dropdown characters, overlapping settings rows, editor sizing error, key-binding picker error and protected Settings call during combat. Keep Settings available through its gear and slash command.
+- [x] Hide normal Blizzard bars by default, including Bar 1 on flight paths. Keep the flight exit control available. Handle genuine vehicle, possession and override pages, including temporary actions on the mapped keys.
+- [ ] **Deferred by choice.** Revisit Tartarus artwork, wheel, thumb controls and real hardware before restoring keypad support. The keyboard release deliberately excludes the prototype.
+
+## Mapping, input and action-bar behavior
+
+- [x] Drop from the spellbook or an existing action bar onto the HUD or Settings diagram. Claim the exact physical key/chord, including an already-bound F. Preserve the source action-bar slot. Removing the ChocolateBars assignment leaves the displaced WoW shortcut unbound until deliberately reassigned.
+- [x] Unify the old control-type and spell selectors under **Choose Mapping**. Search spells, macros, bag items and WoW key bindings, plus supported collection actions. A selected WoW command is saved in Blizzard’s binding set and works with the addon disabled.
+- [x] Recognize native movement keys and draw directional arrows. Protect them on Base only. Modified movement keys can be mapped normally. Display flavor-appropriate binding symbols for commands such as Autorun, Sheathe/Unsheathe and Toggle UI.
+- [x] Show the contents of occupied native action-bar slots on their bound keys, including the default number row. Native page-switch shortcuts and empty slots look empty. Follow native slot and page changes until an explicit ChocolateBars mapping takes over.
+- [x] Depress keys for keyboard input and mouse clicks, including empty keys, movement keys and simultaneous presses. Use subtle hotkey legends. Clip mapped spells and native binding symbols to the flavor’s actual cap shape.
+- [x] Use an Arrange padlock. Normal clicks still cast while unlocked. Drag between keys, layers and bars using the native ability cursor. Drag off and right-click to unbind. Replacing an explicit ability puts it on the cursor for another drop. Dropping over an inherited stance ability ends the drag without picking that ability up.
+- [x] Inherit the current default Base ability in every stance. Override individual keys, remove an override to reveal Base again, or deliberately leave a key empty in that stance. Keep modifier layers shared across forms.
+- [x] Follow WoW’s stance/toggle behavior for abilities such as Bear Form. Honor mouseover casts on units and party frames, self/focus modifiers and spell rank in tooltips. Respect the cooldown-number preference and scale the numbers with the bar.
+- [x] Highlight spells missing from visible addon layers or visible action bars in the spellbook. A spell sitting only on a hidden Blizzard bar should still highlight.
+- [x] Cover queued Maul/next-swing attacks, active toggles, auto-repeat, procs, usability, resources, range, charges and cooldowns, lockouts, casting/channeling, empower, interrupts and ground targeting. Follow supported Blizzard held-casting and assisted-combat behavior. Support specialization and talent-loadout mapping scopes.
+- [x] Give combat feedback flavor-specific colors and whole-key outlines that follow the molded shape, including Maul on Espresso. Keep spell art on the cap. Address the protected item-range call on login.
+- [x] Integrate QuestTogether’s LibChev diagnostics, searchable debug log, isolated self-tests and copyable support report.
+
+The [player guide](PLAYER_GUIDE.md) catalogs uses including healer and tank layers, stance-specific keys, utility shortcuts, separate versus snapped groups, Edit Mode profiles and combat feedback.
+
+## Artwork and sound
+
+- [x] Use **ChocolateBars** as the addon, repository and installed directory name. Keep the plural project’s simple SVG logo and show its icon in the in-game addon list. Use the same GPL-3.0-only license as QuestTogether.
+- [x] Make every selectable theme a chocolate flavor and keep wrapping independent. Support shared defaults and bar/layer overrides for flavor and wrapper. Change the visible flavor with the modifier on a switching bar.
+- [x] Support left, right and both ends, with right-hand keyboards defaulting right. Both ends connect with thin top and bottom wrapper lines. A single sleeve tears away before the consumed edge. Unwrapping removes the extra chocolate. Turning artwork off leaves the keys.
+- [x] Use partial molded squares underneath the torn sleeve, cover the top fake key, and put the title and controls in the wrapped top row. Trim unnecessary columns on the left and right halves. Keep the original complementary right-sleeve shape and reverse its gradient to meet the header. Carry Peppermint stripes into the header.
+- [x] Make the torn edges silver foil. Finish the bottom edge with the scroll-like coil formed by the animation. The exposed end keeps its rounded profile without an end-on spiral. Preserve the approved peeled silhouette through the final frame.
+- [x] Make sleeve logos colorful, larger, flavor-specific and legible on light or dark wrappers. Style layer titles and controls like wrapper printing, remove the repeated logo beside each title, and keep the actual controls identifiable. Use supersampled sleeve stamps and antialiased theme-shaped indicator assets for small HUD sizes. Keep flavor names plain in the selector and use the invented brands on the packaging.
+- [x] Rework White Chocolate, Cookies & Cream and Peanut Butter for legibility. Reduce cookie speckle, use a peanut butter cup, make Brownie distinct from Milk Chocolate, revise Pretzel caps and logo, and give Neapolitan two vanilla middle rows with chocolate only on the bottom.
+- [x] Replace the synthetic break sound with the chosen royalty-free chocolate snap. Breaking plays the recording forward. Joining plays it forward at a slightly higher pitch.
+- [x] Prototype the peel locally, including original and faster timings. Let the small cuff logo show from the start. The closed print meets the foil seams, leaves already-consumed chocolate exposed and rolls down to the lasting spiral. Match the right-cuff gradient in right and both-end states.
+- [x] Fix the in-game reveal that ran behind the loading screen or showed only a moving sliver. Wait for visible frames and loaded textures before starting the clock. Keep the user’s HDR screenshot limitation in mind when judging contrast.
+
+### Approved flavor labels
+
+Each full cover was reviewed individually. All 24 also have compact and wide compositions. These are the current selector, sleeve stamp and full-cover names.
+
+| Selector | Sleeve | Full cover |
+| --- | --- | --- |
+| Milk Chocolate | MOO! | Mooquake, Thunder Bluff Creamery |
+| Dark Chocolate | HEX | Count Cacao |
+| White Chocolate | BLANC | Eau de Bonbon |
+| Peanut Butter Chocolate | CUPS! | Invasion of the Buttercups! |
+| Cookies & Cream | DUNK! | Dunkshire |
+| Caramel Chocolate | YOINK! | Soulbound |
+| Mint Chocolate | BRR! | Cold Snap |
+| Chocolate Orange | ZOOM! | Peel Out! |
+| Chocolate Cherry Float | POP'S | Pop’s Soda Shop |
+| S’mores | BUFF | Fireside Stories |
+| Honeycomb Crunch | BUZZ | The Royal Reserve |
+| Ruby Chocolate | GEM! | The Four Cs |
+| Pistachio Praline | CRACK! | Bench Vise Sold Separately |
+| Chocolate Wafer | STACK | No Eating the Chips |
+| Birthday Cake | WISH! | One slice per test subject. |
+| Red Velvet | DIVA | Red Velvet |
+| Ube White Chocolate | LOOP! | Please Rewind |
+| Chocolate-Dipped Pretzel | KNOTS! | Lunch |
+| Neapolitan | TRIO! | The High-Wire Sundae |
+| Espresso Truffle | WIRED | Coffee, “black”! |
+| Peppermint Bark | TWIRL | Walk the Dog |
+| Toasted Coconut | ALOHA | A Warm Getaway |
+| Brownie | SLAB! | The Corner Piece |
+| Macadamia | MAC! | White Chocolate Macadamia Cookie |
+
+- [x] Keep the approved art direction in the editable SVGs. The Buttercups UFO lifts the Milk Chocolate Tauren from Thunder Bluff. Orange puts him on the horned Horde bike. Cherry is a soda float. BUFF uses a campfire stamp and four adventurers at the Forever communal campfire, with the Tent, Mana Well, Chair and Lodestone around the storyteller. STACK uses poker chips. WISH makes the subtle Portal joke. DIVA uses the approved return to the red-carpet cake after trying the goblin pilot. WIRED uses the replicator and an unnamed speaker. MAC uses the white chocolate macadamia cookie. Use characters sparingly and keep the artwork in the approved SVG style.
+
+## Distribution, gallery and project copy
+
+- [x] Rename the local checkout to chocolatebars, create the public GitHub repository, push the first version, and link both Windows AddOns directories to the Ubuntu checkout.
+- [x] Wire up QuestTogether’s local deployment workflow. **Published** GitHub v1.0.0. The same first-version ZIP is downloadable from CurseForge as file 10207511 for Retail and Forever. The worker recorded its Discord announcement. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.0.0) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10207511)
+- [x] Write the CurseForge summary and illustrated Markdown description for someone seeing the addon for the first time. Include Nikki and the makeshift half keyboards, the tedious Shift setup, holiday baking on the couch and how ChocolateBars got its name. Keep the introduction conversational, explain stance inheritance and omit internal cursor mechanics from the sales copy. [Description source](../CURSEFORGE_DESCRIPTION.md)
+- [x] Produce the gallery examples for one bar, separated and snapped groups, snap/break motion, modifier switching and highlighting, stance inheritance, what can be mapped to each key, Edit Mode, and the cross-flavor combat indicator chart. Include one full-keyboard frame per flavor and all-flavor GIFs. The peel tour uses the real default full keyboard with a left wrapper. [Local gallery](gallery/)
+- [x] Use matching Milk Chocolate bars in the left-hand snapping example, Peanut Butter for left/right/both wrappers, and Espresso and Pistachio for unwrapped and artwork-off examples. The description embeds a hosted all-flavor peel tour. The updated publication and embed verification are tracked under **Next update**.
+- [ ] **Future QuestTogether plug.** You wanted to mention ChocolateBars in QT’s patch notes eventually and asked about GIFs there. The current QT release-note window renders text entries. An animated in-game example would need an addon-native animation or sprite sequence. Timing and whether to build that are still open.
+- [ ] **Future Discord branding.** The existing Discord carries addon changelogs. Turning the QuestTogether server into a generally branded home for all your WoW addons was discussed. A server rebrand is separate from the completed first-release announcement.
+
+## Earlier decisions and one-time requests
+
+- [x] The ChocolateBar naming and Arcana discussion led to the plural **ChocolateBars**. The project summary, CurseForge description, minimalist project logo and in-game icon use the plural branding.
+- [x] The final keyboard layout supersedes the proposed right-half punctuation/backslash expansion. The later full-keyboard request added the nine punctuation keys listed above.
+- [x] Base-only movement protection supersedes protecting every modifier and adding a per-layer exception. Populated native action slots supersede hiding all action-bar bindings.
+- [x] User-facing **bar** supersedes **widget** and **slab**. The Base bar plus configurable groups supersedes the earlier one-device/all-separate switch.
+- [x] Flavor-only themes supersede Classic, Gruvbox and the initial non-chocolate palette set. A wrapper setting supersedes separate wrapped/unwrapped themes. Milk Chocolate supersedes the generic Chocolate default.
+- [x] Preserve the approved side-sleeve treatment. The experimental top/bottom snake, early small foil curl, generic cocoa bean, repeated title logos and reverse snap sound were superseded.
+- [x] Keep the original peel speed and the resulting animated coil. Treat the 50%-faster GIF as a comparison. Chocolate Cherry Float supersedes Chocolate Cherry, and POP’S, YOINK, ZOOM and KNOTS supersede their earlier spellings.
+- **Historical one-time reset.** You asked to clear local saved data while Forever was closed so you could inspect the defaults. There is a dated backup containing the ChocolateBars saves. The completed wipe itself is unverified in this audit. This is historical bookkeeping, not a standing request to clear anyone’s mappings again.
