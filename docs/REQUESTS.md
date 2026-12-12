@@ -4,6 +4,8 @@ Updated December 11, 2026. Checked items describe work present in the developmen
 
 ## New wrapper editions · version 1.2.1
 
+- [x] **Publish ChocolateBars 1.2.1.** The stable GitHub release includes all 192 wrapper editions and the updated Tartarus sleeves. The tagged checkout passed the offline suite and packaged 1,310 files. CurseForge accepted the same ZIP for Retail and Forever as file 10236592. The asset digest matches the submission receipt. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.2.1) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10236592) · [Discord announcement](https://discord.com/channels/1553951084941156502/1553981217039187978/1581141641606205551)
+
 - [x] **Give the Tartarus sleeve logos more room.** The lower left and upper right folds now cover the whole endmost decorative square. The stamp is 0.96 key units wide and centered inside the fold. The closed sheet, animated curl and resting foil use the same edge as the sleeve. The change fits the existing grid, including the smooth thumb extension. Verified offline.
 
 - [x] **Replay the peel when changing devices in Settings.** The selected device opens on the HUD and in the visible appearance preview using one animation clock. Changing devices during a peel starts the new artwork from its closed pose. Reselecting the same device keeps its current pose. Changes staged in combat replay once the new device is applied. Tested locally through the Settings dropdown.
