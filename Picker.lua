@@ -176,8 +176,9 @@ end
 local function build()
     local f=CreateFrame("Frame",nil,E.body); E.picker=f
     f:SetAllPoints(); f:SetFrameLevel(E.body:GetFrameLevel()+48); f:EnableMouse(true)
-    ui.rect(f,0,0,720,474,"scrim")
-    local card=ui.box(f,72,7,576,460,"deep")
+    ui.rect(f,0,0,E.body:GetWidth(),E.body:GetHeight(),"scrim")
+    local card=ui.box(f,0,0,576,460,"deep")
+    card:ClearAllPoints(); card:SetPoint("CENTER",f,"CENTER")
     ui.text(card,16,9,200,35,20,"accent","Choose Mapping")
     E.pickerTitle=ui.text(card,219,10,243,33,14,"ink","","RIGHT")
     ui.button(card,474,12,86,28,"Close",function() f:Hide() end,"quiet","Return to the selected control. Browsing and searching leave its current assignment in place until you choose a result.")

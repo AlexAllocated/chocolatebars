@@ -26,10 +26,10 @@ local pos=H.viewPosition(shift)
 pos.dockTo,pos.dockSide=base.settings.id,1; H.positionBars()
 local height=base.root:GetHeight()
 assert(height>base.deck:GetHeight() and shift.settingsButton:IsVisible() and ctrl.settingsButton:IsVisible())
-H.openSharedDefaults()
+H.openGlobalSettings()
 local E=H.editor
 local function choose(field,row)
-    click(E.generalTab); click(field); click(E.menuRows[row])
+    click(E.globalTab); click(field); click(E.menuRows[row])
 end
 choose(E.titleBars,2)
 assert(H.live.titleBars=="hover" and not base.header:IsVisible() and not ctrl.arrange:IsVisible())
@@ -56,7 +56,7 @@ base.hoverArea.mouseOver=true; tick()
 assert(base.header:IsVisible() and shift.settingsButton:IsVisible() and not ctrl.header:IsVisible())
 assert(base.peeling==p and p.stock.headerPaper:IsVisible() and not base.peelRegions.clip.clipsChildren)
 assert(base.root:GetHeight()==height)
-click(shift.settingsButton); assert(E.shared==false)
+click(shift.settingsButton); assert(E.tab=="bars")
 local openMenu={}
 Menu={GetManager=function() return {GetOpenMenu=function() return openMenu end} end}
 MenuUtil={CreateContextMenu=function() return openMenu end}
@@ -102,7 +102,7 @@ assert(shift.foilTab.point[4]==0 and not shift.foilStop.scripts.OnUpdate)
 env.mods=0; env.event("MODIFIER_STATE_CHANGED")
 -- Paper belongs to the chocolate. A hidden title suppresses its ink and
 -- controls, while wrapped layers keep their top strip at every peel phase.
-H.setStyle("wrapped",nil,nil,true)
+env.setArtwork(H,"wrapped")
 assert(base.root:GetHeight()==height and shift.root:GetHeight()==height)
 for _,v in ipairs({base,shift}) do
     assert(v.headerPaper:IsVisible() and not v.header:IsVisible())
@@ -128,27 +128,16 @@ base.hoverArea.mouseOver=false; tick()
 checkWrapperTab(base)
 assert(base.foilStop.point[4]==wrappedX)
 choose(E.titleBars,3)
-H.setStyle("wrapped",nil,nil,false)
-H.setStyle("wrapped",nil,2,true)
-assert(base.root:GetHeight()==shift.root:GetHeight())
-assert(not base.headerPaper:IsVisible() and shift.headerPaper:IsVisible() and not shift.header:IsVisible())
+env.setArtwork(H,"unwrapped")
 H.finishWrapperPeels()
 checkLowTab(base)
-env.mods=1; env.event("MODIFIER_STATE_CHANGED")
-checkWrapperTab(shift)
-assert(not shift.header:IsVisible() and shift.foilStop.scripts.OnUpdate)
-env.mods=0; env.event("MODIFIER_STATE_CHANGED"); checkLowTab(base)
-H.setStyle("wrapped",nil,2,nil)
-H.setStyle("wrapped",nil,5,true) -- Alt belongs to the Base bar.
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 local reserved=base.root:GetHeight()
 env.mods=4; env.event("MODIFIER_STATE_CHANGED")
-assert(base.displayLayer==5 and base.headerPaper:IsVisible() and not base.header:IsVisible())
-checkWrapperTab(base)
+assert(base.displayLayer==5 and not base.headerPaper:IsVisible() and not base.header:IsVisible())
 env.mods=0; env.event("MODIFIER_STATE_CHANGED")
-assert(not base.headerPaper:IsVisible() and base.root:GetHeight()==reserved)
+assert(base.root:GetHeight()==reserved)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
-H.setStyle("wrapped",nil,5,nil)
 H.finishWrapperPeels()
 assert(base.root:GetHeight()==base.deck:GetHeight())
 SlashCmdList.HANDCASTER("arrange"); assert(H.arranging and not shift.arrange:IsVisible())
@@ -175,7 +164,7 @@ assert(base.peeling~=p and math.abs(base.peeling.frame:GetWidth()-base.deck:GetW
 H.setThumbMode("detached"); thumb.hoverArea.mouseOver=true; tick()
 assert(thumb.settingsButton:IsVisible() and not base.header:IsVisible())
 
-H.openSharedDefaults()
+H.openGlobalSettings()
 H.selectTheme("mint"); H.refreshEditor("style")
 assert(E.previewArt.peeling and not E.previewArt.headerPaper:IsVisible())
 E.previewBox.scripts.OnEnter(E.previewBox)
@@ -184,26 +173,26 @@ E.previewBox.scripts.OnLeave(E.previewBox)
 assert(not E.previewArt.titleGroup:IsVisible() and E.previewArt.peelRegions.clip.clipsChildren)
 choose(E.titleBars,3)
 H.setThumbMode("attached")
-H.selectWrapper(true)
-H.openSharedDefaults()
+env.setArtwork(H,"wrapped")
+H.openGlobalSettings()
 assert(E.previewArt.headerPaper:IsVisible() and not E.previewCaption:IsVisible())
 assert(E.previewThumb.headerPaper:IsVisible() and not E.previewThumbTitle:IsVisible())
 assert(base.headerPaper:IsVisible() and thumb.headerPaper:IsVisible() and not thumb.title:IsVisible())
 H.setThumbMode("detached")
-H.selectWrapper(false)
+env.setArtwork(H,"unwrapped")
 choose(E.titleBars,3)
-H.selectWrapper(true)
-for _,row in ipairs({2,3,4}) do
-    if row==2 then H.setArranging(true) end
+env.setArtwork(H,"wrapped")
+for _,row in ipairs({5,6,7}) do
+    if row==5 then H.setArranging(true) end
     choose(E.bg,row)
     local p=assert(base.peeling)
-    if row==2 then assert(H.arranging); tick(); assert(base.peeling==p); H.setArranging(false) end
-    assert(not H.db.artwork and p.removing and thumb.peeling.removing and not base.header:IsVisible())
+    if row==5 then assert(H.arranging); tick(); assert(base.peeling==p); H.setArranging(false) end
+    assert(not H.hasChocolateArtwork() and p.removing and thumb.peeling.removing and not base.header:IsVisible())
     assert(p.stock and base.peelRegions.clip.clipsChildren and not p.stock.headerPaper:IsVisible())
     choose(E.bg,row); assert(base.peeling==p)
     assert(base.root:GetHeight()==base.layout.height*base.units)
     assert(base.tiles[1]:IsVisible())
-    H.selectTheme(row==3 and "ruby" or "caramel")
+    H.selectTheme(row==5 and "ruby" or "caramel")
     assert(base.peeling.removing and thumb.peeling.removing)
     for i=1,80 do tick() end
     assert(not base.peeling and not thumb.peeling and not thumb.rollBody:IsVisible())
@@ -213,8 +202,44 @@ H.setHUDOpacity(.55)
 choose(E.bg,1)
 assert(base.peeling and thumb.peeling and base.root:GetAlpha()==1)
 assert(not base.peelRegions.clip.clipsChildren)
-choose(E.bg,3)
+choose(E.bg,5)
 assert(base.peeling.removing and thumb.peeling.removing and base.root:GetAlpha()==1)
 H.setWrapperAnimations(false)
 assert(not base.peeling and not thumb.peeling and base.root:GetAlpha()==.55)
+-- Mapping titles identify the edited layer even when the HUD title is hidden.
+local function checkMappingTitle(title,art,name)
+    assert(title:IsVisible() and title:GetText()==name and title.onPaper==art.paperHeader)
+    local ink=H.ui.paletteFor(title)[art.paperHeader and "wrapperInk" or "hudInk"]
+    for i=1,3 do assert(title.textColor[i]==ink[i]) end
+    assert(title.point[2]==art.deck and title.point[3]=="TOPLEFT")
+    local scale=title:GetScale()
+    assert(title.point[5]*scale>=title:GetHeight()*scale/2-.001,"Title overlaps the mapping grid")
+end
+for _,device in ipairs(H.layoutOrder) do
+    assert(H.openDB({layout=device,wrapperAnimations=false},{}))
+    local layout=H.layouts[device]
+    local settings=H.viewSettings(device)
+    local second=H.addWidget(device); H.toggleWidgetLayer(settings,second,2); assert(H.apply())
+    H.openEditor(layout.keys[1].id,2)
+    for _,mode in ipairs({"always","hover","hidden"}) do
+        H.db.titleBars=mode
+        for _,artwork in ipairs({"wrapped","unwrapped","keycaps","outlined","actions"}) do
+            env.setArtwork(H,artwork)
+            checkMappingTitle(E.mappingTitle,E.art,"Shift (Bar 2)")
+            assert(E.mappingThumbTitle:IsVisible()==(device=="tartarus"))
+            if device=="tartarus" then checkMappingTitle(E.mappingThumbTitle,E.thumbArt,"Thumb") end
+            local head=E.art.paperHeader and H.wrapperHeaderHeight*E.art.units or 20
+            assert(math.abs(E.deck.point[5]+head/2)<.001 and E.keys[1]:IsVisible())
+        end
+    end
+    if device=="tartarus" then
+        H.openEditor("K20",2)
+        checkMappingTitle(E.mappingTitle,E.art,"Shift (Bar 2)")
+        checkMappingTitle(E.mappingThumbTitle,E.thumbArt,"Thumb")
+        assert(E.layerChoice.caption:GetText()=="Thumb (all layers)")
+    end
+    H.openEditor(layout.keys[1].id,2)
+    H.toggleWidgetLayer(settings,second,2); assert(H.apply()); H.refreshEditor()
+    checkMappingTitle(E.mappingTitle,E.art,"Shift (Base bar)")
+end
 print("Verified title preferences, snapped hover controls, combat staging, editing, transparent slots, and cropped keyboard, compact keypad, thumb and preview animations.")

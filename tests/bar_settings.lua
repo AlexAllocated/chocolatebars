@@ -15,7 +15,7 @@ local function choose(button,label)
     end
     error("Missing option "..label)
 end
-local function style(field,value) choose(E.styleRows[field].choice,value) end
+local function flavorChoice(value) choose(E.flavorRow.choice,value) end
 local function barView(w)
     for v in pairs(H.editMode.handles) do
         if v.root:IsShown() and v.settings==w then return v end
@@ -27,15 +27,62 @@ assert(H.put("F",2,{kind="spell",id=810}) and H.apply())
 H.openEditor()
 local group=H.viewSettings("ansi")
 local base=group.widgets[1]
-assert(E.tab=="bars" and E.widgetIndex==1 and E.styleTarget.caption:GetText()=="Whole bar")
+assert(E.tab=="global" and E.globalTab.caption:GetText()=="Global" and E.flavorRow.choice:IsVisible())
+-- All four controls share one row, below the title and clear of page content.
+local heading
+for _,region in ipairs(env.all) do
+    if region:GetParent()==E.body and region.text=="ChocolateBars" then heading=region end
+end
+local last=E.device
+assert(heading and -heading.point[3]+heading:GetHeight()<=-last.point[3])
+assert(last.helpTitle=="Input device" and last.caption.wordWrap==false)
+for _,control in ipairs({E.globalTab,E.widgetTab,E.controlTab}) do
+    assert(control:GetParent()==E.body and control.point[3]==last.point[3])
+    assert(control:GetHeight()==last:GetHeight() and last.point[2]+last:GetWidth()<control.point[2])
+    last=control
+end
+assert(-last.point[3]+last:GetHeight() < -E.global.point[5])
+assert(last.point[2]+last:GetWidth()<=E.body:GetWidth())
+-- The shared controls meet the same column edges as the preview and heading.
+local sidebarX=E.global.point[4]+E.globalStyle.point[4]
+assert(E.device.point[2]==sidebarX)
+assert(E.device.point[2]+E.device:GetWidth()==sidebarX+E.globalStyle:GetWidth())
+for id,page in pairs(E.globalPages) do
+    local section=E.sectionButtons[id]
+    assert(E.global.point[4]+section.point[2]==sidebarX and section:GetWidth()==E.globalStyle:GetWidth())
+    assert(E.device.caption.align=="LEFT" and E.device.caption.points[1][2]==section.caption.points[1][2])
+    local title
+    for _,region in ipairs(env.all) do
+        if region:GetParent()==page and region.text==section.caption:GetText() then title=region end
+    end
+    local x=E.global.point[4]+page.point[4]+assert(title).point[2]
+    assert(E.globalTab.point[2]==x and E.controlTab.point[2]+E.controlTab:GetWidth()==x+title:GetWidth())
+end
+assert(E.globalTab:GetWidth()==E.widgetTab:GetWidth() and E.widgetTab:GetWidth()==E.controlTab:GetWidth())
+for _,tab in ipairs({E.globalTab,E.widgetTab,E.controlTab}) do
+    click(tab)
+    assert(tab.bg:GetAlpha()==0 and E.device:IsVisible())
+    for _,other in ipairs({E.globalTab,E.widgetTab,E.controlTab}) do assert(other.edge:IsShown()==(tab==other)) end
+end
+click(E.globalTab)
+local sections={appearance=E.bg,cues=E.inactiveCues.matte,actions=E.nativeBars,effects=E.peelToggle}
+for _,section in ipairs({"appearance","actions","effects","cues"}) do
+    click(E.sectionButtons[section])
+    for id,control in pairs(sections) do
+        assert(control:IsVisible()==(section==id) and E.sectionButtons[id].selected==(section==id))
+    end
+    assert(E.previewBox:IsVisible() and E.device:IsVisible() and E.device.caption:GetText()==H.deviceName(H.live.layout))
+    assert(E.flavorRow.choice:IsVisible()==(section=="appearance"))
+end
 H.openEditor("F",2)
 click(barView(base).settingsButton)
-assert(E.tab=="bars" and E.shared and not E.styleLayer and E.styleRows.theme.source:GetText()=="Shared default")
-click(E.widgetRows[1])
-assert(E.styleRows.theme.source:GetText()=="Inherited from shared defaults")
+assert(E.tab=="global" and not E.styleTarget:IsVisible() and E.flavorRow.source:GetText()=="Global default")
+assert(E.globalSection=="appearance" and E.bg:IsVisible() and E.bg.caption:GetText()=="Left wrapped")
+click(E.widgetTab); click(E.widgetRows[1])
+assert(E.flavorRow.source:GetText()=="Inherited from Global")
 -- Pinning the current flavor and inheriting it look identical on the HUD.
 -- Settings must identify which choice will follow the next parent change.
-local flavor=E.styleRows.theme
+local flavor=E.flavorRow
 local function checked(button)
     click(button)
     local selected
@@ -48,47 +95,61 @@ local function checked(button)
     assert(selected,"Missing checked choice")
     return selected.caption:GetText()
 end
-assert(checked(flavor.choice)=="Inherit from shared defaults")
+assert(checked(flavor.choice)=="Inherit from Global")
 assert(E.menuRows[1].detail:GetText()=="Milk Chocolate" and E.menuHeading:GetText()=="Override for this bar")
-click(E.popup); style("theme","Milk Chocolate")
+click(E.popup); flavorChoice("Milk Chocolate")
 assert(flavor.source:GetText()=="Overridden on this bar" and checked(flavor.choice)=="Milk Chocolate")
-click(E.popup); style("theme","Inherit from shared defaults")
-assert(base.theme==nil and flavor.source:GetText()=="Inherited from shared defaults")
-click(E.defaults)
-assert(flavor.source:GetText()=="Shared default" and checked(flavor.choice)=="Milk Chocolate")
+click(E.popup); flavorChoice("Inherit from Global")
+assert(base.theme==nil and flavor.source:GetText()=="Inherited from Global")
+click(E.globalTab)
+assert(flavor.source:GetText()=="Global default" and checked(flavor.choice)=="Milk Chocolate")
 assert(not E.menuRows[1].detail:IsShown() and not E.menuHeading:IsShown())
 click(E.popup); click(E.device)
 assert(not E.menuRows[1].check:IsShown() and not E.menuRows[1].detail:IsShown())
-click(E.popup)
+click(E.popup); click(E.widgetTab)
+assert(E.device:IsVisible() and E.device.caption:GetText()==H.layouts.ansi.name)
 click(E.widgetAdd); click(E.widgetLayers[2]); click(E.widgetLayers[3])
 local other=group.widgets[2]
-click(E.stylePage); style("wrapSide","Both ends"); style("theme","Dark Chocolate")
-assert(other.wrapSide=="both" and other.theme=="dark" and other.wrapped==nil)
+click(E.globalTab); choose(E.bg,"Both ends wrapped"); click(E.widgetTab); click(E.stylePage); flavorChoice("Dark Chocolate")
+assert(H.db.wrapSide=="both" and other.wrapSide==nil and other.theme=="dark" and other.wrapped==nil)
 choose(E.styleTarget,"Shift layer")
-assert(E.styleRows.wrapSide.source:GetText()=="Inherited from Bar 2" and E.previewArt.wrappedRight and E.previewArt.wrappedLeft)
-style("theme","Mint Chocolate")
+assert(E.previewArt.wrappedRight and E.previewArt.wrappedLeft)
+flavorChoice("Mint Chocolate")
 local side=barView(other)
 assert(side and H.ui.paletteFor(side.deck).id=="mint" and side.wrappedRight and side.wrappedLeft)
 choose(E.styleHost,"Base bar")
 assert(E.styleLayer==2 and E.widgetIndex==1 and not group.owners[2])
 assert(H.record("F")[2].id==810 and env.overrides["SHIFT-F"].target.attrs["*spell1"]==810)
-assert(E.styleRows.theme.source:GetText()=="Overridden on this layer" and E.styleRows.wrapSide.source:GetText()=="Inherited from Base bar (shared defaults)")
-assert(H.ui.paletteFor(E.previewDeck).id=="mint" and E.previewArt.wrappedLeft and not E.previewArt.wrappedRight)
+assert(E.flavorRow.source:GetText()=="Overridden on this layer")
+assert(H.ui.paletteFor(E.previewDeck).id=="mint" and E.previewArt.wrappedLeft and E.previewArt.wrappedRight)
 assert(H.ui.paletteFor(side.deck).id=="dark" and side.side=="both")
 env.mods=1; env.event("MODIFIER_STATE_CHANGED")
 local first=barView(base)
-assert(H.ui.paletteFor(first.deck).id=="mint" and first.wrappedLeft and not first.wrappedRight)
+assert(H.ui.paletteFor(first.deck).id=="mint" and first.wrappedLeft and first.wrappedRight)
 click(first.settingsButton); assert(E.styleLayer==2 and E.widgetIndex==1)
-style("wrapSide","Right end"); style("wrapped","Unwrapped")
-assert(not E.styleRows.wrapSide:IsVisible() and not first.wrapped and H.db.layerEnds[2]=="right")
-style("wrapped","Wrapped")
-assert(E.styleRows.wrapSide:IsVisible() and first.wrappedRight and not first.wrappedLeft)
-style("wrapSide","Inherit from Base bar"); style("wrapped","Inherit from Base bar")
-assert(H.db.layerEnds[2]==nil and H.db.layerWrappers[2]==nil)
-click(E.defaults); style("wrapSide","Both ends"); style("wrapped","Unwrapped")
-assert(not E.styleRows.wrapSide:IsVisible() and not first.wrapped and not side.wrapped)
-click(E.widgetRows[2]); style("wrapped","Wrapped")
-assert(side.wrappedRight and side.wrappedLeft and E.styleRows.wrapped.source:GetText()=="Overridden on this bar")
+click(E.globalTab)
+assert(E.bg.caption:GetText()=="Both ends wrapped" and checked(E.bg)=="Both ends wrapped")
+assert(E.columnLabels[1]:GetText()=="Chocolate bar" and E.columnLabels[2]:GetText()=="Minimal styles")
+local names={"Left wrapped","Right wrapped","Both ends wrapped","Unwrapped","Keycaps only","Outlined slots","Actions only"}
+for i,name in ipairs(names) do
+    local row=E.menuRows[i]
+    assert(row:IsVisible() and row.caption:GetText()==name)
+    assert(row.point[2]==(i<=4 and 4 or 222) and row.point[3]==-28-((i-1)%4)*27)
+end
+for i=#names+1,#E.menuRows do assert(not E.menuRows[i]:IsVisible()) end
+click(E.popup)
+for _,name in ipairs({"Unwrapped","Keycaps only","Outlined slots","Actions only"}) do
+    choose(E.bg,name)
+    assert(E.bg.caption:GetText()==name and H.db.wrapSide==nil)
+    assert(not first.wrapped and not side.wrapped and not first.headerPaper:IsShown() and not side.rollBody:IsShown())
+end
+choose(E.bg,"Left wrapped")
+assert(first.wrappedLeft and side.wrappedLeft and not first.wrappedRight)
+choose(E.bg,"Right wrapped")
+assert(first.wrappedRight and side.wrappedRight and not first.wrappedLeft)
+click(E.titleBars)
+assert(not E.columnLabels[1]:IsVisible() and not E.columnLabels[2]:IsVisible())
+click(E.popup)
 -- The key editor previews the owner for its own selection. A HUD gear can
 -- open another layer without changing the selected mapping.
 H.openEditor("F",3)
@@ -110,26 +171,46 @@ assert(not SettingsPanel:IsShown())
 click(first.settingsButton); assert(E.panel:IsVisible() and E.styleLayer==2 and E.layer==3)
 click(E.controlTab); assert(E.layer==3 and E.scope:IsVisible())
 
-click(E.widgetTab); click(E.defaults); style("wrapped","Wrapped"); style("wrapSide","Keyboard default (left)")
+click(E.globalTab); choose(E.bg,"Left wrapped")
+choose(E.device,H.layouts.right.name)
+assert(E.previewArt.side=="left" and E.previewArt.wrappedLeft and not E.previewArt.wrappedRight)
+click(E.globalTab); choose(E.bg,"Right wrapped")
 choose(E.device,H.layouts.right.name)
 assert(E.previewArt.side=="right" and E.previewArt.wrappedRight and not E.previewArt.wrappedLeft)
 choose(E.device,H.layouts.ansi.name)
+assert(E.previewArt.wrappedRight and not E.previewArt.wrappedLeft)
 local saved=CopyTable(H.db)
 assert(H.openDB(saved,CopyTable(H.char)) and H.apply())
 group=H.viewSettings("ansi")
 side=barView(group.widgets[2])
-assert(group.widgets[2].theme=="dark" and group.widgets[2].wrapSide=="both" and side.wrappedRight)
+assert(group.widgets[2].theme=="dark" and group.widgets[2].wrapSide==nil and side.wrappedRight and not side.wrappedLeft)
 assert(H.db.layerThemes[2]=="mint" and group.owners[3]==side.settings.id)
--- Existing saved layer choices and a pre-overhaul per-bar end still compose.
-group.widgets[2].theme=nil; group.widgets[2].wrapSide="right"; group.widgets[2].wrapped=nil
-H.db.layerThemes[3]="ruby"; H.db.layerWrappers[3]=false
-assert(H.openDB(CopyTable(H.db),CopyTable(H.char)) and H.apply())
+-- Saves from the two-dropdown UI must open on the effective style without a new selection.
+for _,entry in ipairs({{"wrapped",false,names[1]},{"wrapped","left",names[1]},
+    {"wrapped","right",names[2]},{"wrapped","both",names[3]},{"unwrapped","right",names[4]},
+    {"keycaps","left",names[5]},{"outlined","both",names[6]},{"actions","right",names[7]}}) do
+    local previous=CopyTable(saved)
+    previous.barArtwork=entry[1]; previous.wrapSide=entry[2] or nil
+    assert(H.openDB(previous,CopyTable(H.char)) and H.apply())
+    click(E.globalTab)
+    assert(E.bg.caption:GetText()==entry[3] and checked(E.bg)==entry[3])
+    click(E.popup)
+end
+click(E.widgetTab)
+-- Obsolete wrapping overrides are discarded while the flavor and assignments survive.
+local old=CopyTable(H.db)
+old.barArtwork=nil; old.artwork=false; old.wrapped=true; old.bareKeyStyle="outlined"
+old.views.ansi.widgets[2].wrapSide="right"; old.views.ansi.widgets[2].wrapped=true
+old.layerWrappers={[3]=true}; old.layerEnds={[3]="right"}; old.layerThemes[3]="ruby"
+assert(H.openDB(old,CopyTable(H.char)) and H.apply())
 other=H.viewSettings("ansi").widgets[2]; side=barView(other)
-assert(other.wrapSide=="right" and not side.wrapped and H.ui.paletteFor(side.deck).id=="ruby")
+assert(H.db.barArtwork=="outlined" and H.db.wrapped==nil and H.db.layerWrappers==nil and H.db.layerEnds==nil)
+assert(other.wrapSide==nil and other.wrapped==nil and not side.wrapped and H.ui.paletteFor(side.deck).id=="ruby")
+assert(H.record("F")[2].id==810)
 -- Upgrading a combined Tartarus layout preserves the bars without guessing the model.
 local legacy=CopyTable(H.db); legacy.layout="tartarus"; legacy.tartarusModel=nil
 assert(H.openDB(legacy,CopyTable(H.char)) and H.apply())
-H.refreshEditor()
+click(E.globalTab)
 assert(E.device.caption:GetText()=="Tartarus V2 / Pro" and E.getProfile.caption:GetText()=="Choose model")
 click(E.getProfile); assert(E.popup:IsVisible() and not E.profileGuide); click(E.popup)
 local refill=H.viewSettings("tartarus")
@@ -158,8 +239,14 @@ for _,model in ipairs({"V2","Pro"}) do
 end
 assert(H.openDB(CopyTable(H.db),CopyTable(H.char)) and H.apply())
 H.refreshEditor(); assert(E.device.caption:GetText()=="Tartarus Pro")
-click(E.controlTab); assert(not E.getProfile:IsVisible())
-click(E.widgetTab); click(E.getProfile); E.panel:Hide()
+click(E.controlTab); assert(E.device:IsVisible() and E.getProfile:IsVisible()); click(E.getProfile)
+assert(E.profileGuide:IsVisible() and E.profileTitle:GetText()=="Tartarus Pro setup")
+E.profileLink.scripts.OnEscapePressed(E.profileLink)
+choose(E.device,H.layouts.right.name)
+assert(E.tab=="controls" and E.controls:IsVisible() and H.live.layout==H.layouts.right and not E.profileHint:IsVisible())
+click(E.widgetTab); click(E.layoutPage); choose(E.device,"Tartarus V2")
+assert(E.tab=="bars" and E.layoutPane:IsVisible() and E.device:IsVisible() and E.getProfile:IsVisible())
+choose(E.device,"Tartarus Pro"); click(E.getProfile); E.panel:Hide()
 assert(not E.profileGuide:IsShown() and not E.profileLink.focused)
 E.panel:Show(); choose(E.device,H.layouts.ansi.name)
 assert(not E.getProfile:IsVisible() and not E.profileHint:IsVisible() and H.db.tartarusModel=="Pro")

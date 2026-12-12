@@ -12,6 +12,8 @@ local function apply()
     local effective=H.effectiveInputs(layout,inputs,records)
     H.live={stanceBySlot=H.stanceBySlot,enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records)}
     H.live.titleBars=H.db.titleBars
+    H.live.barArtwork=H.db.barArtwork
+    H.live.wrapSide=H.wrapSide()
     H.snapshotInactiveCues(H.live)
     local plan=H.db.enabled and H.bindingPlan(layout,H.live.inputs,H.live.records) or {}
     H.prepareNativeSlots(plan,H.db.enabled and layout,H.live.records)

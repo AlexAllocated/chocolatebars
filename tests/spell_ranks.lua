@@ -59,7 +59,8 @@ tile().scripts.OnLeave(tile())
 
 H.openEditor("F",1)
 local E=H.editor
-E.generalTab.scripts.OnClick(E.generalTab)
+E.globalTab.scripts.OnClick(E.globalTab); E.sectionButtons.actions.scripts.OnClick(E.sectionButtons.actions)
+assert(E.rankUpgrade:IsVisible())
 E.rankUpgrade.scripts.OnClick(E.rankUpgrade)
 assert(not H.db.autoUpgradeRanks and live("F",1)==1735 and live("F",2)==5185)
 assert(H.live.records.F.stances[bear].id==5185 and H.record("F").stances[bear].id==5185)

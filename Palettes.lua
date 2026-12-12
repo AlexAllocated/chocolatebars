@@ -288,18 +288,19 @@ local function repaintDevice(group)
     local layer=group.layer
     local art=group.ends
     local bar=art and art.styleBar
-    local palette=ui.flavorPalette(H.styleValue("theme",bar,layer)) or ui.palette
-    local wrapped=H.styleValue("wrapped",bar,layer)
+    local palette=ui.flavorPalette(H.flavorValue(bar,layer)) or ui.palette
+    local wrapped=H.db.barArtwork=="wrapped"
     if not art then return repaint(group,palette,wrapped) end
-    local side=H.wrapSide(bar,art.layoutID,layer)
-    -- The fixed thumb housing closes the right end of its refill. Its keys
-    -- and flavor still belong to Thumb, including while a modifier is held.
-    local neighbor=art.refillNeighbor
-    if neighbor then side=neighbor.side or side end
+    local side=H.wrapSide()
+    -- HUD geometry and paper change together after combat. Settings previews use the saved choice.
+    if art.routes and H.live then
+        wrapped=H.live.barArtwork=="wrapped"
+        side=H.live.wrapSide
+    end
     local sideChanged=art.side~=side
     art.side=side
     local left=wrapped and side~="right" and not art.joinLeft
-    local right=wrapped and side~="left" and not art.joinRight and (not neighbor or neighbor.wrapped)
+    local right=wrapped and side~="left" and not art.joinRight
     local changed=repaint(group,palette,art.layout.family=="tartarus" and wrapped or left)
     if changed or sideChanged or group.endsDirty or art.wrapped~=wrapped or art.wrappedLeft~=left or art.wrappedRight~=right then
         art.wrapped,art.wrappedLeft,art.wrappedRight=wrapped,left,right
@@ -323,7 +324,7 @@ function ui.showDeviceLayer(root,layer)
 end
 
 local function refreshThemes()
-    local changed=repaint(global,ui.palette,H.db.wrapped)
+    local changed=repaint(global,ui.palette,H.db.barArtwork=="wrapped")
     for _,group in ipairs(devices) do
         changed=repaintDevice(group) or changed
     end
@@ -339,28 +340,13 @@ function H.selectTheme(id,newSession)
     refreshThemes()
 end
 
-function H.setStyle(field,bar,layer,value)
-    if layer then
-        H.db[H.layerStyleFields[field]][layer]=value
-    elseif bar then
-        bar[field]=value
-    elseif field=="theme" then
-        H.selectTheme(value)
-        return
-    else
-        H.db[field]=value
-    end
+function H.setFlavor(bar,layer,value)
+    if layer then H.db.layerThemes[layer]=value
+    elseif bar then bar.theme=value
+    else H.selectTheme(value); return end
     refreshThemes()
-    if field=="wrapped" then H.refreshWrapperHeadroom() end
-    if field=="wrapSide" then
-        if InCombatLockdown() then H.pending=true else H.positionBars() end
-    end
 end
 
 function H.selectLayerTheme(layer,id)
-    if H.layers[layer] and (id==nil or ui.isFlavorChoice(id)) then H.setStyle("theme",nil,layer,id) end
-end
-function H.selectWrapper(wrapped,layer)
-    if wrapped~=nil and type(wrapped)~="boolean" then return end
-    if layer and H.layers[layer] or not layer and wrapped~=nil then H.setStyle("wrapped",nil,layer,wrapped) end
+    if H.layers[layer] and (id==nil or ui.isFlavorChoice(id)) then H.setFlavor(nil,layer,id) end
 end

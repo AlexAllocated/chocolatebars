@@ -103,7 +103,7 @@ emptyWheel.scripts.OnClick(emptyWheel,"LeftButton",false); assert(lit("WU",2))
 modifiers(0); assert(not lit("WU",1))
 env.downKeys.F6=true; tick(); assert(lit("WU",1))
 -- Rebuilding during a press transfers the visual to the correct artwork and shape.
-H.db.artwork=false; assert(H.apply())
+H.db.barArtwork="keycaps"; assert(H.apply())
 env.downKeys["1"]=true; env.downKeys.UP=true; tick()
 for id,asset in pairs({K1="KeycapDown",PADN="KeycapDown",WU="SamplerWaferDown.blp"}) do
     local b=tile(id,1)
@@ -112,12 +112,12 @@ for id,asset in pairs({K1="KeycapDown",PADN="KeycapDown",WU="SamplerWaferDown.bl
 end
 wipe(env.downKeys); tick()
 assert(not lit("K1",1) and not lit("WU",1) and not lit("PADN",1))
-H.db.artwork=true
+H.db.barArtwork="wrapped"
 for _,layout in ipairs(H.layoutOrder) do
     device(layout)
     local b=tile(H.live.layout.keys[1].id,1)
     local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="Sampler"}
-    assert(b.pressedCap.tex==H.ui.media..(layout=="right" and "Unwrapped" or "Chocolate")..art[layout].."Down"..(layout=="tartarus" and ".blp" or ""))
+    assert(b.pressedCap.tex==H.ui.media.."Chocolate"..art[layout].."Down"..(layout=="tartarus" and ".blp" or ""))
     assert(not lit(b.key.id,1))
 end
 local function mouse(surface,button,down)
@@ -171,7 +171,7 @@ mouse(shift.dropTarget,"LeftButton",false); ClearCursor(); env.event("CURSOR_CHA
 
 -- Empty keys, covered drag targets, and loose keycaps have the same travel.
 local empty=tile("G",1)
-H.db.artwork=false; assert(H.apply())
+H.db.barArtwork="keycaps"; assert(H.apply())
 mouse(empty,"LeftButton",true); assert(lit("G",1) and not empty.cap:IsShown())
 mouse(empty,"LeftButton",false); assert(not lit("G",1) and empty.cap:IsShown())
 H.setArranging(true); assert(empty.dropTarget:IsShown())
@@ -187,8 +187,8 @@ H.setArranging(false); assert(not empty.dropTarget:IsShown())
 H.openEditor("G",1)
 local editor=H.editor
 local function click(button) button.scripts.OnClick(button) end
-click(editor.generalTab); click(editor.bg); click(editor.menuRows[4])
-assert(editor.bg.caption:GetText()=="Actions only" and H.db.bareKeyStyle=="actions")
+click(editor.globalTab); click(editor.bg); click(editor.menuRows[7])
+assert(editor.bg.caption:GetText()=="Actions only" and H.db.barArtwork=="actions")
 assert(not empty.widget.shell:IsShown() and not empty.cap:IsShown() and not empty.legend:IsShown())
 local filled=tile("F",2)
 assert(filled.icon.tex and filled.legend:IsShown() and not filled.cap:IsShown())
@@ -204,28 +204,58 @@ click(editor.controlTab)
 for _,b in ipairs(editor.keys) do
     if b.key.id=="G" then assert(b.cap:IsShown() and b.legend:IsShown()) end
 end
-click(editor.widgetTab); click(editor.defaults)
+click(editor.widgetTab); click(editor.globalTab)
 assert(not editor.previewArt.shell:IsShown() and not editor.previewKeys[1].cap:IsShown())
 assert(H.openDB(H.db,H.char) and H.apply() and not empty.cap:IsShown())
-C_Texture={GetAtlasInfo=function(name)
-    return name=="UI-HUD-ActionBar-IconFrame-AddRow" or name=="UI-HUD-ActionBar-IconFrame-Mask" or nil
-end}
-click(editor.generalTab); click(editor.bg); click(editor.menuRows[3])
-assert(editor.bg.caption:GetText()=="Outlined slots" and H.db.bareKeyStyle=="outlined")
+click(editor.globalTab); click(editor.bg); click(editor.menuRows[6])
+assert(editor.bg.caption:GetText()=="Outlined slots" and H.db.barArtwork=="outlined")
 assert(empty.slotRim:IsShown() and empty.legend:IsShown() and empty.legend:GetText()=="G")
 assert(empty.legend.point[1]=="TOPRIGHT" and not empty.cap:IsShown())
 assert(filled.slotRim:IsShown() and filled.legend:GetText()=="S-F" and filled.icon.tex)
-assert(empty.slotRim.tex=="UI-HUD-ActionBar-IconFrame-AddRow" and filled.actionMask.tex=="UI-HUD-ActionBar-IconFrame-Mask")
+local function checkSlot(b,flavor)
+    local mask=H.ui.media..flavor.."SlotMask"..(b.depressed and "Down" or "")
+    assert(b.slotRim.tex==H.ui.media..flavor.."KeyRims" and b.slotRim:IsShown())
+    assert(b.slotRim.texCoord[1]==.5 and b.slotRim.texCoord[3]==(b.depressed and .5 or 0))
+    assert(b.actionMask.tex==mask and b.icon.mask==b.actionMask and b.arrow.mask==b.actionMask)
+    assert(b.cd.swipeTexture==mask and b.lockout.swipeTexture==mask)
+    assert(b.icon:GetWidth()==b:GetWidth() and b.icon:GetHeight()==b:GetHeight())
+end
+checkSlot(empty,"Chocolate"); checkSlot(filled,"Chocolate")
+for _,p in ipairs(H.ui.themeOrder) do
+    H.selectTheme(p.id)
+    checkSlot(empty,p.artwork); checkSlot(editor.previewKeys[1],p.artwork)
+end
+H.selectTheme("chocolate"); H.selectLayerTheme(2,"cherry")
+checkSlot(filled,"ChocolateCherry")
+click(editor.controlTab); checkSlot(editor.keys[1],"Chocolate")
+click(editor.globalTab)
 assert(filled.icon:GetWidth()>.9*filled:GetWidth() and filled.cd.allPoints==filled.icon)
 H.setArranging(true); assert(empty.dropTarget:IsShown() and empty.slotRim:IsShown() and not empty.cap:IsShown())
 H.setArranging(false); mouse(empty,"LeftButton",true)
 assert(empty.depressed and not empty.pressedCap:IsShown() and empty.legend:IsShown())
+checkSlot(empty,"Chocolate")
 mouse(empty,"LeftButton",false)
+checkSlot(empty,"Chocolate")
 device("tartarus"); assert(tile("K7",1).legend:GetText()=="W" and tile("WC",1).legend:GetText()=="F7")
+local thumb=tile("THUMB",1)
+checkSlot(thumb,"Chocolate")
+assert(thumb.icon:GetWidth()>thumb.icon:GetHeight() and thumb.icon.texCoord[3]>.07)
 device("ansi"); assert(H.openDB(H.db,H.char) and H.apply() and empty.slotRim:IsShown())
-click(editor.bg); click(editor.menuRows[2])
-assert(not empty.slotRim:IsShown() and filled.actionMask.tex~="UI-HUD-ActionBar-IconFrame-Mask")
-assert(empty.cap:IsShown() and empty.legend:IsShown() and not H.db.bareKeyStyle)
+click(editor.bg); click(editor.menuRows[5])
+assert(not empty.slotRim:IsShown() and filled.actionMask.tex==H.ui.media..H.actionFaces.ChocolateCherry.texture)
+local function checkCap(b,flavor)
+    assert(b.cap.mask.tex==H.ui.media..flavor.."SlotMask" and b.cap.mask.allPoints==b.cap)
+    assert(b.pressedCap.mask.tex==H.ui.media..flavor.."SlotMaskDown" and b.pressedCap.mask.allPoints==b.pressedCap)
+end
+checkCap(filled,"ChocolateCherry")
+for _,p in ipairs(H.ui.themeOrder) do
+    H.selectTheme(p.id)
+    checkCap(empty,p.artwork); checkCap(editor.previewKeys[1],p.artwork)
+end
+H.selectTheme("chocolate"); H.selectLayerTheme(2,nil)
+click(editor.controlTab); checkCap(editor.keys[1],"Chocolate")
+click(editor.globalTab)
+assert(empty.cap:IsShown() and empty.legend:IsShown() and H.db.barArtwork=="keycaps")
 
 -- Reusing a button for another device must not carry the old click with it.
 local first=tile("1",1); mouse(first,"LeftButton",true); device("tartarus")
@@ -233,12 +263,13 @@ assert(tile("K1",1)==first and not lit("K1",1))
 env.downKeys.LeftButton=false
 
 -- Settings is independently clickable even when all HUD views are disabled.
-H.db.enabled=false; H.db.artwork=true; assert(H.apply())
+H.db.enabled=false; H.db.barArtwork="wrapped"; assert(H.apply())
 H.openEditor("K1",1)
 local e=H.editor.keys[1]
 mouse(e,"LeftButton",true); H.refreshEditor(); tick()
 assert(e.depressed and e.pressedCap:IsShown() and e.face:GetScale()==.92)
 assert(e.pressedCap.tex==H.ui.media.."ChocolateSamplerDown.blp")
+assert(not e.cap.mask and not e.pressedCap.mask)
 env.downKeys.LeftButton=false; tick()
 assert(not e.depressed and not e.pressedCap:IsShown() and e.face:GetScale()==1)
 print("Passed physical and mouse press feedback, concurrent holds, inactive layers, off-key releases, combat, arrange targets, artwork, editor selection and device reuse.")

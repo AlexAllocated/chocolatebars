@@ -57,18 +57,18 @@ local legacy={dynamic={background=false,scale=.75},fixed={{background=true,opaci
 for _,case in ipairs({{"dynamic",true,false},{"fixed",true,true},{"fixed",false,false}}) do
     local account={version=1,layout="left",mode=case[1],views={left=CopyTable(legacy),tartarus=CopyTable(legacy)}}
     account.views.left.shown[1]=case[2]
-    check(H.openDB(account,{})); eq(account.artwork,case[3])
+    check(H.openDB(account,{})); eq(account.barArtwork,case[3] and "wrapped" or "keycaps")
     check(account.mode==nil); eq(account.version,2); eq(H.char.version,1)
     local widgets=account.views.left.widgets
     for _,w in ipairs(widgets) do eq(w.background,nil) end
     if case[1]=="fixed" then eq(widgets[1].opacity,.6) else eq(widgets[1].scale,.75) end
-    account.artwork=not case[3]; account.layout="right"
-    check(H.openDB(account,{})); eq(account.artwork,not case[3])
+    account.barArtwork=case[3] and "keycaps" or "wrapped"; account.layout="right"
+    check(H.openDB(account,{})); eq(account.barArtwork,case[3] and "keycaps" or "wrapped")
     eq(H.viewSettings("right").widgets[1].background,nil)
 end
 SLASH_OTHER1="/hc"
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
-check(H.db.artwork); check(SlashCmdList.HANDCASTER); eq(SLASH_HANDCASTER1,"/chocolatebars"); eq(SLASH_HANDCASTER2,"/handcaster"); eq(SLASH_HANDCASTER3,nil); eq(H.boundCount,0)
+check(H.hasChocolateArtwork()); check(SlashCmdList.HANDCASTER); eq(SLASH_HANDCASTER1,"/chocolatebars"); eq(SLASH_HANDCASTER2,"/handcaster"); eq(SLASH_HANDCASTER3,nil); eq(H.boundCount,0)
 check(H.macro("Buff")); eq(H.macro("Buff").index,139)
 local a,b={kind="spell",id=42},{kind="spell",id=99}
 local item,macro={kind="item",id=44},{kind="macro",id="Buff"}

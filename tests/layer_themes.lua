@@ -27,11 +27,11 @@ local function color(actual,expected)
 end
 local function checkView(v,id,name,wrapped)
     local p=ui.themes[id]
-    if wrapped==nil then wrapped=H.db.wrapped end
+    if wrapped==nil then wrapped=H.db.barArtwork=="wrapped" end
     local prefix=wrapped and p.artwork or p.bare
     assert(v.shell.tex==ui.media..prefix..name)
     assert(v.leftStamp.tex==ui.media..p.artwork.."WrapperStamp" and v.rightStamp.tex==v.leftStamp.tex)
-    local paper=wrapped and H.db.artwork
+    local paper=wrapped and H.hasChocolateArtwork()
     assert(v.rollBody:IsShown()==paper)
     assert(v.leftStamp:IsShown()==(paper and v.wrappedLeft))
     if paper then
@@ -65,18 +65,17 @@ end
 env.movementBindings={MOVEFORWARD={"W"}}
 HandCasterDB={layout="ansi",mode="fixed",layerThemes={[3]="obsolete",[90]="ruby"},layerWrappers={[3]="wrong",[90]=false}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
-assert(not next(H.db.layerThemes) and not next(H.db.layerWrappers))
+assert(not next(H.db.layerThemes) and H.db.layerWrappers==nil)
 local spell={kind="spell",id=810}
 assert(H.put("F",1,spell) and H.apply())
 H.openEditor("F",1); click(E.widgetTab)
-local flavor=E.styleRows.theme.choice
-local paper=E.styleRows.wrapped.choice
+local flavor=E.flavorRow.choice
 local function inspect(layer)
     local group=H.viewSettings(H.db.layout)
     H.openEditor(nil,layer,H.barForLayer(group,layer))
 end
 local function shared(field,value)
-    click(E.defaults); choose(field,value)
+    click(E.globalTab); choose(field,value)
 end
 local base,shift=view(1),view(2)
 env.downKeys.F=true; H.refreshHUD(false)
@@ -84,69 +83,59 @@ local held=key(base.tiles,"F")
 local snapshot,route,spellIcon=H.live,env.overrides.F.target,held.icon.tex
 env.combat=true
 inspect(2)
-assert(paper.caption:GetText()=="Wrapped" and E.styleRows.theme.source:GetText()=="Inherited from Bar 2 (shared defaults)")
-choose(paper,"Unwrapped")
-checkView(shift,"chocolate","TypingKeysFull",false); checkView(base,"chocolate","TypingKeysFull",true)
-assert(H.db.layerWrappers[2]==false and not H.db.layerThemes[2])
+assert(E.flavorRow.source:GetText()=="Inherited from Bar 2 (Global)")
 choose(flavor,"Ruby Chocolate")
 assert(flavor.caption:GetText()=="Ruby Chocolate" and H.db.layerThemes[2]=="ruby")
-checkView(base,"chocolate","TypingKeysFull",true); checkView(shift,"ruby","TypingKeysFull",false)
+checkView(base,"chocolate","TypingKeysFull",true); checkView(shift,"ruby","TypingKeysFull",true)
 color(key(base.tiles,"W").arrow.tint,ui.themes.chocolate.keySecondary)
 shared(flavor,"Red Velvet")
-checkView(base,"redvelvet","TypingKeysFull",true); checkView(shift,"ruby","TypingKeysFull",false)
+checkView(base,"redvelvet","TypingKeysFull",true); checkView(shift,"ruby","TypingKeysFull",true)
 color(E.keyTitle.textColor,ui.themes.redvelvet.accent)
 assert(held.icon.tex==spellIcon and held.depressed and held.pressedCap:IsShown())
 assert(H.live==snapshot and env.overrides.F.target==route and not H.pending)
 click(E.controlTab); choose(E.layerChoice,"Shift")
-assert(E.art.shell.tex==ui.media.."RubyBareTypingKeysFull")
+assert(E.art.shell.tex==ui.media.."RubyTypingKeysFull")
 color(key(E.keys,"G").legend.textColor,ui.themes.ruby.keyInk)
 click(E.widgetTab); inspect(2)
-choose(paper,"Wrapped")
-shared(paper,"Unwrapped")
-checkView(base,"redvelvet","TypingKeysFull",false); checkView(shift,"ruby","TypingKeysFull",true)
 -- Either preference can match the current global setting and still be pinned.
 inspect(2); choose(flavor,"Red Velvet"); shared(flavor,"Dark Chocolate")
 checkView(shift,"redvelvet","TypingKeysFull",true)
 inspect(2); choose(flavor,"Inherit from Bar 2")
 assert(not H.db.layerThemes[2] and flavor.caption:GetText()=="Dark Chocolate")
 checkView(shift,"dark","TypingKeysFull",true)
-choose(paper,"Inherit from Bar 2")
-assert(H.db.layerWrappers[2]==nil and paper.caption:GetText()=="Unwrapped")
+-- Changing bar artwork in combat stages geometry; even a modifier repaint keeps the live wrapper.
+env.setArtwork(H,"unwrapped"); env.mods=1; env.event("MODIFIER_STATE_CHANGED")
+assert(H.pending and H.live==snapshot and shift.headerPaper:IsVisible())
+env.combat=false; env.event("PLAYER_REGEN_ENABLED"); env.mods=0
 checkView(shift,"dark","TypingKeysFull",false)
-env.combat=false
 env.widgetLayout(H,false); assert(H.apply()); H.refreshEditor()
 assert(E.styleTarget:IsVisible() and flavor:IsVisible())
 local ids={"mint","neapolitan","ube","pretzel","espresso","peppermintbark","coconut","redvelvet"}
-local wrappers={true,false,true,nil,false,nil,true,true}
 for i,id in ipairs(ids) do
     choose(E.styleTarget,H.layers[i].name.." layer"); choose(flavor,ui.themes[id].name)
-    if wrappers[i]~=nil then choose(paper,wrappers[i] and "Wrapped" or "Unwrapped") end
 end
 local changing=view(nil)
 env.combat=true; snapshot=H.live
 for mask=0,7 do
     env.mods=mask; env.event("MODIFIER_STATE_CHANGED")
-    checkView(changing,ids[mask+1],"TypingKeysFull",wrappers[mask+1])
+    checkView(changing,ids[mask+1],"TypingKeysFull",false)
     assert(key(changing.tiles,"F").depressed and ui.palette.id=="dark" and H.live==snapshot and not H.pending)
 end
 choose(flavor,"Inherit from Base bar"); ids[8]="dark"
-checkView(changing,"dark","TypingKeysFull",true)
-choose(paper,"Inherit from Base bar"); wrappers[8]=nil
-shared(paper,"Wrapped"); checkView(changing,"dark","TypingKeysFull",true)
+checkView(changing,"dark","TypingKeysFull",false)
 env.combat=false; env.mods=0; env.downKeys.F=false
 -- The same eight choices follow the device and survive switching display modes and logging in.
-choose(E.device,"Tartarus Pro"); click(E.generalTab); env.widgetLayout(H,true,true)
+click(E.globalTab); choose(E.device,"Tartarus Pro"); env.widgetLayout(H,true,true)
 assert(H.apply())
-for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]) end
-choose(E.bg,"Keycaps only")
-for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]); assert(not view(i).shell:IsShown()) end
-inspect(2); choose(paper,"Wrapped"); wrappers[2]=true
-shared(paper,"Unwrapped")
-for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]) end
+for _,mode in ipairs({"Left wrapped","Unwrapped","Keycaps only"}) do
+    choose(E.bg,mode)
+    for i,id in ipairs(ids) do
+        checkView(view(i),id,"Sampler.blp",mode=="Left wrapped")
+        assert(view(i).shell:IsShown()==(mode~="Keycaps only"))
+    end
+end
 local saved=CopyTable(H.db)
 H.openDB(saved,{}); assert(H.apply())
-assert(H.db.theme=="dark" and not H.db.wrapped and H.db.layerThemes[1]=="mint" and not H.db.layerThemes[8])
-assert(H.db.layerWrappers[2]==true and H.db.layerWrappers[5]==false and H.db.layerWrappers[8]==nil)
-H.db.artwork=true; assert(H.apply())
-for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]) end
-print("Passed independent inheritance and overrides for flavor and wrapper, eight simultaneous layers, live modifier switching in combat, editor previews, wrappers, pressed and loose keys, device switching and persistence.")
+assert(H.db.theme=="dark" and H.db.barArtwork=="keycaps" and H.db.layerThemes[1]=="mint" and not H.db.layerThemes[8])
+assert(H.db.layerWrappers==nil and H.db.layerEnds==nil)
+print("Passed flavor inheritance and overrides with global artwork, eight simultaneous layers, live modifier switching in combat, editor previews, wrappers, pressed and loose keys, device switching and persistence.")

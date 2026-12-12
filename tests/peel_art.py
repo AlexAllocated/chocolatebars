@@ -6,7 +6,7 @@ from io import BytesIO
 from itertools import product
 from pathlib import Path
 import subprocess
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 root=Path(__file__).resolve().parents[1]
 media=root/'Media'
@@ -144,6 +144,50 @@ def check_offcuts(device, layout, themes):
                 outward=-1 if side=='Left' else 1
                 assert on_piece(edge+.1*outward,y) and not on_piece(edge-.13*outward,y),(device,side,name,'mold edge')
 
+
+# The two released pieces must reconstruct one silhouette, and the break
+# must go around every real control, including wheel gestures and the thumb.
+bare_flavors, devices = catalog(legacy=False)
+for device, (width, height, _, keys) in devices.items():
+    mask_name = "Sampler" if device == "tartarus" else "Keyboard"
+    top = Image.open(media/f"Break{mask_name}Top.tga").getchannel("A")
+    bottom = Image.open(media/f"Break{mask_name}Bottom.tga").getchannel("A")
+    assert ImageChops.difference(top, ImageChops.invert(bottom)).getbbox() is None
+    for x,y,w,h in keys:
+        # Exclude the single filtered texel at the edge of a cap.
+        box = (round(x/width*top.width)+1, round(y/height*top.height)+1,
+               round((x+w)/width*top.width)-1, round((y+h)/height*top.height)-1)
+        low, high = top.crop(box).getextrema()
+        assert low == high, (device, x, y, "fracture crosses a control")
+
+for flavor,bare in bare_flavors.items():
+    with Image.open(media/(flavor+"BreakBacking.blp")) as backing:
+        assert backing.size==(1024,512)
+        for i, device in enumerate(("ansi","left","right","tartarus")):
+            width,height,_,keys=devices[device]
+            x0,y0=(i%2)*512,(i//2)*256
+            plate=backing.crop((x0,y0,x0+512,y0+256)).convert("RGBA")
+            source=bare+("Sampler.blp" if device=="tartarus" else NAMES[device]+".tga")
+            with Image.open(media/source) as capped:
+                solid=capped.convert("RGBA").resize(plate.size,Image.Resampling.LANCZOS)
+            silhouette=lambda img: img.getchannel("A").point(lambda a: 255 if a>128 else 0)
+            # Allow the one filtered pixel along a BC3 silhouette.
+            a,b=silhouette(plate),silhouette(solid)
+            for outside,inside in ((a,b),(b,a)):
+                assert ImageChops.subtract(outside,inside.filter(ImageFilter.MaxFilter(3))).getbbox() is None, (flavor,device,"backing silhouette")
+            for x,y,w,h in keys:
+                box=(round((x+w*.18)*512/width), round((y+h*.18)*256/height),
+                     round((x+w*.82)*512/width), round((y+h*.82)*256/height))
+                assert plate.crop(box).getchannel("A").getextrema()[0]>240, (flavor,device,"hole beneath cap")
+            if device!="tartarus":
+                # The capless plate carries the flavor and lighting of the
+                # gutter on each side, including the pale Neapolitan rows.
+                for x,y,w,h in keys:
+                    def sample(x):
+                        return plate.getpixel((round(x*512/width),round((y+h*.5)*256/height)))[:3]
+                    mid=sample(x+w*.5)
+                    neighbors=list(zip(sample(x-.025),sample(x+w+.025)))
+                    assert max(abs(value-sum(pair)/2) for value,pair in zip(mid,neighbors))<25,(flavor,device,x,y,mid,neighbors)
 
 bare_themes, layouts = catalog()
 for device in ('Ansi','Left','Right'):

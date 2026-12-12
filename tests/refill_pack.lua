@@ -57,7 +57,7 @@ assert(H.put("WU",1,spell) and H.put("WC",2,old) and H.apply())
 H.openEditor("WU",1)
 local editor=H.editor
 local function click(b) b.scripts.OnClick(b) end
-click(editor.widgetTab); click(editor.defaults)
+click(editor.widgetTab); click(editor.globalTab)
 local fullWidth=base.root:GetWidth()
 local keyWidth,thumbWidth=base.tiles[1]:GetWidth(),thumb.root:GetWidth()
 click(editor.wheelToggle)

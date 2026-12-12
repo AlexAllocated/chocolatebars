@@ -38,10 +38,11 @@ local function migrateArtwork(account,previousLayout)
         end
     end
 end
-H.inactiveCueOrder={"matte","foil","print","fade"}
+H.inactiveCueOrder={"fade","matte","foil","print","outline"}
 function H.snapshotInactiveCues(live)
     local cues=H.db.inactiveCues
     live.matte,live.foil,live.printMark=cues.matte,cues.foil,cues.print
+    live.barOutline=cues.outline
     live.matteIntensity=H.db.matteIntensity
     H.ui.setMatteIntensity(live.matteIntensity)
     live.inactive=cues.fade and H.db.inactive or 1
@@ -96,33 +97,40 @@ function H.openDB(account, character)
     for layer,id in pairs(layerThemes) do
         if not H.layers[layer] or not H.ui.isFlavorChoice(id) then layerThemes[layer]=nil end
     end
-    local layerWrappers=tableAt(account,"layerWrappers")
-    for layer,wrapped in pairs(layerWrappers) do
-        if not H.layers[layer] or type(wrapped)~="boolean" then layerWrappers[layer]=nil end
-    end
-    tableAt(account,"layerEnds")
     tableAt(account,"views")
-    migrateArtwork(account,previousLayout)
-    if account.artwork or (account.bareKeyStyle~="actions" and account.bareKeyStyle~="outlined") then
-        account.bareKeyStyle=nil
+    local modes={wrapped=true,unwrapped=true,keycaps=true,outlined=true,actions=true}
+    if not modes[account.barArtwork] then
+        migrateArtwork(account,previousLayout)
+        if account.artwork then
+            local wrapped=account.wrapped
+            if type(wrapped)~="boolean" then
+                wrapped=type(account.theme)~="string" or H.ui.isFlavorChoice(account.theme)
+            end
+            account.barArtwork=wrapped and "wrapped" or "unwrapped"
+        else
+            local bare=account.bareKeyStyle
+            account.barArtwork=(bare=="outlined" or bare=="actions") and bare or "keycaps"
+        end
     end
+    account.artwork,account.wrapped,account.bareKeyStyle=nil,nil,nil
+    account.layerWrappers,account.layerEnds=nil,nil
+    if account.wrapSide~="left" and account.wrapSide~="right" and account.wrapSide~="both" then account.wrapSide=nil end
     -- Carry the old fixed-layer positions forward before retiring account.mode.
     for _,layoutID in ipairs(H.layoutOrder) do
         H.migrateWidgets(account,layoutID,account.mode=="fixed")
+        local group=account.views[layoutID]
+        for _,bar in ipairs(group.widgets) do bar.wrapped,bar.wrapSide=nil,nil end
+        if group.thumb then group.thumb.wrapped,group.thumb.wrapSide=nil,nil end
     end
     account.mode=nil
     account.version,character.version=2,1
-    if type(account.wrapped) ~= "boolean" then
-        -- The old Unwrapped theme and retired color palettes had no wrapper.
-        account.wrapped = type(account.theme) ~= "string" or H.ui.isFlavorChoice(account.theme)
-    end
     H.db, H.char = account, character
     H.scopedAssignments,H.scopeKey=nil,nil
     H.selectTheme(account.theme,true)
     return account,character
 end
-function H.barArtworkMode()
-    return H.db.artwork and "chocolate" or H.db.bareKeyStyle or "keycaps"
+function H.hasChocolateArtwork()
+    return H.db.barArtwork=="wrapped" or H.db.barArtwork=="unwrapped"
 end
 function H.defaultPosition(slot)
     -- A free Base bar follows the bottom edge until the player places it.
@@ -181,24 +189,22 @@ function H.widgetHome(group,w)
     if w.home and H.ownsLayer(group,w,w.home) then return w.home end
     for n=2,#H.layers do if H.ownsLayer(group,w,n) then return n end end
 end
--- Existing saves already use these three scopes. Missing fields follow the next
--- scope; false is an explicit unwrapped choice.
-H.layerStyleFields={theme="layerThemes",wrapped="layerWrappers",wrapSide="layerEnds"}
-function H.styleValue(field,bar,layer)
-    local value=layer and H.db[H.layerStyleFields[field]][layer]
-    if value~=nil then return value,"layer" end
-    if bar and bar[field]~=nil then return bar[field],"bar" end
-    value=H.db[field]
-    if field=="wrapSide" and not value then value="auto" end
-    return value,"defaults"
+function H.flavorValue(bar,layer)
+    local value=layer and H.db.layerThemes[layer]
+    if value then return value,"layer" end
+    if bar and bar.theme then return bar.theme,"bar" end
+    return H.db.theme,"defaults"
 end
-function H.wrapSide(bar,layoutID,layer)
-    local side=H.styleValue("wrapSide",bar,layer)
-    if side=="left" or side=="right" or side=="both" then return side end
-    return layoutID=="right" and "right" or "left"
+function H.wrapSide()
+    return H.db.wrapSide or "left"
+end
+function H.barIndexForLayer(group,layer)
+    for index,bar in ipairs(group.widgets) do
+        if H.ownsLayer(group,bar,layer) then return index end
+    end
 end
 function H.barForLayer(group,layer)
-    for _,w in ipairs(group.widgets) do if H.ownsLayer(group,w,layer) then return w end end
+    return group.widgets[H.barIndexForLayer(group,layer)]
 end
 function H.widgetName(index)
     return index==1 and "Base bar" or "Bar "..index

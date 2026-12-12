@@ -18,7 +18,7 @@ function H.watchCooldownNumbers()
 end
 local rangeTiles = {}
 local media = ui.media
-local artFiles={tartarus="Sampler",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
+local artFiles=H.deviceArtFiles
 local function texture(parent,layer,role)
     local t = parent:CreateTexture(nil,layer)
     t:SetAllPoints()
@@ -119,61 +119,83 @@ function H.refreshCurrentSpells()
     H.refreshKeyTooltip(true)
 end
 
--- Only decorative regions change when the active layer switches flavors.
--- Icons, cooldowns and feedback all follow the top polygon of the same mold.
-local outlinedFace={texture="ActionFaceChocolate",span=.95,x=0,y=0,glyphScale=.82,glyphY=0}
-local slotAtlas="UI-HUD-ActionBar-IconFrame-AddRow"
-local maskAtlas="UI-HUD-ActionBar-IconFrame-Mask"
+-- Clip the loose chocolate and the outlined slot to the same molded silhouette
+-- as the whole-key feedback. Spell art on a chocolate cap uses its smaller top face.
 local function placeSlotRim(b)
     local outlined=b.bareKeyStyle=="outlined"
     if outlined and not b.slotRim then
-        b.slotRim=b.face:CreateTexture(nil,"OVERLAY")
-        b.slotRim:SetPoint("CENTER",b,"CENTER")
-        if C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(slotAtlas) then
-            b.slotRim:SetAtlas(slotAtlas)
-            b.slotRimScale=51/45 -- Blizzard's extra-bar frame around a 45-unit slot.
-        else
-            b.slotRim:SetTexture("Interface\\Buttons\\UI-Quickslot2")
-            b.slotRimScale=1.4
-        end
+        local rim=b.face:CreateTexture(nil,"OVERLAY",nil,-2)
+        rim:SetAllPoints(b.face)
+        ui.paint(rim,"SetVertexColor","hudMuted")
+        b.slotRim=rim
+        b.keyRims[7]=rim
+        b.rimFlavor=nil
     end
     if b.slotRim then
         b.slotRim:SetShown(outlined)
-        if outlined then b.slotRim:SetSize(b:GetWidth()*b.slotRimScale,b:GetHeight()*b.slotRimScale) end
+        b.rim:SetDrawLayer(outlined and "OVERLAY" or "BORDER",0)
+        b.keyRims[6]:SetDrawLayer(outlined and "OVERLAY" or "BORDER",-1)
     end
+end
+
+local function clipLooseCap(texture,mask,path)
+    if path then
+        if not mask then
+            mask=texture:GetParent():CreateMaskTexture()
+            mask:SetAllPoints(texture)
+        end
+        mask:SetTexture(path,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+        if not mask.attached then texture:AddMaskTexture(mask); mask.attached=true end
+    elseif mask and mask.attached then
+        texture:RemoveMaskTexture(mask)
+        mask.attached=false
+    end
+    return mask
 end
 
 local function fitActionFace(b)
     if not b.keyExtent then return end
     local palette=ui.paletteFor(b)
     local outlined=b.bareKeyStyle=="outlined"
-    local flavor=outlined and "Chocolate" or palette.artwork
+    local flavor=palette.artwork
+    local looseFlavor=b.looseCaps and flavor or nil
+    if looseFlavor~=b.capMaskFlavor then
+        local path=looseFlavor and media..looseFlavor.."SlotMask"
+        b.capMask=clipLooseCap(b.cap,b.capMask,path)
+        b.pressedCapMask=clipLooseCap(b.pressedCap,b.pressedCapMask,path and path.."Down")
+        b.capMaskFlavor=looseFlavor
+    end
     if b.rimFlavor~=flavor or b.rimPressed~=b.depressed then
         local v=b.depressed and .5 or 0
         for index,rim in ipairs(b.keyRims) do
             if b.rimFlavor~=flavor then rim:SetTexture(media..flavor.."KeyRims") end
-            local u=math.min(index-1,4)/8 -- Selection and hover share the fifth cell.
+            local u=math.min(index-1,4)/8 -- Selection, hover and the resting outline share the fifth cell.
             rim:SetTexCoord(u,u+.125,v,v+.5)
         end
         b.rimFlavor,b.rimPressed=flavor,b.depressed
     end
-    local shape=outlined and outlinedFace or b.depressed and H.actionFaces[flavor.."Down"] or H.actionFaces[flavor]
-    if shape==b.iconShape and b.iconExtent==b.keyExtent then return end
-    if not b.iconShape or b.iconShape.texture~=shape.texture or (b.iconShape==outlinedFace)~=outlined then
-        local path=media..shape.texture
-        if outlined and C_Texture and C_Texture.GetAtlasInfo and C_Texture.GetAtlasInfo(maskAtlas) then
-            b.actionMask:SetAtlas(maskAtlas)
-        else
-            b.actionMask:SetTexture(path,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
-        end
+    local shape=b.depressed and H.actionFaces[flavor.."Down"] or H.actionFaces[flavor]
+    local mask=outlined and flavor.."SlotMask"..(b.depressed and "Down" or "") or shape.texture
+    local width=outlined and b.slotWidth or shape.span*b.keyExtent
+    local height=outlined and b.slotHeight or width
+    if shape==b.iconShape and b.iconExtent==b.keyExtent and mask==b.faceMaskName
+        and width==b.iconWidth and height==b.iconHeight and palette==b.facePalette then return end
+    if mask~=b.faceMaskName or palette~=b.facePalette then
+        local path=media..mask
+        b.actionMask:SetTexture(path,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
         b.cd:SetSwipeTexture(path,unpack(palette.cooldownSwipe))
         b.lockout:SetSwipeTexture(path,unpack(palette.lockoutSwipe))
+        b.faceMaskName,b.facePalette=mask,palette
     end
     b.iconShape,b.iconExtent=shape,b.keyExtent
-    local side=shape.span*b.keyExtent
-    b.icon:SetSize(side,side)
-    b.icon:SetPoint("CENTER",b.face,"CENTER",shape.x*b.keyExtent,shape.y*b.keyExtent)
-    -- The directions atlas already leaves more space around each arrow.
+    b.iconWidth,b.iconHeight=width,height
+    b.icon:SetSize(width,height)
+    b.icon:SetPoint("CENTER",b.face,"CENTER",outlined and 0 or shape.x*b.keyExtent,outlined and 0 or shape.y*b.keyExtent)
+    -- Crop square ability art to rectangular thumb slots without distorting it.
+    local u=.43*math.min(1,width/height)
+    local v=.43*math.min(1,height/width)
+    b.icon:SetTexCoord(.5-u,.5+u,.5-v,.5+v)
+    local side=math.min(width,height)
     local glyphSize=b.directionGlyph and side or side*shape.glyphScale
     local glyphY=b.directionGlyph and 0 or side*shape.glyphY
     b.arrow:SetSize(glyphSize,glyphSize)
@@ -207,12 +229,15 @@ end
 function H.placeTile(b,deck,k,size,fixedLayer)
     if b.key~=k or b.fixedLayer~=fixedLayer then H.resetKeyPress(b) end
     b.key,b.fixedLayer=k,fixedLayer
-    b.bareKeyStyle=not b.baked and H.db.bareKeyStyle
+    local mode=H.db.barArtwork
+    b.bareKeyStyle=not b.baked and (mode=="outlined" or mode=="actions") and mode or nil
+    b.looseCaps=not b.baked and mode=="keycaps"
+    b.slotWidth,b.slotHeight=k.w*size,k.h*size
     b:ClearAllPoints()
     b:SetPoint("TOPLEFT",deck,"TOPLEFT",k.x*size,-k.y*size)
-    b:SetSize(k.w*size,k.h*size)
+    b:SetSize(b.slotWidth,b.slotHeight)
     placeSlotRim(b)
-    b.face:SetSize(k.w*size,k.h*size)
+    b.face:SetSize(b.slotWidth,b.slotHeight)
     b.keyExtent=math.min(k.w,k.h)*size
     local markSize=math.min(13,math.max(8,b.keyExtent*.34))
     for _,mark in ipairs(b.feedbackMarks) do mark:SetSize(markSize,markSize) end
@@ -323,8 +348,9 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
     b.legend:SetText(outlined and slotBindingLabel(b) or modifier and modifier:sub(1,1)..modifier:sub(2):lower() or b.keyLabel)
     b.displayBinding=binding -- Keep the real shortcut available to the tooltip.
     if binding and H.isActionBarSlotOrPage(binding) then binding=nil end
-    b.rim:SetShown((selected or lit) and not b.wide)
-    b.wideRim:SetShown((selected or lit) and b.wide)
+    local wideFrame=b.wide and not (outlined or b.looseCaps)
+    b.rim:SetShown((selected or lit) and not wideFrame)
+    b.wideRim:SetShown((selected or lit) and wideFrame)
     local direction
     if move then direction=move.direction elseif not action and not binding and b.displayLayer==1 then direction=b.dir end
     local printedMove=H.moves[binding or command]
@@ -498,7 +524,7 @@ H.wrapperHeaderHeight=.90 -- Key units above the playable device.
 local rollHeight,rollOverlap=.58,.16
 function H.deviceHeight(layout,reserveFoil)
     -- Reserve the roll's footprint once so switching wrapper overrides in combat keeps keys stationary.
-    if H.db.artwork or reserveFoil then return layout.height+rollHeight-rollOverlap end
+    if H.hasChocolateArtwork() or reserveFoil then return layout.height+rollHeight-rollOverlap end
     return layout.height
 end
 local function region(tex,deck,x,y,w,h,units)
@@ -997,8 +1023,72 @@ local function samplerCuffs(art,left,right,palette)
     return art.wrappedLeft and insetLeft or 0,art.wrappedRight and insetRight or 0
 end
 
+-- Each change in row width adds a step to the perimeter. Joined segments
+-- meet halfway between caps, including on the shorter right-hand rows.
+local function placeBarOutline(v)
+    local frame,layout,unitSize=v.barOutline,v.layout,v.units
+    local strokes=frame.strokes
+    local count=0
+    local function edge(x1,y1,x2,y2)
+        if x1==x2 and y1==y2 then return end
+        count=count+1
+        local stroke=strokes[count]
+        if not stroke then
+            stroke={shadow=frame:CreateTexture(nil,"BORDER"),ink=frame:CreateTexture(nil,"ARTWORK")}
+            ui.paint(stroke.shadow,"SetColorTexture","rail")
+            ui.paint(stroke.ink,"SetColorTexture","hudAccent")
+            strokes[count]=stroke
+        end
+        local x,y=math.min(x1,x2)*unitSize,math.min(y1,y2)*unitSize
+        local w,h=math.abs(x2-x1)*unitSize,math.abs(y2-y1)*unitSize
+        region(stroke.shadow,frame,x-1.75,y-1.75,w+3.5,h+3.5,1)
+        region(stroke.ink,frame,x-.85,y-.85,w+1.7,h+1.7,1)
+        stroke.shadow:Show(); stroke.ink:Show()
+    end
+    local previousLeft,previousRight,bottom
+    local function band(left,right,top,base)
+        if previousLeft then
+            edge(previousLeft,top,left,top); edge(previousRight,top,right,top)
+        else
+            edge(left,top,right,top)
+        end
+        edge(left,top,left,base); edge(right,top,right,base)
+        previousLeft,previousRight,bottom=left,right,base
+    end
+    local top=v.paperHeader and -H.wrapperHeaderHeight or 0
+    if layout.rows then
+        local margin=v.showArtwork and .17 or (1-layout.rows[1].first.w)/2
+        for i,row in ipairs(layout.rows) do
+            local first,last=row.first,row.last
+            local gutter=(1-first.w)/2
+            local seam=first.x-gutter
+            local left=v.wrappedLeft and .021 or v.joinLeft and seam or first.x-margin
+            local right=v.wrappedRight and layout.wrapWidth-.021
+                or v.joinRight and seam+layout.dockPitch or last.x+last.w+margin
+            if i==1 and not v.paperHeader then top=first.y-margin end
+            local nextRow=layout.rows[i+1]
+            local base=nextRow and nextRow.first.y-gutter or last.y+last.h+margin
+            band(left,right,top,base)
+            top=base
+        end
+    else
+        local left=v.wrappedLeft and -H.samplerCuff or 0
+        local right=layout.width+(v.wrappedRight and H.samplerCuff or 0)
+        band(left,right,top,layout.height)
+    end
+    edge(previousLeft,bottom,previousRight,bottom)
+    for i=count+1,#strokes do
+        strokes[i].shadow:Hide(); strokes[i].ink:Hide()
+    end
+    frame.dirty=false
+end
+
 function H.paintBarEnds(art,palette)
     placeWrapperHeader(art,palette)
+    if art.barOutline then
+        art.barOutline.dirty=true
+        if art.barOutline:IsShown() then placeBarOutline(art) end
+    end
     placeFoilRoll(art)
     local sampler=art.layoutID=="tartarus"
     local name=ui.media..palette.artwork..artFiles[art.layoutID].."Ends"..(sampler and ".blp" or "")
@@ -1181,8 +1271,8 @@ function H.setBarJoins(art,left,right)
 end
 function H.deviceArt(deck,art,layout,units,settings)
     art.deck,art.layout,art.layoutID,art.units=deck,layout,H.db.layout,units
-    art.showArtwork=H.db.artwork
-    art.artworkMode=H.barArtworkMode()
+    art.showArtwork=H.hasChocolateArtwork()
+    art.artworkMode=H.db.barArtwork
     if layout.family=="keyboard" then
         local size=1.1
         region(art.leftStamp,deck,.62-size/2,layout.height-.621-size/2,size,size,units)
@@ -1294,6 +1384,10 @@ local function makeView()
     v.rail = texture(header,"BACKGROUND","rail")
     v.title = font(header,12,"LEFT",8,0)
     v.title:SetJustifyH("LEFT"); v.title:SetWordWrap(false)
+    v.barOutline=CreateFrame("Frame",nil,deck)
+    v.barOutline:SetAllPoints(deck); v.barOutline:EnableMouse(false)
+    v.barOutline:SetFrameLevel(deck:GetFrameLevel()+8)
+    v.barOutline.strokes={}; v.barOutline:Hide()
     v.foilStop=CreateFrame("Frame",nil,deck)
     v.foilStop:EnableMouse(false)
     v.foilStop:SetFrameLevel(deck:GetFrameLevel()+9); v.foilStop:SetSize(17,22)
@@ -1320,11 +1414,11 @@ local function makeView()
         return true
     end
     ui.help(gear,"ChocolateBars settings",function()
-        if onlySettingsButton() then return "Open Shared defaults for all your bars in Blizzard AddOn Settings outside combat." end
+        if v.isThumb or onlySettingsButton() then return "Open Global for all your bars in Blizzard AddOn Settings outside combat." end
         return "Open settings for this bar or its snapped group outside combat. The gear selects the active layer if it belongs to this group."
     end)
     gear:SetScript("OnClick",function()
-        if v.isThumb or onlySettingsButton() then H.openSharedDefaults(); return end
+        if v.isThumb or onlySettingsButton() then H.openGlobalSettings(); return end
         local layer=H.layerNow()
         local member=v
         while member and member.displayLayer~=layer do member=member.leftBar end
@@ -1402,6 +1496,9 @@ local function paintBarFocus(v,layer,captionChanged)
         v.activeCaption=active
         styleCaption(v)
     end
+    local outline=v.multipleBars and active and H.live.barOutline and not hudPeeling
+    if outline and v.barOutline.dirty then placeBarOutline(v) end
+    v.barOutline:SetShown(not not outline)
     paintViewOpacity(v,active)
     return active
 end
@@ -1534,7 +1631,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
             v.tiles[i]=b
         end
         b.widget=v
-        b.baked=H.db.artwork
+        b.baked=H.hasChocolateArtwork()
         b.pressInput=pressInputs[k.id]; b.wheelUntil=0
         b.displayLayer=nil
         local r=H.live.records[k.id] or {}
@@ -1573,6 +1670,7 @@ function H.refreshHUDPeels(appearanceEdit)
     for _,v in ipairs(views) do H.refreshWrapperPeel(v,appearanceEdit) end
     H.syncSnappedPeels()
 end
+function H.replayBarPreview(preview) H.replayWrapperPeels(preview,views) end
 function H.revealStartupBars(initialLogin) H.playStartupPeels(views,initialLogin) end
 
 function H.hideHUD()
@@ -1584,24 +1682,14 @@ function H.hideHUD()
     wipe(rangeTiles)
     for _,v in ipairs(views) do v.root:Hide() end
 end
--- Snapped decks share a baseline. Reserve room for paper that can appear
--- on any displayed layer before combat locks the positions of the keys.
-local function hudHeadroom(settings)
-    if not H.db.artwork then return H.live.titleBars=="hidden" and 0 or 20 end
-    local height=H.wrapperHeaderHeight*unit
-    if H.live.titleBars~="hidden" then return height end
-    if settings.thumb and H.thumbMode()~="hidden" and H.styleValue("wrapped",settings.thumb) then return height end
-    for layer=1,#H.layers do
-        if H.styleValue("wrapped",H.barForLayer(settings,layer),layer) then return height end
-    end
-    return 0
-end
-function H.refreshWrapperHeadroom()
-    if H.live and H.live.enabled and H.live.titleBars=="hidden"
-        and hudHeadroom(H.viewSettings(H.db.layout))~=H.live.headroom then H.apply() end
+-- Snapped decks share a baseline for the chosen artwork and title style.
+local function hudHeadroom()
+    if H.db.barArtwork=="wrapped" then return H.wrapperHeaderHeight*unit end
+    if H.live.titleBars=="hidden" then return 0 end
+    return H.hasChocolateArtwork() and H.wrapperHeaderHeight*unit or 20
 end
 function H.layoutHUD(layout,settings)
-    H.live.headroom=hudHeadroom(settings)
+    H.live.headroom=hudHeadroom()
     clickFocus=nil
     focusFoilTab(nil)
     local used=0

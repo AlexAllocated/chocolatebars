@@ -24,6 +24,8 @@ function methods:RegisterForDrag(button) writable(self); self.dragButton=button 
 function methods:RegisterForClicks(...) writable(self); self.clicks={...} end
 function methods:CreateMaskTexture() return frame("MaskTexture",nil,self) end
 function methods:AddMaskTexture(mask) assert(mask.parent==self.parent); self.mask=mask end
+function methods:RemoveMaskTexture(mask) assert(self.mask==mask); self.mask=nil end
+function methods:SetDrawLayer(layer,subLevel) self.drawLayer,self.subLevel=layer,subLevel end
 function methods:SetSwipeTexture(path,r,g,b,a) self.swipeTexture=path; self.swipeColor={r,g,b,a} end
 function methods:SetSwipeColor(...) self.swipeColor={...} end
 function methods:SetEdgeColor(...) self.edgeColor={...} end
@@ -85,7 +87,7 @@ end
 function methods:IsShown() return self.shown end
 function methods:SetCooldownFromDurationObject(v) self.duration=v end
 function methods:Clear() self.duration=nil end
-for _,k in ipairs({"SetWordWrap","SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
+for _,k in ipairs({"SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
     "SetStatusBarTexture","SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
     "EnableMouseWheel","SetHighlightTexture","SetClampedToScreen","SetFrameStrata",
     "SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
@@ -108,6 +110,7 @@ function methods:GetAlpha() return self.alpha or 1 end
 function methods:SetJustifyH(align) self.align=align end
 function methods:SetBackdropColor(...) self.backdropColor={...} end
 function methods:SetBackdropBorderColor(...) self.borderColor={...} end
+function methods:SetWordWrap(enabled) self.wordWrap=enabled end
 function methods:GetStringWidth() return #(self.text or "")*6 end
 function methods:SetValue(v) self.value=v; if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self,v) end end
 function methods:GetLeft() return self.left end
@@ -377,5 +380,15 @@ end
 function env.legacyWidgetID(view)
     local id=view.settings.id
     return type(id)=="number" and id or nil
+end
+function env.setArtwork(H,mode)
+    H.db.barArtwork=mode
+    H.changed()
+    H.refreshEditor("style")
+end
+function env.setWrapEnds(H,side)
+    H.db.wrapSide=side
+    H.changed()
+    H.refreshEditor("style")
 end
 return env

@@ -66,12 +66,8 @@ local function rightOverhang(v)
         return v.showArtwork and not (v.rightBar or v.thumbNeighbor) and H.samplerCuff*v.units or 0
     end
     if v.rightBar or not v.showArtwork then return 0 end
-    -- Leave room for a right cuff on any displayed layer before combat locks
-    -- the frame geometry. Modifier changes then only repaint the artwork.
-    for _,layer in ipairs(v.routes) do
-        if H.wrapSide(v.settings,v.layoutID,layer)~="left" then
-            return (v.layout.wrapWidth-v.layout.width)*v.units
-        end
+    if v.wrapped and H.wrapSide()~="left" then
+        return (v.layout.wrapWidth-v.layout.width)*v.units
     end
     return 0
 end

@@ -34,21 +34,21 @@ local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butte
 assert(ui.palette.name==flavors[1] and ui.themeOrder[1]==ui.palette and #ui.themeOrder==#flavors)
 for i,palette in ipairs(ui.themeOrder) do
     assert(palette.name==flavors[i])
-    assert(H.openDB({theme=palette.id},{}).wrapped==true)
-    assert(H.openDB({theme=palette.id,wrapped=false},{}).wrapped==false)
+    assert(H.openDB({theme=palette.id},{}).barArtwork=="wrapped")
+    assert(H.openDB({theme=palette.id,wrapped=false},{}).barArtwork=="unwrapped")
 end
 for _,save in ipairs({{version=1},{theme="chocolate"},{theme="unwrapped"},{theme="classic"},{theme="gruvbox"}}) do
     local wrapped=save.theme==nil or save.theme=="chocolate"
     local action={kind="spell",id=810}
     local char={assignments={keyboard={F={[1]=action}}}}
     local db=H.openDB(save,char)
-    assert(db.theme=="chocolate" and db.wrapped==wrapped and char.assignments.keyboard.F[1]==action)
-    assert(H.openDB(db,char).wrapped==wrapped)
+    assert(db.theme=="chocolate" and (db.barArtwork=="wrapped")==wrapped and char.assignments.keyboard.F[1]==action)
+    assert((H.openDB(db,char).barArtwork=="wrapped")==wrapped)
 end
 env.movementBindings={MOVEFORWARD={"W"}}
 HandCasterDB={inactiveCues={matte=false,foil=false,fade=true}} -- Check each flavor at its original finish.
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
-assert(H.db.theme=="chocolate" and H.db.wrapped)
+assert(H.db.theme=="chocolate" and H.db.barArtwork=="wrapped")
 H.db.layout="ansi"; env.widgetLayout(H,true)
 assert(H.put("F",1,{kind="spell",id=810}) and H.apply())
 local binding=env.overrides.F.target
@@ -57,8 +57,8 @@ H.openEditor("F",1)
 H.openMappingPicker("spell")
 local spellIcon=E.mappingRows[1].icon
 local spellTexture=spellIcon.tex
-click(E.widgetTab); click(E.defaults)
-local flavor,paper=E.styleRows.theme.choice,E.styleRows.wrapped.choice
+click(E.widgetTab); click(E.globalTab)
+local flavor,paper=E.flavorRow.choice,E.bg
 local function tile(view,id)
     for _,key in ipairs(view.tiles) do if key.key.id==id then return key end end
 end
@@ -75,7 +75,8 @@ local activeSnapshot=H.live
 env.combat=true
 
 for i,palette in ipairs(ui.themeOrder) do
-    local previousWrapper=H.db.wrapped
+    local previousWrapper=H.db.barArtwork
+    activeSnapshot=H.live; binding=env.overrides.F.target; env.combat=true
     click(flavor)
     local index=i+1 -- Random on load precedes the fixed flavors.
     local row=E.menuRows[index]
@@ -93,10 +94,10 @@ for i,palette in ipairs(ui.themeOrder) do
     sameColor(E.keyTitle.textColor,palette.accent)
     sameColor(E.choose.caption.textColor,palette.onPrimary)
     sameColor(E.pickerTitle.textColor,palette.ink)
-    assert(H.db.wrapped==previousWrapper)
+    assert(H.db.barArtwork==previousWrapper)
     for _,wrapped in ipairs({false,true,false}) do
-        click(paper); click(E.menuRows[wrapped and 1 or 2])
-        assert(H.db.wrapped==wrapped and H.db.theme==palette.id and paper.caption:GetText()==(wrapped and "Wrapped" or "Unwrapped"))
+        env.combat=false; click(E.globalTab); click(paper); click(E.menuRows[wrapped and 1 or 4])
+        assert((H.db.barArtwork=="wrapped")==wrapped and H.db.theme==palette.id and paper.caption:GetText()==(wrapped and "Left wrapped" or "Unwrapped"))
         local art=ui.media..(wrapped and palette.artwork or palette.bare)
         local labelArt=ui.media..palette.artwork.."WrapperLabel"
         assert(E.previewCaption:IsShown()==wrapped)
@@ -135,7 +136,7 @@ for i,palette in ipairs(ui.themeOrder) do
                 assert(view.title.outline=="" and view.headerPaper.tex==ui.media..palette.artwork.."WrapperHeaderEnds")
             end
         end
-        assert(held.depressed and held.pressedCap:IsShown() and H.live==activeSnapshot and env.overrides.F.target==binding and not H.pending)
+        assert(held.depressed and held.pressedCap:IsShown() and env.overrides.F.target==binding and not H.pending)
     end
     -- Held keys can change flavor during combat. Check both states and the
     -- layers that would otherwise paint an opaque square over the bevel.
@@ -188,13 +189,13 @@ for i,palette in ipairs(ui.themeOrder) do
 end
 env.combat=false
 click(flavor); click(E.menuRows[2])
-click(E.device)
+click(E.globalTab); click(E.device)
 assert(not E.menuRows[2].swatches.accent:IsShown())
 assert(E.menuBox:GetWidth()==218 and E.menuRows[2].point[2]==4 and E.menuRows[2].point[3]==-31)
 assert(not E.menuRows[#flavors]:IsShown())
 click(E.menuRows[4])
 assert(H.db.layout=="tartarus" and ui.palette==ui.themes.chocolate)
-click(E.generalTab); click(E.bg); click(E.menuRows[2]); click(E.controlTab)
+click(E.globalTab); click(E.bg); click(E.menuRows[5]); click(E.controlTab)
 H.openEditor("WC",1)
 assert(H.assignAbility("WC",1,{kind="spell",id=810}))
 H.refreshEditor()
@@ -223,29 +224,24 @@ for _,palette in ipairs(ui.themeOrder) do
         assert(control.pressedCap.tex==ui.media..palette.artwork..cap.."Down"..ext)
     end
     assert(first.cap.tex==ui.media..palette.artwork..firstCap)
-    for _,wrapped in ipairs({true,false}) do
-        H.db.wrapped=wrapped; H.selectTheme(palette.id)
-        assert(first.cap.tex==ui.media..palette.artwork..firstCap)
-    end
 end
-H.db.artwork=true
 for _,palette in ipairs(ui.themeOrder) do
     for _,wrapped in ipairs({false,true}) do
-        H.db.wrapped=wrapped; H.selectTheme(palette.id)
+        H.db.barArtwork=wrapped and "wrapped" or "unwrapped"; H.selectTheme(palette.id)
         local prefix=ui.media..(wrapped and palette.artwork or palette.bare)
         for layout,name in pairs({ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="Sampler"}) do
             H.db.layout=layout
             assert(H.apply()); H.refreshEditor()
-            local body=layout=="right" and ui.media..palette.bare or prefix
+            local body=prefix
             local ext=layout=="tartarus" and ".blp" or ""
             assert(views[1].shell.tex==body..name..ext and E.art.shell.tex==body..name..ext)
-            assert(not not views[1].wrappedRight==(layout=="right" and wrapped))
+            assert(not views[1].wrappedRight and views[1].wrappedLeft==wrapped)
             assert(views[1].tiles[1].pressedCap.tex==body..name.."Down"..ext)
         end
         local saved=CopyTable(H.db)
         H.selectTheme("chocolate")
         local restored=H.openDB(saved,{})
-        assert(restored.theme==palette.id and restored.wrapped==wrapped and ui.palette==palette)
+        assert(restored.theme==palette.id and (restored.barArtwork=="wrapped")==wrapped and ui.palette==palette)
     end
 end
 print("Passed twenty-four chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")

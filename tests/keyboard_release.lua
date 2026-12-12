@@ -44,15 +44,15 @@ local function choose(button,id)
     click(option)
     assert(H.db.layout==id and H.live.layout==H.layouts[id])
 end
-click(E.widgetTab); choose(E.device,"left"); checkBottomCenter()
-click(E.generalTab)
+click(E.globalTab); choose(E.device,"left"); checkBottomCenter()
+click(E.globalTab)
 assert(E.palm==nil)
-click(E.widgetTab); choose(E.device,"right"); checkBottomCenter()
+click(E.globalTab); choose(E.device,"right"); checkBottomCenter()
 -- Each wrapped right cuff continues the stripe phase of its keyboard.
 H.selectTheme("peppermintbark")
 for _,id in ipairs({"ansi","left","right"}) do
     H.db.layout=id
-    H.viewSettings(id).widgets[1].wrapSide="both"
+    H.db.wrapSide="both"
     assert(H.apply())
     for bar in pairs(H.editMode.handles) do
         if bar.root:IsShown() then
@@ -79,7 +79,7 @@ assert(account.layout=="tartarus" and H.live.layout==H.layouts.tartarus)
 assert(not env.overrides.F and env.overrides["1"] and not env.overrides.F9 and not env.overrides.MOUSEWHEELUP)
 assert(account.inputs.tartarus==padInputs and char.assignments.tartarus==padActions)
 assert(char.scopes["spec:99"].tartarus.K1[1].id==812)
-assert(account.artwork==false and account.palm==nil and account.positions==positions)
+assert(account.barArtwork=="keycaps" and account.palm==nil and account.positions==positions)
 local savedBars=account.views.tartarus
 assert(savedBars.widgets[1].scale==.85 and savedBars.widgets[2].scale==.72)
 for _,id in ipairs(H.layoutOrder) do

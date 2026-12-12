@@ -9,6 +9,22 @@ MEDIA = Path(__file__).resolve().parents[1] / "Media"
 INK = "#080808"  # Dark keyline under the neutral art that WoW tints per layer.
 
 
+def mold_silhouette(faces, size):
+    mask = Image.new("L", (size, size))
+    draw = ImageDraw.Draw(mask)
+    for face in faces:
+        draw.polygon([(round(x*(size-1)), round(y*(size-1))) for x,y in face], fill=255)
+    return mask
+
+
+def slot_mask(faces):
+    # Whole-key coordinates retain the cap's bevel and exclude the surrounding deck.
+    alpha = mold_silhouette(faces, 384).resize((128, 128), Image.Resampling.LANCZOS)
+    image = Image.new("RGBA", alpha.size, "white")
+    image.putalpha(alpha.point(lambda a: 0 if a < 4 else a))
+    return image
+
+
 def rim_atlas(poses):
     # Two rows (released and held), with five cells per row in
     # use. All cues use the same measured silhouette in key coordinates.
@@ -16,10 +32,7 @@ def rim_atlas(poses):
     size = cell * 3
     atlas = Image.new("RGBA", (8 * cell, 2 * cell))
     for row, faces in enumerate(poses):
-        mask = Image.new("L", (size, size))
-        draw = ImageDraw.Draw(mask)
-        for face in faces:
-            draw.polygon([(round(x*(size-1)), round(y*(size-1))) for x,y in face], fill=255)
+        mask = mold_silhouette(faces, size)
         # Pad the cell before measuring distance so a flat side touching a
         # cell boundary gets precisely the same stroke as a diagonal bevel.
         stride = size + 2
@@ -84,4 +97,6 @@ def marks():
 def bake(outlines):
     for flavor, poses in outlines.items():
         rim_atlas(poses).save(MEDIA / (flavor + "KeyRims.tga"))
+        for pose, faces in zip(("", "Down"), poses):
+            slot_mask(faces).save(MEDIA / (flavor + "SlotMask" + pose + ".tga"))
     marks().save(MEDIA / "CombatMarks.tga")

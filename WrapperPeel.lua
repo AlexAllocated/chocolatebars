@@ -50,6 +50,117 @@ function H.setFoilOpacity(v,alpha)
     end
 end
 
+local function smoothTexture(texture)
+    if texture.SetSnapToPixelGrid then
+        texture:SetSnapToPixelGrid(false)
+        texture:SetTexelSnappingBias(0)
+    end
+end
+
+-- The wrapper draws above the buttons. Its chocolate backing draws directly
+-- on the deck below them, so casting, legends and cooldowns never travel.
+local backingCells={ansi={0,0},left={.5,0},right={0,.5},tartarus={.5,.5}}
+
+local function prepareBacking(v,p)
+    local backing=v.breakBacking or {deck=v.deck,parts={}}
+    v.breakBacking=backing
+    local layout,u,palette=v.layout,v.units,H.ui.paletteFor(v.deck)
+    local sampler=layout.family=="tartarus"
+    local fullWidth=sampler and H.layouts.tartarus.width or layout.width
+    local maskPath=media.."Break"..(sampler and "Sampler" or "Keyboard")
+    local keepCaps=v.artworkMode=="keycaps"
+    local moldPath=media..palette.bare..H.deviceArtFiles[v.layoutID]..(sampler and ".blp" or "")
+    local path=keepCaps and (media..palette.artwork.."BreakBacking.blp") or moldPath
+    local cell=backingCells[v.layoutID]
+    backing.owner,backing.flavor,backing.split,backing.units=p,palette.artwork,false,u
+    local used=0
+    local function section(x,width,atlasX)
+        local l,r=atlasX/fullWidth,(atlasX+width)/fullWidth
+        for side=1,2 do
+            used=used+1
+            local part=backing.parts[used]
+            if not part then
+                local face=v.deck:CreateTexture(nil,"ARTWORK",nil,-2)
+                local mask=v.deck:CreateMaskTexture()
+                mask:SetAllPoints(face)
+                face:AddMaskTexture(mask)
+                smoothTexture(face); smoothTexture(mask)
+                part={face=face,mask=mask,side=side}
+                if side==1 then
+                    -- Draw the ordinary, unmasked mold under the paper from its first
+                    -- frame. The cut pieces take its place only when the chocolate snaps.
+                    part.intact=v.deck:CreateTexture(nil,"ARTWORK",nil,-1)
+                    smoothTexture(part.intact)
+                end
+                backing.parts[used]=part
+            end
+            part.x,part.l,part.r=x*u,l,r
+            local face,mask=part.face,part.mask
+            face:SetTexture(path)
+            if keepCaps then face:SetTexCoord(cell[1]+l*.5,cell[1]+r*.5,cell[2],cell[2]+.5)
+            else face:SetTexCoord(l,r,0,1) end
+            mask:SetTexture(maskPath..(side==1 and "Top" or "Bottom"),"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+            mask:SetTexCoord(l,r,0,1)
+            if part.intact then
+                part.intact:SetTexture(moldPath)
+                part.intact:SetTexCoord(l,r,0,1)
+                part.intact:SetSize(width*u,layout.height*u)
+                part.intact:SetPoint("TOPLEFT",v.deck,"TOPLEFT",part.x,0)
+                part.intact:Show()
+            end
+            face:SetSize(width*u,layout.height*u)
+            face:SetPoint("TOPLEFT",v.deck,"TOPLEFT",part.x,0)
+            face:SetAlpha(0)
+            face:Show()
+        end
+    end
+    if layout.atlasCut then
+        section(0,layout.atlasCut,0)
+        section(layout.atlasCut,layout.width-layout.atlasCut,layout.atlasCut+layout.atlasSkip)
+    else
+        section(0,layout.width,layout.atlasOffset or 0)
+    end
+    backing.used=used
+    return backing
+end
+
+local function moveBacking(backing,p,split,travel,alpha)
+    if not backing or backing.owner~=p then return end
+    local u=backing.units
+    for i=1,backing.used do
+        local part=backing.parts[i]
+        local top=part.side==1
+        if part.intact and not backing.split then part.intact:Hide() end
+        local dx=(top and -1 or 1)*u*(split*.12+travel*1.7)
+        local dy=u*((top and .08 or -.16)*split-(top and .85 or 1.4)*travel)
+        part.face:SetPoint("TOPLEFT",backing.deck,"TOPLEFT",part.x+dx,dy)
+        part.face:SetAlpha(alpha)
+    end
+    backing.split=true
+end
+
+local function clearBacking(backing,p)
+    if not backing or backing.owner~=p then return end
+    for i=1,backing.used do
+        local part=backing.parts[i]
+        if part.intact then part.intact:Hide(); part.intact:SetTexture(nil) end
+        part.face:Hide()
+        part.face:SetTexture(nil)
+        part.mask:SetTexture(nil)
+    end
+    backing.owner=nil
+end
+
+local function backingReady(backing,p)
+    if not backing or backing.owner~=p then return true end
+    for i=1,backing.used do
+        local part=backing.parts[i]
+        if part.intact and not part.intact:IsObjectLoaded() then return false end
+        if not part.face:IsObjectLoaded() or part.mask.IsObjectLoaded and not part.mask:IsObjectLoaded() then return false end
+    end
+    return true
+end
+
 local function releaseThumb(p)
     local thumb=p.sheetThumb
     if thumb and thumb.coveredRefill==p then
@@ -78,6 +189,8 @@ local function finish(v)
         if peel.run.breakHandle then H.stopBarSound("fracture",peel.run.breakHandle) end
         runs[peel.run]=nil
     end
+    clearBacking(peel.backing,peel)
+    clearBacking(peel.thumbBacking,peel)
     peel.frame:Hide()
     if peel.lid then
         samplerHeaderPose(v,peel,0)
@@ -135,23 +248,16 @@ function H.clearWrapperPeel(v)
 end
 
 local function blocked(v,appearanceEdit)
-    return not H.db.wrapperAnimations or InCombatLockdown()
+    return (not H.db.wrapperAnimations and appearanceEdit~="replay") or InCombatLockdown()
         or (not appearanceEdit and not (v and v.isSettingsPreview) and (H.arranging or H.editMode.active))
 end
 
 local function valid(v)
     local p=v.peeling
     return v.root:IsVisible() and not blocked(v,p.appearanceEdit) and p.bar==v.settings and p.geometry==revealGeometry(v) and p.removing==(not v.paperHeader)
-        and p.layout==v.layout
+        and p.layout==v.layout and p.artworkMode==v.artworkMode
         and p.leftBar==v.leftBar and p.rightBar==v.rightBar and p.thumbNeighbor==v.thumbNeighbor
         and p.flavor==H.ui.paletteFor(v.deck).artwork
-end
-
-local function smoothTexture(texture)
-    if texture.SetSnapToPixelGrid then
-        texture:SetSnapToPixelGrid(false)
-        texture:SetTexelSnappingBias(0)
-    end
 end
 
 -- Draw the visible pieces directly from the full-resolution print. Each piece
@@ -323,6 +429,10 @@ end
 local function samplerSheet(first,last,count,level)
     local thumb=last.thumbNeighbor
     local owner=first.peeling
+    local lastPeel=last.peeling
+    if thumb and lastPeel.thumbBacking and lastPeel.thumbBacking.flavor~=H.ui.paletteFor(thumb.deck).artwork then
+        lastPeel.thumbBacking=prepareBacking(thumb,lastPeel)
+    end
     local left=owner.geometry:sub(-2,-2)
     local right=last.peeling.geometry:sub(-1)
     if thumb then
@@ -502,6 +612,7 @@ end
 
 local function loaded(v)
     local p=v.peeling
+    if not backingReady(p.backing,p) or not backingReady(p.thumbBacking,p) then return false end
     if p.stock then
         for _,region in ipairs(p.stock.textures) do
             if region:IsShown() and not region:IsObjectLoaded() then return false end
@@ -529,7 +640,8 @@ local function withdraw(v,elapsed)
     local stock=p.stock
     H.releaseUnwrapCaption(v)
     local split=math.min(elapsed/.14,1)
-    local gap=(1-(1-split)^3)*.26*v.units
+    split=1-(1-split)^3
+    local gap=split*.26*v.units
     local pull=math.min(1,math.max(0,(elapsed-.16)/(withdrawTime-.16)))
     local travel=pull*(.45+.55*pull)
     local outward=gap+2.25*v.units*travel
@@ -538,7 +650,10 @@ local function withdraw(v,elapsed)
     stock.deck:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,outward)
     local down=gap+travel*(p.frame:GetHeight()+v.units*.3)
     p.frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,(p.lid and 0 or H.wrapperHeaderHeight*v.units)-down)
-    p.frame:SetAlpha(1-pull*pull*(3-2*pull))
+    local alpha=1-pull*pull*(3-2*pull)
+    p.frame:SetAlpha(alpha)
+    moveBacking(p.backing,p,split,travel,alpha)
+    moveBacking(p.thumbBacking,p,split,travel,alpha)
 end
 
 local function step(run,delta)
@@ -685,8 +800,14 @@ local function begin(v,geometry,run,appearanceEdit)
         paperU=geometry:sub(-2,-2)=="J" and .5 or 0,paperV=geometry:sub(-1)=="J" and .5 or 0,
         inkPath=media..flavor.."Cover"..coverEdition[v.layoutID]..".blp",
         geometry=geometry,removing=not v.paperHeader,layout=v.layout,appearanceEdit=appearanceEdit,
-        bar=v.settings,flavor=flavor,leftBar=v.leftBar,rightBar=v.rightBar,thumbNeighbor=v.thumbNeighbor}
-    if v.peeling.removing then H.prepareUnwrapStock(v,v.peeling) end
+        bar=v.settings,flavor=flavor,artworkMode=v.artworkMode,leftBar=v.leftBar,rightBar=v.rightBar,thumbNeighbor=v.thumbNeighbor}
+    if v.peeling.removing then
+        H.prepareUnwrapStock(v,v.peeling)
+        if not v.showArtwork then
+            v.peeling.backing=prepareBacking(v,v.peeling)
+            if v.thumbNeighbor then v.peeling.thumbBacking=prepareBacking(v.thumbNeighbor,v.peeling) end
+        end
+    end
     if not sampler then
         local originalLeft,originalRight=H.foilSpan(v,true)
         local actualLeft,actualRight=H.foilSpan(v,false)
@@ -723,7 +844,8 @@ local function prepare(_,delta)
     if settled<(loadingScreen==false and .05 or .30) then return end
     local run={views={},elapsed=0,wait=0,hold=startupHold}
     for _,v in ipairs(pending) do
-        if v.root:IsVisible() then
+        -- A manual replay may already have claimed this bar during login.
+        if v.root:IsVisible() and not v.peeling then
             local geometry=revealGeometry(v)
             if geometry then begin(v,geometry,run) end
         end
@@ -750,7 +872,7 @@ end
 -- driver tick. Present them together once their textures have streamed in.
 local function changeRun()
     for run in pairs(runs) do
-        if not run.hold and run.wait==0 then return run end
+        if not run.manual and not run.hold and run.wait==0 then return run end
     end
     return {views={},elapsed=0,wait=0}
 end
@@ -785,6 +907,30 @@ function H.syncSnappedPeels()
         end
     end
     for run in pairs(runs) do layoutPrints(run) end
+end
+
+function H.replayWrapperPeels(preview,views)
+    if not preview.root:IsVisible() or loadingScreen or blocked(preview,"replay") then return end
+    -- Use one clock and one set of sounds, even when the HUD has several flavors.
+    local run={views={},elapsed=0,wait=0,manual=true}
+    local function restart(view)
+        local geometry=revealGeometry(view)
+        if not geometry then return end -- Attached thumbs are covered by their refill.
+        finish(view)
+        begin(view,geometry,run,"replay")
+    end
+    restart(preview)
+    for _,view in ipairs(views) do
+        if view.root:IsVisible() and (not preview.settings or view.settings==preview.settings) then
+            restart(view)
+            if preview.settings and view.peeling then
+                extendPeel(view,"leftBar",view.peeling)
+                extendPeel(view,"rightBar",view.peeling)
+            end
+        end
+    end
+    layoutPrints(run)
+    if not pending then driver:SetScript("OnUpdate",advance) end
 end
 
 function H.refreshWrapperPeel(v,appearanceEdit)

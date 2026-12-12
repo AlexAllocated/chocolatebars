@@ -65,7 +65,7 @@ local env,H=login({layout="left"},true)
 local group=H.viewSettings("left")
 local second=H.addWidget("left")
 H.toggleWidgetLayer(group,second,2)
-H.setStyle("wrapSide",second,nil,"right")
+env.setWrapEnds(H,"both")
 assert(H.apply())
 local base,shift=view(H,group.widgets[1]),view(H,second)
 local place=H.viewPosition(shift)
@@ -135,7 +135,7 @@ assert(not base.peeling and not shift.peeling and not tick.scripts.OnUpdate)
 
 -- Shared settings repaint both inheriting bars together. A later bar override
 -- gets a fresh peel without rewinding its already-moving neighbor.
-H.setStyle("theme",nil,nil,"ruby")
+H.setFlavor(nil,nil,"ruby")
 a,b=assert(base.peeling),assert(shift.peeling)
 assert(a.flavor=="Ruby" and b.flavor=="Ruby" and a.run==b.run)
 update(tick,.05,23)
@@ -143,28 +143,28 @@ assert(b.index==0 and a.index==0 and #env.sounds==1,"theme changes also hold the
 update(tick,.05,9)
 local earlier=b.index
 assert(earlier>0 and #env.sounds==2)
-H.setStyle("theme",base.settings,nil,"mint")
+H.setFlavor(base.settings,nil,"mint")
 assert(base.peeling.flavor=="MintChocolate" and base.peeling.index==0)
 assert(shift.peeling==b and b.index==earlier and base.peeling.frame==frame)
-H.setStyle("theme",nil,nil,"ruby")
+H.setFlavor(nil,nil,"ruby")
 assert(shift.peeling==b)
 update(tick,.1,32)
-H.setStyle("theme",nil,nil,"dark")
+H.setFlavor(nil,nil,"dark")
 assert(not base.peeling and shift.peeling.flavor=="DarkChocolate")
-H.setStyle("theme",base.settings,nil,nil)
+H.setFlavor(base.settings,nil,nil)
 assert(base.peeling.flavor=="DarkChocolate")
-H.setStyle("wrapped",base.settings,nil,false)
+env.setArtwork(H,"unwrapped")
 assert(base.peeling and base.peeling.removing and base.peeling.geometry=="LeftWJ")
-H.setStyle("theme",base.settings,nil,"ruby")
+H.setFlavor(base.settings,nil,"ruby")
 assert(base.peeling.removing and base.peeling.flavor=="Ruby" and not base.rollBody:IsShown())
 
 env,H=login({layout="right",layerThemes={[2]="mint"}})
 base=view(H,H.viewSettings("right").widgets[1])
 enter(env)
-assert(base.peeling.geometry=="RightOW")
+assert(base.peeling.geometry=="RightWO")
 env.mods=1;env.event("MODIFIER_STATE_CHANGED")
 local mint=assert(base.peeling)
-assert(mint.flavor=="MintChocolate" and mint.geometry=="RightOW" and mint.index==0)
+assert(mint.flavor=="MintChocolate" and mint.geometry=="RightWO" and mint.index==0)
 env.event("MODIFIER_STATE_CHANGED");assert(base.peeling==mint)
 env.mods=0;env.event("MODIFIER_STATE_CHANGED")
 assert(base.peeling.flavor=="Chocolate" and base.peeling.frame==mint.frame and base.peeling.index==0)
@@ -177,28 +177,93 @@ assert(not base.peeling and base.rollBody:IsShown())
 env.combat=false;env.event("PLAYER_REGEN_ENABLED");assert(not base.peeling)
 env.mods=0;env.event("MODIFIER_STATE_CHANGED");assert(base.peeling.flavor=="Chocolate")
 
--- Artwork chooses what remains after the reveal. A bare style opens the
--- full temporary wrapper even if the stored wrapper preference is Wrapped.
+-- Check the actual deck regions and the live button anchors through fracture.
+local function checkBacking(v,p,thumb)
+    local board=assert(thumb and p.thumbBacking or p.backing)
+    local path=v.artworkMode=="keycaps" and "BreakBacking.blp" or v.layout.family=="tartarus" and "Sampler.blp" or "TypingKeys"
+    assert(board.owner==p and board.deck==v.deck and board.used==(v.layout.atlasCut and 4 or 2))
+    for i=1,board.used do
+        local part=board.parts[i]
+        assert(part.face.parent==v.deck and part.face.drawLayer=="ARTWORK" and part.face.sublevel<0)
+        assert(part.face:IsVisible() and part.face.tex:find(path,1,true))
+        assert(part.mask.allPoints==part.face and part.face.mask==part.mask)
+        assert(part.face.point[4]==part.x and part.face.point[5]==0)
+        assert(part.face:GetAlpha()==0)
+        if part.side==1 then
+            local intact=part.intact
+            assert(intact and intact.parent==v.deck and intact:IsVisible() and intact:GetEffectiveAlpha()>0)
+            assert(not intact.mask and intact.sublevel>part.face.sublevel)
+            local palette=H.ui.paletteFor(v.deck)
+            assert(intact.tex:find(palette.bare..H.deviceArtFiles[v.layoutID],1,true))
+            assert(intact.texCoord[1]==part.l and intact.texCoord[2]==part.r)
+            assert(intact.point[4]==part.x and intact.point[5]==0)
+        end
+    end
+    return board
+end
+
+local function checkBreak(board)
+    assert(board.split)
+    for i=1,board.used do
+        local part=board.parts[i]
+        assert((part.face.point[4]-part.x)*(part.side==1 and -1 or 1)>0 and part.face.point[5]<0)
+        assert(part.face:GetAlpha()>0 and part.face:GetAlpha()<1)
+        assert(not part.intact or not part.intact:IsVisible())
+        assert(part.mask.texCoord[1]==part.l and part.mask.texCoord[2]==part.r)
+    end
+end
+
+local function checkGone(board)
+    assert(not board.owner)
+    for _,part in ipairs(board.parts) do
+        assert(not part.face:IsShown() and not part.face.tex and not part.mask.tex)
+        assert(not part.intact or not part.intact:IsShown() and not part.intact.tex)
+    end
+end
+
+-- Each bare style begins with intact stock. Legacy wrapper preferences cannot leave paper behind.
 for _,mode in ipairs({"keycaps","outlined","actions"}) do
+  for _,wrapped in ipairs({true,false}) do
     local bare=mode~="keycaps" and mode or nil
-    env,H=login({layout="left",artwork=false,bareKeyStyle=bare,wrapped=true,hudOpacity=.65,layerThemes={[2]="mint"}})
+    env,H=login({layout="left",artwork=false,bareKeyStyle=bare,wrapped=wrapped,hudOpacity=.65,layerThemes={[2]="mint"}})
     base=view(H,H.viewSettings("left").widgets[1])
-    tick=assert(enter(env),mode.." should unwrap on login")
+    env.event("PLAYER_ENTERING_WORLD",false,true)
+    tick=assert(driver(env),mode.." should unwrap on login")
+    repeat update(tick,.05) until base.peeling
     local p=assert(base.peeling)
-    assert(p.removing and p.geometry=="LeftWW" and p.stock.headerPaper:IsVisible())
+    assert(p.removing and p.geometry=="LeftWW")
+    assert((p.stock or base).headerPaper:IsVisible())
     assert(base.tiles[1].bareKeyStyle==bare and base.root:GetAlpha()==1)
-    update(tick,.1,19);assert(p.index>0 and #env.sounds==1)
-    update(tick,.1,25)
+    local board=checkBacking(base,p)
+    local tile=base.tiles[1]
+    local buttonPoint,facePoint=tile.point,tile.face.point
+    board.parts[1].mask.loading=true
+    update(tick,.1,3);assert(not p.run.ready and p.index==0)
+    board.parts[1].mask.loading=false
+    for _,phase in ipairs({1,12,24,36,46}) do
+        while p.index<phase do update(tick,.02) end
+        assert(p.index<47 and not board.split and #env.sounds==1)
+        assert(checkBacking(base,p)==board)
+    end
+    while not p.run.fractured do update(tick,.05) end
+    update(tick,.05,8);checkBreak(board)
+    assert(tile.point==buttonPoint and tile.face.point==facePoint and tile:IsVisible())
+    assert(tile.cap:IsVisible()==(mode=="keycaps"))
+    update(tick,.1,6);checkGone(board)
     assert(p.run.fractured and #env.sounds==2 and not base.peeling and not p.frame:IsVisible())
     assert(not base.shell:IsVisible() and not base.headerPaper:IsVisible() and not base.rollBody:IsVisible())
-    assert(base.root:GetAlpha()==.65 and H.db.wrapped)
+    assert(not base.cutLeft:IsVisible() and not base.endRight:IsVisible() and not base.leftStamp:IsVisible())
+    assert(base.root:GetAlpha()==.65 and H.db.barArtwork==mode)
     local empty=H.hudAnchor("X",1)
     assert(not empty.hasKeyContent and empty.cap:IsVisible()==(mode=="keycaps"))
     assert((empty.slotRim and empty.slotRim:IsVisible() or false)==(mode=="outlined"))
     env.mods=1;env.event("MODIFIER_STATE_CHANGED")
     assert(base.peeling.removing and base.peeling.flavor=="MintChocolate")
+    assert(checkBacking(base,base.peeling)==board)
     H.setWrapperAnimations(false)
+    checkGone(board)
     assert(not base.peeling and not driver(env) and base.root:GetAlpha()==.65)
+  end
 end
 for _,config in ipairs({{artwork=false,wrapperAnimations=false},{enabled=false},{wrapperAnimations=false}}) do
     env,H=login(config);enter(env)
@@ -235,7 +300,7 @@ update(tick,.1,18)
 assert(base.peeling.index>0 and #env.sounds==0)
 H.setWrapperAnimations(false)
 assert(not base.peeling and not driver(env) and base.rollBody:IsShown() and base.rollBody:GetAlpha()>0)
-H.setStyle("theme",nil,nil,"ruby")
+H.setFlavor(nil,nil,"ruby")
 assert(not base.peeling and #env.sounds==0)
 local settings=CopyTable(H.db)
 env,H=login(settings);enter(env);base=view(H,H.viewSettings("ansi").widgets[1])
@@ -243,7 +308,7 @@ assert(not base.peeling and not H.db.soundEffects and not H.db.wrapperAnimations
 assert(H.db.tearVolume==.25 and H.tearSliderValue()==.5 and H.db.breakVolume==.7)
 H.setBarSounds(true);H.setWrapperAnimations(true);H.refreshHUDPeels()
 assert(not base.peeling and #env.sounds==0)
-H.setStyle("theme",nil,nil,"mint");tick=assert(driver(env));update(tick,.1,16)
+H.setFlavor(nil,nil,"mint");tick=assert(driver(env));update(tick,.1,16)
 assert(base.peeling.index>0 and #env.sounds==1 and env.sounds[1].path==H.ui.media.."WrapperTear-Paper01-V25.ogg")
 H.setBarSounds(false);assert(env.sounds[1].stopFade and base.peeling)
 env,H=login({});env.event("PLAYER_ENTERING_WORLD",false,true)
@@ -255,24 +320,41 @@ base=view(H,H.viewSettings("left").widgets[1])
 H.openEditor();local E=H.editor
 local function click(b) b.scripts.OnClick(b) end
 local function chooseStyle(field,label)
-    click(E.styleRows[field].choice)
+    if field~="theme" and E.tab~="global" then click(E.globalTab) end
+    local control=field=="artwork" and E.bg or E.flavorRow.choice
+    assert(control:IsVisible())
+    click(control)
     for _,row in ipairs(E.menuRows) do
         if row:IsVisible() and row.caption:GetText()==label then click(row);return end
     end
     error(label)
 end
-click(E.defaults)
+click(E.globalTab)
 local preview=E.previewArt
 assert(not preview.peeling)
+do
+    local replay=E.previewReplay
+    assert(replay:IsVisible() and replay:GetParent()==E.previewBox and replay.point[1]=="BOTTOMRIGHT")
+    click(replay)
+    local first=assert(preview.peeling)
+    assert(first.index==0 and first.run==base.peeling.run and replay:GetFrameLevel()>first.frame:GetFrameLevel())
+    update(tick,.1,16); assert(first.index>0)
+    click(replay); assert(preview.peeling.index==0 and preview.peeling.run~=first.run and preview.peeling.run==base.peeling.run)
+end
 chooseStyle("theme","Peppermint Bark")
 assert(preview.peeling.flavor=="PeppermintBark" and preview.peeling.run==base.peeling.run)
 local sounds=#env.sounds
 update(tick,.1,15)
 assert(preview.peeling.index==base.peeling.index and #env.sounds==sounds+1)
 local reveal=preview.peeling;H.refreshEditor();assert(preview.peeling==reveal)
-chooseStyle("wrapSide","Both ends")
+do
+    local hud=base.peeling; assert(hud.index>0)
+    click(E.previewReplay)
+    assert(preview.peeling.run~=hud.run and preview.peeling.index==0 and base.peeling.run==preview.peeling.run and base.peeling.index==0)
+end
+chooseStyle("artwork","Both ends wrapped")
 assert(preview.peeling.geometry=="LeftWW" and preview.peeling.index==0 and preview.peeling.run==base.peeling.run)
-chooseStyle("wrapped","Unwrapped")
+chooseStyle("artwork","Unwrapped")
 assert(preview.peeling.removing and preview.peeling.geometry=="LeftWW" and preview.peeling.run==base.peeling.run)
 local beforeUnwrapSounds=#env.sounds
 while not preview.peeling.run.fractured do update(tick,.03) end
@@ -281,15 +363,27 @@ checkWithdrawal(H,preview); checkWithdrawal(H,base)
 update(tick,.1,6)
 assert(#env.sounds==beforeUnwrapSounds+2 and env.sounds[#env.sounds].path:find("BarBreak",1,true),"HUD and Settings share one tear and one fracture")
 assert(not preview.peeling and not base.peeling and not preview.rollBody:IsShown() and not base.rollBody:IsShown())
-chooseStyle("wrapped","Wrapped")
+chooseStyle("artwork","Both ends wrapped")
 assert(preview.peeling.geometry=="LeftWW" and preview.peeling.run==base.peeling.run)
-chooseStyle("wrapSide","Right end")
+chooseStyle("artwork","Right wrapped")
 assert(preview.peeling.geometry=="LeftOW" and preview.peeling.run==base.peeling.run)
-reveal=preview.peeling;chooseStyle("wrapSide","Right end");assert(preview.peeling==reveal)
-click(E.generalTab);assert(not preview.peeling and base.peeling)
-click(E.peelToggle);assert(not base.peeling)
-click(E.widgetTab);chooseStyle("theme","Milk Chocolate");assert(not preview.peeling and not base.peeling)
-click(E.generalTab);click(E.peelToggle);click(E.widgetTab)
+reveal=preview.peeling;chooseStyle("artwork","Right wrapped");assert(preview.peeling==reveal)
+click(E.controlTab);assert(not preview.peeling and base.peeling)
+click(E.globalTab);click(E.sectionButtons.effects);click(E.peelToggle);assert(not base.peeling)
+click(E.sectionButtons.appearance)
+chooseStyle("theme","Milk Chocolate");assert(not preview.peeling and not base.peeling)
+do
+    chooseStyle("artwork","Actions only")
+    H.setBarSounds(false); local before=#env.sounds
+    click(E.previewReplay); assert(preview.peeling.removing and preview.peeling.backing and base.peeling.backing and preview.peeling.run==base.peeling.run)
+    update(tick,.1,45)
+    assert(not preview.peeling and not H.db.wrapperAnimations and not base.peeling and #env.sounds==before)
+    env.combat=true; click(E.previewReplay); assert(not preview.peeling and not base.peeling and E.notice:find("after combat"))
+    env.combat=false; click(E.previewReplay); assert(preview.peeling and E.notice=="")
+    click(E.controlTab); assert(not preview.peeling and not E.previewReplay:IsVisible())
+    click(E.globalTab); chooseStyle("artwork","Right wrapped"); H.setBarSounds(true)
+end
+click(E.sectionButtons.effects);click(E.peelToggle);click(E.widgetTab)
 click(E.widgetRows[1]);assert(not preview.peeling)
 click(E.styleTarget)
 for _,row in ipairs(E.menuRows) do if row:IsVisible() and row.caption:GetText()=="Shift layer" then click(row);break end end
@@ -298,12 +392,34 @@ base.settings.opacity=.55;H.applyAppearance()
 chooseStyle("theme","Espresso Truffle")
 assert(base.root:GetAlpha()==.55,"a settings-only peel leaves HUD opacity alone")
 assert(preview.peeling.flavor=="Espresso" and not base.peeling,"an inactive layer should animate only in its preview")
-E.panel:Hide();assert(not preview.peeling)
+assert(E.previewReplay:IsVisible())
+click(E.previewReplay); assert(preview.peeling.flavor=="Espresso" and preview.peeling.index==0)
+assert(base.peeling.run==preview.peeling.run and base.peeling.flavor=="Chocolate" and base.displayLayer==1)
+click(E.layoutPage); assert(not E.previewReplay:IsVisible() and not preview.peeling)
+click(E.stylePage); click(E.previewReplay); assert(preview.peeling)
+E.panel:Hide();assert(not preview.peeling and base.peeling)
+update(tick,.1,45); assert(not base.peeling and base.root:GetAlpha()==.55)
+-- Replaying while the login reveal settles must not enroll a HUD frame twice.
+env,H=login({layout="left"})
+base=view(H,H.viewSettings("left").widgets[1])
+base.settings.opacity=.65; H.applyAppearance()
+env.event("PLAYER_ENTERING_WORLD",false,true); tick=assert(driver(env))
+H.openEditor(); E=H.editor; click(E.previewReplay)
+do
+    local run=base.peeling.run
+    update(tick,.05,8); assert(base.peeling.run==run and E.previewArt.peeling.run==run)
+    update(tick,.1,42); assert(not base.peeling and not driver(env) and base.root:GetAlpha()==.65)
+end
+-- A hidden HUD stays hidden while the settings preview still plays.
+click(E.globalTab); click(E.sectionButtons.actions); click(E.enabled)
+click(E.previewReplay); assert(E.previewArt.peeling and not base.peeling and not base.root:IsShown())
+E.panel:Hide(); assert(not E.previewArt.peeling)
 -- Choose the same flavor on different devices using the actual device menu.
 -- The new HUD may require additional pooled frames and a joined or loose thumb.
 env,H=login({layout="left",theme="peppermintbark"})
-tick=enter(env);update(tick,.1,36);H.openEditor();E=H.editor;click(E.defaults)
+tick=enter(env);update(tick,.1,36);H.openEditor();E=H.editor;click(E.globalTab)
 local function chooseDevice(id)
+    click(E.globalTab)
     click(E.device)
     for _,option in ipairs(E.menuRows) do
         if option:IsVisible() and option.caption:GetText()==(id=="tartarus" and "Tartarus V2" or H.layouts[id].name) then click(option);return end
@@ -335,13 +451,15 @@ H.setThumbMode("detached");chooseDevice("left");chooseDevice("tartarus")
 local tartarus=H.viewSettings("tartarus")
 assert(view(H,tartarus.widgets[1]).peeling.lid.tex:match("SamplerLid%.blp$"))
 assert(view(H,tartarus.thumb).peeling.inkPath:match("CoverThumb%.blp$"))
-chooseStyle("wrapped","Unwrapped");chooseDevice("right")
+chooseStyle("artwork","Unwrapped");chooseDevice("right")
 assert(deviceReveal("right","Right").removing)
-H.db.artwork=false; assert(H.apply()); chooseDevice("ansi")
+H.db.barArtwork="keycaps"; assert(H.apply()); chooseDevice("ansi")
 local bareReveal=deviceReveal("ansi","Full")
 assert(bareReveal.removing and E.previewArt.peeling.removing)
+local previewBacking=checkBacking(E.previewArt,E.previewArt.peeling)
 update(tick,.1,45)
 assert(not E.previewArt.peeling and not E.previewArt.shell:IsVisible() and not E.previewArt.rollBody:IsVisible())
+checkGone(previewBacking)
 
 -- WoW composites a clipped subtree at the clip's own level. Its outside
 -- level and the paper inside must both clear every key drawn under the sheet.
@@ -411,13 +529,13 @@ for _,device in ipairs({"left","right","ansi"}) do
     end
     assert(row[4].peeling.geometry:sub(-2)=="JO")
     update(tick,.1,19);assert(#env.sounds==1 and cover.index>0 and row[4].peeling.index==cover.index)
-    H.setStyle("wrapSide",row[4].settings,nil,"right")
+    env.setWrapEnds(H,"right")
     local new=row[4].peeling
     assert(new.geometry:sub(-2)=="JW" and new.groupFirst==row[1] and new.index==0)
     for k=1,4 do assert(row[1].peeling.inkBox[k]==cover.inkBox[k]) end
     update(tick,.1,15)
     local neighbor=row[1].peeling
-    H.setStyle("theme",row[4].settings,nil,"dark")
+    H.setFlavor(row[4].settings,nil,"dark")
     assert(row[1].peeling==neighbor and neighbor.groupLast==row[3] and not row[4].peeling.groupFirst)
     local suffix="Cover"..({ansi="Full",left="Half",right="Right"})[device]..".blp"
     assert(row[4].peeling.inkPath:sub(-#suffix)==suffix)
@@ -427,9 +545,9 @@ for _,device in ipairs({"left","right","ansi"}) do
         assert(p.alpha==v.captionOpacity)
         for k=1,4 do assert(H.peelPaper[p.geometry].ink[k]==H.peelPaper[neighbor.geometry].ink[k]) end
     end
-    H.setStyle("wrapSide",row[4].settings,nil,"left")
+    env.setWrapEnds(H,"left")
     for k=1,4 do assert(H.peelPaper[row[4].peeling.geometry].ink[k]==H.peelPaper[neighbor.geometry].ink[k]) end
-    H.setStyle("theme",row[4].settings,nil,nil)
+    H.setFlavor(row[4].settings,nil,nil)
     for _,v in ipairs(row) do assert(v.peeling.groupLast==row[4] and v.peeling.run==row[1].peeling.run) end
     if device=="left" then
         H.selectTheme("ube")
@@ -456,24 +574,22 @@ for _,device in ipairs({"left","right","ansi"}) do
         assert(not paperOver(first) and paperOver(last) and p.foil:IsVisible())
         coverAboveKeys(v,v.tiles)
     end
-    H.setStyle("wrapped",row[4].settings,nil,false)
-    -- The third bar exposes a different tear when its neighbor becomes bare.
-    -- The two still playing their original reveal continue sharing their print.
-    assert(row[4].peeling.removing and not row[4].peeling.groupFirst)
-    assert(row[1].peeling.groupLast==row[2] and not row[3].peeling)
-    H.setStyle("wrapped",row[4].settings,nil,true)
+    env.setArtwork(H,"unwrapped")
+    for _,v in ipairs(row) do
+        assert(v.peeling.removing and v.peeling.groupFirst==row[1] and v.peeling.groupLast==row[4])
+    end
+    env.setArtwork(H,"wrapped")
     assert(row[4].peeling.groupFirst==row[1])
     H.viewPosition(row[4]).dockTo=nil;H.positionBars();H.refreshHUD(true)
-    H.setStyle("theme",nil,nil,"ruby")
+    H.setFlavor(nil,nil,"ruby")
     assert(row[1].peeling.groupLast==row[3] and not row[4].peeling.groupFirst)
 end
 
--- A bare snapped row still shares its sheet across different saved wrap
--- preferences. Compact Tartarus includes the attached thumb in that sheet.
+-- A bare snapped row shares its sheet, including the attached Tartarus thumb.
 for _,device in ipairs({"right","tartarus"}) do
     env,H=login({layout=device,artwork=false,bareKeyStyle="outlined",wrapped=true,tartarusWheel=false})
     group=H.viewSettings(device); second=H.addWidget(device)
-    H.toggleWidgetLayer(group,second,2); H.setStyle("wrapped",second,nil,false)
+    H.toggleWidgetLayer(group,second,2)
     assert(H.apply())
     base,shift=view(H,group.widgets[1]),view(H,second)
     local pos=H.viewPosition(shift); pos.dockTo,pos.dockSide=base.settings.id,1
@@ -482,17 +598,75 @@ for _,device in ipairs({"right","tartarus"}) do
     a,b=assert(base.peeling),assert(shift.peeling)
     assert(a.removing and b.removing and a.run==b.run and a.groupLast==shift and b.groupFirst==base)
     coverAboveKeys(base,base.tiles)
+    local board=checkBacking(base,a)
+    local nextBoard=checkBacking(shift,b)
+    local thumbBoard
     if device=="tartarus" then
+        thumbBoard=checkBacking(view(H,group.thumb),b,true)
+        local skip=base.layout.atlasSkip
+        assert(board.parts[3].l==(base.layout.atlasCut+skip)/H.layouts.tartarus.width)
+        assert(thumbBoard.parts[1].l==H.thumbPack.atlasOffset/H.layouts.tartarus.width)
         local thumb=view(H,group.thumb)
         assert(a.sheetThumb==thumb and thumb.coveredRefill==a and not thumb.peeling)
-        assert(b.stock.smoothRight and b.stock.thumbPaper:IsVisible())
+        assert(not thumb.headerPaper:IsVisible() and b.stock.thumbPaper:IsVisible())
         assert(a.frame:GetWidth()==(2*base.layout.width+thumb.layout.width)*base.units)
         coverAboveKeys(base,thumb.tiles)
+    end
+    while not a.run.fractured do update(tick,.05) end
+    update(tick,.05,8);checkBreak(board);checkBreak(nextBoard)
+    if thumbBoard then
+        checkBreak(thumbBoard)
     end
     env.combat=true; env.event("PLAYER_REGEN_DISABLED")
     assert(not driver(env) and not base.peeling and not shift.peeling and not a.frame:IsVisible())
     assert(not base.headerPaper:IsVisible() and not shift.rollBody:IsVisible() and not base.captionStock)
+    checkGone(board);checkGone(nextBoard)
+    if thumbBoard then checkGone(thumbBoard) end
 end
+
+-- With animations disabled, all five modes go straight to their final appearance.
+for _,device in ipairs({"ansi","left","right","tartarus"}) do
+    env,H=login({layout=device,wrapperAnimations=false,titleBars="hidden"})
+    if device=="tartarus" then H.setThumbMode("detached") end
+    group=H.viewSettings(device)
+    for _,mode in ipairs({"wrapped","unwrapped","keycaps","outlined","actions"}) do
+        env.setArtwork(H,mode)
+        for _,side in ipairs({"left","right","both"}) do
+            env.setWrapEnds(H,side)
+            local function check(v)
+                assert(not v.peeling and not v.header:IsVisible())
+                assert(v.shell:IsVisible()==(mode=="wrapped" or mode=="unwrapped"))
+                assert(v.headerPaper:IsVisible()==(mode=="wrapped") and v.rollBody:IsVisible()==(mode=="wrapped"))
+                assert(v.wrappedLeft==(mode=="wrapped" and side~="right"))
+                assert(v.wrappedRight==(mode=="wrapped" and side~="left"))
+            end
+            check(view(H,group.widgets[1]))
+            if device=="tartarus" then check(view(H,group.thumb)) end
+        end
+    end
+end
+
+-- The thumb keeps its own flavor under the shared sheet and releases its
+-- decorations when detached, hidden or replaced by another artwork mode.
+env,H=login({layout="tartarus",artwork=false})
+group=H.viewSettings("tartarus")
+H.setFlavor(group.thumb,nil,"espresso")
+tick=enter(env)
+base=view(H,group.widgets[1])
+local thumbView=view(H,group.thumb)
+local thumbBacking=checkBacking(thumbView,base.peeling,true)
+assert(thumbBacking.flavor=="Espresso" and thumbBacking.parts[1].face.tex:match("EspressoBreakBacking%.blp$"))
+H.setThumbMode("detached"); update(tick,.05)
+H.selectTheme("mint");H.setFlavor(group.thumb,nil,"ruby")
+local loose=assert(thumbView.peeling)
+assert(checkBacking(thumbView,loose)==thumbBacking and thumbBacking.flavor=="Ruby")
+H.setThumbMode("hidden");update(tick,.05);checkGone(thumbBacking)
+H.db.barArtwork="actions";H.apply()
+checkBacking(base,assert(base.peeling))
+H.db.barArtwork="wrapped";H.apply()
+assert(not base.peeling.backing)
+checkGone(base.breakBacking)
+H.finishWrapperPeels()
 
 -- Adjacent matching flavors share a printed cover, even when the same flavor
 -- appears again beyond a different bar. Exercise both paper renderers.
@@ -500,7 +674,7 @@ for _,device in ipairs({"left","right","ansi","tartarus"}) do
     env,H=login({layout=device,theme="peppermintbark",wrapSide="left"})
     group=H.viewSettings(device)
     for _,layer in ipairs({2,3,5}) do assert(H.toggleWidgetLayer(group,H.addWidget(device),layer)) end
-    H.setStyle("theme",group.widgets[3],nil,"white")
+    H.setFlavor(group.widgets[3],nil,"white")
     assert(H.apply())
     local row={}
     for i,bar in ipairs(group.widgets) do
@@ -543,26 +717,35 @@ for _,device in ipairs({"left","right","ansi","tartarus"}) do
     update(tick,.1,19)
     local original=row[1].peeling
     -- Two independent pairs. Replaying the edited pair leaves the first moving.
-    H.setStyle("theme",row[4].settings,nil,"white")
+    H.setFlavor(row[4].settings,nil,"white")
     expectSheet(1,2); expectSheet(3,4)
     assert(row[1].peeling==original and original.index>0 and row[3].peeling.index==0)
     update(tick,.1,45)
+    H.openEditor(); E=H.editor; click(E.widgetTab); click(E.widgetRows[2]); click(E.previewReplay)
+    expectSheet(1,2); assert(not row[3].peeling and not row[4].peeling)
+    assert(row[2].peeling.run==E.previewArt.peeling.run)
+    click(E.globalTab); click(E.previewReplay)
+    expectSheet(1,2); expectSheet(3,4)
+    for _,bar in ipairs(row) do assert(bar.peeling.run==E.previewArt.peeling.run) end
+    local soundsBefore=#env.sounds
+    E.panel:Hide(); update(tick,.1,45)
+    assert(#env.sounds==soundsBefore+1 and not E.previewArt.peeling)
     -- Edit an interior bar while all bars are at rest. Only its matching
     -- neighbors replay, including those to the right of the changed bar.
-    H.setStyle("theme",row[2].settings,nil,"white")
+    H.setFlavor(row[2].settings,nil,"white")
     assert(not row[1].peeling); expectSheet(2,4)
-    H.setStyle("theme",row[3].settings,nil,nil)
+    H.setFlavor(row[3].settings,nil,nil)
     expectSheet(2,2); expectSheet(3,3); expectSheet(4,4)
-    H.setStyle("theme",row[2].settings,nil,nil)
+    H.setFlavor(row[2].settings,nil,nil)
     expectSheet(1,3); expectSheet(4,4)
     -- Restoring the last flavor joins the whole row again.
-    H.setStyle("theme",row[4].settings,nil,nil); expectSheet(1,4)
+    H.setFlavor(row[4].settings,nil,nil); expectSheet(1,4)
     assert(row[1].peeling.inkPath:match("CoverPanorama%.blp$"))
     if device=="tartarus" then
         local owner=row[1].peeling
-        H.setStyle("theme",group.thumb,nil,"white")
+        H.setFlavor(group.thumb,nil,"white")
         assert(row[1].peeling==owner and owner.samplerPrint.ink.tex:match("CoverBanner%.blp$"))
-        H.setStyle("theme",group.thumb,nil,nil)
+        H.setFlavor(group.thumb,nil,nil)
         assert(row[1].peeling==owner and owner.samplerPrint.ink.tex:match("CoverPanorama%.blp$"))
     end
     update(tick,.1,40)
@@ -570,14 +753,13 @@ for _,device in ipairs({"left","right","ansi","tartarus"}) do
     if device=="tartarus" then assert(not view(H,group.thumb).coveredRefill) end
 end
 
--- A bare, detached bar stays bright while *any* HUD cover peels. Restore
+-- A detached bar stays bright while *any* HUD cover peels. Restore
 -- the live slider values and the modifier held at completion or cancellation.
 env,H=login({layout="left",inactive=.25,inactiveCues={fade=true}})
 group=H.viewSettings("left")
 second=H.addWidget("left");assert(H.toggleWidgetLayer(group,second,2))
 local third=H.addWidget("left");assert(H.toggleWidgetLayer(group,third,3))
 group.widgets[1].opacity,second.opacity,third.opacity=.45,.65,.8
-H.setStyle("wrapped",third,nil,false)
 assert(H.apply())
 base,shift=view(H,group.widgets[1]),view(H,second)
 local bare=view(H,third)
@@ -594,22 +776,22 @@ barAlpha(base,.45,1);barAlpha(shift,.65,.25);barAlpha(bare,.8,.25)
 env.event("PLAYER_ENTERING_WORLD",false,true)
 tick=assert(driver(env))
 for _,v in ipairs({base,shift,bare}) do barAlpha(v,1,1) end
-update(tick,.1,23);assert(base.peeling and shift.peeling and bare.peeling.removing)
-H.setStyle("theme",second,nil,"ruby")
+update(tick,.1,23);assert(base.peeling and shift.peeling and bare.peeling)
+H.setFlavor(second,nil,"ruby")
 second.opacity=.55;H.applyAppearance()
 env.mods=1;env.event("MODIFIER_STATE_CHANGED")
 update(tick,.1,19)
-assert(not base.peeling and shift.peeling and bare.peeling.run.fractured)
+assert(not base.peeling and shift.peeling and not bare.peeling)
 for _,v in ipairs({base,shift,bare}) do barAlpha(v,1,1) end
 update(tick,.1,15)
 barAlpha(base,.45,.25);barAlpha(shift,.55,1);barAlpha(bare,.8,.25)
-H.setStyle("theme",second,nil,"mint")
+H.setFlavor(second,nil,"mint")
 assert(shift.peeling);barAlpha(bare,1,1)
 env.combat=true;env.event("PLAYER_REGEN_DISABLED")
 barAlpha(base,.45,.25);barAlpha(shift,.55,1);barAlpha(bare,.8,.25)
 assert(not shift.peeling)
 env.combat=false;env.event("PLAYER_REGEN_ENABLED")
-H.setStyle("theme",second,nil,"dark");barAlpha(bare,1,1)
+H.setFlavor(second,nil,"dark");barAlpha(bare,1,1)
 H.setHUDOpacity(.5);barAlpha(bare,1,1);barAlpha(shift,1,1)
 H.setWrapperAnimations(false);barAlpha(bare,.4,.25);barAlpha(shift,.275,1)
 
@@ -619,7 +801,7 @@ for _,device in ipairs({"ansi","left","right"}) do
     base=view(H,H.viewSettings(device).widgets[1]);tick=enter(env)
     local suffix="Cover"..({ansi="Full",left="Half",right="Right"})[device]..".blp"
     for _,palette in ipairs(H.ui.themeOrder) do
-        H.setStyle("theme",nil,nil,palette.id)
+        H.setFlavor(nil,nil,palette.id)
         assert(base.peeling.visibleInk.tex:sub(-#(palette.artwork..suffix))==palette.artwork..suffix)
         update(tick,.1,17)
         assert(base.peeling.index>0)
@@ -639,13 +821,14 @@ for _,device in ipairs({"left","right","ansi"}) do
     tick=enter(env)
     local p=assert(base.peeling)
     local s=assert(p.stock)
+    assert(not p.backing,"a chocolate bar keeps its mold when only the wrapper comes off")
     assert(p.geometry==device:gsub("^%l",string.upper).."WW" and p.removing)
     assert(s.shell:IsShown() and s.endRight:IsShown() and s.headerPaper:IsShown())
     assert(s.shell.mask==s.leftMask and s.endRight.mask==s.rightMask)
     assert(s.leftStamp:IsShown()==(device~="right") and s.rightStamp:IsShown()==(device=="right"))
     assert(base.captionStock==s and base.header:GetFrameLevel()>p.frame:GetFrameLevel())
     -- Test readiness on a fresh run, before it has presented a loaded frame.
-    H.setStyle("theme",nil,nil,"espresso")
+    H.setFlavor(nil,nil,"espresso")
     p=base.peeling;assert(s==p.stock)
     s.rightMask.loading=true
     update(tick,.1,18);assert(p.index==0 and #env.sounds==0)
@@ -670,7 +853,7 @@ for _,device in ipairs({"left","right","ansi"}) do
     assert(not base.peeling and not p.frame:IsShown() and not base.rollBody:IsShown())
     for _,tex in ipairs(s.textures) do assert(not tex:IsShown()) end
     assert(base.tiles[1]==key and #env.sounds==2)
-    H.setStyle("theme",nil,nil,"ruby")
+    H.setFlavor(nil,nil,"ruby")
     assert(base.peeling.stock==s and base.peeling.frame:GetAlpha()==1)
     for _,anchor in ipairs({s.leftAnchor,s.rightAnchor,s.deck}) do
         assert(anchor.point[2]==base.deck and anchor.point[4]==0 and anchor.point[5]==0)
@@ -876,7 +1059,7 @@ for _,wrapped in ipairs({true,false}) do
     assert(not thumb.coveredRefill and thumb.rollBody:GetAlpha()==1)
     assert(not row[1].peeling and #env.sounds==(wrapped and 1 or 2))
     assert(row[2].foilTab:IsShown() and row[2].underline:IsShown() and row[1].matte)
-    H.openEditor(); E=H.editor; click(E.defaults)
+    H.openEditor(); E=H.editor; click(E.globalTab)
     H.setArranging(true)
     chooseStyle("theme","Espresso Truffle"); joined()
     assert(E.previewArt.peeling and E.previewArt.peeling.run==row[1].peeling.run)
@@ -890,9 +1073,13 @@ for _,wrapped in ipairs({true,false}) do
     local current=row[1].peeling
     chooseStyle("theme","Espresso Truffle");assert(row[1].peeling==current)
     update(tick,.1,45)
-    H.setStyle("theme",row[1].settings,nil,"mint")
+    click(E.previewReplay)
+    assert(E.previewArt.peeling.sheetThumb==E.previewThumb and E.previewReplay:GetFrameLevel()>E.previewArt.peeling.frame:GetFrameLevel())
+    assert(row[1].peeling.run==E.previewArt.peeling.run and thumb.coveredRefill==row[1].peeling)
+    joined(); update(tick,.1,45)
+    H.setFlavor(row[1].settings,nil,"mint")
     assert(row[1].peeling and not row[1].peeling.groupFirst and not row[2].peeling)
-    H.setStyle("theme",row[1].settings,nil,nil);joined()
+    H.setFlavor(row[1].settings,nil,nil);joined()
     env.combat=true;env.event("PLAYER_REGEN_DISABLED")
     assert(not row[1].peeling and not E.previewArt.peeling and row[2].foilTab:IsShown())
     assert(not previewThumb.sealParts[previewPaper]:IsShown() and not topSeal:IsShown())
@@ -901,9 +1088,9 @@ end
 -- Inheritance, tears, logo placement and split ends through the settings picker.
 env,H=login({layout="tartarus"}); H.setThumbMode("detached")
 group=H.viewSettings("tartarus");base=view(H,group.widgets[1]);tick=enter(env)
-update(tick,.1,38);H.openEditor();E=H.editor;click(E.defaults)
-for _,ends in ipairs({{"Right end","OW"},{"Both ends","WW"},{"Left end","WO"}}) do
-    chooseStyle("wrapSide",ends[1])
+update(tick,.1,38);H.openEditor();E=H.editor;click(E.globalTab)
+for _,ends in ipairs({{"Right wrapped","OW"},{"Both ends wrapped","WW"},{"Left wrapped","WO"}}) do
+    chooseStyle("artwork",ends[1])
     local thumb=view(H,group.thumb)
     for _,part in ipairs({thumb.leftFlap,thumb.rightFlap}) do
         if part:IsShown() then

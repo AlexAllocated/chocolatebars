@@ -70,7 +70,8 @@ for _,name in ipairs(names) do assert(_G[name]:GetParent()==parent,name) end
 -- The General setting can restore the bars without disabling assigned keys.
 H.db.enabled=true; H.db.layout="ansi"; assert(H.put("F",1,{kind="spell",id=810})); assert(H.apply())
 local binding=env.overrides.F.target
-H.openEditor("F",1); H.editor.generalTab.scripts.OnClick()
+H.openEditor("F",1); H.editor.globalTab.scripts.OnClick(); H.editor.sectionButtons.actions.scripts.OnClick()
+assert(H.editor.nativeBars:IsVisible())
 local function choose(mode)
     local editor=H.editor
     editor.nativeBars.scripts.OnClick(editor.nativeBars)

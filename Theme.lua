@@ -91,7 +91,14 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
     b.bg:ClearAllPoints(); b.bg:SetAllPoints()
     b.edge:ClearAllPoints(); b.edge:SetPoint("BOTTOMLEFT"); b.edge:SetPoint("BOTTOMRIGHT"); b.edge:SetHeight(1)
     b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",5,0); b.caption:SetPoint("BOTTOMRIGHT",-5,0)
-    if style=="dropdown" then
+    local navigation=style=="tab" or style=="section"
+    if style=="tab" then
+        b.edge:SetHeight(2)
+    elseif style=="section" then
+        b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",15,0); b.caption:SetPoint("BOTTOMRIGHT",-6,0)
+        b.caption:SetJustifyH("LEFT")
+        b.edge:ClearAllPoints(); b.edge:SetPoint("TOPLEFT"); b.edge:SetPoint("BOTTOMLEFT"); b.edge:SetWidth(2)
+    elseif style=="dropdown" then
         b.caret=b:CreateTexture(nil,"ARTWORK")
         b.caret:SetTexture(ui.media.."DropdownCaret")
         ui.paint(b.caret,"SetVertexColor","ink")
@@ -102,6 +109,10 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
     function b:Label(value) self.caption:SetText(value) end
     function b:Tone(active)
         self.selected=active
+        if navigation then
+            self.bg:SetAlpha(style=="section" and active and .45 or 0)
+            self.edge:SetShown(active)
+        end
         local primary=style=="primary"
         local bg=primary and "primary" or active and "selected" or style=="quiet" and "quiet" or "surface"
         ui.paint(self.bg,"SetColorTexture",bg)
@@ -110,7 +121,10 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
     end
     b:Tone(false)
     b:SetScript("OnEnter",function(self)
-        if self:IsEnabled() then ui.paint(self.bg,"SetColorTexture",style=="primary" and "primaryHover" or "hover") end
+        if self:IsEnabled() then
+            if navigation then self.bg:SetAlpha(.5) end
+            ui.paint(self.bg,"SetColorTexture",style=="primary" and "primaryHover" or "hover")
+        end
     end)
     b:SetScript("OnLeave",function(self) self:Tone(self.selected) end)
     b:SetScript("OnDisable",function(self) self:SetAlpha(.43) end)

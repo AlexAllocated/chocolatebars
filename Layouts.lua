@@ -1,5 +1,6 @@
 local _, H = ...
 H.layouts = {}
+H.deviceArtFiles = {ansi="TypingKeysFull", left="TypingKeysLeft", right="TypingKeysRight", tartarus="Sampler"}
 H.layoutOrder = {"ansi", "left", "right", "tartarus"}
 H.tartarusModels = {V2="Tartarus V2", Pro="Tartarus Pro"}
 function H.deviceName(layout)
@@ -24,10 +25,11 @@ local typingRows = {
 }
 
 local function keyboardLayout(id, name, side, paddingColumns)
-    local keys, minX, maxX = {}, math.huge, 0
+    local keys, rows, minX, maxX = {}, {}, math.huge, 0
     local padding = 0.2
     local sleeveWidth = 0.48
     for row, line in ipairs(typingRows) do
+        local bounds={}; rows[row]=bounds
         local labels=side and line.keys or (line.keys..line.punctuation)
         for col = 1, #labels do
             local hand = col <= 5 and "left" or "right"
@@ -35,6 +37,7 @@ local function keyboardLayout(id, name, side, paddingColumns)
                 local label = labels:sub(col, col)
                 local x = line.offset + col - 1
                 local k = key(keys, label, label, x, padding + row - 1, 1, 1)
+                bounds.first,bounds.last=bounds.first or k,k
                 minX, maxX = math.min(minX, x), math.max(maxX, x + k.w)
             end
         end
@@ -45,7 +48,7 @@ local function keyboardLayout(id, name, side, paddingColumns)
     local pitch=side and 5 or #typingRows[1].keys+#typingRows[1].punctuation
     -- The full layout uses the right margin for punctuation. Both hands leave
     -- enough chocolate beyond their staggered keys for the opposite foil edge.
-    H.layouts[id] = {name=name, family="keyboard", keys=keys,
+    H.layouts[id] = {name=name, family="keyboard", keys=keys, rows=rows,
         seam=seam,bottomStagger=stagger,dockPitch=pitch,wrapWidth=pitch+2*seam+paddingColumns,
         width=maxX-minX+2*padding+sleeveWidth, height=#typingRows-gap+2*padding}
 end

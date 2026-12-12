@@ -12,6 +12,7 @@ from bar_edges import bake as bake_bar_edges
 from wrapper_headers import bake as bake_wrapper_headers
 from wrapper_stamps import bake as bake_wrapper_stamps
 from tartarus_sampler import bake as bake_sampler
+from peel_backing import bake as bake_peel_backing
 
 root=Path(__file__).resolve().parents[1]
 assets={"tartarus":("TartarusV2",(1024,1024)),"ansi":("TypingKeysFull",(1024,512)),
@@ -158,3 +159,4 @@ for _,palette in ipairs(H.ui.themeOrder) do print(palette.artwork) end"""
     bake_wrapper_stamps()
     finish_media()
     bake_sampler()
+    bake_peel_backing()

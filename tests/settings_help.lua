@@ -131,15 +131,15 @@ H.db.layout="tartarus"; H.apply(); H.openEditor("PADNE",1); H.openMappingPicker(
 assert(not E.bindInput:IsVisible() and E.pickerHint:GetText()==H.diagonalHelp)
 walk(E.picker); E.picker:Hide()
 
-click(E.widgetTab)
 for _,layout in ipairs(H.layoutOrder) do
-    menu(E.device,layout=="tartarus" and "Tartarus Pro" or H.layouts[layout].name)
-    click(E.defaults); walk(E.widgets)
-    menu(E.styleRows.theme.choice); menu(E.styleRows.wrapped.choice); menu(E.styleRows.wrapSide.choice)
-    click(E.widgetRows[1]); walk(E.widgets); menu(E.styleTarget,"Shift layer"); menu(E.styleHost)
+    click(E.globalTab); menu(E.device,layout=="tartarus" and "Tartarus Pro" or H.layouts[layout].name)
+    click(E.globalTab); walk(E.global)
+    menu(E.flavorRow.choice)
+    click(E.widgetTab); click(E.widgetRows[1]); walk(E.widgets); menu(E.styleTarget,"Shift layer"); menu(E.styleHost)
     click(E.layoutPage); walk(E.widgets)
 end
-menu(E.device,"Left-hand keyboard"); click(E.generalTab); walk(E.general)
+click(E.globalTab); menu(E.device,"Left-hand keyboard"); walk(E.global); menu(E.bg)
+for _,id in ipairs({"cues","effects","actions"}) do click(E.sectionButtons[id]); walk(E.global) end
 click(E.enabled); assert(not E.nativeBars:IsEnabled()); hover(E.nativeBars)
 click(E.enabled); click(E.controlTab); menu(E.scope)
 local label

@@ -32,10 +32,10 @@ local function open(bar) bar.flavorButton.scripts.OnClick(bar.flavorButton) end
 open(shift)
 assert(entries.chocolate.selected() and not entries.random.selected() and not H.db.lastRandomFlavor)
 for _,p in ipairs(ui.themeOrder) do assert(entries[p.id]) end
-H.setStyle("theme",second,nil,"mint")
+H.setFlavor(second,nil,"mint")
 H.selectLayerTheme(2,"espresso")
-H.openSharedDefaults()
-local field=H.editor.styleRows.theme.choice
+H.openGlobalSettings()
+local field=H.editor.flavorRow.choice
 field.scripts.OnClick(field)
 local randomRow=H.editor.menuRows[1]
 assert(randomRow.caption:GetText()=="Random on load" and not H.db.lastRandomFlavor)
@@ -56,7 +56,7 @@ env.mods=0; env.event("MODIFIER_STATE_CHANGED")
 entries.brownie.pick(); assert(ui.paletteFor(base.deck)==ui.themes.brownie and ui.paletteFor(shift.deck)==ui.themes.espresso)
 entries.random.pick(); assert(ui.palette==first)
 H.selectLayerTheme(2,nil); assert(ui.paletteFor(shift.deck)==ui.themes.mint)
-H.setStyle("theme",second,nil,"random"); assert(ui.paletteFor(shift.deck)==first)
+H.setFlavor(second,nil,"random"); assert(ui.paletteFor(shift.deck)==first)
 H.selectTheme("dark"); assert(ui.paletteFor(base.deck)==ui.themes.dark and ui.paletteFor(shift.deck)==first)
 H.selectLayerTheme(2,"random"); H.selectTheme("random")
 local db=CopyTable(H.db)
@@ -74,9 +74,9 @@ local pad=H.viewSettings("tartarus")
 local thumb=view(pad.thumb); assert(not thumb.flavorButton:IsVisible())
 H.setThumbMode("detached"); thumb=view(pad.thumb); assert(thumb.flavorButton:IsVisible())
 for _,wrapped in ipairs({true,false}) do
-    H.selectWrapper(wrapped)
+    env.setArtwork(H,wrapped and "wrapped" or "unwrapped")
     for _,side in ipairs({"left","right","both"}) do
-        H.setStyle("wrapSide",pad.thumb,nil,side)
+        env.setWrapEnds(H,side)
         local gear,candy,lock=thumb.settingsButton,thumb.flavorButton,thumb.arrange
         assert(candy.point[2]==gear and gear.point[2]==lock)
         local toolsLeft=lock.point[4]-lock:GetWidth()/2+gear.point[4]-gear:GetWidth()+candy.point[4]-candy:GetWidth()

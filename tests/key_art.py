@@ -4,7 +4,7 @@ import subprocess
 import sys
 from statistics import median
 from pathlib import Path
-from PIL import Image, ImageChops, ImageDraw, ImageStat
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
@@ -107,6 +107,22 @@ def check_feedback_ink(flavors):
                     outlines[flavor] = rims[0].getchannel("A")
                 with Image.open(ROOT/"Media"/(flavor+"Keycap"+pressed+".tga")) as tex_cap:
                     cap = tex_cap.convert("RGBA")
+                with Image.open(ROOT/"Media"/(flavor+"SlotMask"+pressed+".tga")) as slot:
+                    assert slot.size == cap.size and slot.mode == "RGBA"
+                    assert slot.getextrema()[:3] == ((255,255),)*3  # WoW tints the swipe itself.
+                    alpha = slot.getchannel("A")
+                if flavor=="ChocolateCherry" and not pressed:
+                    for pt in ((5,116),(64,9)):  # outside the heart and inside its cleft
+                        assert cap.getpixel(pt)[3]>200 and alpha.getpixel(pt)<5
+                    assert alpha.getpixel((38,12))==alpha.getpixel((64,64))==255
+                # Every resting rim follows the boundary of the clipped chocolate.
+                # Pad first to include flat edges that end exactly on a cell boundary.
+                inside = alpha.resize((64,64),Image.Resampling.LANCZOS).point(lambda v: 255 if v>=128 else 0)
+                padded = ImageOps.expand(inside,4).filter(ImageFilter.MinFilter(5)).crop((4,4,68,68))
+                boundary = ImageChops.subtract(inside,padded)
+                near_rim = rims[4].getchannel("A").filter(ImageFilter.MaxFilter(9)).point(lambda v: 255 if v>=48 else 0)
+                assert not ImageChops.subtract(boundary,near_rim).getbbox(),(flavor,pressed,"slot outline")
+                cap.putalpha(ImageChops.multiply(cap.getchannel("A"),alpha))
                 for side in (17,34,51):
                     key = cap.resize((side,side), Image.Resampling.BILINEAR)
                     queue = tint_feedback(rims[0],colors[flavor]["queueInk"]).resize(key.size, Image.Resampling.BILINEAR)

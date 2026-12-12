@@ -2,6 +2,29 @@
 
 Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Global settings and bar artwork
+
+- [x] Follow the active flavor’s molded key silhouette in **Outlined slots** and **Keycaps only**, including loose pressed caps and theme changes. In outlined mode, spell art and cooldown swipes fit inside the slot and empty slots keep their binding labels.
+- [x] Combine artwork and wrap ends under **Global → Appearance → Bar artwork**. The chocolate bar choices are **Left wrapped** (default for every device), **Right wrapped**, **Both ends wrapped**, and **Unwrapped**. The minimal styles are **Keycaps only**, **Outlined slots**, and **Actions only**. Existing explicit side and artwork choices keep their appearance. An unspecified side now wraps left on every device.
+- [x] Retire bar and layer wrapping overrides. Preserve flavor inheritance, saved mappings, positions, and the previous global artwork style on upgrade.
+- [x] Put **Global** first, **Bars** second and **Key mappings** third. Move the shared flavor and live preview into Global. Open Global from a single group’s gear, and keep the separate group and mapping shortcuts contextual.
+- [x] Replace the scrolling grid in Global with four selectable sections, a persistent device preview and aligned controls. Retain settings, help, the peel preview and Patch notes.
+- [x] Put **Opacity fade** first in Global → Layer activity with **Inactive bar opacity** directly beneath it. Follow with **Matte finish** and **Matte intensity**, then Foil tab and Printed mark. Each slider keeps its saved value when its toggle is off.
+- [x] Put the account-wide device selector beneath the ChocolateBars title, on the same row as Global, Bars and Key mappings. Show the current device name and dropdown arrow across the full width of the Global sidebar and preview. Hovering the selector explains its account-wide scope. Three equal-width tabs line up with the detail heading and use an underline for the active page. Device names stay on one line. Selecting a Tartarus shows its Synapse 4 profile guide in the shared header.
+- [x] Add an optional theme-colored **Bar outline** under Global → Layer activity. It follows the active segment on separate and snapped bars, including minimal artwork, and waits until the wrapper animation finishes.
+- [x] Replay the preview and the actual HUD together from the preview’s lower-right corner. Global replays every visible bar. Bars replays the selected bar and matching snapped neighbors. Manual replay works with automatic peels off and uses the saved sound settings.
+- [x] Show the selected layer or stance on the Key mappings diagram, including with hidden HUD titles and bare artwork. In multi-bar layouts, identify the owning bar. The Tartarus thumb pack has its own title.
+- [ ] Confirm the Global layout, artwork picker, device selector, bar outline, mapping preview titles and synchronized preview/HUD replay in WoW. Check loose keycaps and outlined slots with a shaped flavor such as Chocolate Cherry Float.
+- [ ] Publish the change.
+
+## Breakaway chocolate backing
+
+- [x] When Bar artwork is set to **Keycaps only**, reveal a solid chocolate mold, then split it on the break sound and slide both pieces out from under the keys. In **Outlined slots** and **Actions only** the chocolate caps travel with the pieces. Mapped actions, their labels and the selected slot style stay in place.
+- [x] Use the selected flavor on keyboards, refills and thumb packs, including snapped bars, compact wheel layouts and the settings preview. A fully illustrated bar keeps its chocolate backing when unwrapped.
+- [x] Keep the complete unmasked mold and its caps visible under the paper from the first frame through the last turn of foil. Switch to the departing pieces on the break sound.
+- [ ] Confirm the corrected reveal and breakaway in WoW.
+- [ ] Publish the change.
+
 ## Wrapper animations with bare artwork · version 1.3.6
 
 - [x] Play the full unwrap for Keycaps only, Outlined slots and Actions only when wrapper animations are enabled. After the peel and breakaway, show the selected artwork and restore the bar's opacity. Keep the same behavior on reload, flavor and device changes, and in the Bars settings preview.
@@ -41,7 +64,7 @@ Updated December 12, 2026. Checked items describe work present in the developmen
 
 - [x] Choose Show all bars, Hide main bar, or Hide all bars in General. Hiding the main bar preserves enabled extra bars and temporary vehicle controls. Existing installs keep their previous visibility choice.
 - [x] Switch off the wheel column in Bars for Tartarus V2 or Pro. Keypads shrink across the HUD, editor, snap points and wrapper peels. The thumb pack keeps its size, and turning the wheel back on restores its saved assignments.
-- [x] Add Outlined slots and Actions only to General → Bar artwork. Outlined slots uses Blizzard’s extra-bar frame, nearly full-size spell icons and an upper-right keybinding label on every transparent slot, including empty ones. Actions only hides idle empty slots. Keep mapped icons and cooldowns on transparent keys and reveal the mapping grid while arranging or carrying an ability.
+- [x] Add Outlined slots and Actions only to General → Bar artwork. Outlined slots keeps nearly full-size spell icons and an upper-right keybinding label on every transparent slot, including empty ones. The outline now follows the flavor’s key shape. Actions only hides idle empty slots. Keep mapped icons and cooldowns on transparent keys and reveal the mapping grid while arranging or carrying an ability.
 - [x] Published these settings in 1.3.2.
 - [ ] Verify Blizzard bar visibility and compact Tartarus on live hardware.
 
@@ -88,7 +111,7 @@ Updated December 12, 2026. Checked items describe work present in the developmen
 
 ## Tartarus profile setup · version 1.2.2
 
-- [x] **Offer the right Synapse profile when selecting a keypad.** Bars has separate Tartarus V2 and Tartarus Pro choices. Each displays a Synapse 4 setup notice, its direct download link and the path to the bundled profile. Both choices use the same in-game mappings and placement. Existing combined selections can choose a model. Offline checks passed. Live client verification is pending.
+- [x] **Offer the right Synapse profile when selecting a keypad.** The shared device selector has separate Tartarus V2 and Tartarus Pro choices. Each displays a Synapse 4 setup notice, its direct download link and the path to the bundled profile. Both choices use the same in-game mappings and placement. Existing combined selections can choose a model. Offline checks passed. Live client verification is pending.
 
 - [x] **Publish ChocolateBars 1.2.2.** The tagged build passed the offline suite. GitHub published the 1,310-file ZIP, CurseForge accepted the same archive for Retail and Forever, and the shared Discord changelog received the announcement. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.2.2) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10236813) · [Discord announcement](https://discord.com/channels/1553951084941156502/1553981217039187978/1581145377178918924)
 
@@ -136,7 +159,7 @@ The client checks are in [Testing ChocolateBars](TESTING.md). The release proced
 - [x] Support Base and all seven exact Shift, Ctrl and Alt combinations. Configure one bar or several, all using the same keyboard. Base always belongs to the first bar, which also gets unassigned layers. Other bars can have independent groups and resting layers.
 - [x] Put the editor in Blizzard’s AddOns settings. Separate General, shared defaults, bar/layer appearance and key mappings. Keep wrap state and wrap ends together. Show where each dropdown value comes from and whether it is inherited or overridden. Add explanatory tooltips to controls, disabled choices and options.
 - [x] Move and scale bars in Blizzard Edit Mode. Save placements and scale per Edit Mode profile and keyboard. Support title-strip dragging in Arrange, normal Edit Mode placement, Ctrl-drag to the global grid and restoration after a profile change.
-- [x] Interlock opposing keyboard edges. Snap and break apart rows, hide wrappers at joined seams, and show a single gear and Arrange padlock per group. The title shows the layer or stance without a device suffix. Open Shared defaults when only one gear is visible.
+- [x] Interlock opposing keyboard edges. Snap and break apart rows, hide wrappers at joined seams, and show a single gear and Arrange padlock per group. The title shows the layer or stance without a device suffix. Open Global when only one gear is visible.
 - [x] Address the broken dropdown characters, overlapping settings rows, editor sizing error, key-binding picker error and protected Settings call during combat. Keep Settings available through its gear and slash command.
 - [x] Hide normal Blizzard bars by default, including Bar 1 on flight paths. Keep the flight exit control available. Handle genuine vehicle, possession and override pages, including temporary actions on the mapped keys.
 - [x] **Local Tartarus V2 sampler.** Register the keypad as an optional device with 32 controls, the ChocolateBars Synapse profile, molded finger pieces, a three-bite wafer wheel, eight thumb chocolates in a fluted truffle cup. All 24 flavors get a finger-bank wrapper reveal. The full keyboard stays the fresh-install default.
@@ -172,8 +195,8 @@ The [player guide](PLAYER_GUIDE.md) catalogs uses including healer and tank laye
 ## Artwork and sound
 
 - [x] Use **ChocolateBars** as the addon, repository and installed directory name. Keep the plural project’s simple SVG logo and show its icon in the in-game addon list. Use the same GPL-3.0-only license as QuestTogether.
-- [x] Make every selectable theme a chocolate flavor and keep wrapping independent. Support shared defaults and bar/layer overrides for flavor and wrapper. Change the visible flavor with the modifier on a switching bar.
-- [x] Support left, right and both ends, with right-hand keyboards defaulting right. Both ends connect with thin top and bottom wrapper lines. A single sleeve tears away before the consumed edge. Unwrapping removes the extra chocolate. Turning artwork off leaves the keys.
+- [x] Make every selectable theme a chocolate flavor. Support shared flavor defaults and bar/layer flavor overrides. Change the visible flavor with the modifier on a switching bar.
+- [x] Support left, right and both ends, with every device defaulting left. Both ends connect with thin top and bottom wrapper lines. A single sleeve tears away before the consumed edge. Unwrapping removes the extra chocolate. Choosing a bare artwork style leaves the selected key style. Wrapped is the only artwork style that keeps the paper.
 - [x] Use partial molded squares underneath the torn sleeve, cover the top fake key, and put the title and controls in the wrapped top row. Trim unnecessary columns on the left and right halves. Keep the original complementary right-sleeve shape and reverse its gradient to meet the header. Carry Peppermint stripes into the header.
 - [x] Make the torn edges silver foil. Finish the bottom edge with the scroll-like coil formed by the animation. The exposed end keeps its rounded profile without an end-on spiral. Preserve the approved peeled silhouette through the final frame.
 - [x] Make sleeve logos colorful, larger, flavor-specific and legible on light or dark wrappers. Style layer titles and controls like wrapper printing, remove the repeated logo beside each title, and keep the actual controls identifiable. Use supersampled sleeve stamps and antialiased theme-shaped indicator assets for small HUD sizes. Keep flavor names plain in the selector and use the invented brands on the packaging.
