@@ -339,7 +339,8 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
         if GetCursorInfo() then ClearCursor() end
         pickup=nil
     end
-    if previous and (carryingReplacement or previous.kind~=action.kind or previous.id~=action.id) then
+    local oldAction,newAction=H.effectiveSpellAction(previous),H.effectiveSpellAction(action)
+    if oldAction and (carryingReplacement or oldAction.kind~=newAction.kind or oldAction.id~=newAction.id) then
         return carryReplacement(control,layer,stance,previous)
     end
     local input=H.live and H.live.inputs[control]
@@ -396,8 +397,8 @@ function H.receiveCursor(control,layer,stance)
     return H.placeAbility(control,layer,action,stance,true)
 end
 
-function H.learnedSpells()
-    local spells,seen={},{}
+function H.forEachLearnedSpell(visit)
+    local seen={}
     local bank=Enum.SpellBookSpellBank.Player
     for line=1,C_SpellBook.GetNumSpellBookSkillLines() do
         local tab=C_SpellBook.GetSpellBookSkillLineInfo(line)
@@ -408,14 +409,22 @@ function H.learnedSpells()
                     and not info.isPassive and not info.isOffSpec and not seen[info.spellID] then
                     local name=info.name or C_Spell.GetSpellName(info.spellID)
                     if name and name~="" then
-                        spells[#spells+1]={id=info.spellID,name=name,detail=info.subName~="" and info.subName or tab.name,
-                            icon=info.iconID,group=tab.name}
                         seen[info.spellID]=true
+                        visit(info,name,tab)
                     end
                 end
             end
         end
     end
+end
+
+function H.learnedSpells()
+    local spells,seen={},{}
+    H.forEachLearnedSpell(function(info,name,tab)
+        spells[#spells+1]={id=info.spellID,name=name,detail=info.subName~="" and info.subName or tab.name,
+            icon=info.iconID,group=tab.name}
+        seen[info.spellID]=true
+    end)
     local assistant=C_AssistedCombat and C_AssistedCombat.GetActionSpell and C_AssistedCombat.GetActionSpell()
     if assistant and not seen[assistant] then
         local name=C_Spell.GetSpellName(assistant)

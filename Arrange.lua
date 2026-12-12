@@ -49,7 +49,8 @@ local function currentSource(from)
         local current=H.slotAssignment(slot.id)
         return current and current.kind==from.action.kind and current.id==from.action.id
     end
-    return H.cellAction(records[from.id],from.layer,from.stance)==from.action
+    local saved=H.cellAction(records[from.id],from.layer,from.stance)
+    return saved==from.savedAction and saved.kind==from.action.kind and H.effectiveSpellAction(saved).id==from.action.id
 end
 
 function H.isDraggingAbility()
@@ -149,7 +150,7 @@ end
 
 local function beginCarry(from)
     GameTooltip:Hide()
-    pcall(pickUp,from.action)
+    pcall(pickUp,from.id and from.action or H.effectiveSpellAction(from.action))
     from.cursor=H.cursorPayload()
     drag=from
     startCatching()
@@ -169,6 +170,9 @@ function H.startAbilityDrag(tile)
         from.slot,from.command=from.action.id,tile.displayBinding
         from.action=H.slotAssignment(from.slot)
         if not from.command or not from.action then return end
+    else
+        from.savedAction=H.cellAction(records[from.id],from.layer,from.stance)
+        if not from.savedAction then return end
     end
     if currentSource(from) then beginCarry(from) end
 end

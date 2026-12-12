@@ -60,6 +60,107 @@ function H.keySpellSubtext(key)
     end
 end
 
+-- The spell subtext is client data. The translated talent/profession rank
+-- format strings use different wording in several locales.
+local rankWords={Rank=true,Rang=true,Rango=true,Grau=true,Grado=true,
+    ["Уровень"]=true,["레벨"]=true,["等级"]=true,["等級"]=true}
+local function rankNumber(text)
+    if type(text)~="string" then return end
+    local word,number=text:match("^([^%d%s]+)%s*(%d+)$")
+    if not word then number,word=text:match("^(%d+)%s*([^%d%s]+)$") end
+    if rankWords[word] then return tonumber(number) end
+end
+
+local byName,byID
+local choices,awaiting,missingText={},{},{}
+local dirty,autoUpgrade=true,nil
+
+function H.invalidateSpellRanks()
+    dirty=true
+end
+
+-- Commit the rank preference and spellbook generation with the secure routes.
+function H.syncSpellRanks()
+    if dirty then byName,byID=nil,nil; wipe(missingText) end
+    if dirty or autoUpgrade~=H.db.autoUpgradeRanks then wipe(choices) end
+    dirty,autoUpgrade=false,H.db.autoUpgradeRanks
+end
+
+local function indexSpellBook()
+    byName,byID={},{}
+    H.forEachLearnedSpell(function(info,name)
+        local list=byName[name] or {}
+        byName[name],byID[info.spellID]=list,info
+        list[#list+1]=info
+    end)
+end
+
+local function spellRank(id,info)
+    local text=info and info.subName
+    if not text or text=="" then text=C_Spell.GetSpellSubtext(id) end
+    if not text or text=="" then
+        missingText[id]=true
+        if C_Spell.IsSpellDataCached and not C_Spell.IsSpellDataCached(id) and not awaiting[id] then
+            awaiting[id]=true
+            C_Spell.RequestLoadSpellData(id)
+        end
+    end
+    return rankNumber(text)
+end
+
+function H.rankDataLoaded(id,success)
+    if not awaiting[id] then return end
+    awaiting[id]=nil
+    if success then H.invalidateSpellRanks(); return true end
+end
+
+function H.rankTextReady()
+    for id in pairs(missingText) do
+        local text=C_Spell.GetSpellSubtext(id)
+        if H.public(text) and text and text~="" then
+            missingText[id]=nil
+            if rankNumber(text) then return true end
+        end
+    end
+end
+
+local function upgradedSpell(id)
+    if not byID then indexSpellBook() end
+    local original=byID[id]
+    local rank=spellRank(id,original)
+    if not rank then return end
+    local bank=Enum.SpellBookSpellBank.Player
+    local known=C_SpellBook.IsSpellKnown
+    -- The spellbook's Show all spell ranks checkbox only filters the UI.
+    -- A retained, castable lower rank still has an exact player-book entry.
+    if not autoUpgrade and original and (not known or known(id,bank)) then return end
+    local name=original and original.name or C_Spell.GetSpellName(id)
+    local family=byName[name]
+    if not family then return end
+    local bestRank,bestID=rank,nil
+    for _,info in ipairs(family) do
+        local other=info.spellID
+        local level=spellRank(other,info)
+        if level and level>rank and (not known or known(other,bank)) then
+            if level>bestRank then bestRank,bestID=level,other
+            elseif level==bestRank and other~=bestID then bestID=nil end
+        end
+    end
+    if bestID then return {kind="spell",id=bestID} end
+end
+
+-- Project the saved selection onto the live bar. Disabling optional upgrades
+-- restores that exact selection if it still exists in the player's book.
+function H.effectiveSpellAction(action)
+    if not action or action.kind~="spell" or autoUpgrade==nil then return action end
+    local choice=choices[action.id]
+    if choice==nil and not InCombatLockdown() then
+        choice=upgradedSpell(action.id) or false
+        choices[action.id]=choice
+    end
+    return choice or action
+end
+
 function H.spellDispatch(id)
     local base = baseSpell(id)
     local slot = formSlots[id] or formSlots[base]

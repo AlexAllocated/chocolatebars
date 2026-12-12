@@ -497,9 +497,10 @@ local function updateCanvas(layout,inputs,records,stance)
     end
 end
 
-local function toggleRow(parent,y,title,fn,help)
-    local button=ui.button(parent,16,y,316,30,"",fn,"quiet")
-    ui.text(button,0,0,258,30,14,"ink",title)
+local function toggleRow(parent,y,title,fn,help,x,width)
+    width=width or 316
+    local button=ui.button(parent,x or 16,y,width,30,"",fn,"quiet")
+    ui.text(button,0,0,width-48,30,14,"ink",title)
     return ui.help(button,title,help)
 end
 local function slider(f,y,title,min,max,step,get,set,help,preview)
@@ -585,8 +586,8 @@ local function modeRow(parent,y,label,choices,get,set,help)
     return button
 end
 local function buildGeneral()
-    local general=ui.box(E.general,0,0,346,102,"deep")
-    local cues=ui.box(E.general,0,111,346,253,"deep")
+    local general=ui.box(E.general,0,0,346,134,"deep")
+    local cues=ui.box(E.general,0,143,346,221,"deep")
     local effects=ui.box(E.general,356,0,348,202,"deep")
     local art=ui.box(E.general,356,211,348,153,"deep")
     E.patchNotes=ui.button(E.body,556,438,152,30,"Patch notes",function() H.openReleaseNotes() end,"quiet",
@@ -598,6 +599,9 @@ local function buildGeneral()
         function() return H.db.enabled and H.db.blizzardBarMode or "show" end,
         function(mode) H.db.blizzardBarMode=mode end,
         "Choose which Blizzard action bars appear alongside ChocolateBars. Hide main bar keeps your extra bars available. Vehicle and possession controls stay available in every mode. Disabling ChocolateBars restores WoW's visibility settings.")
+    E.rankUpgrade=toggleRow(general,98,"Auto-upgrade spell ranks",function()
+        H.db.autoUpgradeRanks=not H.db.autoUpgradeRanks; saved(true)
+    end,"Use the highest rank you have learned on every ChocolateBars spell key. Turn this off to use the rank you originally mapped, such as a cheaper heal. If WoW replaces that rank entirely, the key always uses the highest learned rank. Applies across characters, layers and stances.")
     ui.text(art,16,6,316,27,18,"accent","HUD appearance")
     E.bg=modeRow(art,35,"Bar artwork",appearanceChoices,appearanceMode,function(mode)
         H.db.artwork=mode=="chocolate"
@@ -612,15 +616,15 @@ local function buildGeneral()
     E.inactiveCues={}
     for i,id in ipairs(H.inactiveCueOrder) do
         local option=cueLabels[id]
-        E.inactiveCues[id]=toggleRow(cues,35+(i-1)*30,option[1],function()
+        E.inactiveCues[id]=toggleRow(cues,35+math.floor((i-1)/2)*32,option[1],function()
             H.db.inactiveCues[id]=not H.db.inactiveCues[id]
             H.refreshInactiveCues(); refresh()
-        end,option[2].." Applies when two or more HUD bars are visible.")
+        end,option[2].." Applies when two or more HUD bars are visible.",16+(i-1)%2*164,152)
     end
-    E.matteSlider=slider(cues,157,"Matte intensity",0,1,.01,function() return H.db.matteIntensity end,
+    E.matteSlider=slider(cues,114,"Matte intensity",0,1,.01,function() return H.db.matteIntensity end,
         function(v) H.db.matteIntensity=v; H.refreshInactiveCues() end,
         "Choose how much color and shine inactive chocolate and wrapper paper lose. At 0% they keep their original finish. At 100% they look fully desaturated. Spell icons and cooldowns keep their colors. Turning off Matte finish remembers this value.")
-    E.inactiveSlider=slider(cues,204,"Inactive bar opacity",.2,1,.05,function() return H.db.inactive end,
+    E.inactiveSlider=slider(cues,164,"Inactive bar opacity",.2,1,.05,function() return H.db.inactive end,
         function(v) H.db.inactive=v; H.refreshInactiveCues() end,
         "Choose how visible inactive bars are with Opacity fade enabled. At 100% they keep their usual opacity. Wrapper labels fade more gently so layer names stay readable.")
 
@@ -1071,7 +1075,7 @@ local function build(panel)
     ui.text(root,61,8,325,40,23,"ink","ChocolateBars")
     E.widgetTab=ui.button(root,327,10,101,36,"Bars",function() selectTab("bars") end,"quiet","Choose your keyboard or keypad, preview appearance, assign layers and arrange your bars.")
     E.controlTab=ui.button(root,434,10,149,36,"Key mappings",function() selectTab("controls") end,"quiet","Select a key, layer and stance to assign spells or WoW bindings. Choose how this character shares assignments across specs and loadouts.")
-    E.generalTab=ui.button(root,589,10,121,36,"General",function() selectTab("general") end,"quiet","Control HUD visibility, Blizzard action bars, artwork, wrapper animation and sound.")
+    E.generalTab=ui.button(root,589,10,121,36,"General",function() selectTab("general") end,"quiet","Control spell rank upgrades, HUD visibility, Blizzard action bars, artwork, wrapper animation and sound.")
     ui.rect(root,8,54,704,1,"line")
     local selectors=CreateFrame("Frame",nil,root); E.controlSelectors=selectors
     selectors:SetAllPoints(root)
@@ -1212,6 +1216,7 @@ refresh=function(appearanceEdit)
         E.bg:RefreshLabel(); E.titleBars:RefreshLabel()
         E.hudOpacitySlider()
         ui.toggle(E.enabled,H.db.enabled,true)
+        ui.toggle(E.rankUpgrade,H.db.autoUpgradeRanks,true)
         E.nativeBars:SetEnabled(H.db.enabled)
         E.nativeBars:RefreshLabel()
         for _,id in ipairs(H.inactiveCueOrder) do ui.toggle(E.inactiveCues[id],H.db.inactiveCues[id],true) end

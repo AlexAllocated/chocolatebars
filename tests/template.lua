@@ -464,3 +464,24 @@ key.GetID=function() return 0 end; key.CalculateAction=SecureActionButtonMixin.C
 env.dispatch(key,"LeftButton",false,false,true)
 assert(#edges==0 and not key.displayAction)
 print("Verified native linked HUD clicks, mouseover, page changes in combat, fixed multibar slots and exact modifier isolation.")
+
+-- Feed an existing lower-rank mapping through the client's mouse and keyboard
+-- secure dispatch after the trainer replaces the old spellbook slot.
+env.combat=false; env.mods=0; env.stanceSlot=0; livePage=1
+local oldName,oldText,oldResolve=C_Spell.GetSpellName,C_Spell.GetSpellSubtext,C_Spell.GetSpellIDForSpellIdentifier
+local roarName="Demoralizing Roar"
+C_Spell.GetSpellName=function(id) return (id==99 or id==1735) and roarName or oldName(id) end
+C_Spell.GetSpellSubtext=function(id) return id==99 and "Rank 1" or id==1735 and "Rank 2" or oldText(id) end
+C_Spell.GetSpellIDForSpellIdentifier=function(name) return name==roarName.."(Rank 2)" and 1735 or oldResolve(name) end
+C_SpellBook.GetSpellBookSkillLineInfo=function() return {name="Druid",itemIndexOffset=0,numSpellBookItems=1} end
+C_SpellBook.GetSpellBookItemInfo=function() return {itemType=Enum.SpellBookItemType.Spell,spellID=1735,name=roarName,subName="Rank 2"} end
+C_SpellBook.IsSpellKnown=function(id) return id==1735 end
+H.db.autoUpgradeRanks=false
+assert(H.put("V",1,{kind="spell",id=99}))
+env.event("SPELLS_CHANGED")
+for _,edge in ipairs({true,false}) do
+    keydown=edge
+    verify(env.overrides.V.target,true,"spell",1735)
+    verify(H.hudAnchor("V",1),false,"spell",1735)
+end
+print("Verified repaired Demoralizing Roar casts Rank 2 through Blizzard mouse and keyboard dispatch on either click edge.")

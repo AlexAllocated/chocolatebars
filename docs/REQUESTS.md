@@ -2,6 +2,14 @@
 
 Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Spell rank upgrades
+
+- [x] Use the highest learned rank when WoW retires the mapped rank, including existing Demoralizing Roar keys.
+- [x] Add **General → Auto-upgrade spell ranks**, enabled by default. Turning it off restores the originally mapped rank wherever WoW still allows it.
+- [x] Cover keyboard and mouse casts, modifier and stance mappings, rank tooltips, dragging, trainer events and delayed spell data in offline regression checks.
+- [ ] Confirm casting on the player's WoW Forever character.
+- [ ] Publish in a future release.
+
 ## Foil tab position · version 1.3.4
 
 - [x] Keep the active foil tab in its original spot on the top wrapper even when the title is hidden. Use the first-key position only when both the wrapper paper and the title are absent. Offline checks cover hover, mixed snapped bars and modifier changes in combat.

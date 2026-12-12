@@ -126,13 +126,13 @@ function H.resolveRecords(layout,inputs,saved)
             records[id]=record
             if source then
                 for n=1,key.fixedThumb and 1 or #H.layers do
-                    if n~=1 or not move then record[n]=source[n] end
+                    if n~=1 or not move then record[n]=H.effectiveSpellAction(source[n]) end
                 end
                 if not key.fixedThumb and not move and source.stances then
                     for stance,variant in pairs(source.stances) do
                         if H.stanceNames[stance] then
                             record.stances=record.stances or {}
-                            record.stances[stance]=variant
+                            record.stances[stance]=H.effectiveSpellAction(variant)
                             if variant or record.inheritedMove then record.hasStanceAction=true end
                         end
                     end

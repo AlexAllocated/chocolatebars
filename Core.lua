@@ -6,6 +6,7 @@ local function message(text)
 end
 local function apply()
     H.selectMappingScope()
+    H.syncSpellRanks()
     local layout,inputs,records=H.current()
     if H.live and (layout~=H.live.layout or not H.db.enabled) then H.setArranging(false) end
     local effective=H.effectiveInputs(layout,inputs,records)
@@ -139,9 +140,14 @@ local function onEvent(_,event,name,...)
         elseif event=="SPELL_ACTIVATION_OVERLAY_GLOW_SHOW" or event=="SPELL_ACTIVATION_OVERLAY_GLOW_HIDE" then H.refreshCombatFeedback(); return
         elseif event=="EDIT_MODE_LAYOUTS_UPDATED" then H.queueLayoutRefresh()
         elseif event=="PLAYER_SPECIALIZATION_CHANGED" then
-            if name=="player" then H.queueLayoutRefresh(); refreshRoutes() end
+            if name=="player" then H.invalidateSpellRanks(); H.queueLayoutRefresh(); refreshRoutes() end
         elseif event=="TRAIT_CONFIG_UPDATED" or event=="TRAIT_CONFIG_LIST_UPDATED" or event=="ACTIVE_TALENT_GROUP_CHANGED"
-            or event=="ACTIVE_PLAYER_SPECIALIZATION_CHANGED" or event=="PLAYER_TALENT_UPDATE" then refreshRoutes()
+            or event=="ACTIVE_PLAYER_SPECIALIZATION_CHANGED" or event=="PLAYER_TALENT_UPDATE" then
+            H.invalidateSpellRanks(); refreshRoutes()
+        elseif event=="LEARNED_SPELL_IN_SKILL_LINE" then
+            H.invalidateSpellRanks(); refreshRoutes()
+        elseif event=="SPELL_DATA_LOAD_RESULT" then
+            if H.rankDataLoaded(name,...) then refreshRoutes() end
         elseif event=="CURSOR_CHANGED" then
             H.cursorChanged()
             if H.awaitingCursor and not GetCursorInfo() then refreshRoutes() end
@@ -169,11 +175,13 @@ local function onEvent(_,event,name,...)
         elseif event=="UPDATE_SHAPESHIFT_FORM" or event=="UPDATE_SHAPESHIFT_FORMS" or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then
             if event=="PLAYER_ENTERING_WORLD" then H.refreshNativeBindings(); H.queueLayoutRefresh() end
             if event=="SPELLS_CHANGED" then H.flyoutGeneration=(H.flyoutGeneration or 0)+1 end
+            if event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.invalidateSpellRanks() end
             local rosterChanged=H.refreshForms()
             if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
             refreshSoon(true,true)
             if event=="PLAYER_ENTERING_WORLD" then H.revealStartupBars(name); H.setNotesInWorld(true) end
         elseif event=="SPELL_TEXT_UPDATE" then
+            if H.rankTextReady() then H.invalidateSpellRanks(); refreshRoutes() end
             H.refreshKeyTooltip(); H.ui.refreshHelp()
         elseif event=="CURRENT_SPELL_CAST_CHANGED" then H.refreshCurrentSpells()
         elseif event=="ACTIONBAR_UPDATE_STATE" or event=="SPELL_UPDATE_ICON" or event=="PLAYER_TARGET_CHANGED"
@@ -192,7 +200,7 @@ local function onEvent(_,event,name,...)
 end
 frame:SetScript("OnEvent",onEvent)
 for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","LOADING_SCREEN_ENABLED","LOADING_SCREEN_DISABLED","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
-    "EDIT_MODE_LAYOUTS_UPDATED","UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED","PLAYER_SPECIALIZATION_CHANGED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","SPELL_TEXT_UPDATE","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
+    "EDIT_MODE_LAYOUTS_UPDATED","UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED","PLAYER_SPECIALIZATION_CHANGED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","LEARNED_SPELL_IN_SKILL_LINE","SPELL_DATA_LOAD_RESULT","SPELL_TEXT_UPDATE","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
     "UPDATE_SHAPESHIFT_FORM","UPDATE_SHAPESHIFT_FORMS","ACTIONBAR_UPDATE_STATE","CURRENT_SPELL_CAST_CHANGED","SPELL_UPDATE_ICON",
     "SPELL_UPDATE_USABLE","ACTIONBAR_UPDATE_USABLE","BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","PLAYER_TARGET_CHANGED",
     "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","LOSS_OF_CONTROL_ADDED","LOSS_OF_CONTROL_UPDATE",

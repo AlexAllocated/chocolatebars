@@ -57,6 +57,7 @@ function H.openDB(account, character)
     if not H.tartarusModels[account.tartarusModel] then account.tartarusModel=nil end
     local previousLayout=account.layout
     if not H.layouts[previousLayout] then account.layout=H.layoutOrder[1] end
+    if type(account.autoUpgradeRanks)~="boolean" then account.autoUpgradeRanks=true end
     if account.enabled == nil then account.enabled = true end
     if type(account.wrapperAnimations)~="boolean" then account.wrapperAnimations=true end
     if type(account.soundEffects)~="boolean" then account.soundEffects=true end
