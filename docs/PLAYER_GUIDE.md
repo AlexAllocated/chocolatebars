@@ -82,7 +82,7 @@ Click the candy beside the settings gear to switch the shared flavor on the spot
 
 Try left wrap, right wrap, both ends for a continuous sleeve, or unwrapped for a bare bar. Under **General → Bar artwork**, choose **Keycaps only** for individual caps. **Outlined slots** keeps each slot’s outline and keybinding label on a transparent background. **Actions only** hides empty slots until you arrange or place an ability. Set a distinct flavor for Shift if you'd like the held layer to be obvious even before you read its title. The full keyboard starts with a left wrapper.
 
-In **General → Title bars**, choose **Show on hover** to reveal the layer names and buttons when you point at any part of a snapped group. **Hide always** removes the whole title row, including during wrapper animations. You can still open Settings with `/chocolatebars`, switch Arrange on or off with `/chocolatebars arrange`, and move bars in WoW Edit Mode.
+In **General → Title bars**, choose **Show on hover** to reveal the layer names and buttons when you point at any part of a snapped group. **Hide always** hides the layer name and controls. Wrapped bars keep their top strip of paper, including during the peel. You can still open Settings with `/chocolatebars`, switch Arrange on or off with `/chocolatebars arrange`, and move bars in WoW Edit Mode.
 
 Use **General → HUD appearance → Global HUD opacity** to dim all your bars together. For example, 50% global opacity makes a bar set to 80% appear at 40%. This setting applies across characters and devices. Wrapper peels briefly show the bars at full opacity.
 

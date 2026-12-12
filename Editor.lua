@@ -561,7 +561,7 @@ local appearanceChoices={
 local titleBarChoices={
     {"always","Always show","Keep the layer title and the flavor, settings and Arrange buttons visible on each bar or snapped group."},
     {"hover","Show on hover","Reveal the title when your pointer is over the bar. Hover over any part of a snapped group to reach its shared buttons."},
-    {"hidden","Hide always","Remove the title strip and its buttons, including while arranging. Use /chocolatebars for Settings or /chocolatebars arrange to unlock or lock abilities. Move bars in WoW Edit Mode."},
+    {"hidden","Hide always","Hide the name and buttons, including while arranging. Wrapped bars keep their top paper. Use /chocolatebars for Settings or /chocolatebars arrange to unlock or lock abilities. Move bars in WoW Edit Mode."},
 }
 local function appearanceMode()
     return H.db.artwork and "chocolate" or H.db.bareKeyStyle or "keycaps"
@@ -605,7 +605,7 @@ local function buildGeneral()
     end,"Choose artwork for every keyboard and Tartarus bar. Outlined slots keeps every key visible on a transparent background. Actions only hides empty slots until you arrange or carry an ability. Both keep mapped icons, shortcut symbols and cooldowns. Switching back restores your flavor and wrapper choices.")
     E.titleBars=modeRow(art,68,"Title bars",titleBarChoices,function() return H.db.titleBars end,
         function(mode) H.db.titleBars=mode end,
-        "Choose when the title strip, layer name and buttons appear on your HUD. Hover reveals a whole snapped row without moving its keys. With titles hidden, open Settings with /chocolatebars, toggle Arrange with /chocolatebars arrange and move bars in Edit Mode.")
+        "Choose when the layer name and buttons appear on your HUD. Wrapped bars keep their top paper in all three modes. Hover reveals a whole snapped row without moving its keys. With titles hidden, open Settings with /chocolatebars, toggle Arrange with /chocolatebars arrange and move bars in Edit Mode.")
     E.hudOpacitySlider=slider(art,103,"Global HUD opacity",0,1,.01,function() return H.db.hudOpacity end,H.setHUDOpacity,
         "Adjust all ChocolateBars on this account. At 50%, a bar set to 80% appears at 40%, and inactive fading can dim it further. At 0%, bars still respond to clicks and keybindings. Wrapper peels briefly show the bars at full opacity.")
     ui.text(cues,16,6,316,28,18,"accent","Layer activity cues")
@@ -839,7 +839,8 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
     local w,h=(wide and layout.wrapWidth or layout.width)*36,H.deviceHeight(layout)*36
     local head=H.db.artwork and wrapped and H.wrapperHeaderHeight*36 or 0
     local headroom=paper and H.wrapperHeaderHeight*36 or head
-    if H.db.titleBars=="hidden" then headroom=0 end
+    if H.db.titleBars=="hidden" and not wrapped
+        and not (attached and H.styleValue("wrapped",H.viewSettings("tartarus").thumb)) then headroom=0 end
     if attached then w=w+H.thumbPack.width*36 end
     deck:SetSize(w,h); deck:SetScale(math.min(392/(w+(paper and layout.family=="tartarus" and 2*H.samplerCuff*36 or 0)),(E.previewBox:GetHeight()-8)/(headroom+h)))
     deck:ClearAllPoints(); deck:SetPoint("CENTER",E.previewBox,"CENTER",0,-headroom/2)

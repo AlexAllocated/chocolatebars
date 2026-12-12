@@ -351,6 +351,7 @@ function H.setStyle(field,bar,layer,value)
         H.db[field]=value
     end
     refreshThemes()
+    if field=="wrapped" then H.refreshWrapperHeadroom() end
     if field=="wrapSide" then
         if InCombatLockdown() then H.pending=true else H.positionBars() end
     end

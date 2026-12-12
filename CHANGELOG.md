@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Wrapped bars keep their paper across the top when **Title bars** is set to **Hide always** or **Show on hover**. Only the name and buttons disappear. The foil tab still points at the first key, and your rows stay lined up when a modifier switches between wrapped and unwrapped layers.
+
 ## 1.3.2
 
 - Want transparent action bars? In **General → Bar artwork**, choose **Outlined slots** to keep a thin border and key label on every slot, even the empty ones. **Actions only** hides empty slots until you start arranging or pick up an ability.

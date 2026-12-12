@@ -595,8 +595,8 @@ local function advance(_,delta)
 end
 
 local function createRegions(v)
-    -- Keep the atlas aligned to the keys. When a title disappears, clip
-    -- only the part above the deck, including the first turn of the foil.
+    -- The bare deck can crop its temporary wrapper at the first row.
+    -- Wrapped decks keep their upper strip throughout the peel.
     local clip=CreateFrame("Frame",nil,v.deck)
     clip:EnableMouse(false)
     clip:SetPoint("BOTTOMRIGHT",UIParent,"BOTTOMRIGHT")
@@ -641,7 +641,7 @@ local function begin(v,geometry,run,appearanceEdit)
     local frame,foil=r.frame,r.foil
     -- The released side cuff can travel 2.51 key widths past its outer edge.
     r.clip:SetPoint("TOPLEFT",v.deck,"TOPLEFT",-(H.samplerCuff+3)*v.units,0)
-    r.clip:SetClipsChildren(v.titleGroup and not v.titleGroup:IsShown() or false)
+    r.clip:SetClipsChildren(not v.wrapped and v.titleGroup and not v.titleGroup:IsShown() or false)
     local level=rowSheetLevel(v)
     setSheetLevel(v,level)
     frame:SetAlpha(1)

@@ -483,7 +483,7 @@ function H.makeDeviceArt(deck,hasTitle)
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,name:find("Hem") and 0 or -1)
     end
     for _,name in ipairs({"headerPaper","leftFlap","rightFlap"}) do
-        art[name]=(art.titleGroup or deck):CreateTexture(nil,"BACKGROUND",nil,1)
+        art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,1)
     end
     for _,name in ipairs({"rollLeft","rollBody","rollRight"}) do
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,1)
@@ -619,7 +619,7 @@ function H.setBarTitleVisible(art,shown)
     if art.titleGroup:IsShown()~=shown then
         art.titleGroup:SetShown(shown)
         if art.foilStop then anchorFoilStop(art) end
-        if art.peeling then art.peelRegions.clip:SetClipsChildren(not shown) end
+        if art.peeling then art.peelRegions.clip:SetClipsChildren(not shown and art.peeling.removing) end
     end
     local stock=art.peeling and art.peeling.stock
     if stock and stock.titleGroup and stock.titleGroup:IsShown()~=shown then stock.titleGroup:SetShown(shown) end
@@ -1491,10 +1491,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
     for n=1,#H.layers do v.routes[n]=not v.isThumb and H.ownsLayer(group,s,n) and n or home end
     ui.showDeviceLayer(root,v.isThumb and 0 or v.routes[H.layerNow()])
     local height=H.deviceHeight(layout)
-    local headroom=H.db.artwork and H.wrapperHeaderHeight*unit or 20
-    -- Reserve the same space for every modifier so a cosmetic switch in combat
-    -- never needs to reposition the secure keys, including on snapped bars.
-    if H.live.titleBars=="hidden" then headroom=0 end
+    local headroom=H.live.headroom
     deck:SetPoint("TOPLEFT",0,-headroom); deck:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+headroom)
     v.foilOverhang=(height-layout.height)*unit
@@ -1586,7 +1583,24 @@ function H.hideHUD()
     wipe(rangeTiles)
     for _,v in ipairs(views) do v.root:Hide() end
 end
+-- Snapped decks share a baseline. Reserve room for paper that can appear
+-- on any displayed layer before combat locks the positions of the keys.
+local function hudHeadroom(settings)
+    if not H.db.artwork then return H.live.titleBars=="hidden" and 0 or 20 end
+    local height=H.wrapperHeaderHeight*unit
+    if H.live.titleBars~="hidden" then return height end
+    if settings.thumb and H.thumbMode()~="hidden" and H.styleValue("wrapped",settings.thumb) then return height end
+    for layer=1,#H.layers do
+        if H.styleValue("wrapped",H.barForLayer(settings,layer),layer) then return height end
+    end
+    return 0
+end
+function H.refreshWrapperHeadroom()
+    if H.live and H.live.enabled and H.live.titleBars=="hidden"
+        and hudHeadroom(H.viewSettings(H.db.layout))~=H.live.headroom then H.apply() end
+end
 function H.layoutHUD(layout,settings)
+    H.live.headroom=hudHeadroom(settings)
     clickFocus=nil
     focusFoilTab(nil)
     local used=0

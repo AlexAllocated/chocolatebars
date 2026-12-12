@@ -2,29 +2,31 @@
 
 Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## HUD title bars · local development
+## HUD title bars · version 1.3.2
 
-- [x] Add account-wide Always show, Show on hover and Hide always choices. Hover reveals the snapped group's titles and shared controls, including from an attached thumb pack. Hide always removes the title row and its controls. The appearance preview follows the selected mode. Use `/chocolatebars arrange` to lock or unlock abilities with hidden titles.
+- [x] Add account-wide Always show, Show on hover and Hide always choices. Hover reveals the snapped group's titles and shared controls, including from an attached thumb pack. Hide always removes the title text and its controls. The appearance preview follows the selected mode. Use `/chocolatebars arrange` to lock or unlock abilities with hidden titles.
 - [x] Keep wrapper peels and breakaways inside the visible bar when titles are hidden. Revealing titles on hover continues the current animation. Compact Tartarus sheets span the visible refills and attached thumb. Transparent slots skip the wrapper. Switching back to chocolate replays the peel when animations are enabled.
 - [x] Keep the closed wrapper above spell icons, cooldowns, stack counts, key labels and combat indicators when the title is hidden. The sheet follows the highest deck across snapped keyboards and attached Tartarus controls.
 - [x] With title bars hidden, point the active foil tab at the first key. Hovering in Show on hover mode returns it to the title. The tab still slides on snapped rows and stays hidden during a peel or with just one layer bar.
 - [x] The player confirmed the corrected wrapper and foil tab look good in game.
-- [ ] Publish the checked build as 1.3.2.
+- [x] Published the checked build as 1.3.2 for Retail and Forever. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.2) · [CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10255259) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581410090412675235)
+- [x] Preserve the top wrapper in Hide always and Show on hover. Covered by offline checks for snapped keyboards, modifier changes in combat, the Tartarus thumb pack and the settings preview.
 
-## Blizzard bar visibility and compact Tartarus · local development
+## Blizzard bar visibility and compact Tartarus · version 1.3.2
 
 - [x] Choose Show all bars, Hide main bar, or Hide all bars in General. Hiding the main bar preserves enabled extra bars and temporary vehicle controls. Existing installs keep their previous visibility choice.
 - [x] Switch off the wheel column in Bars for Tartarus V2 or Pro. Keypads shrink across the HUD, editor, snap points and wrapper peels. The thumb pack keeps its size, and turning the wheel back on restores its saved assignments.
 - [x] Add Outlined slots and Actions only to General → Bar artwork. Outlined slots uses Blizzard’s extra-bar frame, nearly full-size spell icons and an upper-right keybinding label on every transparent slot, including empty ones. Actions only hides idle empty slots. Keep mapped icons and cooldowns on transparent keys and reveal the mapping grid while arranging or carrying an ability.
-- [ ] Verify these settings in game and publish in a future release.
+- [x] Published these settings in 1.3.2.
+- [ ] Verify Blizzard bar visibility and compact Tartarus on live hardware.
 
-## Global HUD opacity · local development
+## Global HUD opacity · version 1.3.2
 
-- [x] Add an account-wide opacity slider for all keyboard bars and Tartarus controls. It starts at 100%, combines with each bar’s saved opacity and inactive fade, and resumes after the full-opacity wrapper reveal. Live verification and publication are pending.
+- [x] Add an account-wide opacity slider for all keyboard bars and Tartarus controls. It starts at 100%, combines with each bar’s saved opacity and inactive fade, and resumes after the full-opacity wrapper reveal. Published in 1.3.2. Separate live verification is pending.
 
-## Arrange mode · local development
+## Arrange mode · version 1.3.2
 
-- [x] Pause mouse casting while Arrange is unlocked so picking up or placing an ability cannot activate it. Keyboard bindings continue to work. Live client verification and publication are pending.
+- [x] Pause mouse casting while Arrange is unlocked so picking up or placing an ability cannot activate it. Keyboard bindings continue to work. Published in 1.3.2. Separate live verification is pending.
 
 ## ChocolateBars 1.3.0 release
 
