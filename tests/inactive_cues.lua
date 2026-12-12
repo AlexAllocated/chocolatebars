@@ -107,7 +107,7 @@ for _,wrapped in ipairs({true,false}) do
     end
 end
 -- All four enabled. Exercise loose caps and a flavor change while a bar is idle.
-click(E.bg); assert(not H.db.artwork)
+click(E.bg); click(E.menuRows[2]); assert(not H.db.artwork)
 hold(0); H.selectLayerTheme(2,"espresso")
 check(base,true,false); check(shift,false,false)
 local cap=shift.tiles[1].cap
@@ -164,7 +164,7 @@ click(E.inactiveCues.foil); click(E.inactiveCues.print)
 assert(base.title.point[4]==plainX)
 click(E.inactiveCues.foil); click(E.inactiveCues.print)
 assert(base.title.point[4]==plainX)
-click(E.bg); H.selectWrapper(true)
+click(E.bg); click(E.menuRows[1]); H.selectWrapper(true)
 checkSingle(base,1)
 assert(H.toggleWidgetLayer(group,second,2) and H.apply())
 shift=view(second)

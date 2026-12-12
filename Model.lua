@@ -64,7 +64,13 @@ function H.openDB(account, character)
     account.breakVolume=H.roundSoundVolume(type(account.breakVolume)=="number" and account.breakVolume or 1)
     account.movementLayers=nil
     account.allowModifiedMovement=nil
-    if account.hideBlizzardBars == nil then account.hideBlizzardBars = true end
+    local mode=account.blizzardBarMode
+    if mode~="show" and mode~="main" and mode~="all" then
+        account.blizzardBarMode=account.hideBlizzardBars==false and "show" or "all"
+    end
+    account.hideBlizzardBars=nil
+    if account.titleBars~="hover" and account.titleBars~="hidden" then account.titleBars="always" end
+    if type(account.tartarusWheel)~="boolean" then account.tartarusWheel=true end
     account.keypadPreset=nil
     character.keypadInputDefaults=nil
     account.palm=nil -- Retire the optional Tartarus extension on existing saves.
@@ -96,6 +102,9 @@ function H.openDB(account, character)
     tableAt(account,"layerEnds")
     tableAt(account,"views")
     migrateArtwork(account,previousLayout)
+    if account.artwork or (account.bareKeyStyle~="actions" and account.bareKeyStyle~="outlined") then
+        account.bareKeyStyle=nil
+    end
     -- Carry the old fixed-layer positions forward before retiring account.mode.
     for _,layoutID in ipairs(H.layoutOrder) do
         H.migrateWidgets(account,layoutID,account.mode=="fixed")
@@ -226,6 +235,7 @@ end
 function H.current()
     if not H.layouts[H.db.layout] then H.db.layout=H.layoutOrder[1] end
     local layout = H.layouts[H.db.layout]
+    if layout.refill and not H.db.tartarusWheel then layout=H.compactTartarus end
     return layout,H.db.inputs[layout.family],tableAt(H.scopedAssignments or H.char.assignments,layout.family)
 end
 function H.mappingPage(id,layer,stance)
@@ -283,7 +293,10 @@ local function conflictMessage(token, owner)
 end
 
 function H.controlInput(layout,configured,id)
-    if layout.family=="tartarus" then return layout.byID[id].profileInput end
+    if layout.family=="tartarus" then
+        local key=layout.byID[id]
+        return key and key.profileInput
+    end
     return configured[id]
 end
 H.diagonalHelp="The thumbstick sends two arrow keys together here. This corner lights while you hold both directions."
@@ -315,6 +328,7 @@ end
 
 function H.canAssign(layout, inputs, records, id, layer)
     local key=layout.byID[id]
+    if layout.refill and not key then return nil,"Enable the Tartarus wheel to map this control." end
     if key and key.pair then return nil,H.diagonalHelp end
     local token=H.controlInput(layout,inputs,id)
     if layout.family=="keyboard" and token==nil then

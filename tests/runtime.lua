@@ -101,6 +101,7 @@ function methods:SetAllPoints(target) self.allPoints=target or self.parent end
 function methods:SetVertexColor(...) self.tint={...} end
 function methods:SetDesaturated(value) self.desaturated=value; self.desaturation=value and 1 or 0 end
 function methods:SetDesaturation(value) self.desaturation=value; self.desaturated=value>0 end
+function methods:SetAtlas(atlas) self.tex=atlas end
 function methods:SetTexCoord(...) self.texCoord={...} end
 function methods:SetAlpha(alpha) self.alpha=alpha end
 function methods:GetAlpha() return self.alpha or 1 end
@@ -273,6 +274,10 @@ function GetBindingAction(key,overrides,context)
     return ""
 end
 C_KeyBindings={GetCustomBindingType=function(i) return (env.customBindings or {})[bindingNames[i]] end,GetBindingContextForAction=function(command) return env.bindingContexts and env.bindingContexts[command] end}
+function GetBindingText(chord,abbreviated)
+    assert(abbreviated==1)
+    return (chord:gsub("SHIFT%-","S-"):gsub("CTRL%-","C-"):gsub("ALT%-","A-"))
+end
 function GetBindingName(command) return (env.bindingLabels or {})[command] or command end
 function GetCurrentBindingSet() return env.bindingSet end
 function SetBinding(key,command,context)

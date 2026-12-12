@@ -114,7 +114,7 @@ H.removeWidget(H.viewSettings("ansi"),2); assert(H.apply()); glowing(absent,true
 H.db.layout="right"; assert(H.apply()); glowing(first,true)
 H.db.layout="ansi"; assert(H.apply())
 env.movementBindings={MOVEFORWARD={"F"}}; env.event("UPDATE_BINDINGS"); glowing(first,true)
-H.db.hideBlizzardBars=false; assert(H.apply()); glowing(first,false); glowing(other,false)
+H.db.blizzardBarMode="show"; assert(H.apply()); glowing(first,false); glowing(other,false)
 local function poll() book.scripts.OnUpdate(book,.55) end
 multi:Hide(); poll(); glowing(other,true)
 multi:Show(); multi:SetAlpha(0); poll(); glowing(other,true)
@@ -175,7 +175,7 @@ stance.elementData.showActionBarStatus=true
 local count=hookCount
 local outfit={elementData={outfitID=2},UpdateActionBarStatus=function() error("Outfit is not a spell") end}
 newPage({first,other,absent,outfit}); assert(hookCount==count)
-H.db.hideBlizzardBars=true; assert(H.apply()); glowing(first,true); glowing(other,true)
+H.db.blizzardBarMode="all"; assert(H.apply()); glowing(first,true); glowing(other,true)
 env.combat=true
 H.db.enabled=false; assert(not H.apply()); H.refreshSpellBook(); glowing(first,true)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED"); glowing(first,false); glowing(other,false)

@@ -198,6 +198,7 @@ function H.positionBars(saveFallback)
         if v.tools then sizeHandle(v); updateTools(v) end
     end
     H.updateWrapHems()
+    H.refreshTitleBars()
 end
 function H.saveViewPosition(v,x,y)
     local p=placement(v.settings,true)
@@ -300,7 +301,7 @@ local function snapTarget(v,x,y)
     local best,side,distance
     local freeScale=placement(v.settings).scale
     for other in pairs(edit.handles) do
-        if other~=v and other.root:IsShown() and (other.layout==v.layout or v.isThumb and other.layout==H.refill)
+        if other~=v and other.root:IsShown() and (other.layout==v.layout or v.isThumb and other.layout.family=="tartarus")
             and not other.isThumb and other.barX then
             local ancestor=other
             while ancestor and ancestor~=v do ancestor=ancestor.dockParent end
@@ -331,7 +332,7 @@ end
 local ghost
 local function receivingEdges(moving)
     for v in pairs(edit.handles) do
-        local eligible=moving and v~=moving and v.layout==H.refill and v.root:IsVisible()
+        local eligible=moving and v~=moving and v.layout and v.layout.family=="tartarus" and not v.isThumb and v.root:IsVisible()
         local ancestor=v
         while eligible and ancestor do
             if ancestor==moving then eligible=false end

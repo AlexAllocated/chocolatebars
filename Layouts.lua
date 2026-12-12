@@ -96,6 +96,28 @@ do
     end
     H.layouts.tartarus=layout("Tartarus V2 / Pro",pad,fingerWidth+thumbWidth,0)
     H.refill=layout("Refill pack",fingers,fingerWidth,0)
+    H.layouts.tartarus.refill=H.refill
+
+    -- Splice the outer molded rim back onto the fifth column, skipping the
+    -- wheel channel in the atlas. Thumb UVs stay at their original location.
+    local wheelStart,wheelEnd=5.16,6.34
+    local removed=wheelEnd-wheelStart
+    local compactFingers,compactPad={},{}
+    for i,k in ipairs(pad) do
+        if k.fixedThumb then
+            local shifted={}
+            for field,value in pairs(k) do shifted[field]=value end
+            shifted.x=k.x-removed
+            compactPad[#compactPad+1]=shifted
+        elseif k.id~="WU" and k.id~="WC" and k.id~="WD" then
+            compactFingers[#compactFingers+1]=fingers[i]
+            compactPad[#compactPad+1]=k
+        end
+    end
+    H.compactTartarus=layout(H.layouts.tartarus.name,compactPad,fingerWidth-removed+thumbWidth,0)
+    local compactRefill=layout(H.refill.name,compactFingers,fingerWidth-removed,0)
+    compactRefill.atlasCut,compactRefill.atlasSkip=wheelStart,removed
+    H.compactTartarus.refill=compactRefill
     -- Decorative end pieces extend outside the control grid. Snaps meet at its fixed pitch.
     H.samplerCuff=.98
     H.samplerInset={.14,.11}
@@ -114,7 +136,9 @@ do
     H.thumbPack=layout("Thumb",thumb,thumbWidth,fingerWidth)
 end
 H.familyLayouts = {keyboard=H.layouts.ansi, tartarus=H.layouts.tartarus}
-for _, layout in pairs(H.layouts) do
+local function indexKeys(layout)
     layout.byID = {}
     for _, k in ipairs(layout.keys) do layout.byID[k.id] = k end
 end
+for _,layout in pairs(H.layouts) do indexKeys(layout) end
+indexKeys(H.compactTartarus)

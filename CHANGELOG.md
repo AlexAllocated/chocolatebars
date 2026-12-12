@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Want transparent action bars? In **General → Bar artwork**, choose **Outlined slots** to keep a thin border and key label on every slot, even the empty ones. **Actions only** hides empty slots until you start arranging or pick up an ability.
+- **General → Title bars** lets you hide the titles entirely or show them on hover. Point anywhere on a snapped group to reveal its controls, even halfway through a wrapper peel. With titles hidden, use `/chocolatebars arrange` to unlock your bars and WoW Edit Mode to move them.
+- Keep your extra Blizzard bars with **General → Blizzard action bars → Hide main bar**. You can also show all Blizzard bars or hide them all.
+- On Tartarus V2 and Pro, turn off **Show keypad wheel** under **Bars** to remove the wheel column. Snapped refills, the thumb pack and the animated wrapper all fit the narrower keypad.
+- **Global HUD opacity** adjusts all your bars together. Unlocking Arrange pauses mouse casting, so you can move an ability without using it. Lock the bars to cast by clicking again.
+
 ## 1.3.1
 
 - Use **General → HUD appearance → Global HUD opacity** to dim or brighten all your bars together. Each bar keeps its own opacity and inactive fade.

@@ -145,7 +145,7 @@ end
 local function valid(v)
     local p=v.peeling
     return v.root:IsVisible() and not blocked(v,p.appearanceEdit) and p.bar==v.settings and p.geometry==revealGeometry(v) and p.removing==(not v.wrapped)
-        and v.showArtwork and p.layout==v.layoutID
+        and v.showArtwork and p.layout==v.layout
         and p.leftBar==v.leftBar and p.rightBar==v.rightBar and p.thumbNeighbor==v.thumbNeighbor
         and p.flavor==H.ui.paletteFor(v.deck).artwork
 end
@@ -335,7 +335,8 @@ local function samplerSheet(first,last,count)
     owner.frame:SetSize(width*first.units,first.layout.height*first.units)
     owner.firstEdge,owner.lastEdge=left,right
     local looseThumb=first.layout==H.thumbPack
-    local full=count>1 or thumb or looseThumb
+    local compactSingle=count==1 and not thumb and first.layout.atlasCut~=nil
+    local full=count>1 or thumb or looseThumb or compactSingle
     local path=media..owner.flavor..(full and "SamplerStock.blp" or "SamplerLid.blp")
     owner.lid:SetTexture(path)
     for i,piece in ipairs(owner.edges) do
@@ -361,7 +362,8 @@ local function samplerSheet(first,last,count)
         local available=math.min(.90,rightLimit-leftLimit)*aspect
         local wholeRow=not first.leftBar and not last.rightBar and (not thumb or owner.thumbFlavor==owner.flavor)
         local edition,printAspect=joinedEdition(available/.83,wholeRow)
-        if looseThumb then edition,printAspect="Thumb",.60
+        if compactSingle then edition,printAspect="Refill",1.5
+        elseif looseThumb then edition,printAspect="Thumb",.60
         elseif count==1 and not wholeRow then edition,printAspect="Kit",2.10 end
         local h=math.min(.83,available/printAspect)
         local w=h*printAspect/aspect
@@ -577,7 +579,12 @@ local function advance(_,delta)
 end
 
 local function createRegions(v)
-    local frame=CreateFrame("Frame",nil,v.deck)
+    -- Keep the atlas aligned to the keys. When a title disappears, clip
+    -- only the part above the deck, including the first turn of the foil.
+    local clip=CreateFrame("Frame",nil,v.deck)
+    clip:EnableMouse(false)
+    clip:SetPoint("BOTTOMRIGHT",UIParent,"BOTTOMRIGHT")
+    local frame=CreateFrame("Frame",nil,clip)
     frame:EnableMouse(false)
     local foil=frame:CreateTexture(nil,"OVERLAY")
     foil:SetAllPoints(frame)
@@ -589,7 +596,7 @@ local function createRegions(v)
         copy:Hide()
         copies[original]=copy
     end
-    return {frame=frame,strips={},foil=foil,copies=copies}
+    return {frame=frame,clip=clip,strips={},foil=foil,copies=copies}
 end
 
 -- A neighbor changing flavor can expose or suppress the shared end stamp
@@ -616,6 +623,9 @@ local function begin(v,geometry,run,appearanceEdit)
     local r=v.peelRegions or createRegions(v)
     v.peelRegions=r
     local frame,foil=r.frame,r.foil
+    -- The released side cuff can travel 2.51 key widths past its outer edge.
+    r.clip:SetPoint("TOPLEFT",v.deck,"TOPLEFT",-(H.samplerCuff+3)*v.units,0)
+    r.clip:SetClipsChildren(v.titleGroup and not v.titleGroup:IsShown() or false)
     frame:SetFrameLevel(v.deck:GetFrameLevel()+12)
     frame:SetAlpha(1)
     frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,H.wrapperHeaderHeight*v.units)
@@ -660,7 +670,7 @@ local function begin(v,geometry,run,appearanceEdit)
         lid=sampler and r.lid or nil,samplerPrint=sampler and r.samplerPrint or nil,
         paperU=geometry:sub(-2,-2)=="J" and .5 or 0,paperV=geometry:sub(-1)=="J" and .5 or 0,
         inkPath=media..flavor.."Cover"..coverEdition[v.layoutID]..".blp",
-        geometry=geometry,removing=not v.wrapped,layout=v.layoutID,appearanceEdit=appearanceEdit,
+        geometry=geometry,removing=not v.wrapped,layout=v.layout,appearanceEdit=appearanceEdit,
         bar=v.settings,flavor=flavor,leftBar=v.leftBar,rightBar=v.rightBar,thumbNeighbor=v.thumbNeighbor}
     if v.peeling.removing then H.prepareUnwrapStock(v,v.peeling) end
     if not sampler then
@@ -778,9 +788,10 @@ function H.refreshWrapperPeel(v,appearanceEdit)
     local flavor=H.ui.paletteFor(v.deck).artwork
     local geometry=revealGeometry(v)
     local sameBar=v.peelFlavor and v.peelBar==v.settings and v.peelLayout==v.layoutID
-    local changed=v.peelFlavor~=flavor or v.peelWrapped~=v.wrapped or (v.wrapped and v.peelSide~=v.side)
+    local changed=v.peelFlavor~=flavor or v.peelWrapped~=v.wrapped or v.peelArtwork~=v.showArtwork
+        or (v.wrapped and v.peelSide~=v.side)
     v.peelBar,v.peelLayout,v.peelFlavor=v.settings,v.layoutID,flavor
-    v.peelWrapped,v.peelSide=v.wrapped,v.side
+    v.peelWrapped,v.peelSide,v.peelArtwork=v.wrapped,v.side,v.showArtwork
     if (appearanceEdit=="device" or sameBar and changed) and geometry and (started or v.isSettingsPreview)
         and not pending and not loadingScreen and not blocked(v,appearanceEdit) and v.root:IsVisible() then
         finish(v)

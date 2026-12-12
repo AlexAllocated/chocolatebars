@@ -194,7 +194,7 @@ assert(E.menuBox:GetWidth()==218 and E.menuRows[2].point[2]==4 and E.menuRows[2]
 assert(not E.menuRows[#flavors]:IsShown())
 click(E.menuRows[4])
 assert(H.db.layout=="tartarus" and ui.palette==ui.themes.chocolate)
-click(E.generalTab); click(E.bg); click(E.controlTab)
+click(E.generalTab); click(E.bg); click(E.menuRows[2]); click(E.controlTab)
 H.openEditor("WC",1)
 assert(H.assignAbility("WC",1,{kind="spell",id=810}))
 H.refreshEditor()

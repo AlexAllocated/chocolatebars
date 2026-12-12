@@ -41,7 +41,7 @@ function UnregisterStateDriver(holder,state)
     driver=nil
 end
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
-assert(H.db.hideBlizzardBars and env.slots[1].id==810)
+assert(H.db.blizzardBarMode=="all" and env.slots[1].id==810)
 for _,name in ipairs(names) do assert(not _G[name]:IsVisible(),name) end
 for name,frame in pairs(extras) do assert(frame:IsVisible() and frame:GetParent()==UIParent,name) end
 MultiBarBottomLeft:Show(); assert(not MultiBarBottomLeft:IsVisible())
@@ -71,11 +71,28 @@ for _,name in ipairs(names) do assert(_G[name]:GetParent()==parent,name) end
 H.db.enabled=true; H.db.layout="ansi"; assert(H.put("F",1,{kind="spell",id=810})); assert(H.apply())
 local binding=env.overrides.F.target
 H.openEditor("F",1); H.editor.generalTab.scripts.OnClick()
-H.editor.nativeBars.scripts.OnClick()
+local function choose(mode)
+    local editor=H.editor
+    editor.nativeBars.scripts.OnClick(editor.nativeBars)
+    for _,row in ipairs(editor.menuRows) do
+        if row:IsVisible() and row.caption:GetText()==mode then
+            row.scripts.OnClick(row)
+            assert(editor.nativeBars.caption:GetText()==mode)
+            return
+        end
+    end
+    error("Missing Blizzard bar mode "..mode)
+end
+choose("Hide main bar")
+assert(not MainActionBar:IsVisible() and driver and exit:IsVisible())
+for i=2,#names-1 do assert(_G[names[i]]:IsVisible() and _G[names[i]]:GetParent()==parent) end
+assert(not MultiBar7:IsVisible() and MultiBar7:GetParent()==parent)
+setBarState({vehicleui=true}); assert(MainActionBar:IsVisible())
+setBarState({canexitvehicle=true}); assert(not MainActionBar:IsVisible() and exit:IsVisible())
+choose("Show all bars")
 assert(MainActionBar:IsVisible() and not MultiBar7:IsVisible() and not driver and env.overrides.F.target==binding)
-assert(H.editor.nativeBars.switch.tex==H.ui.media.."ToggleOn")
 assert(exit:GetParent()==MainActionBar and exit:IsVisible())
-H.editor.nativeBars.scripts.OnClick(); assert(not MainActionBar:IsVisible() and exit:IsVisible() and driver)
+choose("Hide all bars"); assert(not MainActionBar:IsVisible() and exit:IsVisible() and driver)
 setBarState({})
 
 -- A Blizzard attachment controls the bar until it detaches. Later-loaded bars
@@ -86,4 +103,9 @@ MainActionBar.attachedFrame=nil; env.hooks.DetachFromFrame(); assert(not MainAct
 MultiBar7=CreateFrame("Frame","MultiBar7",parent)
 env.event("ADDON_LOADED","Blizzard_ActionBar"); assert(not MultiBar7:IsVisible())
 H.db.enabled=false; assert(H.apply()); assert(MultiBar7:IsVisible() and not driver)
+for _,old in ipairs({true,false}) do
+    local migrated=assert(H.openDB({hideBlizzardBars=old},{}))
+    assert(migrated.blizzardBarMode==(old and "all" or "show") and migrated.hideBlizzardBars==nil)
+end
+assert(H.openDB({blizzardBarMode="main"},{}).blizzardBarMode=="main")
 print("Passed flight path and vehicle transitions, exit button restoration, default bar replacement, late load and combat deferral.")

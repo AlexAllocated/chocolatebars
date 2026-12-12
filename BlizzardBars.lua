@@ -22,14 +22,14 @@ end
 
 -- Blizzard continues to manage the bars' own shown state, anchors and slots.
 -- A separate parent controls visibility without replacing their state drivers.
-function H.showBlizzardBars(show)
-    updateVehicleLeaveButton(show)
+function H.setBlizzardBarMode(mode)
+    updateVehicleLeaveButton(mode=="show")
     for _, name in ipairs(H.playerBarNames) do
         local bar = _G[name]
         if bar then
             local holder = holders[bar]
             local parent = bar:GetParent()
-            if show then
+            if mode=="show" or (mode=="main" and name~="MainActionBar") then
                 if holder and parent == holder then bar:SetParent(holder:GetParent()) end
                 if holder and holder.driven then
                     UnregisterStateDriver(holder, "visibility")
@@ -64,6 +64,6 @@ function H.watchBlizzardBars()
     watchedMain = bar
     hooksecurefunc(bar, "DetachFromFrame", function()
         if InCombatLockdown() then H.pending = true
-        elseif H.live and H.db.enabled and H.db.hideBlizzardBars then H.showBlizzardBars(false) end
+        elseif H.live and H.live.enabled then H.setBlizzardBarMode(H.db.blizzardBarMode) end
     end)
 end

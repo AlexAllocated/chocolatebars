@@ -654,6 +654,40 @@ for _,wrapped in ipairs({true,false}) do
     assert(not thumb.root:IsShown() and not thumb.peeling and not thumb.coveredRefill)
 end
 
+-- The compact wheel-less pack uses the same art scale and animates to its
+-- own edge, whether a single pack, two refills, or a row with a thumb.
+for _,wrapped in ipairs({true,false}) do
+    for _,mode in ipairs({"attached","hidden","detached"}) do
+        env,H=login({layout="tartarus",tartarusWheel=false,wrapped=wrapped,wrapSide="both"})
+        H.setThumbMode(mode)
+        group=H.viewSettings("tartarus")
+        base=view(H,group.widgets[1])
+        local width=base.root:GetWidth()
+        if mode~="detached" then
+            assert(H.toggleWidgetLayer(group,H.addWidget("tartarus"),2) and H.apply())
+            local other=view(H,group.widgets[2])
+            local pos=H.viewPosition(other)
+            pos.dockTo,pos.dockSide=base.settings.id,1
+            H.positionBars(); H.refreshHUD(true)
+            width=width+other.root:GetWidth()
+        end
+        if mode=="attached" then width=width+view(H,group.thumb).root:GetWidth() end
+        tick=enter(env)
+        local p=assert(base.peeling)
+        assert(math.abs(p.frame:GetWidth()-width)<.001)
+        assert(p.lid:IsShown() and p.removing==(not wrapped))
+        if mode=="detached" then
+            assert(p.inkPath:match("CoverRefill%.blp$") and p.visibleInk:IsShown())
+            local box=p.inkBox
+            assert(math.abs((box[3]-box[1])*width/((box[4]-box[2])*p.frame:GetHeight())-1.5)<.001)
+        end
+        update(tick,.1,24)
+        assert(p.index>0 and p.foil:IsShown() and math.abs(p.frame:GetWidth()-width)<.001)
+        update(tick,.1,45)
+        assert(not base.peeling and base.rollBody:IsShown()==wrapped)
+    end
+end
+
 -- Matching refills share a continuous illustration, paper and roll. The
 -- attached thumb lies under that sheet without acquiring any layer actions.
 for _,wrapped in ipairs({true,false}) do

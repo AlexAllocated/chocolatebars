@@ -76,7 +76,7 @@ C_Spell.IsSpellUsable=function() return false,true end
 C_Spell.IsSpellInRange=function() return not far end
 
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
-H.db.layout="left"; H.db.hideBlizzardBars=false
+H.db.layout="left"; H.db.blizzardBarMode="show"
 env.movementBindings.ACTIONBUTTON3={"F"}; env.event("UPDATE_BINDINGS")
 assert(H.assignAbility("F",1,{kind="spell",id=42}))
 assert(env.slots[169]==sentinel and env.slots[170].id==42)

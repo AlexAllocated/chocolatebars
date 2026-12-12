@@ -10,6 +10,7 @@ local function apply()
     if H.live and (layout~=H.live.layout or not H.db.enabled) then H.setArranging(false) end
     local effective=H.effectiveInputs(layout,inputs,records)
     H.live={stanceBySlot=H.stanceBySlot,enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records)}
+    H.live.titleBars=H.db.titleBars
     H.snapshotInactiveCues(H.live)
     local plan=H.db.enabled and H.bindingPlan(layout,H.live.inputs,H.live.records) or {}
     H.prepareNativeSlots(plan,H.db.enabled and layout,H.live.records)
@@ -17,7 +18,7 @@ local function apply()
     H.layoutHUD(layout,H.viewSettings(H.db.layout))
     H.rebind(layout,H.live.inputs,H.live.records,H.db.enabled,plan)
     H.watchBlizzardBars()
-    H.showBlizzardBars(not (H.db.enabled and H.db.hideBlizzardBars))
+    H.setBlizzardBarMode(H.db.enabled and H.db.blizzardBarMode or "show")
 end
 function H.apply()
     if not H.db then return end
@@ -31,7 +32,7 @@ function H.apply()
         if H.bindingOwner then ClearOverrideBindings(H.bindingOwner) end
         H.boundCount=0
         H.hideHUD(); H.live=nil
-        H.showBlizzardBars(true)
+        H.setBlizzardBarMode("show")
         message("Setup failed and bindings were released. "..tostring(why))
         geterrorhandler()(why)
     elseif previousDevice and previousDevice~=H.live.layout then
@@ -69,6 +70,7 @@ local function slash(msg)
     if H.debug:HandleCommand(msg) then return end
     if not H.db then message("Settings are unavailable. Use /chocolatebars diag for details."); return end
     local command=msg:lower():match("^%s*(.-)%s*$")
+    if command=="arrange" then H.setArranging(not H.arranging); return end
     if command=="notes" or command=="patchnotes" then H.openReleaseNotes(); return end
     if msg:lower():match("^%s*status%s*$") then
         local version,build,_,interface=GetBuildInfo()

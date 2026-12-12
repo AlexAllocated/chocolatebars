@@ -214,5 +214,8 @@ function H.setArranging(enabled)
     H.arranging=enabled
     H.refreshDropTargets(true)
     H.updateArrangeButtons()
-    if enabled then H.feedback("Drag a title to move its bar. Drag an ability to move it. Replaced abilities go on your cursor.",true) end
+    if enabled then
+        local move=H.live and H.live.titleBars=="hidden" and "Move bars in Edit Mode." or "Drag a title to move its bar."
+        H.feedback(move.." Drag an ability to move it. Replaced abilities go on your cursor.",true)
+    end
 end

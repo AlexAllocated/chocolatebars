@@ -183,6 +183,50 @@ ClearCursor(); env.event("CURSOR_CHANGED"); tick(); assert(lit("G",1))
 mouse(empty.dropTarget,"LeftButton",false); tick(); assert(not lit("G",1))
 H.setArranging(false); assert(not empty.dropTarget:IsShown())
 
+-- Actions only keeps casting and feedback while the resting grid disappears.
+H.openEditor("G",1)
+local editor=H.editor
+local function click(button) button.scripts.OnClick(button) end
+click(editor.generalTab); click(editor.bg); click(editor.menuRows[4])
+assert(editor.bg.caption:GetText()=="Actions only" and H.db.bareKeyStyle=="actions")
+assert(not empty.widget.shell:IsShown() and not empty.cap:IsShown() and not empty.legend:IsShown())
+local filled=tile("F",2)
+assert(filled.icon.tex and filled.legend:IsShown() and not filled.cap:IsShown())
+assert(tile("W",1).arrow:IsShown() and env.overrides["SHIFT-F"].target)
+mouse(filled,"LeftButton",true)
+assert(filled.depressed and not filled.pressedCap:IsShown() and filled.icon:IsVisible())
+mouse(filled,"LeftButton",false)
+H.setArranging(true); assert(empty.cap:IsShown() and empty.legend:IsShown() and empty.dropTarget:IsShown())
+H.setArranging(false); assert(not empty.cap:IsShown() and not empty.legend:IsShown())
+env.cursor={"spell",0,0,810}; env.event("CURSOR_CHANGED"); assert(empty.cap:IsShown() and empty.legend:IsShown())
+ClearCursor(); env.event("CURSOR_CHANGED"); assert(not empty.cap:IsShown() and not empty.legend:IsShown())
+click(editor.controlTab)
+for _,b in ipairs(editor.keys) do
+    if b.key.id=="G" then assert(b.cap:IsShown() and b.legend:IsShown()) end
+end
+click(editor.widgetTab); click(editor.defaults)
+assert(not editor.previewArt.shell:IsShown() and not editor.previewKeys[1].cap:IsShown())
+assert(H.openDB(H.db,H.char) and H.apply() and not empty.cap:IsShown())
+C_Texture={GetAtlasInfo=function(name)
+    return name=="UI-HUD-ActionBar-IconFrame-AddRow" or name=="UI-HUD-ActionBar-IconFrame-Mask" or nil
+end}
+click(editor.generalTab); click(editor.bg); click(editor.menuRows[3])
+assert(editor.bg.caption:GetText()=="Outlined slots" and H.db.bareKeyStyle=="outlined")
+assert(empty.slotRim:IsShown() and empty.legend:IsShown() and empty.legend:GetText()=="G")
+assert(empty.legend.point[1]=="TOPRIGHT" and not empty.cap:IsShown())
+assert(filled.slotRim:IsShown() and filled.legend:GetText()=="S-F" and filled.icon.tex)
+assert(empty.slotRim.tex=="UI-HUD-ActionBar-IconFrame-AddRow" and filled.actionMask.tex=="UI-HUD-ActionBar-IconFrame-Mask")
+assert(filled.icon:GetWidth()>.9*filled:GetWidth() and filled.cd.allPoints==filled.icon)
+H.setArranging(true); assert(empty.dropTarget:IsShown() and empty.slotRim:IsShown() and not empty.cap:IsShown())
+H.setArranging(false); mouse(empty,"LeftButton",true)
+assert(empty.depressed and not empty.pressedCap:IsShown() and empty.legend:IsShown())
+mouse(empty,"LeftButton",false)
+device("tartarus"); assert(tile("K7",1).legend:GetText()=="W" and tile("WC",1).legend:GetText()=="F7")
+device("ansi"); assert(H.openDB(H.db,H.char) and H.apply() and empty.slotRim:IsShown())
+click(editor.bg); click(editor.menuRows[2])
+assert(not empty.slotRim:IsShown() and filled.actionMask.tex~="UI-HUD-ActionBar-IconFrame-Mask")
+assert(empty.cap:IsShown() and empty.legend:IsShown() and not H.db.bareKeyStyle)
+
 -- Reusing a button for another device must not carry the old click with it.
 local first=tile("1",1); mouse(first,"LeftButton",true); device("tartarus")
 assert(tile("K1",1)==first and not lit("K1",1))

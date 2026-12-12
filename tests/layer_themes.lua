@@ -138,7 +138,7 @@ env.combat=false; env.mods=0; env.downKeys.F=false
 choose(E.device,"Tartarus Pro"); click(E.generalTab); env.widgetLayout(H,true,true)
 assert(H.apply())
 for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]) end
-click(E.bg)
+choose(E.bg,"Keycaps only")
 for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]); assert(not view(i).shell:IsShown()) end
 inspect(2); choose(paper,"Wrapped"); wrappers[2]=true
 shared(paper,"Unwrapped")
