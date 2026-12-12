@@ -607,7 +607,7 @@ local flavorMenu,flavorOwner
 local function anchorFoilStop(v)
     if not v.foilHeaderX then return end
     v.foilStop:ClearAllPoints()
-    if v.titleGroup:IsShown() then
+    if v.paperHeader or v.titleGroup:IsShown() then
         v.foilStop:SetPoint("TOPLEFT",v.header,"TOPLEFT",v.foilHeaderX,6)
     else
         local first=v.layout.keys[1]

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- On a wrapped bar, the active foil tab stays on the top wrapper even when you hide the title. On a bare bar with its title hidden, the tab points at the first key. Hold Shift to see it slide to the Shift bar in either layout.
+
 ## 1.3.3
 
 - Wrapped bars keep their paper across the top when **Title bars** is set to **Hide always** or **Show on hover**. Only the name and buttons disappear. The foil tab still points at the first key, and your rows stay lined up when a modifier switches between wrapped and unwrapped layers.

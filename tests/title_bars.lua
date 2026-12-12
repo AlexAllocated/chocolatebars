@@ -109,23 +109,42 @@ for _,v in ipairs({base,shift}) do
     assert(not v.settingsButton:IsVisible() and not v.peelRegions.clip.clipsChildren)
 end
 for i=1,80 do tick() end
-checkLowTab(base)
+local function checkWrapperTab(v)
+    local point=v.foilStop.point
+    assert(v.headerPaper:IsVisible() and v.foilTab:IsVisible())
+    assert(point[1]=="TOPLEFT" and point[2]==v.header and point[3]=="TOPLEFT" and point[5]==6,
+        "The active foil tab belongs on the visible top wrapper")
+end
+checkWrapperTab(base)
+local wrappedX=base.foilStop.point[4]
 choose(E.titleBars,2)
 base.hoverArea.mouseOver=false; tick()
 assert(base.headerPaper:IsVisible() and not base.header:IsVisible())
 base.hoverArea.mouseOver=true; tick()
 assert(base.headerPaper:IsVisible() and base.header:IsVisible())
+checkWrapperTab(base)
+assert(base.foilStop.point[4]==wrappedX)
+base.hoverArea.mouseOver=false; tick()
+checkWrapperTab(base)
+assert(base.foilStop.point[4]==wrappedX)
 choose(E.titleBars,3)
 H.setStyle("wrapped",nil,nil,false)
 H.setStyle("wrapped",nil,2,true)
 assert(base.root:GetHeight()==shift.root:GetHeight())
 assert(not base.headerPaper:IsVisible() and shift.headerPaper:IsVisible() and not shift.header:IsVisible())
+H.finishWrapperPeels()
+checkLowTab(base)
+env.mods=1; env.event("MODIFIER_STATE_CHANGED")
+checkWrapperTab(shift)
+assert(not shift.header:IsVisible() and shift.foilStop.scripts.OnUpdate)
+env.mods=0; env.event("MODIFIER_STATE_CHANGED"); checkLowTab(base)
 H.setStyle("wrapped",nil,2,nil)
 H.setStyle("wrapped",nil,5,true) -- Alt belongs to the Base bar.
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 local reserved=base.root:GetHeight()
 env.mods=4; env.event("MODIFIER_STATE_CHANGED")
 assert(base.displayLayer==5 and base.headerPaper:IsVisible() and not base.header:IsVisible())
+checkWrapperTab(base)
 env.mods=0; env.event("MODIFIER_STATE_CHANGED")
 assert(not base.headerPaper:IsVisible() and base.root:GetHeight()==reserved)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
