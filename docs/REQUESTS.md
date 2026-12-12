@@ -240,7 +240,8 @@ Each full cover was reviewed individually. All 24 also have compact and wide com
 
 ## Distribution, gallery and project copy
 
-- [x] Render the 24-flavor full unwrap on three synchronized devices. The full keyboard sits above two half-width views showing a left-hand keyboard and one Tartarus keypad with its attached thumb pack. Verified every frame and the matching flavor order in the inline animation and downloadable GIF. Published on CurseForge and checked the three layouts playing together on the public description.
+- [x] Stagger the lead flavor tour. Each full keyboard begins peeling immediately, the left-hand keyboard follows halfway through that peel, and the Tartarus and thumb pack follow halfway through the second peel. All three pause fully open before the flavor changes. Verified all 24 flavors and both downloadable formats.
+- [x] Show the same three devices under **Pick your flavor** with a finished left wrapper and one still per flavor. Keep the flavor name visible and the 1.9-second cadence. Published both tour updates in the description and confirmed the new static tour in the [public gallery](https://www.curseforge.com/wow/addons/chocolatebars/gallery).
 
 - [x] Publish a comprehensive, upbeat description for new players, including keyboard and Tartarus setup, mappings, modifier layers, stance inheritance, talent loadouts, combat feedback, Blizzard bars and appearance controls. Verified the six sections and six inline images on the public CurseForge page.
 - [x] Lead with the full-keyboard tour that opens all 24 illustrated covers and sheds the foil and extra chocolate. The optimized animated image and downloadable GIF both play all 864 frames. Under **Pick your flavor**, show the 24 finished left-wrapped keyboards with one still per flavor. Verified both tours on the live page. [ChocolateBars on CurseForge](https://www.curseforge.com/wow/addons/chocolatebars)

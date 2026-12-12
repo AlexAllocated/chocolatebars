@@ -1,6 +1,6 @@
 ChocolateBars puts your WoW action bars in the shape of the keyboard or Razer Tartarus under your hand. Drag a heal onto **F** and press F to cast it. Hold Shift, put your interrupt on the same key, and you can see exactly what your finger will do either way. Available for **WoW Retail and WoW Forever**.
 
-[![All 24 flavors fully unwrap together on a full keyboard above a left-hand keyboard and a Razer Tartarus with its thumb pack](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/63d87a22dcf565851769d263bbf31a9069f94f29/docs/gallery/three-device-full-unwrap.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/63d87a22dcf565851769d263bbf31a9069f94f29/docs/gallery/three-device-full-unwrap.gif)
+[![Each flavor unwraps in turn on the full keyboard, left-hand keyboard and Tartarus with thumb pack](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-full-unwrap.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-full-unwrap.gif)
 
 My wife Nikki and I used to arrange our Blizzard bars like the left half of a keyboard. We'd bind every slot to the key it looked like, then build the whole thing again for Shift. I loved being able to glance at a spell and know where to reach. I made ChocolateBars so we could keep playing that way and move a spell just by dragging it. The name was Nikki's idea. We were watching *Holiday Baking Championship* on the couch while I worked on the addon, and she pointed out that the little keyboard looked like a chocolate bar. She was right.
 
@@ -49,9 +49,9 @@ ChocolateBars hides Blizzard action bars 1–8 by default. Under **Global → Ac
 
 ## Pick your flavor
 
-Milk Chocolate with a left wrapper is the default. Click the **candy beside the gear** to try another flavor, or choose **Random on load** for a surprise. Give Shift its own flavor if you'd like to recognize it at a glance. Bars inherit the global flavor, and layers inherit their bar’s flavor until you choose a different one. Here's the whole collection with the left wrapper on.
+Milk Chocolate with a left wrapper is the default. Click the **candy beside the gear** to try another flavor, or choose **Random on load** for a surprise. Give Shift its own flavor if you'd like to recognize it at a glance. Bars inherit the global flavor, and layers inherit their bar’s flavor until you choose a different one. Here’s how each flavor looks with the left wrapper on, from a full keyboard to a Tartarus with its thumb pack.
 
-[![All 24 ChocolateBars flavors on a full keyboard with the left wrapper in place](https://media.forgecdn.net/attachments/2380/916/06-chocolatebars-110-chocolatebars-flavor.gif)](https://media.forgecdn.net/attachments/2380/916/06-chocolatebars-110-chocolatebars-flavor.gif)
+[![All 24 flavors shown left-wrapped on the full keyboard, left-hand keyboard and Tartarus with thumb pack](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-left-wrapped.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-left-wrapped.gif)
 
 Under **Global → Appearance**, choose **Left wrapped**, **Right wrapped**, **Both ends wrapped**, or **Unwrapped**. For a lighter HUD, **Keycaps only** leaves the molded pieces, **Outlined slots** keeps each flavor's shape and key labels even on empty slots, and **Actions only** hides idle empty keys. You can adjust opacity globally or per bar and show titles always, on hover, or never. [Compare the wrapper ends.](https://media.forgecdn.net/attachments/2380/930/19-chocolatebars-110-left-right-and-both-wrapper.png) [See unwrapped bars and individual keycaps.](https://media.forgecdn.net/attachments/2376/977/20-cb-unwrapped-and-individual-keycaps-png.png)
 
