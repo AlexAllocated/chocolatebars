@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.0
 
 - Click the candy beside the gear to pick a flavor for all bars that use your shared default. Pick **Random on load** to try a different flavor each time you log in or reload. Bars and layers with their own flavor keep it.
 - Snap four Peanut Butter bars together and the Buttercups share one big scene over Thunder Bluff. Every flavor now gets a continuous illustration when the whole row matches. Mix flavors to see the smaller covers.

@@ -1,6 +1,13 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.3.0", entries={
+        "Click the candy beside the gear to pick a flavor for all bars that use your shared default. Pick **Random on load** to try a different flavor each time you log in or reload. Bars and layers with their own flavor keep it.",
+        "Snap four Peanut Butter bars together and the Buttercups share one big scene over Thunder Bluff. Every flavor now gets a continuous illustration when the whole row matches. Mix flavors to see the smaller covers.",
+        "Hover a key to see what its indicators mean. Maul tells you when it’s queued for your next swing, and an empty stack of potions tells you it’s out. The tooltip updates while you hover.",
+        "The foil tab slides between snapped bars as you hold and release a modifier. Clicking a key on an inactive bar brings its focus cues up for as long as you hold the mouse button.",
+        "In **Unwrapped** mode, the top lifts up, the sides break away to the left and right, and the foil roll drops below your keys. You can now drag the chocolate all the way to the bottom of the screen and let the foil hang over the edge.",
+    }},
     {version="1.2.2", entries={
         "Using a Razer Tartarus? Choose Tartarus V2 or Tartarus Pro under Bars, then use Get V2 profile or Get Pro profile for the matching Synapse 4 download and import instructions. You can also import the file included with the addon.",
         "Already set up your keypad? Choose your model and keep your existing key mappings, layers and bar positions.",
