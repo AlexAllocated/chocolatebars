@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.3.5", entries={
+        "Learn Rank 2 of Demoralizing Roar and your existing key will cast it. Whenever WoW retires a lower rank, ChocolateBars updates the key automatically, including on modifier layers and stance bars.",
+        "Spell keys now use your highest learned rank by default. If you keep a cheaper heal on purpose, turn off **General → Auto-upgrade spell ranks**. Your key goes back to the rank you originally mapped if you can still cast it.",
+    }},
     {version="1.3.4", entries={
         "On a wrapped bar, the active foil tab stays on the top wrapper even when you hide the title. On a bare bar with its title hidden, the tab points at the first key. Hold Shift to see it slide to the Shift bar in either layout.",
     }},

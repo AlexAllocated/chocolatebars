@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.5
 
 - Learn Rank 2 of Demoralizing Roar and your existing key will cast it. Whenever WoW retires a lower rank, ChocolateBars updates the key automatically, including on modifier layers and stance bars.
 - Spell keys now use your highest learned rank by default. If you keep a cheaper heal on purpose, turn off **General → Auto-upgrade spell ranks**. Your key goes back to the rank you originally mapped if you can still cast it.
