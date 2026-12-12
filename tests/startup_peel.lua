@@ -256,7 +256,7 @@ tick=enter(env);update(tick,.1,36);H.openEditor();E=H.editor;click(E.defaults)
 local function chooseDevice(id)
     click(E.device)
     for _,option in ipairs(E.menuRows) do
-        if option:IsVisible() and option.caption:GetText()==H.layouts[id].name then click(option);return end
+        if option:IsVisible() and option.caption:GetText()==(id=="tartarus" and "Tartarus V2" or H.layouts[id].name) then click(option);return end
     end
     error("Missing device "..id)
 end

@@ -126,4 +126,42 @@ H.db.layerThemes[3]="ruby"; H.db.layerWrappers[3]=false
 assert(H.openDB(CopyTable(H.db),CopyTable(H.char)) and H.apply())
 other=H.viewSettings("ansi").widgets[2]; side=barView(other)
 assert(other.wrapSide=="right" and not side.wrapped and H.ui.paletteFor(side.deck).id=="ruby")
+-- Upgrading a combined Tartarus layout preserves the bars without guessing the model.
+local legacy=CopyTable(H.db); legacy.layout="tartarus"; legacy.tartarusModel=nil
+assert(H.openDB(legacy,CopyTable(H.char)) and H.apply())
+H.refreshEditor()
+assert(E.device.caption:GetText()=="Tartarus V2 / Pro" and E.getProfile.caption:GetText()=="Choose model")
+click(E.getProfile); assert(E.popup:IsVisible() and not E.profileGuide); click(E.popup)
+local refill=H.viewSettings("tartarus")
+assert(H.put("K1",1,{kind="spell",id=810}) and H.apply())
+local snapshot=H.live
+for _,model in ipairs({"V2","Pro"}) do
+    choose(E.device,"Tartarus "..model)
+    assert(H.db.layout=="tartarus" and H.db.tartarusModel==model and E.device.caption:GetText()=="Tartarus "..model)
+    assert(H.live==snapshot and H.viewSettings("tartarus")==refill and H.live.records.K1[1].id==810)
+    assert(E.profileHint:IsVisible() and E.profileHint:GetText():find("Synapse 4",1,true))
+    click(E.device)
+    for _,row in ipairs(E.menuRows) do
+        if row:IsVisible() then assert(row.selected==(row.caption:GetText()=="Tartarus "..model)) end
+    end
+    click(E.popup)
+    assert(E.getProfile.caption:GetText()=="Get "..model.." profile")
+    click(E.getProfile)
+    local file="ChocolateBars-Tartarus-"..model..".synapse4"
+    assert(E.profileGuide:IsVisible() and E.profileTitle:GetText()=="Tartarus "..model.." setup")
+    assert(E.profileLink.focused and E.profileLink.highlightedText=="https://github.com/AlexAllocated/chocolatebars/raw/refs/heads/main/profiles/"..file)
+    assert(E.profilePath:GetText()=="Interface/AddOns/chocolatebars/profiles/"..file)
+    E.profileLink:SetText("x"); E.profileLink.scripts.OnTextChanged(E.profileLink,true)
+    assert(E.profileLink:GetText()==E.profileLink.highlightedText and E.profileLink:GetText()==E.profileLink.url)
+    E.profileLink.scripts.OnEscapePressed(E.profileLink)
+    assert(not E.profileGuide:IsVisible() and not E.profileLink.focused)
+end
+assert(H.openDB(CopyTable(H.db),CopyTable(H.char)) and H.apply())
+H.refreshEditor(); assert(E.device.caption:GetText()=="Tartarus Pro")
+click(E.controlTab); assert(not E.getProfile:IsVisible())
+click(E.widgetTab); click(E.getProfile); E.panel:Hide()
+assert(not E.profileGuide:IsShown() and not E.profileLink.focused)
+E.panel:Show(); choose(E.device,H.layouts.ansi.name)
+assert(not E.getProfile:IsVisible() and not E.profileHint:IsVisible() and H.db.tartarusModel=="Pro")
+print("Passed Tartarus model selection, setup links, retained mappings and saved profiles.")
 print("Passed fresh settings, all appearance scopes, moving and pinning layer styles, both previews, HUD gears, device defaults and saved-data compatibility.")

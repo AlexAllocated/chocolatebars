@@ -471,7 +471,7 @@ local function handle(v)
     local b=CreateFrame("Frame",nil,v.root,"EditModeSystemSelectionTemplate")
     v.handle=b; sizeHandle(v)
     b:SetSystem({GetSystemName=function()
-        return "ChocolateBars / "..H.layouts[H.db.layout].name.." / "..v.widgetName
+        return "ChocolateBars / "..H.deviceName(H.layouts[H.db.layout]).." / "..v.widgetName
     end})
     b:SetScript("OnMouseDown",function(_,key) if key=="LeftButton" then choose(v) end end)
     b:SetScript("OnDragStart",function() start(v,b) end)

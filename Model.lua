@@ -54,6 +54,7 @@ function H.openDB(account, character)
         or (character.version~=nil and character.version~=1) then
         return nil,"Unknown settings version. ChocolateBars is paused."
     end
+    if not H.tartarusModels[account.tartarusModel] then account.tartarusModel=nil end
     local previousLayout=account.layout
     if not H.layouts[previousLayout] then account.layout=H.layoutOrder[1] end
     if account.enabled == nil then account.enabled = true end

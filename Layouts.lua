@@ -1,6 +1,10 @@
 local _, H = ...
 H.layouts = {}
 H.layoutOrder = {"ansi", "left", "right", "tartarus"}
+H.tartarusModels = {V2="Tartarus V2", Pro="Tartarus Pro"}
+function H.deviceName(layout)
+    return layout.family=="tartarus" and H.tartarusModels[H.db.tartarusModel] or layout.name
+end
 local gap = 0.065
 
 local function key(list, id, label, x, y, w, h, options)

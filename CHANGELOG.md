@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Using a Razer Tartarus? Choose Tartarus V2 or Tartarus Pro under Bars, then use Get V2 profile or Get Pro profile for the matching Synapse 4 download and import instructions. You can also import the file included with the addon.
+- Already set up your keypad? Choose your model and keep your existing key mappings, layers and bar positions.
+
 ## 1.2.1
 
 - All 24 flavors now have artwork drawn for each bar shape. Try Peppermint Bark on a left-hand keyboard to see the dog walking its yo-yo, switch to the right half for a close-up of the yo-yo, or detach the Tartarus thumb pack for a little paw-print label.

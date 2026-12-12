@@ -5,9 +5,9 @@ H.editor=E
 local refresh
 local W,HEIGHT=720,474
 
-local deviceHelp="Choose the layout shown on the HUD and in this editor. Full, left-hand and right-hand keyboards share their keys. Tartarus V2 and Pro share a separate set of assignments. Import the ChocolateBars Synapse 4 profile for your Tartarus model. Find both downloads at github.com/AlexAllocated/chocolatebars in the profiles folder."
+local deviceHelp="Choose the layout shown on the HUD and in this editor. Full, left-hand and right-hand keyboards share their keys. Tartarus V2 and Pro share a separate set of assignments. Select your Tartarus model to get its Razer Synapse 4 profile."
 local deviceChoices={
-    tartarus="Show the Tartarus refill and thumb controls. Use the ChocolateBars Synapse 4 profile for your model from the GitHub profiles folder. It sends four keyboard rows, arrows on the stick, B and L on the thumb, and F6, F7 and F8 on the wheel.",
+    tartarus="Show the Tartarus refill and thumb controls. The Bars tab offers the Synapse 4 download for this model. It sends four keyboard rows, arrows on the stick, B and L on the thumb, and F6, F7 and F8 on the wheel.",
     ansi="Show letters, top-row digits, and the nine punctuation keys beside them on an ANSI keyboard. The letter and number mappings are shared with both half-keyboard views.",
     left="Show the left-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
     right="Show the right-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
@@ -55,6 +55,7 @@ end
 local function closePopup()
     if E.popup then E.popup:Hide() end
     if E.picker then E.picker:Hide() end
+    if E.profileGuide then E.profileGuide:Hide() end
 end
 local function selected(id)
     local key=H.layouts[H.db.layout].byID[id]
@@ -172,12 +173,18 @@ local function menu(button,items,columns,overrideHeading)
 end
 local function deviceMenu(b)
     local items={}
-    for _,id in ipairs(H.layoutOrder) do
-        items[#items+1]={H.layouts[id].name,function()
-            if H.layouts[H.db.layout].family~=H.layouts[id].family then E.transfer=nil end
+    local function add(id,model)
+        local layout=H.layouts[id]
+        items[#items+1]={H.tartarusModels[model] or layout.name,function()
+            if model then H.db.tartarusModel=model end
+            if model and id==H.db.layout then refresh(); return end
+            if H.layouts[H.db.layout].family~=layout.family then E.transfer=nil end
             E.widgetIndex=1; E.styleLayer=nil; E.barPage="style"
-            H.db.layout=id; selected(H.layouts[id].keys[1].id); saved(true)
-        end,id==H.db.layout,help=deviceChoices[id]}
+            H.db.layout=id; selected(layout.keys[1].id); saved(true)
+        end,id==H.db.layout and (not model or model==H.db.tartarusModel),help=deviceChoices[id]}
+    end
+    for _,id in ipairs(H.layoutOrder) do
+        if id=="tartarus" then add(id,"V2"); add(id,"Pro") else add(id) end
     end
     menu(b,items)
 end
@@ -816,11 +823,49 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
     H.refreshWrapperPeel(art,appearanceEdit)
 end
 
+local function showProfileGuide()
+    local model=H.db.tartarusModel
+    if not model then deviceMenu(E.device); return end
+    closePopup()
+    if not E.profileGuide then
+        local overlay=CreateFrame("Button",nil,E.body)
+        E.profileGuide=overlay; overlay:SetAllPoints(); overlay:SetFrameLevel(E.body:GetFrameLevel()+45)
+        overlay:SetScript("OnClick",closePopup)
+        local card=ui.box(overlay,63,119,594,222,"deep"); card:EnableMouse(true)
+        E.profileTitle=ui.text(card,16,8,562,30,19,"accent")
+        ui.text(card,16,42,562,42,14,"ink","Press Ctrl+C and paste the link into your browser. In Razer Synapse 4, open your keypad, choose Import from the profile menu, then select ChocolateBars.")
+        local field=ui.box(card,16,94,562,30,"surface")
+        local link=CreateFrame("EditBox",nil,field); E.profileLink=link
+        link:SetAutoFocus(false); link:SetFontObject(GameFontHighlight)
+        link:SetPoint("TOPLEFT",8,-2); link:SetPoint("BOTTOMRIGHT",-8,2)
+        ui.paint(link,"SetTextColor","ink")
+        link:SetScript("OnMouseUp",function(self) self:HighlightText() end)
+        link:SetScript("OnTextChanged",function(self,typed)
+            if typed then self:SetText(self.url); self:HighlightText() end
+        end)
+        link:SetScript("OnEscapePressed",closePopup)
+        overlay:SetScript("OnHide",function() link:ClearFocus() end)
+        ui.help(link,"Synapse 4 profile download","Press Ctrl+C to copy the selected link, then paste it into your browser to download the profile for your keypad.")
+        ui.text(card,16,134,562,20,13,"muted","You can also import the copy included with the addon.")
+        E.profilePath=ui.text(card,16,155,562,20,13,"ink")
+        ui.button(card,458,183,120,27,"Done",closePopup,"quiet","Close the setup guide and return to your bars.")
+    end
+    local file="ChocolateBars-Tartarus-"..model..".synapse4"
+    E.profileTitle:SetText(H.tartarusModels[model].." setup")
+    E.profilePath:SetText("Interface/AddOns/chocolatebars/profiles/"..file)
+    E.profileLink.url="https://github.com/AlexAllocated/chocolatebars/raw/refs/heads/main/profiles/"..file
+    E.profileLink:SetText(E.profileLink.url)
+    E.profileGuide:Show(); E.profileLink:SetFocus(); E.profileLink:HighlightText()
+end
+
 local function buildWidgets()
     local f=E.widgets
     local list=ui.box(f,0,0,256,366,"deep")
     local d=ui.box(f,266,0,438,366,"deep"); E.widgetDetails=d
     E.device=ui.button(list,12,12,232,28,"",deviceMenu,"dropdown",deviceHelp)
+    E.profileHint=ui.text(E.body,250,438,296,30,13,"ink","","RIGHT")
+    E.getProfile=ui.button(E.body,556,438,152,30,"",showProfileGuide,"primary",
+        "Get the ChocolateBars input profile for your keypad. The setup guide includes a copyable download link and the location of the file included with the addon.")
     E.defaults=ui.button(list,12,48,232,30,"Shared defaults",function() chooseBar(nil) end,"quiet",
         "Choose the starting flavor, wrapper and ends for every character and device. Bars and layers follow each setting until customized.")
     ui.rect(list,12,86,232,1,"line")
@@ -1042,7 +1087,7 @@ refresh=function(appearanceEdit)
     local k=layout.byID[E.id] or layout.keys[1]; E.id=k.id
     E.controlSelectors:SetShown(E.tab=="controls"); E.controls:SetShown(E.tab=="controls"); E.general:SetShown(E.tab=="general"); E.widgets:SetShown(E.tab=="bars")
     E.controlTab:Tone(E.tab=="controls"); E.generalTab:Tone(E.tab=="general"); E.widgetTab:Tone(E.tab=="bars")
-    E.device:Label(layout.name); E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"]); E.layerChoice:Label(k.fixedThumb and "Thumb (all layers)" or H.layers[E.layer].name); E.layerChoice:SetEnabled(not k.fixedThumb)
+    E.device:Label(H.deviceName(layout)); E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"]); E.layerChoice:Label(k.fixedThumb and "Thumb (all layers)" or H.layers[E.layer].name); E.layerChoice:SetEnabled(not k.fixedThumb)
     inputs=H.effectiveInputs(layout,inputs,records)
     local resolved=H.resolveRecords(layout,inputs,records)
     local stance=H.editorStance()
@@ -1102,6 +1147,14 @@ refresh=function(appearanceEdit)
         ui.toggle(E.soundsToggle,H.db.soundEffects,true)
         E.tearSlider(H.db.soundEffects and H.db.wrapperAnimations)
         E.breakSlider(H.db.soundEffects)
+    end
+    local keypadSetup=E.tab=="bars" and layout.family=="tartarus"
+    E.profileHint:SetShown(keypadSetup); E.getProfile:SetShown(keypadSetup)
+    E.status:SetWidth(keypadSetup and 230 or 696)
+    if keypadSetup then
+        local model=H.db.tartarusModel
+        E.profileHint:SetText(model and "This keypad needs its Razer Synapse 4 profile." or "Choose your model for the Synapse 4 profile.")
+        E.getProfile:Label(model and ("Get "..model.." profile") or "Choose model")
     end
     E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and "Drag an ability to move it, or select a key to choose its mapping." or ""))
     ui.refreshHelp()

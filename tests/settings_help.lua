@@ -133,7 +133,7 @@ walk(E.picker); E.picker:Hide()
 
 click(E.widgetTab)
 for _,layout in ipairs(H.layoutOrder) do
-    menu(E.device,H.layouts[layout].name)
+    menu(E.device,layout=="tartarus" and "Tartarus Pro" or H.layouts[layout].name)
     click(E.defaults); walk(E.widgets)
     menu(E.styleRows.theme.choice); menu(E.styleRows.wrapped.choice); menu(E.styleRows.wrapSide.choice)
     click(E.widgetRows[1]); walk(E.widgets); menu(E.styleTarget,"Shift layer"); menu(E.styleHost)

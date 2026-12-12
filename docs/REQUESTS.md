@@ -2,6 +2,10 @@
 
 Updated December 11, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Tartarus profile setup · version 1.2.2
+
+- [x] **Offer the right Synapse profile when selecting a keypad.** Bars has separate Tartarus V2 and Tartarus Pro choices. Each displays a Synapse 4 setup notice, its direct download link and the path to the bundled profile. Both choices use the same in-game mappings and placement. Existing combined selections can choose a model. Live client verification and publication are pending.
+
 ## New wrapper editions · version 1.2.1
 
 - [x] **Publish ChocolateBars 1.2.1.** The stable GitHub release includes all 192 wrapper editions and the updated Tartarus sleeves. The tagged checkout passed the offline suite and packaged 1,310 files. CurseForge accepted the same ZIP for Retail and Forever as file 10236592. The asset digest matches the submission receipt. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.2.1) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10236592) · [Discord announcement](https://discord.com/channels/1553951084941156502/1553981217039187978/1581141641606205551)

@@ -135,7 +135,7 @@ choose(paper,"Inherit from Base bar"); wrappers[8]=nil
 shared(paper,"Wrapped"); checkView(changing,"dark","TypingKeysFull",true)
 env.combat=false; env.mods=0; env.downKeys.F=false
 -- The same eight choices follow the device and survive switching display modes and logging in.
-choose(E.device,"Tartarus V2 / Pro"); click(E.generalTab); env.widgetLayout(H,true,true)
+choose(E.device,"Tartarus Pro"); click(E.generalTab); env.widgetLayout(H,true,true)
 assert(H.apply())
 for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]) end
 click(E.bg)

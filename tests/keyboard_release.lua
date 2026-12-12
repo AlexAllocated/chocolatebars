@@ -28,6 +28,7 @@ H.setViewScale(base.settings,1)
 H.openEditor("F",1)
 local E=H.editor
 local function click(button) button.scripts.OnClick(button) end
+local deviceNames={H.layouts.ansi.name,H.layouts.left.name,H.layouts.right.name,"Tartarus V2","Tartarus Pro"}
 local function choose(button,id)
     click(button)
     local seen=0
@@ -35,11 +36,11 @@ local function choose(button,id)
     for _,row in ipairs(E.menuRows) do
         if row:IsVisible() then
             seen=seen+1
-            assert(row.caption:GetText()==H.layouts[H.layoutOrder[seen]].name)
-            if H.layoutOrder[seen]==id then option=row end
+            assert(row.caption:GetText()==deviceNames[seen])
+            if row.caption:GetText()==H.layouts[id].name then option=row end
         end
     end
-    assert(seen==4 and option)
+    assert(seen==#deviceNames and option)
     click(option)
     assert(H.db.layout==id and H.live.layout==H.layouts[id])
 end

@@ -4,10 +4,11 @@ Your existing action-bar shortcuts work right away. For example, if WoW binds 1 
 
 If you usually remember a spell as "the thing on F," start there. Type **/chocolatebars**, go to **Bars**, pick the keyboard you use, then drop a spell on F outside combat. Press F or click its keycap. You can build out the rest a key at a time.
 
-## Pick a keyboard and decide where your layers live
+## Pick a device and decide where your layers live
 
 | What you want to do | Try this |
 | --- | --- |
+| Use a Razer Tartarus | In **Bars**, select **Tartarus V2** or **Tartarus Pro**, then use **Get V2 profile** or **Get Pro profile** to copy the download link. Import the file from your keypad’s profile menu in Razer Synapse 4 and select **ChocolateBars**. Both models share the same in-game mappings. |
 | See the whole keyboard | Start with the default full Milk Chocolate keyboard, wrapped on the left at 100%, centered near the bottom of the screen. It shows A through Z, the number row and nine punctuation keys. |
 | Keep just one hand on screen | Choose **Left-hand keyboard** or **Right-hand keyboard** in Bars. The right half defaults to a right wrapper. Shared keys keep their assignments when you change keyboards. Each keyboard remembers its own bar arrangement. |
 | Save space with one bar | Leave the layers on Base. Hold Shift, Ctrl, Alt, any pair, or all three to see the corresponding spells. Release them to return to Base. |

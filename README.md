@@ -8,7 +8,7 @@ The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including m
 
 ## Install or upgrade
 
-Fresh installs start on the full keyboard. Select **Tartarus V2 / Pro** under **Bars** to use refill packs. Saved keypad inputs, abilities and bar positions return when you select it.
+Fresh installs start on the full keyboard. Select **Tartarus V2** or **Tartarus Pro** under **Bars** to use refill packs. Both models share your keypad mappings and bar positions.
 
 Patch notes open once per account for a new major or minor version. Use **General → Patch notes** or `/chocolatebars notes` to reopen them, read earlier releases, or turn off automatic announcements.
 
@@ -28,7 +28,7 @@ You can also drop a spell, bag item, uniquely named macro, flyout, equipment set
 
 ## Set up a Tartarus V2 or Pro
 
-Import the [ChocolateBars Synapse 4 profile for your model](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles), also included in `Interface/AddOns/chocolatebars/profiles`. Select it in Synapse, then choose **Tartarus V2 / Pro** in ChocolateBars **Bars**. Drop a spell on **07** and press that piece to cast with **W**. Use the thumbstick to move and hold modifiers on your keyboard or another device to switch layers.
+In **ChocolateBars → Bars**, choose **Tartarus V2** or **Tartarus Pro**, then **Get V2 profile** or **Get Pro profile**. Copy the link into your browser, or use the file included in `Interface/AddOns/chocolatebars/profiles`. In Razer Synapse 4, open your keypad, choose **Import** from the profile menu, then select **ChocolateBars**. Drop a spell on **07** and press that piece to cast with **W**. Use the thumbstick to move and hold modifiers on your keyboard or another device to switch layers. [Both profile downloads](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles)
 
 | Pieces | Inputs |
 | --- | --- |
