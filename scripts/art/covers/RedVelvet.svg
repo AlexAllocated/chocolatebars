@@ -67,14 +67,16 @@
  <use xlink:href="#letters" transform="translate(3.5 5)" fill="#7e354c" stroke="#8d4254" stroke-width="1.3"/>
  <use xlink:href="#letters" fill="url(#titleGold)" stroke="#ffebc3" stroke-width=".7"/>
  <path d="M113 140v74m89-74v74m42-75 30 74m63-74 32 76" fill="none" stroke="#bc866c" stroke-width="1.4"/>
- <path d="M120 244h43m145 0h46" stroke="#d2a980" stroke-width="1.5"/>
- <text x="236" y="250" fill="#ffe5bd" text-anchor="middle" font-family="DejaVu Sans" font-size="16" font-weight="bold" letter-spacing="3.6">RED VELVET</text>
+ <path data-compact="omit" d="M120 244h43m145 0h46" stroke="#d2a980" stroke-width="1.5"/>
+ <text data-compact="omit" x="236" y="250" fill="#ffe5bd" text-anchor="middle" font-family="DejaVu Sans" font-size="16" font-weight="bold" letter-spacing="3.6">RED VELVET</text>
  </g>
+<g data-compact="omit">
  <!-- Velvet ropes, red carpet, and a discreet gold-edged plate for the star. -->
  <path data-ink="scene" d="M427 209q38 36 71 9m164-16q42 36 72 11" fill="none" stroke="#472034" stroke-width="7.5" stroke-linecap="round"/>
  <path data-ink="scene" d="M427 207q38 34 71 9m164-16q42 35 72 11" fill="none" stroke="#af515e" stroke-width="4.5" stroke-linecap="round"/>
  <use data-ink="scene" xlink:href="#ropePost" transform="translate(428 248) scale(.76)"/><use data-ink="scene" xlink:href="#ropePost" transform="translate(498 252) scale(.67)"/>
  <use data-ink="scene" xlink:href="#ropePost" transform="translate(662 236) scale(.68)"/><use data-ink="scene" xlink:href="#ropePost" transform="translate(734 253) scale(.8)"/>
+</g>
  <ellipse data-ink="scene" cx="589" cy="264" rx="107" ry="13" fill="#58273a" opacity=".55"/>
  <path data-ink="scene" d="M481 245c4 35 150 35 204 0l-1-7z" fill="url(#gold)" stroke="#70404c" stroke-width="2.6"/>
  <ellipse data-ink="scene" cx="583" cy="244" rx="102" ry="20" transform="rotate(-3 583 244)" fill="#fff0cd" stroke="#80515a" stroke-width="2.1"/>
@@ -560,7 +562,7 @@
  <g fill="#fff0cd" stroke="#a96e57" stroke-width="1.0"><circle cx="-37" cy="-26" r="2.7"/><circle cx="-18" cy="-32" r="2.4"/><circle cx="8" cy="-40" r="3"/><circle cx="33" cy="-28" r="2.5"/></g>
  </g>
  <!-- Two independent press flashes caught going off in the same exposure. -->
- <g data-ink="scene" transform="translate(433 276) rotate(-11) scale(.87)"><use xlink:href="#camera"/><use xlink:href="#burst" transform="translate(-14 -52) scale(.9)"/></g>
- <g data-ink="scene" transform="translate(746 276) scale(-.92 .92) rotate(-18)"><use xlink:href="#camera"/><use xlink:href="#burst" transform="translate(-14 -51) rotate(12) scale(1.07)"/></g>
- <path data-ink="scene" d="M467 315q40 10 79-5m91-3q41 14 66 5" fill="none" stroke="#f1ba88" stroke-width="1.2" opacity=".55"/>
+ <g data-compact="omit" data-ink="scene" transform="translate(433 276) rotate(-11) scale(.87)"><use xlink:href="#camera"/><use xlink:href="#burst" transform="translate(-14 -52) scale(.9)"/></g>
+ <g data-compact="omit" data-ink="scene" transform="translate(746 276) scale(-.92 .92) rotate(-18)"><use xlink:href="#camera"/><use xlink:href="#burst" transform="translate(-14 -51) rotate(12) scale(1.07)"/></g>
+ <path data-compact="omit" data-ink="scene" d="M467 315q40 10 79-5m91-3q41 14 66 5" fill="none" stroke="#f1ba88" stroke-width="1.2" opacity=".55"/>
 </g></svg>

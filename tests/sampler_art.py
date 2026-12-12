@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 media = root / "Media"
 sys.path.insert(0, str(root / "scripts"))
 from bar_edges import catalog
-from tartarus_sampler import sampler_geometry, sampler_cocoa
+from tartarus_sampler import sampler_geometry, sampler_cocoa, fold_profile, px
 
 flavors, layouts = catalog(legacy=False)
 w, h, _, _ = layouts["tartarus"]
@@ -61,13 +61,28 @@ for flavor, bare in flavors.items():
             core=up.getpixel((round(core_x/w*1024),y))
             extra=ends.getpixel((252 if side==0 else 259,y))
             assert min(core[3],extra[3])>240 and max(abs(a-b) for a,b in zip(core[:3],extra[:3]))<=10,(flavor,side,row,core,extra)
-    # Every closed wing fills up to the fixed silver tear. The opposite fold
-    # has the thicker paper at the other end and neither enters a key target.
-    for row in (40,256,472):
-        for side in range(2):
-            wing = ends.getchannel("A").crop((side*256,512+row,(side+1)*256,513+row))
-            assert 32 < sum(v>127 for v in wing.tobytes()) < 200
-    assert ends.getpixel((220,512+40))[3]>220 and ends.getpixel((25,512+472))[3]<30
+    # The moving wing and permanent cuff meet at the curve the game uses for
+    # the roll. Allow only the small intentional overlap across the silver lip.
+    height=px(h)
+    profiles=fold_profile(height)
+    for side,depths in enumerate(profiles):
+        assert max(depths)-cuff < .075, (flavor,side,"thumb gutter")
+        for row in range(14,500,17):
+            scan=round(row*(height-1)/511)
+            local=depths[scan-4:scan+5]
+            for x in range(4,253,9):
+                depth=(255-x if side else x)/255*cuff
+                alpha=ends.getpixel((side*256+x,512+row))[3]
+                if depth < min(local)-.060: assert alpha<32,(flavor,side,row,x,"wing over sleeve")
+                if depth > max(local)+.025: assert alpha>220,(flavor,side,row,x,"wing gap")
+    # Only the narrow tip exposes fake chocolate. The wide end fully covers
+    # the last decorative row on either side, including the right smooth thumb.
+    alpha=ends.getchannel("A")
+    for side,row in ((0,441),(1,66)):
+        assert alpha.crop((256*side,512+row,256*(side+1),513+row)).getextrema()==(0,0)
+    assert ends.getpixel((220,512+40))[3]>220 and ends.getpixel((290,512+472))[3]>220
+    assert not ImageChops.difference(thumb.crop((0,42,256,95)).convert("RGB"),
+                                     right_end.crop((0,42,256,95)).convert("RGB")).getbbox()
     for suffix in ("", "Down"):
         texture(media / (flavor + "SamplerWafer" + suffix + ".blp"), (128,128))
     for prefix in (flavor, bare):

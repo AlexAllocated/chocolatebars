@@ -707,8 +707,7 @@ function H.samplerLip(kind,right,y)
     if kind=="J" then return 0 end
     local t=right and 1-y or y
     if kind=="O" then return (.055+.32*t+.05*math.sin(53*t)+.027*math.sin(103*t)) end
-    local thickness=.40+.43*t+.034*math.sin(t*57)+.018*math.sin(t*181)
-    return -(1-thickness)*H.samplerCuff
+    return H.samplerFoldDepth(right,y)-H.samplerCuff
 end
 
 function H.foilSpan(art,continuousOnly)
@@ -790,9 +789,9 @@ local function samplerCuffs(art,left,right,palette)
     end
     left:SetShown(art.showArtwork and art.wrappedLeft)
     right:SetShown(art.showArtwork and art.wrappedRight)
-    local size=.76
-    region(art.leftStamp,art.leftAnchor or art.deck,-H.samplerCuff+.025,h-size-.14,size,size,u)
-    region(art.rightStamp,art.rightAnchor or art.deck,w+H.samplerCuff-size-.025,.14,size,size,u)
+    local size,padding=.96,.04
+    region(art.leftStamp,art.leftAnchor or art.deck,-H.samplerCuff+padding,h-size-.13,size,size,u)
+    region(art.rightStamp,art.rightAnchor or art.deck,w+H.samplerCuff-size-padding,.13,size,size,u)
     return art.wrappedLeft and insetLeft or 0,art.wrappedRight and insetRight or 0
 end
 

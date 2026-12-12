@@ -95,6 +95,18 @@ do
     -- Decorative end pieces extend outside the control grid. Snaps meet at its fixed pitch.
     H.samplerCuff=.98
     H.samplerInset={.14,.11}
+    -- Depth of the colored sleeve, measured inward from its outer edge.
+    -- The final decorative square is under the broad fold. Keep the foil
+    -- inside even the thumb pack's .075-unit gutter at its deepest point.
+    function H.samplerFoldDepth(right,y)
+        local t=right and 1-y or y
+        local blend=math.min(1,math.max(0,(t-.12)/.55))
+        blend=blend*blend*(3-2*blend)
+        local narrow=.40*H.samplerCuff
+        local wide=H.samplerCuff+.052
+        local grain=(.034*math.sin(57*t)+.018*math.sin(181*t))*(1-.78*blend)
+        return narrow+(wide-narrow)*blend+grain
+    end
     H.thumbPack=layout("Thumb",thumb,thumbWidth,fingerWidth)
 end
 H.familyLayouts = {keyboard=H.layouts.ansi, tartarus=H.layouts.tartarus}

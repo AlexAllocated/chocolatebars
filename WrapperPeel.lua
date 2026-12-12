@@ -1,6 +1,7 @@
 local _,H=...
 local media=H.ui.media
 local layouts={ansi="Ansi",left="Left",right="Right"}
+local coverEdition={ansi="Full",left="Half",right="Right",tartarus="Refill"}
 local runs={}
 local hudPeels=0
 -- A UIParent child only receives updates while the player HUD is visible.
@@ -25,7 +26,7 @@ end
 
 local function revealGeometry(v)
     if v.layoutID=="tartarus" then
-        if v.layout==H.thumbPack or not v.showArtwork then return end
+        if not v.showArtwork or (v.layout==H.thumbPack and v.refillNeighbor) then return end
         if v.wrapped then return "Sampler"..edge(v.wrappedLeft,v.tornLeft)..edge(v.wrappedRight,v.tornRight) end
         return "Sampler"..(v.joinLeft and "J" or "W")..(v.joinRight and "J" or "W")
     end
@@ -292,6 +293,14 @@ local function poseSampler(v,index)
     end
 end
 
+-- Choose an illustrated sheet by its physical printable area, including the
+-- attached thumb. The texture storage size can have a different aspect ratio.
+local function joinedEdition(aspect)
+    if aspect>=5 then return "Banner",1636/296 end
+    if aspect>=3.45 then return "Wide",1224/296 end
+    return "Full",812/296
+end
+
 local function samplerSheet(first,last,count)
     local thumb=last.thumbNeighbor
     local owner=first.peeling
@@ -324,7 +333,8 @@ local function samplerSheet(first,last,count)
     owner.frame:SetFrameLevel(level+12)
     owner.frame:SetSize(width*first.units,first.layout.height*first.units)
     owner.firstEdge,owner.lastEdge=left,right
-    local full=count>1 or thumb
+    local looseThumb=first.layout==H.thumbPack
+    local full=count>1 or thumb or looseThumb
     local path=media..owner.flavor..(full and "SamplerStock.blp" or "SamplerLid.blp")
     owner.lid:SetTexture(path)
     for i,piece in ipairs(owner.edges) do
@@ -345,12 +355,17 @@ local function samplerSheet(first,last,count)
     owner.inkBox=nil
     if full then
         local aspect=width/first.layout.height
-        local wide=.90*aspect/.83>=3.45
-        local printAspect=(wide and 1224 or 812)/296
-        local h=math.min(.83,.90*aspect/printAspect)
+        local leftLimit=left=="O" and .48/width or .03
+        local rightLimit=right=="O" and 1-.48/width or .97
+        local available=math.min(.90,rightLimit-leftLimit)*aspect
+        local edition,printAspect=joinedEdition(available/.83)
+        if looseThumb then edition,printAspect="Thumb",.60
+        elseif count==1 then edition,printAspect="Kit",2.10 end
+        local h=math.min(.83,available/printAspect)
         local w=h*printAspect/aspect
-        owner.inkBox={.5-w/2,.52-h/2,.5+w/2,.52+h/2}
-        owner.inkPath=media..owner.flavor.."Cover"..(wide and "Wide" or "Full")..".blp"
+        local center=(leftLimit+rightLimit)/2
+        owner.inkBox={center-w/2,.52-h/2,center+w/2,.52+h/2}
+        owner.inkPath=media..owner.flavor.."Cover"..edition..".blp"
         owner.samplerPrint.ink:SetTexture(owner.inkPath)
     else
         owner.samplerPrint.ink:SetTexture(nil)
@@ -362,14 +377,14 @@ end
 -- keys. Using the snap pitch keeps both halves of every printed line aligned.
 local function setPrint(v,first,last,offset,box,edition,level,count)
     local p=v.peeling
+    -- Staggered decks overlap by a texel. Keep their paper in physical order
+    -- even at a change of flavor or when a neighbor starts a different peel.
+    p.frame:SetFrameLevel(level)
     if p.groupFirst==first and p.groupLast==last and p.inkOffset==offset and p.sheetCount==count then return end
     p.sheetCount=count
-    -- The baked seam overlaps by up to a texel. Draw the next sheet's opaque
-    -- stock over the previous sheet before its translucent ink hits that seam.
-    p.frame:SetFrameLevel(level or v.deck:GetFrameLevel()+12)
     p.groupFirst,p.groupLast,p.inkOffset=first,last,offset
     p.inkBox=box and {box[1]-offset,box[2],box[3]-offset,box[4]} or nil
-    p.inkPath=media..p.flavor.."Cover"..(edition or (v.layoutID=="ansi" and "Full" or "Half"))..".blp"
+    p.inkPath=media..p.flavor.."Cover"..(edition or coverEdition[v.layoutID])..".blp"
     for i=1,p.used do
         p.strips[i].ink:SetTexture(p.inkPath)
     end
@@ -378,59 +393,54 @@ local function setPrint(v,first,last,offset,box,edition,level,count)
     H.setFoilOpacity(v,v.captionOpacity or 1)
 end
 
+local function keyboardSheet(first,last,count,level)
+    if count==1 then
+        setPrint(first,nil,nil,nil,nil,nil,level,1)
+        return
+    end
+    local pitch=first.layout.dockPitch/first.layout.wrapWidth
+    local ink=H.peelPaper[layouts[first.layoutID].."JJ"].ink
+    local left,right=ink[1],(count-1)*pitch+ink[3]
+    -- Fit the artwork between the title tear and bottom fold of this stretch.
+    local frame=first.peeling.frame
+    local available=(right-left)*frame:GetWidth()/frame:GetHeight()
+    local maxHeight=.78
+    local edition,aspect=joinedEdition(available/maxHeight)
+    local height=math.min(maxHeight,available/aspect)
+    local width=height*aspect*frame:GetHeight()/frame:GetWidth()
+    local center=(left+right)/2
+    local box={center-width/2,.52-height/2,center+width/2,.52+height/2}
+    local member=first
+    for i=0,count-1 do
+        setPrint(member,first,last,i*pitch,box,edition,level+i,count)
+        member=member.rightBar
+    end
+end
+
 local function layoutPrints(run)
     if not run.printsDirty then return end
     run.printsDirty=nil
-    -- Only a whole, matching row gets a shared illustration. A differently
-    -- flavored or uncovered member still owns its normal local artwork.
     local visited={}
     for v in pairs(run.views) do
-        local first=v
-        while first.leftBar do first=first.leftBar end
-        if not visited[first] then
-            visited[first]=true
-            local member,last,count=first,first,0
-            local same=true
+        local head=v
+        while head.leftBar do head=head.leftBar end
+        if not visited[head] then
+            visited[head]=true
+            local member,level=head,head.deck:GetFrameLevel()+12
             while member do
-                local p=member.peeling
-                same=same and p and p.run==run and p.flavor==v.peeling.flavor and p.removing==v.peeling.removing
-                last,count=member,count+1
-                member=member.rightBar
-            end
-            member=first
-            if v.peeling.lid then
-                if same then samplerSheet(first,last,count)
-                else
-                    while member do
-                        if run.views[member] then samplerSheet(member,member,1) end
-                        member=member.rightBar
+                local last,count=member,1
+                local peel=member.peeling
+                if peel and peel.run==run then
+                    while last.rightBar do
+                        local nextPeel=last.rightBar.peeling
+                        if not nextPeel or nextPeel.run~=run or nextPeel.flavor~=peel.flavor
+                            or nextPeel.removing~=peel.removing then break end
+                        last,count=last.rightBar,count+1
                     end
+                    if peel.lid then samplerSheet(member,last,count)
+                    else keyboardSheet(member,last,count,level) end
                 end
-            elseif same and count>1 then
-                local pitch=first.layout.dockPitch/first.layout.wrapWidth
-                local offset=(count-1)*pitch
-                local ink=H.peelPaper[layouts[first.layoutID].."JJ"].ink
-                local left,right=ink[1],offset+ink[3]
-                -- Use the printable height between the header tear and the bottom
-                -- fold. Wide rows have their own composition of the full artwork.
-                local frame=first.peeling.frame
-                local available=(right-left)*frame:GetWidth()/frame:GetHeight()
-                local maxHeight=.78
-                local wide=available/maxHeight>=3.45
-                local aspect=(wide and 1224 or 812)/296
-                local height=math.min(maxHeight,available/aspect)
-                local width=height*aspect*frame:GetHeight()/frame:GetWidth()
-                local center=(left+right)/2
-                local box={center-width/2,.52-height/2,center+width/2,.52+height/2}
-                for i=0,count-1 do
-                    setPrint(member,first,last,i*pitch,box,wide and "Wide" or "Full",first.deck:GetFrameLevel()+12+i,count)
-                    member=member.rightBar
-                end
-            else
-                while member do
-                    if run.views[member] then setPrint(member,nil,nil,nil,nil) end
-                    member=member.rightBar
-                end
+                member,level=last.rightBar,level+count
             end
         end
     end
@@ -611,7 +621,7 @@ local function begin(v,geometry,run,appearanceEdit)
     local printPath
     if sampler then
         frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,0)
-        frame:SetSize(H.refill.width*v.units,H.refill.height*v.units)
+        frame:SetSize(v.layout.width*v.units,v.layout.height*v.units)
         if not r.lid then
             r.lid=frame:CreateTexture(nil,"ARTWORK")
             r.samplerPrint={ink=frame:CreateTexture(nil,"ARTWORK",nil,1)}
@@ -643,7 +653,7 @@ local function begin(v,geometry,run,appearanceEdit)
         edges=sampler and r.edges,edgeMasks=sampler and r.edgeMasks,wings=sampler and r.wings,caps=sampler and r.caps,
         lid=sampler and r.lid or nil,samplerPrint=sampler and r.samplerPrint or nil,
         paperU=geometry:sub(-2,-2)=="J" and .5 or 0,paperV=geometry:sub(-1)=="J" and .5 or 0,
-        inkPath=media..flavor..(v.layoutID=="ansi" and "CoverFull.blp" or "CoverHalf.blp"),
+        inkPath=media..flavor.."Cover"..coverEdition[v.layoutID]..".blp",
         geometry=geometry,removing=not v.wrapped,layout=v.layoutID,appearanceEdit=appearanceEdit,
         bar=v.settings,flavor=flavor,leftBar=v.leftBar,rightBar=v.rightBar,thumbNeighbor=v.thumbNeighbor}
     if v.peeling.removing then H.prepareUnwrapStock(v,v.peeling) end
@@ -715,36 +725,33 @@ local function changeRun()
     return {views={},elapsed=0,wait=0}
 end
 
--- When a single flavor edit makes the whole row match, include the other
--- wrapped bars in that reveal even if their own effective flavor stayed put.
+-- An appearance edit replays its matching neighbors so they can open the
+-- shared cover together. Other flavors keep their own playback position.
+local function extendPeel(view,side,peel)
+    local member=view[side]
+    while member and member.root:IsVisible() and not blocked(member,peel.appearanceEdit)
+        and (not member.wrapped)==peel.removing and H.ui.paletteFor(member.deck).artwork==peel.flavor do
+        local geometry=revealGeometry(member)
+        if not geometry then break end
+        if not peel.run.views[member] then
+            finish(member)
+            begin(member,geometry,peel.run,peel.appearanceEdit)
+        end
+        member=member[side]
+    end
+end
+
 function H.syncSnappedPeels()
     for run in pairs(runs) do
         if run.extend then
+            for view in pairs(run.extend) do
+                local peel=view.peeling
+                if peel and peel.run==run then
+                    extendPeel(view,"leftBar",peel)
+                    extendPeel(view,"rightBar",peel)
+                end
+            end
             run.extend=nil
-            local rows={}
-            for v in pairs(run.views) do
-                if v.leftBar or v.rightBar then
-                    local first=v
-                    while first.leftBar do first=first.leftBar end
-                    rows[first]=v.peeling
-                end
-            end
-            for first,representative in pairs(rows) do
-                local member=first
-                while member and member.root:IsVisible() and not blocked(member,representative.appearanceEdit) and revealGeometry(member)
-                    and (not member.wrapped)==representative.removing
-                    and H.ui.paletteFor(member.deck).artwork==representative.flavor do member=member.rightBar end
-                if not member then
-                    member=first
-                    while member do
-                        if not run.views[member] then
-                            finish(member)
-                            begin(member,revealGeometry(member),run,representative.appearanceEdit)
-                        end
-                        member=member.rightBar
-                    end
-                end
-            end
         end
     end
     for run in pairs(runs) do layoutPrints(run) end
@@ -764,12 +771,15 @@ function H.refreshWrapperPeel(v,appearanceEdit)
     local changed=v.peelFlavor~=flavor or v.peelWrapped~=v.wrapped or (v.wrapped and v.peelSide~=v.side)
     v.peelBar,v.peelLayout,v.peelFlavor=v.settings,v.layoutID,flavor
     v.peelWrapped,v.peelSide=v.wrapped,v.side
-    if sameBar and changed and geometry and (started or v.isSettingsPreview)
+    if (appearanceEdit=="device" or sameBar and changed) and geometry and (started or v.isSettingsPreview)
         and not pending and not loadingScreen and not blocked(v,appearanceEdit) and v.root:IsVisible() then
         finish(v)
         local run=changeRun()
         begin(v,geometry,run,appearanceEdit)
-        if v.leftBar or v.rightBar then run.extend=true end
+        if v.leftBar or v.rightBar then
+            run.extend=run.extend or {}
+            run.extend[v]=true
+        end
         driver:SetScript("OnUpdate",advance)
     end
 end

@@ -300,7 +300,7 @@ local function refreshThemes()
         changed=repaintDevice(group) or changed
     end
     if H.updateWrapHems then H.updateWrapHems() end
-    if H.refreshHUDPeels then H.refreshHUDPeels(true) end
+    if H.refreshHUDPeels then H.refreshHUDPeels("style") end
     if changed and H.refreshKeyFonts then H.refreshKeyFonts() end
 end
 

@@ -177,7 +177,7 @@
  <path d="M-25 30l7 1 -1 8 -6 -.5z" fill="#bca17a" stroke="#6a5b49" stroke-width="1.2"/>
 </g>
 <!-- Original ghost-story opener, with the tail pointing to the only seated player in the Camp Chair. -->
-<g data-ink="scene" stroke-linejoin="round">
+<g data-compact="omit" data-ink="scene" stroke-linejoin="round">
  <path d="M563 85q41 -4 102 -3q54 0 101 2q13 1 14 12l.5 28q0 12 -14 14l-99 .7 -18 20 6 -20 -86 -.6q-12 -1 -13 -12l-.5 -29q0 -10 7.5 -12z" fill="#1f303c" opacity=".63" transform="translate(2.2 3.4)"/>
  <path d="M563 85q41 -4 102 -3q54 0 101 2q13 1 14 12l.5 28q0 12 -14 14l-99 .7 -18 20 6 -20 -86 -.6q-12 -1 -13 -12l-.5 -29q0 -10 7.5 -12z" fill="#f6e5c6" stroke="#495258" stroke-width="2.3"/>
  <text text-anchor="middle" font-family="DejaVu Sans" fill="#463e3e" font-size="16.7" font-weight="bold"><tspan x="668" y="105">There were four of us.</tspan><tspan x="668" y="126">We cast five shadows.</tspan></text>

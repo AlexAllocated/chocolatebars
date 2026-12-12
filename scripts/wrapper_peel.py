@@ -300,14 +300,16 @@ def bake(sheet,name,raster):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--prints-only',action='store_true',help='Rebuild wrapper stock and illustrated full/half labels.')
+    parser.add_argument('--prints-only',action='store_true',help='Rebuild the wrapper stock, illustrated editions and their placement on the existing tear shapes.')
     args=parser.parse_args()
     names=flavors();_,layouts=catalog()
     generate_prints(names,MEDIA,blp)
     for device in ('ansi','left','right'):
         for flavor in names:stock(flavor,device,layouts[device])
     bake_sampler()
-    if args.prints_only:return
+    if args.prints_only:
+        generate_paper_geometry()
+        return
     with tempfile.TemporaryDirectory() as folder:
         lib=Path(folder)/'surface.so'
         subprocess.run(['c++','-std=c++17','-O2','-shared','-fPIC',Path(__file__).with_name('peel_surface.cpp'),'-o',lib],check=True)

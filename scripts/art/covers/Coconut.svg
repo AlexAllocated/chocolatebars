@@ -61,7 +61,7 @@
  </g>
  <use xlink:href="#aloha" fill="none" stroke="#694e4c" stroke-width="1.7"/>
  </g>
- <g data-ink="brand" transform="rotate(-4 238 241)">
+ <g data-compact="omit" data-ink="brand" transform="rotate(-4 238 241)">
  <path d="M114 233q103-3 248-7l-8 25q-129 1-235 8z" fill="#365f56"/>
  <path d="M122 236q108-3 229-6m-224 25 218-8" fill="none" stroke="#80a38a" stroke-width="1.1"/>
  <text x="237" y="247" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="15.5" letter-spacing="2.1" fill="#fff0cc">TOASTED COCONUT</text>

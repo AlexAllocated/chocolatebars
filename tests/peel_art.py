@@ -56,11 +56,11 @@ for line in subprocess.check_output(["lua5.1","-"],input=placements_dump,text=Tr
 seen = set()
 ink_cores = {}
 for flavor in flavors:
-    for edition, size in (("Full",(1024,512)), ("Half",(512,512)), ("Wide",(2048,512))):
+    for edition, size in (("Full",(1024,512)), ("Half",(512,512)), ("Right",(512,512)), ("Refill",(1024,512)), ("Wide",(2048,512)), ("Banner",(2048,512)), ("Kit",(1024,512)), ("Thumb",(256,512))):
         with Image.open(media/(flavor+"Cover"+edition+".blp")) as label:
             assert label.size==size and label.getchannel("A").getextrema()[1]==255
             assert label.getbbox() and len(label.convert("RGB").getcolors(size[0]*size[1]))>75
-            if edition != "Wide":
+            if edition in ("Full", "Half", "Right"):
                 core=label.getchannel("A").point(lambda v: 255 if v>=235 else 0)
                 ink_cores[flavor,edition]=core.resize((256,128), Image.Resampling.BOX)
             digest=hashlib.sha256(label.tobytes()).digest()
@@ -164,7 +164,7 @@ for device in ('Ansi','Left','Right'):
             for flavor in flavors:
                 box=placements[shape,"shared" if "J" in (a,b) else flavor]
                 l,t,r,bot=(round(x*s) for x,s in zip(box,(width,height,width,height)))
-                stamp=ink_cores[flavor,"Full" if device=="Ansi" else "Half"].resize((r-l,bot-t),Image.Resampling.BOX)
+                stamp=ink_cores[flavor,{"Ansi":"Full","Left":"Half","Right":"Right"}[device]].resize((r-l,bot-t),Image.Resampling.BOX)
                 printed=Image.new("L",closed.size)
                 printed.paste(stamp,(l,t))
                 outside=ImageChops.subtract(printed,closed)

@@ -39,7 +39,7 @@
  <use xlink:href="#script" transform="translate(2 4)" stroke="#ad82bf" stroke-width="15.2"/>
  <use xlink:href="#script" stroke="#fff0cf" stroke-width="13.5"/>
  </g>
- <g data-ink="brand" transform="rotate(-4 222 233)">
+ <g data-compact="omit" data-ink="brand" transform="rotate(-4 222 233)">
  <path d="M99 232h13m224 0h14" stroke="#b5c9bc" stroke-width="1.8"/>
  <text x="224" y="237" font-family="DejaVu Sans" font-weight="bold" font-size="15" letter-spacing="1.55" text-anchor="middle" fill="#f1e0cd">UBE WHITE CHOCOLATE</text>
  </g>
@@ -55,7 +55,7 @@
  <path d="M17 28h264m-264 3h163" stroke="#b4c4ae" stroke-width="1.2"/>
  <rect x="22" y="11" width="17" height="14" rx="2" fill="#8a6e94"/>
  <text x="30.5" y="23" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="11" fill="#fff4d9">A</text>
- <text x="59" y="26" font-family="DejaVu Serif" font-style="italic" font-weight="bold" font-size="20" fill="#5e4663">Please rewind.</text>
+ <text data-compact="omit" x="59" y="26" font-family="DejaVu Serif" font-style="italic" font-weight="bold" font-size="20" fill="#5e4663">Please rewind.</text>
  <path d="M226 13h49m-49 5h30m4 0h15" stroke="#b9a9a3" stroke-width="1"/>
  <rect x="19" y="38" width="260" height="74" rx="28" fill="#39364c" stroke="#aca0b6" stroke-width="1.6"/>
  <path d="M31 86q62 31 111 17t109-29" fill="none" stroke="#b6a0ae" stroke-width="3"/>

@@ -74,7 +74,7 @@
 <path d="M3 1l-3 55M45-1l-5 52M1 29q19-7 40-6" transform="translate(264 133) rotate(2)"/>
 <path d="M5 0l-2 33M2 51h.3" transform="translate(329 131) rotate(11)"/>
 </g>
-<g data-ink="brand" transform="rotate(-3 218 211)">
+<g data-compact="omit" data-ink="brand" transform="rotate(-3 218 211)">
  <path d="M113 209h20m173 0h20" stroke="#854e70" stroke-width="2"/>
  <text x="219" y="215" fill="#674362" font-family="DejaVu Sans" font-size="15" font-weight="bold" text-anchor="middle" letter-spacing="2.3">BIRTHDAY CAKE</text></g>
  <g data-ink="caption" transform="rotate(-4 218 272)">
@@ -85,6 +85,7 @@
  <path d="M116 257h23m122 0h23" stroke="#bc8b8f" stroke-width="1.3" stroke-linecap="round"/>
  <text x="200" y="262" text-anchor="middle" font-family="DejaVu Sans" font-size="14" font-weight="bold" letter-spacing="2" fill="#78495e">ONE SLICE</text>
  <text x="200" y="280" text-anchor="middle" font-family="DejaVu Serif" font-size="18" font-weight="bold" fill="#704358">per test subject.</text></g>
+<g data-compact="omit">
  <!-- What's left for everyone else: a narrow sliver on a nearly empty footed stand. -->
  <ellipse data-ink="scene" cx="430" cy="275" rx="61" ry="7" fill="#997185" opacity=".32"/>
  <g data-ink="scene" stroke="#5a6473" stroke-width="2.5" stroke-linejoin="round">
@@ -102,6 +103,7 @@
  <path data-ink="scene" d="M389 165l6 5v29l-6-5z" fill="#e28aa8" stroke="#935977" stroke-width="1.3"/>
  <path data-ink="scene" d="M401 178l2 2m7 11 2 1m9-15 2-1m-19 17 2 1" fill="none" stroke="#c67d85" stroke-width="2"/>
  <path data-ink="scene" d="M452 200l3 .7m-5 3 1 .2" stroke="#b2856b" stroke-width="2.5" stroke-linecap="round"/>
+</g>
  <!-- Almost a whole cake on a single person's dessert plate. -->
  <ellipse data-ink="scene" cx="635" cy="281" rx="132" ry="14" fill="#927086" opacity=".40"/>
  <path data-ink="scene" d="M495 255c4 37 232 53 267 5v-7H495z" fill="#859fa4" stroke="#665772" stroke-width="2.8"/>

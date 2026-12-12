@@ -1,8 +1,8 @@
-"""Separate the approved SVG inks for the full sheet and recompose the pocket edition.
+"""Print the approved full wrapper and the illustrations for each other bar shape.
 
 data-ink on an SVG group identifies the wordmark, scene, caption or underlying
-field. Full sheets retain the authored composition. Panoramas extend the scenery and
-move the printed elements apart. Half keyboards stack the same plates upright.
+field. Full sheets retain the authored composition. Joined sheets add illustrated
+end panels. Each keyboard pocket and Tartarus pack has its own label.
 Requires rsvg-convert and Pillow at bake time.
 """
 from copy import deepcopy
@@ -12,6 +12,7 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
+from compact_prints import editions as pocket_editions, long_editions
 
 SOURCE = Path(__file__).resolve().parent / "art" / "covers"
 # The review artboards included margins for the title and stationary cuffs.
@@ -25,18 +26,17 @@ def raster(svg):
         return image.convert("RGBA")
 
 
-# The wider edition allows the two halves of the original composition to
-# breathe on joined keyboards. Only the landscape takes the extra stretch.
+# Full-height panoramic proofs add one or two separately illustrated wings.
 WIDE_WIDTH = 1224
 TRIM_2X = tuple(value * 2 for value in FULL_TRIM)
 
 
-def separation(root, inks):
+def separation(root, inks, compact=False):
     svg = deepcopy(root)
     for group in svg.iter():
         for node in list(group):
             role = node.get("data-ink")
-            if role and role not in inks:
+            if (role and role not in inks) or (compact and node.get("data-compact") == "omit"):
                 group.remove(node)
     return raster(svg).crop(TRIM_2X)
 
@@ -67,74 +67,21 @@ def soften_field(field):
     return field
 
 
-def snug(image):
-    bounds = image.getbbox()
-    return image.crop(bounds) if bounds else None
-
-
-def compact(plates):
-    size = 640
-    plate = Image.new("RGBA", (size, size))
-    # Keep the transparent margins introduced by the vignette at the edges.
-    field = plates["field"]
-    plate.alpha_composite(field.resize(plate.size, LANCZOS))
-    brand, scene, caption = (snug(plates[ink]) for ink in ("brand", "scene", "caption"))
-    if brand is None or scene is None:
-        raise ValueError("Missing wordmark or illustration")
-    if caption is None:
-        slots = [(brand, .05, .43, .86), (scene, .44, .95, .93)]
-    else:
-        slots = [(brand, .04, .31, .88), (scene, .32, .76, .94), (caption, .77, .96, .91)]
-    for image, top, bottom, span in slots:
-        scale = min(size * span / image.width, size * (bottom - top) / image.height)
-        tile = image.resize((round(image.width * scale), round(image.height * scale)), LANCZOS)
-        plate.alpha_composite(tile, ((size - tile.width) // 2, round((top + bottom) * size / 2 - tile.height / 2)))
-    return plate.resize((512, 512), LANCZOS)
-
-
-def panoramic(root, plates):
-    field = plates["field"]
-    width = WIDE_WIDTH * 2
-    paper = field.resize((width, field.height), LANCZOS)
-    # Translate related inks as a unit. The size of the characters, outlines
-    # and letters remains proportional to the height of the paper.
-    centers = {}
-    for role in ("scene", "brand", "caption"):
-        box = plates[role].getbbox()
-        if box:
-            centers[role] = (box[0] + box[2]) / 2
-    if "caption" in centers and abs(centers["caption"] - centers["brand"]) < field.width * .18:
-        centers["caption"] = centers["brand"]
-    for role, center in centers.items():
-        dx = round((width - field.width) * center / field.width)
-        ink = plates[role]
-        if role == "scene" and root.find(".//*[@data-bridge-to-field]") is not None:
-            # One end attaches to the foreground mesa, the other to a mesa on
-            # the expanding landscape. Stretch only the ropes between them.
-            linked = deepcopy(root)
-            for node in linked.iter():
-                anchors = node.get("data-bridge-to-field")
-                if anchors:
-                    start, end = map(float, anchors.split())
-                    relative_end = (end - FULL_TRIM[0]) * 2 / field.width
-                    extra = ((width - field.width) * relative_end - dx) / 2
-                    scale = 1 + extra / (end - start)
-                    node.set("transform", f"translate({start} 0) scale({scale} 1) translate({-start} 0)")
-            ink = separation(linked, {role})
-        paper.alpha_composite(ink, (dx, 0))
-    return paper
-
-
 def generate(flavors, media, write_blp):
     files = {path.stem for path in SOURCE.glob("*.svg")}
     if files != set(flavors):
         raise ValueError(f"Cover sources differ from Palettes.lua: {files ^ set(flavors)}")
     for flavor in flavors:
         root = ET.parse(SOURCE / (flavor + ".svg")).getroot()
-        plates = {ink: separation(root, {ink}) for ink in ("field", "scene", "brand", "caption")}
-        plates["field"] = soften_field(plates["field"])
-        full = plates["field"].copy()
+        field = soften_field(separation(root, {"field"}))
+        full = field.copy()
         full.alpha_composite(separation(root, {"brand", "scene", "caption"}))
         write_blp(media / (flavor + "CoverFull.blp"), full.resize((1024, 512), LANCZOS))
-        write_blp(media / (flavor + "CoverWide.blp"), panoramic(root, plates).resize((2048, 512), LANCZOS))
-        write_blp(media / (flavor + "CoverHalf.blp"), compact(plates))
+        left, _, right, _ = separation(root, {"brand"}).getbbox()
+        for edition, art in long_editions(flavor, full, field, (left + right) / 2, WIDE_WIDTH):
+            write_blp(media / (flavor+"Cover"+edition+".blp"), art)
+        brand = separation(root, {"brand"}, compact=True)
+        scene = separation(root, {"scene"}, compact=True)
+        for edition, art in pocket_editions(flavor, brand, scene):
+            suffix = {"left":"Half", "right":"Right", "refill":"Refill", "thumb":"Thumb", "kit":"Kit"}[edition]
+            write_blp(media / (flavor + "Cover" + suffix + ".blp"), art)

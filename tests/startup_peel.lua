@@ -249,6 +249,47 @@ chooseStyle("theme","Espresso Truffle")
 assert(base.root:GetAlpha()==.55,"a settings-only peel leaves HUD opacity alone")
 assert(preview.peeling.flavor=="Espresso" and not base.peeling,"an inactive layer should animate only in its preview")
 E.panel:Hide();assert(not preview.peeling)
+-- Choose the same flavor on different devices using the actual device menu.
+-- The new HUD may require additional pooled frames and a joined or loose thumb.
+env,H=login({layout="left",theme="peppermintbark"})
+tick=enter(env);update(tick,.1,36);H.openEditor();E=H.editor;click(E.defaults)
+local function chooseDevice(id)
+    click(E.device)
+    for _,option in ipairs(E.menuRows) do
+        if option:IsVisible() and option.caption:GetText()==H.layouts[id].name then click(option);return end
+    end
+    error("Missing device "..id)
+end
+local function deviceReveal(id,edition)
+    local hud=assert(view(H,H.viewSettings(id).widgets[1]).peeling)
+    local settings=assert(E.previewArt.peeling)
+    assert(hud.inkPath:match("PeppermintBarkCover"..edition.."%.blp$"))
+    assert(settings.inkPath==hud.inkPath and settings.run==hud.run and hud.index==0 and settings.index==0)
+    return hud
+end
+chooseDevice("right");local rightPeel=deviceReveal("right","Right")
+update(tick,.1,17);assert(rightPeel.index>0)
+chooseDevice("right");assert(E.previewArt.peeling.run==rightPeel.run and rightPeel.index>0)
+chooseDevice("tartarus");local refillPeel=deviceReveal("tartarus","Kit")
+assert(refillPeel.sheetThumb and not refillPeel.sheetThumb.peeling)
+chooseDevice("ansi");local fullPeel=deviceReveal("ansi","Full")
+assert(not refillPeel.lid:IsShown() and not fullPeel.lid)
+update(tick,.1,40)
+H.setWrapperAnimations(false);chooseDevice("left")
+assert(not E.previewArt.peeling and not view(H,H.viewSettings("left").widgets[1]).peeling)
+H.setWrapperAnimations(true)
+env.combat=true;env.event("PLAYER_REGEN_DISABLED");chooseDevice("tartarus")
+assert(H.pending and H.live.layout==H.layouts.left and not E.previewArt.peeling)
+env.combat=false;env.event("PLAYER_REGEN_ENABLED");deviceReveal("tartarus","Kit")
+H.setThumbMode("detached");chooseDevice("left");chooseDevice("tartarus")
+local tartarus=H.viewSettings("tartarus")
+assert(view(H,tartarus.widgets[1]).peeling.lid.tex:match("SamplerLid%.blp$"))
+assert(view(H,tartarus.thumb).peeling.inkPath:match("CoverThumb%.blp$"))
+chooseStyle("wrapped","Unwrapped");chooseDevice("right")
+assert(deviceReveal("right","Right").removing)
+H.db.artwork=false; assert(H.apply()); chooseDevice("ansi")
+assert(not E.previewArt.peeling and not view(H,H.viewSettings("ansi").widgets[1]).peeling)
+
 -- Match the four snapped layers in the HUD. A missing outer cuff changes
 -- only the tear. The label's position, scale, color and clock are shared.
 for _,device in ipairs({"left","right","ansi"}) do
@@ -274,7 +315,8 @@ for _,device in ipairs({"left","right","ansi"}) do
         local p=assert(v.peeling)
         assert(p.run==cover.run and p.groupFirst==row[1] and p.groupLast==row[4])
         if i>1 then assert(p.frame:GetFrameLevel()>row[i-1].peeling.frame:GetFrameLevel()) end
-        assert(p.inkPath:match("PeanutButterCoverWide.blp$") and p.printPath==H.ui.media.."PeanutButterPeelStock"..device:gsub("^%l",string.upper)..".tga")
+        local expected=device=="ansi" and "Banner" or "Wide"
+        assert(p.inkPath:match("PeanutButterCover"..expected.."%.blp$") and p.printPath==H.ui.media.."PeanutButterPeelStock"..device:gsub("^%l",string.upper)..".tga")
         assert(p.alpha==1 and p.inkBox[2]==cover.inkBox[2] and p.inkBox[4]==cover.inkBox[4])
         for _,edge in ipairs({1,3}) do
             assert(math.abs(p.inkBox[edge]+(i-1)*pitch-cover.inkBox[edge])<1e-8)
@@ -303,11 +345,13 @@ for _,device in ipairs({"left","right","ansi"}) do
     update(tick,.1,15)
     local neighbor=row[1].peeling
     H.setStyle("theme",row[4].settings,nil,"dark")
-    assert(row[1].peeling==neighbor and not neighbor.groupFirst and not row[4].peeling.groupFirst)
-    local suffix=device=="ansi" and "CoverFull.blp" or "CoverHalf.blp"
-    for _,v in ipairs(row) do
+    assert(row[1].peeling==neighbor and neighbor.groupLast==row[3] and not row[4].peeling.groupFirst)
+    local suffix="Cover"..({ansi="Full",left="Half",right="Right"})[device]..".blp"
+    assert(row[4].peeling.inkPath:sub(-#suffix)==suffix)
+    for i,v in ipairs(row) do
         local p=v.peeling
-        assert(p.inkPath:sub(-#suffix)==suffix and p.alpha==v.captionOpacity)
+        if i<4 then assert(p.groupFirst==row[1] and p.inkOffset==(i-1)*pitch) end
+        assert(p.alpha==v.captionOpacity)
         for k=1,4 do assert(H.peelPaper[p.geometry].ink[k]==H.peelPaper[neighbor.geometry].ink[k]) end
     end
     H.setStyle("wrapSide",row[4].settings,nil,"left")
@@ -315,12 +359,81 @@ for _,device in ipairs({"left","right","ansi"}) do
     H.setStyle("theme",row[4].settings,nil,nil)
     for _,v in ipairs(row) do assert(v.peeling.groupLast==row[4] and v.peeling.run==row[1].peeling.run) end
     H.setStyle("wrapped",row[4].settings,nil,false)
-    assert(row[4].peeling.removing and not row[1].peeling.groupFirst and not row[4].peeling.groupFirst)
+    -- The third bar exposes a different tear when its neighbor becomes bare.
+    -- The two still playing their original reveal continue sharing their print.
+    assert(row[4].peeling.removing and not row[4].peeling.groupFirst)
+    assert(row[1].peeling.groupLast==row[2] and not row[3].peeling)
     H.setStyle("wrapped",row[4].settings,nil,true)
     assert(row[4].peeling.groupFirst==row[1])
     H.viewPosition(row[4]).dockTo=nil;H.positionBars();H.refreshHUD(true)
     H.setStyle("theme",nil,nil,"ruby")
     assert(row[1].peeling.groupLast==row[3] and not row[4].peeling.groupFirst)
+end
+
+-- Adjacent matching flavors share a printed cover, even when the same flavor
+-- appears again beyond a different bar. Exercise both paper renderers.
+for _,device in ipairs({"left","right","ansi","tartarus"}) do
+    env,H=login({layout=device,theme="peppermintbark",wrapSide="left"})
+    group=H.viewSettings(device)
+    for _,layer in ipairs({2,3,5}) do assert(H.toggleWidgetLayer(group,H.addWidget(device),layer)) end
+    H.setStyle("theme",group.widgets[3],nil,"white")
+    assert(H.apply())
+    local row={}
+    for i,bar in ipairs(group.widgets) do
+        row[i]=view(H,bar)
+        if i>1 then
+            local pos=H.viewPosition(row[i])
+            pos.dockTo,pos.dockSide=row[i-1].settings.id,1
+        end
+    end
+    H.positionBars(); H.refreshHUD(true)
+    tick=enter(env)
+    local function expectSheet(first,last)
+        local a=row[first].peeling
+        for i=first,last do
+            local p=assert(row[i].peeling)
+            assert(p.run==a.run and p.flavor==a.flavor and p.index==a.index)
+            assert(p.groupFirst==(first<last and row[first] or nil))
+            assert(p.groupLast==(first<last and row[last] or nil))
+            assert(p.sheetCount==last-first+1)
+            if p.lid then
+                assert(p.sheetLeader==row[first] and p.lid:IsShown()==(i==first))
+            elseif first<last then
+                local pitch=row[i].layout.dockPitch/row[i].layout.wrapWidth
+                assert(p.inkOffset==(i-first)*pitch and p.inkPath==a.inkPath)
+                for _,side in ipairs({1,3}) do assert(math.abs(p.inkBox[side]+p.inkOffset-a.inkBox[side])<1e-8) end
+            else assert(not p.inkBox and not p.inkOffset) end
+        end
+        if a.lid then
+            local thumb=last==4 and view(H,group.thumb) or nil
+            assert(a.sheetThumb==thumb)
+            local width=(last-first+1)*H.refill.width+(thumb and H.thumbPack.width or 0)
+            assert(math.abs(a.frame:GetWidth()-width*row[first].units)<.001)
+            if thumb then assert(thumb.coveredRefill==a) end
+        end
+    end
+    expectSheet(1,2); expectSheet(3,3); expectSheet(4,4)
+    assert(row[1].peeling.flavor==row[4].peeling.flavor and row[1].peeling.flavor~=row[3].peeling.flavor)
+    update(tick,.1,19)
+    local original=row[1].peeling
+    -- Two independent pairs. Replaying the edited pair leaves the first moving.
+    H.setStyle("theme",row[4].settings,nil,"white")
+    expectSheet(1,2); expectSheet(3,4)
+    assert(row[1].peeling==original and original.index>0 and row[3].peeling.index==0)
+    update(tick,.1,45)
+    -- Edit an interior bar while all bars are at rest. Only its matching
+    -- neighbors replay, including those to the right of the changed bar.
+    H.setStyle("theme",row[2].settings,nil,"white")
+    assert(not row[1].peeling); expectSheet(2,4)
+    H.setStyle("theme",row[3].settings,nil,nil)
+    expectSheet(2,2); expectSheet(3,3); expectSheet(4,4)
+    H.setStyle("theme",row[2].settings,nil,nil)
+    expectSheet(1,3); expectSheet(4,4)
+    -- Restoring the last flavor joins the whole row again.
+    H.setStyle("theme",row[4].settings,nil,nil); expectSheet(1,4)
+    update(tick,.1,40)
+    for _,v in ipairs(row) do assert(not v.peeling) end
+    if device=="tartarus" then assert(not view(H,group.thumb).coveredRefill) end
 end
 
 -- A bare, detached bar stays bright while *any* HUD cover peels. Restore
@@ -369,7 +482,7 @@ H.setWrapperAnimations(false);barAlpha(bare,.8,.25);barAlpha(shift,.55,1)
 for _,device in ipairs({"ansi","left","right"}) do
     env,H=login({layout=device})
     base=view(H,H.viewSettings(device).widgets[1]);tick=enter(env)
-    local suffix=device=="ansi" and "CoverFull.blp" or "CoverHalf.blp"
+    local suffix="Cover"..({ansi="Full",left="Half",right="Right"})[device]..".blp"
     for _,palette in ipairs(H.ui.themeOrder) do
         H.setStyle("theme",nil,nil,palette.id)
         assert(base.peeling.visibleInk.tex:sub(-#(palette.artwork..suffix))==palette.artwork..suffix)
@@ -453,7 +566,7 @@ for _,wrapped in ipairs({true,false}) do
     base=view(H,H.viewSettings("tartarus").widgets[1])
     local p=assert(base.peeling)
     assert(p.geometry=="SamplerWJ" and p.lid.tex:match("ChocolateSamplerStock%.blp$"))
-    assert(p.lid:GetHeight()==H.refill.height*base.units and p.samplerPrint.ink.tex:match("CoverFull%.blp$") and p.frame:GetWidth()==(base.layout.width+H.thumbPack.width)*base.units and not view(H,H.viewSettings("tartarus").thumb).peeling)
+    assert(p.lid:GetHeight()==H.refill.height*base.units and p.samplerPrint.ink.tex:match("CoverKit%.blp$") and p.frame:GetWidth()==(base.layout.width+H.thumbPack.width)*base.units and not view(H,H.viewSettings("tartarus").thumb).peeling)
     p.lid.loading=true;update(tick,.1,10);assert(p.index==0)
     p.lid.loading=false;update(tick,.1,20)
     assert(p.index>0 and p.lid:GetHeight()<H.refill.height*base.units and p.foil:IsShown())
@@ -462,6 +575,30 @@ for _,wrapped in ipairs({true,false}) do
     H.selectTheme("espresso");assert(base.peeling.lid.tex:match("EspressoSamplerStock%.blp$"))
     env.combat=true;env.event("PLAYER_REGEN_DISABLED")
     assert(not base.peeling and not p.frame:IsShown())
+end
+
+-- A detached thumb is a narrow, independent print. It stays inside either
+-- open end and clears cleanly if it attaches or disappears during a reveal.
+for _,wrapped in ipairs({true,false}) do
+    env,H=login({layout="tartarus",wrapped=wrapped})
+    H.setThumbMode("detached")
+    group=H.viewSettings("tartarus")
+    tick=enter(env)
+    base=view(H,group.widgets[1])
+    local thumb=view(H,group.thumb)
+    local p=assert(thumb.peeling)
+    assert(p.samplerPrint.ink.tex:match("CoverThumb%.blp$") and p.visibleInk:IsShown())
+    assert(p.frame:GetWidth()==H.thumbPack.width*thumb.units and not p.sheetThumb)
+    local box=p.inkBox
+    local aspect=(box[3]-box[1])*p.frame:GetWidth()/((box[4]-box[2])*p.frame:GetHeight())
+    assert(math.abs(aspect-.6)<1e-6)
+    assert(base.peeling.lid.tex:match("SamplerLid%.blp$") and not base.peeling.visibleInk)
+    update(tick,.1,20); assert(p.index>0)
+    H.setThumbMode("attached"); update(tick,.05)
+    assert(not thumb.peeling and not p.frame:IsShown())
+    H.selectTheme("espresso"); assert(base.peeling.inkPath:match("EspressoCoverKit%.blp$"))
+    H.setThumbMode("hidden"); update(tick,.05)
+    assert(not thumb.root:IsShown() and not thumb.peeling and not thumb.coveredRefill)
 end
 
 -- Matching refills share a continuous illustration, paper and roll. The
@@ -490,7 +627,8 @@ for _,wrapped in ipairs({true,false}) do
         assert(owner.frame:GetHeight()==H.refill.height*row[1].units)
         assert(owner.sheetThumb==thumb and thumb.coveredRefill==owner and not thumb.peeling)
         assert(owner.lid.tex:match("SamplerStock%.blp$") and owner.lid:IsShown() and not owner.lid.mask)
-        assert(owner.samplerPrint.ink.tex:match("CoverWide%.blp$") and owner.samplerPrint.ink:IsShown())
+        local edition=count==2 and "Wide" or "Banner"
+        assert(owner.samplerPrint.ink.tex:match("Cover"..edition.."%.blp$") and owner.samplerPrint.ink:IsShown())
         assert(owner.lid:GetWidth()>count*H.refill.width*row[1].units)
         assert(thumb.rollBody:GetAlpha()==0)
         for i,v in ipairs(row) do
@@ -589,7 +727,18 @@ for _,ends in ipairs({{"Right end","OW"},{"Both ends","WW"},{"Left end","WO"}}) 
         assert(p.geometry=="Sampler"..ends[2] and p.wings[1]:IsShown()==left and p.wings[2]:IsShown()==right)
         assert(v.cutLeft:IsShown()==left and v.endRight:IsShown()==right)
         assert(v.leftStamp:IsShown()==left and v.rightStamp:IsShown()==(right and not left))
-        assert(v.leftStamp.point[4]+v.leftStamp:GetWidth()<=0 and v.rightStamp.point[4]>=v.layout.width*v.units)
+        assert(math.abs(v.leftStamp:GetWidth()/v.units-.96)<1e-6 and v.rightStamp:GetWidth()==v.leftStamp:GetWidth())
+        -- The full logo box fits between the stock's outer edge and the foil,
+        -- even where the broad end reaches into the empty gutter.
+        for _,side in ipairs({false,true}) do
+            local stamp=side and v.rightStamp or v.leftStamp
+            local extent=side and (v.layout.width+H.samplerCuff)-stamp.point[4]/v.units
+                or stamp.point[4]/v.units+H.samplerCuff+stamp:GetWidth()/v.units
+            for i=0,20 do
+                local y=(-stamp.point[5]+stamp:GetHeight()*i/20)/(v.units*v.layout.height)
+                assert(extent+.018<H.samplerFoldDepth(side,y))
+            end
+        end
         assert(v.tornLeft==not left and v.tornRight==not right)
         assert(v.sealParts[v.leftFlap].texCoord[4]==(left and .5 or 1))
         assert(v.sealParts[v.rightFlap].texCoord[4]==(right and .5 or 1))

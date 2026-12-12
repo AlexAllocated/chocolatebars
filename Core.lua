@@ -23,6 +23,7 @@ function H.apply()
     if not H.db then return end
     if InCombatLockdown() then H.pending=true; return end
     H.pending=false
+    local previousDevice=H.live and H.live.layout
     local ok,why=pcall(apply)
     if not ok then
         H.debug:Append(H.LibChev.Text(why,"Setup failed"),"SETUP")
@@ -33,6 +34,11 @@ function H.apply()
         H.showBlizzardBars(true)
         message("Setup failed and bindings were released. "..tostring(why))
         geterrorhandler()(why)
+    elseif previousDevice and previousDevice~=H.live.layout then
+        -- The rebuilt frame pool and snap links now describe the new device.
+        -- Queue its HUD and visible settings preview on the same tear clock.
+        H.refreshHUDPeels("device")
+        H.refreshEditor("device")
     end
     H.refreshSpellBook()
     return ok,why

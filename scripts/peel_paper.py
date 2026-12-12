@@ -111,7 +111,7 @@ def generate():
     ]
     largest = 0
     layouts = catalog()[1]
-    full, half = (foreground_footprints(edition) for edition in ("Full", "Half"))
+    art = {device: foreground_footprints(edition) for device, edition in (("Ansi","Full"),("Left","Half"),("Right","Right"))}
     joined = {}
     for device, left, right in product(("Ansi", "Left", "Right"), "WOJ", "WOJ"):
         shape = device + left + right
@@ -120,7 +120,7 @@ def generate():
         cw, ch = alpha.width // 8, alpha.height // 8
         _, body_height, wrap_width, _ = layouts[device.lower()]
         aspect = wrap_width / (body_height + .90 + .47)
-        common, footprints = full if device == "Ansi" else half
+        common, footprints = art[device]
         if "J" in (left, right):
             if device not in joined:
                 joined[device] = snapped_ink_bounds(device, aspect, common)

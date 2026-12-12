@@ -36,7 +36,7 @@
  <use xlink:href="#script" transform="translate(4 7.3)" stroke="#336761" stroke-width="11.9"/>
  <use xlink:href="#script" transform="translate(1.8 3.4)" stroke="#fff2ce" stroke-width="13.2"/>
  <use xlink:href="#script" stroke="#993d53" stroke-width="12.8"/><use xlink:href="#script" stroke="url(#scarlet)" stroke-width="9.7"/></g>
- <g data-ink="brand" transform="rotate(-3 206 219)">
+ <g data-compact="omit" data-ink="brand" transform="rotate(-3 206 219)">
  <path d="M97 220h20m179 0h21" fill="none" stroke="#7c9783" stroke-width="1.6"/>
  <text x="206" y="226" fill="#365e58" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="14.7" letter-spacing="1.5">PEPPERMINT BARK</text></g>
  <!-- Instruction slip tucked into the bottom edge of the box. -->

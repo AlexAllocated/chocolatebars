@@ -1,4 +1,5 @@
 """Bake the Tartarus tasting box from the flavor's actual molds, stock and approved inks."""
+from functools import lru_cache
 import math
 from pathlib import Path
 import subprocess
@@ -141,10 +142,16 @@ def pack_body(board, start, end, height, cocoa):
         d.line((box[0]+6,y,box[2]-6,y),fill=blend(cocoa,(229,173,103),.36 if i==1 else .12))
 
 
-def tear_fraction(y, right):
-    # Opposing ends have their generous fold at opposite heights.
-    t = 1-y if right else y
-    return .40+.43*t+.034*math.sin(t*57)+.018*math.sin(t*181)
+@lru_cache(maxsize=None)
+def fold_profile(rows):
+    # Sample the same curve WoW uses to place the two ends of the foil roll.
+    code = f"""local H={{}}; assert(loadfile('Layouts.lua'))('chocolatebars',H)
+for i=0,{rows-1} do
+    local y=i/{rows-1}
+    print(H.samplerFoldDepth(false,y),H.samplerFoldDepth(true,y))
+end"""
+    lines = subprocess.check_output(["lua5.1","-"],cwd=ROOT,input=code,text=True).splitlines()
+    return list(zip(*(map(float,line.split()) for line in lines)))
 
 
 def sampler_ends(flavor, stock, cocoa, cuff, insets, height, keys, finger_width):
@@ -162,33 +169,42 @@ def sampler_ends(flavor, stock, cocoa, cuff, insets, height, keys, finger_width)
         if right: thumb_end=mold.copy()
         x=max(.01,keys["WU"][0]+1-finger_width+inset) if right else cuff+keys["K1"][0]-1
         for row in range(4):
+            # The broad folded end covers this decorative square. Do not print
+            # a fragment of its bevel in the tiny gutter past the foil.
+            if row == (0 if right else 3): continue
             cap=face
             if flavor=="Neapolitan" and row<3:
                 cap=read(flavor+("Strawberry" if row==0 else "Vanilla")+"Keycap.tga")
             put(mold,cap,x,keys["K1"][1]+row,*keys["K1"][2:])
         full_width=finger_width+2*cuff
-        span=stock.width*cuff/full_width
-        origin=stock.width-span if right else 0
-        material=stock.resize((w,h),LANCZOS,box=(origin,0,origin+span,stock.height))
-        edge=[(round((1-f if right else f)*(w-1)),y) for y in range(h)
-              for f in [tear_fraction(y/(h-1),right)]]
-        outer=w-1 if right else 0
-        mask=Image.new("L",(w,h))
+        # The seal can extend a little past the decorative column into the
+        # empty gutter. Give the permanent paper that space in the upper atlas.
+        pixels = mold.width
+        span = stock.width*(cuff+inset)/full_width
+        origin = stock.width-span if right else 0
+        material = stock.resize((pixels,h),LANCZOS,box=(origin,0,origin+span,stock.height))
+        depths = fold_profile(h)[int(right)]
+        outer = pixels-1 if right else 0
+        edge = [(outer-px(depth) if right else px(depth),y) for y,depth in enumerate(depths)]
+        mask = Image.new("L",(pixels,h))
         ImageDraw.Draw(mask).polygon([(outer,0),*edge,(outer,h-1)],fill=255)
-        wing=material.copy()
-        wing.putalpha(ImageChops.invert(mask))
+        wing = material.copy()
         draw=ImageDraw.Draw(material)
         draw.line(edge,fill=(117,111,109),width=px(.092))
         draw.line(edge,fill=(241,236,224),width=px(.056))
         material.putalpha(mask)
-        mold.alpha_composite(material,(px(inset) if right else 0,0))
+        mold.alpha_composite(material)
         if right:
-            thumb_end.alpha_composite(material,(px(inset),0))
+            thumb_end.alpha_composite(material)
             blp(MEDIA/(flavor+"SamplerThumbEnd.blp"),thumb_end.resize((256,512),LANCZOS))
         x=256 if right else 0
         atlas.alpha_composite(mold.resize((256,512),LANCZOS),(x,0))
         # The closed paper overlaps the thin silver lip until it is peeled.
         wing.putalpha(ImageChops.invert(mask.filter(ImageFilter.MinFilter(9))))
+        # The moving center sheet covers the grid. Its wings span only the
+        # overhanging cuff. The fixed and moving masks meet on the same tear.
+        start = pixels-w if right else 0
+        wing = wing.crop((start,0,start+w,h))
         atlas.alpha_composite(wing.resize((256,512),LANCZOS),(x,512))
     blp(MEDIA/(flavor+"SamplerEnds.blp"),atlas)
 
@@ -249,7 +265,9 @@ def bake_flavor(flavor, bare, layout, finger_width, cuff, insets, keys):
         if joined:
             blp(MEDIA/(flavor+"SamplerStock.blp"),lid.resize((1024,512),LANCZOS))
         else:
-            put(lid,read(flavor+"CoverHalf.blp"),.25,.18,width-.5,3.91)
+            print_height=min(height*.83,(width-.5)/1.5)
+            print_width=print_height*1.5
+            put(lid,read(flavor+"CoverRefill.blp"),(width-print_width)/2,height*.52-print_height/2,print_width,print_height)
             blp(MEDIA/(flavor+"SamplerLid.blp"),lid.resize((512,512),LANCZOS))
 
 

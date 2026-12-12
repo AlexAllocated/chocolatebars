@@ -2,6 +2,15 @@
 
 Updated December 11, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## New wrapper editions · version 1.2.1
+
+- [x] **Give the Tartarus sleeve logos more room.** The lower left and upper right folds now cover the whole endmost decorative square. The stamp is 0.96 key units wide and centered inside the fold. The closed sheet, animated curl and resting foil use the same edge as the sleeve. The change fits the existing grid, including the smooth thumb extension. Verified offline.
+
+- [x] **Replay the peel when changing devices in Settings.** The selected device opens on the HUD and in the visible appearance preview using one animation clock. Changing devices during a peel starts the new artwork from its closed pose. Reselecting the same device keeps its current pose. Changes staged in combat replay once the new device is applied. Tested locally through the Settings dropdown.
+
+- [x] **Share a cover across matching neighbors in a mixed row.** Each uninterrupted run opens its own printed wrapper. A different flavor, a detached bar or a different unwrap animation ends the run. Local keyboard and Tartarus tests exercise splitting and rejoining runs while the paper is moving.
+- [x] **Draw for each printable shape.** Each of the 24 flavors has a full keyboard cover, separate left- and right-hand prints, a refill, a detached thumb tag, a refill with its thumb attached, and two widths of panoramic artwork. The compact layouts use their own lettering placement and packaging silhouettes. New spot illustrations give the right pocket, thumb and panoramic end panels different subjects. The full keyboard keeps its approved design. Checked in local artwork proofs and offline tests. Live verification is pending.
+
 ## Unwrapped bars and activity cues · version 1.1.1
 
 - [x] **Recalibrate the wrapper tear slider.** Its 50% default plays the original 25% recording. Saved tear loudness carries forward, and the break and snap slider keeps its own range. Verified locally. Live client verification is pending.
@@ -18,7 +27,7 @@ Updated December 11, 2026. Checked items describe work present in the developmen
 
 - [x] **Apply the wrapper feedback to all 24 flavors.** The full keyboard and both halves fit the lettering and figures inside the tear. Wide snapped rows spread the landscape, illustration and wordmark across the paper. The scenery fades into the flavor’s wrapper while the foreground stays crisp.
 - [x] **Match the closed cover to its side wrappers in every flavor.** The moving paper now takes its color from the actual left and right sleeves on that keyboard. Snapping bars keeps the paper and Peppermint stripes at their native scale beneath the single wide illustration.
-- [x] **Use one cover across a matching snapped row.** Two matching half keyboards can share the full illustration. Wider matching rows use its panoramic composition. Mixed flavors keep individual prints. A missing end cuff changes the tear without shrinking or raising the last printed label.
+- [x] **Use one cover across a matching snapped row.** Two matching half keyboards can share the full illustration. Wider matching rows use its panoramic composition. A missing end cuff changes the tear without shrinking or raising the last printed label.
 - [x] **Keep every visible bar fully opaque until the last HUD peel ends.** This includes inactive layers, detached and unwrapped bars, titles, stamps and keys. On completion or interruption, the current modifier and saved bar opacities take effect. Changing only an inactive flavor in the settings preview leaves the HUD at its normal opacity.
 - [x] **Hold, peel and sound.** Keep the original peel speed, give the closed label an extra second on screen, and play a softer paper rip. Animate on a visible login or reload, flavor changes, out-of-combat modifier flavor switches, and wrapper changes. Animate the settings preview too. General has independent animation and sound switches, a tear volume default of 25%, and a separate break/join slider.
 - [x] **Build and check the result.** All 24 flavors have full, compact and panoramic print assets. Local previews show each flavor on a full keyboard, both halves and a four-bar row. The offline suite checked 72 covers and 1,296 paper poses. Packaging verified 882 files. Forever and Retail both resolve the modified modules and art through their installed addon links.

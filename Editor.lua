@@ -724,7 +724,7 @@ local function buildStyle(d)
         E.styleRows[field]=row
     end
 end
-local function refreshStyle(layout,inputs,records)
+local function refreshStyle(layout,inputs,records,appearanceEdit)
     local bar,layer=styleContext()
     local attached=false
     if layout.family=="tartarus" then
@@ -813,7 +813,7 @@ local function refreshStyle(layout,inputs,records)
     end
     paintKeys(layout.keys,deck,E.previewKeys,shown,stance)
     if attached then paintKeys(H.thumbPack.keys,thumbDeck,E.previewThumbKeys,1,0) end
-    H.refreshWrapperPeel(art)
+    H.refreshWrapperPeel(art,appearanceEdit)
 end
 
 local function buildWidgets()
@@ -904,7 +904,7 @@ local function buildWidgets()
         "Return every bar on this device to its default position in the active Edit Mode profile. Sizes and key mappings are preserved.")
 end
 
-local function refreshWidgets(layout,inputs,records)
+local function refreshWidgets(layout,inputs,records,appearanceEdit)
     local w,g=selectedWidget()
     local start=math.floor((E.widgetIndex-1)/pageSize)*pageSize
     local keypad=layout.family=="tartarus"
@@ -930,7 +930,7 @@ local function refreshWidgets(layout,inputs,records)
     E.stylePage:Tone(not manage); E.layoutPage:Tone(manage)
     anchor(E.stylePane,E.widgetDetails,0,E.shared and 40 or 65,438,301)
     E.stylePane:SetShown(not manage); E.layoutPane:SetShown(manage)
-    if not manage then refreshStyle(layout,inputs,records); return end
+    if not manage then refreshStyle(layout,inputs,records,appearanceEdit); return end
     local base=w==g.widgets[1]
     E.widgetRemove:SetShown(not base); E.widgetRemove:SetEnabled(not base)
     E.widgetLayerLabel:SetText(base and "Base and unassigned layers" or "Layers on this bar")
@@ -1035,7 +1035,7 @@ local function resizePanel(_,width,height)
     if not E.ready then return end
     E.body:SetScale(math.min(1.18,math.max(.1,(width-8)/W),math.max(.1,(height-8)/HEIGHT)))
 end
-refresh=function()
+refresh=function(appearanceEdit)
     if not E.ready or not E.panel:IsShown() then return end
     if E.tab~="bars" or E.barPage=="layout" and not E.shared then H.clearWrapperPeel(E.previewArt) end
     local layout,inputs,records=H.current()
@@ -1090,7 +1090,7 @@ refresh=function()
             E.mapping:Label(inputs[k.id] and ("Rebind / "..inputs[k.id]) or "Bind input")
         end
     elseif E.tab=="bars" then
-        refreshWidgets(layout,inputs,resolved)
+        refreshWidgets(layout,inputs,resolved,appearanceEdit=="device" and appearanceEdit or nil)
     else
         ui.toggle(E.bg,H.db.artwork,true)
         ui.toggle(E.enabled,H.db.enabled,true)
