@@ -4,7 +4,9 @@ Updated December 11, 2026. Checked items describe work present in the developmen
 
 ## Tartarus profile setup · version 1.2.2
 
-- [x] **Offer the right Synapse profile when selecting a keypad.** Bars has separate Tartarus V2 and Tartarus Pro choices. Each displays a Synapse 4 setup notice, its direct download link and the path to the bundled profile. Both choices use the same in-game mappings and placement. Existing combined selections can choose a model. Live client verification and publication are pending.
+- [x] **Offer the right Synapse profile when selecting a keypad.** Bars has separate Tartarus V2 and Tartarus Pro choices. Each displays a Synapse 4 setup notice, its direct download link and the path to the bundled profile. Both choices use the same in-game mappings and placement. Existing combined selections can choose a model. Offline checks passed. Live client verification is pending.
+
+- [x] **Publish ChocolateBars 1.2.2.** The tagged build passed the offline suite. GitHub published the 1,310-file ZIP, CurseForge accepted the same archive for Retail and Forever, and the shared Discord changelog received the announcement. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.2.2) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10236813) · [Discord announcement](https://discord.com/channels/1553951084941156502/1553981217039187978/1581145377178918924)
 
 ## New wrapper editions · version 1.2.1
 
