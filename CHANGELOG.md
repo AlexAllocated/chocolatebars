@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.2
 
 - Using a Razer Tartarus? Choose Tartarus V2 or Tartarus Pro under Bars, then use Get V2 profile or Get Pro profile for the matching Synapse 4 download and import instructions. You can also import the file included with the addon.
 - Already set up your keypad? Choose your model and keep your existing key mappings, layers and bar positions.
