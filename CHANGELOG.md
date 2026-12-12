@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.2
 
 - Want transparent action bars? In **General → Bar artwork**, choose **Outlined slots** to keep a thin border and key label on every slot, even the empty ones. **Actions only** hides empty slots until you start arranging or pick up an ability.
 - **General → Title bars** lets you hide the titles entirely or show them on hover. Point anywhere on a snapped group to reveal its controls, even halfway through a wrapper peel. With titles hidden, use `/chocolatebars arrange` to unlock your bars and WoW Edit Mode to move them.
