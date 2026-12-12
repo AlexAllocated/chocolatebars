@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.4
 
 - On a wrapped bar, the active foil tab stays on the top wrapper even when you hide the title. On a bare bar with its title hidden, the tab points at the first key. Hold Shift to see it slide to the Shift bar in either layout.
 
