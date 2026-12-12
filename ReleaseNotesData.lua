@@ -1,6 +1,13 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.3.7", entries={
+        "**Keycaps only** leaves just the molded chocolate pieces. **Outlined slots** follows the same shape around spells and empty keys. Try Chocolate Cherry Float for heart-shaped slots that still show their keybindings.",
+        "Pick your device at the top of Settings, then go to **Global → Appearance → Bar artwork** to choose how all your bars look. Left wrapped is the default. Right wrapped, both ends wrapped, unwrapped, and the minimal styles are all in the same menu. You can still mix flavors across bars and layers.",
+        "**Key mappings** shows the bar and layer or stance you’re editing, even if you hide your HUD titles. The Tartarus thumb pack has its own label.",
+        "Want a clearer cue when you hold Shift? Turn on **Bar outline** under **Global → Layer activity** to trace the active bar in its flavor’s color. The opacity and matte intensity sliders now sit directly beneath their toggles.",
+        "The full chocolate bar stays visible as the paper peels. In **Keycaps only**, the backing breaks away from the keys. In **Outlined slots** and **Actions only**, the caps go with it. Use the replay arrow in the Global or Bars preview to watch the animation there and on your HUD.",
+    }},
     {version="1.3.6", entries={
         "**Keycaps only**, **Outlined slots**, and **Actions only** now play the full unwrap when **Animate wrapper peels** is on. The foil peels back, the extra chocolate breaks away, and your keys settle back to the opacity you chose. Try it on reload or when switching flavors.",
     }},
