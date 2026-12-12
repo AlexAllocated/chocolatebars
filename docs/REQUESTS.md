@@ -4,36 +4,36 @@ Updated December 12, 2026. Checked items describe work present in the developmen
 
 ## ChocolateBars 1.3.0 release
 
-- [ ] Publish the accumulated flavor, wrapper, focus, placement and tooltip updates for Retail and Forever. The tagged build, public downloads and Discord announcement will be recorded here.
+- [x] **Publish ChocolateBars 1.3.0.** GitHub published the stable release and CurseForge accepted file 10253315 for Retail and Forever. The tagged build passed the offline checks and packaged 1,335 files. The CurseForge CDN download matched the GitHub ZIP and local archive byte for byte. Its public file listing was pending at the time of verification. The shared Discord changelog received the release notes. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.0) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10253315) · [Discord announcement](https://discord.com/channels/1553951084941156502/1553981217039187978/1581386580013359114)
 
-## One cover for a matching snapped row · local development
+## One cover for a matching snapped row · version 1.3.0
 
-- [x] **Restore the single-scene cover when every segment shares a flavor.** Short rows use the full illustration and wide rows use the original panorama for that flavor. Mixed rows keep their smaller editions and illustrated side panels. All 24 panoramas match the original artwork. Offline tests cover keyboard and Tartarus joins and flavor changes during the peel. In-game verification and publication are pending.
+- [x] **Restore the single-scene cover when every segment shares a flavor.** Short rows use the full illustration and wide rows use the original panorama for that flavor. Mixed rows keep their smaller editions and illustrated side panels. All 24 panoramas match the original artwork. Offline tests cover keyboard and Tartarus joins and flavor changes during the peel. In-game verification is pending.
 
-## Quick flavor switching · local development
+## Quick flavor switching · version 1.3.0
 
 - [x] **Pick the shared flavor from the HUD.** The candy beside the gear opens the flavor picker. Snapped groups share one picker, and explicit bar and layer choices keep their own flavor.
-- [x] **Add Random on load.** Shared, bar and layer settings remember Random. One flavor is drawn per UI session, avoiding the previous random pick. Offline checks cover login and reload, modifiers, zoning, both pickers and override persistence. In-game verification and publication are pending.
+- [x] **Add Random on load.** Shared, bar and layer settings remember Random. One flavor is drawn per UI session, avoiding the previous random pick. Offline checks cover login and reload, modifiers, zoning, both pickers and override persistence. In-game verification is pending.
 
-## Click focus · local development
+## Click focus · version 1.3.0
 
-- [x] **Briefly highlight an inactive bar when clicked.** Left-clicking a HUD key gives its bar the selected focus cues on mouse-down and returns focus on mouse-up, even for a quick tap. A new modifier takes focus immediately. Covered by offline tests for separate and snapped bars, combat, wrapper peels and keyboard routing. In-game verification and publication are pending.
+- [x] **Briefly highlight an inactive bar when clicked.** Left-clicking a HUD key gives its bar the selected focus cues on mouse-down and returns focus on mouse-up, even for a quick tap. A new modifier takes focus immediately. Covered by offline tests for separate and snapped bars, combat, wrapper peels and keyboard routing. In-game verification is pending.
 
-## Bottom-edge placement · local development
+## Bottom-edge placement · version 1.3.0
 
-- [x] **Let the foil roll hang offscreen.** Arrange and Edit Mode use the chocolate edge as the bottom limit for free placement, grid snapping and snapped groups. Wrapped and unwrapped layers can share the same bottom position. Covered by offline placement tests. In-game verification and publication are pending.
+- [x] **Let the foil roll hang offscreen.** Arrange and Edit Mode use the chocolate edge as the bottom limit for free placement, grid snapping and snapped groups. Wrapped and unwrapped layers can share the same bottom position. Covered by offline placement tests. In-game verification is pending.
 
-## Key tooltip indicators · local development
+## Key tooltip indicators · version 1.3.0
 
-- [x] **Explain the visible key indicators on hover.** The HUD tooltip drops the key / input / layer line, preserves spell ranks, and names the visible combat cues, cooldowns and use counts as they change. The topmost restriction badge takes priority. Independent cues such as a queued attack and a proc can appear together. Offline tests and private packaging passed. Live client verification and publication are pending.
+- [x] **Explain the visible key indicators on hover.** The HUD tooltip drops the key / input / layer line, preserves spell ranks, and names the visible combat cues, cooldowns and use counts as they change. The topmost restriction badge takes priority. Independent cues such as a queued attack and a proc can appear together. Offline tests and private packaging passed. Live client verification is pending.
 
-## Full unwrap animation · local development
+## Full unwrap animation · version 1.3.0
 
-- [x] **Pull the broken wrapper pieces away on their own edges.** After the break, the top strip lifts, the left and right chocolate cuffs slide outward, and the bottom hem follows the foil roll down. The pieces fade together over the stationary keys. Offline tests covered all three keyboard shapes, snapped groups, attached and detached Tartarus controls, and the Settings preview. The private package passed verification. Live client verification and publication are pending.
+- [x] **Pull the broken wrapper pieces away on their own edges.** After the break, the top strip lifts, the left and right chocolate cuffs slide outward, and the bottom hem follows the foil roll down. The pieces fade together over the stationary keys. Offline tests covered all three keyboard shapes, snapped groups, attached and detached Tartarus controls, and the Settings preview. The private package passed verification. Live client verification is pending.
 
-## Sliding foil tab · local development
+## Sliding foil tab · version 1.3.0
 
-- [x] **Slide the foil focus tab along snapped bars.** Changing modifiers moves the tab between titles in the same row. Releasing a modifier or changing direction mid-slide starts from the tab’s current position. Separate bars switch immediately, and the thumb pack never takes layer focus. Offline tests and packaging passed. Live client verification is pending. Hold this change for a future release with other updates.
+- [x] **Slide the foil focus tab along snapped bars.** Changing modifiers moves the tab between titles in the same row. Releasing a modifier or changing direction mid-slide starts from the tab’s current position. Separate bars switch immediately, and the thumb pack never takes layer focus. Offline tests and packaging passed. Live client verification is pending.
 
 ## Tartarus profile setup · version 1.2.2
 
