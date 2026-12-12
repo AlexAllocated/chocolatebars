@@ -1,6 +1,5 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
@@ -77,23 +76,27 @@ for _,layoutID in ipairs(H.layoutOrder) do
     H.db.layout=layoutID
     local layout=H.current()
     local id=layout.keys[1].id
-    check(H.map(id,"F7")); check(H.put(id,1,a)); check(H.put(id,2,b))
+    local signal=layout.keys[1].profileInput or "F7"
+    if layout.family=="keyboard" then check(H.map(id,signal)) end
+    check(H.put(id,1,a)); check(H.put(id,2,b))
     for n=1,8 do env.mods=n-1; eq(H.layerNow(),n) end
     H.changed()
     for n,l in ipairs(H.layers) do
-        local binding=assert(env.overrides[l.prefix:upper().."F7"])
+        local binding=assert(env.overrides[l.prefix:upper()..signal])
         eq(binding.target.attrs["*type1"],n<=2 and "spell" or "")
         eq(binding.target.attrs["*spell1"],n==1 and 42 or n==2 and 99 or nil)
     end
     local moveID=layout.keys[2].id
-    check(H.map(moveID,"G")); check(H.setMovement(moveID,"MOVEFORWARD"))
+    local moveSignal=layout.keys[2].profileInput or "G"
+    if layout.family=="keyboard" then check(H.map(moveID,moveSignal)) end
+    check(H.setMovement(moveID,"MOVEFORWARD"))
     check(not H.put(moveID,1,a)); check(not H.map(layout.keys[3].id,"G"))
     H.changed()
-    eq(env.overrides.G.move,"MOVEFORWARD")
-    for n=2,#H.layers do eq(env.overrides[H.layers[n].prefix:upper().."G"],nil) end
-    check(H.setMovement(moveID,nil)); check(H.map(moveID,nil))
+    eq(env.overrides[moveSignal].move,"MOVEFORWARD")
+    for n=2,#H.layers do eq(env.overrides[H.layers[n].prefix:upper()..moveSignal],nil) end
+    check(H.setMovement(moveID,nil)); if layout.family=="keyboard" then check(H.map(moveID,nil)) end
     check(H.put(id,1,nil)); check(H.put(id,2,nil)); H.changed()
-    eq(H.boundCount,0); check(H.map(id,nil))
+    eq(H.boundCount,0); if layout.family=="keyboard" then check(H.map(id,nil)) end
 end
 H.db.layout="ansi"
 -- Upgrade from the 104-key board. Retired controls keep their data and release their inputs.
@@ -156,7 +159,7 @@ local settings=H.viewSettings("right")
 settings.widgets[1].scale=1.3; settings.widgets[1].x=0.14
 H.resetPositions()
 eq(settings.widgets[1].x,0.5); eq(settings.widgets[1].scale,1.3); check(H.ownsLayer(settings,settings.widgets[1],6))
-H.db.layout="tartarus"; check(H.map("WU","MOUSEWHEELUP"))
+H.db.layout="tartarus"; check(not H.map("WU","MOUSEWHEELUP"))
 check(not H.setMovement("WU","MOVEFORWARD")); check(H.setMovement("WU","TOGGLEAUTORUN"))
 check(H.setMovement("PADN","MOVEFORWARD")); check(not H.map("PADN","MOUSEWHEELDOWN"))
 H.db.layout="left"

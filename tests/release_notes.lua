@@ -1,0 +1,50 @@
+local account={}
+local function boot(db)
+    local env=dofile("tests/runtime.lua")
+    ChocolateBarsReleaseNotes=nil
+    HandCasterDB,HandCasterCharacterDB=db,{}
+    -- Use the staged data and TOC. The release workflow bumps both together.
+    local H,version={}
+    for line in io.lines("chocolatebars.toc") do
+        if line:match("^## Version:") then version=line:match(": (.+)") end
+        if line:match("%.lua$") then assert(loadfile(line))("chocolatebars",H) end
+    end
+    C_AddOns={GetAddOnMetadata=function(name,key) assert(name=="chocolatebars" and key=="Version"); return version end}
+    env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
+    return env,H,version
+end
+local function tick(env)
+    for _,frame in ipairs(env.frames) do
+        if frame:IsVisible() and frame.scripts.OnUpdate then frame.scripts.OnUpdate(frame,.6) end
+    end
+end
+local env,H,version=boot(account)
+env.event("LOADING_SCREEN_ENABLED"); env.event("PLAYER_ENTERING_WORLD",true,false); tick(env)
+assert(not ChocolateBarsReleaseNotes and not account.releaseNotesSeenVersion)
+env.event("LOADING_SCREEN_DISABLED"); env.combat=true; tick(env)
+assert(not ChocolateBarsReleaseNotes and not account.releaseNotesSeenVersion)
+env.combat=false; UIParent:Hide(); tick(env); assert(not account.releaseNotesSeenVersion)
+UIParent:Show(); tick(env)
+local frame=assert(ChocolateBarsReleaseNotes)
+assert(frame:IsVisible() and account.releaseNotesSeenVersion==version)
+assert(frame.index==1 and frame.body.text:find(H.releaseNotes[1].entries[1]:match("%w+"),1,true))
+assert(frame.scroll.scrollChild==frame.content and frame.content:GetHeight()>=frame.body:GetStringHeight())
+assert(not frame.newer:IsEnabled() and frame.older:IsEnabled())
+frame.older.scripts.OnClick(); assert(frame.index==2 and frame.version.text=="Version "..H.releaseNotes[2].version)
+frame.newer.scripts.OnClick(); assert(frame.index==1 and account.releaseNotesSeenVersion==version)
+frame:Hide(); env.event("PLAYER_ENTERING_WORLD",false,false); tick(env); assert(not frame:IsVisible())
+-- Same account, another character or patch, and manual access while opted out.
+env,H,version=boot(account); env.event("PLAYER_ENTERING_WORLD",false,true); tick(env)
+assert(not ChocolateBarsReleaseNotes)
+account.releaseNotesSeenVersion=version:gsub("(%d+%.%d+%.)%d+","%10")
+H.setNotesInWorld(true); tick(env); assert(not ChocolateBarsReleaseNotes)
+account.releaseNotesSeenVersion="0.9.0"; account.showAutomaticReleaseNotes=false
+H.setNotesInWorld(true); tick(env); assert(not ChocolateBarsReleaseNotes)
+SlashCmdList.HANDCASTER("notes"); frame=assert(ChocolateBarsReleaseNotes)
+assert(frame:IsVisible() and account.releaseNotesSeenVersion==version)
+frame.automatic.scripts.OnClick(); assert(account.showAutomaticReleaseNotes)
+frame:Hide(); account.releaseNotesSeenVersion="99.3.0"
+H.setNotesInWorld(true); tick(env); assert(not frame:IsVisible())
+SlashCmdList.HANDCASTER("patchnotes"); assert(frame:IsVisible() and account.releaseNotesSeenVersion=="99.3.0")
+frame:Hide(); env.combat=true; SlashCmdList.HANDCASTER("notes"); assert(not frame:IsVisible())
+print("Verified account-wide release series, deferred login, history, opt-out, manual access and downgrade handling.")

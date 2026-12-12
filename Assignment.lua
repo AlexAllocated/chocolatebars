@@ -135,7 +135,9 @@ function H.commitAssignments(cells,edit)
         if layer and token and not H.modKeys[token] then
             local key,command,context=H.nativeShortcut(token,layer)
             local movement=H.moves[command]
-            if key and not seen[key] and not (layer==1 and movement and not movement.utility) then
+            local protectedMove=layer==1 and movement and not movement.utility
+                and not H.canReplaceMovement(layout.byID[id],records[id])
+            if key and not seen[key] and not protectedMove then
                 seen[key]=true
                 shortcuts[#shortcuts+1]={key=key,command=command,context=context,token=token,layer=layer,original=H.commandKeys(command,context)}
             end
@@ -175,6 +177,7 @@ function H.commitAssignments(cells,edit)
 end
 
 function H.assignAbility(id,layer,action,stance)
+    layer,stance=H.mappingPage(id,layer,stance)
     local _,_,records=H.current()
     local ownsChord=action or H.cellAction(records[id],layer,stance)
     return H.commitAssignments({{id,ownsChord and layer,new=not not action}},function() return H.put(id,layer,action,stance) end)
@@ -194,6 +197,7 @@ end
 -- Resolve the source again at drop time. A page, binding or macro may have
 -- changed since pickup. Never put the transient slot number in saved mappings.
 function H.linkedCell(id,layer,stance)
+    layer,stance=H.mappingPage(id,layer,stance)
     local layout,inputs,saved=H.current()
     inputs=H.effectiveInputs(layout,inputs,saved)
     local record=H.resolveRecords(layout,inputs,saved)[id]
@@ -203,11 +207,14 @@ function H.linkedCell(id,layer,stance)
     if select(2,H.nativeShortcut(inputs[id],layer))==command then return action,command end
 end
 function H.unbindLinkedCell(id,layer,stance)
+    layer,stance=H.mappingPage(id,layer,stance)
     if not H.linkedCell(id,layer,stance) then return nil,"This key no longer links to a WoW action slot." end
     return H.commitAssignments({{id,layer}},function() return true end)
 end
 
 function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance)
+    fromLayer,fromStance=H.mappingPage(from,fromLayer,fromStance)
+    toLayer,toStance=H.mappingPage(to,toLayer,toStance)
     fromStance=fromLayer==1 and fromStance or 0
     toStance=toLayer==1 and toStance or 0
     if from==to and fromLayer==toLayer and fromStance==toStance then return true,"Saved." end
@@ -238,18 +245,19 @@ function H.nativeMappingInput(id,layer)
     local layout,inputs,records=H.current()
     local ok,why=H.canAssign(layout,inputs,records,id,layer)
     if not ok then return nil,why end
-    local token=inputs[id]
+    local token=H.controlInput(layout,inputs,id)
     if token==nil and layout.family=="keyboard" then token=id end
     if not token then return nil,"Use Bind input on this control to choose a WoW shortcut." end
     return token
 end
 
 function H.assignNative(id,layer,command,replace)
+    layer=H.mappingPage(id,layer)
     if InCombatLockdown() then return nil,"Choose a mapping after combat." end
     H.refreshNativeBindings()
     local token,why=H.nativeMappingInput(id,layer)
     if not token then return nil,why end
-    if H.continuousWheel(token,H.moves[command] and command) then return nil,"Held movement needs a key or button with a release event." end
+    if H.continuousWheel(token,H.moves[command] and command,id) then return nil,"Held movement needs a key or button with a release event." end
     local chord=H.layers[layer].prefix:upper()..token
     local context=C_KeyBindings.GetBindingContextForAction(command)
     local before=H.commandKeys(command,context)
@@ -286,7 +294,10 @@ function H.assignNative(id,layer,command,replace)
     if ok then
         if record then
             record[layer]=nil
-            if layer==1 then record.stances=nil; record.move=nil end
+            if layer==1 then
+                if not H.layouts[H.db.layout].byID[id].fixedThumb then record.stances=nil end
+                record.move,record.replacedMovementInput=nil,nil
+            end
         end
         H.refreshNativeBindings()
         ok=applyEdit()
@@ -311,6 +322,7 @@ function H.assignNative(id,layer,command,replace)
 end
 
 function H.placeAbility(control,layer,action,stance,fromCursor)
+    layer,stance=H.mappingPage(control,layer,stance)
     if InCombatLockdown() then return nil,"Place abilities after combat." end
     if not fromCursor and (GetCursorInfo() or H.isDraggingAbility()) then
         return nil,"Place or cancel the ability on your cursor first."
@@ -330,7 +342,7 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
         return carryReplacement(control,layer,stance,previous)
     end
     local input=H.live and H.live.inputs[control]
-    if layout.family=="keyboard" and input then
+    if input then
         return true,H.actionLabel(action).." assigned to "..H.layers[layer].prefix:upper()..input..(stance~=0 and (" in "..H.stanceNames[stance]) or "").."."
     end
     return true,H.actionLabel(action).." / "..layout.byID[control].label.." / "..H.layerName(layer,stance)
@@ -338,6 +350,7 @@ end
 
 -- The secure cast button is never used as a click-to-place target while carrying an action.
 function H.receiveCursor(control,layer,stance)
+    layer,stance=H.mappingPage(control,layer,stance)
     if InCombatLockdown() then return nil,"Drop actions after combat." end
     local cursor=H.cursorPayload()
     local source=pickup and H.sameCursorPayload(pickup.cursor,cursor) and pickup

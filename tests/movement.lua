@@ -1,6 +1,5 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
@@ -9,6 +8,7 @@ env.movementBindings={
     TURNLEFT={"A"}, STRAFERIGHT={"D"}, STRAFELEFT={"SHIFT-D"},
     JUMP={"SHIFT-CTRL-R"}, PITCHDOWN={"P"},
 }
+HandCasterDB={layout="tartarus"}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function layout(id) H.db.layout=id; assert(H.apply()); H.refreshEditor() end
 local function tile(id,layer)
@@ -22,7 +22,7 @@ local function held(layer) env.mods=layer-1; env.event("MODIFIER_STATE_CHANGED")
 local function arrow(b,command)
     local move=H.moves[command]
     assert(b.displayMove==move and not b.displayAction and b.arrow:IsShown() and b.legend:IsShown())
-    assert(b.legend.point[1]=="TOPRIGHT" and not b.legendPlate:IsShown())
+    assert(b.legend.point[1]=="TOPRIGHT" and not b.legendPlate)
     local col,row=move.direction%4,math.floor(move.direction/4)
     assert(b.arrow.tex==H.ui.media.."Directions")
     assert(table.concat(b.arrow.texCoord,",")==table.concat({col/4,(col+1)/4,row/2,(row+1)/2},","))
@@ -38,7 +38,7 @@ end
 local first={kind="spell",id=810}
 local second={kind="spell",id=812}
 local E=H.editor
-assert(not next(env.overrides)) -- uncaptured Tartarus
+assert(not env.overrides.W and env.overrides["SHIFT-UP"].move=="MOVEFORWARD") -- independent stock thumb pack
 local account,character=H.db,H.char
 -- Previously hidden modifier abilities become available without rewriting the assignments.
 for _,settings in ipairs({{allowModifiedMovement=false},{allowModifiedMovement=true},
@@ -132,28 +132,29 @@ assert(H.map("G",nil)); assert(H.apply()); arrow(tile("A",1),"TURNLEFT")
 assert(H.put("G",1,first) and H.apply() and not env.overrides.G)
 
 layout("tartarus")
-assert(H.map("K1","UP") and H.apply()); arrow(tile("K1",1),"MOVEFORWARD")
-assert(not H.put("K1",1,first) and not env.overrides["ALT-CTRL-SHIFT-UP"])
-assert(H.map("PADW","F10") and H.put("PADW",3,first))
-assert(H.setMovement("PADW","STRAFELEFT") and H.apply())
-arrow(tile("PADW",1),"STRAFELEFT"); assert(env.overrides.F10.move=="STRAFELEFT" and not env.overrides["SHIFT-F10"])
-assert(env.overrides["CTRL-F10"].target.attrs["*spell1"]==810)
+assert(not H.map("K7","UP")); arrow(tile("K7",1),"MOVEFORWARD")
+assert(H.canAssign(H.live.layout,H.db.inputs.tartarus,H.char.assignments.tartarus,"K7",1) and env.overrides["ALT-CTRL-SHIFT-UP"].move=="MOVEFORWARD")
+assert(not H.map("PADW","F10") and H.put("PADW",3,first))
+assert(H.record("PADW")[1]==first and H.record("PADW")[3]==nil)
+assert(H.put("PADW",1,nil) and H.setMovement("PADW","STRAFELEFT") and H.apply())
+arrow(tile("PADW",1),"STRAFELEFT"); assert(env.overrides.LEFT.move=="STRAFELEFT" and env.overrides["SHIFT-LEFT"].move=="STRAFELEFT")
+assert(env.overrides["CTRL-LEFT"].move=="STRAFELEFT")
 env.widgetLayout(H,true); H.changed()
-normalKey(tile("K1",2)); normalKey(tile("PADW",2))
-H.openEditor("K1",2); normalKey(editorKey("PADW"))
-normalKey(tile("PADN",2)); assert(tile("PADN",1).arrow:IsShown())
-env.cursor={"spell",0,0,812}; env.event("CURSOR_CHANGED"); press(tile("K1",2).dropTarget)
-assert(H.record("K1")[2].id==812 and tile("K1",2).attrs.type1=="spell")
-arrow(tile("K1",1),"MOVEFORWARD"); assert(not env.overrides.UP)
-assert(H.put("PADW",2,second) and H.apply() and env.overrides["SHIFT-F10"].target)
+normalKey(tile("K7",2)); arrow(tile("PADW",1),"STRAFELEFT")
+H.openEditor("K7",2); arrow(editorKey("PADW"),"STRAFELEFT")
+assert(tile("PADN",1).arrow:IsShown())
+env.cursor={"spell",0,0,812}; env.event("CURSOR_CHANGED"); press(tile("K7",2).dropTarget)
+assert(H.record("K7")[2].id==812 and tile("K7",2).attrs.type1=="spell")
+arrow(tile("K7",1),"MOVEFORWARD"); assert(not env.overrides.UP)
+assert(not H.put("PADW",2,second))
 assert(H.setMovement("PADW","TURNLEFT") and H.apply())
-assert(tile("PADW",2).displayAction==second and env.overrides.F10.move=="TURNLEFT")
+assert(not tile("PADW",1).displayAction and env.overrides["SHIFT-LEFT"].move=="TURNLEFT")
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
-assert(H.put("K1",2,first)); H.changed()
-assert(H.pending and tile("K1",2).displayAction.id==812 and env.overrides["SHIFT-UP"].target.attrs["*spell1"]==812)
+assert(H.put("K7",2,first)); H.changed()
+assert(H.pending and tile("K7",2).displayAction.id==812 and env.overrides["SHIFT-W"].target.attrs["*spell1"]==812)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
-assert(tile("K1",2).displayAction.id==810 and env.overrides["SHIFT-UP"].target.attrs["*spell1"]==810)
-arrow(tile("K1",1),"MOVEFORWARD")
+assert(tile("K7",2).displayAction.id==810 and env.overrides["SHIFT-W"].target.attrs["*spell1"]==810)
+arrow(tile("K7",1),"MOVEFORWARD")
 
 -- Each modifier layer takes an independent action and releases its own override when cleared.
 layout("ansi"); env.widgetLayout(H,false); assert(H.apply())

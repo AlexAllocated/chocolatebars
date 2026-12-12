@@ -83,7 +83,8 @@ layer_colors={
     "Macadamia": ((.18,.087,.033),(.46,.25,.088)),
     "Coconut": ((.070,.034,.016),(.83,.68,.47)),
 }
-src="""local h={}; assert(loadfile('prototype/Tartarus.lua'))('chocolatebars',h); assert(loadfile('Layouts.lua'))('chocolatebars',h); assert(loadfile('Palettes.lua'))('chocolatebars',h)
+src="""local h={}; assert(loadfile('Layouts.lua'))('chocolatebars',h); assert(loadfile('Palettes.lua'))('chocolatebars',h)
+assert(loadfile("scripts/legacy_tartarus.lua"))("chocolatebars",h)
 for _,id in ipairs(h.layoutOrder) do local l=h.layouts[id]; for _,k in ipairs(l.keys) do print(id,l.width,l.height,k.id,k.x,k.y,k.w,k.h,h.ui.keyBand(k.id) or "Cocoa") end end"""
 layouts={}
 key_bands={}
@@ -899,6 +900,6 @@ if args[3:]==["key-faces"]:
     (OUT/"faces.json").write_text(json.dumps(forms))
     (OUT/"outlines.json").write_text(json.dumps(outlines,separators=(",",":")))
 else:
-    devices={**layouts,"Palm":(8.15,8.92,[])}
+    devices=layouts
     for name in (args[3:] or devices):
         build(name,*devices[name])

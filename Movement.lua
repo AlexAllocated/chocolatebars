@@ -55,6 +55,10 @@ H.nativeBindings={}
 function H.refreshNativeBindings()
     local tokens,current,cache={},{},{}
     for _,key in ipairs(H.familyLayouts.keyboard.keys) do tokens[key.id]=true end
+    for _,key in ipairs(H.layouts.tartarus.keys) do
+        local token=key.profileInput
+        if token and not H.modKeys[token] then tokens[token]=true end
+    end
     for _,family in pairs(H.db.inputs) do
         if type(family)=="table" then
             for _,token in pairs(family) do
@@ -90,8 +94,13 @@ function H.baseMovement(record,token)
     if move and not move.utility then return command end
 end
 
--- A Base movement binding masks saved Base and stance abilities until the
--- binding changes. Modifier assignments always use their saved actions.
+function H.canReplaceMovement(key,source)
+    local explicit=source and H.moves[source.move]
+    return key and key.replaceMovement and not (explicit and not explicit.utility)
+end
+
+-- Saved fingers from earlier versions can still layer abilities over a native
+-- movement binding until the player next edits that key.
 function H.resolveRecords(layout,inputs,saved)
     local records={}
     for _,key in ipairs(layout.keys) do
@@ -100,19 +109,31 @@ function H.resolveRecords(layout,inputs,saved)
         local move=H.baseMovement(source,inputs[id])
         local native=H.nativeBindings[inputs[id]]
         if source or native then
-            local record={move=move,native=native,temporarySlots=source and source.temporarySlots and CopyTable(source.temporarySlots)}
+            local record={fixedThumb=key.fixedThumb,move=move,native=native,temporarySlots=source and source.temporarySlots and CopyTable(source.temporarySlots)}
+            record.canReplaceMove=H.canReplaceMovement(key,source)
+            if move and record.canReplaceMove and source then
+                if source.replacedMovementInput==inputs[id] or source[1] then
+                    record.emptyMovement=not source[1] and source.replacedMovementInput==inputs[id]
+                    move=nil
+                elseif source.stances then
+                    for form in pairs(source.stances) do
+                        if H.stanceNames[form] then record.inheritedMove=move; move=nil; break end
+                    end
+                end
+                record.move=move
+            end
             if not move and source and H.moves[source.move] and H.moves[source.move].utility then record.utility=source.move end
             records[id]=record
             if source then
-                for n=1,#H.layers do
+                for n=1,key.fixedThumb and 1 or #H.layers do
                     if n~=1 or not move then record[n]=source[n] end
                 end
-                if not move and source.stances then
+                if not key.fixedThumb and not move and source.stances then
                     for stance,variant in pairs(source.stances) do
                         if H.stanceNames[stance] then
                             record.stances=record.stances or {}
                             record.stances[stance]=variant
-                            if variant then record.hasStanceAction=true end
+                            if variant or record.inheritedMove then record.hasStanceAction=true end
                         end
                     end
                 end
@@ -125,7 +146,14 @@ end
 
 -- A stance-specific route owns the Base chord even where the stance has an
 -- intentionally empty action. Do not advertise a native command on that route.
+function H.cellMovement(record,layer,stance)
+    if not record or (layer~=1 and not record.fixedThumb) then return end
+    if record.move then return record.move end
+    if record.inheritedMove and not (record.stances and record.stances[stance]~=nil) then return record.inheritedMove end
+end
+
 function H.cellBinding(record,layer)
+    if record and record.fixedThumb then layer=1 end
     if not record or record[layer] or (layer==1 and (record.move or record.hasStanceAction)) then return end
     local command=(layer==1 and record.utility) or (record.native and record.native[layer])
     local move=H.moves[command]

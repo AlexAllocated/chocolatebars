@@ -6,14 +6,16 @@ root = Path(__file__).resolve().parents[1]
 toc = root / "chocolatebars.toc"
 lines = toc.read_text().splitlines()
 version = next(line.split(": ", 1)[1] for line in lines if line.startswith("## Version: "))
-# The retail/Forever build includes keyboard artwork and shared UI textures.
-def keyboard_art(path):
+# The sampler BLPs include their playable keys and thumb cup. Keep the intermediate
+# Blender keypad renders out of the installable ZIP.
+def runtime_tga(path):
     return "Tartarus" not in path.stem and not path.stem.endswith(("PadKey", "PadKeyDown", "Roller", "RollerDown"))
 
 files = [toc, *(root / line for line in lines if line and not line.startswith("#")),
-         *sorted(p for p in (root / "Media").glob("*.tga") if keyboard_art(p)), *sorted(p for p in (root / "Media").glob("*.blp") if not p.stem.startswith("PeelMask")), *sorted((root / "Media").glob("*.ogg")), root / "README.md", root / "LICENSE",
+         *sorted(p for p in (root / "Media").glob("*.tga") if runtime_tga(p)), *sorted(p for p in (root / "Media").glob("*.blp") if not p.stem.startswith("PeelMask")), *sorted((root / "Media").glob("*.ogg")), root / "README.md", root / "LICENSE",
          *sorted((root / "Media/Fonts").glob("*.ttf")), *sorted((root / "Media/Fonts").glob("*-LICENSE.txt")),
-         root / "Libs/libchev/LICENSE", root / "Libs/libchev/manifest.json",
+         root / "profiles/ChocolateBars-Tartarus-V2.synapse4", root / "profiles/ChocolateBars-Tartarus-Pro.synapse4",
+         root / "profiles/README.md", root / "Libs/libchev/LICENSE", root / "Libs/libchev/manifest.json",
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
 dest = root / "dist" / f"ChocolateBars-{version}.zip"
 dest.parent.mkdir(exist_ok=True)

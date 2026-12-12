@@ -5,9 +5,9 @@ H.editor=E
 local refresh
 local W,HEIGHT=720,474
 
-local deviceHelp="Choose the layout shown on the HUD and in this editor. Full, left-hand and right-hand keyboards share assignments for the keys they display."
+local deviceHelp="Choose the layout shown on the HUD and in this editor. Full, left-hand and right-hand keyboards share their keys. Tartarus V2 and Pro share a separate set of assignments. Import the ChocolateBars Synapse 4 profile for your Tartarus model. Find both downloads at github.com/AlexAllocated/chocolatebars in the profiles folder."
 local deviceChoices={
-    tartarus="Show the Tartarus keypad, wheel and thumb controls. Use Bind input to capture the key or mouse signal your device sends for each control.",
+    tartarus="Show the Tartarus refill and thumb controls. Use the ChocolateBars Synapse 4 profile for your model from the GitHub profiles folder. It sends four keyboard rows, arrows on the stick, B and L on the thumb, and F6, F7 and F8 on the wheel.",
     ansi="Show letters, top-row digits, and the nine punctuation keys beside them on an ANSI keyboard. The letter and number mappings are shared with both half-keyboard views.",
     left="Show the left-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
     right="Show the right-hand letters and top-row digits. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides.",
@@ -57,13 +57,20 @@ local function closePopup()
     if E.picker then E.picker:Hide() end
 end
 local function selected(id)
+    local key=H.layouts[H.db.layout].byID[id]
+    if key and key.fixedThumb then
+        E.fingerLayer=E.fingerLayer or E.layer
+        E.layer=1
+    elseif E.fingerLayer then
+        E.layer,E.fingerLayer=E.fingerLayer,nil
+    end
     E.id=id; E.confirm=nil; say("")
 end
 local function saved(ok,why)
     say(ok and H.changed() or why); refresh()
 end
 function H.editorStance()
-    if E.layer~=1 then return 0 end
+    if E.layer~=1 or E.fingerLayer then return 0 end
     if E.stance and E.stance~=0 and not H.stanceNames[E.stance] then E.stance=nil end
     return E.stance or H.currentStance()
 end
@@ -203,6 +210,7 @@ local function startTransfer(kind)
     say("Select the destination key and layer, then choose Apply "..kind.."."); refresh()
 end
 local function assignedCells(id,r)
+    if H.layouts[H.db.layout].byID[id].fixedThumb then return {{id,r and r[1] and 1}} end
     local cells={{id}}
     if r then
         local hasBase=r[1]
@@ -221,7 +229,7 @@ local function clearGroup(kind,stance)
     local cells={}
     if kind=="layer" then
         for _,key in ipairs(H.familyLayouts[layout.family].keys) do
-            local r=records[key.id]
+            local r=key.fixedThumb==H.layouts[H.db.layout].byID[E.id].fixedThumb and records[key.id]
             if r and stance==0 and r[E.layer] then cells[#cells+1]={key.id,E.layer}
             elseif r and r.stances and r.stances[stance]~=nil then
                 cells[#cells+1]={key.id,r.stances[stance] and E.layer or nil}
@@ -231,7 +239,7 @@ local function clearGroup(kind,stance)
     local _,msg=H.commitAssignments(cells,function()
         if kind=="layer" then
             for _,key in ipairs(H.familyLayouts[layout.family].keys) do
-                local r=records[key.id]
+                local r=key.fixedThumb==H.layouts[H.db.layout].byID[E.id].fixedThumb and records[key.id]
                 if r and stance~=0 then
                     if r.stances then r.stances[stance]=nil end
                 elseif r then r[E.layer]=nil end
@@ -265,7 +273,7 @@ local function more(b)
         help="Cancel the pending transfer before applying it. Both key assignments stay as they are."} end
     local record=H.record(E.id)
     local stance=H.editorStance()
-    if E.layer==1 and record.move then
+    if E.layer==1 and (record.move or record.replacedMovementInput and not record[1]) then
         items[#items+1]={"Use WoW binding",function() saved(H.setMovement(E.id,nil)) end,
             help="Release the saved ChocolateBars movement override on this control. The movement command currently assigned in WoW then controls the key."}
     end
@@ -305,14 +313,17 @@ local function more(b)
             end,help="Hide the Default Base ability on this key in the selected stance. Remove the stance override to use Default Base again."}
         end
     end
-    items[#items+1]={"Clear input binding",function()
-        local _,msg=H.commitAssignments(assignedCells(E.id,record),function() return H.map(E.id,nil) end)
-        say(msg); refresh()
-    end,help="Clear the account-wide physical input for this control across its layers. Its abilities stay assigned and can be clicked on the HUD. Capture an input to use them from the device again."}
+    local layout=H.current()
+    if layout.family=="keyboard" then
+        items[#items+1]={"Clear input binding",function()
+            local _,msg=H.commitAssignments(assignedCells(E.id,record),function() return H.map(E.id,nil) end)
+            say(msg); refresh()
+        end,help="Clear the account-wide physical input for this control across its layers. Its abilities stay assigned and can be clicked on the HUD. Capture an input to use them from the device again."}
+    end
     items[#items+1]={"Reset this control",function() clearGroup("control",stance) end,
-        help="Choose twice to clear this control's assignments on every layer and stance in the current mapping scope, and reset its account-wide input. Other controls keep their assignments."}
-    items[#items+1]={stance~=0 and "Reset this stance to Base" or "Clear this layer",function() clearGroup("layer",stance) end,
-        help=stance~=0 and "Choose twice to remove all overrides for this stance in the current device family and mapping scope. Its keys will inherit Default Base again."
+        help="Choose twice to clear this control's assignments on every layer and stance in the current mapping scope, and remove any custom keyboard input. Other controls keep their assignments."}
+    items[#items+1]={E.fingerLayer and "Clear thumb mappings" or stance~=0 and "Reset this stance to Base" or "Clear this layer",function() clearGroup("layer",stance) end,
+        help=E.fingerLayer and "Choose twice to clear the thumb buttons and joystick assignments. Finger keys keep their mappings." or stance~=0 and "Choose twice to remove all overrides for this stance in the current device family and mapping scope. Its keys will inherit Default Base again."
             or "Choose twice to clear this layer's assignments across the current device family and mapping scope. For a keyboard, this includes both halves. Separate stance overrides are kept."}
     menu(b,items)
 end
@@ -323,6 +334,7 @@ local function cancelCapture()
 end
 H.cancelCapture=cancelCapture
 local function capture()
+    if H.current().family~="keyboard" then return end
     if InCombatLockdown() then say("Capture an input after combat."); return end
     closePopup()
     E.proposal=nil
@@ -330,9 +342,10 @@ local function capture()
     E.captureHint:SetText("Use a key, wheel direction, or extra mouse button.")
     E.confirmInput:Hide(); E.retry:Hide(); E.capture:Show()
     E.capture:EnableKeyboard(true); E.capture:SetPropagateKeyboardInput(false)
+    return true
 end
 function H.captureForMapping(after)
-    capture(); E.afterCapture=after
+    if capture() then E.afterCapture=after end
 end
 local function propose(token)
     if not token or token=="UNKNOWN" then E.captureHint:SetText("WoW could not identify that input. Try another."); return end
@@ -368,8 +381,10 @@ local function makeCapture()
     c:Hide()
 end
 
-local function reservedHelp(modifier,move)
+local function reservedHelp(modifier,move,fixed,replaceMove)
     if modifier then return modifier.." selects modifier layers across the device. Bind a different physical input to assign abilities to this control." end
+    if move and replaceMove then return "Dropping an ability clears this key from the movement command in WoW. Your regular keyboard sends the same key. Any other shortcut for this movement stays bound." end
+    if move and fixed then return move[2].." is protected on the thumb pack with every modifier. Change movement in WoW Keybindings." end
     if move then return move[2].." is protected on Base. Select a modifier layer to assign an ability to this key, or change the movement shortcut in WoW Keybindings." end
 end
 local function keyHelp(key)
@@ -378,13 +393,13 @@ local function keyHelp(key)
     local display=a and H.actionLabel(a) or move and move[2] or key.displayBinding and GetBindingName(key.displayBinding) or "Empty"
     local subtext=H.keySpellSubtext(key)
     if subtext then display=display.." ("..subtext..")" end
-    local detail=reservedHelp(H.modKeys[key.input],move)
+    local detail=key.key.pair and H.diagonalHelp or reservedHelp(H.modKeys[key.input],move,key.key.fixedThumb,key.canReplaceMove)
     if not detail then
         detail=a and "Drag to move this ability. If you replace an explicit mapping, click another key to place the ability now on your cursor. Right-click off the layer to remove a dragged ability."
             or "Select this key to choose a mapping, or drop an ability here from your spellbook or action bar."
         if key.displayBinding then detail=detail.." Dropping an ability clears this WoW shortcut." end
     end
-    return H.layerName(E.layer,key.displayStance).." / "..display.."\n"..(key.input or "Input unbound").."\n\n"..detail
+    return (key.key.fixedThumb and "Thumb (all layers)" or H.layerName(key.displayLayer,key.displayStance)).." / "..display.."\n"..(key.key.pair and H.keypadInputLabel(key.key) or key.input or "Input unbound").."\n\n"..detail
 end
 local function updateCanvas(layout,inputs,records,stance)
     local wide=layout==H.layouts.ansi
@@ -392,20 +407,39 @@ local function updateCanvas(layout,inputs,records,stance)
     anchor(E.canvas,E.controls,0,0,width,height)
     E.canvasArt:SetSize(width,height)
     local deviceHeight=H.deviceHeight(layout)
-    local bar=H.barForLayer(H.viewSettings(H.db.layout),E.layer)
+    local fingerLayer=E.fingerLayer or E.layer
+    local bar=H.barForLayer(H.viewSettings(H.db.layout),fingerLayer)
     local side=H.wrapSide(bar,H.db.layout,E.layer)
     local wrapped=H.styleValue("wrapped",bar,E.layer)
     local previewWidth=(H.db.artwork and wrapped and side~="left") and layout.wrapWidth or layout.width
     local headroom=(H.db.artwork and wrapped) and H.wrapperHeaderHeight or 0
-    local units=math.min((width-22)/previewWidth,(height-18)/(deviceHeight+headroom))
+    local units=math.min((width-22)/(previewWidth+(layout.family=="tartarus" and H.db.artwork and 2*H.samplerCuff or 0)),(height-18)/(deviceHeight+headroom))
     E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER",E.canvas,"CENTER",0,-headroom*units/2)
     E.deck:SetSize(previewWidth*units,deviceHeight*units)
-    ui.showDeviceLayer(E.deck,E.layer)
-    H.deviceArt(E.deck,E.art,layout,units,bar)
+    local keypad=layout.family=="tartarus"
+    E.art.thumbNeighbor,E.thumbArt.refillNeighbor=nil,nil
+    ui.showDeviceLayer(E.deck,fingerLayer)
+    H.deviceArt(E.deck,E.art,keypad and H.refill or layout,units,bar)
+    E.thumbDeck:SetShown(keypad)
+    if keypad then
+        E.thumbDeck:SetPoint("TOPLEFT",E.deck,"TOPLEFT",H.refill.width*units,0)
+        E.thumbDeck:SetSize(H.thumbPack.width*units,deviceHeight*units)
+        ui.showDeviceLayer(E.thumbDeck,0)
+        H.deviceArt(E.thumbDeck,E.thumbArt,H.thumbPack,units,H.viewSettings("tartarus").thumb)
+        E.art.thumbNeighbor,E.thumbArt.refillNeighbor=E.thumbArt,E.art
+        H.setBarJoins(E.art,false,true); H.setBarJoins(E.thumbArt,true,false)
+        H.updateJoinedWrapper(E.art); H.updateJoinedWrapper(E.thumbArt)
+    end
     for i,k in ipairs(layout.keys) do
-        local b=E.keys[i]
+        local deck,pool=E.deck,E.fingerKeys
+        local slot=i
+        if k.fixedThumb then
+            slot=i-#H.refill.keys
+            deck,pool,k=E.thumbDeck,E.thumbKeys,H.thumbPack.keys[slot]
+        end
+        local b=pool[slot]
         if not b then
-            b=H.makeTile(E.deck,false); E.keys[i]=b
+            b=H.makeTile(deck,false); pool[slot]=b
             b:SetScript("OnClick",function(self)
                 if H.dropAbilityOn(self) then return end
                 if H.hasDropPayload() then drop(self.key.id) else selected(self.key.id); refresh() end
@@ -419,15 +453,20 @@ local function updateCanvas(layout,inputs,records,stance)
             b:SetScript("OnDragStart",H.startAbilityDrag)
             b:SetScript("OnDragStop",H.finishAbilityDrag)
         end
-        b.input=inputs[k.id]; b.displayLayer=E.layer; b.baked=H.db.artwork
-        H.placeTile(b,E.deck,k,units,E.layer)
+        E.keys[i]=b
+        local fingerStance=E.fingerLayer and fingerLayer==1 and (E.stance or H.currentStance()) or stance
+        local page,form=H.mappingPage(k.id,fingerLayer,fingerStance)
+        b.input=inputs[k.id]; b.displayLayer=page; b.baked=H.db.artwork
+        H.placeTile(b,deck,k,units,page)
         local r=records[k.id]
-        b.displayStance=stance
-        b.displayAction=H.displayCellAction(r,E.layer,stance)
+        b.displayStance=form
+        b.displayAction=H.displayCellAction(r,page,form)
         H.paintAction(b,b.displayAction)
-        H.styleTile(b,b.displayAction,E.layer==1 and r and r.move,k.id==E.id,false,H.cellBinding(r,E.layer))
+        H.styleTile(b,b.displayAction,H.cellMovement(r,page,form),k.id==E.id,false,H.cellBinding(r,page),r and r.canReplaceMove)
     end
-    for i=#layout.keys+1,#E.keys do E.keys[i]:Hide() end
+    local fingerCount=keypad and #H.refill.keys or #layout.keys
+    for i=fingerCount+1,#E.fingerKeys do E.fingerKeys[i]:Hide() end
+    for i=#layout.keys+1,#E.keys do E.keys[i]=nil end
     if wide then
         anchor(E.inspector,E.controls,0,225,704,110)
         anchor(E.keyTitle,E.inspector,12,4,180,28)
@@ -435,14 +474,14 @@ local function updateCanvas(layout,inputs,records,stance)
         anchor(E.choose,E.inspector,308,49,182,32)
         anchor(E.mapping,E.inspector,502,49,186,32)
         anchor(E.more,E.inspector,555,4,128,26)
-        E.inputLabel:Hide()
+        E.inputInfo:Hide()
     else
         anchor(E.inspector,E.controls,420,0,284,239)
         anchor(E.keyTitle,E.inspector,14,10,176,31)
         anchor(E.more,E.inspector,190,12,82,25)
         anchor(E.drop,E.inspector,14,53,256,54)
         anchor(E.choose,E.inspector,14,116,256,32)
-        E.inputLabel:Show(); anchor(E.inputLabel,E.inspector,14,163,255,19)
+        E.inputInfo:Show(); anchor(E.inputInfo,E.inspector,14,163,255,19)
         anchor(E.mapping,E.inspector,14,185,256,32)
     end
 end
@@ -498,32 +537,33 @@ local cueLabels={
     fade={"Opacity fade","Set inactive bars to the opacity chosen below. This combines with each bar's own opacity and resumes when the last HUD peel finishes. Switching it off remembers the slider value."},
 }
 local function buildGeneral()
-    local general=ui.box(E.general,0,0,346,133,"deep")
-    local cues=ui.box(E.general,0,143,346,221,"deep")
+    local general=ui.box(E.general,0,0,346,102,"deep")
+    local cues=ui.box(E.general,0,111,346,253,"deep")
     local effects=ui.box(E.general,356,0,348,231,"deep")
-    local art=ui.box(E.general,356,241,348,H.layouts.tartarus and 123 or 88,"deep")
-    ui.text(general,16,10,316,30,18,"accent","Action bars")
-    E.enabled=toggleRow(general,52,"ChocolateBars HUD",function() H.db.enabled=not H.db.enabled; saved(true) end,
+    local art=ui.box(E.general,356,241,348,88,"deep")
+    ui.button(E.general,356,337,348,27,"Patch notes",function() H.openReleaseNotes() end,"quiet",
+        "Read the latest ChocolateBars update, browse earlier releases and choose whether major or minor updates open at login.")
+    ui.text(general,16,5,316,27,18,"accent","Action bars")
+    E.enabled=toggleRow(general,34,"ChocolateBars HUD",function() H.db.enabled=not H.db.enabled; saved(true) end,
         "Enable ChocolateBars and its input overrides. Turning it off restores Blizzard bar visibility and keeps your saved mappings.")
-    E.nativeBars=toggleRow(general,91,"Show Blizzard bars",function() H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true) end,
+    E.nativeBars=toggleRow(general,66,"Show Blizzard bars",function() H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true) end,
         "Show Blizzard action bars alongside ChocolateBars, including when copying abilities. Temporary vehicle and possession controls remain available while the regular Blizzard bars are hidden.")
     ui.text(art,16,10,316,30,18,"accent","HUD appearance")
     E.bg=toggleRow(art,44,"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end,
         "Show the chocolate and wrapper around the keys. Turning this off shows individual keycaps on every bar and preserves each appearance choice.")
-    if H.layouts.tartarus then
-        E.palm=toggleRow(art,79,"Tartarus palm rest",function() H.db.palm=not H.db.palm; saved(true) end,
-            "Extend the illustrated keypad with its palm rest. This setting is available with Tartarus artwork enabled.")
-    end
     ui.text(cues,16,6,316,28,18,"accent","Layer activity cues")
     E.inactiveCues={}
     for i,id in ipairs(H.inactiveCueOrder) do
         local option=cueLabels[id]
-        E.inactiveCues[id]=toggleRow(cues,35+(i-1)*32,option[1],function()
+        E.inactiveCues[id]=toggleRow(cues,35+(i-1)*30,option[1],function()
             H.db.inactiveCues[id]=not H.db.inactiveCues[id]
             H.refreshInactiveCues(); refresh()
         end,option[2].." Applies when two or more HUD bars are visible.")
     end
-    E.inactiveSlider=slider(cues,170,"Inactive bar opacity",.2,1,.05,function() return H.db.inactive end,
+    E.matteSlider=slider(cues,157,"Matte intensity",0,1,.01,function() return H.db.matteIntensity end,
+        function(v) H.db.matteIntensity=v; H.refreshInactiveCues() end,
+        "Choose how much color and shine inactive chocolate and wrapper paper lose. At 0% they keep their original finish. At 100% they look fully desaturated. Spell icons and cooldowns keep their colors. Turning off Matte finish remembers this value.")
+    E.inactiveSlider=slider(cues,204,"Inactive bar opacity",.2,1,.05,function() return H.db.inactive end,
         function(v) H.db.inactive=v; H.refreshInactiveCues() end,
         "Choose how visible inactive bars are with Opacity fade enabled. At 100% they keep their usual opacity. Wrapper labels fade more gently so layer names stay readable.")
 
@@ -625,7 +665,7 @@ local function ownerMenu(button,page)
     local first=page*limit+1
     local rows={}
     if page>0 then
-        rows[#rows+1]={"Previous bars",function() ownerMenu(button,page-1) end,false,help="Show the preceding ten bars for this keyboard."}
+        rows[#rows+1]={"Previous bars",function() ownerMenu(button,page-1) end,false,help="Show the preceding ten bars for this device."}
     end
     for i=first,math.min(#g.widgets,first+limit-1) do
         local w=g.widgets[i]
@@ -636,7 +676,7 @@ local function ownerMenu(button,page)
         end,H.ownsLayer(g,w,layer),help="Show this layer on "..H.widgetName(i)..". Its mappings and explicit appearance choices follow it."}
     end
     if first+limit<=#g.widgets then
-        rows[#rows+1]={"More bars",function() ownerMenu(button,page+1) end,false,help="Show the next ten bars for this keyboard."}
+        rows[#rows+1]={"More bars",function() ownerMenu(button,page+1) end,false,help="Show the next ten bars for this device."}
     end
     menu(button,rows)
 end
@@ -647,6 +687,9 @@ local function buildStyle(d)
     E.previewBox:SetClipsChildren(true)
     E.previewDeck=CreateFrame("Frame",nil,E.previewBox); ui.registerDevice(E.previewDeck)
     E.previewArt=H.makeDeviceArt(E.previewDeck); E.previewKeys={}
+    E.previewThumbDeck=CreateFrame("Frame",nil,E.previewDeck); ui.registerDevice(E.previewThumbDeck)
+    E.previewThumb=H.makeDeviceArt(E.previewThumbDeck); E.previewThumbKeys={}
+    E.previewThumbTitle=ui.text(E.previewThumbDeck,0,0,92,20,14,"wrapperInk","Thumb")
     E.previewArt.root=E.previewDeck
     E.previewArt.isSettingsPreview=true
     E.previewDeck:HookScript("OnHide",function() H.clearWrapperPeel(E.previewArt) end)
@@ -658,7 +701,7 @@ local function buildStyle(d)
     ui.helpLabel(E.targetLabel,E.styleTarget)
     E.hostLabel=ui.text(pane,14,145,80,25,13,"muted","Shown on")
     E.styleHost=ui.button(pane,94,145,330,25,"",function(button) ownerMenu(button) end,"dropdown",
-        "Move this layer to another bar on this keyboard. Its spells and explicit appearance travel with it. Inherited choices come from the destination bar. Base always belongs to the Base bar.")
+        "Move this layer to another bar on this device. Its spells and explicit appearance travel with it. Inherited choices come from the destination bar. Base always belongs to the Base bar.")
     ui.helpLabel(E.hostLabel,E.styleHost)
     E.styleRows={}
     for _,field in ipairs({"theme","wrapped","wrapSide"}) do
@@ -683,6 +726,16 @@ local function buildStyle(d)
 end
 local function refreshStyle(layout,inputs,records)
     local bar,layer=styleContext()
+    local attached=false
+    if layout.family=="tartarus" then
+        layout=H.refill
+        if H.thumbMode()=="attached" then
+            attached=not bar
+            for v in pairs(H.editMode.handles) do
+                if v.root:IsShown() and v.settings==bar and v.thumbNeighbor then attached=true; break end
+            end
+        end
+    end
     local style=E.styleRows
     local wrapped=H.styleValue("wrapped",bar,layer)
     local extra=layer and 0 or bar and 28 or 68
@@ -698,7 +751,7 @@ local function refreshStyle(layout,inputs,records)
         local row=style[field]
         local value,source=H.styleValue(field,bar,layer)
         row:SetShown(field~="wrapSide" or wrapped)
-        anchor(row,E.stylePane,14,y,410,36); y=y+39
+        anchor(row,E.stylePane,14,y,410,36); if row:IsShown() then y=y+39 end
         row.choice:Label(styleName(field,value))
         local status="Shared default"
         if layer and source~="layer" then
@@ -714,15 +767,31 @@ local function refreshStyle(layout,inputs,records)
     if art.settings~=bar or art.previewLayer~=layer or art.layout~=layout then H.clearWrapperPeel(art) end
     art.settings,art.previewLayer=bar,layer
     -- Reserve the printed sheet's footprint while changing ends or unwrapping.
-    local paper=H.db.artwork and layout.family=="keyboard"
+    local paper=H.db.artwork
     local wide=paper or (H.db.artwork and wrapped and H.wrapSide(bar,H.db.layout,layer)~="left")
     local w,h=(wide and layout.wrapWidth or layout.width)*36,H.deviceHeight(layout)*36
     local head=H.db.artwork and wrapped and H.wrapperHeaderHeight*36 or 0
     local headroom=paper and H.wrapperHeaderHeight*36 or head
-    deck:SetSize(w,h); deck:SetScale(math.min(392/w,(E.previewBox:GetHeight()-8)/(headroom+h)))
+    if attached then w=w+H.thumbPack.width*36 end
+    deck:SetSize(w,h); deck:SetScale(math.min(392/(w+(paper and layout==H.refill and 2*H.samplerCuff*36 or 0)),(E.previewBox:GetHeight()-8)/(headroom+h)))
     deck:ClearAllPoints(); deck:SetPoint("CENTER",E.previewBox,"CENTER",0,-headroom/2)
     ui.showDeviceLayer(deck,layer)
-    H.deviceArt(deck,E.previewArt,layout,36,bar)
+    art.thumbNeighbor=attached and E.previewThumb or nil
+    E.previewThumb.refillNeighbor=attached and art or nil
+    H.deviceArt(deck,art,layout,36,bar)
+    local thumbDeck=E.previewThumbDeck
+    thumbDeck:SetShown(attached)
+    if attached then
+        thumbDeck:SetPoint("TOPLEFT",deck,"TOPLEFT",layout.width*36,0)
+        thumbDeck:SetSize(H.thumbPack.width*36,h)
+        ui.showDeviceLayer(thumbDeck,0)
+        H.deviceArt(thumbDeck,E.previewThumb,H.thumbPack,36,H.viewSettings("tartarus").thumb)
+        H.setBarJoins(art,false,true); H.setBarJoins(E.previewThumb,true,false)
+        H.updateJoinedWrapper(art); H.updateJoinedWrapper(E.previewThumb)
+        E.previewThumbTitle:SetShown(E.previewThumb.paperHeader)
+        anchor(E.previewThumbTitle,thumbDeck,4,-H.wrapperHeaderHeight*36+3,84,20)
+        H.fitWrapperTitle(E.previewThumbTitle,"Thumb",84,true)
+    end
     local shown=layer or (bar and H.widgetHome(H.viewSettings(H.db.layout),bar)) or 1
     local stance=shown==1 and H.currentStance() or 0
     E.previewCaption:SetShown(head>0)
@@ -730,16 +799,20 @@ local function refreshStyle(layout,inputs,records)
     anchor(E.previewCaption,deck,inset,-head+3,180,20)
     local printWidth=(E.previewArt.wrappedRight and layout.wrapWidth or (layout.seam or 0)+(layout.dockPitch or layout.width))*36
     H.fitWrapperTitle(E.previewCaption,H.layerName(shown,stance),printWidth-inset-(E.previewArt.tornRight and 36 or 8),head>0)
-    for i,k in ipairs(layout.keys) do
-        local b=E.previewKeys[i]
-        if not b then b=H.makeTile(deck,false); b:EnableMouse(false); E.previewKeys[i]=b end
-        local r=records[k.id]
-        b.input=inputs[k.id]; b.baked=H.db.artwork; b.displayLayer=shown; b.displayStance=stance
-        H.placeTile(b,deck,k,36,shown)
-        b.displayAction=H.displayCellAction(r,shown,stance); H.paintAction(b,b.displayAction)
-        H.styleTile(b,b.displayAction,shown==1 and r and r.move,false,false,H.cellBinding(r,shown))
+    local function paintKeys(keys,parent,pool,keyLayer,keyStance)
+        for i,k in ipairs(keys) do
+            local b=pool[i]
+            if not b then b=H.makeTile(parent,false); b:EnableMouse(false); pool[i]=b end
+            local r=records[k.id]
+            b.input=inputs[k.id]; b.baked=H.db.artwork; b.displayLayer=keyLayer; b.displayStance=keyStance
+            H.placeTile(b,parent,k,36,keyLayer)
+            b.displayAction=H.displayCellAction(r,keyLayer,keyStance); H.paintAction(b,b.displayAction)
+            H.styleTile(b,b.displayAction,H.cellMovement(r,keyLayer,keyStance),false,false,H.cellBinding(r,keyLayer),r and r.canReplaceMove)
+        end
+        for i=#keys+1,#pool do pool[i]:Hide() end
     end
-    for i=#layout.keys+1,#E.previewKeys do E.previewKeys[i]:Hide() end
+    paintKeys(layout.keys,deck,E.previewKeys,shown,stance)
+    if attached then paintKeys(H.thumbPack.keys,thumbDeck,E.previewThumbKeys,1,0) end
     H.refreshWrapperPeel(art)
 end
 
@@ -749,13 +822,13 @@ local function buildWidgets()
     local d=ui.box(f,266,0,438,366,"deep"); E.widgetDetails=d
     E.device=ui.button(list,12,12,232,28,"",deviceMenu,"dropdown",deviceHelp)
     E.defaults=ui.button(list,12,48,232,30,"Shared defaults",function() chooseBar(nil) end,"quiet",
-        "Choose the starting flavor, wrapper and ends for every character and keyboard. Bars and layers follow each setting until customized.")
+        "Choose the starting flavor, wrapper and ends for every character and device. Bars and layers follow each setting until customized.")
     ui.rect(list,12,86,232,1,"line")
     ui.text(list,12,95,120,24,16,"accent","Your bars")
     E.widgetAdd=ui.button(list,148,94,96,25,"Add bar",function()
         H.addWidget(H.db.layout); local message=H.changed()
         chooseBar(#H.viewSettings(H.db.layout).widgets,nil,"layout"); say(message)
-    end,"quiet","Add a bar for this keyboard. Choose the layers it should display, then place it in Edit Mode.")
+    end,"quiet","Add a bar for this device. Choose the layers it should display, then place it in Edit Mode.")
     E.widgetRows={}
     for i=1,pageSize do
         local row=ui.button(list,12,128+(i-1)*45,232,42,"",function(self) chooseBar(self.index) end,"quiet")
@@ -764,10 +837,20 @@ local function buildWidgets()
     end
     E.widgetPrev=ui.button(list,12,321,109,27,"Previous",function()
         chooseBar(math.max(1,E.widgetIndex-pageSize))
-    end,nil,"Show the previous group of bars on this keyboard.")
+    end,nil,"Show the previous group of bars on this device.")
     E.widgetNext=ui.button(list,135,321,109,27,"Next",function()
         local _,g=selectedWidget(); chooseBar(math.min(#g.widgets,E.widgetIndex+pageSize))
-    end,nil,"Show the next group of bars on this keyboard.")
+    end,nil,"Show the next group of bars on this device.")
+    local modes={{"attached","Attached right"},{"detached","Detached"},{"hidden","Hidden"}}
+    E.thumbMode=ui.button(list,12,285,232,27,"Thumb controls",function(button)
+        local choices={}
+        for _,entry in ipairs(modes) do
+            choices[#choices+1]={entry[2],function() say(H.setThumbMode(entry[1])); refresh() end,entry[1]==H.thumbMode()}
+        end
+        menu(button,choices)
+    end,"dropdown","One thumb pack keeps its joystick and both buttons across every layer and stance. Attach it to the right of a refill group, place it separately, or hide the artwork and keep using its inputs. Placement follows your Edit Mode profile.")
+    E.thumbModeLabels={}
+    for _,entry in ipairs(modes) do E.thumbModeLabels[entry[1]]=entry[2] end
     E.widgetTitle=ui.text(d,14,4,250,28,18,"accent")
     E.styleScope=ui.text(d,260,7,163,22,12,"muted","","RIGHT")
     E.stylePage=ui.button(d,14,34,151,25,"Appearance",function() chooseBar(E.widgetIndex,E.styleLayer) end,"quiet",
@@ -818,13 +901,17 @@ local function buildWidgets()
     E.widgetMove=ui.button(layout,14,258,200,29,"Move in Edit Mode",function() local w=selectedWidget(); H.openEditMode(w) end,"primary",
         "Open the current Edit Mode profile and select this bar. Drag to move it or snap it to another bar. Size and position are saved with the profile.")
     ui.button(layout,221,258,203,29,"Reset bar positions",function() H.resetEditPositions(); saved(true) end,nil,
-        "Return every bar on this keyboard to its default position in the active Edit Mode profile. Sizes and key mappings are preserved.")
+        "Return every bar on this device to its default position in the active Edit Mode profile. Sizes and key mappings are preserved.")
 end
 
 local function refreshWidgets(layout,inputs,records)
     local w,g=selectedWidget()
     local start=math.floor((E.widgetIndex-1)/pageSize)*pageSize
+    local keypad=layout.family=="tartarus"
+    E.thumbMode:SetShown(keypad)
+    if keypad then E.thumbMode:Label("Thumb / "..E.thumbModeLabels[H.thumbMode()]) end
     for i,row in ipairs(E.widgetRows) do
+        anchor(row,row:GetParent(),12,128+(i-1)*(keypad and 38 or 45),232,keypad and 37 or 42)
         local index=start+i
         local item=g.widgets[index]
         row:SetShown(item~=nil)
@@ -837,7 +924,7 @@ local function refreshWidgets(layout,inputs,records)
     E.defaults:Tone(E.shared); E.widgetPrev:SetShown(start>0); E.widgetNext:SetShown(start+pageSize<#g.widgets)
     E.widgetTitle:SetText(E.shared and "Shared defaults" or H.widgetName(E.widgetIndex))
     styleContext()
-    E.styleScope:SetText(E.shared and "All keyboards" or E.styleLayer and "Layer across keyboards" or "This keyboard")
+    E.styleScope:SetText(E.shared and "All devices" or E.styleLayer and "Layer across devices" or "This device")
     local manage=not E.shared and E.barPage=="layout"
     E.stylePage:SetShown(not E.shared); E.layoutPage:SetShown(not E.shared)
     E.stylePage:Tone(not manage); E.layoutPage:Tone(manage)
@@ -865,7 +952,7 @@ local function build(panel)
     ui.image(root,"Panel",0,0,W,HEIGHT,"BORDER"):SetAlpha(.08)
     ui.paint(ui.image(root,"Mark",12,9,38,38),"SetVertexColor","accent")
     ui.text(root,61,8,325,40,23,"ink","ChocolateBars")
-    E.widgetTab=ui.button(root,327,10,101,36,"Bars",function() selectTab("bars") end,"quiet","Choose your keyboard, preview appearance, assign layers and arrange your bars.")
+    E.widgetTab=ui.button(root,327,10,101,36,"Bars",function() selectTab("bars") end,"quiet","Choose your keyboard or keypad, preview appearance, assign layers and arrange your bars.")
     E.controlTab=ui.button(root,434,10,149,36,"Key mappings",function() selectTab("controls") end,"quiet","Select a key, layer and stance to assign spells or WoW bindings. Choose how this character shares assignments across specs and loadouts.")
     E.generalTab=ui.button(root,589,10,121,36,"General",function() selectTab("general") end,"quiet","Control HUD visibility, Blizzard action bars, artwork, wrapper animation and sound.")
     ui.rect(root,8,54,704,1,"line")
@@ -891,6 +978,8 @@ local function build(panel)
     E.canvas=ui.box(E.controls,0,0,408,295,"deep")
     H.registerDragSurface(E.canvas)
     E.canvasArt=ui.image(E.canvas,"Panel",0,0,408,295,"BACKGROUND"); E.canvasArt:SetAlpha(.10)
+    E.fingerKeys,E.thumbKeys={},{}
+    E.thumbDeck=CreateFrame("Frame",nil,E.canvas); ui.registerDevice(E.thumbDeck); E.thumbArt=H.makeDeviceArt(E.thumbDeck)
     E.deck=CreateFrame("Frame",nil,E.canvas); ui.registerDevice(E.deck); E.art=H.makeDeviceArt(E.deck)
     E.inspector=ui.box(E.controls,420,0,284,295,"deep")
     E.keyTitle=ui.text(E.inspector,14,10,175,31,20,"accent")
@@ -928,12 +1017,16 @@ local function build(panel)
         if InCombatLockdown() then return "Open Choose Mapping after combat to assign a spell, macro, bag item, collection action or WoW key binding." end
         return "Browse spells, macros, bag items, collection actions and WoW key bindings for the selected key and layer. "..replaceHelp
     end)
-    E.inputLabel=ui.text(E.inspector,0,0,200,20,12,"muted","Physical input")
+    E.inputInfo=CreateFrame("Frame",nil,E.inspector)
+    E.inputInfo:SetMouseMotionEnabled(true)
+    E.inputLabel=ui.text(E.inputInfo,0,0,255,19,12,"muted","Physical input")
     E.mapping=ui.button(E.inspector,14,185,256,32,"Bind input",capture)
     ui.help(E.mapping,"Physical input",function()
         return InCombatLockdown() and inputHelp.." Capture is available after combat." or inputHelp
     end)
-    ui.helpLabel(E.inputLabel,E.mapping)
+    ui.help(E.inputInfo,"Physical input",function()
+        return H.db.layout=="tartarus" and "The ChocolateBars Synapse profile sends this input to WoW. Your regular keyboard and equivalent keypad inputs share the same bindings." or inputHelp
+    end)
     E.status=ui.text(root,12,443,696,28,12,"muted")
     buildGeneral(); buildWidgets(); makeCapture()
     E.ready=true
@@ -949,36 +1042,37 @@ refresh=function()
     local k=layout.byID[E.id] or layout.keys[1]; E.id=k.id
     E.controlSelectors:SetShown(E.tab=="controls"); E.controls:SetShown(E.tab=="controls"); E.general:SetShown(E.tab=="general"); E.widgets:SetShown(E.tab=="bars")
     E.controlTab:Tone(E.tab=="controls"); E.generalTab:Tone(E.tab=="general"); E.widgetTab:Tone(E.tab=="bars")
-    E.device:Label(layout.name); E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"]); E.layerChoice:Label(H.layers[E.layer].name)
+    E.device:Label(layout.name); E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"]); E.layerChoice:Label(k.fixedThumb and "Thumb (all layers)" or H.layers[E.layer].name); E.layerChoice:SetEnabled(not k.fixedThumb)
     inputs=H.effectiveInputs(layout,inputs,records)
     local resolved=H.resolveRecords(layout,inputs,records)
     local stance=H.editorStance()
-    local chooseStance=E.tab=="controls" and E.layer==1 and #H.stances>0
+    local chooseStance=E.tab=="controls" and not k.fixedThumb and E.layer==1 and #H.stances>0
     E.stanceChoice:SetShown(chooseStance); E.assigned:SetShown(not chooseStance)
     E.stanceChoice:Label(H.stanceNames[stance] or "Default Base")
     local used=0
-    for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and ((E.layer==1 and r.move) or H.cellAction(r,E.layer,stance) or H.cellBinding(r,E.layer)) then used=used+1 end end
+    for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and (H.cellMovement(r,E.layer,stance) or H.cellAction(r,E.layer,stance) or H.cellBinding(r,E.layer)) then used=used+1 end end
     E.assigned:SetText(used.." / "..#layout.keys.." assigned")
     if E.tab=="controls" then
         updateCanvas(layout,inputs,resolved,stance)
         local r=resolved[k.id]
         local a=H.displayCellAction(r,E.layer,stance)
-        local move=E.layer==1 and r and H.moves[r.move]
+        local move=H.moves[H.cellMovement(r,E.layer,stance)]
         E.drop.key,E.drop.fixedLayer,E.drop.displayStance=k,E.layer,stance
         E.selectedAction=a
         local binding=H.cellBinding(r,E.layer) or (not a and E.layer>1 and r and r.native and r.native[E.layer])
         local modifier=H.modKeys[inputs[k.id]]
-        local reserved=modifier or move
-        E.assignmentBlock=reservedHelp(modifier,move)
+        local replaceMove=r and r.canReplaceMove
+        local reserved=k.pair or modifier or (move and not replaceMove)
+        E.assignmentBlock=k.pair and H.diagonalHelp or reservedHelp(modifier,move,k.fixedThumb,replaceMove)
         E.keyTitle:SetText(ui.controlName(k,layout.family))
         E.choose:SetEnabled(not reserved); E.drop:SetEnabled(not reserved)
-        E.dropName:SetText(a and H.actionLabel(a) or move and move[2] or binding and GetBindingName(binding) or modifier and "Modifier" or "Drop an ability")
-        local hint=a and H.layers[E.layer].name or "From your bar or spellbook"
+        E.dropName:SetText(a and H.actionLabel(a) or move and move[2] or binding and GetBindingName(binding) or modifier and "Modifier" or k.pair and "Thumbstick diagonal" or "Drop an ability")
+        local hint=k.fixedThumb and "Shared by all layers and stances" or a and H.layers[E.layer].name or "From your bar or spellbook"
         if stance~=0 then
             local variant=r and r.stances and r.stances[stance]
             hint=variant==false and "Empty in this stance" or variant and "Stance override" or "Uses default Base"
         end
-        E.dropHint:SetText(move and "Movement protected" or (a and a.kind=="native") and "Linked to WoW action bar" or binding and "Drop to replace shortcut" or modifier and "All modifier layers" or hint)
+        E.dropHint:SetText(k.pair and "Both arrow directions together" or move and (replaceMove and "Drop to replace movement" or "Movement protected") or (a and a.kind=="native") and "Linked to WoW action bar" or binding and "Drop to replace shortcut" or modifier and "All modifier layers" or hint)
         if move and move.direction then
             E.dropIcon:SetTexture(ui.media.."Directions"); ui.setDirection(E.dropIcon,move.direction,"secondary")
         elseif binding and not a then H.showBindingIcon(E.dropIcon,binding,"secondary")
@@ -987,18 +1081,22 @@ refresh=function()
             E.dropIcon:SetTexture(a and H.actionIcon(a) or ui.media.."Mark"); E.dropIcon:SetTexCoord(0,1,0,1)
         end
         E.choose:Label(E.transfer and ("Apply "..E.transfer.kind) or "Choose Mapping")
-        E.mapping:Label(inputs[k.id] and ("Rebind / "..inputs[k.id]) or "Bind input")
+        local keypad=layout.family=="tartarus"
+        E.mapping:SetShown(not keypad)
+        if keypad then
+            E.inputLabel:SetText("Synapse input    "..H.keypadInputLabel(k))
+        else
+            E.inputLabel:SetText("Physical input")
+            E.mapping:Label(inputs[k.id] and ("Rebind / "..inputs[k.id]) or "Bind input")
+        end
     elseif E.tab=="bars" then
         refreshWidgets(layout,inputs,resolved)
     else
         ui.toggle(E.bg,H.db.artwork,true)
-        if E.palm then
-            local canShowPalm=layout.family=="tartarus" and H.db.artwork
-            E.palm:SetEnabled(canShowPalm); ui.toggle(E.palm,H.db.palm,canShowPalm)
-        end
         ui.toggle(E.enabled,H.db.enabled,true)
         E.nativeBars:SetEnabled(H.db.enabled); ui.toggle(E.nativeBars,not H.db.enabled or not H.db.hideBlizzardBars,H.db.enabled)
         for _,id in ipairs(H.inactiveCueOrder) do ui.toggle(E.inactiveCues[id],H.db.inactiveCues[id],true) end
+        E.matteSlider(H.db.inactiveCues.matte)
         E.inactiveSlider(H.db.inactiveCues.fade)
         ui.toggle(E.peelToggle,H.db.wrapperAnimations,true)
         ui.toggle(E.soundsToggle,H.db.soundEffects,true)
@@ -1046,7 +1144,7 @@ local function openEditor(id,layer,bar,sharedDefaults)
             end
         end
         closePopup()
-    elseif layer then E.layer=layer end
+    elseif layer and not E.fingerLayer then E.layer=layer end
     if needsOpen then Settings.OpenToCategory(E.category:GetID()) end
     refresh()
 end

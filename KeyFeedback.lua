@@ -1,5 +1,5 @@
 local _,H=...
-local activeView,activeLayer
+local activeView,activeLayer,thumbView
 local observer=CreateFrame("Frame",nil,UIParent)
 observer:Hide()
 
@@ -83,19 +83,27 @@ function H.resetKeyPress(tile)
     showInput(tile,false)
 end
 
+local function sampleView(view,typing,now)
+    for i=1,#(view.layout or H.live.layout).keys do
+        local tile=view.tiles[i]
+        local down=not typing and (now<tile.wheelUntil or isDown(tile.pressInput)) or false
+        if not typing and tile.pressInput==nil and tile.key.pair then
+            local pair=tile.key.pair
+            down=down or (isDown(H.live.inputs[pair[1]]) and isDown(H.live.inputs[pair[2]]))
+        end
+        showInput(tile,down)
+    end
+end
+
 local function sample()
     -- Dragging away or hiding an overlay can redirect its mouse-up event.
     for button,surface in pairs(clicked) do
         if not IsMouseButtonDown(button) or not surface:IsVisible() then releaseMouse(surface,button) end
     end
     if not activeView then return end
-    local typing=GetCurrentKeyBoardFocus()
-    local now=GetTime()
-    for i=1,#H.live.layout.keys do
-        local tile=activeView.tiles[i]
-        local down=not typing and (now<tile.wheelUntil or isDown(tile.pressInput)) or false
-        showInput(tile,down)
-    end
+    local typing,now=GetCurrentKeyBoardFocus(),GetTime()
+    sampleView(activeView,typing,now)
+    if thumbView then sampleView(thumbView,typing,now) end
 end
 
 local elapsed=0
@@ -107,7 +115,13 @@ observer:SetScript("OnUpdate",function(_,dt)
     end
 end)
 
-function H.trackPressedView(view,layer)
+function H.trackPressedView(view,layer,thumb)
+    if thumbView~=thumb then
+        if thumbView then
+            for _,tile in ipairs(thumbView.tiles) do tile.wheelUntil=0; showInput(tile,false) end
+        end
+        thumbView=thumb
+    end
     if activeView~=view or activeLayer~=layer then
         if activeView then
             for _,tile in ipairs(activeView.tiles) do
@@ -125,8 +139,9 @@ end
 -- dispatches its existing ChocolateBars binding.
 function H.flashWheelKey(id,layer)
     if not activeView or layer~=activeLayer or GetCurrentKeyBoardFocus() then return end
-    for i=1,#H.live.layout.keys do
-        local tile=activeView.tiles[i]
+    local view=H.layouts.tartarus.byID[id] and H.layouts.tartarus.byID[id].fixedThumb and thumbView or activeView
+    for i=1,#(view.layout or H.live.layout).keys do
+        local tile=view.tiles[i]
         if tile.key.id==id then
             tile.wheelUntil=GetTime()+.12
             showInput(tile,true)

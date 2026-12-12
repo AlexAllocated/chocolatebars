@@ -14,12 +14,15 @@ NAMES = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft",
          "right": "TypingKeysRight", "tartarus": "TartarusV2"}
 
 
-def catalog():
-    lua = """local h={}; assert(loadfile('prototype/Tartarus.lua'))('chocolatebars',h); assert(loadfile('Layouts.lua'))('chocolatebars',h)
+def catalog(legacy=True):
+    lua = """local h={}; assert(loadfile('Layouts.lua'))('chocolatebars',h)
+assert(loadfile("scripts/legacy_tartarus.lua"))("chocolatebars",h)
     assert(loadfile('Palettes.lua'))('chocolatebars',h)
     for _,p in ipairs(h.ui.themeOrder) do print('flavor',p.artwork,p.bare) end
     for id,l in pairs(h.layouts) do print('layout',id,l.width,l.height,l.wrapWidth)
     for _,k in ipairs(l.keys) do print('key',id,k.x,k.y,k.w,k.h) end end"""
+    if not legacy:
+        lua = lua.replace('assert(loadfile("scripts/legacy_tartarus.lua"))("chocolatebars",h)', "")
     flavors, layouts = {}, {}
     for line in subprocess.check_output(["lua5.1", "-"], input=lua, text=True, cwd=ROOT).splitlines():
         kind, key, *values = line.split()
@@ -211,12 +214,6 @@ def bake():
                 atlas.paste(part.resize(CELL,Image.Resampling.LANCZOS),
                             ((i%2)*CELL[0],(i//2)*CELL[1]))
             atlas.save(MEDIA/(flavor+name+"Ends.tga"))
-            if layout=="tartarus":
-                palm_size=(px(w),px(h+2.28))
-                body=Image.new("RGBA",(both.width,palm_size[1]))
-                body.paste(load(flavor,"TartarusPalm",palm_size))
-                body.alpha_composite(both)
-                rails(body,paper).resize((512,512),Image.Resampling.LANCZOS).save(MEDIA/(flavor+"TartarusPalmHems.tga"))
     print(f"Baked independent seams, right sleeves and wrapper hems for {len(flavors)} flavors.")
 
 

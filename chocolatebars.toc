@@ -3,7 +3,7 @@
 ## Interface-Mainline: 120107
 ## Title: ChocolateBars
 ## IconTexture: Interface\AddOns\chocolatebars\Media\AddonIcon.tga
-## Notes: Full, left-hand and right-hand keyboard action bars with modifier layers and stance-specific mappings.
+## Notes: Keyboard and Tartarus V2 / Pro action bars with modifier layers and stance-specific mappings.
 ## Author: Chev
 ## Version: 1.1.1
 ## X-License: GPL-3.0-only
@@ -43,4 +43,6 @@ Picker.lua
 BlizzardBars.lua
 SpellBook.lua
 Diagnostics.lua
+ReleaseNotesData.lua
+ReleaseNotes.lua
 Core.lua

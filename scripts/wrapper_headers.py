@@ -1,5 +1,7 @@
 """Bake the decorative row and its printed-paper field from the existing device renders."""
 from io import BytesIO
+from blp import blp
+from tartarus_sampler import sampler_cocoa
 from math import cos, pi, sin
 from random import Random
 import subprocess
@@ -63,7 +65,7 @@ def header_cycles(u,count):
     return 8*min(u,5)/5+11*max(0,u-5)/(count-5)
 
 
-def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff_starts=None, stagger=0):
+def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff_starts=None, stagger=0, sealed=False, flat=None):
     pitch_x, pitch_y = PEPPERMINT_FREQUENCY
     # Take the whole number row including its molded gutter. The new row has
     # no legends. Only its bottom bevels peek out from under the silver lining.
@@ -77,6 +79,11 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff
     # The keypad samples a sliver of chocolate outside the first square.
     margin = bare.crop((px(seam)-12,px(first_y-.0325),px(seam),px(first_y+.9675)))
     torn.paste(margin.resize((12,H),RESAMPLE),(LEFT-12,0))
+    if flat is not None:
+        # The thumb housing is a solid piece. Keep the same printed paper
+        # and foil lighting above it as the neighboring finger refill.
+        strip.paste((*flat,255),(0,0,end,H))
+        torn.paste((*flat,255),(0,0,end,H))
     paper = sleeve.getpixel((px(.19), px(1.75)))
     sheen = -.006 if ink[0]>128 else .042
     field = print_field(paper,ink,6.5)
@@ -105,7 +112,7 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff
             draw.line((x,0,x,H-1),fill=shade(paper,.94))
             # The continuation is paper down to the colored end, behind the tear.
             edge=round(edge+(H-edge)*cuff)
-        edge=min(H-1, edge)
+        edge=H-1 if sealed else min(H-1,edge)
         for y in range(edge+1):
             # Pressed upper fold and fine ridges, with a quiet field for the ink.
             light = 1+sheen*(1-y/H)+.009*sin(x*.029+y*.007)
@@ -115,9 +122,9 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff
             elif y<5: light*=1.15
             elif y<10: light*=.97+.035*cos((x+y)*pi/4)
             elif y==10: light*=.94
-            elif y>=edge-1: light*=.80
+            elif not sealed and y>=edge-1: light*=.80
             draw.point((x,y),fill=shade(paper,light))
-        if cuff<.98:
+        if not sealed and cuff<.98:
             for dy in range(1,foil+1):
                 # Alternating light and shadow planes keep the foil legible at HUD size.
                 glint=sin(x*.089+dy*.41)+.65*cos(x*.24-dy*.51)
@@ -147,6 +154,17 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff
         # Only the terminal cells of a five- or twelve-key run sample this
         # version. Copy the existing foil lip onto the rising paper edge.
         distance = min(u, abs(5-u), abs(count-u))
+        if sealed:
+            # A partially consumed end was already open. Continue its upper
+            # cut into the corresponding open side of the closed sampler lid.
+            column=strip.crop((x,0,x+1,H))
+            at_deck=.055 if u<1 else .055+.32+.05*sin(53)+.027*sin(103)
+            for y in range(H):
+                t=max(0,min(1,(y/H-.54)/.36))
+                inset=.68*(1-t)+at_deck*t
+                if distance<inset: column.putpixel((0,y),(0,0,0,0))
+            torn.paste(column,(x,0))
+            continue
         tip = torn_edge(distance, edge)
         if tip >= edge:
             torn.paste(strip.crop((x,0,x+1,H)),(x,0))
@@ -198,7 +216,7 @@ def control_ring():
     return ring
 
 
-def bake():
+def bake(sampler_only=False):
     flavors,layouts=catalog()
     inks=wrapper_inks()
     w,h,wrap_width,keys=layouts["ansi"]
@@ -214,6 +232,20 @@ def bake():
     for flavor,bare in flavors.items():
         body=load(bare,NAMES["ansi"],(px(w),px(h)))
         sleeve=load(flavor,NAMES["left"],(px(lw),px(lh)))
+        cuffs=cuff_starts if flavor=="PeppermintBark" else None
+        closed,open_tip,closed_cuffs=keyboard_header(body,sleeve,seam,keys[0][1],count,columns,ends,inks[flavor],
+                                                     cuff_starts=cuffs,stagger=stagger,sealed=True)
+        seal=Image.new("RGBA",(W,2*H))
+        seal.paste(keyboard_atlas(closed,closed_cuffs.get("ansi")),(0,0))
+        seal.paste(keyboard_atlas(open_tip,closed_cuffs.get("ansi")),(0,H))
+        blp(MEDIA/(flavor+"SamplerHeaderSeal.blp"),seal)
+        smooth,smooth_tip,smooth_cuffs=keyboard_header(body,sleeve,seam,keys[0][1],count,columns,ends,inks[flavor],
+                                                        cuff_starts=cuffs,stagger=stagger,flat=sampler_cocoa(bare))
+        thumb=Image.new("RGBA",(W,2*H))
+        thumb.paste(keyboard_atlas(smooth,smooth_cuffs.get("ansi")),(0,0))
+        thumb.paste(keyboard_atlas(smooth_tip,smooth_cuffs.get("ansi")),(0,H))
+        blp(MEDIA/(flavor+"SamplerThumbHeader.blp"),thumb)
+        if sampler_only: continue
         normal,torn,right_cuffs=keyboard_header(body,sleeve,seam,keys[0][1],count,columns,ends,inks[flavor],
                                                cuff_starts=cuff_starts if flavor=="PeppermintBark" else None,stagger=stagger)
         pad=load(bare,NAMES["tartarus"],(px(pw),px(ph)))
@@ -227,6 +259,7 @@ def bake():
             atlas.paste(right_cuffs["left"],(0,2*H))
             atlas.paste(right_cuffs["right"].resize((W-END,H),RESAMPLE),(END,2*H))
         atlas.save(MEDIA/(flavor+"WrapperHeaderEnds.tga"))
+    if sampler_only: return
     # The upper roll shows spiral faces. The lower roll shows the curved sheet alone.
     svg = ROOT / "scripts" / "art" / "foil-roll.svg"
     png = subprocess.check_output(["rsvg-convert", "-z", "4", str(svg)])

@@ -62,6 +62,8 @@ end
 local function slash(msg)
     if H.debug:HandleCommand(msg) then return end
     if not H.db then message("Settings are unavailable. Use /chocolatebars diag for details."); return end
+    local command=msg:lower():match("^%s*(.-)%s*$")
+    if command=="notes" or command=="patchnotes" then H.openReleaseNotes(); return end
     if msg:lower():match("^%s*status%s*$") then
         local version,build,_,interface=GetBuildInfo()
         message(("%s (%s), interface %s. Layout: %s. Bars: %d. Overrides: %d. Pending edits: %s."):format(
@@ -112,6 +114,7 @@ end
 local function onEvent(_,event,name,...)
     if event=="LOADING_SCREEN_ENABLED" or event=="LOADING_SCREEN_DISABLED" then
         H.setPeelLoadingScreen(event=="LOADING_SCREEN_ENABLED")
+        H.setNotesLoadingScreen(event=="LOADING_SCREEN_ENABLED")
     elseif event=="ADDON_LOADED" then
         if name=="Blizzard_PlayerSpells" and H.started then H.attachSpellBook() end
         if name=="Blizzard_EditMode" and H.started then H.attachEditManager() end
@@ -147,7 +150,7 @@ local function onEvent(_,event,name,...)
             if H.refreshNativeBindings() then H.apply(); H.refreshEditor() end
         elseif event=="UI_SCALE_CHANGED" or event=="DISPLAY_SIZE_CHANGED" then H.queueLayoutRefresh()
         elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(true); H.refreshSpellBook(); H.refreshEditor()
-        elseif event=="PLAYER_LEAVING_WORLD" then H.finishWrapperPeels()
+        elseif event=="PLAYER_LEAVING_WORLD" then H.setNotesInWorld(false); H.finishWrapperPeels()
         elseif event=="PLAYER_REGEN_DISABLED" then
             H.finishWrapperPeels()
             H.refreshMappingPicker(event); H.setArranging(false); H.cancelCapture(); H.endEditing()
@@ -161,7 +164,7 @@ local function onEvent(_,event,name,...)
             local rosterChanged=H.refreshForms()
             if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
             refreshSoon(true,true)
-            if event=="PLAYER_ENTERING_WORLD" then H.revealStartupBars(name) end
+            if event=="PLAYER_ENTERING_WORLD" then H.revealStartupBars(name); H.setNotesInWorld(true) end
         elseif event=="SPELL_TEXT_UPDATE" then
             H.refreshKeyTooltip(); H.ui.refreshHelp()
         elseif event=="CURRENT_SPELL_CAST_CHANGED" then H.refreshCurrentSpells()

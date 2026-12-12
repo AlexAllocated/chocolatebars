@@ -1,6 +1,6 @@
 local _, H = ...
 H.layouts = {}
-H.layoutOrder = {"ansi", "left", "right"}
+H.layoutOrder = {"ansi", "left", "right", "tartarus"}
 local gap = 0.065
 
 local function key(list, id, label, x, y, w, h, options)
@@ -53,7 +53,50 @@ keyboardLayout("left","Left-hand keyboard","left",typingRows[#typingRows].offset
 -- between the inward tip of the foil and P, the tightest of the four rows.
 keyboardLayout("right","Right-hand keyboard","right",1.10)
 
-if H.registerTartarus then H.registerTartarus(key) end
+-- Each refill owns finger keys and the wheel. A single independent thumb pack
+-- uses the same physical IDs in the editor, bindings and all mapping scopes.
+do
+    -- Physical signals from the downloadable, model-specific Synapse profiles.
+    local profileRows="12345QWERTASDFGZXCV"
+    local thumbDirections={N="UP",E="RIGHT",S="DOWN",W="LEFT"}
+    local fingerWidth,thumbWidth,height=6.48,2.68,4.63
+    local pad,fingers,thumb={},{},{}
+    local function piece(list,id,label,x,y,w,h,options)
+        local k=key(list,id,label,x,y,w,h,options)
+        local offset=list==thumb and fingerWidth or 0
+        k.fixedThumb=list==thumb
+        local combined={}
+        for field,value in pairs(k) do combined[field]=value end
+        combined.x=x+offset
+        k.atlasX=combined.x
+        pad[#pad+1]=combined
+    end
+    for n=1,19 do
+        piece(fingers,"K"..n,("%02d"):format(n),.18+(n-1)%5,.12+math.floor((n-1)/5),1,1,
+            {profileInput=profileRows:sub(n,n),replaceMovement=true})
+    end
+    for i,zone in ipairs({{"WU","Up","F6"},{"WC","Click","F7"},{"WD","Down","F8"}}) do
+        piece(fingers,zone[1],zone[2],5.30,.52+(i-1)*1.27,1,1,{profileInput=zone[3]})
+    end
+    piece(thumb,"THUMB","Thumb",.55,.20,1.66,.72,{profileInput="B"})
+    for i,dir in ipairs({"N","NE","E","SE","S","SW","W","NW"}) do
+        local angle=(i-1)*math.pi/4
+        local pair=#dir==2 and {"PAD"..dir:sub(1,1),"PAD"..dir:sub(2)} or nil
+        piece(thumb,"PAD"..dir,dir,1.34+.84*math.sin(angle)-.27,
+            2.21-.84*math.cos(angle)-.27,.605,.605,{pair=pair,profileInput=thumbDirections[dir]})
+    end
+    piece(thumb,"K20","20",.49,3.55,1.77,.78,{profileInput="L"})
+    local function layout(name,keys,width,offset)
+        return {name=name,family="tartarus",keys=keys,width=width,height=height,
+            wrapWidth=width,dockPitch=width,atlasOffset=offset}
+    end
+    H.layouts.tartarus=layout("Tartarus V2 / Pro",pad,fingerWidth+thumbWidth,0)
+    H.refill=layout("Refill pack",fingers,fingerWidth,0)
+    -- Decorative end pieces extend outside the control grid. Snaps meet at its fixed pitch.
+    H.samplerCuff=.98
+    H.samplerInset={.14,.11}
+    H.thumbPack=layout("Thumb",thumb,thumbWidth,fingerWidth)
+end
 H.familyLayouts = {keyboard=H.layouts.ansi, tartarus=H.layouts.tartarus}
 for _, layout in pairs(H.layouts) do
     layout.byID = {}

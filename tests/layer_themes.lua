@@ -1,6 +1,5 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
@@ -30,11 +29,11 @@ local function checkView(v,id,name,wrapped)
     local p=ui.themes[id]
     if wrapped==nil then wrapped=H.db.wrapped end
     local prefix=wrapped and p.artwork or p.bare
-    assert(v.shell.tex==ui.media..prefix..name and v.palm.tex==ui.media..prefix.."TartarusPalm")
+    assert(v.shell.tex==ui.media..prefix..name)
     assert(v.leftStamp.tex==ui.media..p.artwork.."WrapperStamp" and v.rightStamp.tex==v.leftStamp.tex)
     local paper=wrapped and H.db.artwork
-    assert(v.rollBody:IsShown()==(paper and v.layout.family=="keyboard"))
-    assert(v.leftStamp:IsShown()==(paper and v.wrappedLeft and (v.layout.family=="keyboard" or v.hemPalm==true)))
+    assert(v.rollBody:IsShown()==paper)
+    assert(v.leftStamp:IsShown()==(paper and v.wrappedLeft))
     if paper then
         color(v.title.shadowColor,p.wrapperShadow)
     else
@@ -43,7 +42,7 @@ local function checkView(v,id,name,wrapped)
     assert(v.headerPaper:IsShown()==paper and v.arrange.seal:IsShown()==paper)
     assert(v.settingsButton.seal:IsShown()==paper)
     local visible=0
-    for other in pairs(H.editMode.handles) do if other.root:IsVisible() then visible=visible+1 end end
+    for other in pairs(H.editMode.handles) do if other.root:IsVisible() and not other.isThumb then visible=visible+1 end end
     assert(v.foilTab:IsShown()==(visible>1 and v.activeCaption) and not v.printMark:IsShown())
     assert(v.settingsButton.sealStock:IsShown()==paper and v.settingsButton.sealStock.tex==ui.media..p.artwork.."WrapperLabel")
     color(v.settingsButton.icon.tint,paper and p.wrapperInk or p.hudInk)
@@ -54,7 +53,7 @@ local function checkView(v,id,name,wrapped)
     local b=v.tiles[1]
     local cap=p.bandedKeys and "StrawberryKeycap" or "Keycap"
     assert(b.cap.tex==ui.media..p.artwork..cap)
-    assert(b.pressedCap.tex==ui.media..(b.baked and (prefix..name.."Down") or (p.artwork..cap.."Down")))
+    assert(b.pressedCap.tex==ui.media..(b.baked and (prefix..(v.layout.family=="tartarus" and "SamplerDown.blp" or name.."Down")) or (p.artwork..cap.."Down")))
     assert(b.iconShape==(b.depressed and H.actionFaces[p.artwork.."Down"] or H.actionFaces[p.artwork]))
     assert(b.currentSpellBorder.tex==ui.media..p.artwork.."KeyRims" and b.currentSpellBorder.allPoints==b)
     color(b.currentSpellBorder.tint,p.queueInk); color(b.keyRims[2].tint,p.procInk)
@@ -136,18 +135,18 @@ choose(paper,"Inherit from Base bar"); wrappers[8]=nil
 shared(paper,"Wrapped"); checkView(changing,"dark","TypingKeysFull",true)
 env.combat=false; env.mods=0; env.downKeys.F=false
 -- The same eight choices follow the device and survive switching display modes and logging in.
-choose(E.device,"Tartarus V2"); click(E.generalTab); click(E.palm); env.widgetLayout(H,true,true)
+choose(E.device,"Tartarus V2 / Pro"); click(E.generalTab); env.widgetLayout(H,true,true)
 assert(H.apply())
-for i,id in ipairs(ids) do checkView(view(i),id,"TartarusV2",wrappers[i]); assert(view(i).palm:IsShown()) end
+for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]) end
 click(E.bg)
-for i,id in ipairs(ids) do checkView(view(i),id,"TartarusV2",wrappers[i]); assert(not view(i).shell:IsShown()) end
+for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]); assert(not view(i).shell:IsShown()) end
 inspect(2); choose(paper,"Wrapped"); wrappers[2]=true
 shared(paper,"Unwrapped")
-for i,id in ipairs(ids) do checkView(view(i),id,"TartarusV2",wrappers[i]) end
+for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]) end
 local saved=CopyTable(H.db)
 H.openDB(saved,{}); assert(H.apply())
 assert(H.db.theme=="dark" and not H.db.wrapped and H.db.layerThemes[1]=="mint" and not H.db.layerThemes[8])
 assert(H.db.layerWrappers[2]==true and H.db.layerWrappers[5]==false and H.db.layerWrappers[8]==nil)
 H.db.artwork=true; assert(H.apply())
-for i,id in ipairs(ids) do checkView(view(i),id,"TartarusV2",wrappers[i]); assert(view(i).palm:IsShown()) end
+for i,id in ipairs(ids) do checkView(view(i),id,"Sampler.blp",wrappers[i]) end
 print("Passed independent inheritance and overrides for flavor and wrapper, eight simultaneous layers, live modifier switching in combat, editor previews, wrappers, pressed and loose keys, device switching and persistence.")

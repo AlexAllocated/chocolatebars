@@ -1,6 +1,6 @@
 # ChocolateBars
 
-ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors your keyboard. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
+ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors your keyboard or Tartarus V2 / Pro keypad. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
 
 The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. The left and right halves show their letters and digits. All three views share assignments for the keys they display.
 
@@ -8,7 +8,9 @@ The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including m
 
 ## Install or upgrade
 
-Players updating from a development build with Tartarus selected start on the full keyboard. Their saved keypad mappings and bar positions are retained for future keypad support.
+Fresh installs start on the full keyboard. Select **Tartarus V2 / Pro** under **Bars** to use refill packs. Saved keypad inputs, abilities and bar positions return when you select it.
+
+Patch notes open once per account for a new major or minor version. Use **General → Patch notes** or `/chocolatebars notes` to reopen them, read earlier releases, or turn off automatic announcements.
 
 Clone this repository into your client’s `Interface/AddOns/chocolatebars` folder. If you download the GitHub source zip, extract it and rename its top-level folder to `chocolatebars`. The installable zip built by `scripts/package.py` already has that folder name. In all three cases the manifest should be at `Interface/AddOns/chocolatebars/chocolatebars.toc`.
 
@@ -23,6 +25,25 @@ If you used the HandCaster development build, quit WoW before upgrading. In each
 In **Settings → AddOns → ChocolateBars → Key mappings**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for learned flyouts, equipment sets, owned mounts and toys. The toy list follows your Toy Box filters. A command such as Autorun or Sheathe/Unsheathe saves directly to your active WoW binding set and works with ChocolateBars disabled.
 
 You can also drop a spell, bag item, uniquely named macro, flyout, equipment set, toy, or mount onto the HUD or the Settings diagram. Dropping or choosing a different ability over an explicit assignment puts the previous ability on your cursor. Click another key to place the carried ability. Dropping onto a stance key that shows an inherited ability sets a stance override and ends the drag. Press Escape to discard what you’re carrying. A successful assignment permanently clears any existing WoW shortcut on that exact key and modifier combination. Clearing the ability leaves the shortcut empty. To restore a command, assign it explicitly in Blizzard Keybindings or the **Key Bindings** tab. A second key bound to the same command keeps working.
+
+## Set up a Tartarus V2 or Pro
+
+Import the [ChocolateBars Synapse 4 profile for your model](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles), also included in `Interface/AddOns/chocolatebars/profiles`. Select it in Synapse, then choose **Tartarus V2 / Pro** in ChocolateBars **Bars**. Drop a spell on **07** and press that piece to cast with **W**. Use the thumbstick to move and hold modifiers on your keyboard or another device to switch layers.
+
+| Pieces | Inputs |
+| --- | --- |
+| 01–05 | 1, 2, 3, 4, 5 |
+| 06–10 | Q, W, E, R, T |
+| 11–15 | A, S, D, F, G |
+| 16–19 | Z, X, C, V |
+| Wheel up / click / down | F6, F7, F8 |
+| Stick / small thumb / 20 | Arrow keys, B, L |
+
+The keypad wheel shares F6–F8 with your keyboard. Your mouse keeps its own wheel and middle-click bindings. The joystick follows your WoW arrow-key bindings across layers. A diagonal lights both neighboring directions and the corner between them.
+
+Dropping a spell on finger key 07 clears W from **Move Forward** in WoW. Up Arrow stays bound if it was your other forward shortcut, so you can still move with the thumbstick. While Tartarus is active, W on your regular keyboard casts the same spell. Clearing the spell leaves W unbound. To restore movement on W, assign it again in **Blizzard Keybindings** or **Choose Mapping → Key Bindings**.
+
+Under **Bars → Thumb**, choose **Attached right**, **Detached**, or **Hidden**. The pack starts at the right end of the Base group. In Arrange or Edit Mode, drag its title to place it separately or drop it on another group’s highlighted right edge. Hiding the pack keeps its inputs working and its controls available in Key mappings.
 
 ## Action behavior and loadouts
 

@@ -17,4 +17,4 @@ Open your Tartarus in Razer Synapse 4 and choose **Import** from the profile men
 
 Move with the stick and use the finger keys for abilities. The keypad wheel shares F6–F8 with your keyboard. Your mouse keeps its own scroll and middle-click bindings. Hold Shift, Ctrl or Alt on your keyboard or another device when you want a modified action.
 
-The profile works with ordinary WoW action bars. In a ChocolateBars build with Tartarus support, open **Settings → AddOns → ChocolateBars → Bars**, select **Tartarus V2 / Pro**, and drop an ability onto a piece. ChocolateBars already knows the inputs in this profile. For example, a spell on piece **07** casts when WoW receives **W** from either the keypad or your keyboard.
+The profile works with ordinary WoW action bars. In ChocolateBars 1.2.0 or later, open **Settings → AddOns → ChocolateBars → Bars**, select **Tartarus V2 / Pro**, and drop an ability onto a piece. ChocolateBars already knows the inputs in this profile. For example, a spell on piece **07** casts when WoW receives **W** from either the keypad or your keyboard.

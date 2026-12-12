@@ -1,17 +1,17 @@
 """Bake ChocolateBars' startup peel. Run with Python, Pillow, NumPy, Lua 5.1 and c++."""
 import argparse
 import ctypes
-from io import BytesIO
 from itertools import product
 from math import pi
 from pathlib import Path
 from random import Random
-import struct
 import subprocess
 import tempfile
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
+from blp import blp
+from tartarus_sampler import bake as bake_sampler
 from bar_edges import ROOT, MEDIA, NAMES, catalog
 from wrapper_outline import PEPPERMINT_FREQUENCY, keyboard_lip
 from cover_prints import generate as generate_prints
@@ -24,17 +24,6 @@ L = Image.Resampling.LANCZOS
 def smooth(v):
     x=np.clip(v,0,1)
     return x*x*(3-2*x)
-
-def blp(path,image):
-    # BLP2 BC3 uses the DDS DXT5 payload, a 148-byte header and a reserved palette.
-    buf=BytesIO()
-    image.convert('RGBA').save(buf,format='DDS',pixel_format='DXT5')
-    dds=buf.getvalue()
-    assert dds[84:88]==b'DXT5'
-    pixels=dds[128:]
-    data=b'BLP2'+struct.pack('<IBBBBII',1,2,8,7,0,*image.size)
-    data+=struct.pack('<16I',1172,*([0]*15))+struct.pack('<16I',len(pixels),*([0]*15))
-    path.write_bytes(data+bytes(1024)+pixels)
 
 def flavors():
     code='local H={}; assert(loadfile("Palettes.lua"))("chocolatebars",H); for _,p in ipairs(H.ui.themeOrder) do print(p.artwork,p.name) end'
@@ -317,6 +306,7 @@ def main():
     generate_prints(names,MEDIA,blp)
     for device in ('ansi','left','right'):
         for flavor in names:stock(flavor,device,layouts[device])
+    bake_sampler()
     if args.prints_only:return
     with tempfile.TemporaryDirectory() as folder:
         lib=Path(folder)/'surface.so'

@@ -131,9 +131,10 @@ local function selectType(t)
     elseif t.id=="macro" then hint="Account and character macros"
     elseif t.id=="item" then hint="Items in your backpack and equipped bags"
     else hint="Active spells learned by this character" end
-    local _,inputs=H.current()
+    local layout,configured,records=H.current()
+    local inputs=H.effectiveInputs(layout,configured,records)
     local canCapture=t.id=="binding" and E.inputError and not inputs[target.id] and
-        (H.layouts[target.layout].family=="tartarus" or inputs[target.id]==false)
+        layout.family=="keyboard" and inputs[target.id]==false
     E.bindInput:SetShown(not not canCapture)
     if canCapture then hint="Capture the physical input for this shortcut." end
     E.pickerHint:SetText(hint)
@@ -239,7 +240,7 @@ function H.openMappingPicker(kind)
     if not E.picker then build() end
     local layout=H.layouts[H.db.layout]
     local stance=H.editorStance()
-    local label=ui.controlName(layout.byID[E.id],layout.family).." / "..H.layerName(E.layer,stance)
+    local label=ui.controlName(layout.byID[E.id],layout.family).." / "..(layout.byID[E.id].fixedThumb and "Thumb (all layers)" or H.layerName(E.layer,stance))
     E.mappingTarget={id=E.id,layer=E.layer,stance=stance,layout=H.db.layout,label=label}
     E.pickerTitle:SetText(label); E.picker:Show()
     selectType(kind=="binding" and types[4] or types[1])

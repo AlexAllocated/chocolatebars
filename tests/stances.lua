@@ -1,6 +1,5 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
@@ -151,18 +150,18 @@ H.db.layout="right"; assert(H.apply() and not env.overrides.G)
 H.db.layout="left"; assert(H.apply() and tile("G").displayAction.id==811)
 local account,character=CopyTable(H.db),CopyTable(H.char)
 H.openDB(account,character); assert(H.apply() and tile("G").displayAction.id==811)
-H.db.layout="tartarus"; assert(H.map("K1","F9") and H.apply())
+H.db.layout="tartarus"; assert(H.apply())
 form(2); drop(tile("K1").dropTarget,812)
 assert(H.record("K1").stances[bear].id==812 and not H.record("K1")[1])
-assert(env.routedButton(env.overrides.F9.target,"LeftButton",false)=="HCForm"..bear)
-form(0); assert(not tile("K1").displayAction and env.routedButton(env.overrides.F9.target,"LeftButton",false)=="LeftButton")
+assert(env.routedButton(env.overrides["1"].target,"LeftButton",false)=="HCForm"..bear)
+form(0); assert(not tile("K1").displayAction and env.routedButton(env.overrides["1"].target,"LeftButton",false)=="LeftButton")
 -- A world right-click removes only the page from which the drag started,
 -- even when the player changes form while holding the native cursor.
 assert(H.assignAbility("K1",1,{kind="spell",id=820},0))
 form(2); H.setArranging(true); press(tile("K1"),"OnDragStart")
 assert(env.cursor[4]==812); form(0); env.event("GLOBAL_MOUSE_DOWN","RightButton")
 assert(H.record("K1").stances[bear]==nil and H.record("K1")[1].id==820 and not env.cursor)
-form(2); assert(tile("K1").displayAction.id==820 and env.routedButton(env.overrides.F9.target,"LeftButton",false)=="LeftButton")
+form(2); assert(tile("K1").displayAction.id==820 and env.routedButton(env.overrides["1"].target,"LeftButton",false)=="LeftButton")
 assert(H.assignAbility("K1",1,{kind="spell",id=821},0) and tile("K1").displayAction.id==821)
 local savedAccount,savedCharacter=CopyTable(H.db),CopyTable(H.char)
 H.openDB(savedAccount,savedCharacter); assert(H.apply() and tile("K1").displayAction.id==821)

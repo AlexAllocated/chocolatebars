@@ -1,6 +1,5 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
@@ -86,16 +85,19 @@ choose("K",1,4); press(search("HOUSING_TOGGLEEDITOR"))
 assert(keys("HOUSING_TOGGLEEDITOR")=="K" and keys("TOGGLECURRENCY")=="K")
 env.activeContext="housing"; env.event("UPDATE_BINDINGS"); assert(H.live.records.K.native[1]=="HOUSING_TOGGLEEDITOR")
 env.activeContext=nil; env.event("UPDATE_BINDINGS"); assert(H.live.records.K.native[1]=="TOGGLECURRENCY")
--- A fresh Tartarus control can capture a signal directly from the picker and continue.
+-- Tartarus commands use the Synapse profile; keyboard click-only keys can capture from the picker.
 H.db.layout="tartarus"; assert(H.apply())
-choose("K2",1,4); assert(E.bindInput:IsShown() and not E.mappingRows[1].enabled)
+choose("K2",1,4); assert(not E.bindInput:IsShown() and H.nativeMappingInput("K2",1)=="2")
+press(search("Currency")); assert(keys("TOGGLECURRENCY")=="K 2" and H.live.records.K2.native[1]=="TOGGLECURRENCY")
+H.db.layout="ansi"; assert(H.map("G",nil) and H.apply())
+choose("G",1,4); assert(E.bindInput:IsShown() and not E.mappingRows[1].enabled)
 press(E.bindInput); assert(E.capture:IsShown() and not E.picker:IsShown())
 E.capture.scripts.OnKeyDown(E.capture,"F11"); press(E.confirmInput)
 assert(E.picker:IsShown() and E.mappingType.id=="binding" and not E.inputError)
-press(search("Currency")); assert(keys("TOGGLECURRENCY")=="K F11" and H.live.records.K2.native[1]=="TOGGLECURRENCY")
-assert(H.map("K4","F12") and H.setMovement("K4","TURNLEFT") and H.apply())
+E.picker:Hide(); H.db.layout="tartarus"
+assert(H.setMovement("K4","TURNLEFT") and H.apply())
 H.openEditor("K4",1); assert(not E.drop.enabled); press(E.more)
 for _,b in ipairs(E.menuRows) do if b:IsShown() and b.caption:GetText()=="Use WoW binding" then press(b); break end end
 assert(E.choose.enabled and not H.record("K4").move)
 choose("K4",1,3); env.combat=true; env.event("PLAYER_REGEN_DISABLED"); assert(not E.picker:IsShown())
-print("Passed the four mapping categories, inventory and macro refresh, native shortcut slots, persistent binding sets, stance replacement, context isolation and Tartarus input capture.")
+print("Passed the four mapping categories, inventory and macro refresh, native shortcut slots, persistent binding sets, stance replacement, context isolation and fixed Tartarus inputs.")

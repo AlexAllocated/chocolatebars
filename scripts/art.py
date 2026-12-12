@@ -11,10 +11,11 @@ from indicator_art import bake as bake_indicators
 from bar_edges import bake as bake_bar_edges
 from wrapper_headers import bake as bake_wrapper_headers
 from wrapper_stamps import bake as bake_wrapper_stamps
+from tartarus_sampler import bake as bake_sampler
 
 root=Path(__file__).resolve().parents[1]
 assets={"tartarus":("TartarusV2",(1024,1024)),"ansi":("TypingKeysFull",(1024,512)),
-        "left":("TypingKeysLeft",(1024,512)),"right":("TypingKeysRight",(1024,512)),"Palm":("TartarusPalm",(512,512)),
+        "left":("TypingKeysLeft",(1024,512)),"right":("TypingKeysRight",(1024,512)),
         "ansiDown":("TypingKeysFullDown",(1024,512)),"leftDown":("TypingKeysLeftDown",(512,256)),
         "rightDown":("TypingKeysRightDown",(512,256)),"tartarusDown":("TartarusV2Down",(512,512))}
 
@@ -156,3 +157,4 @@ for _,palette in ipairs(H.ui.themeOrder) do print(palette.artwork) end"""
     bake_wrapper_headers()
     bake_wrapper_stamps()
     finish_media()
+    bake_sampler()

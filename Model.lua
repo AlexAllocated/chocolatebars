@@ -42,6 +42,8 @@ H.inactiveCueOrder={"matte","foil","print","fade"}
 function H.snapshotInactiveCues(live)
     local cues=H.db.inactiveCues
     live.matte,live.foil,live.printMark=cues.matte,cues.foil,cues.print
+    live.matteIntensity=H.db.matteIntensity
+    H.ui.setMatteIntensity(live.matteIntensity)
     live.inactive=cues.fade and H.db.inactive or 1
 end
 
@@ -62,9 +64,13 @@ function H.openDB(account, character)
     account.movementLayers=nil
     account.allowModifiedMovement=nil
     if account.hideBlizzardBars == nil then account.hideBlizzardBars = true end
-    if H.layouts.tartarus and account.palm == nil then account.palm = false end
+    account.keypadPreset=nil
+    character.keypadInputDefaults=nil
+    account.palm=nil -- Retire the optional Tartarus extension on existing saves.
     account.locked = nil -- Retire the old HUD header drag preference.
     if type(account.inactive) ~= "number" then account.inactive = 0.80 end
+    local strength=account.matteIntensity
+    account.matteIntensity=type(strength)=="number" and strength==strength and math.max(0,math.min(1,strength)) or .67
     local cues=tableAt(account,"inactiveCues")
     for _,id in ipairs(H.inactiveCueOrder) do
         if type(cues[id])~="boolean" then cues[id]=id=="fade" or id=="foil" end
@@ -73,6 +79,9 @@ function H.openDB(account, character)
         tableAt(tableAt(account,"inputs"),family)
         tableAt(tableAt(character,"assignments"),family)
     end
+    -- Finger and thumb assignments keep their physical IDs when upgrading a preview.
+    -- Previous custom inputs no longer participate in binding discovery.
+    wipe(account.inputs.tartarus)
     local layerThemes=tableAt(account,"layerThemes")
     for layer,id in pairs(layerThemes) do
         if not H.layers[layer] or not H.ui.themes[id] then layerThemes[layer]=nil end
@@ -85,9 +94,6 @@ function H.openDB(account, character)
     tableAt(account,"views")
     migrateArtwork(account,previousLayout)
     -- Carry the old fixed-layer positions forward before retiring account.mode.
-    if not H.layouts.tartarus and type(account.views.tartarus)=="table" then
-        H.migrateWidgets(account,"tartarus",account.mode=="fixed")
-    end
     for _,layoutID in ipairs(H.layoutOrder) do
         H.migrateWidgets(account,layoutID,account.mode=="fixed")
     end
@@ -119,8 +125,9 @@ local function makeWidget(id,slot,home,old)
 end
 function H.migrateWidgets(account,layoutID,separate)
     local old=account.views[layoutID] or {}
+    if layoutID=="tartarus" then old.thumb=old.thumb or {id="thumb",x=.76,y=.24,scale=1,opacity=1} end
     if old.widgets then return end
-    local group={widgets={},owners={},nextID=1}
+    local group={widgets={},owners={},nextID=1,thumb=old.thumb}
     if separate then
         local shown=old.shown or {true,true}
         for n=1,#H.layers do
@@ -218,6 +225,11 @@ function H.current()
     local layout = H.layouts[H.db.layout]
     return layout,H.db.inputs[layout.family],tableAt(H.scopedAssignments or H.char.assignments,layout.family)
 end
+function H.mappingPage(id,layer,stance)
+    local key=H.layouts.tartarus.byID[id]
+    if H.db.layout=="tartarus" and key and key.fixedThumb then return 1,0 end
+    return layer,stance
+end
 function H.record(id)
     local _,_,records = H.current()
     return tableAt(records,id)
@@ -232,6 +244,7 @@ function H.savedCellValue(record,layer,stance)
     return record[layer]
 end
 function H.cellAction(record,layer,stance)
+    if record and record.fixedThumb then return record[1] end
     local saved=H.savedCellValue(record,layer,stance)
     if saved~=nil then return saved or nil end -- false explicitly empties the key
     return record and record[layer]
@@ -266,10 +279,21 @@ local function conflictMessage(token, owner)
     return token.." is already mapped to "..owner.." in ChocolateBars. Rebind or clear that input first."
 end
 
+function H.controlInput(layout,configured,id)
+    if layout.family=="tartarus" then return layout.byID[id].profileInput end
+    return configured[id]
+end
+H.diagonalHelp="The thumbstick sends two arrow keys together here. This corner lights while you hold both directions."
+function H.keypadInputLabel(key)
+    if key.profileInput then return key.profileInput end
+    local pieces=H.layouts.tartarus.byID
+    return pieces[key.pair[1]].profileInput.." + "..pieces[key.pair[2]].profileInput
+end
+
 -- Captured inputs are account-wide. Keyboard movement and abilities default
 -- to the physical key printed on the cap. An explicitly cleared input is false (click only).
 function H.effectiveInputs(layout, configured, records)
-    local inputs = CopyTable(configured)
+    local inputs = layout.family=="tartarus" and {} or CopyTable(configured)
     if layout.family == "keyboard" then
         local keyboard = H.familyLayouts.keyboard
         for _, key in ipairs(keyboard.keys) do
@@ -280,31 +304,37 @@ function H.effectiveInputs(layout, configured, records)
                 inputs[id] = id
             end
         end
+    elseif layout.family=="tartarus" then
+        for _,key in ipairs(layout.keys) do inputs[key.id]=key.profileInput end
     end
     return inputs
 end
 
 function H.canAssign(layout, inputs, records, id, layer)
-    local token=inputs[id]
+    local key=layout.byID[id]
+    if key and key.pair then return nil,H.diagonalHelp end
+    local token=H.controlInput(layout,inputs,id)
     if layout.family=="keyboard" and token==nil then
         local owner=inputOwner(H.familyLayouts.keyboard,inputs,id)
         if owner then return nil,conflictMessage(id,owner) end
         token=id
     end
     if H.modKeys[token] then return nil,"This control is reserved for modifiers." end
+    layer=H.mappingPage(id,layer)
     local move=layer==1 and H.baseMovement(records[id],token)
-    if move then
+    if move and not H.canReplaceMovement(layout.byID[id],records[id]) then
         return nil,H.moves[move][2].." is protected on "..H.layers[layer].name.."."
     end
     return true
 end
-function H.continuousWheel(input,command)
-    return (input=="MOUSEWHEELUP" or input=="MOUSEWHEELDOWN") and command
+function H.continuousWheel(input,command,id)
+    return (input=="MOUSEWHEELUP" or input=="MOUSEWHEELDOWN" or id=="WU" or id=="WD") and command
         and command~="TOGGLEAUTORUN" and command~="TOGGLERUN" and command~="FOLLOWTARGET" and command~="JUMP"
 end
 function H.map(id,input)
     local layout,inputs,records = H.current()
     if not layout.byID[id] then return nil,"Unknown control." end
+    if layout.family=="tartarus" then return nil,"Tartarus inputs follow the ChocolateBars Synapse profile." end
     if input then
         if input == "BUTTON1" or input == "BUTTON2" then return nil,"Primary mouse buttons are reserved for interacting with WoW." end
         if H.continuousWheel(input,H.record(id).move) then return nil,"Held movement needs a key or button with a release event." end
@@ -321,7 +351,7 @@ function H.map(id,input)
                 end
             end
         end
-    elseif layout.family == "keyboard" then
+    else
         input = false
     end
     inputs[id] = input
@@ -332,6 +362,7 @@ function H.put(id,layer,action,stance)
     local layout,inputs,records = H.current()
     local device=H.familyLayouts[layout.family]
     if not device.byID[id] or not H.layers[layer] then return nil,"Unknown control or layer." end
+    layer,stance=H.mappingPage(id,layer,stance)
     if action then
         local ok, why = H.canAssign(layout, inputs, records, id, layer)
         if not ok then return nil, why end
@@ -340,6 +371,9 @@ function H.put(id,layer,action,stance)
     if scoped and not H.stanceNames[stance] then return nil,"This stance is no longer available." end
     if action==false and not scoped then return nil,"Only a stance can hide an inherited ability." end
     local record=tableAt(records,id)
+    -- Older finger assignments masked the WoW shortcut locally. An explicit
+    -- Base edit now releases the native shortcut in the binding transaction.
+    if layer==1 then record.replacedMovementInput=nil end
     if action and layer==1 and H.moves[record.move] and H.moves[record.move].utility then record.move=nil end
     if scoped then
         if action~=nil then
@@ -353,14 +387,17 @@ function H.put(id,layer,action,stance)
     return true
 end
 function H.setMovement(id,command)
-    local layout, inputs = H.current()
+    local layout,inputs,records=H.current()
     if not layout.byID[id] or (command and not H.moves[command]) then return nil,"Unknown movement command." end
     local r = H.record(id)
-    if H.continuousWheel(inputs[id],command) then return nil,"Held movement needs a key or button with a release event." end
+    if layout.byID[id].pair and command then return nil,H.diagonalHelp end
+    local token=H.controlInput(layout,inputs,id)
+    if H.continuousWheel(token,command,id) then return nil,"Held movement needs a key or button with a release event." end
     if command then
-        if hasStanceAction(r) or H.modKeys[inputs[id]] then return nil,"Clear stance abilities or choose a non-modifier input first." end
+        if (not layout.byID[id].fixedThumb and hasStanceAction(r)) or H.modKeys[token] then return nil,"Clear stance abilities or choose a non-modifier input first." end
         if r[1] then return nil,"Clear the ability on Base before assigning movement." end
     end
+    r.replacedMovementInput=nil
     r.move = command
     return true
 end
@@ -370,6 +407,8 @@ function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked)
     if not device.byID[from] or not device.byID[to] or not H.layers[fromLayer] or not H.layers[toLayer] then
         return nil,"Unknown source or destination."
     end
+    fromLayer,fromStance=H.mappingPage(from,fromLayer,fromStance)
+    toLayer,toStance=H.mappingPage(to,toLayer,toStance)
     fromStance=fromLayer==1 and fromStance or 0
     toStance=toLayer==1 and toStance or 0
     if (fromStance~=0 and not H.stanceNames[fromStance]) or (toStance~=0 and not H.stanceNames[toStance]) then
@@ -401,13 +440,15 @@ function H.bindingPlan(layout,inputs,records)
             local native=r.native
             local hasActions=H.hasActions(r)
             for n,layer in ipairs(H.layers) do
-                local move=n==1 and (r.move or (not r[1] and not r.hasStanceAction and r.utility)) or nil
+                local page=k.fixedThumb and 1 or n
+                local move=page==1 and (r.move or (not r[1] and not r.hasStanceAction and r.utility)) or nil
                 local nativeCommand=native and native[n]
+                if k.fixedThumb and not move and not r[1] then move=native and native[1] end
                 -- Leave empty movement chords to WoW. Ordinary ability keys
                 -- still consume their empty layers so Base casts cannot leak through.
-                local bindAbility=hasActions and not move and (r[n] or (n==1 and r.hasStanceAction) or (not r.move and not nativeCommand))
-                if (move and move~=nativeCommand) or bindAbility then
-                    plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[n],temporarySlot=r.temporarySlots and r.temporarySlots[n],stances=n==1 and r.stances or nil}
+                local bindAbility=(hasActions or r.hasStanceAction) and not move and (r[page] or (page==1 and r.hasStanceAction) or (not r.move and not r.inheritedMove and not nativeCommand))
+                if (move and move~=nativeCommand) or bindAbility or (r.emptyMovement and (page==1 or not nativeCommand)) then
+                    plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[page],inheritedMove=page==1 and r.inheritedMove or nil,temporaryKey=k.fixedThumb and token or nil,temporarySlot=r.temporarySlots and r.temporarySlots[page],stances=page==1 and r.stances or nil}
                 end
             end
         end

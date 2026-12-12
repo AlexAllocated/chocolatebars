@@ -1,6 +1,5 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
@@ -18,7 +17,7 @@ end
 local function glyph(id,command)
     local b=tile(id)
     assert(b.displayBinding==command and b.arrow.tex==H.ui.media.."Bindings" and b.arrow:IsShown())
-    assert(b.legend.point[1]=="TOPRIGHT" and not b.legendPlate:IsShown())
+    assert(b.legend.point[1]==(b.wheel and "TOP" or "TOPRIGHT") and not b.legendPlate)
     return table.concat(b.arrow.texCoord,",")
 end
 local function press(b,event) b.scripts[event or "OnClick"](b) end
@@ -37,7 +36,7 @@ end
 layout("left")
 -- Bar shortcuts stay bound, but their keycaps use the same layout as empty keys.
 local function emptyCap(b)
-    assert(not b.displayAction and not b.arrow:IsShown() and not b.legendPlate:IsShown())
+    assert(not b.displayAction and not b.arrow:IsShown() and not b.legendPlate)
     assert(b.legend:IsShown() and b.legend.point[1]=="CENTER" and b.legend:GetText()==b.key.label)
 end
 emptyCap(tile("1")); press(tile("1"),"OnEnter")
@@ -54,7 +53,7 @@ for _,cmd in ipairs({"MULTIACTIONBAR7BUTTON12","BONUSACTIONBUTTON3","EXTRAACTION
     assert(E.dropName:GetText()==cmd and E.drop.enabled and not env.overrides["SHIFT-1"])
 end
 drop("1",810)
-assert(tile("1").displayAction.id==810 and not tile("1").legendPlate:IsShown() and tile("1").legend.point[1]=="TOPRIGHT" and exact("SHIFT-1",nil))
+assert(tile("1").displayAction.id==810 and not tile("1").legendPlate and tile("1").legend.point[1]=="TOPRIGHT" and exact("SHIFT-1",nil))
 held(1); emptyCap(tile("1")); assert(exact("1","ACTIONBUTTON1"))
 SetBinding("SHIFT-2","TOGGLEACTIONBARLOCK"); env.event("UPDATE_BINDINGS"); held(2); glyph("2","TOGGLEACTIONBARLOCK"); held(1)
 local run,sheath=glyph("R","TOGGLEAUTORUN"),glyph("Z","TOGGLESHEATH")
@@ -95,19 +94,26 @@ H.setArranging(true); press(tile("R"),"OnDragStart"); press(tile("C").dropTarget
 assert(not H.record("R")[1] and H.record("C")[1].id==812 and exact("C",nil) and exact("R",nil))
 assert(not tile("R").displayBinding); H.setArranging(false)
 layout("right"); glyph("J","OTHER_COMMAND"); glyph("M","TOGGLEWORLDMAP")
-layout("tartarus"); assert(not tile("K1").displayBinding)
-assert(H.map("K2","1") and H.apply()); emptyCap(tile("K2")); assert(exact("1","ACTIONBUTTON1"))
-assert(H.map("K1","F8") and H.apply()); glyph("K1","TOGGLESHEATH")
-assert(H.setMovement("K1","TOGGLEAUTORUN") and H.apply()); glyph("K1","TOGGLEAUTORUN")
+layout("tartarus"); assert(tile("K1").displayBinding=="ACTIONBUTTON1")
+assert(not H.map("K2","1") and exact("1","ACTIONBUTTON1"))
+glyph("WD","TOGGLESHEATH")
+assert(H.setMovement("WD","TOGGLEAUTORUN") and H.apply()); glyph("WD","TOGGLEAUTORUN")
 env.bindingSet=2
 env.slots[9]={kind="spell",id=812}; env.pick(9,{"action",9})
-press(tile("K1").dropTarget,"OnReceiveDrag")
-assert(env.slots[9].id==812 and not env.cursor and not H.record("K1").move)
+press(tile("WD").dropTarget,"OnReceiveDrag")
+assert(env.slots[9].id==812 and not env.cursor and not H.record("WD").move)
 assert(exact("F8",nil) and exact("Z","TOGGLESHEATH") and env.savedBindings[2] and env.savedBindings[1].TOGGLESHEATH[2]=="F8")
-remove("K1",1); assert(not tile("K1").displayBinding)
-assert(H.map("K1","W") and H.setMovement("K1","FOLLOWTARGET") and H.apply())
-assert(tile("K1").displayMove==H.moves.MOVEFORWARD and not tile("K1").displayBinding)
-drop("K1",810); assert(env.cursor and exact("W","MOVEFORWARD")); env.cursor=nil
+remove("WD",1); assert(not tile("WD").displayBinding)
+assert(H.setMovement("K7","FOLLOWTARGET") and H.apply())
+assert(tile("K7").displayMove==H.moves.MOVEFORWARD and not tile("K7").displayBinding)
+-- A failed save keeps the old primary and alternate and the spell on the cursor.
+env.failSave=true; drop("K7",810)
+assert(env.cursor and not H.record("K7")[1] and table.concat(env.movementBindings.MOVEFORWARD," ")=="W UP")
+press(tile("K7").dropTarget,"OnReceiveDrag")
+assert(not env.cursor and exact("W",nil) and exact("UP","MOVEFORWARD") and env.overrides.W.target.attrs["*spell1"]==810)
+assert(table.concat(env.savedBindings[2].MOVEFORWARD," ")=="UP" and env.savedBindings[1].MOVEFORWARD[1]=="W")
+remove("K7",1)
+assert(not env.overrides.W and exact("W",nil) and exact("UP","MOVEFORWARD"))
 layout("ansi"); held(1)
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 writes=env.nativeWrites; assert(not H.assignAbility("M",1,{kind="spell",id=810}) and env.nativeWrites==writes)

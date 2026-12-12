@@ -7,17 +7,20 @@ from pathlib import Path
 
 
 def validate(root, lua):
+    from bump_version import render_notes
+    if (root/"ReleaseNotesData.lua").read_text() != render_notes((root/"CHANGELOG.md").read_text()):
+        raise ValueError("In-game patch notes differ from CHANGELOG.md")
     manifest = json.loads((root/"Libs/libchev/manifest.json").read_text())
     for name, digest in manifest["files"].items():
         if hashlib.sha256((root/"Libs/libchev"/name).read_bytes()).hexdigest() != digest:
             raise ValueError("LibChev vendor checksum mismatch: " + name)
-    for pattern in ("*.lua","Libs/libchev/*.lua","tests/*.lua","prototype/*.lua"):
+    for pattern in ("*.lua","Libs/libchev/*.lua","tests/*.lua"):
         for path in sorted(root.glob(pattern)):
             subprocess.run(["luac5.1","-p",path],check=True)
     for path in sorted((root/"tests").glob("*.lua")):
         if path.name not in {"runtime.lua","template.lua"}:
             subprocess.run([lua,path],cwd=root,check=True)
-    for test in ("tests/key_art.py","tests/peel_art.py"):
+    for test in ("tests/key_art.py","tests/peel_art.py","tests/sampler_art.py"):
         subprocess.run([sys.executable,test],cwd=root,check=True)
 
 

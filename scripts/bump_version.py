@@ -1,5 +1,6 @@
 """Prepare reviewed notes, update the TOC, and tag a local release."""
 import argparse
+import json
 import re
 import subprocess
 from pathlib import Path
@@ -29,6 +30,23 @@ def plan(bump, channel, reuse=False):
     return version, toc.replace("## Version: " + previous + "\n","## Version: " + version + "\n"), log
 
 
+def render_notes(log):
+    """Embed published changelog entries for the in-game reader."""
+    lines = ["-- Generated from CHANGELOG.md by scripts/bump_version.py.", "local _, H = ...", "H.releaseNotes = {"]
+    for match in re.finditer(r"^## (\d+\.\d+\.\d+(?:-(?:alpha|beta)\.\d+)?)\s*\n(.*?)(?=^## |\Z)", log, re.M | re.S):
+        version, body = match.groups()
+        bullets = re.split(r"^- ", body.strip(), flags=re.M)[1:]
+        if not bullets:
+            continue
+        lines.append('    {version="' + version + '", entries={')
+        for bullet in bullets:
+            text = " ".join(bullet.split())
+            text = re.sub(r"\[([^]]+)\]\([^)]+\)", r"\1", text).replace("`", "")
+            lines.append("        " + json.dumps(text, ensure_ascii=False) + ",")
+        lines.append("    }},")
+    return "\n".join([*lines, "}", ""])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("bump", choices=("major","minor","patch"))
@@ -40,5 +58,6 @@ if __name__ == "__main__":
         raise SystemExit("Release tag already exists.")
     Path("chocolatebars.toc").write_text(toc)
     Path("CHANGELOG.md").write_text(log)
-    subprocess.run(["git","commit","-m","Release ChocolateBars "+version,"--","chocolatebars.toc","CHANGELOG.md"],check=True)
+    Path("ReleaseNotesData.lua").write_text(render_notes(log))
+    subprocess.run(["git","commit","-m","Release ChocolateBars "+version,"--","chocolatebars.toc","CHANGELOG.md","ReleaseNotesData.lua"],check=True)
     subprocess.run(["git","tag","-a","v"+version,"-m","ChocolateBars "+version],check=True)

@@ -38,7 +38,7 @@ local function checks()
 end
 
 local restrictionNames={"Combat","Encounter","ChallengeMode","PvPMatch","Map"}
-local function restricted()
+function H.isUIRestricted()
     if InCombatLockdown() then return true end
     local types=Enum and Enum.AddOnRestrictionType
     if types and C_RestrictedActions and C_RestrictedActions.GetAddOnRestrictionState then
@@ -65,5 +65,5 @@ H.debug=lib.NewDebugController({
     limits={maxLines=180,maxChars=18000},
     print=function(text) DEFAULT_CHAT_FRAME:AddMessage(text) end,
     reload=ReloadUI,
-    ui={parent=UIParent,createFrame=CreateFrame,restricted=restricted,canMutate=lib.CanMutateOwnedRegion},
+    ui={parent=UIParent,createFrame=CreateFrame,restricted=H.isUIRestricted,canMutate=lib.CanMutateOwnedRegion},
 })

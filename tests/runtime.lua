@@ -54,6 +54,11 @@ function methods:SetClipsChildren(v) self.clipsChildren=v end
 function methods:SetFrameLevel(v) self.level=v end
 function methods:GetText() return self.text end
 function methods:SetText(v) self.text=v end
+function methods:GetStringHeight() return math.ceil(#(self.text or "")/60)*16 end
+function methods:SetScrollChild(child) self.scrollChild=child end
+function methods:SetVerticalScroll(value) self.scrollOffset=value end
+function methods:SetSpacing(value) self.spacing=value end
+function methods:SetMovable(value) self.movable=value end
 function methods:SetTexture(v) self.tex=v end
 function methods:IsObjectLoaded() return not self.loading end
 function methods:SetBlendMode(v) self.blendMode=v end

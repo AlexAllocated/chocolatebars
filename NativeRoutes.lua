@@ -214,8 +214,8 @@ function H.clearNativeRoutes()
     end
 end
 function H.routeKey(index,b)
-    local temp=(b.action or b.stances) and H.specialIndex(b.key,b.temporarySlot)
-    local base=heldCommand(b.action)
+    local temp=(b.action or b.stances) and H.specialIndex(b.temporaryKey or b.key,b.temporarySlot)
+    local base=heldCommand(b.action) or b.inheritedMove
     local forms={}
     for slot,id in pairs(H.stanceBySlot) do
         if b.stances and b.stances[id]~=nil then forms[#forms+1]={slot=slot,command=heldCommand(b.stances[id])} end

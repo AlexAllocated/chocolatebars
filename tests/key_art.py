@@ -12,8 +12,8 @@ from wrapper_outline import PEPPERMINT_FREQUENCY, keyboard_lip, keyboard_paper_e
 layouts = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft", "right": "TypingKeysRight", "tartarus": "TartarusV2"}
 source = """
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 assert(loadfile("Layouts.lua"))("chocolatebars",H)
+assert(loadfile("scripts/legacy_tartarus.lua"))("chocolatebars",H)
 assert(loadfile("Palettes.lua"))("chocolatebars",H)
 for id,layout in pairs(H.layouts) do
     print("layout",id,layout.width,layout.height)
@@ -24,8 +24,6 @@ for id,layout in pairs(H.layouts) do
         end
     end
 end
-local pad=H.layouts.tartarus
-print("layout","palm",pad.width,pad.height+pad.palmHeight)
 for _,palette in ipairs(H.ui.themeOrder) do
     print("wrapper",palette.artwork,palette.bare,unpack(palette.wrapperInk))
     if palette.plainPrint then
@@ -284,24 +282,22 @@ def check_wrapper_stamps(flavors,dimensions,inks,wrap_widths):
         colors=stamp.getcolors(stamp.width*stamp.height)
         solid=[rgb[:3] for count,rgb in colors if count>=40 and rgb[3]==255]
         assert len(solid)>=5 and sum(max(rgb)-min(rgb)>=50 for rgb in solid)>=3,(flavor,"missing color plates")
-        for layout in ("ansi","left","right","palm"):
-            palm=layout=="palm"
+        for layout in ("ansi","left","right"):
             w,h=dimensions[layout]
-            file="TartarusPalm" if palm else layouts[layout]
-            cx,cy,side=(3.04,6.70,.90) if palm else (.62,h-.621,1.1)
+            file=layouts[layout]
+            cx,cy,side=.62,h-.621,1.1
             pixels=round(side*36)
             with Image.open(ROOT/"Media"/(flavor+file+".tga")) as body:
                 box=tuple(round(n*f) for n,f in zip((cx-side/2,cy-side/2,cx+side/2,cy+side/2),(body.width/w,body.height/h)*2))
                 paper=body.convert("RGBA").crop(box).resize((pixels,pixels),Image.Resampling.LANCZOS)
             papers=[paper]
-            if not palm:
-                width=wrap_widths[layout]
-                with Image.open(ROOT/"Media"/(flavor+file+"Ends.tga")) as atlas:
-                    cw,ch=atlas.width//2,atlas.height//2
-                    cx,cy=width-.62,.621
-                    box=(round(cw*(cx-side/2-w/2)/(width-w/2)),ch+round(ch*(cy-side/2)/h),
-                         round(cw*(cx+side/2-w/2)/(width-w/2)),ch+round(ch*(cy+side/2)/h))
-                    papers.append(atlas.crop(box).resize((pixels,pixels),Image.Resampling.LANCZOS))
+            width=wrap_widths[layout]
+            with Image.open(ROOT/"Media"/(flavor+file+"Ends.tga")) as atlas:
+                cw,ch=atlas.width//2,atlas.height//2
+                cx,cy=width-.62,.621
+                box=(round(cw*(cx-side/2-w/2)/(width-w/2)),ch+round(ch*(cy-side/2)/h),
+                     round(cw*(cx+side/2-w/2)/(width-w/2)),ch+round(ch*(cy+side/2)/h))
+                papers.append(atlas.crop(box).resize((pixels,pixels),Image.Resampling.LANCZOS))
             imprint=stamp.resize(paper.size,Image.Resampling.LANCZOS)
             for paper in papers:
                 printed=Image.alpha_composite(paper,imprint)

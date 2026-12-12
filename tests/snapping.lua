@@ -1,6 +1,5 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
@@ -222,10 +221,10 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
     assert(a.barScale==1 and b.barScale==1 and a.wrappedRight==(id=="right"))
     assert(a.headerPaper:IsShown() and a.arrange.seal:IsShown())
     assert(a.title:GetText()=="Base" and b.title:GetText()==shiftName)
-    assert(a.headerPaper.texCoord[3]==(id=="tartarus" and .25 or 0))
-    assert(a.tornLeft==(id=="right") and a.tornRight==(id~="right"))
+    assert(a.headerPaper.texCoord[3]==0)
+    assert(a.tornLeft==(id=="right") and a.tornRight==(id~="right" and not a.thumbNeighbor))
     if id=="tartarus" then
-        assert(a.rightFlap.texCoord[3]==.75)
+        assert(not a.rightFlap:IsShown() and a.headerPaper.tex:match("WrapperHeaderEnds$") and a.rollBody:IsShown())
     else
         assert(a.rollLeft:IsShown() and a.rollRight:IsShown())
         assert(a.rollLeft.texCoord[3]==(a.wrappedLeft and 0 or .5))
@@ -271,13 +270,12 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
         assert(#a.layout.keys==#a.tiles or not a.tiles[#a.layout.keys+1]:IsShown())
     end
     drag(b,a.barX+36*a.layout.dockPitch,a.barY); release(b)
-    assert(b.dockParent==a and not b.wrappedLeft and a.endRight:IsShown())
+    assert(b.dockParent==a and not b.wrappedLeft)
+    assert(a.endRight:IsShown()==(id~="tartarus"))
     H.removeWidget(bars(),2); assert(H.apply() and not a.rightBar)
     if id=="tartarus" then
-        a.settings.wrapSide="both"; H.db.palm=true; assert(H.apply())
-        assert(a.topHem:IsShown() and a.bottomHem.tex:match("TartarusPalmHems$"))
-        H.db.palm=false; assert(H.apply())
-        assert(a.bottomHem:IsShown() and a.bottomHem.tex:match("TartarusV2Ends$"))
+        a.settings.wrapSide="both"; assert(H.apply())
+        assert(a.headerPaper:IsShown() and a.shell:IsShown() and a.rightShell:IsShown())
     end
 end
 print("Passed both snap directions, three-bar chains, scale matching, default size, hems, wrapper overrides, undo, removal, Alt bypass, combat, profiles and reload on all devices.")

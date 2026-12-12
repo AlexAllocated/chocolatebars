@@ -239,7 +239,7 @@ function H.rebind(layout,inputs,records,enabled,plan)
             SetOverrideBinding(H.bindingOwner,false,binding.key,binding.move)
         else
             local input=inputs[binding.id]
-            local wheel=input=="MOUSEWHEELUP" or input=="MOUSEWHEELDOWN"
+            local wheel=input=="MOUSEWHEELUP" or input=="MOUSEWHEELDOWN" or binding.id=="WU" or binding.id=="WD"
             if binding.action or binding.stances or wheel then
                 active = active + 1
                 b = target(active)

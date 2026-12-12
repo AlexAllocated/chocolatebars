@@ -4,11 +4,11 @@ local H={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
-assert(table.concat(H.layoutOrder,",")=="ansi,left,right")
-assert(not H.layouts.tartarus and not H.familyLayouts.tartarus)
+assert(table.concat(H.layoutOrder,",")=="ansi,left,right,tartarus")
+assert(H.layouts.tartarus==H.familyLayouts.tartarus and #H.layouts.tartarus.keys==32)
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.db.layout=="ansi" and H.live.layout==H.layouts.ansi and H.boundCount==0)
-assert(not H.db.inputs.tartarus and not H.db.views.tartarus)
+assert(not next(H.db.inputs.tartarus) and H.db.views.tartarus)
 local base=next(H.editMode.handles)
 local function checkBottomCenter()
     local root=base.root
@@ -39,17 +39,17 @@ local function choose(button,id)
             if H.layoutOrder[seen]==id then option=row end
         end
     end
-    assert(seen==3 and option)
+    assert(seen==4 and option)
     click(option)
     assert(H.db.layout==id and H.live.layout==H.layouts[id])
 end
 click(E.widgetTab); choose(E.device,"left"); checkBottomCenter()
 click(E.generalTab)
-assert(not E.palm)
+assert(E.palm==nil)
 click(E.widgetTab); choose(E.device,"right"); checkBottomCenter()
 -- Each wrapped right cuff continues the stripe phase of its keyboard.
 H.selectTheme("peppermintbark")
-for _,id in ipairs(H.layoutOrder) do
+for _,id in ipairs({"ansi","left","right"}) do
     H.db.layout=id
     H.viewSettings(id).widgets[1].wrapSide="both"
     assert(H.apply())
@@ -62,10 +62,10 @@ for _,id in ipairs(H.layoutOrder) do
     end
 end
 for _,f in ipairs(env.frames) do
-    if type(f.tex)=="string" then assert(not f.tex:find("Tartarus",1,true)) end
+    if type(f.tex)=="string" then assert(not f.tex:find("Sampler",1,true)) end
 end
 
--- A keypad-only override must never take ownership of an input on upgrade.
+-- A saved keypad restores its own actions and releases them on the keyboards.
 local padInputs={K1="F9",WU="MOUSEWHEELUP"}
 local padActions={K1={{kind="spell",id=812}}}
 local positions={Raid={["tartarus:1"]={x=.42,y=.62,scale=.85}}}
@@ -74,17 +74,17 @@ local account={version=1,layout="tartarus",palm=true,mode="fixed",positions=posi
 local char={version=1,assignments={keyboard={F={{kind="spell",id=810}}},tartarus=padActions},
     scopes={["spec:99"]={tartarus=CopyTable(padActions)}}}
 assert(H.openDB(account,char) and H.apply())
-assert(account.layout=="ansi" and H.live.layout==H.layouts.ansi)
-assert(env.overrides.F and not env.overrides.F9 and not env.overrides.MOUSEWHEELUP)
+assert(account.layout=="tartarus" and H.live.layout==H.layouts.tartarus)
+assert(not env.overrides.F and env.overrides["1"] and not env.overrides.F9 and not env.overrides.MOUSEWHEELUP)
 assert(account.inputs.tartarus==padInputs and char.assignments.tartarus==padActions)
 assert(char.scopes["spec:99"].tartarus.K1[1].id==812)
-assert(account.artwork==false and account.palm and account.positions==positions)
+assert(account.artwork==false and account.palm==nil and account.positions==positions)
 local savedBars=account.views.tartarus
 assert(savedBars.widgets[1].scale==.85 and savedBars.widgets[2].scale==.72)
 for _,id in ipairs(H.layoutOrder) do
     account.layout=id
     assert(H.openDB(account,char) and H.apply())
-    assert(account.layout==id and account.views.tartarus==savedBars and account.inputs.tartarus.K1=="F9")
-    assert(not env.overrides.F9)
+    assert(account.layout==id and account.views.tartarus==savedBars and not next(account.inputs.tartarus))
+    assert((env.overrides["1"]~=nil)==(id=="tartarus"))
 end
-print("Passed keyboard-only installation, bottom-center placement, both device menus, layout switching and saved keypad migration.")
+print("Passed keyboard and Tartarus installation, bottom-center placement, both device menus, layout switching and saved keypad migration.")

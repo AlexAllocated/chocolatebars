@@ -36,10 +36,12 @@ H.openEditor("F",1)
 local E=H.editor
 local function click(button) button.scripts.OnClick(button) end
 click(E.generalTab)
-local slider
+local slider,matteSlider
 for _,region in ipairs(env.all) do
+    if region.kind=="Slider" and region.helpTitle=="Matte intensity" then matteSlider=region end
     if region.kind=="Slider" and region.helpTitle=="Inactive bar opacity" then slider=region end
 end
+assert(matteSlider and not matteSlider:IsEnabled() and matteSlider.value==.67)
 assert(slider and slider:IsEnabled() and slider.value==.35)
 local function check(v,active,peeling)
     local matte=cues.matte and not active and not peeling
@@ -47,10 +49,10 @@ local function check(v,active,peeling)
     assert(v.activeCaption==active and v.matte==matte)
     assert(v.root:GetAlpha()==(peeling and 1 or v.settings.opacity))
     for _,name in ipairs({"shell","cutLeft","endRight","headerPaper","leftFlap","rightFlap"}) do
-        assert(v[name].desaturation==(matte and .67 or 0) and v[name]:GetAlpha()==alpha)
+        assert(v[name].desaturation==(matte and H.db.matteIntensity or 0) and v[name]:GetAlpha()==alpha)
     end
-    assert(v.foilTab:IsShown()==(cues.foil and active))
-    assert(v.printMark:IsShown()==cues.print and v.underline:IsShown()==(cues.print and active))
+    assert(v.foilTab:IsShown()==(cues.foil and active and not peeling))
+    assert(v.printMark:IsShown()==(cues.print and not peeling) and v.underline:IsShown()==(cues.print and active and not peeling))
     if not cues.foil and not cues.print then
         for _,region in ipairs(env.all) do
             if region:GetParent()==v.header and region.kind=="Texture" and region:IsShown() then
@@ -58,7 +60,7 @@ local function check(v,active,peeling)
             end
         end
     end
-    if cues.print then
+    if cues.print and not peeling then
         assert(v.printMark.texCoord[1]==(active and .5 or .75))
         assert(v.underline:GetWidth()>0)
         if active and cues.foil then
@@ -89,6 +91,7 @@ for _,wrapped in ipairs({true,false}) do
                 if cues[id]~=on then click(E.inactiveCues[id]) end
                 assert(cues[id]==on)
             end
+            assert(matteSlider:IsEnabled()==cues.matte)
             assert(slider:IsEnabled()==cues.fade and H.db.inactive==.35)
             for mods=0,7 do
                 hold(mods)
@@ -103,6 +106,14 @@ hold(0); H.selectLayerTheme(2,"espresso")
 check(base,true,false); check(shift,false,false)
 local cap=shift.tiles[1].cap
 assert(cap:IsShown() and cap.tint[1]==H.ui.paletteFor(cap).matteHardware[1])
+for _,strength in ipairs({0,.34,.67,1,.42}) do
+    matteSlider:SetValue(strength)
+    check(base,true,false); check(shift,false,false)
+    assert(H.live.matteIntensity==strength and math.abs(cap.tint[1]-(1-.16/.67*strength))<.00001)
+    assert(base.tiles[1].cap.desaturation==0 and shift.tiles[1].pressedCap.desaturation==strength)
+end
+click(E.inactiveCues.matte); assert(not matteSlider:IsEnabled() and matteSlider.value==.42 and cap.desaturation==0)
+click(E.inactiveCues.matte); assert(cap.desaturation==.42 and matteSlider:IsEnabled())
 slider:SetValue(.6); check(shift,false,false)
 click(E.inactiveCues.fade); assert(not slider:IsEnabled() and slider.value==.6)
 check(shift,false,false)
@@ -118,7 +129,9 @@ hold(0); H.setHUDPeeling(false); check(base,true,false); check(shift,false,false
 -- Both clients can restore even textures that expose only the boolean desaturation API.
 cap.SetDesaturation=false
 hold(1); assert(cap.desaturation==0)
-hold(0); assert(cap.desaturation==1)
+hold(0); assert(cap.desaturation==0)
+matteSlider:SetValue(.75); assert(cap.desaturation==1)
+matteSlider:SetValue(.42); assert(cap.desaturation==0)
 cap.SetDesaturation=nil
 -- Taking the last layer off a bar keeps its configuration and hides its HUD.
 -- The remaining bar follows every chord without showing any selected cue.
@@ -142,9 +155,11 @@ check(base,true,false); check(shift,false,false)
 click(E.inactiveCues.matte); click(E.inactiveCues.print)
 local restored=H.openDB(CopyTable(H.db),CopyTable(H.char))
 for _,id in ipairs(H.inactiveCueOrder) do assert(restored.inactiveCues[id]==cues[id]) end
-assert(restored.inactive==.6 and not restored.inactiveCues.matte and restored.inactiveCues.foil)
+assert(restored.matteIntensity==.42 and restored.inactive==.6 and not restored.inactiveCues.matte and restored.inactiveCues.foil)
 local fresh=H.openDB({}, {})
-assert(fresh.inactive==.8 and fresh.inactiveCues.fade and fresh.inactiveCues.foil)
+assert(H.openDB({matteIntensity=2},{}).matteIntensity==1 and H.openDB({matteIntensity=-1},{}).matteIntensity==0)
+assert(H.openDB({matteIntensity="invalid"},{}).matteIntensity==.67)
+assert(fresh.matteIntensity==.67 and fresh.inactive==.8 and fresh.inactiveCues.fade and fresh.inactiveCues.foil)
 assert(not fresh.inactiveCues.matte and not fresh.inactiveCues.print)
 local optedOut=H.openDB({inactiveCues={matte=true,foil=false,fade=false}},{}).inactiveCues
 assert(optedOut.matte and not optedOut.foil and not optedOut.fade)

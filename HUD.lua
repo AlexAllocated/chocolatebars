@@ -17,7 +17,7 @@ function H.watchCooldownNumbers()
 end
 local rangeTiles = {}
 local media = ui.media
-local artFiles={tartarus="TartarusV2",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
+local artFiles={tartarus="Sampler",ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight"}
 local function texture(parent,layer,role)
     local t = parent:CreateTexture(nil,layer)
     t:SetAllPoints()
@@ -92,9 +92,6 @@ function H.makeTile(parent,secure)
         region:AddMaskTexture(b.actionMask)
     end
     b.legend = font(legend,11,"CENTER",0,1)
-    b.legendPlate=legend:CreateTexture(nil,"BACKGROUND")
-    b.legendPlate:SetPoint("CENTER")
-    ui.paint(b.legendPlate,"SetColorTexture","plate")
     b.count = font(legend,11,"BOTTOMRIGHT",-2,2)
     b.symbol = font(legend,12,"CENTER",0,2)
     local hover=face:CreateTexture(nil,"BORDER",nil,-1)
@@ -150,7 +147,7 @@ local function fitActionFace(b)
     local glyphSize=b.directionGlyph and side or side*shape.glyphScale
     local glyphY=b.directionGlyph and 0 or side*shape.glyphY
     b.arrow:SetSize(glyphSize,glyphSize)
-    b.arrow:SetPoint("CENTER",b.icon,"CENTER",b.arrowOffsetX,glyphY+b.arrowOffsetY)
+    b.arrow:SetPoint("CENTER",b.icon,"CENTER",0,glyphY)
 end
 
 function H.setKeyDepressed(tile,down)
@@ -190,42 +187,37 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     end
     b.legendSize=math.max(8,math.min(11,k.h*size*.45))
     b.hotkeySize=math.max(7,math.min(9,math.floor(k.h*size*.32+.5)))
-    local cap=k.id:match("^PAD") and "PadKey" or (k.id=="WU" or k.id=="WC" or k.id=="WD") and "Roller" or "Keycap"
+    local cap=(k.id=="WU" or k.id=="WC" or k.id=="WD") and "SamplerWafer" or "Keycap"
     b.band=ui.keyBand(k.id)
     ui.paint(b.symbol,"SetTextColor",b.band and "lightKeySecondary" or "keySecondary")
     ui.setHardwareTexture(b.cap,cap,"keycaps",b.band)
+    b.wheel=cap=="SamplerWafer"
+    if b.wheel then b.legendSize=math.max(8,math.min(12,math.floor(size*.26))) end
     b.keyTravel=math.min(k.w,k.h)*size*.068
     local pressed=b.pressedCap
     pressed:ClearAllPoints()
     if b.baked then
         local layout=H.layouts[H.db.layout]
-        -- The angled Tartarus thumb key projects outside its rectangular hit area.
-        local pad=k.id=="K20" and .15 or 0
+        local atlasX=k.atlasX or k.x
+        local pad=0
         pressed:SetPoint("TOPLEFT",b,"TOPLEFT",0,pad*size)
         pressed:SetPoint("BOTTOMRIGHT",b,"BOTTOMRIGHT",0,-pad*size)
         ui.setHardwareTexture(pressed,artFiles[H.db.layout].."Down")
-        pressed:SetTexCoord(k.x/layout.width,(k.x+k.w)/layout.width,
+        pressed:SetTexCoord(atlasX/layout.width,(atlasX+k.w)/layout.width,
             (k.y-pad)/layout.height,(k.y+k.h+pad)/layout.height)
     else
         pressed:SetAllPoints(b)
         ui.setHardwareTexture(pressed,cap.."Down","keycaps",b.band)
         pressed:SetTexCoord(0,1,0,1)
     end
-    local short={BACKSPACE="Bksp",PRINTSCREEN="Prt",SCROLLLOCK="Scr",PAGEUP="PgU",PAGEDOWN="PgD",NUMPADENTER="Ent",WC="Mid",WU="Up",WD="Dn"}
+    local short={BACKSPACE="Bksp",PRINTSCREEN="Prt",SCROLLLOCK="Scr",PAGEUP="PgU",PAGEDOWN="PgD",NUMPADENTER="Ent"}
     short.PAUSE="Pau"; short.HOME="Hm"
     b.keyLabel=size<33 and short[k.id] or nil
     b.keyLabel=b.keyLabel or k.label
     b.legend:SetText(b.keyLabel)
-    b.legendPlate:SetSize(math.min(k.w*size-4,5+#b.keyLabel*6),13)
     local directions={PADN=0,PADNE=1,PADE=2,PADSE=3,PADS=4,PADSW=5,PADW=6,PADNW=7,UP=0,RIGHT=2,DOWN=4,LEFT=6}
     b.dir=directions[k.id]
-    local shift=k.id:match("^PAD") and size*.19 or 0
-    local angle=(b.dir or 0)*math.pi/4
-    local offsetX,offsetY=-math.sin(angle)*shift,-math.cos(angle)*shift
-    if b.arrowOffsetX~=offsetX or b.arrowOffsetY~=offsetY then b.iconExtent=nil end
-    b.arrowOffsetX,b.arrowOffsetY=offsetX,offsetY
     H.setKeyDepressed(b,b.depressed)
-    b.wheel=k.id=="WU" or k.id=="WC" or k.id=="WD"
     b.count:ClearAllPoints()
     b.count:SetPoint(b.wheel and "BOTTOMLEFT" or "BOTTOMRIGHT",b.wheel and 2 or -2,2)
     b.wide=k.w>1.8*k.h or k.h>1.8*k.w
@@ -245,10 +237,12 @@ local function updateKeyFonts(b)
     if not b.legendSize then return end
     fitActionFace(b)
     local palette=ui.paletteFor(b)
-    if b.cornerLegend then
+    if b.wheel then
+        printFont(b.legend,b.legendSize,false)
+    elseif b.cornerLegend then
         printFont(b.legend,b.hotkeySize,false,true)
     else
-        local plain=palette.plainPrint and not b.legendPlate:IsShown()
+        local plain=palette.plainPrint
         printFont(b.legend,b.legendSize+(plain and 1 or 0),plain)
     end
     printFont(b.symbol,12,palette.plainPrint)
@@ -266,9 +260,12 @@ local function tintCaps(b)
     ui.tintHardware(b.pressedCap,b.baked and material or capTint)
 end
 
-function H.styleTile(b,action,command,selected,lit,binding)
+function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
     local move=H.moves[command]
-    b.displayMove=move
+    b.displayMove,b.canReplaceMove=move,replaceMove
+    local modifier=H.modKeys[b.input or b.pressInput]
+    b.displayModifier=modifier
+    b.legend:SetText(modifier and modifier:sub(1,1)..modifier:sub(2):lower() or b.keyLabel)
     b.displayBinding=binding -- Keep the real shortcut available to the tooltip.
     if binding and H.isActionBarSlotOrPage(binding) then binding=nil end
     b.rim:SetShown((selected or lit) and not b.wide)
@@ -292,18 +289,21 @@ function H.styleTile(b,action,command,selected,lit,binding)
     b.cornerLegend=action~=nil or move~=nil or binding~=nil
     b.legend:ClearAllPoints()
     local legendRole
-    if b.cornerLegend then
+    if b.wheel then
+        -- The fixed gesture caption is outside the face, clear of action art and cooldowns.
+        b.legend:SetPoint("TOP",b,"BOTTOM",0,0)
+        b.legend:Show()
+        legendRole="hudInk"
+    elseif b.cornerLegend then
         b.legend:SetPoint("TOPRIGHT",-3,-3)
         legendRole="hotkeyInk"
     else
         b.legend:SetPoint("CENTER",0,1)
         legendRole=selected and keyAccent or (b.band and "lightKeyInk" or "keyInk")
-        if b.wheel then legendRole=selected and "hudAccent" or "hudMuted" end
     end
     ui.paint(b.legend,"SetTextColor",legendRole)
-    b.legendPlate:SetShown(b.wheel and not b.cornerLegend)
     updateKeyFonts(b)
-    b.symbol:SetText(move and not direction and move[3] or "")
+    b.symbol:SetText(move and not direction and move[3] or b.wheel and not b.cornerLegend and b.key.profileInput or "")
 end
 
 local dropActive
@@ -357,8 +357,8 @@ local function tooltip(b)
     else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or (b.displayBinding and GetBindingName(b.displayBinding)) or b.key.label) end
     if a and a.kind=="native" and b.displayBinding then ui.tooltipLine("Linked to "..GetBindingName(b.displayBinding),"hudMuted",true) end
     if a and a.kind=="macro" and (b.displaySpellID or b.displayItemID) then ui.tooltipLine(a.id,"hudMuted") end
-    local input = H.live.inputs[b.key.id] or "Unmapped"
-    local binding=b.key.label.."  /  "..input.."  /  "..H.layerName(b.displayLayer,b.displayStance)
+    local input = b.key.pair and H.keypadInputLabel(b.key) or H.live.inputs[b.key.id] or "Unmapped"
+    local binding=b.key.label.."  /  "..input.."  /  "..(b.key.fixedThumb and "Thumb" or H.layerName(b.displayLayer,b.displayStance))
     if subtext then
         -- Some clients already put the rank to the right of the spell name.
         local header=GameTooltipTextRight1
@@ -369,10 +369,10 @@ local function tooltip(b)
     if a and a.kind=="spell" and H.heldUnavailable(a.id) then
         ui.tooltipLine("Held casting needs a free slot on a Blizzard secondary action bar.","hudMuted",true)
     end
-    if b.key.pair and input=="Unmapped" then
-        ui.tooltipLine("Paired direction when the device sends both cardinals.","hudMuted",true)
+    if b.key.pair then ui.tooltipLine(H.diagonalHelp,"hudMuted",true)
+    else
+        ui.tooltipLine(b.displayModifier and ("Hold to select the "..b.legend:GetText().." layer.") or b.displayMove and (b.canReplaceMove and "Drop an ability to unbind this key from movement in WoW." or "Movement protected. Right-click to edit.") or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.","hudAccent")
     end
-    ui.tooltipLine(b.displayMove and "Movement protected. Right-click to edit." or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.","hudAccent")
     if H.arranging and a and not b.displayMove then
         ui.tooltipLine("Click to use. Drag to move. Replaced abilities go on your cursor.", "hudMuted")
     end
@@ -382,7 +382,7 @@ local function dropTooltip(target)
     local b=target:GetParent()
     local v=b.widget
     local layer=v.routes[H.layerNow()]
-    local locked=b.displayMove
+    local locked=b.displayModifier or b.displayMove and not b.canReplaceMove
     b.rim:SetShown(not locked)
     if H.isDraggingAbility() then return end
     hoveredKey=target
@@ -391,9 +391,9 @@ local function dropTooltip(target)
     local label=b.displayAction and H.actionLabel(b.displayAction)
     if subtext and label then label=label.." ("..subtext..")" end
     local hint="Drop onto "..H.ui.controlName(b.key,H.live.layout.family)
-    GameTooltip:SetText(locked and b.displayMove[2] or hint)
+    GameTooltip:SetText(b.displayModifier or (locked and b.displayMove[2]) or hint)
     if subtext and label and not locked then ui.tooltipLine(label,"hudSecondary") end
-    ui.tooltipLine(locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,"hudAccent")
+    ui.tooltipLine(b.displayModifier and "Reserved for switching layers" or locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,"hudAccent")
     if not locked and v.routes[1]==1 and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
     GameTooltip:Show()
 end
@@ -402,7 +402,7 @@ function H.refreshKeyTooltip()
     if hoveredKey.dropTarget then tooltip(hoveredKey) else dropTooltip(hoveredKey) end
 end
 function H.makeDeviceArt(deck)
-    local art={deck=deck,palm=deck:CreateTexture(nil,"BACKGROUND",nil,-2)}
+    local art={deck=deck}
     for _,name in ipairs({"shell","rightShell","cutLeft","endRight","topHem","bottomHem"}) do
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,name:find("Hem") and 0 or -1)
     end
@@ -422,8 +422,8 @@ H.wrapperHeaderHeight=.90 -- Key units above the playable device.
 local rollHeight,rollOverlap=.58,.16
 function H.deviceHeight(layout)
     -- Reserve the roll's footprint once so switching wrapper overrides in combat keeps keys stationary.
-    if layout.family=="keyboard" and H.db.artwork then return layout.height+rollHeight-rollOverlap end
-    return layout.height+(H.db.artwork and H.db.palm and layout.palmHeight or 0)
+    if H.db.artwork then return layout.height+rollHeight-rollOverlap end
+    return layout.height
 end
 local function region(tex,deck,x,y,w,h,units)
     tex:ClearAllPoints(); tex:SetPoint("TOPLEFT",deck,"TOPLEFT",x*units,-y*units)
@@ -484,19 +484,26 @@ local function styleCaption(v)
     local seam=l.seam or .30
     local left=keyboard and (v.joinLeft and seam or appearance.wrappedLeft and on and .021 or seam-.12) or .18
     local right=keyboard and (v.joinRight and seam+l.dockPitch or
-        on and appearance.wrappedRight and l.wrapWidth-.021 or seam+l.dockPitch+.12) or 5.68
+        on and appearance.wrappedRight and l.wrapWidth-.021 or seam+l.dockPitch+.12) or l.width-.06
+    if not keyboard and on then
+        left=appearance.wrappedLeft and -H.samplerCuff or 0
+        right=l.width+(appearance.wrappedRight and H.samplerCuff or 0)
+    end
     local lockX=right-(on and keyboard and appearance.wrappedRight and seam+.319 or .43)
     if on and appearance.tornRight then lockX=right-1.20 end
     local textX=math.max(left+(on and appearance.tornLeft and 1.05 or .12),seam+.14)*u
-    local foil=v.multipleBars==true and H.live.foil
-    local mark=v.multipleBars==true and H.live.printMark
+    local showFocus=v.multipleBars==true and not hudPeeling
+    local foil=showFocus and H.live.foil
+    local mark=showFocus and H.live.printMark
     v.captionFoil,v.captionMark=H.live.foil,H.live.printMark
     local cueWidth=(foil and 18 or 0)+(mark and 11 or 0)
     if cueWidth>0 then
         local paperStart=left*u+(on and appearance.tornLeft and .85*u or 2)
         textX=math.max(textX,paperStart+cueWidth)
     end
-    local room=(v.joinRight and right*u-5 or lockX*u-lock:GetWidth()/2-2-gear:GetWidth()-4)-textX
+    local hideTools=v.rightBar or v.thumbAttached
+    if v.isThumb then textX=(left+(appearance.tornLeft and .85 or .12))*u end
+    local room=(hideTools and right*u-5 or lockX*u-lock:GetWidth()/2-2-gear:GetWidth()-4)-textX
     local label=v.layerLabel or "Base"
     if v.captionMode~=on then
         v.captionMode=on
@@ -535,82 +542,143 @@ local function styleCaption(v)
         v.underline:SetWidth(width>0 and width or math.ceil(title:GetStringWidth()))
     end
     lock:SetPoint("CENTER",v.deck,"TOPLEFT",lockX*u,center+inkY)
-    lock:SetShown(not v.joinRight); gear:SetShown(not v.joinRight)
+    lock:SetShown(not hideTools); gear:SetShown(not hideTools)
     local titleInk="hudInk"
     if on then titleInk="wrapperInk"
-    elseif v.multipleBars then titleInk=active and "hudAccent" or "hudMuted" end
+    elseif showFocus then titleInk=active and "hudAccent" or "hudMuted" end
     ui.paint(title,"SetTextColor",titleInk)
 end
 
+H.refreshThumbCaption=styleCaption
+
 local function headerTears(art)
-    local leftContinues=art.joinLeft and art.leftBar and art.leftBar.wrapped
-    local rightContinues=art.joinRight and art.rightBar and art.rightBar.wrapped
+    local left,right=art.leftBar or art.refillNeighbor,art.rightBar or art.thumbNeighbor
+    local leftContinues=art.joinLeft and left and left.wrapped
+    local rightContinues=art.joinRight and right and right.wrapped
     return not (art.wrappedLeft or leftContinues),not (art.wrappedRight or rightContinues)
+end
+
+-- Both sampler atlases pack the normal and open tips into two rows.
+-- Keep the matching print coordinates for the temporary sealed area.
+local function headerUV(art,tex,left,right,top,bottom,flat)
+    -- Both atlases start the open-tip row halfway down. Each sampler row
+    -- occupies half the sheet, versus a quarter in the keyboard atlas.
+    local samplerBottom=top+2*(bottom-top)
+    tex:SetTexCoord(left,right,top,flat and samplerBottom or bottom)
+    if art.layout.family=="tartarus" then
+        tex.sealUV=tex.sealUV or {}
+        tex.sealUV[1],tex.sealUV[2],tex.sealUV[3],tex.sealUV[4]=left,right,top,samplerBottom
+    end
 end
 
 local function placeWrapperHeader(art,palette,continuous)
     local l,u=art.layout,art.units
     local on=art.showArtwork and art.wrapped
     art.paperHeader=on
-    local path=ui.media..palette.artwork.."WrapperHeaderEnds"
+    local thumb=l==H.thumbPack
+    local thumbPath=ui.media..palette.artwork.."SamplerThumbHeader.blp"
+    local path=thumb and thumbPath or ui.media..palette.artwork.."WrapperHeaderEnds"
     if art.headerPath~=path then
         art.headerPath=path
         for _,part in ipairs({art.headerPaper,art.leftFlap,art.rightFlap}) do part:SetTexture(path) end
+    end
+    if art.thumbPaper then
+        art.thumbPaper:SetShown(on and art.smoothRight)
+        art.thumbPaper:SetTexture(thumbPath)
+        art.rightFlap:SetTexture(art.smoothRight and thumbPath or path)
     end
     art.headerPaper:SetShown(on)
     local keyboard=l.family=="keyboard"
     local tornLeft,tornRight=headerTears(art)
     if continuous then tornLeft,tornRight=false,false end
     art.tornLeft,art.tornRight=tornLeft,tornRight
-    art.leftFlap:SetShown(on and keyboard and (art.wrappedLeft or tornLeft))
-    art.rightFlap:SetShown(on and (not keyboard or art.wrappedRight or tornRight))
+    art.leftFlap:SetShown(on and (art.wrappedLeft or tornLeft))
+    art.rightFlap:SetShown(on and (art.wrappedRight or tornRight))
     local top=-H.wrapperHeaderHeight
-    if on and keyboard then
-        local x=l.seam
-        local columns=art.wrappedRight and l.wrapWidth-2*x-l.bottomStagger or l.dockPitch
+    if on then
+        local x=l.seam or 0
+        local columns=keyboard and art.wrappedRight and l.wrapWidth-2*x-l.bottomStagger or l.dockPitch
+        local outerLeft=keyboard and .021 or -H.samplerCuff
+        local outerRight=keyboard and l.wrapWidth-.021 or l.width+H.samplerCuff
         local full=H.layouts.ansi
         local origin=96/1024
         local cell=(800/1024)/(full.wrapWidth-2*full.seam)
         local first=tornLeft and 1 or 0
         local last=tornRight and columns-1 or columns
-        region(art.headerPaper,art.deck,x+first,top,last-first,1,u)
-        art.headerPaper:SetTexCoord(origin+cell*first,origin+cell*last,0,.25)
+        local paperEnd=art.smoothRight and columns-H.thumbPack.width or last
+        region(art.headerPaper,art.deck,x+first,top,paperEnd-first,1,u)
+        headerUV(art,art.headerPaper,origin+cell*first,origin+cell*paperEnd,0,.25,thumb)
+        if art.smoothRight then
+            region(art.thumbPaper,art.deck,paperEnd,top,H.thumbPack.width,1,u)
+            headerUV(art,art.thumbPaper,origin,origin+cell*H.thumbPack.width,0,.25,true)
+        end
         if tornLeft then
             region(art.leftFlap,art.deck,x,top,1,1,u)
-            art.leftFlap:SetTexCoord(origin,origin+cell,.5,.75)
+            headerUV(art,art.leftFlap,origin,origin+cell,.5,.75,thumb)
         elseif art.wrappedLeft then
-            region(art.leftFlap,art.deck,.021,top,x-.021,1,u)
-            art.leftFlap:SetTexCoord(0,origin,0,.25)
+            region(art.leftFlap,art.deck,outerLeft,top,x-outerLeft,1,u)
+            headerUV(art,art.leftFlap,0,origin,0,.25,thumb)
         end
         if tornRight then
             region(art.rightFlap,art.deck,x+last,top,1,1,u)
-            art.rightFlap:SetTexCoord(origin+cell*last,origin+cell*columns,.5,.75)
+            -- The torn keyboard atlas has a complete upward tear at column five.
+            -- Refills and thumbs can have fractional widths, so sample that tip explicitly.
+            local tip=keyboard and columns or 5
+            headerUV(art,art.rightFlap,origin+cell*(tip-1),origin+cell*tip,.5,.75,thumb or art.smoothRight)
         elseif art.wrappedRight then
-            region(art.rightFlap,art.deck,x+columns,top,l.wrapWidth-.021-x-columns,1,u)
-            if palette.id=="peppermintbark" and art.layoutID~="ansi" then
+            region(art.rightFlap,art.deck,x+columns,top,outerRight-x-columns,1,u)
+            if keyboard and palette.id=="peppermintbark" and art.layoutID~="ansi" then
                 local leftHand=art.layoutID=="left"
-                art.rightFlap:SetTexCoord(leftHand and 0 or 896/1024,leftHand and origin or 1,.5,.75)
+                headerUV(art,art.rightFlap,leftHand and 0 or 896/1024,leftHand and origin or 1,.5,.75,thumb or art.smoothRight)
             else
-                art.rightFlap:SetTexCoord(896/1024,1,0,.25)
+                headerUV(art,art.rightFlap,896/1024,1,0,.25,thumb or art.smoothRight)
             end
         end
-    elseif on then
-        -- The two ends of the sloping keypad roof can tear independently.
-        local half=l.width/2
-        region(art.headerPaper,art.deck,0,top,half,1.68,u)
-        region(art.rightFlap,art.deck,half,top,half,1.68,u)
-        local leftRow=tornLeft and .75 or .25
-        local rightRow=tornRight and .75 or .25
-        art.headerPaper:SetTexCoord(0,.5,leftRow,leftRow+.25)
-        art.rightFlap:SetTexCoord(.5,1,rightRow,rightRow+.25)
     end
     if art.header then styleCaption(art) end
+end
+
+-- The base of the printed title band crosses the top of the deck. Cover its
+-- baked foil and molding until the moving fold actually reaches that height.
+function H.setSamplerHeaderSeal(art,depth,flavor)
+    local parts=art.sealParts
+    if depth<=0 or not art.paperHeader then
+        if art.headerSealed then
+            for _,seal in pairs(parts) do seal:Hide() end
+            art.headerSealed=nil
+        end
+        return
+    end
+    if not parts then parts={}; art.sealParts=parts end
+    art.headerSealed=true
+    for _,original in ipairs({art.headerPaper,art.leftFlap,art.rightFlap,art.thumbPaper}) do
+        local seal=parts[original]
+        if original:IsShown() then
+            if not seal then
+                seal=original:GetParent():CreateTexture(nil,"BACKGROUND",nil,2)
+                if seal.SetSnapToPixelGrid then
+                    seal:SetSnapToPixelGrid(false); seal:SetTexelSnappingBias(0)
+                end
+                parts[original]=seal
+            end
+            if seal.flavor~=flavor then
+                seal:SetTexture(media..flavor.."SamplerHeaderSeal.blp"); seal.flavor=flavor
+            end
+            local uv=original.sealUV
+            local height=original:GetHeight()
+            seal:SetPoint("TOPLEFT",original,"TOPLEFT",0,-(1-depth)*height)
+            seal:SetSize(original:GetWidth(),depth*height)
+            local span=uv[4]-uv[3]
+            seal:SetTexCoord(uv[1],uv[2],uv[4]-span*depth,uv[4])
+            seal:Show()
+        elseif seal then seal:Hide() end
+    end
 end
 
 local function placeHems(art)
     local l=art.layout
     local width=l.wrapWidth
-    local height=l.height+(art.hemPalm and l.palmHeight or 0)
+    local height=l.height
     for row,tex in ipairs({art.topHem,art.bottomHem}) do
         local bottom=row==2
         local start,finish=0,width
@@ -624,13 +692,32 @@ local function placeHems(art)
             -- runs continuously across the joined, staggered chocolate.
             u1,u2=.6,.605
         end
-        region(tex,art.deck,start,bottom and height/2 or 0,finish-start,height/2,art.units)
-        if art.hemPalm then tex:SetTexCoord(0,1,bottom and .5 or 0,bottom and 1 or .5)
-        else tex:SetTexCoord(u1,u2,bottom and .75 or .5,bottom and 1 or .75) end
+        if l.family=="tartarus" then
+            start=art.wrappedLeft and -H.samplerCuff or 0
+            finish=l.width+(art.wrappedRight and H.samplerCuff or 0)
+            region(tex,art.deck,start,bottom and height-.065 or 0,finish-start,.065,art.units)
+            tex:SetTexCoord(0,1,bottom and .98 or 0,bottom and 1 or .02)
+        else
+            region(tex,art.deck,start,bottom and height/2 or 0,finish-start,height/2,art.units)
+            tex:SetTexCoord(u1,u2,bottom and .75 or .5,bottom and 1 or .75)
+        end
     end
 end
+function H.samplerLip(kind,right,y)
+    if kind=="J" then return 0 end
+    local t=right and 1-y or y
+    if kind=="O" then return (.055+.32*t+.05*math.sin(53*t)+.027*math.sin(103*t)) end
+    local thickness=.40+.43*t+.034*math.sin(t*57)+.018*math.sin(t*181)
+    return -(1-thickness)*H.samplerCuff
+end
+
 function H.foilSpan(art,continuousOnly)
     local layout=art.layout
+    if layout.family=="tartarus" then
+        local left=art.wrappedLeft and "W" or art.tornLeft and "O" or "J"
+        local right=art.wrappedRight and "W" or art.tornRight and "O" or "J"
+        return H.samplerLip(left,false,1),layout.width-H.samplerLip(right,true,1)
+    end
     local seam=layout.seam+layout.bottomStagger
     local last=layout.keys[#layout.keys]
     local joinedLeft=art.joinLeft and (not continuousOnly or not art.tornLeft)
@@ -642,14 +729,19 @@ end
 
 local function placeFoilRoll(art)
     local l=art.layout
-    local visible=art.showArtwork and art.wrapped and l.family=="keyboard"
+    local visible=art.showArtwork and art.wrapped
     art.rollBody:SetShown(visible)
     local leftCap=art.wrappedLeft or art.tornLeft
     local rightCap=art.wrappedRight or art.tornRight
     art.rollLeft:SetShown(visible and leftCap); art.rollRight:SetShown(visible and rightCap)
     if not visible then return end
     local geometry=H.peelGeometry(art)
-    if geometry and art.foilGeometry~=geometry then
+    if l.family=="tartarus" then
+        if art.foilGeometry~="Sampler" then
+            art.foilGeometry="Sampler"
+            for _,texture in ipairs({art.rollLeft,art.rollBody,art.rollRight}) do texture:SetTexture(media.."FoilRollEnds") end
+        end
+    elseif geometry and art.foilGeometry~=geometry then
         art.foilGeometry=geometry
         local path=media.."PeelRest"..geometry
         art.rollLeft:SetTexture(path); art.rollBody:SetTexture(path); art.rollRight:SetTexture(path)
@@ -668,32 +760,72 @@ local function placeFoilRoll(art)
 end
 
 local function showWrapperStamps(art,left,right)
-    local keyboard=art.layout.family=="keyboard"
-    local sameFlavor=keyboard and left.wrappedLeft and right.wrappedRight
+    local sameFlavor=left.wrappedLeft and right.wrappedRight
         and ui.paletteFor(left.deck)==ui.paletteFor(right.deck)
     -- A continuous wrapper prints each exposed flavor once. When the two
     -- ends match, keep the mark on the keyboard's usual wrapping side.
     local preferRight=art.layoutID=="right"
-    art.leftStamp:SetShown(art.showArtwork and art.wrappedLeft and (keyboard or art.hemPalm)
+    art.leftStamp:SetShown(art.showArtwork and art.wrappedLeft
         and not (sameFlavor and preferRight))
-    art.rightStamp:SetShown(art.showArtwork and art.wrappedRight and keyboard
+    art.rightStamp:SetShown(art.showArtwork and art.wrappedRight
         and not (sameFlavor and not preferRight))
+end
+
+local function samplerCuffs(art,left,right,palette)
+    local w,h,u=art.layout.width,art.layout.height,art.units
+    local file=media..palette.artwork.."SamplerEnds.blp"
+    for _,piece in ipairs({left,right}) do piece:SetTexture(file) end
+    local thumb=art.layout==H.thumbPack
+    local a,b=H.samplerInset[1],H.samplerInset[2]
+    local insetLeft,insetRight=thumb and .075 or a,(thumb or art.smoothRight) and .075 or b
+    local leftSize,rightSize=H.samplerCuff+insetLeft,H.samplerCuff+insetRight
+    region(left,art.leftAnchor or art.deck,-H.samplerCuff,0,leftSize,h,u)
+    region(right,art.rightAnchor or art.deck,w-insetRight,0,rightSize,h,u)
+    left:SetTexCoord(0,.5*leftSize/(H.samplerCuff+a),0,.5)
+    if thumb or art.smoothRight then
+        right:SetTexture(media..palette.artwork.."SamplerThumbEnd.blp")
+        right:SetTexCoord(1-rightSize/(H.samplerCuff+b),1,0,1)
+    else
+        right:SetTexCoord(1-.5*rightSize/(H.samplerCuff+b),1,0,.5)
+    end
+    left:SetShown(art.showArtwork and art.wrappedLeft)
+    right:SetShown(art.showArtwork and art.wrappedRight)
+    local size=.76
+    region(art.leftStamp,art.leftAnchor or art.deck,-H.samplerCuff+.025,h-size-.14,size,size,u)
+    region(art.rightStamp,art.rightAnchor or art.deck,w+H.samplerCuff-size-.025,.14,size,size,u)
+    return art.wrappedLeft and insetLeft or 0,art.wrappedRight and insetRight or 0
 end
 
 function H.paintBarEnds(art,palette)
     placeWrapperHeader(art,palette)
     placeFoilRoll(art)
-    local name=ui.media..palette.artwork..artFiles[art.layoutID].."Ends"
+    local sampler=art.layoutID=="tartarus"
+    local name=ui.media..palette.artwork..artFiles[art.layoutID].."Ends"..(sampler and ".blp" or "")
     if art.endPath~=name then
         art.endPath=name
         art.cutLeft:SetTexture(name); art.endRight:SetTexture(name)
+        art.topHem:SetTexture(name); art.bottomHem:SetTexture(name)
         local stamp=ui.media..palette.artwork.."WrapperStamp"
         art.leftStamp:SetTexture(stamp); art.rightStamp:SetTexture(stamp)
     end
-    local hem=art.hemPalm and (ui.media..palette.artwork.."TartarusPalmHems") or name
-    if art.hemPath~=hem then
-        art.hemPath=hem
-        art.topHem:SetTexture(hem); art.bottomHem:SetTexture(hem)
+
+    if sampler then
+        local complete=H.layouts.tartarus
+        local x,w=art.layout.atlasOffset,art.layout.width
+        local left,right=samplerCuffs(art,art.cutLeft,art.endRight,palette)
+        local half,h=w/2,art.layout.height
+        region(art.shell,art.deck,left,0,half-left,h,art.units)
+        region(art.rightShell,art.deck,half,0,half-right,h,art.units)
+        art.shell:SetTexCoord((x+left)/complete.width,(x+half)/complete.width,0,1)
+        art.rightShell:SetTexCoord((x+half)/complete.width,(x+w-right)/complete.width,0,1)
+        art.shell:SetShown(art.showArtwork); art.rightShell:SetShown(art.showArtwork)
+        for _,hem in ipairs({art.topHem,art.bottomHem}) do
+            hem:SetTexture(media..palette.artwork.."SamplerStock.blp")
+            hem:SetShown(art.showArtwork and art.wrappedLeft and art.wrappedRight)
+        end
+        placeHems(art)
+        showWrapperStamps(art,art,art)
+        return
     end
     local right=art.joinRight or art.wrappedRight
     art.shell:SetShown(art.showArtwork and not art.joinLeft)
@@ -738,26 +870,45 @@ function H.prepareUnwrapStock(v,peel)
     stock.showArtwork,stock.wrapped=true,true
     stock.joinLeft,stock.joinRight=v.joinLeft,v.joinRight
     stock.wrappedLeft,stock.wrappedRight=not v.joinLeft,not v.joinRight
-    stock.deck:SetSize(l.wrapWidth*u,l.height*u)
-    stock.deck:SetPoint("TOPLEFT",frame,"TOPLEFT",0,-H.wrapperHeaderHeight*u)
+    stock.smoothRight=peel.lid and v.thumbNeighbor and not v.thumbNeighbor.wrapped
+    if stock.smoothRight then
+        local w=l.width+v.thumbNeighbor.layout.width
+        stock.layout={family=l.family,width=w,wrapWidth=w,dockPitch=w,height=l.height}
+        stock.joinRight,stock.wrappedRight=false,true
+    end
+    if stock.smoothRight and not stock.thumbPaper then
+        stock.thumbPaper=frame:CreateTexture(nil,"BACKGROUND",nil,0)
+        stock.textures[#stock.textures+1]=stock.thumbPaper
+    end
+    stock.deck:SetSize(stock.layout.wrapWidth*u,l.height*u)
+    stock.deck:SetPoint("TOPLEFT",frame,"TOPLEFT",0,peel.lid and 0 or -H.wrapperHeaderHeight*u)
     for _,anchor in ipairs({stock.leftAnchor,stock.rightAnchor}) do
         anchor:ClearAllPoints(); anchor:SetPoint("TOPLEFT",stock.deck,"TOPLEFT",0,0)
     end
     local path=media..palette.artwork..artFiles[v.layoutID]
-    local masks=media.."Unwrap"..peel.geometry:sub(1,-3)
-    stock.leftMask:SetTexture(masks.."LeftMask","CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
-    stock.rightMask:SetTexture(masks.."RightMask","CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
-    stock.shell:SetTexture(path); stock.shell:SetTexCoord(0,.5,0,1)
-    stock.endRight:SetTexture(path.."Ends"); stock.endRight:SetTexCoord(0,.5,.5,1)
-    region(stock.shell,stock.leftAnchor,0,0,half,l.height,u)
-    region(stock.endRight,stock.rightAnchor,half,0,l.wrapWidth-half,l.height,u)
-    stock.shell:SetShown(stock.wrappedLeft); stock.endRight:SetShown(stock.wrappedRight)
-    for _,hem in ipairs({stock.topHem,stock.bottomHem}) do hem:SetTexture(path.."Ends"); hem:Show() end
+    if peel.lid then
+        local white="Interface\\Buttons\\WHITE8X8"
+        stock.leftMask:SetTexture(white); stock.rightMask:SetTexture(white)
+        samplerCuffs(stock,stock.shell,stock.endRight,palette)
+        for _,hem in ipairs({stock.topHem,stock.bottomHem}) do
+            hem:SetTexture(media..palette.artwork.."SamplerStock.blp"); hem:Show()
+        end
+    else
+        local masks=media.."Unwrap"..peel.geometry:sub(1,-3)
+        stock.leftMask:SetTexture(masks.."LeftMask","CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+        stock.rightMask:SetTexture(masks.."RightMask","CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+        stock.shell:SetTexture(path); stock.shell:SetTexCoord(0,.5,0,1)
+        stock.endRight:SetTexture(path.."Ends"); stock.endRight:SetTexCoord(0,.5,.5,1)
+        region(stock.shell,stock.leftAnchor,0,0,half,l.height,u)
+        region(stock.endRight,stock.rightAnchor,half,0,l.wrapWidth-half,l.height,u)
+        stock.shell:SetShown(stock.wrappedLeft); stock.endRight:SetShown(stock.wrappedRight)
+        for _,hem in ipairs({stock.topHem,stock.bottomHem}) do hem:SetTexture(path.."Ends"); hem:Show() end
+        local size=1.1
+        region(stock.leftStamp,stock.leftAnchor,.62-size/2,l.height-.621-size/2,size,size,u)
+        region(stock.rightStamp,stock.rightAnchor,l.wrapWidth-.62-size/2,.621-size/2,size,size,u)
+    end
     placeHems(stock)
     placeWrapperHeader(stock,palette,true)
-    local size=1.1
-    region(stock.leftStamp,stock.leftAnchor,.62-size/2,l.height-.621-size/2,size,size,u)
-    region(stock.rightStamp,stock.rightAnchor,l.wrapWidth-.62-size/2,.621-size/2,size,size,u)
     local first,last=v,v
     while first.leftBar do first=first.leftBar end
     while last.rightBar do last=last.rightBar end
@@ -784,7 +935,7 @@ function H.prepareUnwrapStock(v,peel)
             stock.caption=font(frame,15,"LEFT",0,0)
             stock.caption:SetJustifyH("LEFT"); stock.caption:SetWordWrap(false)
         end
-        stock.caption:SetPoint("LEFT",stock.deck,"TOPLEFT",(l.seam+.14)*u,.54*u)
+        stock.caption:SetPoint("LEFT",stock.deck,"TOPLEFT",((l.seam or 0)+.14)*u,.54*u)
         local layer=v.previewLayer or (v.settings and H.widgetHome(H.viewSettings(v.layoutID),v.settings)) or 1
         local name=H.layerName(layer,layer==1 and H.currentStance() or 0)
         H.fitWrapperTitle(stock.caption,name,l.dockPitch*u,true)
@@ -814,14 +965,10 @@ end
 function H.deviceArt(deck,art,layout,units,settings)
     art.deck,art.layout,art.layoutID,art.units=deck,layout,H.db.layout,units
     art.showArtwork=H.db.artwork
-    art.hemPalm=layout.palmHeight and H.db.palm
-    -- The printing stays upright on either cuff. The Tartarus palm uses its wider paper field.
     if layout.family=="keyboard" then
         local size=1.1
         region(art.leftStamp,deck,.62-size/2,layout.height-.621-size/2,size,size,units)
         region(art.rightStamp,deck,layout.wrapWidth-.62-size/2,.621-size/2,size,size,units)
-    else
-        region(art.leftStamp,deck,3.04-.45,6.70-.45,.90,.90,units)
     end
     local half=layout.width/2
     for _,t in ipairs({art.shell,art.cutLeft}) do region(t,deck,0,0,half,layout.height,units) end
@@ -832,31 +979,37 @@ function H.deviceArt(deck,art,layout,units,settings)
     for _,t in ipairs({art.shell,art.rightShell}) do
         ui.tintHardware(t,"hardware"); ui.setHardwareTexture(t,artFiles[H.db.layout])
     end
-    ui.tintHardware(art.palm,"hardware")
-    region(art.palm,deck,0,0,layout.width,layout.height+(layout.palmHeight or 0),units)
-    if H.layouts.tartarus then ui.setHardwareTexture(art.palm,"TartarusPalm") end
-    art.palm:SetShown(H.db.artwork and H.db.palm and layout.palmHeight~=nil)
     ui.setBarEnds(deck,art,settings,false,false)
     H.paintBarEnds(art,ui.paletteFor(deck)); placeHems(art)
 end
-function H.updateWrapHems()
-    for _,v in ipairs(views) do
-        if v.root:IsShown() and v.endPath and (v.leftBar or v.rightBar) then
-            local left,right=v,v
-            while left.leftBar and left.leftBar.wrapped do left=left.leftBar end
-            while right.rightBar and right.rightBar.wrapped do right=right.rightBar end
-            showWrapperStamps(v,left,right)
-            local hem=v.showArtwork and v.wrapped and left.wrappedLeft and right.wrappedRight
-            v.topHem:SetShown(hem); v.bottomHem:SetShown(hem)
-            if v.paperHeader then
-                local tornLeft,tornRight=headerTears(v)
-                if v.tornLeft~=tornLeft or v.tornRight~=tornRight then
-                    placeWrapperHeader(v,ui.paletteFor(v.deck))
-                    placeFoilRoll(v)
-                end
-            end
+function H.updateJoinedWrapper(v)
+    if not v.endPath or not (v.joinLeft or v.joinRight) then return end
+    local left,right=v,v
+    local neighbor=left.leftBar or left.refillNeighbor
+    while neighbor and neighbor.wrapped do
+        left=neighbor; neighbor=left.leftBar or left.refillNeighbor
+    end
+    neighbor=right.rightBar or right.thumbNeighbor
+    while neighbor and neighbor.wrapped do
+        right=neighbor; neighbor=right.rightBar or right.thumbNeighbor
+    end
+    showWrapperStamps(v,left,right)
+    local hem=v.showArtwork and v.wrapped and left.wrappedLeft and right.wrappedRight
+    v.topHem:SetShown(hem); v.bottomHem:SetShown(hem)
+    if v.paperHeader then
+        local tornLeft,tornRight=headerTears(v)
+        if v.tornLeft~=tornLeft or v.tornRight~=tornRight then
+            placeWrapperHeader(v,ui.paletteFor(v.deck))
+            placeFoilRoll(v)
         end
     end
+end
+
+function H.updateWrapHems()
+    for _,v in ipairs(views) do
+        if v.root:IsShown() and v.refillNeighbor then ui.showDeviceLayer(v.root,0) end
+    end
+    for _,v in ipairs(views) do if v.root:IsShown() then H.updateJoinedWrapper(v) end end
 end
 
 local function titleButton(root,header,icon)
@@ -917,7 +1070,7 @@ local function makeView()
         return "Open settings for this bar or its snapped group outside combat. The gear selects the active layer if it belongs to this group."
     end)
     gear:SetScript("OnClick",function()
-        if onlySettingsButton() then H.openSharedDefaults(); return end
+        if v.isThumb or onlySettingsButton() then H.openSharedDefaults(); return end
         local layer=H.layerNow()
         local member=v
         while member and member.displayLayer~=layer do member=member.leftBar end
@@ -949,25 +1102,26 @@ local function paintTile(b,layer,stance,force)
     if a~=b.displayAction or (force and a) then H.paintAction(b,a) end
     b.displayLayer,b.displayAction,b.displayStance=layer,a,stance
     local mod=H.modKeys[input or ""] or (not input and b.key.role)
-    local mask=layer-1
+    local mask=(b.key.fixedThumb and H.layerNow() or layer)-1
     local on=mod=="SHIFT" and mask%2==1 or mod=="CTRL" and math.floor(mask/2)%2==1 or mod=="ALT" and mask>=4
-    H.styleTile(b,a,layer==1 and r and r.move,false,on,H.cellBinding(r,layer))
+    H.styleTile(b,a,H.cellMovement(r,layer,stance),false,on,H.cellBinding(r,layer),r and r.canReplaceMove)
 end
-local matteRegions={"shell","rightShell","cutLeft","endRight","headerPaper","leftFlap","rightFlap","topHem","bottomHem","palm"}
-local function setMatteTexture(texture,matte)
-    if texture.SetDesaturation then texture:SetDesaturation(matte and .67 or 0)
-    else texture:SetDesaturated(matte) end
+local matteRegions={"shell","rightShell","cutLeft","endRight","headerPaper","leftFlap","rightFlap","topHem","bottomHem"}
+local function setMatteTexture(texture,strength)
+    if texture.SetDesaturation then texture:SetDesaturation(strength)
+    else texture:SetDesaturated(strength>=.5) end
 end
 local function setMatte(v,matte)
-    if v.matte==matte then return end
-    v.matte=matte
+    local strength=matte and H.live.matteIntensity or 0
+    if v.matte==matte and v.matteStrength==strength then return end
+    v.matte,v.matteStrength=matte,strength
     for _,name in ipairs(matteRegions) do
         local texture=v[name]
-        setMatteTexture(texture,matte)
+        setMatteTexture(texture,strength)
         ui.tintHardware(texture,matte and "matteHardware" or "hardware")
     end
     for _,b in ipairs(v.tiles) do
-        setMatteTexture(b.cap,matte); setMatteTexture(b.pressedCap,matte)
+        setMatteTexture(b.cap,strength); setMatteTexture(b.pressedCap,strength)
         tintCaps(b)
     end
 end
@@ -979,7 +1133,7 @@ local function paintViewOpacity(v,active)
     if v.root:GetAlpha()~=rootAlpha then v.root:SetAlpha(rootAlpha) end
     if v.captionOpacity~=alpha then setPrintOpacity(v,alpha) end
     v.headerPaper:SetAlpha(alpha); v.leftFlap:SetAlpha(alpha); v.rightFlap:SetAlpha(alpha)
-    v.shell:SetAlpha(alpha); v.palm:SetAlpha(alpha)
+    v.shell:SetAlpha(alpha)
     v.rightShell:SetAlpha(alpha); v.cutLeft:SetAlpha(alpha); v.endRight:SetAlpha(alpha)
     v.topHem:SetAlpha(alpha); v.bottomHem:SetAlpha(alpha)
     H.setFoilOpacity(v,alpha)
@@ -993,7 +1147,10 @@ function H.setHUDPeeling(playing)
     hudPeeling=playing
     local active=H.layerNow()
     for _,v in ipairs(views) do
-        if v.root:IsShown() and v.displayLayer then paintViewOpacity(v,v.displayLayer==active) end
+        if v.root:IsShown() and v.displayLayer then
+            styleCaption(v)
+            paintViewOpacity(v,v.isThumb or v.displayLayer==active)
+        end
     end
 end
 
@@ -1001,38 +1158,39 @@ function H.refreshHUD(force)
     if not H.live then return end
     local active=H.layerNow()
     local currentStance=H.currentStance(H.live.stanceBySlot)
-    local activeView
+    local activeView,thumbView
     wipe(rangeTiles)
     for _,v in ipairs(views) do
         if v.root:IsShown() then
             local layer=v.routes[active]
             v.displayLayer=layer
-            ui.showDeviceLayer(v.root,layer)
-            local stance=layer==1 and currentStance or 0
-            local isActive=layer==active
-            if isActive then activeView=v end
-            local label=H.layerName(layer,stance)
-            if v.layerLabel~=label or v.activeCaption~=isActive or v.multipleBars~=H.live.multipleBars
+            ui.showDeviceLayer(v.root,v.isThumb and 0 or layer)
+            local stance=not v.isThumb and layer==1 and currentStance or 0
+            local isActive=v.isThumb or layer==active
+            if v.isThumb then thumbView=v elseif isActive then activeView=v end
+            local label=v.isThumb and "Thumb" or H.layerName(layer,stance)
+            local multiple=not v.isThumb and H.live.multipleBars
+            if v.layerLabel~=label or v.activeCaption~=isActive or v.multipleBars~=multiple
                 or v.captionFoil~=H.live.foil or v.captionMark~=H.live.printMark then
-                v.layerLabel,v.activeCaption,v.multipleBars=label,isActive,H.live.multipleBars
+                v.layerLabel,v.activeCaption,v.multipleBars=label,isActive,multiple
                 styleCaption(v)
             end
             paintViewOpacity(v,isActive)
-            for i=1,#H.live.layout.keys do
+            for i=1,#v.layout.keys do
                 local b=v.tiles[i]
-                if force or b.displayLayer~=layer or b.displayStance~=stance then paintTile(b,layer,stance,force) end
+                if force or b.displayLayer~=layer or b.displayStance~=stance or v.isThumb and H.modKeys[H.live.inputs[b.key.id]] then paintTile(b,layer,stance,force) end
                 if b.nativeSlot or b.displaySpellID or b.displayItemID then rangeTiles[#rangeTiles+1]=b end
             end
         end
     end
     H.updateWrapHems()
     H.refreshHUDPeels()
-    H.trackPressedView(activeView,active)
+    H.trackPressedView(activeView,active,thumbView)
     if force then H.refreshKeyTooltip() end
 end
 function H.hudAnchor(id,layer)
     for _,v in ipairs(views) do
-        if v.root:IsShown() and v.routes[layer]==layer then
+        if v.root:IsShown() and (v.isThumb or v.routes[layer]==layer) then
             for _,b in ipairs(v.tiles) do if b:IsShown() and b.key.id==id then return b end end
         end
     end
@@ -1043,10 +1201,12 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
     if v.settings~=s then H.releaseEditView(v) end
     v.settings=s
     v.matte=nil -- Device and key textures are rebound when the layout is rebuilt.
-    v.widgetName=H.widgetName(index)
+    v.isThumb=layout==H.thumbPack
+    v.thumbAttached=false
+    v.widgetName=v.isThumb and "Thumb controls" or H.widgetName(index)
     v.routes={}
-    for n=1,#H.layers do v.routes[n]=H.ownsLayer(group,s,n) and n or home end
-    ui.showDeviceLayer(root,v.routes[H.layerNow()])
+    for n=1,#H.layers do v.routes[n]=not v.isThumb and H.ownsLayer(group,s,n) and n or home end
+    ui.showDeviceLayer(root,v.isThumb and 0 or v.routes[H.layerNow()])
     local height=H.deviceHeight(layout)
     local headroom=H.db.artwork and H.wrapperHeaderHeight*unit or 20
     -- Reserve the same space for every modifier so a cosmetic switch in combat
@@ -1125,8 +1285,8 @@ function H.forEachVisibleHUDAction(visit)
         end
     end
 end
-function H.refreshHUDPeels()
-    for _,v in ipairs(views) do H.refreshWrapperPeel(v) end
+function H.refreshHUDPeels(appearanceEdit)
+    for _,v in ipairs(views) do H.refreshWrapperPeel(v,appearanceEdit) end
     H.syncSnappedPeels()
 end
 function H.revealStartupBars(initialLogin) H.playStartupPeels(views,initialLogin) end
@@ -1146,12 +1306,17 @@ function H.layoutHUD(layout,settings)
             if home then
                 used=used+1
                 views[used]=views[used] or makeView()
-                setupView(views[used],layout,settings,w,i,home,pressInputs)
+                setupView(views[used],layout.family=="tartarus" and H.refill or layout,settings,w,i,home,pressInputs)
             end
         end
     end
-    for i=used+1,#views do H.releaseEditView(views[i]); views[i].root:Hide() end
     H.live.multipleBars=used>1
+    if used>0 and layout.family=="tartarus" and H.thumbMode()~="hidden" then
+        used=used+1
+        views[used]=views[used] or makeView()
+        setupView(views[used],H.thumbPack,settings,settings.thumb,0,1,pressInputs)
+    end
+    for i=used+1,#views do H.releaseEditView(views[i]); views[i].root:Hide() end
     H.positionBars()
     H.refreshHUD(true)
     H.refreshDropTargets(true)

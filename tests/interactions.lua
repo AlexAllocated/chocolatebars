@@ -1,8 +1,8 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for f in io.lines("chocolatebars.toc") do if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end end
 env.nativeLayout={layoutName="Raid",layoutType=1}
+HandCasterDB={layout="tartarus"}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function tile(id,layer)
     for _,b in ipairs(env.frames) do
@@ -65,7 +65,7 @@ panel:Hide(); SettingsPanel:Hide()
 Settings.OpenToCategory(H.editor.category:GetID())
 assert(H.editor.body==body and H.editor.keys[1]==firstKey and H.editor.id=="K6")
 assert(env.categoryName=="ChocolateBars" and H.editor.body.parent==env.panel and SettingsPanel:IsShown())
-assert(H.editor.device.caption:GetText()=="Tartarus V2" and H.editor.layerChoice.caption:GetText()=="Base")
+assert(H.editor.device.caption:GetText()=="Tartarus V2 / Pro" and H.editor.layerChoice.caption:GetText()=="Base")
 for _,button in ipairs({H.editor.device,H.editor.layerChoice}) do
     assert(button.caret.tex==H.ui.media.."DropdownCaret")
 end
@@ -165,18 +165,17 @@ press(E.widgetRows[1]); press(E.layoutPage); assert(viewSliders[2].value==1); pr
 press(E.generalTab)
 press(E.bg)
 assert(not H.db.artwork and not tile("K1",1).baked and not tile("K1",2).baked)
-assert(not E.palm.enabled)
 press(E.controlTab)
 assert(E.controlSelectors:IsVisible() and not E.art.shell:IsShown() and not E.keys[1].baked)
-press(E.widgetTab); menuChoice(E.device,2); press(E.generalTab)
+press(E.widgetTab); menuChoice(E.device,1); press(E.generalTab)
 checkPanelLayout(E.bg:GetParent())
 checkPanelLayout(E.nativeBars:GetParent())
 assert(E.general:IsVisible() and E.bg:IsVisible())
 assert(not tile("1",1).baked)
 assert(E.bg.switch.tex==H.ui.media.."ToggleOff")
 press(E.bg); assert(H.db.artwork and tile("1",1).baked)
-press(E.widgetTab); menuChoice(E.device,1); press(E.generalTab)
-assert(tile("K1",1).baked and tile("K1",2).baked and E.palm.enabled)
+press(E.widgetTab); menuChoice(E.device,4); press(E.generalTab)
+assert(tile("K1",1).baked and tile("K1",2).baked)
 env.combat=true; env.event("PLAYER_REGEN_DISABLED"); press(E.bg)
 assert(H.pending and not H.db.artwork and tile("K1",1).baked and tile("K1",2).baked)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
@@ -297,7 +296,7 @@ assert(env.overrides.J.target.attrs["*spell1"]==812)
 H.openEditor("L",1); H.openMappingPicker(); press(H.editor.mappingRows[1])
 assert(env.overrides.L.target.attrs["*spell1"]==H.editor.mappingRows[1].option.id)
 assert(H.map("G",nil)); assert(H.put("F",1,nil)); assert(H.apply()); assert(not env.overrides.F)
-H.db.layout="tartarus"; assert(H.put("K1",1,{kind="spell",id=810})); assert(H.apply()); assert(H.boundCount==0)
+H.db.layout="tartarus"; assert(H.put("K1",1,{kind="spell",id=810})); assert(H.apply()); assert(env.overrides["1"].target.attrs["*spell1"]==810)
 -- Punctuation drops bind each physical key. Hidden full-only inputs are
 -- released on the halves and restored with their original modifier mappings.
 env.movementBindings.OPENCHATSLASH={"/"}

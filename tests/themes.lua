@@ -1,6 +1,5 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
@@ -109,7 +108,7 @@ for i,palette in ipairs(ui.themeOrder) do
             assert(view.header.alpha==(wrapped and math.sqrt(alpha) or alpha))
             assert(view.header.alpha==view.leftStamp.alpha and view.header.alpha==view.settingsButton.alpha)
             assert(view.shell.alpha==alpha)
-            assert(view.shell.tex==art.."TypingKeysFull" and view.palm.tex==art.."TartarusPalm")
+            assert(view.shell.tex==art.."TypingKeysFull")
             assert(tile(view,"F").pressedCap.tex==art.."TypingKeysFullDown")
             sameColor(view.shell.tint,palette.hardware)
             assert(not view.shell.desaturated)
@@ -177,7 +176,7 @@ for i,palette in ipairs(ui.themeOrder) do
     assert(dx==(plain and 0 or 1) and dy==(plain and 0 or -1))
     assert(held.legend.outline=="OUTLINE" and held.legend.fontSize==9)
     assert(held.legend.fontFile==NumberFontNormalSmallGray:GetFont() and held.legend.point[1]=="TOPRIGHT")
-    assert(not held.legendPlate:IsShown() and held.count.point[1]=="BOTTOMRIGHT")
+    assert(not held.legendPlate and held.count.point[1]=="BOTTOMRIGHT")
     sameColor(held.legend.textColor,palette.hotkeyInk)
     assert(not spellIcon.desaturated)
     sameColor(spellIcon.tint,palette.white); assert(spellIcon.tex==spellTexture)
@@ -192,7 +191,7 @@ click(E.device)
 assert(not E.menuRows[1].swatches.accent:IsShown())
 assert(E.menuBox:GetWidth()==218 and E.menuRows[2].point[2]==4 and E.menuRows[2].point[3]==-31)
 assert(not E.menuRows[#flavors]:IsShown())
-click(E.menuRows[1])
+click(E.menuRows[4])
 assert(H.db.layout=="tartarus" and ui.palette==ui.themes.chocolate)
 click(E.generalTab); click(E.bg); click(E.controlTab)
 H.openEditor("WC",1)
@@ -200,11 +199,11 @@ assert(H.assignAbility("WC",1,{kind="spell",id=810}))
 H.refreshEditor()
 local wheel
 for _,b in ipairs(E.keys) do if b.key and b.key.id=="WC" then wheel=b end end
-assert(wheel.legend.point[1]=="TOPRIGHT" and wheel.count.point[1]=="BOTTOMLEFT")
-assert(not wheel.legendPlate:IsShown() and wheel.legend.fontSize<=9)
+assert(wheel.legend.point[1]=="TOP" and wheel.legend.point[2]==wheel and wheel.legend.point[3]=="BOTTOM" and wheel.count.point[1]=="BOTTOMLEFT")
+assert(not wheel.legendPlate and wheel.legend.fontSize>=9 and wheel.symbol:GetText()=="")
 assert(H.assignAbility("WC",1,nil))
 H.refreshEditor()
-assert(wheel.legend.point[1]=="CENTER" and wheel.legendPlate:IsShown())
+assert(wheel.legend.point[1]=="TOP" and wheel.legend:GetText()=="Click" and wheel.symbol:GetText()=="F7")
 local first=E.keys[1]
 assert(not first.baked and first.cap:IsShown() and first.cap.tex==ui.media.."ChocolateKeycap")
 sameColor(first.cap.tint,ui.palette.hardware)
@@ -212,10 +211,15 @@ for _,palette in ipairs(ui.themeOrder) do
     H.selectTheme(palette.id)
     local firstCap=palette.bandedKeys and "StrawberryKeycap" or "Keycap"
     local secondCap=palette.bandedKeys and "VanillaKeycap" or "Keycap"
-    for id,cap in pairs({K1=firstCap,K6=secondCap,THUMB=secondCap,K13=secondCap,K15=secondCap,K16="Keycap",K20="Keycap",PADN="PadKey",WC="Roller"}) do
-        local control=tile(views[1],id)
-        assert(control.cap.tex==ui.media..palette.artwork..cap)
-        assert(control.pressedCap.tex==ui.media..palette.artwork..cap.."Down")
+    for id,cap in pairs({K1=firstCap,K6=secondCap,THUMB=secondCap,K13=secondCap,K15=secondCap,K16="Keycap",K20="Keycap",PADN="Keycap",WC="SamplerWafer"}) do
+        local owner=views[1]
+        if H.layouts.tartarus.byID[id].fixedThumb then
+            for v in pairs(H.editMode.handles) do if v.isThumb and v.root:IsShown() then owner=v end end
+        end
+        local control=assert(tile(owner,id))
+        local ext=id=="WC" and ".blp" or ""
+        assert(control.cap.tex==ui.media..palette.artwork..cap..ext)
+        assert(control.pressedCap.tex==ui.media..palette.artwork..cap.."Down"..ext)
     end
     assert(first.cap.tex==ui.media..palette.artwork..firstCap)
     for _,wrapped in ipairs({true,false}) do
@@ -223,22 +227,19 @@ for _,palette in ipairs(ui.themeOrder) do
         assert(first.cap.tex==ui.media..palette.artwork..firstCap)
     end
 end
-H.db.artwork=true; H.db.palm=true
+H.db.artwork=true
 for _,palette in ipairs(ui.themeOrder) do
     for _,wrapped in ipairs({false,true}) do
         H.db.wrapped=wrapped; H.selectTheme(palette.id)
         local prefix=ui.media..(wrapped and palette.artwork or palette.bare)
-        for layout,name in pairs({ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="TartarusV2"}) do
+        for layout,name in pairs({ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="Sampler"}) do
             H.db.layout=layout
             assert(H.apply()); H.refreshEditor()
             local body=layout=="right" and ui.media..palette.bare or prefix
-            assert(views[1].shell.tex==body..name and E.art.shell.tex==body..name)
+            local ext=layout=="tartarus" and ".blp" or ""
+            assert(views[1].shell.tex==body..name..ext and E.art.shell.tex==body..name..ext)
             assert(not not views[1].wrappedRight==(layout=="right" and wrapped))
-            assert(views[1].tiles[1].pressedCap.tex==body..name.."Down")
-            if layout=="tartarus" then
-                assert(views[1].palm:IsShown() and views[1].palm.tex==prefix.."TartarusPalm")
-                assert(E.art.palm:IsShown() and E.art.palm.tex==views[1].palm.tex)
-            end
+            assert(views[1].tiles[1].pressedCap.tex==body..name.."Down"..ext)
         end
         local saved=CopyTable(H.db)
         H.selectTheme("chocolate")

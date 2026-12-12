@@ -10,8 +10,23 @@ H.minViewScale, H.maxViewScale, H.viewScaleStep = .5, 1.5, .05
 function H.viewPosition(v)
     return placement(v.settings)
 end
+function H.thumbMode()
+    local thumb=H.viewSettings("tartarus").thumb
+    return placement(thumb).thumbMode or "attached"
+end
+function H.setThumbMode(mode)
+    local thumb=H.viewSettings("tartarus").thumb
+    local p=placement(thumb,true)
+    p.thumbMode=mode
+    return H.changed()
+end
 local function scaleOwner(settings)
     local group=H.viewSettings(H.db.layout)
+    if settings==group.thumb and H.thumbMode()=="attached" then
+        for v in pairs(edit.handles) do
+            if v.settings==settings and v.root:IsShown() and v.dockRoot then return v.dockRoot.settings end
+        end
+    end
     local current=settings
     local seen={}
     while H.widgetHome(group,current) do
@@ -40,7 +55,16 @@ local function anchor(v,x,y)
     root:ClearAllPoints()
     root:SetPoint("CENTER",UIParent,"BOTTOMLEFT",x/scale,y/scale)
 end
+local function leftOverhang(v)
+    if v.layout.family=="tartarus" and v.showArtwork and not (v.leftBar or v.refillNeighbor) then
+        return H.samplerCuff*v.units
+    end
+    return 0
+end
 local function rightOverhang(v)
+    if v.layout.family=="tartarus" then
+        return v.showArtwork and not (v.rightBar or v.thumbNeighbor) and H.samplerCuff*v.units or 0
+    end
     if v.rightBar or not v.showArtwork then return 0 end
     -- Leave room for a right cuff on any displayed layer before combat locks
     -- the frame geometry. Modifier changes then only repaint the artwork.
@@ -54,7 +78,7 @@ end
 local function sizeHandle(v)
     local extra=rightOverhang(v)
     v.handle:ClearAllPoints()
-    v.handle:SetPoint("TOPLEFT",v.root,"TOPLEFT")
+    v.handle:SetPoint("TOPLEFT",v.root,"TOPLEFT",-leftOverhang(v),0)
     v.handle:SetPoint("BOTTOMRIGHT",v.root,"BOTTOMRIGHT",extra,0)
 end
 local function updateTools(v)
@@ -71,12 +95,15 @@ end
 -- key pitch exact. Hidden members fall back to their last free placement.
 function H.positionBars(saveFallback)
     if InCombatLockdown() or not H.live then return end
-    local byID={}
+    local byID,thumb={},nil
     local ordered=H.viewSettings(H.db.layout).widgets
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
     for v in pairs(edit.handles) do
         v.leftBar,v.rightBar,v.dockRoot,v.dockParent=nil,nil,nil,nil
-        if v.root:IsShown() and v.layout==H.live.layout then byID[v.settings.id]=v end
+        v.refillNeighbor,v.thumbNeighbor=nil,nil
+        if v.root:IsShown() and v.layoutID==H.db.layout then
+            if v.isThumb then thumb=v else byID[v.settings.id]=v end
+        end
     end
     local visiting={}
     local function resolve(v)
@@ -84,12 +111,12 @@ function H.positionBars(saveFallback)
         visiting[v]=true
         local p=placement(v.settings)
         local drag=v.drag
-        local parent,side=byID[p.dockTo],p.dockSide
+        local parent,side=not v.isThumb and byID[p.dockTo],p.dockSide
         v.barScale=p.scale
         v.barX=p.x*w
         v.barY=p.y=="BOTTOM" and baseBottomInset+v.root:GetHeight()*p.scale/2 or p.y*h
         if drag then
-            parent,side=drag.target,drag.side
+            if v.layout.family=="tartarus" then parent,side=nil,nil else parent,side=drag.target,drag.side end
             v.barX,v.barY=drag.x,drag.y
         end
         if parent and not visiting[parent] and (side==1 or side==-1) then
@@ -111,29 +138,48 @@ function H.positionBars(saveFallback)
         local v=byID[settings.id]
         if v then resolve(v) end
     end
+    local thumbParent
+    if thumb and H.thumbMode()=="attached" and not thumb.drag then
+        local p=placement(thumb.settings)
+        thumbParent=byID[p.dockTo] or byID[ordered[1].id]
+        while thumbParent and thumbParent.rightBar do thumbParent=thumbParent.rightBar end
+    end
     for _,v in pairs(byID) do
-        if not v.leftBar and v.rightBar then
+        if not v.leftBar and (v.rightBar or thumbParent==v) then
             local last=v
             while last.rightBar do last=last.rightBar end
             local half=v.root:GetWidth()*v.barScale/2
             local allowance=rightOverhang(last)*last.barScale
-            local lo,hi=v.barX-half,last.barX+half+allowance
+            if last==thumbParent then allowance=(thumb.root:GetWidth()+rightOverhang(thumb))*v.barScale end
+            local lo,hi=v.barX-half-leftOverhang(v)*v.barScale,last.barX+half+allowance
             local dx=0
             if hi-lo<=w then dx=math.max(-lo,math.min(w-hi,0)) end
             local bar=v
             while bar do bar.barX=bar.barX+dx; bar=bar.rightBar end
         end
     end
+    if thumb then
+        resolve(thumb)
+        if thumbParent then
+            thumb.refillNeighbor,thumbParent.thumbNeighbor=thumbParent,thumb
+            thumb.dockParent,thumb.dockRoot=thumbParent,thumbParent.dockRoot
+            thumb.barScale,thumb.barY=thumbParent.barScale,thumbParent.barY
+            thumb.barX=thumbParent.barX+(thumb.root:GetWidth()+thumbParent.root:GetWidth())*thumb.barScale/2
+        end
+        thumb.thumbAttached=thumbParent~=nil
+        byID[thumb.settings.id]=thumb
+    end
     for _,v in pairs(byID) do
         local extra=rightOverhang(v)
-        if v.root.SetClampRectInsets then v.root:SetClampRectInsets(0,extra,0,0) end
-        if not v.leftBar and not v.rightBar then
+        if v.root.SetClampRectInsets then v.root:SetClampRectInsets(-leftOverhang(v),extra,0,0) end
+        if not v.leftBar and not v.rightBar and not (v==thumbParent or v.thumbAttached) then
             local half=v.root:GetWidth()*v.barScale/2
-            v.barX=math.max(half,math.min(w-half-extra*v.barScale,v.barX))
+            v.barX=math.max(half+leftOverhang(v)*v.barScale,math.min(w-half-extra*v.barScale,v.barX))
         end
-        v.root:SetClampedToScreen(not (v.leftBar or v.rightBar))
+        v.root:SetClampedToScreen(not (v.leftBar or v.rightBar or v.thumbAttached))
         v.root:SetScale(v.barScale); anchor(v,v.barX,v.barY)
-        H.setBarJoins(v,v.leftBar,v.rightBar)
+        H.setBarJoins(v,v.leftBar or v.refillNeighbor,v.rightBar or v.thumbNeighbor)
+        if v.displayLayer and (v.thumbNeighbor or v.isThumb) then H.refreshThumbCaption(v) end
         if saveFallback and v.dockParent then
             local p=placement(v.settings,true)
             p.x,p.y=v.barX/w,v.barY/h
@@ -150,6 +196,10 @@ function H.saveViewPosition(v,x,y)
 end
 function H.resetEditPositions()
     local settings=H.viewSettings(H.db.layout)
+    if settings.thumb then
+        local p=placement(settings.thumb,true)
+        p.x,p.y,p.thumbMode,p.dockTo,p.dockSide=.76,.24,nil,nil,nil
+    end
     for _,w in ipairs(settings.widgets) do
         local p=placement(w,true)
         p.x,p.y=H.defaultPosition(w.slot)
@@ -214,7 +264,7 @@ local function coordinates(v,x,y,snap)
         local pitch=v.layout.dockPitch*v.units
         while left.leftBar and left.leftBar.dockParent==left do left=left.leftBar; low=low+pitch end
         while right.rightBar and right.rightBar.dockParent==right do right=right.rightBar; high=high+pitch end
-        high=high+rightOverhang(right)
+        low=low+leftOverhang(left); high=high+rightOverhang(right)
         local halfHeight=v.root:GetHeight()*scale/2
         return gridCoordinate(x,ox,step,low*scale,w-high*scale),
             gridCoordinate(y,oy,step,halfHeight,h-halfHeight)
@@ -225,9 +275,14 @@ end
 local function contactDistance(v,other,sign,freeScale,pitch)
     local layout=v.layout
     -- An already attached bar can be pulled directly away from its molded seam.
-    if layout.family~="keyboard" or (v.before.dockTo==other.settings.id and v.before.dockSide==sign) then return pitch end
+    if v.before.dockTo==other.settings.id and v.before.dockSide==sign then return pitch end
     local left,right,leftScale,rightScale=other,v,other.barScale,freeScale
     if sign==-1 then left,right,leftScale,rightScale=v,other,freeScale,other.barScale end
+    if layout.family=="tartarus" then
+        local a=left.showArtwork and left.wrappedRight and leftScale or 0
+        local b=right.showArtwork and right.wrappedLeft and rightScale or 0
+        return pitch+H.samplerCuff*v.units*(a+b)
+    end
     if not left.showArtwork or not left.wrapped or left.side=="left" then return pitch end
     local inset=right.wrapped and right.side~="right" and .021 or layout.seam-.12
     local half=layout.width/2
@@ -238,14 +293,15 @@ local function snapTarget(v,x,y)
     local best,side,distance
     local freeScale=placement(v.settings).scale
     for other in pairs(edit.handles) do
-        if other~=v and other.root:IsShown() and other.layout==v.layout and other.barX then
+        if other~=v and other.root:IsShown() and (other.layout==v.layout or v.isThumb and other.layout==H.refill)
+            and not other.isThumb and other.barX then
             local ancestor=other
             while ancestor and ancestor~=v do ancestor=ancestor.dockParent end
             if not ancestor then
-                local pitch=v.layout.dockPitch*v.units*other.barScale
+                local pitch=(v.isThumb and (other.layout.width+v.layout.width)/2 or v.layout.dockPitch)*v.units*other.barScale
                 local delta=math.abs(other.barScale-freeScale)
                 local reach=18*other.barScale+v.root:GetWidth()*delta/2
-                local rise=16*other.barScale+v.root:GetHeight()*delta/2
+                local rise=(v.layout.family=="tartarus" and v.root:GetHeight()*.38 or 16)*other.barScale+v.root:GetHeight()*delta/2
                 for _,sign in ipairs({-1,1}) do
                     local port,inside=other.rightBar,v.leftBar
                     if sign==-1 then port,inside=other.leftBar,v.rightBar end
@@ -253,7 +309,7 @@ local function snapTarget(v,x,y)
                     local contact=contactDistance(v,other,sign,freeScale,pitch)
                     local dx,dy=math.max(0,pitch-separation,separation-contact),y-other.barY
                     local d=dx*dx+dy*dy
-                    if (not port or port==v) and (not inside or inside==v.dockParent)
+                    if (not v.isThumb or sign==1) and (not port or port==v) and (not inside or inside==v.dockParent)
                         and math.abs(dx)<=reach and math.abs(dy)<=rise and (not distance or d<distance) then
                         best,side,distance=other,sign,d
                     end
@@ -262,6 +318,55 @@ local function snapTarget(v,x,y)
         end
     end
     return best,side
+end
+-- A refill previews the exact footprint across a visible receiving edge.
+-- Neither the saved link nor the stationary bars move until release.
+local ghost
+local function receivingEdges(moving)
+    for v in pairs(edit.handles) do
+        local eligible=moving and v~=moving and v.layout==H.refill and v.root:IsVisible()
+        local ancestor=v
+        while eligible and ancestor do
+            if ancestor==moving then eligible=false end
+            ancestor=ancestor.dockParent
+        end
+        if eligible and not v.snapEdges then
+            v.snapEdges={}
+            for _,edge in ipairs({"LEFT","RIGHT"}) do
+                local t=v.root:CreateTexture(nil,"OVERLAY")
+                t:SetColorTexture(1,.83,.44,.88)
+                t:SetWidth(3); t:SetPoint("TOP"..edge,v.root,"TOP"..edge,0,-2)
+                t:SetPoint("BOTTOM"..edge,v.root,"BOTTOM"..edge,0,2)
+                v.snapEdges[edge]=t
+            end
+        end
+        if v.snapEdges then
+            for side,tex in pairs(v.snapEdges) do
+                local left=side=="LEFT"
+                local x=v.showArtwork and (left and v.wrappedLeft and -1 or not left and v.wrappedRight and 1 or 0)*H.samplerCuff*v.units or 0
+                tex:ClearAllPoints()
+                tex:SetPoint("TOP"..side,v.root,"TOP"..side,x,-2)
+                tex:SetPoint("BOTTOM"..side,v.root,"BOTTOM"..side,x,2)
+            end
+            v.snapEdges.LEFT:SetShown(eligible and not moving.isThumb and (not v.leftBar or v.leftBar==moving))
+            v.snapEdges.RIGHT:SetShown(eligible and (not v.rightBar or v.rightBar==moving))
+        end
+    end
+end
+local function showPreview(v,target,side)
+    if not target then if ghost then ghost:Hide() end; return end
+    if not ghost then
+        ghost=CreateFrame("Frame",nil,UIParent,"BackdropTemplate")
+        ghost:SetFrameStrata("DIALOG"); ghost:EnableMouse(false)
+        local white="Interface\\Buttons\\WHITE8X8"
+        ghost:SetBackdrop({bgFile=white,edgeFile=white,edgeSize=2})
+        ghost:SetBackdropColor(.96,.71,.34,.16); ghost:SetBackdropBorderColor(1,.85,.54,.95)
+    end
+    ghost:SetSize(v.root:GetWidth(),v.root:GetHeight())
+    ghost:SetScale(target.barScale)
+    ghost:ClearAllPoints()
+    ghost:SetPoint(side==1 and "LEFT" or "RIGHT",target.root,side==1 and "RIGHT" or "LEFT")
+    ghost:Show()
 end
 local function dragPosition(v,commit)
     local drag=v.drag
@@ -274,7 +379,9 @@ local function dragPosition(v,commit)
         and EditModeManagerFrame and EditModeManagerFrame:IsSnapEnabled()
     x,y=coordinates(v,x,y,grid or nativeGrid)
     if drag.x==x and drag.y==y and drag.target==target and drag.side==side then return false end
-    if target~=drag.target or side~=drag.side then
+    if v.layout.family=="tartarus" then
+        showPreview(v,target,side)
+    elseif target~=drag.target or side~=drag.side then
         if drag.target then H.playBarSound("fracture") end
         if target then H.playBarSound("snap") end
     end
@@ -285,14 +392,25 @@ local function stop(v,commit)
     local drag=v.drag
     if not drag then return end
     drag.surface:SetScript("OnUpdate",nil)
+    if ghost then ghost:Hide() end
+    receivingEdges(nil)
     if InCombatLockdown() then v.drag=nil; H.pending=true; return end
     if commit then
         dragPosition(v,true)
         local p=placement(v.settings,true)
         p.x,p.y=drag.x/UIParent:GetWidth(),drag.y/UIParent:GetHeight()
+        if v.layout.family=="tartarus" then
+            if drag.target~=drag.original then
+                if drag.original then H.playBarSound("fracture") end
+                if drag.target then H.playBarSound("snap") end
+            end
+            if v.isThumb then p.thumbMode=drag.target and "attached" or "detached" end
+        end
         p.dockTo,p.dockSide=drag.target and drag.target.settings.id,drag.side
     end
+    if ghost then ghost:Hide() end
     v.drag=nil; H.positionBars(commit)
+    if v.isThumb and commit then H.refreshEditor() end
 end
 function H.releaseEditView(v)
     if edit.selected==v then unselect() end
@@ -302,7 +420,7 @@ end
 local function remember(v,owner)
     owner=owner or v.settings
     local p=placement(owner)
-    v.before={owner=owner,x=p.x,y=p.y,scale=p.scale,dockTo=p.dockTo,dockSide=p.dockSide}
+    v.before={owner=owner,thumbMode=p.thumbMode,x=p.x,y=p.y,scale=p.scale,dockTo=p.dockTo,dockSide=p.dockSide}
     if v.tools then updateTools(v) end
     return p
 end
@@ -315,7 +433,8 @@ local function start(v,surface)
     end
     if GameTooltip:GetOwner()==surface then GameTooltip:Hide() end
     local x,y=cursor(); remember(v)
-    v.drag={surface=surface,dx=v.barX-x,dy=v.barY-y,x=v.barX,y=v.barY,target=v.dockParent,side=placement(v.settings).dockSide}
+    v.drag={surface=surface,dx=v.barX-x,dy=v.barY-y,x=v.barX,y=v.barY,original=v.dockParent,target=v.dockParent,side=v.isThumb and 1 or placement(v.settings).dockSide}
+    if v.layout.family=="tartarus" then receivingEdges(v) end
     surface:SetScript("OnUpdate",function()
         if InCombatLockdown() then stop(v,false); return end
         if dragPosition(v,false) then H.positionBars() end
@@ -377,7 +496,7 @@ local function handle(v)
         if v.before and not InCombatLockdown() then
             local p=placement(v.before.owner,true)
             p.x,p.y,p.scale=v.before.x,v.before.y,v.before.scale
-            p.dockTo,p.dockSide=v.before.dockTo,v.before.dockSide
+            p.dockTo,p.dockSide,p.thumbMode=v.before.dockTo,v.before.dockSide,v.before.thumbMode
             v.before=nil
             H.positionBars(true)
         end
@@ -410,6 +529,10 @@ local function saveBaseline()
     if not group then
         local views=H.viewSettings(H.db.layout)
         edit.fallback={}
+        if views.thumb then
+            local s=views.thumb
+            edit.fallback[s]={x=s.x,y=s.y,scale=s.scale,dockTo=s.dockTo,dockSide=s.dockSide,thumbMode=s.thumbMode}
+        end
         for _,s in ipairs(views.widgets) do
             edit.fallback[s]={x=s.x,y=s.y,scale=s.scale,dockTo=s.dockTo,dockSide=s.dockSide}
         end
@@ -437,7 +560,11 @@ function H.layoutSwitched()
     for v in pairs(edit.handles) do
         if switched then stop(v,false); v.before=nil end
     end
-    H.positionBars()
+    local visibleThumb=false
+    for v in pairs(edit.handles) do if v.isThumb and v.root:IsShown() then visibleThumb=true end end
+    if H.live and H.live.enabled and H.live.layout.family=="tartarus" and visibleThumb~=(H.thumbMode()~="hidden") then
+        H.apply()
+    else H.positionBars() end
     if switched and edit.active then saveBaseline() end
     H.refreshEditor()
 end
@@ -491,7 +618,7 @@ function H.attachEditManager()
         if group and group==edit.baselineGroup and edit.baseline then
             wipe(group); for k,p in pairs(edit.baseline) do group[k]=CopyTable(p) end
         elseif not group and edit.fallback then
-            for s,p in pairs(edit.fallback) do s.x,s.y,s.scale=p.x,p.y,p.scale; s.dockTo,s.dockSide=p.dockTo,p.dockSide end
+            for s,p in pairs(edit.fallback) do s.x,s.y,s.scale=p.x,p.y,p.scale; s.dockTo,s.dockSide,s.thumbMode=p.dockTo,p.dockSide,p.thumbMode end
         end
         unselect()
         for v in pairs(edit.handles) do stop(v,false); v.before=nil end

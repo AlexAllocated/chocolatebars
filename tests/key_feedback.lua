@@ -1,6 +1,5 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
@@ -85,30 +84,28 @@ local old=tile("F",1)
 H.db.enabled=false; assert(H.apply()); tick()
 assert(not old.pressedCap:IsShown() and old.face:GetScale()==1 and not next(env.overrides))
 wipe(env.downKeys); H.db.enabled=true; env.widgetLayout(H,false); device("tartarus")
-assert(H.map("K1","F10") and H.map("WC","BUTTON3") and H.map("PADN","UP") and H.map("K5","BUTTON4"))
-assert(H.map("THUMB","SHIFT") and H.map("WU","MOUSEWHEELUP") and H.put("WU",1,flame) and H.apply())
-env.downKeys.F10=true; env.downKeys.MiddleButton=true; env.downKeys.Button4=true
+assert(H.put("WU",1,flame) and H.apply())
+env.downKeys["1"]=true; env.downKeys.F7=true; env.downKeys["5"]=true
 env.downKeys.UP=true; tick()
 assert(lit("K1",1) and lit("WC",1) and lit("PADN",1) and lit("K5",1) and not lit("K2",1))
-modifiers(1); tick(); assert(lit("THUMB",2))
+env.downKeys.RIGHT=true; tick(); assert(lit("PADNE",1) and not env.overrides["UP-RIGHT"])
+env.downKeys.UP=nil; tick(); assert(not lit("PADNE",1))
+modifiers(1); env.downKeys.B=true; tick(); assert(lit("THUMB",1))
 wipe(env.downKeys); modifiers(0); tick(); assert(not lit("K1",1) and not lit("THUMB",1))
--- Dispatched wheel clicks pulse on both the assigned and reserved empty layer.
-local wheel=env.overrides.MOUSEWHEELUP.target
+-- Wheel ticks arrive as short function-key taps. Preserve feedback on both layers.
+local wheel=env.overrides.F6.target
 wheel.scripts.OnClick(wheel,"LeftButton",true); assert(lit("WU",1))
 tick(.08); assert(lit("WU",1))
 tick(.06); assert(not lit("WU",1))
-modifiers(1); local emptyWheel=env.overrides["SHIFT-MOUSEWHEELUP"].target
+modifiers(1); local emptyWheel=env.overrides["SHIFT-F6"].target
 assert(emptyWheel.attrs["*type1"]=="")
 emptyWheel.scripts.OnClick(emptyWheel,"LeftButton",false); assert(lit("WU",2))
 modifiers(0); assert(not lit("WU",1))
-assert(H.map("WU","F8") and H.apply())
-local reused=env.overrides.F8.target
-reused.scripts.OnClick(reused,"LeftButton",true); assert(not lit("WU",1))
-env.downKeys.F8=true; tick(); assert(lit("WU",1))
+env.downKeys.F6=true; tick(); assert(lit("WU",1))
 -- Rebuilding during a press transfers the visual to the correct artwork and shape.
 H.db.artwork=false; assert(H.apply())
-env.downKeys.F10=true; env.downKeys.UP=true; tick()
-for id,asset in pairs({K1="KeycapDown",PADN="PadKeyDown",WU="RollerDown"}) do
+env.downKeys["1"]=true; env.downKeys.UP=true; tick()
+for id,asset in pairs({K1="KeycapDown",PADN="KeycapDown",WU="SamplerWaferDown.blp"}) do
     local b=tile(id,1)
     assert(lit(id,1) and b.pressedCap.tex==H.ui.media.."Chocolate"..asset and b.pressedCap.allPoints==b)
     assert(b.pressedCap.texCoord[1]==0 and b.pressedCap.texCoord[4]==1)
@@ -119,8 +116,8 @@ H.db.artwork=true
 for _,layout in ipairs(H.layoutOrder) do
     device(layout)
     local b=tile(H.live.layout.keys[1].id,1)
-    local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="TartarusV2"}
-    assert(b.pressedCap.tex==H.ui.media..(layout=="right" and "Unwrapped" or "Chocolate")..art[layout].."Down")
+    local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="Sampler"}
+    assert(b.pressedCap.tex==H.ui.media..(layout=="right" and "Unwrapped" or "Chocolate")..art[layout].."Down"..(layout=="tartarus" and ".blp" or ""))
     assert(not lit(b.key.id,1))
 end
 local function mouse(surface,button,down)
@@ -174,7 +171,7 @@ H.openEditor("K1",1)
 local e=H.editor.keys[1]
 mouse(e,"LeftButton",true); H.refreshEditor(); tick()
 assert(e.depressed and e.pressedCap:IsShown() and e.face:GetScale()==.92)
-assert(e.pressedCap.tex==H.ui.media.."ChocolateTartarusV2Down")
+assert(e.pressedCap.tex==H.ui.media.."ChocolateSamplerDown.blp")
 env.downKeys.LeftButton=false; tick()
 assert(not e.depressed and not e.pressedCap:IsShown() and e.face:GetScale()==1)
 print("Passed physical and mouse press feedback, concurrent holds, inactive layers, off-key releases, combat, arrange targets, artwork, editor selection and device reuse.")

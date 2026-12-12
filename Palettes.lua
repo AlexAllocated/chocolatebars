@@ -152,8 +152,7 @@ for _, row in ipairs(presets) do
     p.plate = translucent(rgb("101012"), .90)
     p.highlight = translucent(p.hudAccent, .2)
     p.moveCap = mix(p.hardware, p.hudSecondary, .65)
-    p.matteHardware = {.84,.84,.84}
-    p.matteMoveCap = {p.moveCap[1]*.84,p.moveCap[2]*.84,p.moveCap[3]*.84}
+    p.matteHardware,p.matteMoveCap={},{}
     p.selected = mix(p.deep, p.accent, .13)
     p.hover = mix(p.surface, p.accent, .12)
     p.primary = p.accent
@@ -183,6 +182,21 @@ local function themeGroup(palette,wrapped)
 end
 local global=themeGroup(defaultPalette,true)
 local owners,devices={},{}
+local matteIntensity
+function ui.setMatteIntensity(strength)
+    if strength==matteIntensity then return end
+    matteIntensity=strength
+    -- The original matte desaturated by .67 and reduced the gloss tint by .16.
+    local light=1-(.16/.67)*strength
+    for _,p in ipairs(ui.themeOrder) do
+        for i=1,3 do
+            p.matteHardware[i]=p.hardware[i]*light
+            p.matteMoveCap[i]=p.moveCap[i]*light
+        end
+    end
+end
+ui.setMatteIntensity(.67)
+
 local function groupFor(region)
     if not region then return global end
     if not owners[region] then owners[region]=groupFor(region:GetParent()) end
@@ -213,7 +227,8 @@ end
 local function hardwarePath(palette,wrapped,source)
     local prefix=(source.loose or wrapped) and palette.artwork or palette.bare
     local band=source.loose and palette.bandedKeys and source.band
-    return ui.media..prefix..(band or "")..source.name
+    local extension=source.name:match("^Sampler") and ".blp" or ""
+    return ui.media..prefix..(band or "")..source.name..extension
 end
 
 function ui.setHardwareTexture(texture,name,kind,band)
@@ -249,11 +264,15 @@ local function repaintDevice(group)
     local wrapped=H.styleValue("wrapped",bar,layer)
     if not art then return repaint(group,palette,wrapped) end
     local side=H.wrapSide(bar,art.layoutID,layer)
+    -- The fixed thumb housing closes the right end of its refill. Its keys
+    -- and flavor still belong to Thumb, including while a modifier is held.
+    local neighbor=art.refillNeighbor
+    if neighbor then side=neighbor.side or side end
     local sideChanged=art.side~=side
     art.side=side
     local left=wrapped and side~="right" and not art.joinLeft
-    local right=wrapped and side~="left" and not art.joinRight
-    local changed=repaint(group,palette,left)
+    local right=wrapped and side~="left" and not art.joinRight and (not neighbor or neighbor.wrapped)
+    local changed=repaint(group,palette,art.layout.family=="tartarus" and wrapped or left)
     if changed or sideChanged or group.endsDirty or art.wrapped~=wrapped or art.wrappedLeft~=left or art.wrappedRight~=right then
         art.wrapped,art.wrappedLeft,art.wrappedRight=wrapped,left,right
         group.endsDirty=nil
@@ -281,7 +300,7 @@ local function refreshThemes()
         changed=repaintDevice(group) or changed
     end
     if H.updateWrapHems then H.updateWrapHems() end
-    if H.refreshHUDPeels then H.refreshHUDPeels() end
+    if H.refreshHUDPeels then H.refreshHUDPeels(true) end
     if changed and H.refreshKeyFonts then H.refreshKeyFonts() end
 end
 

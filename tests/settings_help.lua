@@ -1,6 +1,5 @@
 local env=dofile("tests/runtime.lua")
 local H={}
-assert(loadfile("prototype/Tartarus.lua"))("chocolatebars",H)
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
@@ -128,8 +127,8 @@ click(row); assert(E.slotPrompt:IsShown()); walk(E.slotPrompt)
 assert(hover(E.replaceButtons[1]):find("NUMLOCK",1,true) and hover(E.replaceButtons[2]):find("F9",1,true))
 E.picker:Hide()
 
-H.db.layout="tartarus"; H.apply(); H.openEditor("K1",1); H.openMappingPicker("binding")
-assert(E.bindInput:IsVisible() and hover(E.bindInput):find("Capture",1,true))
+H.db.layout="tartarus"; H.apply(); H.openEditor("PADNE",1); H.openMappingPicker("binding")
+assert(not E.bindInput:IsVisible() and E.pickerHint:GetText()==H.diagonalHelp)
 walk(E.picker); E.picker:Hide()
 
 click(E.widgetTab)
@@ -140,8 +139,7 @@ for _,layout in ipairs(H.layoutOrder) do
     click(E.widgetRows[1]); walk(E.widgets); menu(E.styleTarget,"Shift layer"); menu(E.styleHost)
     click(E.layoutPage); walk(E.widgets)
 end
-click(E.generalTab); walk(E.general)
-assert(not E.palm:IsEnabled() and hover(E.palm):find("Tartarus",1,true))
+menu(E.device,"Left-hand keyboard"); click(E.generalTab); walk(E.general)
 click(E.enabled); assert(not E.nativeBars:IsEnabled()); hover(E.nativeBars)
 click(E.enabled); click(E.controlTab); menu(E.scope)
 local label
