@@ -2,7 +2,11 @@
 
 Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## HUD title bars · version 1.3.2
+## ChocolateBars 1.3.3 release
+
+- [x] Published the top-wrapper correction for Retail and Forever and announced it in the shared changelog. All 33 Lua suites and the artwork checks passed. The 1,335-file package downloaded from GitHub and the CurseForge CDN matched the tagged build byte for byte. CurseForge accepted the file. It had not yet appeared in the public files list at verification. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.3) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10255335) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581410930623905865)
+
+## HUD title bars · versions 1.3.2 and 1.3.3
 
 - [x] Add account-wide Always show, Show on hover and Hide always choices. Hover reveals the snapped group's titles and shared controls, including from an attached thumb pack. Hide always removes the title text and its controls. The appearance preview follows the selected mode. Use `/chocolatebars arrange` to lock or unlock abilities with hidden titles.
 - [x] Keep wrapper peels and breakaways inside the visible bar when titles are hidden. Revealing titles on hover continues the current animation. Compact Tartarus sheets span the visible refills and attached thumb. Transparent slots skip the wrapper. Switching back to chocolate replays the peel when animations are enabled.
