@@ -1,6 +1,6 @@
 ChocolateBars lays out your WoW action bars like the keyboard under your hand. Drag a heal from your spellbook onto **F** and press F to use it. Want an interrupt on **Shift+F**? Hold Shift and put it in the same spot.
 
-[![The Milk Chocolate wrapper peels open and its edges break away to reveal the full keyboard in Unwrapped mode](https://media.forgecdn.net/attachments/2387/89/milk-chocolate-full-unwrap-gif.gif)](https://media.forgecdn.net/attachments/2387/89/milk-chocolate-full-unwrap-gif.gif)
+[![All 24 ChocolateBars wrappers peel open and break away, leaving each full keyboard unwrapped](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/all-flavors-full-unwrap.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/all-flavors-full-unwrap.gif)
 
 My wife Nikki and I used to do this by hand. We'd arrange our Blizzard bars to look like the left half of a keyboard, bind every slot, then build a second set and do it all again for Shift. I loved being able to glance at my bars and know where to reach. Going back through the keybindings every time we changed the layout got old, so I made this.
 
@@ -46,7 +46,7 @@ Peel off the wrapper to keep the chocolate, or hide the artwork for just the key
 
 Each of the **24 flavors** has its own illustrated wrapper. Watch it peel open when you load in or change flavors. Pick a favorite for everything, or give Shift its own color so you can tell at a glance which spells you're looking at. [See the flavors change as you hold different keys.](https://media.forgecdn.net/attachments/2380/928/14-chocolatebars-110-eight-layers-and-appearance.gif)
 
-[![All 24 ChocolateBars flavors peeling open on a full keyboard with the wrapper on the left](https://media.forgecdn.net/attachments/2380/931/22-chocolatebars-110-flavor-peels-gif.gif)](https://media.forgecdn.net/attachments/2380/931/22-chocolatebars-110-flavor-peels-gif.gif)
+[![All 24 ChocolateBars flavors on a full keyboard with the left wrapper in place](https://media.forgecdn.net/attachments/2380/916/06-chocolatebars-110-chocolatebars-flavor.gif)](https://media.forgecdn.net/attachments/2380/916/06-chocolatebars-110-chocolatebars-flavor.gif)
 
 Snap four Peanut Butter bars together and you get the whole Thunder Bluff scene on one big wrapper. You can turn the peel off or adjust the paper and snap sounds under **General**.
 
