@@ -40,7 +40,7 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 ## Move, swap and clear assignments
 
 - **Replace a spell.** Drop it on an occupied key. Its previous explicit assignment goes onto your cursor. Click any destination to put it there, including the original source key if you want an exchange.
-- **Move between keys, layers or bars.** Open the Arrange padlock and left-drag the spell. Change modifiers during the drag to reveal the destination layer. A regular click still casts while Arrange is open.
+- **Move between keys, layers or bars.** Open the Arrange padlock and left-drag the spell. Change modifiers during the drag to reveal the destination layer. Close the padlock when you’re ready to cast by clicking again.
 - **Clear or cancel.** Drag a spell off the bar and right-click to clear it. Escape before a drop keeps the original assignment. Escape after a successful replacement discards the spell still on the cursor.
 - **Edit without dragging.** The Settings diagram accepts drops too. **Options** provides copy, move, swap, remove and reset operations. Choose the source and destination there if a drag is inconvenient.
 - **Restore a native command.** Assigning an ability clears the WoW shortcut on that exact key and modifier. Clearing the ability leaves the key empty. Choose the command again in WoW Keybindings or the ChocolateBars picker when you want it back.
@@ -59,7 +59,7 @@ Hover a key to learn its indicators as you play. For example, a slashed circle m
 
 | During play | What to look for |
 | --- | --- |
-| Keyboard or mouse casting | A pressed cap sinks and rises on release, even when empty. Several keys can be held together. A click uses the layer shown on that bar. Keyboard input uses the exact held modifier combination. |
+| Keyboard or mouse casting | A pressed cap sinks and rises on release, even when empty. Several keys can be held together. With Arrange locked, a click uses the layer shown on that bar. Keyboard input uses the exact held modifier combination. |
 | Healing or buffing a party member | With WoW's mouseover casting enabled, hover a valid friendly unit or party frame and press the spell key. If you configured a mouseover modifier in WoW, hold it and put the spell on that ChocolateBars layer. Harmful spells use eligible hostile mouseover units. |
 | Cooldowns, charges and resources | Cooldown and recharge swipes, spell uses and item counts appear on the key. Blizzard's **Show Numbers for Cooldowns** controls countdown digits, which scale with the bar. A drop means insufficient resources, an exclamation mark means out of range when WoW supplies that check, and a dimmed icon with a slash means unusable. |
 | Queues, procs and repeating attacks | An outline in the current flavor’s primary color means an attack such as Maul is queued for the next swing. Corners and a star in its second color mark a proc. A check means an ability is toggled on. Pulsing side lights and double arrows mark a repeating attack. A padlock and tinted swipe show a loss-of-control lockout. |
@@ -81,6 +81,8 @@ Start with **Bars → Shared defaults** to choose a flavor, wrap state and ends.
 Click the candy beside the settings gear to switch the shared flavor on the spot. Choose **Random on load** for a different flavor each time you log in or use `/reload`. Bars and layers set to Random share the same pick for that session. A bar pinned to Espresso, for example, stays Espresso when you change the shared flavor.
 
 Try left wrap, right wrap, both ends for a continuous sleeve, or unwrapped for a bare bar. For just the individual caps, turn off **Device artwork** in General. Set a distinct flavor for Shift if you'd like the held layer to be obvious even before you read its title. The full keyboard starts with a left wrapper.
+
+Use **General → HUD appearance → Global HUD opacity** to dim all your bars together. For example, 50% global opacity makes a bar set to 80% appear at 40%. This setting applies across characters and devices. Wrapper peels briefly show the bars at full opacity.
 
 Under **General → Layer activity cues**, choose any combination that helps you find the bar you're playing. These cues appear when two or more bars are visible, including bars snapped together. A single bar keeps its ordinary finish and title as you switch layers. By default, **Opacity fade** dims idle bars to 80% of their usual opacity and **Foil tab** hooks a little silver tab over the active title. Snap Base and Shift together and hold Shift to slide the tab to its title. Release Shift to slide it back. The fade remembers your slider value. You can also enable **Matte finish** to soften the idle chocolate and paper while preserving the colors of spells and combat indicators. **Printed mark** underlines the active title and gives it a solid diamond. Idle titles get a hollow diamond. Hold or release Shift, Ctrl, or Alt to see the cues move between your bars.
 

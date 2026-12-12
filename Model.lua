@@ -69,6 +69,8 @@ function H.openDB(account, character)
     character.keypadInputDefaults=nil
     account.palm=nil -- Retire the optional Tartarus extension on existing saves.
     account.locked = nil -- Retire the old HUD header drag preference.
+    local opacity=account.hudOpacity
+    account.hudOpacity=type(opacity)=="number" and opacity==opacity and math.max(0,math.min(1,opacity)) or 1
     if type(account.inactive) ~= "number" then account.inactive = 0.80 end
     local strength=account.matteIntensity
     account.matteIntensity=type(strength)=="number" and strength==strength and math.max(0,math.min(1,strength)) or .67

@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Use **General → HUD appearance → Global HUD opacity** to dim or brighten all your bars together. Each bar keeps its own opacity and inactive fade.
+- Unlock the Arrange padlock to move abilities without casting them by accident. Close it to use abilities with the mouse again.
+
 ## 1.3.0
 
 - Click the candy beside the gear to pick a flavor for all bars that use your shared default. Pick **Random on load** to try a different flavor each time you log in or reload. Bars and layers with their own flavor keep it.

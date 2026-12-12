@@ -27,6 +27,7 @@ function H.cursorChanged()
     H.abilityCursorChanged(cursor)
     if pickup and not H.sameCursorPayload(pickup.cursor,cursor) then pickup=nil end
     H.refreshDropTargets()
+    if H.arranging then H.refreshKeyTooltip() end
 end
 local function macro(id)
     local name=type(id)=="string" and id or (positive(id) and GetMacroInfo(id))

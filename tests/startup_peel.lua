@@ -512,7 +512,8 @@ barAlpha(base,.45,.25);barAlpha(shift,.55,1);barAlpha(bare,.8,.25)
 assert(not shift.peeling)
 env.combat=false;env.event("PLAYER_REGEN_ENABLED")
 H.setStyle("theme",second,nil,"dark");barAlpha(bare,1,1)
-H.setWrapperAnimations(false);barAlpha(bare,.8,.25);barAlpha(shift,.55,1)
+H.setHUDOpacity(.5);barAlpha(bare,1,1);barAlpha(shift,1,1)
+H.setWrapperAnimations(false);barAlpha(bare,.4,.25);barAlpha(shift,.275,1)
 
 -- Select every shipping print through the real theme and layout entry points.
 for _,device in ipairs({"ansi","left","right"}) do

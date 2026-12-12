@@ -2,6 +2,14 @@
 
 Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Global HUD opacity · local development
+
+- [x] Add an account-wide opacity slider for all keyboard bars and Tartarus controls. It starts at 100%, combines with each bar’s saved opacity and inactive fade, and resumes after the full-opacity wrapper reveal. Live verification and publication are pending.
+
+## Arrange mode · local development
+
+- [x] Pause mouse casting while Arrange is unlocked so picking up or placing an ability cannot activate it. Keyboard bindings continue to work. Live client verification and publication are pending.
+
 ## ChocolateBars 1.3.0 release
 
 - [x] **Publish ChocolateBars 1.3.0.** GitHub published the stable release and CurseForge accepted file 10253315 for Retail and Forever. The tagged build passed the offline checks and packaged 1,335 files. The CurseForge CDN download matched the GitHub ZIP and local archive byte for byte. Its public file listing was pending at the time of verification. The shared Discord changelog received the release notes. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.0) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10253315) · [Discord announcement](https://discord.com/channels/1553951084941156502/1553981217039187978/1581386580013359114)
@@ -108,7 +116,7 @@ The client checks are in [Testing ChocolateBars](TESTING.md). The release proced
 - [x] Recognize native movement keys and draw directional arrows. Protect them on Base only. Modified movement keys can be mapped normally. Display flavor-appropriate binding symbols for commands such as Autorun, Sheathe/Unsheathe and Toggle UI.
 - [x] Show the contents of occupied native action-bar slots on their bound keys, including the default number row. Native page-switch shortcuts and empty slots look empty. Follow native slot and page changes until an explicit ChocolateBars mapping takes over.
 - [x] Depress keys for keyboard input and mouse clicks, including empty keys, movement keys and simultaneous presses. Use subtle hotkey legends. Clip mapped spells and native binding symbols to the flavor’s actual cap shape.
-- [x] Use an Arrange padlock. Normal clicks still cast while unlocked. Drag between keys, layers and bars using the native ability cursor. Drag off and right-click to unbind. Replacing an explicit ability puts it on the cursor for another drop. Dropping over an inherited stance ability ends the drag without picking that ability up.
+- [x] Use an Arrange padlock. While unlocked, mouse clicks and drags edit the bars. Locking restores mouse casting. Drag between keys, layers and bars using the native ability cursor. Drag off and right-click to unbind. Replacing an explicit ability puts it on the cursor for another drop. Dropping over an inherited stance ability ends the drag without picking that ability up.
 - [x] Inherit the current default Base ability in every stance. Override individual keys, remove an override to reveal Base again, or deliberately leave a key empty in that stance. Keep modifier layers shared across forms.
 - [x] Follow WoW’s stance/toggle behavior for abilities such as Bear Form. Honor mouseover casts on units and party frames, self/focus modifiers and spell rank in tooltips. Respect the cooldown-number preference and scale the numbers with the bar.
 - [x] Highlight spells missing from visible addon layers or visible action bars in the spellbook. A spell sitting only on a hidden Blizzard bar should still highlight.

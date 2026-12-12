@@ -335,8 +335,8 @@ hovered="enemy"; checkCast(2,"spell",9102,"mouseover")
 env.widgetLayout(H,true); assert(H.apply()); checkCast(2,"spell",9102,"mouseover")
 env.mouseoverModifier="NONE"; env.event("UPDATE_BINDINGS")
 hovered="party2"; checkCast(1,"spell",9101,"mouseover")
--- Exercise the HUD hit target with Arrange unlocked. Blizzard handles ordinary
--- mouse releases. A cursor payload goes to the placement overlay instead.
+-- While Arrange is unlocked, the editing surface takes both taps and drags.
+-- Physical hotkeys continue to dispatch to their independent secure buttons.
 H.setArranging(true)
 local function arrangeClick(tile)
     if tile.dropTarget:IsVisible() then
@@ -351,23 +351,26 @@ for _,useKeyDown in ipairs({true,false}) do
         env.mods=layer-1; env.event("MODIFIER_STATE_CHANGED")
         local tile=H.hudAnchor("B",layer)
         local prior=#results
-        arrangeClick(tile)
+        assert(tile.dropTarget:IsVisible())
+        arrangeClick(tile); assert(#results==prior)
+        click(env.overrides[layer==1 and "B" or "SHIFT-B"].target,true)
         assert(#results==prior+1 and results[#results].id==spell)
     end
 end
 env.mods=0; env.event("MODIFIER_STATE_CHANGED")
 local from,to=H.hudAnchor("B",1),H.hudAnchor("L",1)
-assert(from.dragButton=="LeftButton" and not to.displayAction)
+assert(from.dropTarget.dragButton=="LeftButton" and not to.displayAction)
 local prior=#results
-env.dispatch(from,"LeftButton",true,false,true)
-from.scripts.OnDragStart(from)
-env.mouseFoci={}; from.scripts.OnDragStop(from)
+from.dropTarget.scripts.OnDragStart(from.dropTarget)
+env.mouseFoci={}; from.dropTarget.scripts.OnDragStop(from.dropTarget)
 assert(to.dropTarget:IsVisible() and H.isDraggingAbility())
 arrangeClick(to)
 assert(#results==prior and H.record("L")[1].id==9101 and not H.record("B")[1])
-arrangeClick(to); assert(#results==prior+1 and results[#results].id==9101)
+arrangeClick(to); assert(#results==prior)
 H.setArranging(false)
-print("Verified unlocked HUD clicks on Base and Shift and click-to-place without casting.")
+assert(not to.dropTarget:IsVisible())
+arrangeClick(to); assert(#results==prior+1 and results[#results].id==9101)
+print("Verified Arrange blocks HUD casting on Base and Shift, preserves hotkeys and placement, and restores mouse casting on lock.")
 print(("Passed %d dispatch scenarios through exported secure template (%s)."):format(count,export))
 
 -- A real native keypress gets isKeyPress=true. The client action handler owns

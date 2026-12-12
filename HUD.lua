@@ -163,7 +163,10 @@ function H.setKeyDepressed(tile,down)
     local scale=down and .92 or 1
     tile.face:SetScale(scale)
     tile.face:SetPoint("CENTER",tile,"CENTER",0,down and -tile.keyTravel/scale or 0)
-    if GameTooltip:IsShown() and GameTooltip:GetOwner()==tile then H.refreshKeyTooltip(true) end
+    if GameTooltip:IsShown() then
+        local owner=GameTooltip:GetOwner()
+        if owner==tile or (tile.dropTarget and owner==tile.dropTarget) then H.refreshKeyTooltip(true) end
+    end
 end
 
 function H.placeTile(b,deck,k,size,fixedLayer)
@@ -318,18 +321,13 @@ local function receive(b)
     H.refreshDropTargets(true)
 end
 function H.refreshDropTargets(force)
-    -- Leave idle mouse clicks on the secure action button. Only a carried
-    -- payload needs the overlay that consumes clicks as placements.
-    local combat=InCombatLockdown()
-    local active=H.live and not combat and (H.isDraggingAbility() or GetCursorInfo()~=nil) or false
+    -- The editing surface takes the entire gesture, including mouse-down,
+    -- so a drag cannot cast before WoW recognizes it as a drag.
+    local active=H.live and not InCombatLockdown() and (H.arranging or H.isDraggingAbility() or GetCursorInfo()~=nil) or false
     if active==dropActive and not force then return end
     dropActive=active
     for _,v in ipairs(views) do
         for _,b in ipairs(v.tiles) do
-            if not combat and b.arrangeDrag~=H.arranging then
-                if H.arranging then b:RegisterForDrag("LeftButton") else b:RegisterForDrag() end
-                b.arrangeDrag=H.arranging
-            end
             b.dropTarget:SetShown(active and v.root:IsShown() and b:IsShown())
         end
     end
@@ -353,10 +351,10 @@ local function addKeyStatus(b)
     hoveredStatus=H.keyIndicatorText(b)
     if hoveredStatus then ui.tooltipLine(hoveredStatus,"hudSecondary",true) end
 end
-local function tooltip(b)
+local function tooltip(b,owner)
     if not b.key then return end
-    hoveredKey=b
-    GameTooltip:SetOwner(b,"ANCHOR_RIGHT")
+    hoveredKey=owner or b
+    GameTooltip:SetOwner(hoveredKey,"ANCHOR_RIGHT")
     local a = b.displayAction
     local subtext=H.keySpellSubtext(b)
     if b.nativeSlot then GameTooltip:SetAction(b.nativeSlot)
@@ -380,12 +378,16 @@ local function tooltip(b)
         ui.tooltipLine(b.displayModifier and ("Hold to select the "..b.legend:GetText().." layer.") or b.displayMove and (b.canReplaceMove and "Drop an ability to unbind this key from movement in WoW." or "Movement protected. Right-click to edit.") or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.","hudAccent")
     end
     if H.arranging and a and not b.displayMove then
-        ui.tooltipLine("Click to use. Drag to move. Replaced abilities go on your cursor.", "hudMuted")
+        ui.tooltipLine("Drag to move. Lock the bars to cast by clicking.", "hudMuted")
     end
     GameTooltip:Show()
 end
 local function dropTooltip(target)
     local b=target:GetParent()
+    if H.arranging and not H.isDraggingAbility() and not GetCursorInfo() then
+        if not b.displayModifier then b.rim:Hide() end
+        return tooltip(b,target)
+    end
     local v=b.widget
     local layer=v.routes[H.layerNow()]
     local locked=b.displayModifier or b.displayMove and not b.canReplaceMove
@@ -1194,8 +1196,8 @@ local function makeView()
         H.openEditor(nil,bar.displayLayer,bar.settings)
     end)
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
-        if H.arranging then return "Click an ability to use it, or drag it to move it. A replaced ability goes on your cursor. Click the open padlock to lock the bars and abilities in place. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
-        return "Click the closed padlock outside combat and Edit Mode to unlock arrangement. Drag a title bar to move it. Drag an ability to move it. If you replace an explicit mapping, click another key to place the ability now on your cursor. Drag off the layer and right-click to remove it."
+        if H.arranging then return "Drag an ability to move it. A replaced ability goes on your cursor. Click the open padlock to finish arranging and resume mouse casting. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
+        return "Click the closed padlock outside combat and Edit Mode to arrange your bars. Mouse casting pauses while they are unlocked. Drag a title bar to move it. Drag an ability to move it. If you replace an explicit mapping, click another key to place the ability now on your cursor. Drag off the layer and right-click to remove it."
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     ui.help(header,function()
@@ -1245,7 +1247,7 @@ local function paintViewOpacity(v,active)
     local inactive=H.live.multipleBars==true and not active and not hudPeeling
     setMatte(v,inactive and H.live.matte)
     local alpha=inactive and H.live.inactive or 1
-    local rootAlpha=hudPeeling and 1 or v.barOpacity
+    local rootAlpha=hudPeeling and 1 or H.db.hudOpacity*v.barOpacity
     if v.root:GetAlpha()~=rootAlpha then v.root:SetAlpha(rootAlpha) end
     if v.captionOpacity~=alpha then setPrintOpacity(v,alpha) end
     v.headerPaper:SetAlpha(alpha); v.leftFlap:SetAlpha(alpha); v.rightFlap:SetAlpha(alpha)
@@ -1288,6 +1290,11 @@ function H.focusBarClick(v)
         clickFocus,clickLayer=v,layer
         refreshBarFocus(false)
     end
+end
+
+function H.setHUDOpacity(value)
+    H.db.hudOpacity=value
+    if H.live then refreshBarFocus() end
 end
 
 function H.setHUDPeeling(playing)
@@ -1361,7 +1368,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
         local b=v.tiles[i]
         if not b then
             b=H.makeTile(deck,true)
-            b:SetScript("OnEnter",tooltip)
+            b:SetScript("OnEnter",function(self) tooltip(self) end)
             b:SetScript("OnLeave",function() GameTooltip:Hide() end)
             b:HookScript("OnClick",function(self,button,down)
                 if button=="RightButton" and not down then H.openEditor(self.key.id,v.routes[H.layerNow()]) end
@@ -1371,14 +1378,15 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
                 if H.hasDropPayload() then receive(b) end
             end
             H.registerDragTarget(b,b)
-            b:SetScript("OnDragStart",function(self) if H.arranging then H.startAbilityDrag(self) end end)
-            b:SetScript("OnDragStop",H.finishAbilityDrag)
             b:SetScript("OnReceiveDrag",place)
             local target=CreateFrame("Button",nil,b)
             target:SetAllPoints(b); target:SetFrameLevel(b.recharge:GetFrameLevel()+5)
             H.registerDragTarget(target,b)
             H.watchKeyClicks(target,b)
             target:RegisterForClicks("LeftButtonUp","RightButtonUp")
+            target:RegisterForDrag("LeftButton")
+            target:SetScript("OnDragStart",function() if H.arranging then H.startAbilityDrag(b) end end)
+            target:SetScript("OnDragStop",H.finishAbilityDrag)
             target:SetScript("OnReceiveDrag",place)
             target:SetScript("OnClick",function(_,button)
                 if button=="RightButton" then

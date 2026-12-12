@@ -70,7 +70,10 @@ H.openEditor("K20",2); assert(H.editor.layerChoice.caption:GetText()=="Thumb (al
 assert(H.editor.selectedAction.id==810 and H.editorStance()==0)
 env.nativeLayout={layoutName="Solo",layoutType=Enum.EditModeLayoutType.Account}
 H.layoutSwitched(); assert(H.thumbMode()=="attached" and visible(group.thumb))
+H.setWrapperAnimations(false); H.setHUDOpacity(.48)
+assert(visible(group.widgets[1]).root:GetAlpha()==.48 and visible(group.thumb).root:GetAlpha()==.48)
+assert(H.setThumbMode("detached") and visible(group.thumb).root:GetAlpha()==.48)
 env.nativeLayout.layoutName="Raid"; H.layoutSwitched(); assert(not visible(group.thumb)); checkRoute()
-H.db.layout="left"; assert(H.apply()); assert(not env.overrides.L and not env.overrides["SHIFT-UP"])
+H.db.layout="left"; assert(H.apply() and visible(H.viewSettings("left").widgets[1]).root:GetAlpha()==.48); assert(not env.overrides.L and not env.overrides["SHIFT-UP"])
 H.db.layout="tartarus"; H.db.enabled=false; assert(H.apply() and not next(env.overrides))
 print("Verified one shared thumb pack, movement and actions on eight chords, right-only docking, hidden inputs, independent styling, detached scale and profile restoration.")

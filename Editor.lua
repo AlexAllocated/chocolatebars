@@ -543,13 +543,13 @@ local cueLabels={
     matte={"Matte finish","Soften the color and shine of inactive chocolate, wrapper paper and individual keycaps. Spell icons, cooldown numbers and combat indicators keep their colors. Bars regain their finish while a wrapper peels."},
     foil={"Foil tab","Mark the active bar with a folded silver tab above its title. Hold or release a modifier to slide the tab along a snapped row. On separate bars it appears immediately beside the active title. It also works with artwork off."},
     print={"Printed mark","Print a solid diamond and underline beside the active layer name. Other visible bars have a hollow diamond. The shape works with every flavor and on bare title bars."},
-    fade={"Opacity fade","Set inactive bars to the opacity chosen below. This combines with each bar's own opacity and resumes when the last HUD peel finishes. Switching it off remembers the slider value."},
+    fade={"Opacity fade","Set inactive bars to the opacity chosen below. This combines with Global HUD opacity and each bar's own opacity. Fading resumes after the last HUD peel. Switching it off remembers the slider value."},
 }
 local function buildGeneral()
     local general=ui.box(E.general,0,0,346,102,"deep")
     local cues=ui.box(E.general,0,111,346,253,"deep")
-    local effects=ui.box(E.general,356,0,348,231,"deep")
-    local art=ui.box(E.general,356,241,348,88,"deep")
+    local effects=ui.box(E.general,356,0,348,202,"deep")
+    local art=ui.box(E.general,356,211,348,118,"deep")
     ui.button(E.general,356,337,348,27,"Patch notes",function() H.openReleaseNotes() end,"quiet",
         "Read the latest ChocolateBars update, browse earlier releases and choose whether major or minor updates open at login.")
     ui.text(general,16,5,316,27,18,"accent","Action bars")
@@ -557,9 +557,11 @@ local function buildGeneral()
         "Enable ChocolateBars and its input overrides. Turning it off restores Blizzard bar visibility and keeps your saved mappings.")
     E.nativeBars=toggleRow(general,66,"Show Blizzard bars",function() H.db.hideBlizzardBars=not H.db.hideBlizzardBars; saved(true) end,
         "Show Blizzard action bars alongside ChocolateBars, including when copying abilities. Temporary vehicle and possession controls remain available while the regular Blizzard bars are hidden.")
-    ui.text(art,16,10,316,30,18,"accent","HUD appearance")
-    E.bg=toggleRow(art,44,"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end,
+    ui.text(art,16,6,316,27,18,"accent","HUD appearance")
+    E.bg=toggleRow(art,35,"Device artwork",function() H.db.artwork=not H.db.artwork; saved(true) end,
         "Show the chocolate and wrapper around the keys. Turning this off shows individual keycaps on every bar and preserves each appearance choice.")
+    E.hudOpacitySlider=slider(art,70,"Global HUD opacity",0,1,.01,function() return H.db.hudOpacity end,H.setHUDOpacity,
+        "Adjust all ChocolateBars on this account. At 50%, a bar set to 80% appears at 40%, and inactive fading can dim it further. At 0%, bars still respond to clicks and keybindings. Wrapper peels briefly show the bars at full opacity.")
     ui.text(cues,16,6,316,28,18,"accent","Layer activity cues")
     E.inactiveCues={}
     for i,id in ipairs(H.inactiveCueOrder) do
@@ -576,18 +578,18 @@ local function buildGeneral()
         function(v) H.db.inactive=v; H.refreshInactiveCues() end,
         "Choose how visible inactive bars are with Opacity fade enabled. At 100% they keep their usual opacity. Wrapper labels fade more gently so layer names stay readable.")
 
-    ui.text(effects,16,10,316,30,18,"accent","Animation and sound")
-    E.peelToggle=toggleRow(effects,40,"Animate wrapper peels",function()
+    ui.text(effects,16,6,316,27,18,"accent","Animation and sound")
+    E.peelToggle=toggleRow(effects,35,"Animate wrapper peels",function()
         H.setWrapperAnimations(not H.db.wrapperAnimations); refresh()
     end,"Hold the printed cover briefly, then peel it open on login or when its flavor or wrapper changes outside combat. Unwrapped bars also snap off the spare chocolate and pull the sleeve away. All bars return to their usual opacity after the animation. Turn this off to show the keys immediately.")
-    E.soundsToggle=toggleRow(effects,73,"Play bar sounds",function()
+    E.soundsToggle=toggleRow(effects,67,"Play bar sounds",function()
         H.setBarSounds(not H.db.soundEffects); refresh()
     end,"Play the paper tear and the chocolate break and snap sounds through WoW's Sound Effects channel. Turning this off remembers both volume levels.")
-    E.tearSlider=slider(effects,115,"Wrapper tear volume",0,1,.05,H.tearSliderValue,
+    E.tearSlider=slider(effects,104,"Wrapper tear volume",0,1,.05,H.tearSliderValue,
         function(v) H.setBarVolume("tear",v) end,
         "Set how loud the paper sounds as a wrapper begins to peel. The default is 50%. The lower half of the slider gives you finer control over quiet tears. Release the slider to listen. Zero silences the tear. Enable wrapper peels and bar sounds to use this control.",
         function() H.playBarSound("tear") end)
-    E.breakSlider=slider(effects,172,"Break and snap volume",0,1,.05,function() return H.db.breakVolume end,
+    E.breakSlider=slider(effects,152,"Break and snap volume",0,1,.05,function() return H.db.breakVolume end,
         function(v) H.setBarVolume("fracture",v) end,
         "Set the volume for snapping bars together, breaking them apart, and snapping the spare chocolate off an unwrapped bar. Release the slider to hear the break. Zero silences both sounds. Enable bar sounds to use this control.",
         function() H.playBarSound("fracture") end)
@@ -946,7 +948,7 @@ local function buildWidgets()
         "Scale the bar, its icons, key labels and cooldowns in the active Edit Mode profile. Snapped bars resize together."),
         slider(E.viewSliders,45,"Bar opacity",.3,1,.05,function() local w=selectedWidget(); return w.opacity end,
         function(v) local w=selectedWidget(); w.opacity=v; H.applyAppearance() end,
-        "Set this bar's opacity on every layer. Inactive bar opacity in General can dim it further. Wrapper peels briefly bring every bar to full opacity.")}
+        "Set this bar's opacity on every layer. Global HUD opacity and inactive fading in General can dim it further. Wrapper peels briefly bring every bar to full opacity.")}
     E.widgetMove=ui.button(layout,14,258,200,29,"Move in Edit Mode",function() local w=selectedWidget(); H.openEditMode(w) end,"primary",
         "Open the current Edit Mode profile and select this bar. Drag to move it or snap it to another bar. Size and position are saved with the profile.")
     ui.button(layout,221,258,203,29,"Reset bar positions",function() H.resetEditPositions(); saved(true) end,nil,
@@ -1142,6 +1144,7 @@ refresh=function(appearanceEdit)
         refreshWidgets(layout,inputs,resolved,appearanceEdit=="device" and appearanceEdit or nil)
     else
         ui.toggle(E.bg,H.db.artwork,true)
+        E.hudOpacitySlider()
         ui.toggle(E.enabled,H.db.enabled,true)
         E.nativeBars:SetEnabled(H.db.enabled); ui.toggle(E.nativeBars,not H.db.enabled or not H.db.hideBlizzardBars,H.db.enabled)
         for _,id in ipairs(H.inactiveCueOrder) do ui.toggle(E.inactiveCues[id],H.db.inactiveCues[id],true) end

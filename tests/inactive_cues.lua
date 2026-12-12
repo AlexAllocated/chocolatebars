@@ -16,7 +16,7 @@ local function checkSingle(v,layer)
     assert(v.displayLayer==layer and v.activeCaption)
     assert(not v.foilTab:IsShown() and not v.printMark:IsShown() and not v.underline:IsShown())
     assert(not v.matte and v.shell:GetAlpha()==1 and v.tiles[1].face:GetAlpha()==1)
-    assert(v.root:GetAlpha()==v.settings.opacity)
+    assert(v.root:GetAlpha()==H.db.hudOpacity*v.settings.opacity)
     if not v.paperHeader then
         for i,channel in ipairs(H.ui.paletteFor(v.title).hudInk) do assert(v.title.textColor[i]==channel) end
     end
@@ -36,18 +36,24 @@ H.openEditor("F",1)
 local E=H.editor
 local function click(button) button.scripts.OnClick(button) end
 click(E.generalTab)
-local slider,matteSlider
+local slider,matteSlider,hudSlider
 for _,region in ipairs(env.all) do
+    if region.kind=="Slider" and region.helpTitle=="Global HUD opacity" then hudSlider=region end
     if region.kind=="Slider" and region.helpTitle=="Matte intensity" then matteSlider=region end
     if region.kind=="Slider" and region.helpTitle=="Inactive bar opacity" then slider=region end
 end
+assert(hudSlider and hudSlider:IsEnabled() and hudSlider.value==1)
+hudSlider:SetValue(.5)
+assert(H.db.hudOpacity==.5 and base.settings.opacity==.8 and second.opacity==.9)
+assert(base.root:GetAlpha()==.4 and shift.root:GetAlpha()==.45)
+assert(math.abs(shift.tiles[1].face:GetEffectiveAlpha()-.45*.35)<.00001)
 assert(matteSlider and not matteSlider:IsEnabled() and matteSlider.value==.67)
 assert(slider and slider:IsEnabled() and slider.value==.35)
 local function check(v,active,peeling)
     local matte=cues.matte and not active and not peeling
     local alpha=(cues.fade and not active and not peeling) and H.db.inactive or 1
     assert(v.activeCaption==active and v.matte==matte)
-    assert(v.root:GetAlpha()==(peeling and 1 or v.settings.opacity))
+    assert(v.root:GetAlpha()==(peeling and 1 or H.db.hudOpacity*v.settings.opacity))
     for _,name in ipairs({"shell","cutLeft","endRight","headerPaper","leftFlap","rightFlap"}) do
         assert(v[name].desaturation==(matte and H.db.matteIntensity or 0) and v[name]:GetAlpha()==alpha)
     end
@@ -124,7 +130,7 @@ env.downKeys.LeftButton=true
 shiftKey.scripts.OnMouseDown(shiftKey,"LeftButton"); check(base,false,false); check(shift,true,false)
 H.refreshHUD(true); check(base,false,false); check(shift,true,false)
 assert(target==env.overrides.F.target and H.layerNow()==1 and not H.pending)
-H.setHUDPeeling(true); check(base,true,true); check(shift,false,true)
+H.setHUDPeeling(true); hudSlider:SetValue(.4); check(base,true,true); check(shift,false,true)
 shiftKey.scripts.OnMouseUp(shiftKey,"LeftButton"); env.downKeys.LeftButton=false
 H.setHUDPeeling(false); check(base,true,false); check(shift,false,false)
 click(E.inactiveCues.print); check(shift,false,false)
@@ -150,6 +156,9 @@ for mods=0,7 do
     hold(mods); checkSingle(base,mods+1)
 end
 hold(0)
+hudSlider:SetValue(0); checkSingle(base,1)
+assert(base.root:IsShown() and base.root:GetAlpha()==0 and env.overrides.F.target)
+hudSlider:SetValue(.65)
 local plainX=base.title.point[4]
 click(E.inactiveCues.foil); click(E.inactiveCues.print)
 assert(base.title.point[4]==plainX)
@@ -163,8 +172,11 @@ check(base,true,false); check(shift,false,false)
 click(E.inactiveCues.matte); click(E.inactiveCues.print)
 local restored=H.openDB(CopyTable(H.db),CopyTable(H.char))
 for _,id in ipairs(H.inactiveCueOrder) do assert(restored.inactiveCues[id]==cues[id]) end
+assert(restored.hudOpacity==.65)
 assert(restored.matteIntensity==.42 and restored.inactive==.6 and not restored.inactiveCues.matte and restored.inactiveCues.foil)
 local fresh=H.openDB({}, {})
+assert(fresh.hudOpacity==1 and H.openDB({hudOpacity="invalid"},{}).hudOpacity==1)
+assert(H.openDB({hudOpacity=2},{}).hudOpacity==1 and H.openDB({hudOpacity=-1},{}).hudOpacity==0)
 assert(H.openDB({matteIntensity=2},{}).matteIntensity==1 and H.openDB({matteIntensity=-1},{}).matteIntensity==0)
 assert(H.openDB({matteIntensity="invalid"},{}).matteIntensity==.67)
 assert(fresh.matteIntensity==.67 and fresh.inactive==.8 and fresh.inactiveCues.fade and fresh.inactiveCues.foil)
