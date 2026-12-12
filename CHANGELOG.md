@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0
 
 - **Tartarus V2 and Pro.** Import the Synapse 4 profile for your model from the addon's profiles folder, then choose Tartarus V2 / Pro under Bars. Drop a spell on piece 07 and press W to cast it. This frees W from Move Forward in WoW. If Up Arrow was also bound to Move Forward, the thumbstick still moves you.
 - **Build a row of refills.** Give Shift its own keypad, unlock Arrange, and drag that refill to the highlighted edge of Base to snap them together. Keep the thumb pack on the right, detach it, or hide it. Its controls work the same on every layer. The keypad wheel uses F6, F7 and F8, so your mouse can keep scrolling the camera.

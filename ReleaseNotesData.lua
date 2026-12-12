@@ -1,6 +1,12 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.2.0", entries={
+        "**Tartarus V2 and Pro.** Import the Synapse 4 profile for your model from the addon's profiles folder, then choose Tartarus V2 / Pro under Bars. Drop a spell on piece 07 and press W to cast it. This frees W from Move Forward in WoW. If Up Arrow was also bound to Move Forward, the thumbstick still moves you.",
+        "**Build a row of refills.** Give Shift its own keypad, unlock Arrange, and drag that refill to the highlighted edge of Base to snap them together. Keep the thumb pack on the right, detach it, or hide it. Its controls work the same on every layer. The keypad wheel uses F6, F7 and F8, so your mouse can keep scrolling the camera.",
+        "**Pick a flavor.** All 24 flavors fit the keypad. Snap matching refills together and one wrapper peels across the whole row, thumb pack included. Keyboard players get the new Matte intensity slider too. Find it under General when Matte finish is on.",
+        "**Patch notes in game.** Catch up once when a major or minor update arrives. Open Patch notes in General or type /chocolatebars notes to read them again or browse older releases.",
+    }},
     {version="1.1.1", entries={
         "Choose **Unwrapped** and watch the paper peel, the spare chocolate snap off, and the foil slide away. Your keys stay put through the whole reveal.",
         "With two or more bars on screen, a small foil tab marks the active one and idle bars fade to 80% by default. In **General → Layer activity cues**, you can mix in a matte finish or a printed diamond and underline. A single bar keeps a plain title as you switch layers.",
