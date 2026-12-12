@@ -2,13 +2,13 @@
 
 Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Spell rank upgrades
+## Spell rank upgrades · version 1.3.5
 
 - [x] Use the highest learned rank when WoW retires the mapped rank, including existing Demoralizing Roar keys.
 - [x] Add **General → Auto-upgrade spell ranks**, enabled by default. Turning it off restores the originally mapped rank wherever WoW still allows it.
 - [x] Cover keyboard and mouse casts, modifier and stance mappings, rank tooltips, dragging, trainer events and delayed spell data in offline regression checks.
 - [ ] Confirm casting on the player's WoW Forever character.
-- [ ] Publish in a future release.
+- [x] Published 1.3.5 for Retail and Forever and announced it in Discord. All 34 Lua suites and the artwork checks passed. The Demoralizing Roar regression also passed through Blizzard's exported secure casting code. GitHub and the CurseForge CDN both delivered the same verified ZIP. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.5) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10256818) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581427197904683160)
 
 ## Foil tab position · version 1.3.4
 
