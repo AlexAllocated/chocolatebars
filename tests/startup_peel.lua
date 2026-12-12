@@ -317,10 +317,25 @@ assert(deviceReveal("right","Right").removing)
 H.db.artwork=false; assert(H.apply()); chooseDevice("ansi")
 assert(not E.previewArt.peeling and not view(H,H.viewSettings("ansi").widgets[1]).peeling)
 
+-- WoW composites a clipped subtree at the clip's own level. Its outside
+-- level and the paper inside must both clear every key drawn under the sheet.
+local function coverAboveKeys(v,tiles)
+    local clip=v.peelRegions.clip
+    local sheet=v.peeling.frame
+    assert(sheet:GetParent()==clip)
+    for _,key in ipairs(tiles) do
+        for _,paint in ipairs({key.face,key.cd,key.lockout,key.legend:GetParent(),key.proc,key.activeGlow,key.castBar}) do
+            assert(math.min(clip:GetFrameLevel(),sheet:GetFrameLevel())>paint:GetFrameLevel(),
+                "The wrapper draws below a key's icon, cooldown, legend or combat feedback")
+        end
+    end
+end
+
 -- Match the four snapped layers in the HUD. A missing outer cuff changes
 -- only the tear. The label's position, scale, color and clock are shared.
 for _,device in ipairs({"left","right","ansi"}) do
-    env,H=login({layout=device,theme="peanutbutter",wrapSide="left"})
+    env,H=login({layout=device,theme="peanutbutter",wrapSide="left",
+        titleBars=device=="left" and "hidden" or device=="right" and "hover" or "always"})
     local group=H.viewSettings(device)
     for _,layer in ipairs({2,3,5}) do
         assert(H.toggleWidgetLayer(group,H.addWidget(device),layer))
@@ -335,13 +350,19 @@ for _,device in ipairs({"left","right","ansi"}) do
         end
     end
     H.positionBars();H.refreshHUD(true)
+    -- The shared wrapper must also clear a neighbor raised above the first deck.
+    row[#row].deck:SetFrameLevel(row[1].deck:GetFrameLevel()+16)
     tick=enter(env)
     local cover=row[1].peeling
     local pitch=row[1].layout.dockPitch/row[1].layout.wrapWidth
     for i,v in ipairs(row) do
         local p=assert(v.peeling)
         assert(p.run==cover.run and p.groupFirst==row[1] and p.groupLast==row[4])
-        if i>1 then assert(p.frame:GetFrameLevel()>row[i-1].peeling.frame:GetFrameLevel()) end
+        for _,member in ipairs(row) do coverAboveKeys(v,member.tiles) end
+        if i>1 then
+            assert(p.frame:GetFrameLevel()>row[i-1].peeling.frame:GetFrameLevel())
+            assert(v.peelRegions.clip:GetFrameLevel()>row[i-1].peelRegions.clip:GetFrameLevel())
+        end
         assert(p.inkPath:match("PeanutButterCoverPanorama%.blp$") and p.printPath==H.ui.media.."PeanutButterPeelStock"..device:gsub("^%l",string.upper)..".tga")
         assert(p.alpha==1 and p.inkBox[2]==cover.inkBox[2] and p.inkBox[4]==cover.inkBox[4])
         for _,edge in ipairs({1,3}) do
@@ -384,6 +405,30 @@ for _,device in ipairs({"left","right","ansi"}) do
     for k=1,4 do assert(H.peelPaper[row[4].peeling.geometry].ink[k]==H.peelPaper[neighbor.geometry].ink[k]) end
     H.setStyle("theme",row[4].settings,nil,nil)
     for _,v in ipairs(row) do assert(v.peeling.groupLast==row[4] and v.peeling.run==row[1].peeling.run) end
+    if device=="left" then
+        H.selectTheme("ube")
+        local v=row[2]
+        local p=assert(v.peeling)
+        assert(p.inkPath:match("UbeCoverPanorama%.blp$") and v.peelRegions.clip.clipsChildren)
+        local function paperOver(key)
+            local x=(key.x+key.w/2)*v.units
+            local y=(key.y+key.h/2+H.wrapperHeaderHeight)*v.units
+            for n=1,p.used do
+                local strip=p.strips[n]
+                local left,top=strip.point[4],-strip.point[5]
+                if x>=left and x<left+strip:GetWidth() and y>=top and y<top+strip:GetHeight() then return true end
+            end
+            return false
+        end
+        local first,last=v.layout.keys[1],v.layout.keys[#v.layout.keys]
+        assert(p.index==0 and paperOver(first) and paperOver(last))
+        for n=1,48 do
+            update(tick,.05)
+            if not paperOver(first) then break end
+        end
+        assert(not paperOver(first) and paperOver(last) and p.foil:IsVisible())
+        coverAboveKeys(v,v.tiles)
+    end
     H.setStyle("wrapped",row[4].settings,nil,false)
     -- The third bar exposes a different tear when its neighbor becomes bare.
     -- The two still playing their original reveal continue sharing their print.
@@ -713,6 +758,8 @@ for _,wrapped in ipairs({true,false}) do
         assert(owner.frame:GetWidth()==(count*H.refill.width+H.thumbPack.width)*row[1].units)
         assert(owner.frame:GetHeight()==H.refill.height*row[1].units)
         assert(owner.sheetThumb==thumb and thumb.coveredRefill==owner and not thumb.peeling)
+        coverAboveKeys(row[1],thumb.tiles)
+        for _,member in ipairs(row) do coverAboveKeys(row[1],member.tiles) end
         assert(owner.lid.tex:match("SamplerStock%.blp$") and owner.lid:IsShown() and not owner.lid.mask)
         assert(owner.samplerPrint.ink.tex:match("CoverPanorama%.blp$") and owner.samplerPrint.ink:IsShown())
         assert(owner.lid:GetWidth()>count*H.refill.width*row[1].units)
@@ -781,6 +828,8 @@ for _,wrapped in ipairs({true,false}) do
     chooseStyle("theme","Espresso Truffle"); joined()
     assert(E.previewArt.peeling and E.previewArt.peeling.run==row[1].peeling.run)
     assert(E.previewArt.peeling.sheetThumb==E.previewThumb and E.previewArt.peeling.lid.tex:match("EspressoSamplerStock%.blp$"))
+    coverAboveKeys(E.previewArt,E.previewKeys)
+    coverAboveKeys(E.previewArt,E.previewThumbKeys)
     local previewStock=E.previewArt.peeling.stock
     local previewThumb=previewStock or E.previewThumb
     local previewPaper=previewStock and previewStock.thumbPaper or previewThumb.headerPaper

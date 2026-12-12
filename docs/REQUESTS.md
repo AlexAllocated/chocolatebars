@@ -6,7 +6,10 @@ Updated December 12, 2026. Checked items describe work present in the developmen
 
 - [x] Add account-wide Always show, Show on hover and Hide always choices. Hover reveals the snapped group's titles and shared controls, including from an attached thumb pack. Hide always removes the title row and its controls. The appearance preview follows the selected mode. Use `/chocolatebars arrange` to lock or unlock abilities with hidden titles.
 - [x] Keep wrapper peels and breakaways inside the visible bar when titles are hidden. Revealing titles on hover continues the current animation. Compact Tartarus sheets span the visible refills and attached thumb. Transparent slots skip the wrapper. Switching back to chocolate replays the peel when animations are enabled.
-- [ ] Verify title behavior in game and publish in a future release.
+- [x] Keep the closed wrapper above spell icons, cooldowns, stack counts, key labels and combat indicators when the title is hidden. The sheet follows the highest deck across snapped keyboards and attached Tartarus controls.
+- [x] With title bars hidden, point the active foil tab at the first key. Hovering in Show on hover mode returns it to the title. The tab still slides on snapped rows and stays hidden during a peel or with just one layer bar.
+- [x] The player confirmed the corrected wrapper and foil tab look good in game.
+- [ ] Publish the checked build as 1.3.2.
 
 ## Blizzard bar visibility and compact Tartarus · local development
 

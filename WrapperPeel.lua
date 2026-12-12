@@ -301,7 +301,29 @@ local function joinedEdition(aspect,wholeRow)
     return "Full",812/296
 end
 
-local function samplerSheet(first,last,count)
+-- A clipped subtree is drawn at the clip frame's level. Put the clip and
+-- its artwork above the key faces, cooldowns, labels and feedback together.
+local function setSheetLevel(v,level)
+    local regions=v.peelRegions
+    regions.clip:SetFrameLevel(level)
+    regions.frame:SetFrameLevel(level)
+    local stock=v.peeling and v.peeling.stock
+    if stock and stock.titleGroup then stock.titleGroup:SetFrameLevel(level) end
+end
+
+local function rowSheetLevel(member)
+    while member.leftBar do member=member.leftBar end
+    local level=member.deck:GetFrameLevel()
+    while member do
+        level=math.max(level,member.deck:GetFrameLevel())
+        if member.thumbNeighbor then level=math.max(level,member.thumbNeighbor.deck:GetFrameLevel()) end
+        member=member.rightBar
+    end
+    -- The highest key overlay is eight levels above its deck.
+    return level+12
+end
+
+local function samplerSheet(first,last,count,level)
     local thumb=last.thumbNeighbor
     local owner=first.peeling
     local left=owner.geometry:sub(-2,-2)
@@ -311,12 +333,6 @@ local function samplerSheet(first,last,count)
     end
     local width=count*first.layout.width+(thumb and thumb.layout.width or 0)
     local member=first
-    local level=thumb and thumb.deck:GetFrameLevel() or first.deck:GetFrameLevel()
-    repeat
-        level=math.max(level,member.deck:GetFrameLevel())
-        member=member~=last and member.rightBar or nil
-    until not member
-    member=first
     repeat
         local p=member.peeling
         p.groupFirst,p.groupLast=count>1 and first or nil,count>1 and last or nil
@@ -331,7 +347,7 @@ local function samplerSheet(first,last,count)
     owner.sheetThumb=thumb
     owner.thumbFlavor=thumb and H.ui.paletteFor(thumb.deck).artwork
     if thumb then thumb.coveredRefill=owner; H.setFoilOpacity(thumb,thumb.captionOpacity or 1) end
-    owner.frame:SetFrameLevel(level+12)
+    setSheetLevel(first,level)
     owner.frame:SetSize(width*first.units,first.layout.height*first.units)
     owner.firstEdge,owner.lastEdge=left,right
     local looseThumb=first.layout==H.thumbPack
@@ -383,7 +399,7 @@ local function setPrint(v,first,last,offset,box,edition,level,count)
     local p=v.peeling
     -- Staggered decks overlap by a texel. Keep their paper in physical order
     -- even at a change of flavor or when a neighbor starts a different peel.
-    p.frame:SetFrameLevel(level)
+    setSheetLevel(v,level)
     local path=media..p.flavor.."Cover"..(edition or coverEdition[v.layoutID])..".blp"
     if p.groupFirst==first and p.groupLast==last and p.inkOffset==offset and p.sheetCount==count and p.inkPath==path then return end
     p.sheetCount=count
@@ -432,7 +448,7 @@ local function layoutPrints(run)
         while head.leftBar do head=head.leftBar end
         if not visited[head] then
             visited[head]=true
-            local member,level=head,head.deck:GetFrameLevel()+12
+            local member,level=head,rowSheetLevel(head)
             while member do
                 local last,count=member,1
                 local peel=member.peeling
@@ -443,7 +459,7 @@ local function layoutPrints(run)
                             or nextPeel.removing~=peel.removing then break end
                         last,count=last.rightBar,count+1
                     end
-                    if peel.lid then samplerSheet(member,last,count)
+                    if peel.lid then samplerSheet(member,last,count,level)
                     else keyboardSheet(member,last,count,level) end
                 end
                 member,level=last.rightBar,level+count
@@ -626,7 +642,8 @@ local function begin(v,geometry,run,appearanceEdit)
     -- The released side cuff can travel 2.51 key widths past its outer edge.
     r.clip:SetPoint("TOPLEFT",v.deck,"TOPLEFT",-(H.samplerCuff+3)*v.units,0)
     r.clip:SetClipsChildren(v.titleGroup and not v.titleGroup:IsShown() or false)
-    frame:SetFrameLevel(v.deck:GetFrameLevel()+12)
+    local level=rowSheetLevel(v)
+    setSheetLevel(v,level)
     frame:SetAlpha(1)
     frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,H.wrapperHeaderHeight*v.units)
     frame:SetSize(v.layout.wrapWidth*v.units,(v.layout.height+H.wrapperHeaderHeight+.47)*v.units)
@@ -688,7 +705,7 @@ local function begin(v,geometry,run,appearanceEdit)
     runs[run]=true
     frame:Show()
     pose(v,0)
-    if sampler then samplerSheet(v,v,1) end
+    if sampler then samplerSheet(v,v,1,level) end
     if not v.isSettingsPreview then
         hudPeels=hudPeels+1
         H.setHUDPeeling(true)

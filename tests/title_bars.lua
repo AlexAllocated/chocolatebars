@@ -33,9 +33,23 @@ local function choose(field,row)
 end
 choose(E.titleBars,2)
 assert(H.live.titleBars=="hover" and not base.header:IsVisible() and not ctrl.arrange:IsVisible())
+local function checkLowTab(v)
+    local key=v.layout.keys[1]
+    local point=v.foilStop.point
+    assert(v.foilTab:IsVisible() and not v.header:IsVisible())
+    assert(point[1]=="BOTTOM" and point[2]==v.deck and point[3]=="TOPLEFT")
+    assert(point[4]==(key.x+key.w/2)*v.units and point[5]<-key.y*v.units)
+    assert(v.foilStop:GetFrameLevel()>v.tiles[1].activeGlow:GetFrameLevel())
+end
+checkLowTab(base)
+base.hoverArea.mouseOver=true; tick()
+assert(base.foilTab:IsVisible() and base.foilStop.point[2]==base.header)
+base.hoverArea.mouseOver=false; tick()
+checkLowTab(base)
 env.event("PLAYER_ENTERING_WORLD",false,true)
 for i=1,7 do tick() end
 local p=assert(base.peeling)
+assert(not base.foilTab:IsVisible())
 assert(p.stock and not p.stock.headerPaper:IsVisible() and base.peelRegions.clip.clipsChildren)
 assert(p.stock.shell:IsVisible() and p.frame:IsVisible() and base.tiles[1]:IsVisible())
 base.hoverArea.mouseOver=true; tick()
@@ -76,6 +90,16 @@ base.hoverArea.mouseOver=true; tick(); assert(shift.header:IsVisible())
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
 assert(H.live.titleBars=="hidden" and not shift.header:IsVisible() and not base.settingsButton:IsVisible())
 assert(base.root:GetHeight()==base.deck:GetHeight())
+checkLowTab(base)
+base.foilStop.left,shift.foilStop.left=70,280
+base.foilStop.top,shift.foilStop.top=100,100
+env.mods=1; env.event("MODIFIER_STATE_CHANGED")
+checkLowTab(shift); assert(not base.foilTab:IsVisible())
+assert(shift.foilStop.scripts.OnUpdate and shift.foilTab.point[4]==-210)
+tick(); assert(shift.foilTab.point[4]>-210 and shift.foilTab.point[4]<0)
+for i=1,5 do tick() end
+assert(shift.foilTab.point[4]==0 and not shift.foilStop.scripts.OnUpdate)
+env.mods=0; env.event("MODIFIER_STATE_CHANGED")
 SlashCmdList.HANDCASTER("arrange"); assert(H.arranging and not shift.arrange:IsVisible())
 SlashCmdList.HANDCASTER("arrange"); assert(not H.arranging)
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()

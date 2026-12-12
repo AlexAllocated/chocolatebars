@@ -580,7 +580,7 @@ local function focusFoilTab(target)
     local old=foilSlide.owner
     if target==old then return end
     local x,y
-    if old and target and old.titleGroup:IsVisible() and target.titleGroup:IsVisible() and old.dockRoot and old.dockRoot==target.dockRoot then
+    if old and target and old.foilStop:IsVisible() and target.foilStop:IsVisible() and old.dockRoot and old.dockRoot==target.dockRoot then
         local a,b=old.foilStop,target.foilStop
         local ax,ay,bx,by=a:GetLeft(),a:GetTop(),b:GetLeft(),b:GetTop()
         if ax and ay and bx and by then
@@ -604,9 +604,21 @@ end
 local titleWatcher=CreateFrame("Frame")
 local hoveredGroups={}
 local flavorMenu,flavorOwner
+local function anchorFoilStop(v)
+    if not v.foilHeaderX then return end
+    v.foilStop:ClearAllPoints()
+    if v.titleGroup:IsShown() then
+        v.foilStop:SetPoint("TOPLEFT",v.header,"TOPLEFT",v.foilHeaderX,6)
+    else
+        local first=v.layout.keys[1]
+        -- Let the tip overlap the first cap just enough to point out the row.
+        v.foilStop:SetPoint("BOTTOM",v.deck,"TOPLEFT",(first.x+first.w/2)*v.units,-first.y*v.units-4)
+    end
+end
 function H.setBarTitleVisible(art,shown)
     if art.titleGroup:IsShown()~=shown then
         art.titleGroup:SetShown(shown)
+        if art.foilStop then anchorFoilStop(art) end
         if art.peeling then art.peelRegions.clip:SetClipsChildren(not shown) end
     end
     local stock=art.peeling and art.peeling.stock
@@ -629,7 +641,6 @@ local function refreshTitleVisibility()
         local shown=mode=="always" or hoveredGroups[v.dockRoot or v]==true
         H.setBarTitleVisible(v,shown)
     end
-    if foilSlide.from and not foilSlide.owner.titleGroup:IsVisible() then finishFoilSlide() end
 end
 local titleElapsed=0
 titleWatcher:SetScript("OnUpdate",function(_,elapsed)
@@ -720,7 +731,8 @@ local function styleCaption(v)
     v.printMark:SetShown(mark)
     v.underline:SetShown(mark and active)
     if foil then
-        v.foilStop:SetPoint("TOPLEFT",header,"TOPLEFT",textX-left*u+inset-cueWidth,6)
+        v.foilHeaderX=textX-left*u+inset-cueWidth
+        anchorFoilStop(v)
     end
     if mark then
         v.printMark:SetTexCoord(active and .5 or .75,active and .75 or 1,0,.5)
@@ -1281,8 +1293,9 @@ local function makeView()
     v.rail = texture(header,"BACKGROUND","rail")
     v.title = font(header,12,"LEFT",8,0)
     v.title:SetJustifyH("LEFT"); v.title:SetWordWrap(false)
-    v.foilStop=CreateFrame("Frame",nil,header)
-    v.foilStop:SetFrameLevel(header:GetFrameLevel()+3); v.foilStop:SetSize(17,22)
+    v.foilStop=CreateFrame("Frame",nil,deck)
+    v.foilStop:EnableMouse(false)
+    v.foilStop:SetFrameLevel(deck:GetFrameLevel()+9); v.foilStop:SetSize(17,22)
     v.foilTab=v.foilStop:CreateTexture(nil,"OVERLAY")
     placeFoilTab(v,0,0)
     v.foilTab:SetTexture(media.."LayerCues"); v.foilTab:SetTexCoord(0,.5,0,1); v.foilTab:SetSize(17,22)

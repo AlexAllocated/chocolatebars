@@ -5,7 +5,7 @@ local noop=function() end
 local methods={}
 local object={__index=function(_,k) return methods[k] end}
 local function frame(kind,name,parent,template)
-    local f=setmetatable({kind=kind,name=name,parent=parent,scripts={},attrs={},shown=true,level=1,
+    local f=setmetatable({kind=kind,name=name,parent=parent,scripts={},attrs={},shown=true,
         protected=template=="SecureActionButtonTemplate",width=1920,height=1080,scale=1},object)
     f.index=#env.all+1; env.all[f.index]=f
     if kind=="Button" or kind=="Frame" or kind=="Cooldown" then env.frames[#env.frames+1]=f end
@@ -49,7 +49,7 @@ function methods:ClearAllPoints() writable(self); self.points={}; self.allPoints
 function methods:GetWidth() return self.width end
 function methods:GetHeight() return self.height end
 function methods:GetName() return self.name end
-function methods:GetFrameLevel() return self.level end
+function methods:GetFrameLevel() return self.level or (self.parent and self.parent:GetFrameLevel()+1) or 1 end
 function methods:SetClipsChildren(v) self.clipsChildren=v end
 function methods:SetFrameLevel(v) self.level=v end
 function methods:GetText() return self.text end
