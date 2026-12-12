@@ -240,6 +240,9 @@ Each full cover was reviewed individually. All 24 also have compact and wide com
 
 ## Distribution, gallery and project copy
 
+- [x] Publish a comprehensive, upbeat description for new players, including keyboard and Tartarus setup, mappings, modifier layers, stance inheritance, talent loadouts, combat feedback, Blizzard bars and appearance controls. Verified the six sections and six inline images on the public CurseForge page.
+- [x] Lead with the full-keyboard tour that opens all 24 illustrated covers and sheds the foil and extra chocolate. The optimized animated image and downloadable GIF both play all 864 frames. Under **Pick your flavor**, show the 24 finished left-wrapped keyboards with one still per flavor. Verified both tours on the live page. [ChocolateBars on CurseForge](https://www.curseforge.com/wow/addons/chocolatebars)
+
 - [x] Rename the local checkout to chocolatebars, create the public GitHub repository, push the first version, and link both Windows AddOns directories to the Ubuntu checkout.
 - [x] Wire up QuestTogether’s local deployment workflow. **Published** GitHub v1.0.0. The same first-version ZIP is downloadable from CurseForge as file 10207511 for Retail and Forever. The worker recorded its Discord announcement. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.0.0) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10207511)
 - [x] Write the CurseForge summary and illustrated Markdown description for someone seeing the addon for the first time. Include Nikki and the makeshift half keyboards, the tedious Shift setup, holiday baking on the couch and how ChocolateBars got its name. Keep the introduction conversational, explain stance inheritance and omit internal cursor mechanics from the sales copy. [Description source](../CURSEFORGE_DESCRIPTION.md)
