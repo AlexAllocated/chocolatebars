@@ -2,10 +2,11 @@
 
 Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Foil tab position · local development
+## Foil tab position · version 1.3.4
 
 - [x] Keep the active foil tab in its original spot on the top wrapper even when the title is hidden. Use the first-key position only when both the wrapper paper and the title are absent. Offline checks cover hover, mixed snapped bars and modifier changes in combat.
 - [x] The player approved the updated tab position for the 1.3.4 patch.
+- [x] Published 1.3.4 for Retail and Forever and announced it in Discord. All 33 Lua suites and the artwork checks passed. Downloads from GitHub and the CurseForge CDN matched the tagged ZIP. The public CurseForge files list had not yet updated at verification. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.4) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10255500) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581412718265761927)
 
 ## ChocolateBars 1.3.3 release
 
