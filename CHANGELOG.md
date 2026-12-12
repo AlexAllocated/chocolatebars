@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.1
 
 - Use **General → HUD appearance → Global HUD opacity** to dim or brighten all your bars together. Each bar keeps its own opacity and inactive fade.
 - Unlock the Arrange padlock to move abilities without casting them by accident. Close it to use abilities with the mouse again.

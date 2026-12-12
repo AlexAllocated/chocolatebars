@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.3.1", entries={
+        "Use **General → HUD appearance → Global HUD opacity** to dim or brighten all your bars together. Each bar keeps its own opacity and inactive fade.",
+        "Unlock the Arrange padlock to move abilities without casting them by accident. Close it to use abilities with the mouse again.",
+    }},
     {version="1.3.0", entries={
         "Click the candy beside the gear to pick a flavor for all bars that use your shared default. Pick **Random on load** to try a different flavor each time you log in or reload. Bars and layers with their own flavor keep it.",
         "Snap four Peanut Butter bars together and the Buttercups share one big scene over Thunder Bluff. Every flavor now gets a continuous illustration when the whole row matches. Mix flavors to see the smaller covers.",
