@@ -2,12 +2,12 @@
 
 Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Wrapper animations with bare artwork
+## Wrapper animations with bare artwork · version 1.3.6
 
 - [x] Play the full unwrap for Keycaps only, Outlined slots and Actions only when wrapper animations are enabled. After the peel and breakaway, show the selected artwork and restore the bar's opacity. Keep the same behavior on reload, flavor and device changes, and in the Bars settings preview.
 - [x] Exercise artwork changes through Settings, hidden titles, snapped keyboards, compact Tartarus with its thumb pack, disabling animation and combat interruption in offline tests.
 - [ ] Confirm the visual in game.
-- [ ] Publish the fix.
+- [x] Published 1.3.6 for Retail and Forever and announced it in Discord. All 34 Lua suites and the artwork checks passed. GitHub and the CurseForge CDN delivered the same verified ZIP. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.6) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10257253) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581432032645619883)
 
 ## Spell rank upgrades · version 1.3.5
 
