@@ -49,7 +49,7 @@ The client checks are in [Testing ChocolateBars](TESTING.md). The release proced
 - [x] **Unbind native movement when mapping a Tartarus finger key.** Dropping or choosing an ability on finger 07 removes W from Move Forward in the active WoW binding set and keeps the alternate Up Arrow shortcut. Base movement on keyboards and the thumbstick stays protected. Clearing an ability or switching devices keeps the chord unbound. Covered by offline HUD, editor and binding-set checks. In-game confirmation is pending.
 - [x] **In-game patch notes.** Show new major and minor release notes once per account, with history, a manual reader and an opt-out.
 - [ ] **Tartarus hardware checks.** Verify the Synapse wheel, thumb buttons and paired arrow-key diagonals on both models.
-- [ ] **Publish ChocolateBars 1.2.0.** Ship the Tartarus refills, both Synapse profiles and in-game patch notes for Retail and Forever.
+- [x] **Publish ChocolateBars 1.2.0.** GitHub published the stable 1,190-file ZIP with both Synapse profiles and the in-game patch notes. CurseForge accepted the same archive for Retail and Forever as file 10235405. The GitHub asset digest matches the submission receipt. Public CurseForge approval is unconfirmed. The shared Discord announcement was delivered. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.2.0) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10235405) · [Discord announcement](https://discord.com/channels/1553951084941156502/1553981217039187978/1581135116913213612)
 
 ## Mapping, input and action-bar behavior
 
