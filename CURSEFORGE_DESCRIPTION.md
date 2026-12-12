@@ -1,55 +1,62 @@
-ChocolateBars lays out your WoW action bars like the keyboard under your hand. Drag a heal from your spellbook onto **F** and press F to use it. Want an interrupt on **Shift+F**? Hold Shift and put it in the same spot.
+ChocolateBars puts your WoW action bars in the shape of the keyboard or Razer Tartarus under your hand. Drag a heal onto **F** and press F to cast it. Hold Shift, put your interrupt on the same key, and you can see exactly what your finger will do either way. Available for **WoW Retail and WoW Forever**.
 
 [![All 24 ChocolateBars wrappers peel open and break away, leaving each full keyboard unwrapped](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/all-flavors-full-unwrap.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/all-flavors-full-unwrap.gif)
 
-My wife Nikki and I used to do this by hand. We'd arrange our Blizzard bars to look like the left half of a keyboard, bind every slot, then build a second set and do it all again for Shift. I loved being able to glance at my bars and know where to reach. Going back through the keybindings every time we changed the layout got old, so I made this.
+My wife Nikki and I used to arrange our Blizzard bars like the left half of a keyboard. We'd bind every slot to the key it looked like, then build the whole thing again for Shift. I loved being able to glance at a spell and know where to reach. I made ChocolateBars so we could keep playing that way and move a spell just by dragging it. The name was Nikki's idea. We were watching *Holiday Baking Championship* on the couch while I worked on the addon, and she pointed out that the little keyboard looked like a chocolate bar. She was right.
 
-The name was Nikki's idea. I was working on the addon on the couch while we watched *Holiday Baking Championship*. She looked at the little keyboard and said it looked like a chocolate bar. I thought that was brilliant.
+## Set up your first keys
 
-## Just the keys you want to see
+Open **Settings → AddOns → ChocolateBars** or type **/chocolatebars**. You start with a full keyboard at the bottom of the screen. Choose the left or right half if that's where most of your abilities live. Shared keys keep their assignments when you switch views. [See the two keyboard halves.](https://media.forgecdn.net/attachments/2380/912/02-chocolatebars-110-left-and-right-keyboards-jpg.jpg)
 
-You start with a full keyboard. If you already have spells on Blizzard’s number row, you’ll see them on those same keys when you load in. If most of your spells sit under one hand, type **/chocolatebars** and pick the left or right half. Your movement keys show up as arrows so you won't accidentally put a spell on the key you use to run forward. There's room for your macros, potions, and favorite mount, too. You can keep your Blizzard bars visible while you try it out.
+If **1** already activates a spell on your Blizzard bar, that spell shows up on **1** right away. Outside combat, drag a spell from your spellbook or a visible Blizzard bar onto the key you want. Your directional movement keys show arrows and are protected on the base keyboard layer. You can still put an ability on **Shift+W** and use plain W to move forward.
 
-[![Left-hand and right-hand keyboards showing the keys under each hand](https://media.forgecdn.net/attachments/2380/912/02-chocolatebars-110-left-and-right-keyboards-jpg.jpg)](https://media.forgecdn.net/attachments/2380/912/02-chocolatebars-110-left-and-right-keyboards-jpg.jpg)
+**Right-click a key** to open its settings, then select **Choose Mapping**. You can assign spells, macros, bag items, mounts, toys, equipment sets, spell flyouts, or a WoW command like Autorun. Native shortcuts such as bags and targeting have their own key icons. Keyboard slots can also use a different physical input, including an extra mouse button. Assigning an ability replaces the WoW shortcut on that exact key combination. You can restore the shortcut in WoW's Keybindings.
+
+Open the **Arrange padlock** to move abilities between keys, layers, or bars. While the padlock is open, mouse clicks are reserved for arranging. Drop a spell on a key you've already mapped and the previous spell lands on your cursor, ready to place somewhere else. Drag a spell off and right-click to clear it. Close the padlock to cast by mouse again. [Watch a spell change places.](https://media.forgecdn.net/attachments/2380/924/12-chocolatebars-110-place-and-rearrange-spells.gif)
 
 ## Where do you want your Shift spells?
 
-One bar can show your regular spells, switch to your Shift spells while you hold Shift, and switch back when you let go. Ctrl, Alt, and combinations work too. Put Shift on a second bar and you can glance at your interrupt's cooldown without holding the key. The bar you're using lights up as you change modifiers.
+One bar can show all **eight layers**. Hold Shift, Ctrl, Alt, or a combination to see those abilities. Release the modifiers to return to Base. If you like seeing your interrupt's cooldown all the time, give Shift a second bar. You can group layers however you like. For example, one bar could handle Base and Alt while another handles Shift and Ctrl. Each extra bar has a **resting layer** you can see and click while another bar is active.
 
 [![Holding Shift, Ctrl, or Alt changes the spells on one bar or highlights a separate bar](https://media.forgecdn.net/attachments/2380/920/09-chocolatebars-110-switch-and-highlight-modifier.gif)](https://media.forgecdn.net/attachments/2380/920/09-chocolatebars-110-switch-and-highlight-modifier.gif)
 
-Snap two bars together to make one long chocolate bar, or pull them apart and park your utility spells off to the side. Blizzard Edit Mode remembers their positions and sizes for each of your layouts.
-
-[![Two left-hand Milk Chocolate bars snapping together and breaking apart](https://media.forgecdn.net/attachments/2380/917/07-chocolatebars-110-snap-left-hand-bars-together.gif)](https://media.forgecdn.net/attachments/2380/917/07-chocolatebars-110-snap-left-hand-bars-together.gif)
+Keep your bars spread out, or unlock them and drag their ends together to make one long chocolate bar. Matching flavors share a wrapper. Pull a segment away and the chocolate breaks apart. **Blizzard Edit Mode** lets you move and scale your bars, snap to the grid with Ctrl, and save positions, sizes, and snapped groups with each Edit Mode profile. [See two bars snap together.](https://media.forgecdn.net/attachments/2380/917/07-chocolatebars-110-snap-left-hand-bars-together.gif)
 
 ## Same key, different form
 
-You don't have to build a whole new bar for every stance or form. Start with the spells you want to share, then change just the keys that should do something different when you switch.
+Put **Rejuvenation** on your default **F**. Shift into **Bear Form** and put **Maul** there. Now F is Maul in Bear, and every other form still shows the Rejuvenation it inherited from Base. Change the default to **Regrowth** later and those forms pick up Regrowth automatically. Bear keeps Maul until you remove its override, at which point it picks up Regrowth too.
 
-Say **F** is **Rejuvenation** on your usual bar. Give Bear Form **Maul** on F. Shift into Bear and you'll see Maul where your heal was. Shift into Cat and F still shows Rejuvenation. Everything else stays where you learned it.
-
-Later, if you change your usual F to **Regrowth**, Cat gets the new heal and Bear keeps Maul. Remove Bear's special assignment and it picks up Regrowth too. Your Shift, Ctrl, and Alt spells stay the same across forms, so you can keep using your familiar shortcuts no matter what shape you're in.
+You can edit a form under **Key mappings**, see which bar and stance you're editing, or leave a key empty for just that stance. Your modifier layers stay the same as you shapeshift. Mappings belong to your character. Where WoW supports specializations or talent loadouts, you can share one setup, give each spec or build its own keys, or follow WoW's loadout sharing setting.
 
 [![Follow the F key in Bear and Cat as their shared heal changes and Bear gets Maul](https://media.forgecdn.net/attachments/2376/975/18-cb-how-stance-keys-inherit-from-base-gif.gif)](https://media.forgecdn.net/attachments/2376/975/18-cb-how-stance-keys-inherit-from-base-gif.gif)
 
-If you heal in one specialization and tank in another, you can give each spec its own set of spells on those same keys. Talent builds can have their own sets too.
+## Using a Razer Tartarus?
+
+Select **Tartarus V2** or **Tartarus Pro** in Settings and import the matching ChocolateBars profile into **Razer Synapse 4**. You get four rows of finger keys for abilities. The thumbstick sends arrow keys for movement, which frees up the keypad's **W** for a spell. The two thumb buttons send **B** and **L**, handy for bags and your quest log. [Get the V2 or Pro profile.](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles)
+
+[![A Tartarus finger keypad on its own and with the separate thumb pack attached](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/tartarus-keypad-and-thumb.png)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/tartarus-keypad-and-thumb.png)
+
+Your **thumb controls stay the same on every layer**. Attach the thumb pack to the right of a bar group, move it somewhere else, or hide it and keep using the controls. The keypad wheel sends F6, F7, and F8, leaving your mouse wheel free. Turn off **Show keypad wheel** and the whole column comes off for a narrower bar.
+
+## What your keys tell you in combat
+
+- **Cooldowns, charges, and item counts** appear on the keys. Countdown numbers follow WoW's setting and scale with the bar. Hover a key to see what its indicators mean, including low resources, an out-of-range target, or a lockout.
+- **Queued attacks and procs** have distinct cues. Queue Maul and an outline stays around the key until your next swing. A proc adds a star and lights the corners. You'll also see active toggles, repeating attacks, casts, channels, and ground targeting. Supported clients can show empowered casts and Blizzard's Assisted Combat suggestion. [See the combat indicators by flavor.](https://media.forgecdn.net/attachments/2376/978/21-cb-combat-indicators-by-flavor-png.png)
+- **Mouseover casting** follows your WoW settings. Hover a party frame and press your heal key to heal that player while keeping your current target.
+- **Spell ranks** upgrade as you learn them. If you keep a cheaper heal on purpose, turn off **Auto-upgrade spell ranks**. Spells whose old ranks WoW retires still advance.
+
+ChocolateBars hides Blizzard action bars 1–8 by default. Under **Global → Action bars**, choose **Hide main bar** to keep your extra bars, or **Show all bars** to use both setups. Vehicle and possession actions appear for the ride, and your usual abilities return afterward. Pet, stance, and extra-action controls stay available. The spellbook highlights eligible spells missing from your visible bars, so you can spot a new spell you forgot to map.
 
 ## Pick your flavor
 
-The default is Milk Chocolate, wrapped on the left. You can wrap either end or both. Here's **Peanut Butter Chocolate** all three ways.
-
-[![Peanut Butter Chocolate with the left end, right end, or both ends wrapped](https://media.forgecdn.net/attachments/2380/930/19-chocolatebars-110-left-right-and-both-wrapper.png)](https://media.forgecdn.net/attachments/2380/930/19-chocolatebars-110-left-right-and-both-wrapper.png)
-
-Peel off the wrapper to keep the chocolate, or hide the artwork for just the keys. Here's what that looks like in **Espresso Truffle** and **Pistachio Praline**.
-
-[![Espresso Truffle and Pistachio Praline, each shown as bare chocolate and as individual keycaps](https://media.forgecdn.net/attachments/2376/977/20-cb-unwrapped-and-individual-keycaps-png.png)](https://media.forgecdn.net/attachments/2376/977/20-cb-unwrapped-and-individual-keycaps-png.png)
-
-Each of the **24 flavors** has its own illustrated wrapper. Watch it peel open when you load in or change flavors. Pick a favorite for everything, or give Shift its own color so you can tell at a glance which spells you're looking at. [See the flavors change as you hold different keys.](https://media.forgecdn.net/attachments/2380/928/14-chocolatebars-110-eight-layers-and-appearance.gif)
+Milk Chocolate with a left wrapper is the default. Click the **candy beside the gear** to try another flavor, or choose **Random on load** for a surprise. Give Shift its own flavor if you'd like to recognize it at a glance. Bars inherit the global flavor, and layers inherit their bar’s flavor until you choose a different one. Here's the whole collection with the left wrapper on.
 
 [![All 24 ChocolateBars flavors on a full keyboard with the left wrapper in place](https://media.forgecdn.net/attachments/2380/916/06-chocolatebars-110-chocolatebars-flavor.gif)](https://media.forgecdn.net/attachments/2380/916/06-chocolatebars-110-chocolatebars-flavor.gif)
 
-Snap four Peanut Butter bars together and you get the whole Thunder Bluff scene on one big wrapper. You can turn the peel off or adjust the paper and snap sounds under **General**.
+Under **Global → Appearance**, choose **Left wrapped**, **Right wrapped**, **Both ends wrapped**, or **Unwrapped**. For a lighter HUD, **Keycaps only** leaves the molded pieces, **Outlined slots** keeps each flavor's shape and key labels even on empty slots, and **Actions only** hides idle empty keys. You can adjust opacity globally or per bar and show titles always, on hover, or never. [Compare the wrapper ends.](https://media.forgecdn.net/attachments/2380/930/19-chocolatebars-110-left-right-and-both-wrapper.png) [See unwrapped bars and individual keycaps.](https://media.forgecdn.net/attachments/2376/977/20-cb-unwrapped-and-individual-keycaps-png.png)
 
-[![One Buttercups wrapper peeling off four snapped bars](https://media.forgecdn.net/attachments/2380/932/23-chocolatebars-110-snapped-wrapper-gif.gif)](https://media.forgecdn.net/attachments/2380/932/23-chocolatebars-110-snapped-wrapper-gif.gif)
+[![Keycaps and outlined slots in Cherry Float, Peanut Butter, Orange, and Espresso](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/keycaps-and-outlined-slots.png)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/keycaps-and-outlined-slots.png)
 
-**Available for WoW Retail and WoW Forever.** [Browse the gallery](https://www.curseforge.com/wow/addons/chocolatebars/gallery) or [open the player guide](https://github.com/AlexAllocated/chocolatebars/blob/main/docs/PLAYER_GUIDE.md). If you run into trouble, [let me know on GitHub](https://github.com/AlexAllocated/chocolatebars/issues).
+With multiple bars on screen, a **foil tab** points to the active layer and slides between snapped bars as you press modifiers. Idle bars dim by default. Under **Global → Layer activity**, you can mix opacity, a matte finish, the foil tab, a printed mark, and a flavor-colored outline. **Global → Animation and sound** lets you turn off automatic peels or sounds and set separate volumes for the wrapper tear and the chocolate break and snap sounds. The replay arrow in the preview will unwrap the bars again whenever you like.
+
+[Browse the gallery](https://www.curseforge.com/wow/addons/chocolatebars/gallery) · [Read the illustrated player guide](https://github.com/AlexAllocated/chocolatebars/blob/main/docs/PLAYER_GUIDE.md) · [Report an issue](https://github.com/AlexAllocated/chocolatebars/issues)
