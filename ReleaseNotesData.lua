@@ -1,6 +1,9 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.3.6", entries={
+        "**Keycaps only**, **Outlined slots**, and **Actions only** now play the full unwrap when **Animate wrapper peels** is on. The foil peels back, the extra chocolate breaks away, and your keys settle back to the opacity you chose. Try it on reload or when switching flavors.",
+    }},
     {version="1.3.5", entries={
         "Learn Rank 2 of Demoralizing Roar and your existing key will cast it. Whenever WoW retires a lower rank, ChocolateBars updates the key automatically, including on modifier layers and stance bars.",
         "Spell keys now use your highest learned rank by default. If you keep a cheaper heal on purpose, turn off **General → Auto-upgrade spell ranks**. Your key goes back to the rank you originally mapped if you can still cast it.",
