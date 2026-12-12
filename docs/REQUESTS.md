@@ -2,7 +2,7 @@
 
 Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Global settings and bar artwork
+## Global settings and bar artwork · version 1.3.7
 
 - [x] Follow the active flavor’s molded key silhouette in **Outlined slots** and **Keycaps only**, including loose pressed caps and theme changes. In outlined mode, spell art and cooldown swipes fit inside the slot and empty slots keep their binding labels.
 - [x] Combine artwork and wrap ends under **Global → Appearance → Bar artwork**. The chocolate bar choices are **Left wrapped** (default for every device), **Right wrapped**, **Both ends wrapped**, and **Unwrapped**. The minimal styles are **Keycaps only**, **Outlined slots**, and **Actions only**. Existing explicit side and artwork choices keep their appearance. An unspecified side now wraps left on every device.
@@ -15,15 +15,15 @@ Updated December 12, 2026. Checked items describe work present in the developmen
 - [x] Replay the preview and the actual HUD together from the preview’s lower-right corner. Global replays every visible bar. Bars replays the selected bar and matching snapped neighbors. Manual replay works with automatic peels off and uses the saved sound settings.
 - [x] Show the selected layer or stance on the Key mappings diagram, including with hidden HUD titles and bare artwork. In multi-bar layouts, identify the owning bar. The Tartarus thumb pack has its own title.
 - [ ] Confirm the Global layout, artwork picker, device selector, bar outline, mapping preview titles and synchronized preview/HUD replay in WoW. Check loose keycaps and outlined slots with a shaped flavor such as Chocolate Cherry Float.
-- [ ] Publish the change.
+- [x] Published 1.3.7 for Retail and Forever and announced it in the shared Discord changelog. All 34 Lua suites and the artwork checks passed on the tag. GitHub and the CurseForge CDN delivered the same verified ZIP. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.7) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10258812) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581446521784901643)
 
-## Breakaway chocolate backing
+## Breakaway chocolate backing · version 1.3.7
 
 - [x] When Bar artwork is set to **Keycaps only**, reveal a solid chocolate mold, then split it on the break sound and slide both pieces out from under the keys. In **Outlined slots** and **Actions only** the chocolate caps travel with the pieces. Mapped actions, their labels and the selected slot style stay in place.
 - [x] Use the selected flavor on keyboards, refills and thumb packs, including snapped bars, compact wheel layouts and the settings preview. A fully illustrated bar keeps its chocolate backing when unwrapped.
 - [x] Keep the complete unmasked mold and its caps visible under the paper from the first frame through the last turn of foil. Switch to the departing pieces on the break sound.
 - [ ] Confirm the corrected reveal and breakaway in WoW.
-- [ ] Publish the change.
+- [x] Shipped the breakaway animation in 1.3.7.
 
 ## Wrapper animations with bare artwork · version 1.3.6
 
