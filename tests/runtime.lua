@@ -108,6 +108,8 @@ function methods:SetBackdropColor(...) self.backdropColor={...} end
 function methods:SetBackdropBorderColor(...) self.borderColor={...} end
 function methods:GetStringWidth() return #(self.text or "")*6 end
 function methods:SetValue(v) self.value=v; if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self,v) end end
+function methods:GetLeft() return self.left end
+function methods:GetTop() return self.top end
 function methods:GetBottom() return 70 end
 function methods:GetEffectiveAlpha() return (self.alpha or 1)*(self.parent and self.parent:GetEffectiveAlpha() or 1) end
 function methods:SetHideCountdownNumbers(hide) self.hideCountdownNumbers=hide end

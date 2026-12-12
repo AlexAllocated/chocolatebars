@@ -64,7 +64,7 @@ local function check(v,active,peeling)
         assert(v.printMark.texCoord[1]==(active and .5 or .75))
         assert(v.underline:GetWidth()>0)
         if active and cues.foil then
-            local tabRight=v.foilTab.point[4]+v.foilTab:GetWidth()
+            local tabRight=v.foilStop.point[4]+v.foilTab:GetWidth()
             assert(tabRight<=v.title.point[4]-2-v.printMark:GetWidth())
         end
     end
@@ -165,4 +165,54 @@ local optedOut=H.openDB({inactiveCues={matte=true,foil=false,fade=false}},{}).in
 assert(optedOut.matte and not optedOut.foil and not optedOut.fade)
 local repaired=H.openDB({inactiveCues={matte="invalid",print=false}},{}).inactiveCues
 assert(not repaired.matte and repaired.foil and not repaired.print and repaired.fade)
+-- Exercise the rendered position across joins and reverse before arriving.
+-- The mock client supplies resolved header coordinates in each bar's UI units.
+assert(H.openDB({layout="left",wrapperAnimations=false},{}))
+group=H.viewSettings("left")
+second=H.addWidget("left"); H.toggleWidgetLayer(group,second,2)
+local third=H.addWidget("left"); H.toggleWidgetLayer(group,third,3)
+assert(H.apply())
+base,shift=view(group.widgets[1]),view(second)
+local ctrl=view(third)
+local shiftPos,ctrlPos=H.viewPosition(shift),H.viewPosition(ctrl)
+shiftPos.dockTo,shiftPos.dockSide=base.settings.id,1
+ctrlPos.dockTo,ctrlPos.dockSide=second.id,1
+H.positionBars()
+base.foilStop.left,base.foilStop.top=60,140
+shift.foilStop.left,shift.foilStop.top=300,125
+ctrl.foilStop.left,ctrl.foilStop.top=540,140
+local function xy(v)
+    return v.foilStop.left+v.foilTab.point[4],v.foilStop.top+v.foilTab.point[5]
+end
+local function assertPoint(v,x,y)
+    local ax,ay=xy(v)
+    assert(math.abs(ax-x)<.00001 and math.abs(ay-y)<.00001)
+    for _,bar in ipairs({base,shift,ctrl}) do assert(bar.foilTab:IsShown()==(bar==v)) end
+end
+local function advance(v,dt)
+    assert(v.foilStop.scripts.OnUpdate)(v.foilStop,dt)
+end
+hold(0); H.refreshHUD(true); assertPoint(base,60,140)
+env.combat=true
+hold(1); assertPoint(shift,60,140)
+advance(shift,.08); local x,y=xy(shift); assert(x>60 and x<300 and y<140 and y>125)
+H.refreshHUD(true); assertPoint(shift,x,y)
+hold(0); assertPoint(base,x,y); assert(not shift.foilStop.scripts.OnUpdate)
+advance(base,.04); x,y=xy(base); assert(x<300 and x>60)
+hold(2); assertPoint(ctrl,x,y); advance(ctrl,.25); assertPoint(ctrl,540,140)
+assert(not ctrl.foilStop.scripts.OnUpdate)
+hold(1); advance(shift,.05); H.setHUDPeeling(true)
+assert(not shift.foilStop.scripts.OnUpdate and not shift.foilTab:IsShown())
+hold(0); H.setHUDPeeling(false); assertPoint(base,60,140); assert(not base.foilStop.scripts.OnUpdate)
+env.combat=false
+hold(2); advance(ctrl,.04)
+ctrlPos.dockTo=nil; H.positionBars(); advance(ctrl,.01)
+assertPoint(ctrl,540,140); assert(not ctrl.foilStop.scripts.OnUpdate)
+hold(0); assertPoint(base,60,140); assert(not base.foilStop.scripts.OnUpdate)
+hold(1); advance(shift,.04)
+H.db.inactiveCues.foil=false; H.refreshInactiveCues()
+assert(not shift.foilStop.scripts.OnUpdate and not shift.foilTab:IsShown())
+H.db.inactiveCues.foil=true; H.refreshInactiveCues(); assertPoint(shift,300,125)
+hold(0); advance(base,.04); H.hideHUD(); assert(not base.foilStop.scripts.OnUpdate)
+print("Verified continuous foil travel, rapid reversals and multi-segment jumps, combat-safe movement, detached bars and peel interruption.")
 print("Verified all 16 independent layer cue combinations on snapped and separate bars, single-bar suppression, modifier routing, loose caps, saved settings and peels.")

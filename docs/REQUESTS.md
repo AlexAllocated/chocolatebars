@@ -2,6 +2,10 @@
 
 Updated December 11, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Sliding foil tab · local development
+
+- [x] **Slide the foil focus tab along snapped bars.** Changing modifiers moves the tab between titles in the same row. Releasing a modifier or changing direction mid-slide starts from the tab’s current position. Separate bars switch immediately, and the thumb pack never takes layer focus. Offline tests and packaging passed. Live client verification is pending. Hold this change for a future release with other updates.
+
 ## Tartarus profile setup · version 1.2.2
 
 - [x] **Offer the right Synapse profile when selecting a keypad.** Bars has separate Tartarus V2 and Tartarus Pro choices. Each displays a Synapse 4 setup notice, its direct download link and the path to the bundled profile. Both choices use the same in-game mappings and placement. Existing combined selections can choose a model. Offline checks passed. Live client verification is pending.

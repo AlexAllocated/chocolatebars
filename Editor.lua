@@ -539,7 +539,7 @@ local function scopeMenu(button)
 end
 local cueLabels={
     matte={"Matte finish","Soften the color and shine of inactive chocolate, wrapper paper and individual keycaps. Spell icons, cooldown numbers and combat indicators keep their colors. Bars regain their finish while a wrapper peels."},
-    foil={"Foil tab","Mark the active bar with a folded silver tab above its title. The tab follows your held modifiers, including across a snapped row and on bars with artwork turned off."},
+    foil={"Foil tab","Mark the active bar with a folded silver tab above its title. Hold or release a modifier to slide the tab along a snapped row. On separate bars it appears immediately beside the active title. It also works with artwork off."},
     print={"Printed mark","Print a solid diamond and underline beside the active layer name. Other visible bars have a hollow diamond. The shape works with every flavor and on bare title bars."},
     fade={"Opacity fade","Set inactive bars to the opacity chosen below. This combines with each bar's own opacity and resumes when the last HUD peel finishes. Switching it off remembers the slider value."},
 }

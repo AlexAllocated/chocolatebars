@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- With Foil tab enabled, hold Shift to slide the silver tab from Base to a snapped Shift bar. Release Shift and it slides back, even halfway through the move.
+
 ## 1.2.2
 
 - Using a Razer Tartarus? Choose Tartarus V2 or Tartarus Pro under Bars, then use Get V2 profile or Get Pro profile for the matching Synapse 4 download and import instructions. You can also import the file included with the addon.

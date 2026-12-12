@@ -474,6 +474,55 @@ local function setPrintOpacity(v,alpha)
     local right=stamps and stamps[v.rightStamp] or v.rightStamp
     left:SetAlpha(ink); right:SetAlpha(ink)
 end
+-- Both ends of a snapped row have the same effective scale. Read the title
+-- anchors in those units so bare rails, side wrappers and print marks all fit.
+local foilSlideDuration=.20
+local foilSlide={x=0,y=0}
+local function placeFoilTab(v,x,y)
+    v.foilTab:SetPoint("TOPLEFT",v.foilStop,"TOPLEFT",x,y)
+end
+local function finishFoilSlide()
+    if foilSlide.from then
+        local target=foilSlide.owner
+        target.foilStop:SetScript("OnUpdate",nil)
+        placeFoilTab(target,0,0)
+    end
+    foilSlide.from=nil; foilSlide.x,foilSlide.y=0,0
+end
+local function advanceFoilSlide(_,elapsed)
+    local s=foilSlide
+    s.elapsed=s.elapsed+elapsed
+    if s.elapsed>=foilSlideDuration or s.from.dockRoot~=s.owner.dockRoot then
+        finishFoilSlide(); return
+    end
+    local remaining=(1-s.elapsed/foilSlideDuration)^2
+    s.x,s.y=s.startX*remaining,s.startY*remaining
+    placeFoilTab(s.owner,s.x,s.y)
+end
+local function focusFoilTab(target)
+    if hudPeeling or not (target and target.multipleBars and H.live.foil) then target=nil end
+    local old=foilSlide.owner
+    if target==old then return end
+    local x,y
+    if old and target and old.dockRoot and old.dockRoot==target.dockRoot then
+        local a,b=old.foilStop,target.foilStop
+        local ax,ay,bx,by=a:GetLeft(),a:GetTop(),b:GetLeft(),b:GetTop()
+        if ax and ay and bx and by then
+            -- On a quick release or another chord, depart from the visible tab.
+            x,y=ax+foilSlide.x-bx,ay+foilSlide.y-by
+        end
+    end
+    finishFoilSlide()
+    foilSlide.owner=target
+    if x and (math.abs(x)>.01 or math.abs(y)>.01) then
+        foilSlide.from,foilSlide.elapsed=old,0
+        foilSlide.startX,foilSlide.startY=x,y
+        foilSlide.x,foilSlide.y=x,y
+        placeFoilTab(target,x,y)
+        target.foilStop:SetScript("OnUpdate",advanceFoilSlide)
+    end
+end
+
 local function styleCaption(v)
     local appearance=v.captionStock or v
     local on=appearance.paperHeader
@@ -531,7 +580,7 @@ local function styleCaption(v)
     v.printMark:SetShown(mark)
     v.underline:SetShown(mark and active)
     if foil then
-        v.foilTab:SetPoint("TOPLEFT",header,"TOPLEFT",textX-left*u+inset-cueWidth,6)
+        v.foilStop:SetPoint("TOPLEFT",header,"TOPLEFT",textX-left*u+inset-cueWidth,6)
     end
     if mark then
         v.printMark:SetTexCoord(active and .5 or .75,active and .75 or 1,0,.5)
@@ -1047,7 +1096,10 @@ local function makeView()
     v.rail = texture(header,"BACKGROUND","rail")
     v.title = font(header,12,"LEFT",8,0)
     v.title:SetJustifyH("LEFT"); v.title:SetWordWrap(false)
-    v.foilTab=header:CreateTexture(nil,"OVERLAY")
+    v.foilStop=CreateFrame("Frame",nil,header)
+    v.foilStop:SetFrameLevel(header:GetFrameLevel()+3); v.foilStop:SetSize(17,22)
+    v.foilTab=v.foilStop:CreateTexture(nil,"OVERLAY")
+    placeFoilTab(v,0,0)
     v.foilTab:SetTexture(media.."LayerCues"); v.foilTab:SetTexCoord(0,.5,0,1); v.foilTab:SetSize(17,22)
     v.printMark=header:CreateTexture(nil,"OVERLAY")
     v.printMark:SetTexture(media.."LayerCues"); v.printMark:SetSize(9,9)
@@ -1145,12 +1197,15 @@ function H.setHUDPeeling(playing)
     if hudPeeling==playing then return end
     hudPeeling=playing
     local active=H.layerNow()
+    local activeView
     for _,v in ipairs(views) do
         if v.root:IsShown() and v.displayLayer then
             styleCaption(v)
             paintViewOpacity(v,v.isThumb or v.displayLayer==active)
+            if not v.isThumb and v.displayLayer==active then activeView=v end
         end
     end
+    focusFoilTab(activeView)
 end
 
 function H.refreshHUD(force)
@@ -1184,6 +1239,7 @@ function H.refreshHUD(force)
     end
     H.updateWrapHems()
     H.refreshHUDPeels()
+    focusFoilTab(activeView)
     H.trackPressedView(activeView,active,thumbView)
     if force then H.refreshKeyTooltip() end
 end
@@ -1292,11 +1348,13 @@ function H.revealStartupBars(initialLogin) H.playStartupPeels(views,initialLogin
 
 function H.hideHUD()
     H.finishWrapperPeels()
+    focusFoilTab(nil)
     H.trackPressedView(nil,nil)
     wipe(rangeTiles)
     for _,v in ipairs(views) do v.root:Hide() end
 end
 function H.layoutHUD(layout,settings)
+    focusFoilTab(nil)
     local used=0
     local pressInputs=H.pressInputs(layout,H.live.inputs)
     if H.db.enabled then
