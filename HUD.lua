@@ -4,6 +4,7 @@ local unit = 36
 local hotkeyFace = NumberFontNormalSmallGray:GetFont()
 local views = {}
 local hudPeeling=false
+local clickFocus,clickLayer
 local allTiles={}
 local countdownFonts={}
 local countdownSetting="countdownForCooldowns"
@@ -108,12 +109,14 @@ function H.refreshCombatFeedback()
     for _,tile in ipairs(allTiles) do
         if (tile.displaySpellID or tile.effectSpellID or tile.flyoutID) and tile:IsVisible() then H.combatFeedback(tile) end
     end
+    H.refreshKeyTooltip(true)
 end
 
 function H.refreshCurrentSpells()
     for _,tile in ipairs(allTiles) do
         if tile.displaySpellID and tile:IsVisible() then H.updateCurrentSpell(tile); H.combatFeedback(tile) end
     end
+    H.refreshKeyTooltip(true)
 end
 
 -- Only decorative regions change when the active layer switches flavors.
@@ -160,6 +163,7 @@ function H.setKeyDepressed(tile,down)
     local scale=down and .92 or 1
     tile.face:SetScale(scale)
     tile.face:SetPoint("CENTER",tile,"CENTER",0,down and -tile.keyTravel/scale or 0)
+    if GameTooltip:IsShown() and GameTooltip:GetOwner()==tile then H.refreshKeyTooltip(true) end
 end
 
 function H.placeTile(b,deck,k,size,fixedLayer)
@@ -344,7 +348,11 @@ function H.updateArrangeButtons()
     ui.refreshHelp()
 end
 
-local hoveredKey
+local hoveredKey,hoveredStatus
+local function addKeyStatus(b)
+    hoveredStatus=H.keyIndicatorText(b)
+    if hoveredStatus then ui.tooltipLine(hoveredStatus,"hudSecondary",true) end
+end
 local function tooltip(b)
     if not b.key then return end
     hoveredKey=b
@@ -357,15 +365,13 @@ local function tooltip(b)
     else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or (b.displayBinding and GetBindingName(b.displayBinding)) or b.key.label) end
     if a and a.kind=="native" and b.displayBinding then ui.tooltipLine("Linked to "..GetBindingName(b.displayBinding),"hudMuted",true) end
     if a and a.kind=="macro" and (b.displaySpellID or b.displayItemID) then ui.tooltipLine(a.id,"hudMuted") end
-    local input = b.key.pair and H.keypadInputLabel(b.key) or H.live.inputs[b.key.id] or "Unmapped"
-    local binding=b.key.label.."  /  "..input.."  /  "..(b.key.fixedThumb and "Thumb" or H.layerName(b.displayLayer,b.displayStance))
     if subtext then
         -- Some clients already put the rank to the right of the spell name.
         local header=GameTooltipTextRight1
         local nativeText=header and header:IsShown() and header:GetText()
-        if not H.public(nativeText) or nativeText~=subtext then binding=binding.."  /  "..subtext end
+        if not H.public(nativeText) or nativeText~=subtext then ui.tooltipLine(subtext,"hudSecondary") end
     end
-    ui.tooltipLine(binding,"hudSecondary")
+    addKeyStatus(b)
     if a and a.kind=="spell" and H.heldUnavailable(a.id) then
         ui.tooltipLine("Held casting needs a free slot on a Blizzard secondary action bar.","hudMuted",true)
     end
@@ -393,13 +399,20 @@ local function dropTooltip(target)
     local hint="Drop onto "..H.ui.controlName(b.key,H.live.layout.family)
     GameTooltip:SetText(b.displayModifier or (locked and b.displayMove[2]) or hint)
     if subtext and label and not locked then ui.tooltipLine(label,"hudSecondary") end
+    addKeyStatus(b)
     ui.tooltipLine(b.displayModifier and "Reserved for switching layers" or locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,"hudAccent")
     if not locked and v.routes[1]==1 and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
     GameTooltip:Show()
 end
-function H.refreshKeyTooltip()
-    if not hoveredKey or not GameTooltip:IsShown() or GameTooltip:GetOwner()~=hoveredKey then return end
-    if hoveredKey.dropTarget then tooltip(hoveredKey) else dropTooltip(hoveredKey) end
+function H.refreshKeyTooltip(statusOnly)
+    if not GameTooltip:IsShown() then return end
+    if not hoveredKey or GameTooltip:GetOwner()~=hoveredKey then
+        if statusOnly then ui.refreshHelp(true) end
+        return
+    end
+    local b=hoveredKey.dropTarget and hoveredKey or hoveredKey:GetParent()
+    if statusOnly and H.keyIndicatorText(b)==hoveredStatus then return end
+    if b==hoveredKey then tooltip(b) else dropTooltip(hoveredKey) end
 end
 function H.makeDeviceArt(deck)
     local art={deck=deck}
@@ -468,7 +481,7 @@ local function setPrintOpacity(v,alpha)
     v.captionOpacity=alpha
     -- Fading the ink more gently keeps inactive names readable through patterned paper.
     local ink=(v.captionStock or v.paperHeader) and math.sqrt(math.max(0,math.min(1,alpha))) or alpha
-    v.header:SetAlpha(ink); v.arrange:SetAlpha(ink); v.settingsButton:SetAlpha(ink)
+    v.header:SetAlpha(ink); v.arrange:SetAlpha(ink); v.settingsButton:SetAlpha(ink); v.flavorButton:SetAlpha(ink)
     local stamps=v.peeling and v.peeling.stamps
     local left=stamps and stamps[v.leftStamp] or v.leftStamp
     local right=stamps and stamps[v.rightStamp] or v.rightStamp
@@ -526,7 +539,7 @@ end
 local function styleCaption(v)
     local appearance=v.captionStock or v
     local on=appearance.paperHeader
-    local header,lock,gear,title=v.header,v.arrange,v.settingsButton,v.title
+    local header,lock,gear,candy,title=v.header,v.arrange,v.settingsButton,v.flavorButton,v.title
     local l=v.layout
     local u=v.units
     local keyboard=l.family=="keyboard"
@@ -552,19 +565,36 @@ local function styleCaption(v)
     end
     local hideTools=v.rightBar or v.thumbAttached
     if v.isThumb then textX=(left+(appearance.tornLeft and .85 or .12))*u end
-    local room=(hideTools and right*u-5 or lockX*u-lock:GetWidth()/2-2-gear:GetWidth()-4)-textX
+    local compact=v.isThumb and not hideTools
+    local buttonWidth=compact and 15 or 24
+    local gap=compact and 1 or 2
+    local inset=(on or compact) and 0 or 8
+    if compact then
+        lockX=right-(on and appearance.tornRight and .65 or .17)
+        if not on then textX=left*u+1 end
+    end
+    local toolsLeft=lockX*u-buttonWidth/2-2*(gap+buttonWidth)
+    local room=(hideTools and right*u-5 or toolsLeft-2)-textX-inset
     local label=v.layerLabel or "Base"
-    if v.captionMode~=on then
-        v.captionMode=on
+    if v.captionMode~=on or v.compactTools~=compact then
+        v.captionMode,v.compactTools=on,compact
         setPrintOpacity(v,v.captionOpacity or 1)
         header:ClearAllPoints(); lock:ClearAllPoints()
         v.rail:SetShown(not on)
-        for _,button in ipairs({lock,gear}) do
+        gear:SetPoint("RIGHT",lock,"LEFT",-gap,0)
+        candy:SetPoint("RIGHT",gear,"LEFT",-gap,0)
+        for _,button in ipairs({lock,gear,candy}) do
+            button:SetWidth(buttonWidth)
+            local sealSize=compact and 15 or 21
+            button.sealStock:SetSize(sealSize,sealSize)
+            button.seal:SetSize(sealSize,sealSize); button.sealHighlight:SetSize(sealSize+3,sealSize+3)
             button.rail:SetShown(not on); button.highlight:SetShown(not on)
             button.sealStock:SetShown(on); button.seal:SetShown(on); button.sealHighlight:SetShown(on)
-            button.icon:SetSize(on and 12 or 16,on and 12 or 16)
+            local iconSize=(on or compact) and 12 or 16
+            button.icon:SetSize(iconSize,iconSize)
         end
         ui.paint(gear.icon,"SetVertexColor",on and "wrapperInk" or "hudInk")
+        ui.paint(candy.icon,"SetVertexColor",on and "wrapperInk" or "hudInk")
         paintLock(v)
     end
     local height=on and H.wrapperHeaderHeight*u or 20
@@ -572,9 +602,8 @@ local function styleCaption(v)
     header:SetPoint("LEFT",v.deck,"TOPLEFT",left*u,center)
     header:SetSize((right-left)*u,height)
     local inkY=on and (H.wrapperHeaderHeight-.36)*u-center or 0
-    local inset=on and 0 or 8
     title:SetPoint("LEFT",header,"LEFT",textX-left*u+inset,inkY)
-    H.fitWrapperTitle(title,label,room-inset,on)
+    H.fitWrapperTitle(title,label,room,on)
     local active=v.activeCaption==true
     v.foilTab:SetShown(foil and active)
     v.printMark:SetShown(mark)
@@ -591,7 +620,7 @@ local function styleCaption(v)
         v.underline:SetWidth(width>0 and width or math.ceil(title:GetStringWidth()))
     end
     lock:SetPoint("CENTER",v.deck,"TOPLEFT",lockX*u,center+inkY)
-    lock:SetShown(not hideTools); gear:SetShown(not hideTools)
+    lock:SetShown(not hideTools); gear:SetShown(not hideTools); candy:SetShown(not hideTools)
     local titleInk="hudInk"
     if on then titleInk="wrapperInk"
     elseif showFocus then titleInk=active and "hudAccent" or "hudMuted" end
@@ -730,6 +759,7 @@ local function placeHems(art)
     local height=l.height
     for row,tex in ipairs({art.topHem,art.bottomHem}) do
         local bottom=row==2
+        local anchor=bottom and art.bottomAnchor or art.deck
         local start,finish=0,width
         local u1,u2=.5,1
         if l.family=="keyboard" and (art.joinLeft or art.joinRight) then
@@ -744,10 +774,10 @@ local function placeHems(art)
         if l.family=="tartarus" then
             start=art.wrappedLeft and -H.samplerCuff or 0
             finish=l.width+(art.wrappedRight and H.samplerCuff or 0)
-            region(tex,art.deck,start,bottom and height-.065 or 0,finish-start,.065,art.units)
+            region(tex,anchor,start,bottom and height-.065 or 0,finish-start,.065,art.units)
             tex:SetTexCoord(0,1,bottom and .98 or 0,bottom and 1 or .02)
         else
-            region(tex,art.deck,start,bottom and height/2 or 0,finish-start,height/2,art.units)
+            region(tex,anchor,start,bottom and height/2 or 0,finish-start,height/2,art.units)
             tex:SetTexCoord(u1,u2,bottom and .75 or .5,bottom and 1 or .75)
         end
     end
@@ -894,6 +924,8 @@ function H.prepareUnwrapStock(v,peel)
         stock={textures={},deck=CreateFrame("Frame",nil,frame)}
         v.peelRegions.stock=stock
         stock.deck:EnableMouse(false)
+        stock.bottomAnchor=CreateFrame("Frame",nil,frame)
+        stock.bottomAnchor:EnableMouse(false); stock.bottomAnchor:SetSize(1,1)
         for _,name in ipairs({"shell","endRight","topHem","bottomHem","headerPaper","leftFlap","rightFlap","leftStamp","rightStamp"}) do
             local stamp=name=="leftStamp" or name=="rightStamp"
             local tex=frame:CreateTexture(nil,stamp and "OVERLAY" or "BACKGROUND",nil,
@@ -929,10 +961,12 @@ function H.prepareUnwrapStock(v,peel)
         stock.textures[#stock.textures+1]=stock.thumbPaper
     end
     stock.deck:SetSize(stock.layout.wrapWidth*u,l.height*u)
-    stock.deck:SetPoint("TOPLEFT",frame,"TOPLEFT",0,peel.lid and 0 or -H.wrapperHeaderHeight*u)
-    for _,anchor in ipairs({stock.leftAnchor,stock.rightAnchor}) do
-        anchor:ClearAllPoints(); anchor:SetPoint("TOPLEFT",stock.deck,"TOPLEFT",0,0)
+    -- The title band and both chocolate cuffs depart from the fixed keys.
+    -- Only the lower hem rides down with the spent coil on the peel frame.
+    for _,anchor in ipairs({stock.deck,stock.leftAnchor,stock.rightAnchor}) do
+        anchor:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,0)
     end
+    stock.bottomAnchor:SetPoint("TOPLEFT",frame,"TOPLEFT",0,peel.lid and 0 or -H.wrapperHeaderHeight*u)
     local path=media..palette.artwork..artFiles[v.layoutID]
     if peel.lid then
         local white="Interface\\Buttons\\WHITE8X8"
@@ -971,12 +1005,14 @@ function H.prepareUnwrapStock(v,peel)
         stock.headerLevel=v.header:GetFrameLevel()
         stock.lockLevel=v.arrange:GetFrameLevel()
         stock.gearLevel=v.settingsButton:GetFrameLevel()
-        -- The title and both clickable controls print above the closed label,
+        stock.flavorLevel=v.flavorButton:GetFrameLevel()
+        -- The title and its clickable controls print above the closed label,
         -- including the highest member of an eight-bar panorama.
         local level=frame:GetFrameLevel()+#H.layers
         v.header:SetFrameLevel(level)
         v.arrange:SetFrameLevel(level+1)
         v.settingsButton:SetFrameLevel(level+1)
+        v.flavorButton:SetFrameLevel(level+1)
         styleCaption(v)
     elseif v.isSettingsPreview then
         if not stock.caption then
@@ -999,6 +1035,7 @@ function H.releaseUnwrapCaption(v)
         v.header:SetFrameLevel(stock.headerLevel)
         v.arrange:SetFrameLevel(stock.lockLevel)
         v.settingsButton:SetFrameLevel(stock.gearLevel)
+        v.flavorButton:SetFrameLevel(stock.flavorLevel)
         styleCaption(v)
     end
 end
@@ -1080,6 +1117,30 @@ local function titleButton(root,header,icon)
     return button
 end
 
+local function sharedFlavorSelected(choice)
+    return H.db.theme==choice.id
+end
+local function chooseSharedFlavor(choice)
+    H.selectTheme(choice.id)
+    H.refreshEditor("style")
+end
+local function flavorTooltip(tooltip,description)
+    local choice=description:GetData()
+    GameTooltip_SetTitle(tooltip,choice.name)
+    GameTooltip_AddNormalLine(tooltip,choice.description)
+end
+local function openFlavorMenu(button)
+    MenuUtil.CreateContextMenu(button,function(_,menu)
+        menu:SetGridMode(MenuConstants.VerticalGridDirection,2)
+        menu:CreateTitle("Shared flavor")
+        for _,choice in ipairs(ui.flavorChoices) do
+            local icon=choice.artwork and choice.artwork.."WrapperStamp" or "FlavorCandy"
+            local label="|T"..media..icon..":18:18|t "..choice.name
+            menu:CreateRadio(label,sharedFlavorSelected,chooseSharedFlavor,choice):SetTooltip(flavorTooltip)
+        end
+    end)
+end
+
 local function makeView()
     local root = CreateFrame("Frame",nil,UIParent)
     root:SetClampedToScreen(true)
@@ -1108,8 +1169,12 @@ local function makeView()
     v.underline:SetHeight(1.5); v.underline:SetPoint("TOPLEFT",v.title,"BOTTOMLEFT",0,-1)
     local arrange=titleButton(root,header,"Arrange")
     local gear=titleButton(root,header,"SettingsGear")
-    v.arrange,v.settingsButton=arrange,gear
-    gear:SetPoint("RIGHT",arrange,"LEFT",-2,0)
+    local candy=titleButton(root,header,"FlavorCandy")
+    v.arrange,v.settingsButton,v.flavorButton=arrange,gear,candy
+    ui.help(candy,"Choose shared flavor",function()
+        return "The shared flavor is "..ui.flavorName(H.db.theme)..". Change it for every bar and layer that inherits it, or pick Random on load."
+    end)
+    candy:SetScript("OnClick",openFlavorMenu)
     local function onlySettingsButton()
         for _,other in ipairs(views) do
             if other~=v and other.settingsButton:IsVisible() then return false end
@@ -1193,24 +1258,49 @@ local function paintViewOpacity(v,active)
     end
 end
 
+local function paintBarFocus(v,layer,captionChanged)
+    local active=v.isThumb or v==clickFocus or (not clickFocus and v.displayLayer==layer)
+    if captionChanged or v.activeCaption~=active or v.captionFoil~=H.live.foil or v.captionMark~=H.live.printMark then
+        v.activeCaption=active
+        styleCaption(v)
+    end
+    paintViewOpacity(v,active)
+    return active
+end
+
+local function refreshBarFocus(forceCaption)
+    local layer=H.layerNow()
+    local focused
+    for _,v in ipairs(views) do
+        if v.root:IsShown() and v.displayLayer then
+            if paintBarFocus(v,layer,forceCaption) and not v.isThumb then focused=v end
+        end
+    end
+    focusFoilTab(focused)
+end
+
+-- A mouse click borrows presentation only. Secure actions and physical key
+-- feedback keep following the modifier chord throughout the click.
+function H.focusBarClick(v)
+    local layer=H.layerNow()
+    if v and (hudPeeling or not H.live or not H.live.multipleBars or v.isThumb or v.displayLayer==layer) then v=nil end
+    if clickFocus~=v then
+        clickFocus,clickLayer=v,layer
+        refreshBarFocus(false)
+    end
+end
+
 function H.setHUDPeeling(playing)
     if hudPeeling==playing then return end
     hudPeeling=playing
-    local active=H.layerNow()
-    local activeView
-    for _,v in ipairs(views) do
-        if v.root:IsShown() and v.displayLayer then
-            styleCaption(v)
-            paintViewOpacity(v,v.isThumb or v.displayLayer==active)
-            if not v.isThumb and v.displayLayer==active then activeView=v end
-        end
-    end
-    focusFoilTab(activeView)
+    if playing then clickFocus=nil end
+    refreshBarFocus(true)
 end
 
 function H.refreshHUD(force)
     if not H.live then return end
     local active=H.layerNow()
+    if clickFocus and clickLayer~=active then clickFocus=nil end
     local currentStance=H.currentStance(H.live.stanceBySlot)
     local activeView,thumbView
     wipe(rangeTiles)
@@ -1220,16 +1310,12 @@ function H.refreshHUD(force)
             v.displayLayer=layer
             ui.showDeviceLayer(v.root,v.isThumb and 0 or layer)
             local stance=not v.isThumb and layer==1 and currentStance or 0
-            local isActive=v.isThumb or layer==active
-            if v.isThumb then thumbView=v elseif isActive then activeView=v end
+            if v.isThumb then thumbView=v elseif layer==active then activeView=v end
             local label=v.isThumb and "Thumb" or H.layerName(layer,stance)
             local multiple=not v.isThumb and H.live.multipleBars
-            if v.layerLabel~=label or v.activeCaption~=isActive or v.multipleBars~=multiple
-                or v.captionFoil~=H.live.foil or v.captionMark~=H.live.printMark then
-                v.layerLabel,v.activeCaption,v.multipleBars=label,isActive,multiple
-                styleCaption(v)
-            end
-            paintViewOpacity(v,isActive)
+            local captionChanged=v.layerLabel~=label or v.multipleBars~=multiple
+            v.layerLabel,v.multipleBars=label,multiple
+            paintBarFocus(v,active,captionChanged)
             for i=1,#v.layout.keys do
                 local b=v.tiles[i]
                 if force or b.displayLayer~=layer or b.displayStance~=stance or v.isThumb and H.modKeys[H.live.inputs[b.key.id]] then paintTile(b,layer,stance,force) end
@@ -1239,7 +1325,7 @@ function H.refreshHUD(force)
     end
     H.updateWrapHems()
     H.refreshHUDPeels()
-    focusFoilTab(activeView)
+    focusFoilTab(clickFocus or activeView)
     H.trackPressedView(activeView,active,thumbView)
     if force then H.refreshKeyTooltip() end
 end
@@ -1268,6 +1354,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
     -- never needs to reposition the secure keys, including on snapped bars.
     deck:SetPoint("TOPLEFT",0,-headroom); deck:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+headroom)
+    v.foilOverhang=(height-layout.height)*unit
     v.barOpacity=s.opacity
     H.deviceArt(deck,v,layout,unit,s)
     for i,k in ipairs(layout.keys) do
@@ -1347,6 +1434,7 @@ end
 function H.revealStartupBars(initialLogin) H.playStartupPeels(views,initialLogin) end
 
 function H.hideHUD()
+    clickFocus=nil
     H.finishWrapperPeels()
     focusFoilTab(nil)
     H.trackPressedView(nil,nil)
@@ -1354,6 +1442,7 @@ function H.hideHUD()
     for _,v in ipairs(views) do v.root:Hide() end
 end
 function H.layoutHUD(layout,settings)
+    clickFocus=nil
     focusFoilTab(nil)
     local used=0
     local pressInputs=H.pressInputs(layout,H.live.inputs)
@@ -1382,6 +1471,7 @@ end
 
 function H.refreshRange()
     for _,tile in ipairs(rangeTiles) do H.updateUsability(tile) end
+    H.refreshKeyTooltip(true)
 end
 
 function H.refreshInactiveCues()

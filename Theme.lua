@@ -57,7 +57,8 @@ local function showHelp(frame)
     GameTooltip:AddLine(body,1,1,1,true)
     GameTooltip:Show()
 end
-function ui.refreshHelp()
+function ui.refreshHelp(keysOnly)
+    if keysOnly and not (helpOwner and helpOwner.feedbackMarks) then return end
     if helpOwner and GameTooltip:IsShown() and GameTooltip:GetOwner()==helpOwner then showHelp(helpOwner) end
 end
 function ui.help(frame,title,body)

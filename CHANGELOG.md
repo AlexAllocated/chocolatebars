@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-- With Foil tab enabled, hold Shift to slide the silver tab from Base to a snapped Shift bar. Release Shift and it slides back, even halfway through the move.
+- Click the candy beside the gear to pick a flavor for all bars that use your shared default. Pick **Random on load** to try a different flavor each time you log in or reload. Bars and layers with their own flavor keep it.
+- Snap four Peanut Butter bars together and the Buttercups share one big scene over Thunder Bluff. Every flavor now gets a continuous illustration when the whole row matches. Mix flavors to see the smaller covers.
+- Hover a key to see what its indicators mean. Maul tells you when it’s queued for your next swing, and an empty stack of potions tells you it’s out. The tooltip updates while you hover.
+- The foil tab slides between snapped bars as you hold and release a modifier. Clicking a key on an inactive bar brings its focus cues up for as long as you hold the mouse button.
+- In **Unwrapped** mode, the top lifts up, the sides break away to the left and right, and the foil roll drops below your keys. You can now drag the chocolate all the way to the bottom of the screen and let the foil hang over the edge.
 
 ## 1.2.2
 

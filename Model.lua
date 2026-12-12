@@ -85,7 +85,7 @@ function H.openDB(account, character)
     wipe(account.inputs.tartarus)
     local layerThemes=tableAt(account,"layerThemes")
     for layer,id in pairs(layerThemes) do
-        if not H.layers[layer] or not H.ui.themes[id] then layerThemes[layer]=nil end
+        if not H.layers[layer] or not H.ui.isFlavorChoice(id) then layerThemes[layer]=nil end
     end
     local layerWrappers=tableAt(account,"layerWrappers")
     for layer,wrapped in pairs(layerWrappers) do
@@ -102,11 +102,11 @@ function H.openDB(account, character)
     account.version,character.version=2,1
     if type(account.wrapped) ~= "boolean" then
         -- The old Unwrapped theme and retired color palettes had no wrapper.
-        account.wrapped = type(account.theme) ~= "string" or H.ui.themes[account.theme] ~= nil
+        account.wrapped = type(account.theme) ~= "string" or H.ui.isFlavorChoice(account.theme)
     end
     H.db, H.char = account, character
     H.scopedAssignments,H.scopeKey=nil,nil
-    H.selectTheme(account.theme)
+    H.selectTheme(account.theme,true)
     return account,character
 end
 function H.defaultPosition(slot)

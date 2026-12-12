@@ -55,6 +55,8 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 
 ## Cast and read your keys
 
+Hover a key to learn its indicators as you play. For example, a slashed circle means the action is unavailable, and a zero on a potion means no uses remain. If Maul is queued and also has a proc, its tooltip explains both the outline and the star. The tooltip updates while you hover.
+
 | During play | What to look for |
 | --- | --- |
 | Keyboard or mouse casting | A pressed cap sinks and rises on release, even when empty. Several keys can be held together. A click uses the layer shown on that bar. Keyboard input uses the exact held modifier combination. |
@@ -76,11 +78,13 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 
 Start with **Bars → Shared defaults** to choose a flavor, wrap state and ends. Select **Whole bar** to override one bar, or an assigned layer under **Editing** to override just that layer. Each dropdown shows its current value and source. The first menu choice, **Inherit from**, previews the value you will receive. Choosing a value under **Override** keeps that choice even when its parent changes. Moving a layer carries its explicit choices to its new bar and picks up the new parent's inherited choices.
 
+Click the candy beside the settings gear to switch the shared flavor on the spot. Choose **Random on load** for a different flavor each time you log in or use `/reload`. Bars and layers set to Random share the same pick for that session. A bar pinned to Espresso, for example, stays Espresso when you change the shared flavor.
+
 Try left wrap, right wrap, both ends for a continuous sleeve, or unwrapped for a bare bar. For just the individual caps, turn off **Device artwork** in General. Set a distinct flavor for Shift if you'd like the held layer to be obvious even before you read its title. The full keyboard starts with a left wrapper.
 
 Under **General → Layer activity cues**, choose any combination that helps you find the bar you're playing. These cues appear when two or more bars are visible, including bars snapped together. A single bar keeps its ordinary finish and title as you switch layers. By default, **Opacity fade** dims idle bars to 80% of their usual opacity and **Foil tab** hooks a little silver tab over the active title. Snap Base and Shift together and hold Shift to slide the tab to its title. Release Shift to slide it back. The fade remembers your slider value. You can also enable **Matte finish** to soften the idle chocolate and paper while preserving the colors of spells and combat indicators. **Printed mark** underlines the active title and gives it a solid diamond. Idle titles get a hollow diamond. Hold or release Shift, Ctrl, or Alt to see the cues move between your bars.
 
-With **Unwrapped** selected, the full wrapper peels open, the extra chocolate breaks off, and the sleeve and foil pull away. Your keys stay under your fingers. **General → Animate wrapper peels** skips the reveal. **Wrapper tear volume** starts at 50% and gives finer adjustments at quiet levels. **Break and snap volume** controls the chocolate separately.
+With **Unwrapped** selected, the full wrapper peels open, the extra chocolate breaks off, and the pieces fade as they pull away. The top strip lifts, the cuffs slide to either side, and the foil roll drops. Your keys stay under your fingers. **General → Animate wrapper peels** skips the reveal. **Wrapper tear volume** starts at 50% and gives finer adjustments at quiet levels. **Break and snap volume** controls the chocolate separately.
 
 Compare [left, right and both wrapper ends](gallery/Left%20right%20and%20both%20wrapper%20ends.png) or [unwrapped bars and individual keycaps](gallery/Unwrapped%20and%20individual%20keycaps.png) side by side. For animated examples, see [four wrapper styles on one keyboard](gallery/Four%20wrapper%20styles.gif), [appearance overrides across eight layers](gallery/Eight%20layers%20and%20appearance%20overrides.gif), and [all 24 flavors](gallery/ChocolateBars%20flavor%20collection.gif).
 

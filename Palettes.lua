@@ -175,6 +175,34 @@ function ui.keyBand(id) return iceCreamBands[id] end
 local defaultPalette = ui.themes.chocolate
 ui.palette = defaultPalette
 
+local randomChoice={id="random",name="Random on load",description="Choose a different flavor when you log in or reload the UI. All bars and layers set to Random share that flavor until the next load."}
+ui.flavorChoices={randomChoice}
+for _,p in ipairs(ui.themeOrder) do ui.flavorChoices[#ui.flavorChoices+1]=p end
+
+function ui.isFlavorChoice(id)
+    return id==randomChoice.id or ui.themes[id]~=nil
+end
+
+local sessionFlavor
+function ui.flavorPalette(id)
+    if id~=randomChoice.id then return ui.themes[id] end
+    if not sessionFlavor then
+        local previous=ui.themes[H.db.lastRandomFlavor] or ui.palette
+        local count=#ui.themeOrder
+        -- Draw uniformly from the remaining flavors without rerolling or seeding WoW's RNG.
+        sessionFlavor=ui.themeOrder[math.random(count>1 and count-1 or count)]
+        if sessionFlavor==previous then sessionFlavor=ui.themeOrder[count] end
+        H.db.lastRandomFlavor=sessionFlavor.id
+    end
+    return sessionFlavor
+end
+
+function ui.flavorName(id)
+    local palette=ui.flavorPalette(id) or ui.palette
+    if id==randomChoice.id then return randomChoice.name.." ("..palette.name..")" end
+    return palette.name
+end
+
 -- Settings use the global palette. Each HUD root and the Controls diagram
 -- own their decorative regions so different layers can render simultaneously.
 local function themeGroup(palette,wrapped)
@@ -260,7 +288,7 @@ local function repaintDevice(group)
     local layer=group.layer
     local art=group.ends
     local bar=art and art.styleBar
-    local palette=ui.themes[H.styleValue("theme",bar,layer)] or ui.palette
+    local palette=ui.flavorPalette(H.styleValue("theme",bar,layer)) or ui.palette
     local wrapped=H.styleValue("wrapped",bar,layer)
     if not art then return repaint(group,palette,wrapped) end
     local side=H.wrapSide(bar,art.layoutID,layer)
@@ -304,9 +332,10 @@ local function refreshThemes()
     if changed and H.refreshKeyFonts then H.refreshKeyFonts() end
 end
 
-function H.selectTheme(id)
-    ui.palette=ui.themes[id] or defaultPalette
-    H.db.theme=ui.palette.id
+function H.selectTheme(id,newSession)
+    if newSession then sessionFlavor=nil end
+    H.db.theme=ui.isFlavorChoice(id) and id or defaultPalette.id
+    ui.palette=ui.flavorPalette(H.db.theme)
     refreshThemes()
 end
 
@@ -328,7 +357,7 @@ function H.setStyle(field,bar,layer,value)
 end
 
 function H.selectLayerTheme(layer,id)
-    if H.layers[layer] and (id==nil or ui.themes[id]) then H.setStyle("theme",nil,layer,id) end
+    if H.layers[layer] and (id==nil or ui.isFlavorChoice(id)) then H.setStyle("theme",nil,layer,id) end
 end
 function H.selectWrapper(wrapped,layer)
     if wrapped~=nil and type(wrapped)~="boolean" then return end

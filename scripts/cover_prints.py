@@ -1,8 +1,9 @@
 """Print the approved full wrapper and the illustrations for each other bar shape.
 
 data-ink on an SVG group identifies the wordmark, scene, caption or underlying
-field. Full sheets retain the authored composition. Joined sheets add illustrated
-end panels. Each keyboard pocket and Tartarus pack has its own label.
+field. Full sheets retain the authored composition. Uniform snapped rows use
+one panoramic scene. Mixed rows can add illustrated end panels. Each keyboard
+pocket and Tartarus pack has its own label.
 Requires rsvg-convert and Pillow at bake time.
 """
 from copy import deepcopy
@@ -26,7 +27,7 @@ def raster(svg):
         return image.convert("RGBA")
 
 
-# Full-height panoramic proofs add one or two separately illustrated wings.
+# Width of the original single-scene panoramic wrapper at design resolution.
 WIDE_WIDTH = 1224
 TRIM_2X = tuple(value * 2 for value in FULL_TRIM)
 
@@ -67,6 +68,39 @@ def soften_field(field):
     return field
 
 
+def panoramic(root, field, brand):
+    plates = {"scene": separation(root, {"scene"}), "brand": brand, "caption": separation(root, {"caption"})}
+    width = WIDE_WIDTH * 2
+    paper = field.resize((width, field.height), LANCZOS)
+    # Translate related inks as a unit. The size of the characters, outlines
+    # and letters remains proportional to the height of the paper.
+    centers = {}
+    for role in ("scene", "brand", "caption"):
+        box = plates[role].getbbox()
+        if box:
+            centers[role] = (box[0] + box[2]) / 2
+    if "caption" in centers and abs(centers["caption"] - centers["brand"]) < field.width * .18:
+        centers["caption"] = centers["brand"]
+    for role, center in centers.items():
+        dx = round((width - field.width) * center / field.width)
+        ink = plates[role]
+        if role == "scene" and root.find(".//*[@data-bridge-to-field]") is not None:
+            # One end attaches to the foreground mesa, the other to a mesa on
+            # the expanding landscape. Stretch only the ropes between them.
+            linked = deepcopy(root)
+            for node in linked.iter():
+                anchors = node.get("data-bridge-to-field")
+                if anchors:
+                    start, end = map(float, anchors.split())
+                    relative_end = (end - FULL_TRIM[0]) * 2 / field.width
+                    extra = ((width - field.width) * relative_end - dx) / 2
+                    scale = 1 + extra / (end - start)
+                    node.set("transform", f"translate({start} 0) scale({scale} 1) translate({-start} 0)")
+            ink = separation(linked, {role})
+        paper.alpha_composite(ink, (dx, 0))
+    return paper
+
+
 def generate(flavors, media, write_blp):
     files = {path.stem for path in SOURCE.glob("*.svg")}
     if files != set(flavors):
@@ -77,7 +111,10 @@ def generate(flavors, media, write_blp):
         full = field.copy()
         full.alpha_composite(separation(root, {"brand", "scene", "caption"}))
         write_blp(media / (flavor + "CoverFull.blp"), full.resize((1024, 512), LANCZOS))
-        left, _, right, _ = separation(root, {"brand"}).getbbox()
+        full_brand = separation(root, {"brand"})
+        panorama = panoramic(root, field, full_brand)
+        write_blp(media / (flavor+"CoverPanorama.blp"), panorama.resize((2048, 512), LANCZOS))
+        left, _, right, _ = full_brand.getbbox()
         for edition, art in long_editions(flavor, full, field, (left + right) / 2, WIDE_WIDTH):
             write_blp(media / (flavor+"Cover"+edition+".blp"), art)
         brand = separation(root, {"brand"}, compact=True)

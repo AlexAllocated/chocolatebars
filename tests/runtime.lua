@@ -89,6 +89,7 @@ for _,k in ipairs({"SetWordWrap","SetFont","SetTexCoord","SetColorTexture","SetT
     "SetStatusBarTexture","SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
     "EnableMouseWheel","SetHighlightTexture","SetClampedToScreen","SetFrameStrata",
     "SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
+function methods:SetClampRectInsets(...) writable(self); self.clampInsets={...} end
 function methods:SetColorTexture(...) self.color={...} end
 function methods:SetTextColor(...) self.textColor={...} end
 function methods:SetShadowColor(...) self.shadowColor={...} end

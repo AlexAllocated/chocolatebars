@@ -56,7 +56,7 @@ for line in subprocess.check_output(["lua5.1","-"],input=placements_dump,text=Tr
 seen = set()
 ink_cores = {}
 for flavor in flavors:
-    for edition, size in (("Full",(1024,512)), ("Half",(512,512)), ("Right",(512,512)), ("Refill",(1024,512)), ("Wide",(2048,512)), ("Banner",(2048,512)), ("Kit",(1024,512)), ("Thumb",(256,512))):
+    for edition, size in (("Full",(1024,512)), ("Half",(512,512)), ("Right",(512,512)), ("Refill",(1024,512)), ("Panorama",(2048,512)), ("Wide",(2048,512)), ("Banner",(2048,512)), ("Kit",(1024,512)), ("Thumb",(256,512))):
         with Image.open(media/(flavor+"Cover"+edition+".blp")) as label:
             assert label.size==size and label.getchannel("A").getextrema()[1]==255
             assert label.getbbox() and len(label.convert("RGB").getcolors(size[0]*size[1]))>75

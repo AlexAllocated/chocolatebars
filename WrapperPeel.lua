@@ -295,9 +295,9 @@ end
 
 -- Choose an illustrated sheet by its physical printable area, including the
 -- attached thumb. The texture storage size can have a different aspect ratio.
-local function joinedEdition(aspect)
-    if aspect>=5 then return "Banner",1636/296 end
-    if aspect>=3.45 then return "Wide",1224/296 end
+local function joinedEdition(aspect,wholeRow)
+    if not wholeRow and aspect>=5 then return "Banner",1636/296 end
+    if aspect>=3.45 then return wholeRow and "Panorama" or "Wide",1224/296 end
     return "Full",812/296
 end
 
@@ -329,6 +329,7 @@ local function samplerSheet(first,last,count)
     until not member
     if owner.sheetThumb and owner.sheetThumb~=thumb then releaseThumb(owner) end
     owner.sheetThumb=thumb
+    owner.thumbFlavor=thumb and H.ui.paletteFor(thumb.deck).artwork
     if thumb then thumb.coveredRefill=owner; H.setFoilOpacity(thumb,thumb.captionOpacity or 1) end
     owner.frame:SetFrameLevel(level+12)
     owner.frame:SetSize(width*first.units,first.layout.height*first.units)
@@ -358,9 +359,10 @@ local function samplerSheet(first,last,count)
         local leftLimit=left=="O" and .48/width or .03
         local rightLimit=right=="O" and 1-.48/width or .97
         local available=math.min(.90,rightLimit-leftLimit)*aspect
-        local edition,printAspect=joinedEdition(available/.83)
+        local wholeRow=not first.leftBar and not last.rightBar and (not thumb or owner.thumbFlavor==owner.flavor)
+        local edition,printAspect=joinedEdition(available/.83,wholeRow)
         if looseThumb then edition,printAspect="Thumb",.60
-        elseif count==1 then edition,printAspect="Kit",2.10 end
+        elseif count==1 and not wholeRow then edition,printAspect="Kit",2.10 end
         local h=math.min(.83,available/printAspect)
         local w=h*printAspect/aspect
         local center=(leftLimit+rightLimit)/2
@@ -380,11 +382,12 @@ local function setPrint(v,first,last,offset,box,edition,level,count)
     -- Staggered decks overlap by a texel. Keep their paper in physical order
     -- even at a change of flavor or when a neighbor starts a different peel.
     p.frame:SetFrameLevel(level)
-    if p.groupFirst==first and p.groupLast==last and p.inkOffset==offset and p.sheetCount==count then return end
+    local path=media..p.flavor.."Cover"..(edition or coverEdition[v.layoutID])..".blp"
+    if p.groupFirst==first and p.groupLast==last and p.inkOffset==offset and p.sheetCount==count and p.inkPath==path then return end
     p.sheetCount=count
     p.groupFirst,p.groupLast,p.inkOffset=first,last,offset
     p.inkBox=box and {box[1]-offset,box[2],box[3]-offset,box[4]} or nil
-    p.inkPath=media..p.flavor.."Cover"..(edition or coverEdition[v.layoutID])..".blp"
+    p.inkPath=path
     for i=1,p.used do
         p.strips[i].ink:SetTexture(p.inkPath)
     end
@@ -405,7 +408,8 @@ local function keyboardSheet(first,last,count,level)
     local frame=first.peeling.frame
     local available=(right-left)*frame:GetWidth()/frame:GetHeight()
     local maxHeight=.78
-    local edition,aspect=joinedEdition(available/maxHeight)
+    local wholeRow=not first.leftBar and not last.rightBar
+    local edition,aspect=joinedEdition(available/maxHeight,wholeRow)
     local height=math.min(maxHeight,available/aspect)
     local width=height*aspect*frame:GetHeight()/frame:GetWidth()
     local center=(left+right)/2
@@ -503,21 +507,23 @@ local function loaded(v)
     return (not p.visibleInk or p.visibleInk:IsObjectLoaded()) and (p.lid or p.strips[1]):IsObjectLoaded() and p.foil:IsObjectLoaded()
 end
 
--- First open a gap at the scored mold edges. Then take the two broken ends,
--- torn header and spent coil off the bar together, accelerating as they leave.
+-- Open the scored seams on the break sound, then fade the loose pieces
+-- as each travels outward perpendicular to its edge.
 local function withdraw(v,elapsed)
     local p=v.peeling
     local stock=p.stock
     H.releaseUnwrapCaption(v)
     local split=math.min(elapsed/.14,1)
     local gap=(1-(1-split)^3)*.26*v.units
-    stock.leftAnchor:SetPoint("TOPLEFT",stock.deck,"TOPLEFT",-gap,0)
-    stock.rightAnchor:SetPoint("TOPLEFT",stock.deck,"TOPLEFT",gap,0)
-    local pull=math.min(1,math.max(0,(elapsed-.20)/(withdrawTime-.20)))
-    local down=(.16*pull+.84*pull*pull)*(p.frame:GetHeight()+v.units*.3)
-    p.frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",.32*v.units*pull,(p.lid and 0 or H.wrapperHeaderHeight*v.units)-down)
-    local fade=math.max(0,(pull-.55)/.45)
-    p.frame:SetAlpha(1-fade*fade*(3-2*fade))
+    local pull=math.min(1,math.max(0,(elapsed-.16)/(withdrawTime-.16)))
+    local travel=pull*(.45+.55*pull)
+    local outward=gap+2.25*v.units*travel
+    stock.leftAnchor:SetPoint("TOPLEFT",v.deck,"TOPLEFT",-outward,0)
+    stock.rightAnchor:SetPoint("TOPLEFT",v.deck,"TOPLEFT",outward,0)
+    stock.deck:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,outward)
+    local down=gap+travel*(p.frame:GetHeight()+v.units*.3)
+    p.frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,(p.lid and 0 or H.wrapperHeaderHeight*v.units)-down)
+    p.frame:SetAlpha(1-pull*pull*(3-2*pull))
 end
 
 local function step(run,delta)
@@ -759,7 +765,11 @@ end
 
 function H.refreshWrapperPeel(v,appearanceEdit)
     if v.peeling then
-        if valid(v) then syncStamps(v) else finish(v) end
+        local p=v.peeling
+        if valid(v) then
+            syncStamps(v)
+            if p.sheetThumb and p.thumbFlavor~=H.ui.paletteFor(p.sheetThumb.deck).artwork then p.run.printsDirty=true end
+        else finish(v) end
     end
     if not v.root:IsShown() or (v.isSettingsPreview and not v.root:IsVisible()) then
         H.clearWrapperPeel(v)

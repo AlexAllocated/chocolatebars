@@ -128,7 +128,7 @@ local function menu(button,items,columns,overrideHeading)
         -- Keep taller flavor menus inside Settings when neither side has room.
         box:SetPoint("BOTTOM"..side,button,"BOTTOM"..side,0,4-below)
     end
-    local width=items[1] and items[1].palette and 252 or overrideHeading and button:GetWidth() or 218
+    local width=button.field=="theme" and 252 or overrideHeading and button:GetWidth() or 218
     box:SetSize(width*columns,h)
     if overrideHeading then
         if not E.menuHeading then E.menuHeading=ui.text(box,10,41,300,18,12,"muted") end
@@ -406,6 +406,8 @@ local function keyHelp(key)
             or "Select this key to choose a mapping, or drop an ability here from your spellbook or action bar."
         if key.displayBinding then detail=detail.." Dropping an ability clears this WoW shortcut." end
     end
+    local status=H.keyIndicatorText(key)
+    if status then detail=status.."\n\n"..detail end
     return (key.key.fixedThumb and "Thumb (all layers)" or H.layerName(key.displayLayer,key.displayStance)).." / "..display.."\n"..(key.key.pair and H.keypadInputLabel(key.key) or key.input or "Input unbound").."\n\n"..detail
 end
 local function updateCanvas(layout,inputs,records,stance)
@@ -613,7 +615,7 @@ end
 local styleTitles={theme="Flavor",wrapped="Wrapper",wrapSide="Wrap ends"}
 local endNames={left="Left end",right="Right end",both="Both ends"}
 local function styleName(field,value)
-    if field=="theme" then return (ui.themes[value] or ui.palette).name end
+    if field=="theme" then return ui.flavorName(value) end
     if field=="wrapped" then return value and "Wrapped" or "Unwrapped" end
     return endNames[value] or ("Keyboard default ("..(H.db.layout=="right" and "right" or "left")..")")
 end
@@ -633,12 +635,14 @@ local function styleMenu(button)
         local inherited,parentSource=H.styleValue(field,parentBar,nil)
         local parent=layer and H.widgetName(E.widgetIndex) or "shared defaults"
         add("Inherit from "..parent,nil,source~=scope,"Follow "..parent.." automatically, including future changes.",
-            field=="theme" and ui.themes[inherited])
+            field=="theme" and ui.flavorPalette(inherited))
         rows[1].detail=styleName(field,inherited)..(layer and parentSource=="defaults" and " (shared defaults)" or "")
     end
     if field=="theme" then
-        for _,palette in ipairs(ui.themeOrder) do
-            add(palette.name,palette.id,source==scope and current==palette.id,palette.description,palette)
+        for _,choice in ipairs(ui.flavorChoices) do
+            local palette=ui.themes[choice.id]
+            if current==choice.id then palette=ui.flavorPalette(current) end
+            add(choice.name,choice.id,source==scope and current==choice.id,choice.description,palette)
         end
     elseif field=="wrapped" then
         add("Wrapped",true,source==scope and current==true,"Show the flavor's wrapper on the selected ends.")

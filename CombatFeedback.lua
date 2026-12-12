@@ -77,6 +77,59 @@ function H.addCombatFeedback(b,legend)
     b.castPlate:SetPoint("BOTTOMRIGHT",b.castLabel,"BOTTOMRIGHT",2,-1)
     H.ui.paint(b.castPlate,"SetColorTexture","castGround"); b.castPlate:Hide()
 end
+local restrictions={
+    {"lockoutMark","Locked out by loss of control (padlock)"},
+    {"farMark","Target out of range (!)"},
+    {"lowMark","Not enough resources (drop)"},
+    {"unusableMark","Unavailable (slash)"},
+}
+local castStatus={Cast="Casting",Ch="Channeling",Emp="Empowering",["+"]="Choose a ground target (+)"}
+
+local function lit(region)
+    local alpha=region:GetAlpha()
+    if H.public(alpha) then return alpha>0 end
+end
+
+local function cooling(region)
+    if not region.GetCooldownTimes or not lit(region) then return false end
+    local start,duration=region:GetCooldownTimes()
+    return H.public(start) and H.public(duration) and start and duration and duration>0
+        and start+duration>GetTime()*1000
+end
+
+-- Read the same marks that are painted on the hovered key. Retail can keep
+-- a region's alpha or cooldown secret even while the player can see it.
+function H.keyIndicatorText(b)
+    if not b.displayAction then return b.depressed and "Key held down" or nil end
+    local lines={}
+    for _,entry in ipairs(restrictions) do
+        local active=lit(b[entry[1]])
+        if active==nil then break end
+        if active then lines[#lines+1]=entry[2]; break end
+    end
+    local casting=b.castLabel:GetText() or ""
+    if casting=="X" and cast then lines[#lines+1]=cast.failure
+    elseif castStatus[casting] then lines[#lines+1]=castStatus[casting] end
+    local repeating,toggled=lit(b.repeatFlash),lit(b.activeGlow)
+    if repeating then lines[#lines+1]="Repeating attack (double arrows)" end
+    if toggled then lines[#lines+1]="Toggled on (check)" end
+    if repeating==false and toggled==false and casting=="" and lit(b.currentSpellBorder) then
+        lines[#lines+1]=b.displaySpellID and "Queued for next swing (outline)" or "Current action (outline)"
+    end
+    if lit(b.proc) then lines[#lines+1]="Proc available (star)" end
+    if b.assisted:IsShown() then lines[#lines+1]="Suggested by Assisted Combat" end
+    if cooling(b.cd) then lines[#lines+1]="On cooldown" end
+    if cooling(b.recharge) then lines[#lines+1]="Charge recharging" end
+    local count=b.count:GetText()
+    local uses=H.public(count) and tonumber(count)
+    if uses then
+        if uses==0 then lines[#lines+1]="No uses remaining (0)"
+        else lines[#lines+1]=uses..(uses==1 and " use available" or " uses available") end
+    end
+    if b.depressed then lines[#lines+1]="Key held down" end
+    if #lines>0 then return table.concat(lines,".  ") end
+end
+
 function H.readAssisted()
     assistantSpell,nextSpell=nil,nil
     if C_AssistedCombat and C_AssistedCombat.GetActionSpell and C_AssistedCombat.GetNextCastSpell then
@@ -162,6 +215,8 @@ function H.onCastEvent(event,unit,guid,id,complete)
             if getDuration then duration=getDuration("player") end
             cast={id=id,guid=guid,label=label,duration=duration,hasDuration=not H.public(duration) or duration~=nil}
             if label=="X" then
+                cast.failure=event=="UNIT_SPELLCAST_FAILED" and "Cast failed (X)"
+                    or event=="UNIT_SPELLCAST_EMPOWER_STOP" and "Cast canceled (X)" or "Cast interrupted (X)"
                 local interrupted=cast
                 C_Timer.After(.4,function() if cast==interrupted then cast=nil; H.refreshCombatFeedback() end end)
             end

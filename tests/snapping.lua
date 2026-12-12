@@ -15,6 +15,10 @@ local function add(layer)
     H.toggleWidgetLayer(bars(),s,layer); assert(H.apply()); return s
 end
 local function close(a,b) assert(math.abs(a-b)<.001, a.." ~= "..b) end
+-- Measure from the actual deck anchor to the bottom of the molded body.
+local function chocolateBottom(v)
+    return v.barY+(v.root:GetHeight()/2+v.deck.point[3]-v.layout.height*v.units)*v.barScale
+end
 local function drag(bar,x,y)
     env.pointerX,env.pointerY=bar.barX,bar.barY
     bar.handle.scripts.OnDragStart(bar.handle)
@@ -81,6 +85,18 @@ close(side.barX-base.barX,titlePitch); assert(#env.sounds==silent+1)
 titleDrag(side,side.barX+85,side.barY+65); titleRelease(side); sound("BarBreak-Foley01")
 assert(side.settingsButton:IsShown() and base.settingsButton:IsShown())
 assert(not side.dockParent and side.arrange:IsShown() and base.arrange:IsShown() and #env.sounds==silent+2)
+-- Free placement uses the same body edge in both wrapper states and preserves
+-- it when the HUD is rebuilt from the saved profile.
+H.setViewScale(side.settings,1.25)
+titleDrag(side,side.barX,-100); titleRelease(side)
+close(chocolateBottom(side),0)
+close(side.root.clampInsets[4],side.deck:GetHeight()-side.layout.height*side.units)
+assert(side.rollBody:IsShown() and side.root.clampInsets[4]>0)
+H.selectWrapper(false,2); assert(not side.rollBody:IsShown())
+titleDrag(side,side.barX,50); titleRelease(side)
+close(chocolateBottom(side),0)
+assert(H.apply()); close(chocolateBottom(side),0)
+H.selectWrapper(true,2); H.setViewScale(side.settings,1)
 -- Ctrl overrides another bar's magnet, previews the native grid and saves that same point.
 env.snap=false; env.mods=2
 local step=EditModeManagerFrame.Grid.gridSpacing
@@ -89,6 +105,11 @@ local gx=720+math.floor((env.pointerX-720)/step+.5)*step
 local gy=450+math.floor((env.pointerY-450)/step+.5)*step
 assert(not side.dockParent); close(side.barX,gx); close(side.barY,gy)
 titleRelease(side); close(H.viewPosition(side).x*1440,gx); close(H.viewPosition(side).y*900,gy)
+-- The lowest reachable intersection can lie inside the former foil margin.
+local minimum=side.barY-chocolateBottom(side)
+local gridY=450+math.ceil((minimum-450)/step)*step
+titleDrag(side,side.barX,-100); titleRelease(side)
+close(side.barY,gridY); assert(chocolateBottom(side)>=0)
 -- A hidden Blizzard grid can have its own origin and effective scale.
 local grid=EditModeManagerFrame.Grid
 grid.GetCenter=function() return 370,190 end
@@ -272,6 +293,14 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
     drag(b,a.barX+36*a.layout.dockPitch,a.barY); release(b)
     assert(b.dockParent==a and not b.wrappedLeft)
     assert(a.endRight:IsShown()==(id~="tartarus"))
+    H.setViewScale(a.settings,.75)
+    drag(a,a.barX,-100); release(a)
+    close(chocolateBottom(a),0); close(chocolateBottom(b),0)
+    if id=="tartarus" then close(chocolateBottom(view(bars().thumb)),0) end
+    H.db.artwork=false; assert(H.apply())
+    drag(a,a.barX,-100); release(a)
+    close(chocolateBottom(a),0); close(a.root.clampInsets[4],0)
+    H.db.artwork=true; assert(H.apply())
     H.removeWidget(bars(),2); assert(H.apply() and not a.rightBar)
     if id=="tartarus" then
         a.settings.wrapSide="both"; assert(H.apply())

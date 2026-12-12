@@ -75,11 +75,21 @@ local function rightOverhang(v)
     end
     return 0
 end
+-- The secure frame reserves room for the roll even on unwrapped layers.
+-- Only the chocolate body and header need to stay inside the screen.
+local function verticalBounds(v,scale,screenHeight)
+    local half=v.root:GetHeight()/2
+    return (half-v.foilOverhang)*scale,screenHeight-half*scale
+end
+local function clamp(value,lower,upper)
+    if lower>upper then return (lower+upper)/2 end
+    return math.max(lower,math.min(upper,value))
+end
 local function sizeHandle(v)
     local extra=rightOverhang(v)
     v.handle:ClearAllPoints()
     v.handle:SetPoint("TOPLEFT",v.root,"TOPLEFT",-leftOverhang(v),0)
-    v.handle:SetPoint("BOTTOMRIGHT",v.root,"BOTTOMRIGHT",extra,0)
+    v.handle:SetPoint("BOTTOMRIGHT",v.root,"BOTTOMRIGHT",extra,v.foilOverhang)
 end
 local function updateTools(v)
     local scale=v.root:GetScale()
@@ -119,6 +129,7 @@ function H.positionBars(saveFallback)
             if v.layout.family=="tartarus" then parent,side=nil,nil else parent,side=drag.target,drag.side end
             v.barX,v.barY=drag.x,drag.y
         end
+        v.barY=clamp(v.barY,verticalBounds(v,v.barScale,h))
         if parent and not visiting[parent] and (side==1 or side==-1) then
             resolve(parent)
             local left,right=v,parent
@@ -171,7 +182,7 @@ function H.positionBars(saveFallback)
     end
     for _,v in pairs(byID) do
         local extra=rightOverhang(v)
-        if v.root.SetClampRectInsets then v.root:SetClampRectInsets(-leftOverhang(v),extra,0,0) end
+        if v.root.SetClampRectInsets then v.root:SetClampRectInsets(-leftOverhang(v),extra,0,v.foilOverhang) end
         if not v.leftBar and not v.rightBar and not (v==thumbParent or v.thumbAttached) then
             local half=v.root:GetWidth()*v.barScale/2
             v.barX=math.max(half+leftOverhang(v)*v.barScale,math.min(w-half-extra*v.barScale,v.barX))
@@ -222,10 +233,6 @@ local function cursor()
     local scale=UIParent:GetEffectiveScale()
     return x/scale,y/scale
 end
-local function clamp(value,extent,limit)
-    if extent>=limit then return limit/2 end
-    return math.min(limit-extent/2,math.max(extent/2,value))
-end
 local function gridSpacing()
     local grid=EditModeManagerFrame and EditModeManagerFrame.Grid
     if grid and grid.gridSpacing and grid.gridSpacing>0 then return grid.gridSpacing end
@@ -245,6 +252,8 @@ local function gridCoordinate(value,origin,step,lower,upper)
 end
 local function coordinates(v,x,y,snap)
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
+    local scale=placement(v.settings).scale
+    local bottom,top=verticalBounds(v,scale,h)
     local step=snap and gridSpacing()
     if step then
         local ox,oy=w/2,h/2
@@ -258,19 +267,17 @@ local function coordinates(v,x,y,snap)
         end
         -- Drop on the last reachable grid intersection, including any bars
         -- that follow the dragged anchor, so screen clamping preserves the grid.
-        local scale=placement(v.settings).scale
         local left,right=v,v
         local low,high=v.root:GetWidth()/2,v.root:GetWidth()/2
         local pitch=v.layout.dockPitch*v.units
         while left.leftBar and left.leftBar.dockParent==left do left=left.leftBar; low=low+pitch end
         while right.rightBar and right.rightBar.dockParent==right do right=right.rightBar; high=high+pitch end
         low=low+leftOverhang(left); high=high+rightOverhang(right)
-        local halfHeight=v.root:GetHeight()*scale/2
         return gridCoordinate(x,ox,step,low*scale,w-high*scale),
-            gridCoordinate(y,oy,step,halfHeight,h-halfHeight)
+            gridCoordinate(y,oy,step,bottom,top)
     end
-    local scale=v.root:GetScale()
-    return clamp(x,v.root:GetWidth()*scale,w),clamp(y,v.root:GetHeight()*scale,h)
+    local halfWidth=v.root:GetWidth()*v.root:GetScale()/2
+    return clamp(x,halfWidth,w-halfWidth),clamp(y,bottom,top)
 end
 local function contactDistance(v,other,sign,freeScale,pitch)
     local layout=v.layout

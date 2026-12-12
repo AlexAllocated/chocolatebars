@@ -135,6 +135,19 @@ def settings_icon():
     icon.putalpha(mask.resize(icon.size,Image.Resampling.LANCZOS))
     save(icon,"SettingsGear")
 
+def flavor_icon():
+    # A wrapped sweet with a clear waist at either end, even on a 12px seal.
+    mask=Image.new("L",(128,128))
+    draw=ImageDraw.Draw(mask)
+    draw.rounded_rectangle((36,36,92,92),radius=19,fill=255)
+    draw.polygon([(8,35),(38,53),(38,75),(8,93),(15,65)],fill=255)
+    draw.polygon([(120,35),(90,53),(90,75),(120,93),(113,65)],fill=255)
+    draw.line([(70,38),(52,90)],fill=0,width=9)
+    mask=mask.rotate(32,Image.Resampling.BICUBIC)
+    icon=Image.new("RGBA",(64,64),"white")
+    icon.putalpha(mask.resize(icon.size,Image.Resampling.LANCZOS))
+    save(icon,"FlavorCandy")
+
 def direction_arrows():
     scale=4
     mask=Image.new("L",(256*scale,128*scale))
@@ -154,6 +167,7 @@ def controls():
     dropdown_caret()
     arrange_icon()
     settings_icon()
+    flavor_icon()
     save(direction_arrows(),"Directions")
     for active in [False,True]:
         im=Image.new("RGBA",(128,64))

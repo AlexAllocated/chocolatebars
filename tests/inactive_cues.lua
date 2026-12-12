@@ -119,6 +119,14 @@ click(E.inactiveCues.fade); assert(not slider:IsEnabled() and slider.value==.6)
 check(shift,false,false)
 click(E.inactiveCues.fade); assert(H.db.inactive==.6)
 env.combat=true
+local shiftKey=shift.tiles[1]
+env.downKeys.LeftButton=true
+shiftKey.scripts.OnMouseDown(shiftKey,"LeftButton"); check(base,false,false); check(shift,true,false)
+H.refreshHUD(true); check(base,false,false); check(shift,true,false)
+assert(target==env.overrides.F.target and H.layerNow()==1 and not H.pending)
+H.setHUDPeeling(true); check(base,true,true); check(shift,false,true)
+shiftKey.scripts.OnMouseUp(shiftKey,"LeftButton"); env.downKeys.LeftButton=false
+H.setHUDPeeling(false); check(base,true,false); check(shift,false,false)
 click(E.inactiveCues.print); check(shift,false,false)
 click(E.inactiveCues.print)
 hold(1); check(base,false,false); check(shift,true,false)
@@ -194,6 +202,13 @@ local function advance(v,dt)
 end
 hold(0); H.refreshHUD(true); assertPoint(base,60,140)
 env.combat=true
+-- Clicking a snapped segment starts the same slide as a modifier.
+local key=shift.tiles[1]
+env.downKeys.LeftButton=true; key.scripts.OnMouseDown(key,"LeftButton"); assertPoint(shift,60,140)
+advance(shift,.25); assertPoint(shift,300,125)
+key.scripts.OnMouseUp(key,"LeftButton"); env.downKeys.LeftButton=false
+assertPoint(base,300,125)
+advance(base,.25); assertPoint(base,60,140)
 hold(1); assertPoint(shift,60,140)
 advance(shift,.08); local x,y=xy(shift); assert(x>60 and x<300 and y<140 and y>125)
 H.refreshHUD(true); assertPoint(shift,x,y)

@@ -77,10 +77,11 @@ env.combat=true
 for i,palette in ipairs(ui.themeOrder) do
     local previousWrapper=H.db.wrapped
     click(flavor)
-    local row=E.menuRows[i]
+    local index=i+1 -- Random on load precedes the fixed flavors.
+    local row=E.menuRows[index]
     assert(row.caption:GetText()==palette.name)
-    local rows=math.ceil(#flavors/2)
-    assert(row.point[2]==(i<=rows and 4 or 256) and row.point[3]==-4-((i-1)%rows)*27)
+    local rows=math.ceil((#flavors+1)/2)
+    assert(row.point[2]==(index<=rows and 4 or 256) and row.point[3]==-4-((index-1)%rows)*27)
     assert(E.menuBox:GetHeight()==rows*27+8 and E.menuBox:GetWidth()==504)
     sameColor(row.swatches.chocolateColor.color,palette.chocolateColor)
     sameColor(row.swatches.wrapperColor.color,palette.wrapperColor)
@@ -101,7 +102,7 @@ for i,palette in ipairs(ui.themeOrder) do
         assert(E.previewCaption:IsShown()==wrapped)
         for _,view in ipairs(views) do
             assert(not view.foilTab:IsShown() and not view.printMark:IsShown() and not view.underline:IsShown())
-            for _,button in ipairs({view.arrange,view.settingsButton}) do
+            for _,button in ipairs({view.arrange,view.settingsButton,view.flavorButton}) do
                 assert(button.sealStock:IsShown()==wrapped and button.sealStock.tex==labelArt)
             end
             local alpha=view.activeCaption and 1 or H.live.inactive
@@ -126,7 +127,7 @@ for i,palette in ipairs(ui.themeOrder) do
                     assert(view.title.shadowColor[channel]==palette.wrapperShadow[channel])
                     assert(E.previewCaption.shadowColor[channel]==palette.wrapperShadow[channel])
                 end
-                for _,button in ipairs({view.arrange,view.settingsButton}) do
+                for _,button in ipairs({view.arrange,view.settingsButton,view.flavorButton}) do
                     sameColor(button.icon.tint,palette.wrapperInk)
                     sameColor(button.seal.tint,palette.wrapperInk)
                     sameColor(button.sealHighlight.tint,palette.wrapperInk)
@@ -186,9 +187,9 @@ for i,palette in ipairs(ui.themeOrder) do
     end
 end
 env.combat=false
-click(flavor); click(E.menuRows[1])
+click(flavor); click(E.menuRows[2])
 click(E.device)
-assert(not E.menuRows[1].swatches.accent:IsShown())
+assert(not E.menuRows[2].swatches.accent:IsShown())
 assert(E.menuBox:GetWidth()==218 and E.menuRows[2].point[2]==4 and E.menuRows[2].point[3]==-31)
 assert(not E.menuRows[#flavors]:IsShown())
 click(E.menuRows[4])

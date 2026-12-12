@@ -1,6 +1,6 @@
 ChocolateBars lays out your WoW action bars like the keyboard under your hand. Drag a heal from your spellbook onto **F** and press F to use it. Want an interrupt on **Shift+F**? Hold Shift and put it in the same spot.
 
-[![The default Milk Chocolate bar, with spells on a full keyboard and the wrapper on the left](https://media.forgecdn.net/attachments/2380/911/01-chocolatebars-110-full-keyboard-jpg.jpg)](https://media.forgecdn.net/attachments/2380/911/01-chocolatebars-110-full-keyboard-jpg.jpg)
+[![The Milk Chocolate wrapper peels open and its edges break away to reveal the full keyboard in Unwrapped mode](https://media.forgecdn.net/attachments/2387/89/milk-chocolate-full-unwrap-gif.gif)](https://media.forgecdn.net/attachments/2387/89/milk-chocolate-full-unwrap-gif.gif)
 
 My wife Nikki and I used to do this by hand. We'd arrange our Blizzard bars to look like the left half of a keyboard, bind every slot, then build a second set and do it all again for Shift. I loved being able to glance at my bars and know where to reach. Going back through the keybindings every time we changed the layout got old, so I made this.
 

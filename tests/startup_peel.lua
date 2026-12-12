@@ -18,6 +18,30 @@ local function view(H,settings)
     for v in pairs(H.editMode.handles) do if v.settings==settings and v.root:IsShown() then return v end end
 end
 
+-- Check the actual anchors of the artwork, including the parent that fades
+-- the full group. A sideways offset inherited from a falling frame is a diagonal.
+local function checkWithdrawal(H,v)
+    local p=v.peeling
+    local s=p.stock
+    local left,right,top=s.leftAnchor.point,s.rightAnchor.point,s.deck.point
+    assert(left[2]==v.deck and left[4]<0 and left[5]==0)
+    assert(right[2]==v.deck and right[4]>0 and right[5]==0)
+    assert(top[2]==v.deck and top[4]==0 and top[5]>0)
+    assert(s.shell.point[2]==s.leftAnchor and s.leftStamp.point[2]==s.leftAnchor)
+    assert(s.endRight.point[2]==s.rightAnchor and s.rightStamp.point[2]==s.rightAnchor)
+    for _,t in ipairs({s.headerPaper,s.topHem,s.leftFlap,s.rightFlap,s.thumbPaper}) do
+        if t:IsShown() then assert(t.point[2]==s.deck) end
+    end
+    if s.caption and s.caption:IsShown() then assert(s.caption.point[2]==s.deck) end
+    assert(s.bottomHem.point[2]==s.bottomAnchor and s.bottomAnchor.point[2]==p.frame)
+    local coil=p.frame.point
+    assert(coil[2]==v.deck and coil[4]==0 and coil[5]<(p.lid and 0 or H.wrapperHeaderHeight*v.units))
+    assert(p.frame:GetAlpha()>0 and p.frame:GetAlpha()<1)
+    for _,t in ipairs(s.textures) do
+        if t:IsShown() then assert(t:GetEffectiveAlpha()==p.frame:GetEffectiveAlpha()) end
+    end
+end
+
 local function driver(env)
     local f=env.peelDriver
     if f.scripts.OnUpdate then return f end
@@ -228,7 +252,10 @@ assert(preview.peeling.geometry=="LeftWW" and preview.peeling.index==0 and previ
 chooseStyle("wrapped","Unwrapped")
 assert(preview.peeling.removing and preview.peeling.geometry=="LeftWW" and preview.peeling.run==base.peeling.run)
 local beforeUnwrapSounds=#env.sounds
-update(tick,.1,40)
+while not preview.peeling.run.fractured do update(tick,.03) end
+update(tick,.10,3)
+checkWithdrawal(H,preview); checkWithdrawal(H,base)
+update(tick,.1,6)
 assert(#env.sounds==beforeUnwrapSounds+2 and env.sounds[#env.sounds].path:find("BarBreak",1,true),"HUD and Settings share one tear and one fracture")
 assert(not preview.peeling and not base.peeling and not preview.rollBody:IsShown() and not base.rollBody:IsShown())
 chooseStyle("wrapped","Wrapped")
@@ -270,7 +297,7 @@ end
 chooseDevice("right");local rightPeel=deviceReveal("right","Right")
 update(tick,.1,17);assert(rightPeel.index>0)
 chooseDevice("right");assert(E.previewArt.peeling.run==rightPeel.run and rightPeel.index>0)
-chooseDevice("tartarus");local refillPeel=deviceReveal("tartarus","Kit")
+chooseDevice("tartarus");local refillPeel=deviceReveal("tartarus","Full")
 assert(refillPeel.sheetThumb and not refillPeel.sheetThumb.peeling)
 chooseDevice("ansi");local fullPeel=deviceReveal("ansi","Full")
 assert(not refillPeel.lid:IsShown() and not fullPeel.lid)
@@ -280,7 +307,7 @@ assert(not E.previewArt.peeling and not view(H,H.viewSettings("left").widgets[1]
 H.setWrapperAnimations(true)
 env.combat=true;env.event("PLAYER_REGEN_DISABLED");chooseDevice("tartarus")
 assert(H.pending and H.live.layout==H.layouts.left and not E.previewArt.peeling)
-env.combat=false;env.event("PLAYER_REGEN_ENABLED");deviceReveal("tartarus","Kit")
+env.combat=false;env.event("PLAYER_REGEN_ENABLED");deviceReveal("tartarus","Full")
 H.setThumbMode("detached");chooseDevice("left");chooseDevice("tartarus")
 local tartarus=H.viewSettings("tartarus")
 assert(view(H,tartarus.widgets[1]).peeling.lid.tex:match("SamplerLid%.blp$"))
@@ -315,8 +342,7 @@ for _,device in ipairs({"left","right","ansi"}) do
         local p=assert(v.peeling)
         assert(p.run==cover.run and p.groupFirst==row[1] and p.groupLast==row[4])
         if i>1 then assert(p.frame:GetFrameLevel()>row[i-1].peeling.frame:GetFrameLevel()) end
-        local expected=device=="ansi" and "Banner" or "Wide"
-        assert(p.inkPath:match("PeanutButterCover"..expected.."%.blp$") and p.printPath==H.ui.media.."PeanutButterPeelStock"..device:gsub("^%l",string.upper)..".tga")
+        assert(p.inkPath:match("PeanutButterCoverPanorama%.blp$") and p.printPath==H.ui.media.."PeanutButterPeelStock"..device:gsub("^%l",string.upper)..".tga")
         assert(p.alpha==1 and p.inkBox[2]==cover.inkBox[2] and p.inkBox[4]==cover.inkBox[4])
         for _,edge in ipairs({1,3}) do
             assert(math.abs(p.inkBox[edge]+(i-1)*pitch-cover.inkBox[edge])<1e-8)
@@ -413,6 +439,8 @@ for _,device in ipairs({"left","right","ansi","tartarus"}) do
         end
     end
     expectSheet(1,2); expectSheet(3,3); expectSheet(4,4)
+    assert(not row[1].peeling.inkPath:find("Panorama",1,true))
+    if device=="ansi" then assert(row[1].peeling.inkPath:match("CoverBanner%.blp$") or row[1].peeling.inkPath:match("CoverWide%.blp$")) end
     assert(row[1].peeling.flavor==row[4].peeling.flavor and row[1].peeling.flavor~=row[3].peeling.flavor)
     update(tick,.1,19)
     local original=row[1].peeling
@@ -431,6 +459,14 @@ for _,device in ipairs({"left","right","ansi","tartarus"}) do
     expectSheet(1,3); expectSheet(4,4)
     -- Restoring the last flavor joins the whole row again.
     H.setStyle("theme",row[4].settings,nil,nil); expectSheet(1,4)
+    assert(row[1].peeling.inkPath:match("CoverPanorama%.blp$"))
+    if device=="tartarus" then
+        local owner=row[1].peeling
+        H.setStyle("theme",group.thumb,nil,"white")
+        assert(row[1].peeling==owner and owner.samplerPrint.ink.tex:match("CoverBanner%.blp$"))
+        H.setStyle("theme",group.thumb,nil,nil)
+        assert(row[1].peeling==owner and owner.samplerPrint.ink.tex:match("CoverPanorama%.blp$"))
+    end
     update(tick,.1,40)
     for _,v in ipairs(row) do assert(not v.peeling) end
     if device=="tartarus" then assert(not view(H,group.thumb).coveredRefill) end
@@ -523,16 +559,23 @@ for _,device in ipairs({"left","right","ansi"}) do
     update(tick,.05,2)
     assert(s.leftAnchor.point[4]<0 and s.rightAnchor.point[4]>0)
     assert(not base.captionStock and base.header:GetFrameLevel()==oldHeaderLevel)
-    local before=p.frame.point[5]
-    update(tick,.1,5)
-    assert(p.frame.point[5]<before and p.frame:GetAlpha()<1)
+    update(tick,.1,2)
+    checkWithdrawal(H,base)
+    local left,right,top,coil,alpha=s.leftAnchor.point[4],s.rightAnchor.point[4],s.deck.point[5],p.frame.point[5],p.frame:GetAlpha()
+    update(tick,.1,3)
+    checkWithdrawal(H,base)
+    assert(s.leftAnchor.point[4]<left and s.rightAnchor.point[4]>right and s.deck.point[5]>top)
+    assert(p.frame.point[5]<coil and p.frame:GetAlpha()<alpha)
     assert(key:IsVisible() and key.point[4]==keyX and key.point[5]==keyY)
     update(tick,.1,4)
     assert(not base.peeling and not p.frame:IsShown() and not base.rollBody:IsShown())
     for _,tex in ipairs(s.textures) do assert(not tex:IsShown()) end
     assert(base.tiles[1]==key and #env.sounds==2)
     H.setStyle("theme",nil,nil,"ruby")
-    assert(base.peeling.stock==s and base.peeling.frame:GetAlpha()==1 and s.leftAnchor.point[4]==0)
+    assert(base.peeling.stock==s and base.peeling.frame:GetAlpha()==1)
+    for _,anchor in ipairs({s.leftAnchor,s.rightAnchor,s.deck}) do
+        assert(anchor.point[2]==base.deck and anchor.point[4]==0 and anchor.point[5]==0)
+    end
     env.combat=true;env.event("PLAYER_REGEN_DISABLED")
     assert(not base.peeling and not base.captionStock and base.header:GetFrameLevel()==oldHeaderLevel)
     assert(not s.headerPaper:IsShown() and #env.sounds==2)
@@ -548,7 +591,11 @@ H.positionBars();H.refreshHUD(true);tick=enter(env)
 assert(base.peeling.geometry=="LeftWJ" and shift.peeling.geometry=="LeftJW")
 assert(base.peeling.groupLast==shift and base.peeling.stock.shell:IsShown() and not base.peeling.stock.endRight:IsShown())
 assert(shift.peeling.stock.endRight:IsShown() and not shift.peeling.stock.shell:IsShown())
-update(tick,.1,46)
+while not base.peeling.run.fractured do update(tick,.03) end
+update(tick,.1,3)
+checkWithdrawal(H,base); checkWithdrawal(H,shift)
+assert(base.peeling.stock.deck.point[5]==shift.peeling.stock.deck.point[5])
+update(tick,.1,6)
 assert(not base.peeling and not shift.peeling and #env.sounds==2)
 for _,config in ipairs({{soundEffects=false},{tearVolume=0,breakVolume=0}}) do
     config.wrapped=false
@@ -566,7 +613,7 @@ for _,wrapped in ipairs({true,false}) do
     base=view(H,H.viewSettings("tartarus").widgets[1])
     local p=assert(base.peeling)
     assert(p.geometry=="SamplerWJ" and p.lid.tex:match("ChocolateSamplerStock%.blp$"))
-    assert(p.lid:GetHeight()==H.refill.height*base.units and p.samplerPrint.ink.tex:match("CoverKit%.blp$") and p.frame:GetWidth()==(base.layout.width+H.thumbPack.width)*base.units and not view(H,H.viewSettings("tartarus").thumb).peeling)
+    assert(p.lid:GetHeight()==H.refill.height*base.units and p.samplerPrint.ink.tex:match("CoverFull%.blp$") and p.frame:GetWidth()==(base.layout.width+H.thumbPack.width)*base.units and not view(H,H.viewSettings("tartarus").thumb).peeling)
     p.lid.loading=true;update(tick,.1,10);assert(p.index==0)
     p.lid.loading=false;update(tick,.1,20)
     assert(p.index>0 and p.lid:GetHeight()<H.refill.height*base.units and p.foil:IsShown())
@@ -594,9 +641,14 @@ for _,wrapped in ipairs({true,false}) do
     assert(math.abs(aspect-.6)<1e-6)
     assert(base.peeling.lid.tex:match("SamplerLid%.blp$") and not base.peeling.visibleInk)
     update(tick,.1,20); assert(p.index>0)
+    if not wrapped then
+        while not p.run.fractured do update(tick,.03) end
+        update(tick,.10,3)
+        checkWithdrawal(H,thumb); checkWithdrawal(H,base)
+    end
     H.setThumbMode("attached"); update(tick,.05)
     assert(not thumb.peeling and not p.frame:IsShown())
-    H.selectTheme("espresso"); assert(base.peeling.inkPath:match("EspressoCoverKit%.blp$"))
+    H.selectTheme("espresso"); assert(base.peeling.inkPath:match("EspressoCoverFull%.blp$"))
     H.setThumbMode("hidden"); update(tick,.05)
     assert(not thumb.root:IsShown() and not thumb.peeling and not thumb.coveredRefill)
 end
@@ -627,8 +679,7 @@ for _,wrapped in ipairs({true,false}) do
         assert(owner.frame:GetHeight()==H.refill.height*row[1].units)
         assert(owner.sheetThumb==thumb and thumb.coveredRefill==owner and not thumb.peeling)
         assert(owner.lid.tex:match("SamplerStock%.blp$") and owner.lid:IsShown() and not owner.lid.mask)
-        local edition=count==2 and "Wide" or "Banner"
-        assert(owner.samplerPrint.ink.tex:match("Cover"..edition.."%.blp$") and owner.samplerPrint.ink:IsShown())
+        assert(owner.samplerPrint.ink.tex:match("CoverPanorama%.blp$") and owner.samplerPrint.ink:IsShown())
         assert(owner.lid:GetWidth()>count*H.refill.width*row[1].units)
         assert(thumb.rollBody:GetAlpha()==0)
         for i,v in ipairs(row) do
@@ -682,7 +733,9 @@ for _,wrapped in ipairs({true,false}) do
         assert(endStock.smoothRight and endStock.endRight:IsShown() and endStock.endRight.tex:match("SamplerThumbEnd%.blp$"))
         assert(endStock.endRight.point[4]>row[count].layout.width*row[count].units)
         while not p.run.fractured do update(tick,.03) end
-        update(tick,.05);assert(p.stock.leftAnchor.point[4]<0 and not row[2].foilTab:IsShown())
+        update(tick,.10,3)
+        for _,member in ipairs(row) do checkWithdrawal(H,member) end
+        assert(endStock.thumbPaper.point[2]==endStock.deck and not row[2].foilTab:IsShown())
     end
     update(tick,.1,35)
     assert(not thumb.coveredRefill and thumb.rollBody:GetAlpha()==1)

@@ -1,6 +1,35 @@
 # ChocolateBars request checklist
 
-Updated December 11, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## ChocolateBars 1.3.0 release
+
+- [ ] Publish the accumulated flavor, wrapper, focus, placement and tooltip updates for Retail and Forever. The tagged build, public downloads and Discord announcement will be recorded here.
+
+## One cover for a matching snapped row · local development
+
+- [x] **Restore the single-scene cover when every segment shares a flavor.** Short rows use the full illustration and wide rows use the original panorama for that flavor. Mixed rows keep their smaller editions and illustrated side panels. All 24 panoramas match the original artwork. Offline tests cover keyboard and Tartarus joins and flavor changes during the peel. In-game verification and publication are pending.
+
+## Quick flavor switching · local development
+
+- [x] **Pick the shared flavor from the HUD.** The candy beside the gear opens the flavor picker. Snapped groups share one picker, and explicit bar and layer choices keep their own flavor.
+- [x] **Add Random on load.** Shared, bar and layer settings remember Random. One flavor is drawn per UI session, avoiding the previous random pick. Offline checks cover login and reload, modifiers, zoning, both pickers and override persistence. In-game verification and publication are pending.
+
+## Click focus · local development
+
+- [x] **Briefly highlight an inactive bar when clicked.** Left-clicking a HUD key gives its bar the selected focus cues on mouse-down and returns focus on mouse-up, even for a quick tap. A new modifier takes focus immediately. Covered by offline tests for separate and snapped bars, combat, wrapper peels and keyboard routing. In-game verification and publication are pending.
+
+## Bottom-edge placement · local development
+
+- [x] **Let the foil roll hang offscreen.** Arrange and Edit Mode use the chocolate edge as the bottom limit for free placement, grid snapping and snapped groups. Wrapped and unwrapped layers can share the same bottom position. Covered by offline placement tests. In-game verification and publication are pending.
+
+## Key tooltip indicators · local development
+
+- [x] **Explain the visible key indicators on hover.** The HUD tooltip drops the key / input / layer line, preserves spell ranks, and names the visible combat cues, cooldowns and use counts as they change. The topmost restriction badge takes priority. Independent cues such as a queued attack and a proc can appear together. Offline tests and private packaging passed. Live client verification and publication are pending.
+
+## Full unwrap animation · local development
+
+- [x] **Pull the broken wrapper pieces away on their own edges.** After the break, the top strip lifts, the left and right chocolate cuffs slide outward, and the bottom hem follows the foil roll down. The pieces fade together over the stationary keys. Offline tests covered all three keyboard shapes, snapped groups, attached and detached Tartarus controls, and the Settings preview. The private package passed verification. Live client verification and publication are pending.
 
 ## Sliding foil tab · local development
 
@@ -140,6 +169,7 @@ Each full cover was reviewed individually. All 24 also have compact and wide com
 - [x] Rename the local checkout to chocolatebars, create the public GitHub repository, push the first version, and link both Windows AddOns directories to the Ubuntu checkout.
 - [x] Wire up QuestTogether’s local deployment workflow. **Published** GitHub v1.0.0. The same first-version ZIP is downloadable from CurseForge as file 10207511 for Retail and Forever. The worker recorded its Discord announcement. [GitHub release](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.0.0) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10207511)
 - [x] Write the CurseForge summary and illustrated Markdown description for someone seeing the addon for the first time. Include Nikki and the makeshift half keyboards, the tedious Shift setup, holiday baking on the couch and how ChocolateBars got its name. Keep the introduction conversational, explain stance inheritance and omit internal cursor mechanics from the sales copy. [Description source](../CURSEFORGE_DESCRIPTION.md)
+- [x] **Lead the CurseForge description with the Milk Chocolate full unwrap.** The MOOQUAKE cover peels back, the chocolate edges break away, and the loop pauses on the bare full keyboard. Verified the first image and the existing flavor tour on the public page. [View the GIF](https://media.forgecdn.net/attachments/2387/89/milk-chocolate-full-unwrap-gif.gif)
 - [x] Produce the gallery examples for one bar, separated and snapped groups, snap/break motion, modifier switching and highlighting, stance inheritance, what can be mapped to each key, Edit Mode, and the cross-flavor combat indicator chart. Include one full-keyboard frame per flavor and all-flavor GIFs. The peel tour uses the real default full keyboard with a left wrapper. [Local gallery](gallery/)
 - [x] Use matching Milk Chocolate bars in the left-hand snapping example, Peanut Butter for left/right/both wrappers, and Espresso and Pistachio for unwrapped and artwork-off examples. The description embeds a hosted all-flavor peel tour. The updated publication and embed verification are tracked under **Illustrated wrappers · version 1.1.0**.
 - [ ] **Future QuestTogether plug.** You wanted to mention ChocolateBars in QT’s patch notes eventually and asked about GIFs there. The current QT release-note window renders text entries. An animated in-game example would need an addon-native animation or sprite sequence. Timing and whether to build that are still open.
