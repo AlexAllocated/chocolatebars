@@ -1,6 +1,6 @@
 local _,H=...
 local media=H.ui.media
-local layouts={ansi="Ansi",left="Left",right="Right"}
+local layouts={ansi="Ansi",left="Left",right="Right",tartarus="Sampler"}
 local coverEdition={ansi="Full",left="Half",right="Right",tartarus="Refill"}
 local runs={}
 local hudPeels=0
@@ -25,16 +25,13 @@ function H.peelGeometry(v)
 end
 
 local function revealGeometry(v)
-    if v.layoutID=="tartarus" then
-        if not v.showArtwork or (v.layout==H.thumbPack and v.refillNeighbor) then return end
-        if v.wrapped then return "Sampler"..edge(v.wrappedLeft,v.tornLeft)..edge(v.wrappedRight,v.tornRight) end
-        return "Sampler"..(v.joinLeft and "J" or "W")..(v.joinRight and "J" or "W")
-    end
-    if v.wrapped then return H.peelGeometry(v) end
+    if v.layout==H.thumbPack and v.refillNeighbor then return end
     local layout=layouts[v.layoutID]
-    if layout and v.showArtwork then
-        return layout..(v.joinLeft and "J" or "W")..(v.joinRight and "J" or "W")
-    end
+    if not layout then return end
+    if v.paperHeader then return H.peelGeometry(v) end
+    -- Bare key styles have no resting paper. Open the temporary full wrapper
+    -- and carry its foil and chocolate cuffs away just as for an unwrapped bar.
+    return layout..(v.joinLeft and "J" or "W")..(v.joinRight and "J" or "W")
 end
 
 function H.setFoilOpacity(v,alpha)
@@ -144,8 +141,8 @@ end
 
 local function valid(v)
     local p=v.peeling
-    return v.root:IsVisible() and not blocked(v,p.appearanceEdit) and p.bar==v.settings and p.geometry==revealGeometry(v) and p.removing==(not v.wrapped)
-        and v.showArtwork and p.layout==v.layout
+    return v.root:IsVisible() and not blocked(v,p.appearanceEdit) and p.bar==v.settings and p.geometry==revealGeometry(v) and p.removing==(not v.paperHeader)
+        and p.layout==v.layout
         and p.leftBar==v.leftBar and p.rightBar==v.rightBar and p.thumbNeighbor==v.thumbNeighbor
         and p.flavor==H.ui.paletteFor(v.deck).artwork
 end
@@ -329,7 +326,7 @@ local function samplerSheet(first,last,count,level)
     local left=owner.geometry:sub(-2,-2)
     local right=last.peeling.geometry:sub(-1)
     if thumb then
-        right=(thumb.wrappedRight or owner.removing and not thumb.wrapped) and "W" or "O"
+        right=(thumb.wrappedRight or owner.removing and not thumb.paperHeader) and "W" or "O"
     end
     local width=count*first.layout.width+(thumb and thumb.layout.width or 0)
     local member=first
@@ -641,7 +638,7 @@ local function begin(v,geometry,run,appearanceEdit)
     local frame,foil=r.frame,r.foil
     -- The released side cuff can travel 2.51 key widths past its outer edge.
     r.clip:SetPoint("TOPLEFT",v.deck,"TOPLEFT",-(H.samplerCuff+3)*v.units,0)
-    r.clip:SetClipsChildren(not v.wrapped and v.titleGroup and not v.titleGroup:IsShown() or false)
+    r.clip:SetClipsChildren(not v.paperHeader and v.titleGroup and not v.titleGroup:IsShown() or false)
     local level=rowSheetLevel(v)
     setSheetLevel(v,level)
     frame:SetAlpha(1)
@@ -687,7 +684,7 @@ local function begin(v,geometry,run,appearanceEdit)
         lid=sampler and r.lid or nil,samplerPrint=sampler and r.samplerPrint or nil,
         paperU=geometry:sub(-2,-2)=="J" and .5 or 0,paperV=geometry:sub(-1)=="J" and .5 or 0,
         inkPath=media..flavor.."Cover"..coverEdition[v.layoutID]..".blp",
-        geometry=geometry,removing=not v.wrapped,layout=v.layout,appearanceEdit=appearanceEdit,
+        geometry=geometry,removing=not v.paperHeader,layout=v.layout,appearanceEdit=appearanceEdit,
         bar=v.settings,flavor=flavor,leftBar=v.leftBar,rightBar=v.rightBar,thumbNeighbor=v.thumbNeighbor}
     if v.peeling.removing then H.prepareUnwrapStock(v,v.peeling) end
     if not sampler then
@@ -740,7 +737,7 @@ end
 function H.playStartupPeels(views,initialLogin)
     if started then return end
     started=true
-    if not H.db.enabled or not H.db.artwork or blocked() then return end
+    if not H.db.enabled or blocked() then return end
     waitForScreen=initialLogin and (not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid("LOADING_SCREEN_DISABLED"))
     pending=views
     for _,v in ipairs(views) do
@@ -763,7 +760,7 @@ end
 local function extendPeel(view,side,peel)
     local member=view[side]
     while member and member.root:IsVisible() and not blocked(member,peel.appearanceEdit)
-        and (not member.wrapped)==peel.removing and H.ui.paletteFor(member.deck).artwork==peel.flavor do
+        and (not member.paperHeader)==peel.removing and H.ui.paletteFor(member.deck).artwork==peel.flavor do
         local geometry=revealGeometry(member)
         if not geometry then break end
         if not peel.run.views[member] then
@@ -805,10 +802,12 @@ function H.refreshWrapperPeel(v,appearanceEdit)
     local flavor=H.ui.paletteFor(v.deck).artwork
     local geometry=revealGeometry(v)
     local sameBar=v.peelFlavor and v.peelBar==v.settings and v.peelLayout==v.layoutID
-    local changed=v.peelFlavor~=flavor or v.peelWrapped~=v.wrapped or v.peelArtwork~=v.showArtwork
+    local artworkChanged=sameBar and v.peelArtwork~=v.artworkMode
+    if artworkChanged and not appearanceEdit then appearanceEdit="style" end
+    local changed=v.peelFlavor~=flavor or v.peelWrapped~=v.wrapped or artworkChanged
         or (v.wrapped and v.peelSide~=v.side)
     v.peelBar,v.peelLayout,v.peelFlavor=v.settings,v.layoutID,flavor
-    v.peelWrapped,v.peelSide,v.peelArtwork=v.wrapped,v.side,v.showArtwork
+    v.peelWrapped,v.peelSide,v.peelArtwork=v.wrapped,v.side,v.artworkMode
     if (appearanceEdit=="device" or sameBar and changed) and geometry and (started or v.isSettingsPreview)
         and not pending and not loadingScreen and not blocked(v,appearanceEdit) and v.root:IsVisible() then
         finish(v)

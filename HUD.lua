@@ -496,9 +496,9 @@ function H.makeDeviceArt(deck,hasTitle)
 end
 H.wrapperHeaderHeight=.90 -- Key units above the playable device.
 local rollHeight,rollOverlap=.58,.16
-function H.deviceHeight(layout)
+function H.deviceHeight(layout,reserveFoil)
     -- Reserve the roll's footprint once so switching wrapper overrides in combat keeps keys stationary.
-    if H.db.artwork then return layout.height+rollHeight-rollOverlap end
+    if H.db.artwork or reserveFoil then return layout.height+rollHeight-rollOverlap end
     return layout.height
 end
 local function region(tex,deck,x,y,w,h,units)
@@ -1079,7 +1079,7 @@ function H.prepareUnwrapStock(v,peel)
     stock.showArtwork,stock.wrapped=true,true
     stock.joinLeft,stock.joinRight=v.joinLeft,v.joinRight
     stock.wrappedLeft,stock.wrappedRight=not v.joinLeft,not v.joinRight
-    stock.smoothRight=peel.lid and v.thumbNeighbor and not v.thumbNeighbor.wrapped
+    stock.smoothRight=peel.lid and v.thumbNeighbor and not v.thumbNeighbor.paperHeader
     if stock.smoothRight then
         local w=l.width+v.thumbNeighbor.layout.width
         stock.layout={family=l.family,width=w,wrapWidth=w,dockPitch=w,height=l.height}
@@ -1182,6 +1182,7 @@ end
 function H.deviceArt(deck,art,layout,units,settings)
     art.deck,art.layout,art.layoutID,art.units=deck,layout,H.db.layout,units
     art.showArtwork=H.db.artwork
+    art.artworkMode=H.barArtworkMode()
     if layout.family=="keyboard" then
         local size=1.1
         region(art.leftStamp,deck,.62-size/2,layout.height-.621-size/2,size,size,units)

@@ -564,9 +564,6 @@ local titleBarChoices={
     {"hover","Show on hover","Reveal the title when your pointer is over the bar. Hover over any part of a snapped group to reach its shared buttons."},
     {"hidden","Hide always","Hide the name and buttons, including while arranging. Wrapped bars keep their top paper. Use /chocolatebars for Settings or /chocolatebars arrange to unlock or lock abilities. Move bars in WoW Edit Mode."},
 }
-local function appearanceMode()
-    return H.db.artwork and "chocolate" or H.db.bareKeyStyle or "keycaps"
-end
 local function modeRow(parent,y,label,choices,get,set,help)
     local title=ui.text(parent,16,y,134,28,14,"ink",label)
     local button=ui.button(parent,154,y,178,28,"",function(self)
@@ -603,10 +600,10 @@ local function buildGeneral()
         H.db.autoUpgradeRanks=not H.db.autoUpgradeRanks; saved(true)
     end,"Use the highest rank you have learned on every ChocolateBars spell key. Turn this off to use the rank you originally mapped, such as a cheaper heal. If WoW replaces that rank entirely, the key always uses the highest learned rank. Applies across characters, layers and stances.")
     ui.text(art,16,6,316,27,18,"accent","HUD appearance")
-    E.bg=modeRow(art,35,"Bar artwork",appearanceChoices,appearanceMode,function(mode)
+    E.bg=modeRow(art,35,"Bar artwork",appearanceChoices,H.barArtworkMode,function(mode)
         H.db.artwork=mode=="chocolate"
         H.db.bareKeyStyle=(mode=="actions" or mode=="outlined") and mode or nil
-    end,"Choose artwork for every keyboard and Tartarus bar. Outlined slots keeps every key visible on a transparent background. Actions only hides empty slots until you arrange or carry an ability. Both keep mapped icons, shortcut symbols and cooldowns. Switching back restores your flavor and wrapper choices.")
+    end,"Choose artwork for every keyboard and Tartarus bar. Outlined slots keeps every key visible on a transparent background. Actions only hides empty slots until you arrange or carry an ability. With wrapper animations enabled, the paper peels away to reveal your chosen style. Your flavor and wrap ends are remembered.")
     E.titleBars=modeRow(art,68,"Title bars",titleBarChoices,function() return H.db.titleBars end,
         function(mode) H.db.titleBars=mode end,
         "Choose when the layer name and buttons appear on your HUD. Wrapped bars keep their top paper in all three modes. Hover reveals a whole snapped row without moving its keys. With titles hidden, open Settings with /chocolatebars, toggle Arrange with /chocolatebars arrange and move bars in Edit Mode.")
@@ -631,7 +628,7 @@ local function buildGeneral()
     ui.text(effects,16,6,316,27,18,"accent","Animation and sound")
     E.peelToggle=toggleRow(effects,35,"Animate wrapper peels",function()
         H.setWrapperAnimations(not H.db.wrapperAnimations); refresh()
-    end,"Hold the printed cover briefly, then peel it open on login or when its flavor or wrapper changes outside combat. Unwrapped bars also snap off the spare chocolate and pull the sleeve away. All bars return to their usual opacity after the animation. Turn this off to show the keys immediately.")
+    end,"Hold the printed cover briefly, then peel it open on login or when its flavor or wrapper changes outside combat. Unwrapped bars, Keycaps only, Outlined slots and Actions only also snap off the spare chocolate and pull the sleeve away. All bars return to their usual opacity after the animation. Turn this off to show the keys immediately.")
     E.soundsToggle=toggleRow(effects,67,"Play bar sounds",function()
         H.setBarSounds(not H.db.soundEffects); refresh()
     end,"Play the paper tear and the chocolate break and snap sounds through WoW's Sound Effects channel. Turning this off remembers both volume levels.")
@@ -838,13 +835,12 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
     if art.settings~=bar or art.previewLayer~=layer or art.layout~=layout then H.clearWrapperPeel(art) end
     art.settings,art.previewLayer=bar,layer
     -- Reserve the printed sheet's footprint while changing ends or unwrapping.
-    local paper=H.db.artwork
-    local wide=paper or (H.db.artwork and wrapped and H.wrapSide(bar,H.db.layout,layer)~="left")
-    local w,h=(wide and layout.wrapWidth or layout.width)*36,H.deviceHeight(layout)*36
+    local paper=H.db.artwork or H.db.wrapperAnimations
+    local w,h=(paper and layout.wrapWidth or layout.width)*36,H.deviceHeight(layout,paper)*36
     local head=H.db.artwork and wrapped and H.wrapperHeaderHeight*36 or 0
-    local headroom=paper and H.wrapperHeaderHeight*36 or head
-    if H.db.titleBars=="hidden" and not wrapped
-        and not (attached and H.styleValue("wrapped",H.viewSettings("tartarus").thumb)) then headroom=0 end
+    local headroom=paper and H.wrapperHeaderHeight*36 or 0
+    if H.db.titleBars=="hidden" and head==0
+        and not (H.db.artwork and attached and H.styleValue("wrapped",H.viewSettings("tartarus").thumb)) then headroom=0 end
     if attached then w=w+H.thumbPack.width*36 end
     deck:SetSize(w,h); deck:SetScale(math.min(392/(w+(paper and layout.family=="tartarus" and 2*H.samplerCuff*36 or 0)),(E.previewBox:GetHeight()-8)/(headroom+h)))
     deck:ClearAllPoints(); deck:SetPoint("CENTER",E.previewBox,"CENTER",0,-headroom/2)

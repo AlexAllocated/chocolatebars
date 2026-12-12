@@ -192,13 +192,21 @@ assert(base.headerPaper:IsVisible() and thumb.headerPaper:IsVisible() and not th
 H.setThumbMode("detached")
 H.selectWrapper(false)
 choose(E.titleBars,3)
-for _,row in ipairs({3,4}) do
+H.selectWrapper(true)
+for _,row in ipairs({2,3,4}) do
+    if row==2 then H.setArranging(true) end
     choose(E.bg,row)
-    assert(not H.db.artwork and not base.peeling and not thumb.peeling and not base.header:IsVisible())
+    local p=assert(base.peeling)
+    if row==2 then assert(H.arranging); tick(); assert(base.peeling==p); H.setArranging(false) end
+    assert(not H.db.artwork and p.removing and thumb.peeling.removing and not base.header:IsVisible())
+    assert(p.stock and base.peelRegions.clip.clipsChildren and not p.stock.headerPaper:IsVisible())
+    choose(E.bg,row); assert(base.peeling==p)
     assert(base.root:GetHeight()==base.layout.height*base.units)
     assert(base.tiles[1]:IsVisible())
     H.selectTheme(row==3 and "ruby" or "caramel")
-    assert(not base.peeling and not thumb.peeling)
+    assert(base.peeling.removing and thumb.peeling.removing)
+    for i=1,80 do tick() end
+    assert(not base.peeling and not thumb.peeling and not thumb.rollBody:IsVisible())
 end
 choose(E.titleBars,1); assert(thumb.settingsButton:IsVisible() and base.rail:IsVisible())
 H.setHUDOpacity(.55)
@@ -206,5 +214,7 @@ choose(E.bg,1)
 assert(base.peeling and thumb.peeling and base.root:GetAlpha()==1)
 assert(not base.peelRegions.clip.clipsChildren)
 choose(E.bg,3)
+assert(base.peeling.removing and thumb.peeling.removing and base.root:GetAlpha()==1)
+H.setWrapperAnimations(false)
 assert(not base.peeling and not thumb.peeling and base.root:GetAlpha()==.55)
 print("Verified title preferences, snapped hover controls, combat staging, editing, transparent slots, and cropped keyboard, compact keypad, thumb and preview animations.")

@@ -177,7 +177,30 @@ assert(not base.peeling and base.rollBody:IsShown())
 env.combat=false;env.event("PLAYER_REGEN_ENABLED");assert(not base.peeling)
 env.mods=0;env.event("MODIFIER_STATE_CHANGED");assert(base.peeling.flavor=="Chocolate")
 
-for _,config in ipairs({{artwork=false},{enabled=false},{wrapperAnimations=false}}) do
+-- Artwork chooses what remains after the reveal. A bare style opens the
+-- full temporary wrapper even if the stored wrapper preference is Wrapped.
+for _,mode in ipairs({"keycaps","outlined","actions"}) do
+    local bare=mode~="keycaps" and mode or nil
+    env,H=login({layout="left",artwork=false,bareKeyStyle=bare,wrapped=true,hudOpacity=.65,layerThemes={[2]="mint"}})
+    base=view(H,H.viewSettings("left").widgets[1])
+    tick=assert(enter(env),mode.." should unwrap on login")
+    local p=assert(base.peeling)
+    assert(p.removing and p.geometry=="LeftWW" and p.stock.headerPaper:IsVisible())
+    assert(base.tiles[1].bareKeyStyle==bare and base.root:GetAlpha()==1)
+    update(tick,.1,19);assert(p.index>0 and #env.sounds==1)
+    update(tick,.1,25)
+    assert(p.run.fractured and #env.sounds==2 and not base.peeling and not p.frame:IsVisible())
+    assert(not base.shell:IsVisible() and not base.headerPaper:IsVisible() and not base.rollBody:IsVisible())
+    assert(base.root:GetAlpha()==.65 and H.db.wrapped)
+    local empty=H.hudAnchor("X",1)
+    assert(not empty.hasKeyContent and empty.cap:IsVisible()==(mode=="keycaps"))
+    assert((empty.slotRim and empty.slotRim:IsVisible() or false)==(mode=="outlined"))
+    env.mods=1;env.event("MODIFIER_STATE_CHANGED")
+    assert(base.peeling.removing and base.peeling.flavor=="MintChocolate")
+    H.setWrapperAnimations(false)
+    assert(not base.peeling and not driver(env) and base.root:GetAlpha()==.65)
+end
+for _,config in ipairs({{artwork=false,wrapperAnimations=false},{enabled=false},{wrapperAnimations=false}}) do
     env,H=login(config);enter(env)
     assert(not driver(env) and #env.sounds==0)
 end
@@ -315,7 +338,10 @@ assert(view(H,tartarus.thumb).peeling.inkPath:match("CoverThumb%.blp$"))
 chooseStyle("wrapped","Unwrapped");chooseDevice("right")
 assert(deviceReveal("right","Right").removing)
 H.db.artwork=false; assert(H.apply()); chooseDevice("ansi")
-assert(not E.previewArt.peeling and not view(H,H.viewSettings("ansi").widgets[1]).peeling)
+local bareReveal=deviceReveal("ansi","Full")
+assert(bareReveal.removing and E.previewArt.peeling.removing)
+update(tick,.1,45)
+assert(not E.previewArt.peeling and not E.previewArt.shell:IsVisible() and not E.previewArt.rollBody:IsVisible())
 
 -- WoW composites a clipped subtree at the clip's own level. Its outside
 -- level and the paper inside must both clear every key drawn under the sheet.
@@ -440,6 +466,32 @@ for _,device in ipairs({"left","right","ansi"}) do
     H.viewPosition(row[4]).dockTo=nil;H.positionBars();H.refreshHUD(true)
     H.setStyle("theme",nil,nil,"ruby")
     assert(row[1].peeling.groupLast==row[3] and not row[4].peeling.groupFirst)
+end
+
+-- A bare snapped row still shares its sheet across different saved wrap
+-- preferences. Compact Tartarus includes the attached thumb in that sheet.
+for _,device in ipairs({"right","tartarus"}) do
+    env,H=login({layout=device,artwork=false,bareKeyStyle="outlined",wrapped=true,tartarusWheel=false})
+    group=H.viewSettings(device); second=H.addWidget(device)
+    H.toggleWidgetLayer(group,second,2); H.setStyle("wrapped",second,nil,false)
+    assert(H.apply())
+    base,shift=view(H,group.widgets[1]),view(H,second)
+    local pos=H.viewPosition(shift); pos.dockTo,pos.dockSide=base.settings.id,1
+    H.positionBars(); H.refreshHUD(true)
+    tick=enter(env)
+    a,b=assert(base.peeling),assert(shift.peeling)
+    assert(a.removing and b.removing and a.run==b.run and a.groupLast==shift and b.groupFirst==base)
+    coverAboveKeys(base,base.tiles)
+    if device=="tartarus" then
+        local thumb=view(H,group.thumb)
+        assert(a.sheetThumb==thumb and thumb.coveredRefill==a and not thumb.peeling)
+        assert(b.stock.smoothRight and b.stock.thumbPaper:IsVisible())
+        assert(a.frame:GetWidth()==(2*base.layout.width+thumb.layout.width)*base.units)
+        coverAboveKeys(base,thumb.tiles)
+    end
+    env.combat=true; env.event("PLAYER_REGEN_DISABLED")
+    assert(not driver(env) and not base.peeling and not shift.peeling and not a.frame:IsVisible())
+    assert(not base.headerPaper:IsVisible() and not shift.rollBody:IsVisible() and not base.captionStock)
 end
 
 -- Adjacent matching flavors share a printed cover, even when the same flavor

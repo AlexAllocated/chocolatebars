@@ -121,6 +121,9 @@ function H.openDB(account, character)
     H.selectTheme(account.theme,true)
     return account,character
 end
+function H.barArtworkMode()
+    return H.db.artwork and "chocolate" or H.db.bareKeyStyle or "keycaps"
+end
 function H.defaultPosition(slot)
     -- A free Base bar follows the bottom edge until the player places it.
     -- Numbered slots keep their staggered positions, including legacy fixed bars.

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Keycaps only**, **Outlined slots**, and **Actions only** now play the full unwrap when **Animate wrapper peels** is on. The foil peels back, the extra chocolate breaks away, and your keys settle back to the opacity you chose. Try it on reload or when switching flavors.
+
 ## 1.3.5
 
 - Learn Rank 2 of Demoralizing Roar and your existing key will cast it. Whenever WoW retires a lower rank, ChocolateBars updates the key automatically, including on modifier layers and stance bars.
