@@ -42,7 +42,7 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 ## Move, swap and clear assignments
 
 - **Replace a spell.** Drop it on an occupied key. Its previous explicit assignment goes onto your cursor. Click any destination to put it there, including the original source key if you want an exchange.
-- **Move between keys, layers or bars.** Open the Arrange padlock and left-drag the spell. Change modifiers during the drag to reveal the destination layer. Close the padlock when you’re ready to cast by clicking again.
+- **Move between keys, layers or bars.** Open the Arrange padlock and left-drag the spell. Change modifiers during the drag to reveal the destination layer. Bars lock automatically 30 seconds after your last edit. A spell on your cursor or a bar you’re dragging keeps them unlocked until you finish. Close the padlock to resume mouse casting immediately.
 - **Clear or cancel.** Drag a spell off the bar and right-click to clear it. Escape before a drop keeps the original assignment. Escape after a successful replacement discards the spell still on the cursor.
 - **Edit without dragging.** The Settings diagram accepts drops too. **Options** provides copy, move, swap, remove and reset operations. Choose the source and destination there if a drag is inconvenient.
 - **Restore a native command.** Assigning an ability clears the WoW shortcut on that exact key and modifier. Clearing the ability leaves the key empty. Choose the command again in WoW Keybindings or the ChocolateBars picker when you want it back.

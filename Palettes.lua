@@ -341,6 +341,7 @@ function H.selectTheme(id,newSession)
 end
 
 function H.setFlavor(bar,layer,value)
+    H.resetArrangeTimeout()
     if layer then H.db.layerThemes[layer]=value
     elseif bar then bar.theme=value
     else H.selectTheme(value); return end

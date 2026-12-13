@@ -413,7 +413,9 @@ local function stop(v,commit)
         p.dockTo,p.dockSide=drag.target and drag.target.settings.id,drag.side
     end
     if ghost then ghost:Hide() end
-    v.drag=nil; H.positionBars(commit)
+    v.drag=nil
+    H.resetArrangeTimeout()
+    H.positionBars(commit)
     if v.isThumb and commit then H.refreshEditor() end
 end
 function H.releaseEditView(v)
@@ -438,6 +440,7 @@ local function start(v,surface)
     if GameTooltip:GetOwner()==surface then GameTooltip:Hide() end
     local x,y=cursor(); remember(v)
     v.drag={surface=surface,dx=v.barX-x,dy=v.barY-y,x=v.barX,y=v.barY,original=v.dockParent,target=v.dockParent,side=v.isThumb and 1 or placement(v.settings).dockSide}
+    H.resetArrangeTimeout()
     if v.layout.family=="tartarus" then receivingEdges(v) end
     surface:SetScript("OnUpdate",function()
         if InCombatLockdown() then stop(v,false); return end

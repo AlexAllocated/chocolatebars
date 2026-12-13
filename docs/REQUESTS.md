@@ -2,6 +2,10 @@
 
 Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Arrange auto-lock · version 1.3.8
+
+- [x] Relock all bars 30 seconds after the last edit so mouse casting resumes automatically. Keep Arrange open while placing an ability or dragging a bar. Verified offline for keyboard and Tartarus. Live client confirmation is pending.
+
 ## Global settings and bar artwork · version 1.3.7
 
 - [x] Follow the active flavor’s molded key silhouette in **Outlined slots** and **Keycaps only**, including loose pressed caps and theme changes. In outlined mode, spell art and cooldown swipes fit inside the slot and empty slots keep their binding labels.

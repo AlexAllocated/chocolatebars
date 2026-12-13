@@ -1426,8 +1426,8 @@ local function makeView()
         H.openEditor(nil,bar.displayLayer,bar.settings)
     end)
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
-        if H.arranging then return "Drag an ability to move it. A replaced ability goes on your cursor. Click the open padlock to finish arranging and resume mouse casting. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
-        return "Click the closed padlock outside combat and Edit Mode to arrange your bars. Mouse casting pauses while they are unlocked. Drag a title bar to move it. Drag an ability to move it. If you replace an explicit mapping, click another key to place the ability now on your cursor. Drag off the layer and right-click to remove it."
+        if H.arranging then return "Drag an ability to move it. A replaced ability goes on your cursor. Click the open padlock to resume mouse casting now, or let the bars lock 30 seconds after your last edit. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
+        return "Click the closed padlock outside combat and Edit Mode to arrange your bars. Mouse casting pauses while they are unlocked. Bars lock automatically 30 seconds after your last edit. Drag a title bar to move it. Drag an ability to move it. If you replace an explicit mapping, click another key to place the ability now on your cursor. Drag off the layer and right-click to remove it."
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     ui.help(header,function()
@@ -1729,6 +1729,7 @@ function H.refreshInactiveCues()
 end
 
 function H.applyAppearance()
+    H.resetArrangeTimeout()
     if InCombatLockdown() then H.pending=true; return end
     if not H.live then return end
     for _,v in ipairs(views) do

@@ -41,6 +41,42 @@ local function release(from,to,srcLayer,destLayer)
 end
 local function held(n) env.mods=n-1; env.event("MODIFIER_STATE_CHANGED") end
 
+-- The padlock counts edit idle time. HUD refreshes, hover changes and
+-- modifier presses must not keep mouse casting disabled.
+press(view().arrange)
+env.advanceTimers(29)
+env.event("CURSOR_CHANGED"); held(2); held(1); H.refreshHUD()
+assert(H.arranging and key("F").dropTarget:IsShown())
+env.advanceTimers(1)
+assert(not H.arranging and not key("F").dropTarget:IsShown() and view().arrange.icon.texCoord[1]==0)
+
+SlashCmdList.HANDCASTER("arrange")
+env.advanceTimers(26)
+assert(H.assignAbility("V",1,ice))
+env.advanceTimers(29)
+assert(H.arranging)
+start("V"); env.advanceTimers(45)
+assert(H.arranging and H.isDraggingAbility() and env.cursor[4]==ice.id)
+release("V","F"); env.advanceTimers(40)
+assert(H.arranging and H.displacedAbility(H.cursorPayload())==flame)
+press(key("V").dropTarget,"OnReceiveDrag"); env.advanceTimers(29)
+assert(H.arranging and assigned("V")==flame and assigned("F").id==ice.id)
+env.advanceTimers(1)
+assert(not H.arranging and not key("V").dropTarget:IsShown())
+assert(H.assignAbility("V",1,nil) and H.assignAbility("F",1,flame))
+
+-- An external payload and explicit manual locks follow the same rules.
+press(view().arrange); nativeCursor("item",117); env.advanceTimers(40)
+assert(H.arranging and env.cursor[2]==117)
+press(key("V").dropTarget,"OnReceiveDrag")
+assert(not env.cursor and assigned("V").id==117)
+env.advanceTimers(30); assert(not H.arranging)
+assert(H.assignAbility("V",1,nil))
+press(view().arrange); nativeCursor("item",117); ClearCursor(); env.event("CURSOR_CHANGED"); env.advanceTimers(25)
+press(view().arrange); press(view().arrange)
+env.advanceTimers(5); assert(H.arranging)
+env.advanceTimers(25); assert(not H.arranging)
+
 assert(not key("F").dropTarget:IsShown())
 -- Drop a fresh spellbook spell with arrangement locked. The destination is
 -- committed immediately and the old spell is available for the next click.

@@ -1,6 +1,24 @@
 local _,H=...
 local targets,surfaces={},{}
 local drag,catcher,missingIcon
+local idleTimer
+
+local function arrangeDragInProgress()
+    if drag or GetCursorInfo() then return true end
+    for view in pairs(H.editMode.handles) do
+        if view.drag then return true end
+    end
+    return false
+end
+
+function H.resetArrangeTimeout()
+    if idleTimer then idleTimer:Cancel(); idleTimer=nil end
+    if not H.arranging or arrangeDragInProgress() then return end
+    idleTimer=C_Timer.NewTimer(30,function()
+        idleTimer=nil
+        if H.arranging and not arrangeDragInProgress() then H.setArranging(false) end
+    end)
+end
 
 function H.registerDragTarget(frame,tile)
     targets[frame]=tile
@@ -73,10 +91,14 @@ function H.cancelAbilityDrag()
     catcher:Hide()
     if missingIcon then missingIcon:Hide() end
     if H.sameCursorPayload(cursor,H.cursorPayload()) then ClearCursor() end
+    H.resetArrangeTimeout()
     H.refreshDropTargets()
 end
 
 function H.abilityCursorChanged(cursor)
+    -- Empty cursor notifications also fire while hovering. Only a held payload
+    -- or a timer waiting for a drag to finish changes the idle countdown.
+    if H.arranging and (cursor or not idleTimer) then H.resetArrangeTimeout() end
     if not drag or H.sameCursorPayload(drag.cursor,cursor) then return end
     if cursor then H.cancelAbilityDrag()
     elseif drag.cursor then
@@ -153,6 +175,7 @@ local function beginCarry(from)
     pcall(pickUp,from.id and from.action or H.effectiveSpellAction(from.action))
     from.cursor=H.cursorPayload()
     drag=from
+    H.resetArrangeTimeout()
     startCatching()
     if not from.cursor then showMissingIcon(from.action) end
     H.refreshDropTargets()
@@ -214,8 +237,9 @@ function H.setArranging(enabled)
     if enabled and (InCombatLockdown() or not H.db.enabled or H.editMode.active) then
         H.feedback("Arrange abilities outside combat and Edit Mode.",false); return
     end
-    H.cancelAbilityDrag()
     H.arranging=enabled
+    H.cancelAbilityDrag()
+    H.resetArrangeTimeout()
     H.refreshDropTargets(true)
     H.updateArrangeButtons()
     if enabled then

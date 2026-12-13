@@ -488,5 +488,6 @@ function H.changed()
         return "Saved. Applies when combat ends."
     end
     local ok,why=H.apply()
+    if ok then H.resetArrangeTimeout() end
     return ok and "Saved." or ("Unable to apply: "..tostring(why))
 end

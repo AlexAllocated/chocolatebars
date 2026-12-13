@@ -307,6 +307,19 @@ function SaveBindings(set)
     env.savedBindings[set]=CopyTable(env.movementBindings)
 end
 C_Timer={After=function(_,fn) fn() end,NewTicker=function(_,fn) env.timers[#env.timers+1]=fn; return {} end}
+local pendingTimers={}
+function C_Timer.NewTimer(delay,callback)
+    local timer={expires=GetTime()+delay,callback=callback}
+    function timer:Cancel() pendingTimers[self]=nil end
+    pendingTimers[timer]=true
+    return timer
+end
+function env.advanceTimers(seconds)
+    env.now=GetTime()+seconds
+    for timer in pairs(pendingTimers) do
+        if timer.expires<=env.now then timer:Cancel(); timer.callback() end
+    end
+end
 C_EventUtils={IsEventValid=function() return true end}
 local secret=setmetatable({},{__tostring=function() error("secret formatted") end})
 issecretvalue=function(v) return rawequal(v,secret) end

@@ -174,6 +174,7 @@ function H.commitAssignments(cells,edit)
         H.refreshNativeBindings(); H.apply()
         return nil,why
     end
+    H.resetArrangeTimeout()
     return true,"Saved."
 end
 
@@ -319,6 +320,7 @@ function H.assignNative(id,layer,command,replace)
         H.refreshNativeBindings(); H.apply()
         return nil,restored and "WoW could not save this shortcut." or "Check Blizzard Keybindings. WoW could not restore the previous shortcuts."
     end
+    H.resetArrangeTimeout()
     return true,chord.." bound to "..GetBindingName(command).." in WoW."
 end
 
@@ -336,7 +338,10 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
 
     if fromCursor then
         H.cancelAbilityDrag()
-        if GetCursorInfo() then ClearCursor() end
+        if GetCursorInfo() then
+            ClearCursor()
+            H.resetArrangeTimeout()
+        end
         pickup=nil
     end
     local oldAction,newAction=H.effectiveSpellAction(previous),H.effectiveSpellAction(action)
