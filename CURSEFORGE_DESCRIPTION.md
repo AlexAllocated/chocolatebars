@@ -1,4 +1,4 @@
-<iframe src="https://www.youtube.com/embed/ZUku67VuB38" width="100%" style="display: block; width: 100%; aspect-ratio: 1.333333; border: 0;" allowfullscreen="allowfullscreen"></iframe>
+<iframe src="https://www.youtube.com/embed/sEcDnOoEN7o" width="100%" style="display: block; width: 100%; aspect-ratio: 1.333333; border: 0;" allowfullscreen="allowfullscreen"></iframe>
 
 ChocolateBars puts your WoW action bars in the shape of the keyboard or Razer Tartarus under your hand. Drag a heal onto **F** and press F to cast it. Hold Shift, put your interrupt on the same key, and you can see exactly what your finger will do either way. Available for **WoW Retail and WoW Forever**.
 
