@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.8
 
 - Bars now lock themselves 30 seconds after your last edit in Arrange mode, so you can click to cast again. The timer waits while you’re dragging a bar or carrying an ability. You can still click the padlock to lock immediately.
 

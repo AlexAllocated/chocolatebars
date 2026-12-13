@@ -1,6 +1,9 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.3.8", entries={
+        "Bars now lock themselves 30 seconds after your last edit in Arrange mode, so you can click to cast again. The timer waits while you’re dragging a bar or carrying an ability. You can still click the padlock to lock immediately.",
+    }},
     {version="1.3.7", entries={
         "**Keycaps only** leaves just the molded chocolate pieces. **Outlined slots** follows the same shape around spells and empty keys. Try Chocolate Cherry Float for heart-shaped slots that still show their keybindings.",
         "Pick your device at the top of Settings, then go to **Global → Appearance → Bar artwork** to choose how all your bars look. Left wrapped is the default. Right wrapped, both ends wrapped, unwrapped, and the minimal styles are all in the same menu. You can still mix flavors across bars and layers.",
