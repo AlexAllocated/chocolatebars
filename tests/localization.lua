@@ -68,6 +68,30 @@ local function exercise(locale)
             assert(k.x>=0 and k.x+k.w<=device.width+.001)
         end
     end
+    for _,preset in ipairs({
+        {"Dvorak", {"1234567890[]", "',.PYFGCRL/=", "AOEUIDHTNS-", ";QJKXBMWVZ"}},
+        {"Colemak", {"1234567890-=", "QWFPGJLUY;[]", "ARSTDHNEIO'", "ZXCVBKM,./"}},
+    }) do
+        local name,rows=preset[1],preset[2]
+        choose(E.keyboardLayout,name)
+        assert(H.db.keyboardLayout==name and H.live.layout==H.layouts.ansi)
+        for _,side in ipairs({"ansi","left","right"}) do
+            local actual={"","","",""}
+            for _,k in ipairs(H.layouts[side].keys) do actual[k.row]=actual[k.row]..k.label end
+            for r,expected in ipairs(rows) do
+                if side=="left" then expected=expected:sub(1,5) end
+                if side=="right" then expected=expected:sub(6,10) end
+                assert(actual[r]==expected,name.." "..side.." row "..r)
+            end
+        end
+        assert(env.overrides["SHIFT-Y"] and H.live.records.Y[2].id==812)
+        assert(H.cellAction(H.live.records.Y,1,stance).id==900)
+        assert(not H.canAssign(H.layouts.ansi,H.db.inputs.keyboard,H.char.assignments.keyboard,"Z",1))
+        choose(E.device,H.layouts.right.name)
+        assert(H.live.layout==H.layouts.right)
+        choose(E.device,H.layouts.ansi.name)
+    end
+    choose(E.keyboardLayout,"QWERTZ")
     choose(E.device,"Tartarus V2")
     assert(not E.keyboardLayout:IsShown() and H.live.layout==tartarus)
     assert(tartarus.byID.K7.profileInput=="W" and tartarus.byID.PADW.profileInput=="LEFT")

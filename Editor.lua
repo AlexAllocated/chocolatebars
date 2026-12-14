@@ -690,7 +690,7 @@ local function buildGlobal()
     E.bg.field="artwork"
     E.bg.menuGroups={L("Chocolate bar"),L("Minimal styles"),rows=4}
     E.keyboardLayout,E.keyboardLayoutTitle=modeRow(art,258,L("Keyboard layout"),
-        {{"QWERTY","QWERTY"},{"AZERTY","AZERTY"},{"QWERTZ","QWERTZ"}},
+        {{"QWERTY","QWERTY"},{"AZERTY","AZERTY"},{"QWERTZ","QWERTZ"},{"Dvorak","Dvorak"},{"Colemak","Colemak"}},
         function() return H.db.keyboardLayout end,
         function(preset)
             H.db.keyboardLayout=H.useKeyboardLayout(preset)

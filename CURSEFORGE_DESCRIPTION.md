@@ -18,9 +18,11 @@ Open the **Arrange padlock** to move abilities between keys, layers, or bars. Wh
 
 ## Play on the keyboard you actually use
 
-Choose QWERTY, French AZERTY, or German QWERTZ under **Global → Appearance → Keyboard layout**. The full keyboard and both half-keyboards follow that choice. If Rejuvenation is on Z, it stays on Z when you switch layouts. The spell moves to the new spot on the bar, and your modifier and stance mappings follow their letters too.
+Choose QWERTY, French AZERTY, German QWERTZ, US Dvorak, or standard Colemak under **Global → Appearance → Keyboard layout**. The full keyboard and both half-keyboards follow that choice. If Rejuvenation is on Z, it stays on Z when you switch layouts. The spell moves to the new spot on the bar, and your modifier and stance mappings follow their letters too.
 
 ![Rejuvenation on Z across QWERTY, AZERTY, and QWERTZ keyboards](https://media.forgecdn.net/attachments/2402/457/keyboard-layouts-jpg.jpg)
+
+![Rejuvenation stays on Z at opposite ends of the Dvorak and Colemak keyboards](https://media.forgecdn.net/attachments/2402/486/dvorak-and-colemak-jpg.jpg)
 
 Your WoW language controls the settings, mapping picker, and key tooltips. ChocolateBars supports English, French, German, Italian, Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean, and Simplified and Traditional Chinese. You can play in French with a QWERTY keyboard or in Chinese with an AZERTY keyboard. Tartarus V2 and Pro keep the inputs from their supplied Synapse profiles.
 

@@ -23,6 +23,8 @@ local arrangements = {
     QWERTY={"1234567890-=", "QWERTYUIOP[]", "ASDFGHJKL;'", "ZXCVBNM,./"},
     AZERTY={"1234567890)=", "AZERTYUIOP^$", "QSDFGHJKLMÙ", "WXCVBN,;:!"},
     QWERTZ={"1234567890ß´", "QWERTZUIOPÜ+", "ASDFGHJKLÖÄ", "YXCVBNM,.-"},
+    Dvorak={"1234567890[]", "',.PYFGCRL/=", "AOEUIDHTNS-", ";QJKXBMWVZ"},
+    Colemak={"1234567890-=", "QWFPGJLUY;[]", "ARSTDHNEIO'", "ZXCVBKM,./"},
 }
 local offsets={0,.5,.75,1.25}
 local qwertyHandEnd={10,10,9,7}

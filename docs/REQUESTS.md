@@ -5,7 +5,7 @@ Updated December 14, 2026. Checked items describe work present in the developmen
 ## Interface languages and keyboard layouts
 
 - [x] Use the WoW client language for settings, mapping menus, key and status tooltips, movement controls, diagnostics and patch-note controls. Keep candy wrapper artwork and player-created names intact.
-- [x] Add an account-wide keyboard layout choice under Global → Appearance, independent of language. Full and half keyboards support QWERTY, French AZERTY and German QWERTZ. Keep every shared letter’s assignments, stance overrides and modifier bindings. Tartarus uses its Synapse profile.
+- [x] Add an account-wide keyboard layout choice under Global → Appearance, independent of language. Full and half keyboards support QWERTY, French AZERTY, German QWERTZ, US Dvorak and standard Colemak. Keep every shared letter’s assignments, stance overrides and modifier bindings. Tartarus uses its Synapse profile.
 - [ ] Verify the regional punctuation keys on physical hardware in WoW and review the translations with native speakers before reporting live verification.
 
 ## In-game screenshot gallery

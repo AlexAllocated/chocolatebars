@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- US Dvorak and standard Colemak are now available in Global → Appearance → Keyboard layout. Both work on the full keyboard and either half, and keep your spells on their assigned letters.
+
 ## 1.4.0
 
 - Choose QWERTY, French AZERTY, or German QWERTZ in Global → Appearance. The full keyboard and both halves place spells on the same letters when you change layouts, including modifier and stance mappings.

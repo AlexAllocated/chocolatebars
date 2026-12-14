@@ -1,6 +1,6 @@
 # Inputs and layers
 
-Choose **Global → Appearance → Keyboard layout** to match your keyboard. QWERTY is the default. The AZERTY preset follows the French letter arrangement and QWERTZ follows the German arrangement. All three show the number row and work with the full keyboard and both halves. An ability assigned to Y stays on Y when you change layouts, including on modifier layers and in stances. The regional right halves include punctuation alongside the letters.
+Choose **Global → Appearance → Keyboard layout** to match your keyboard. QWERTY is the default. The AZERTY preset follows the French letter arrangement and QWERTZ follows the German arrangement. US Dvorak and standard Colemak are also available. All five show the number row and work with the full keyboard and both halves. An ability assigned to Y stays on Y when you change layouts, including on modifier layers and in stances. The regional right halves include punctuation alongside the letters.
 
 The layout is shared across characters and independent of the WoW interface language. For a regional punctuation key that sends a different input than the printed legend, select the key in **Key mappings → Bind input** and press it once. Tartarus follows its model’s Synapse profile.
 

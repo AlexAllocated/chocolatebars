@@ -1,0 +1,134 @@
+{
+  "enUS": {
+    "version": "1.4.1",
+    "welcome": "Two more ways to lay out your bars.",
+    "sections": [
+      {
+        "title": "Keyboard layouts",
+        "items": [
+          "US Dvorak and standard Colemak are now available in Global → Appearance → Keyboard layout. Both work on the full keyboard and either half, and keep your spells on their assigned letters."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.4.1",
+    "welcome": "Zwei weitere Layouts für deine Leisten.",
+    "sections": [
+      {
+        "title": "Tastaturlayouts",
+        "items": [
+          "Unter Global → Aussehen → Tastaturlayout stehen jetzt US-Dvorak und Standard-Colemak zur Auswahl. Beide funktionieren mit der ganzen Tastatur und mit jeder Hälfte. Deine Zauber bleiben auf denselben Buchstaben."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.4.1",
+    "welcome": "Deux nouvelles dispositions pour vos barres.",
+    "sections": [
+      {
+        "title": "Dispositions de clavier",
+        "items": [
+          "Dvorak américain et Colemak standard sont disponibles dans Général → Apparence → Disposition du clavier. Les deux fonctionnent sur le clavier entier et sur chaque moitié. Vos sorts restent associés aux mêmes lettres."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.4.1",
+    "welcome": "Dos nuevas distribuciones para tus barras.",
+    "sections": [
+      {
+        "title": "Distribuciones de teclado",
+        "items": [
+          "Ya puedes elegir Dvorak estadounidense o Colemak estándar en los ajustes de apariencia. Ambas distribuciones funcionan con el teclado completo y con cada mitad, y conservan los hechizos en las letras que les asignaste."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.4.1",
+    "welcome": "Dos nuevas distribuciones para tus barras.",
+    "sections": [
+      {
+        "title": "Distribuciones de teclado",
+        "items": [
+          "Ahora puedes elegir Dvorak estadounidense o Colemak estándar en la configuración de apariencia. Ambas distribuciones funcionan con el teclado completo y con cada mitad. Tus hechizos siguen en las letras que les asignaste."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.4.1",
+    "welcome": "Due nuovi layout per le tue barre.",
+    "sections": [
+      {
+        "title": "Layout di tastiera",
+        "items": [
+          "Nelle impostazioni dell’aspetto puoi scegliere Dvorak statunitense e Colemak standard. Entrambi funzionano sulla tastiera intera e su ciascuna metà, mantenendo gli incantesimi sulle lettere assegnate."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.4.1",
+    "welcome": "Dois novos layouts para suas barras.",
+    "sections": [
+      {
+        "title": "Layouts de teclado",
+        "items": [
+          "Agora você pode escolher Dvorak dos EUA ou Colemak padrão nas configurações de aparência. Ambos funcionam no teclado inteiro e em cada metade. Seus feitiços continuam nas letras que você escolheu."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.4.1",
+    "welcome": "Ещё две раскладки для ваших панелей.",
+    "sections": [
+      {
+        "title": "Раскладки клавиатуры",
+        "items": [
+          "В настройках оформления появились американская раскладка Dvorak и стандартная Colemak. Обе работают на полной клавиатуре и на каждой её половине. Заклинания сохраняют привязку к выбранным буквам."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.4.1",
+    "welcome": "단축바에 쓸 수 있는 키보드 배열이 두 가지 추가되었습니다.",
+    "sections": [
+      {
+        "title": "키보드 배열",
+        "items": [
+          "외형 설정에서 미국식 Dvorak과 표준 Colemak 배열을 선택할 수 있습니다. 두 배열 모두 전체 키보드와 왼쪽 또는 오른쪽 절반에서 사용할 수 있으며, 주문은 지정한 글자 키에 그대로 유지됩니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.4.1",
+    "welcome": "动作条新增两种键盘布局。",
+    "sections": [
+      {
+        "title": "键盘布局",
+        "items": [
+          "现在可以在外观设置中选择美式 Dvorak 或标准 Colemak。两者均适用于整块键盘及左右半边键盘，法术会保留在原先指定的字母键上。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.4.1",
+    "welcome": "快捷列新增兩種鍵盤配置。",
+    "sections": [
+      {
+        "title": "鍵盤配置",
+        "items": [
+          "現在可在外觀設定中選擇美式 Dvorak 或標準 Colemak。兩者都適用於完整鍵盤、左半或右半鍵盤，法術會留在原先指定的字母鍵上。"
+        ]
+      }
+    ]
+  }
+}
