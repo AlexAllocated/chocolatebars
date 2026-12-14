@@ -1,8 +1,8 @@
 # Releasing ChocolateBars
 
-ChocolateBars uses QuestTogether's local deployment worker. A detached user service validates a clone of the release tag, publishes an installable GitHub release, submits the same ZIP to CurseForge for Retail and Forever, then announces it in the shared WoW addons Discord's English changelog. The worker stores per-stage receipts and logs in `.local/deployments`.
+ChocolateBars uses QuestTogether's local deployment worker. A detached user service validates a clone of the release tag, publishes an installable GitHub release, submits the same ZIP to CurseForge for Retail and Forever, then announces it in all eleven language channels on the ChocolateBars Discord server. The worker stores per-stage receipts and logs in `.local/deployments`.
 
-1. Commit the implementation and reviewed release notes under `## Unreleased` in CHANGELOG.md. Run `python3 scripts/deploy.py --bump patch --check` from the Ubuntu checkout.
+1. Write the release in `release_notes/<next-version>.json` for all eleven locales. Put the English section bullets under `## Unreleased` in CHANGELOG.md, generate the in-game copy with `python3 scripts/localized_notes.py --write`, and commit the release candidate. Run `python3 scripts/deploy.py --bump patch --check` from the Ubuntu checkout.
 2. Run `python3 scripts/deploy.py --bump patch` to prepare, tag and launch the release. For an already-prepared version and tag, run `python3 scripts/deploy.py --tag v1.0.0`. Set `--channel beta` or `--channel alpha` when preparing a prerelease.
 3. Use `python3 scripts/deploy.py --status` to inspect the job and log. After a recoverable failure, use `--resume` to continue the same tag. If an upload has an uncertain outcome, check the project's Files tab before retrying. The CurseForge file ID confirms submission. Its moderation status is visible in Authors.
 

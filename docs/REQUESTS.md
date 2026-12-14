@@ -1,6 +1,12 @@
 # ChocolateBars request checklist
 
-Updated December 13, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 14, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## In-game screenshot gallery
+
+- [x] Photograph Naomi Wildmane in WoW Forever using the Pharah Edit Mode profile and Sunshine’s 3472 × 2266 MacBook display mode. Captured 28 native screenshots in Thunder Bluff and the Sepulcher. The set includes all 24 flavors, seven artwork treatments, full and half keyboards, and Tartarus.
+- [x] Show separated bars alongside snapped groups. The gallery includes a two-bar Bear Form setup, four freestanding modifier bars, and two separate Tartarus keypads with a detached thumb pack. Checked their clearance from the player frame and bag buttons in game.
+- [x] Package the original screenshots with a layout sheet and flavor index for local review. Published both composites in the CurseForge description and uploaded them to the gallery alongside eight gameplay screenshots. Verified the hosted gameplay files at 3472 × 2266, including all three unsnapped setups. [Description](https://www.curseforge.com/wow/addons/chocolatebars) · [Gallery](https://www.curseforge.com/wow/addons/chocolatebars/gallery)
 
 ## Moving abilities between Blizzard and ChocolateBars · version 1.3.9
 

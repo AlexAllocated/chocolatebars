@@ -44,5 +44,6 @@ BlizzardBars.lua
 SpellBook.lua
 Diagnostics.lua
 ReleaseNotesData.lua
+LocalizedReleaseNotes.lua
 ReleaseNotes.lua
 Core.lua

@@ -24,6 +24,10 @@ One bar can show all **eight layers**. Hold Shift, Ctrl, Alt, or a combination t
 
 Keep your bars spread out, or unlock them and drag their ends together to make one long chocolate bar. Matching flavors share a wrapper. Pull a segment away and the chocolate breaks apart. **Blizzard Edit Mode** lets you move and scale your bars, snap to the grid with Ctrl, and save positions, sizes, and snapped groups with each Edit Mode profile. [See two bars snap together.](https://media.forgecdn.net/attachments/2380/917/07-chocolatebars-110-snap-left-hand-bars-together.gif)
 
+Here’s how those layouts look in WoW Forever. In the first shot I keep Bear Form and Shift on separate bars. In the next, all four bars have their own space around my character.
+
+[![Six layouts in WoW Forever, including separate Bear Form and Shift bars, four snapped bars, a full keyboard, and attached or detached Tartarus controls](https://media.forgecdn.net/attachments/2399/616/six-chocolatebars-layouts-in-wow-forever-jpg.jpg)](https://media.forgecdn.net/attachments/2399/616/six-chocolatebars-layouts-in-wow-forever-jpg.jpg)
+
 ## Same key, different form
 
 Put **Rejuvenation** on your default **F**. Shift into **Bear Form** and put **Maul** there. Now F is Maul in Bear, and every other form still shows the Rejuvenation it inherited from Base. Change the default to **Regrowth** later and those forms pick up Regrowth automatically. Bear keeps Maul until you remove its override, at which point it picks up Regrowth too.
@@ -50,6 +54,10 @@ Your **thumb controls stay the same on every layer**. Attach the thumb pack to t
 ChocolateBars hides Blizzard action bars 1–8 by default. Under **Global → Action bars**, choose **Hide main bar** to keep your extra bars, or **Show all bars** to use both setups. Vehicle and possession actions appear for the ride, and your usual abilities return afterward. Pet, stance, and extra-action controls stay available. The spellbook highlights eligible spells missing from your visible bars, so you can spot a new spell you forgot to map.
 
 ## Pick your flavor
+
+Want to pick a flavor at a glance? Here are all 24 on my character’s HUD, from Milk Chocolate in its wrapper to Espresso Truffle with just the slot outlines. Click the image for a closer look.
+
+[![All 24 ChocolateBars flavors photographed in game, with examples of left, right and double wrappers, bare chocolate, keycaps, outlined slots, and actions only](https://media.forgecdn.net/attachments/2399/611/all-24-chocolatebars-flavors-in-game-jpg.jpg)](https://media.forgecdn.net/attachments/2399/611/all-24-chocolatebars-flavors-in-game-jpg.jpg)
 
 Milk Chocolate with a left wrapper is the default. Click the **candy beside the gear** to try another flavor, or choose **Random on load** for a surprise. Give Shift its own flavor if you'd like to recognize it at a glance. Bars inherit the global flavor, and layers inherit their bar’s flavor until you choose a different one. Here’s how each flavor looks with the left wrapper on, from a full keyboard to a Tartarus with its thumb pack.
 

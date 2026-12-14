@@ -54,7 +54,15 @@ function methods:SetScript(k,fn) self.scripts[k]=fn end
 function methods:HookScript(k,fn)
     local old=self.scripts[k]; self.scripts[k]=function(...) if old then old(...) end; fn(...) end
 end
-function methods:RegisterEvent(k) env.events[k]=self end
+function methods:RegisterEvent(k)
+    env.events[k]=env.events[k] or {}
+    env.events[k][self]=true
+end
+function methods:UnregisterAllEvents()
+    for _,frames in pairs(env.events) do frames[self]=nil end
+end
+function methods:IsProtected() return self.protected==true end
+function methods:IsForbidden() return false end
 function methods:SetSize(w,h) writable(self); self.width=w; self.height=h end
 function methods:SetWidth(w) self.width=w end
 function methods:SetHeight(h) self.height=h end
@@ -405,8 +413,9 @@ C_Item={GetItemNameByID=function(id) return env.itemNames and env.itemNames[id] 
     GetItemCount=function() return secret end,GetItemCooldown=function() return secret,secret,true end,
     IsUsableItem=function() return secret end}
 function env.event(id,...)
-    local f=assert(env.events[id],id)
-    f.scripts.OnEvent(f,id,...)
+    local listeners={}
+    for f in pairs(assert(env.events[id],id)) do listeners[#listeners+1]=f end
+    for _,f in ipairs(listeners) do if env.events[id][f] then f.scripts.OnEvent(f,id,...) end end
 end
 -- Build the two legacy arrangements through the same saved-data migration used on upgrade.
 function env.widgetLayout(H,separate,all)

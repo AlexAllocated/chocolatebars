@@ -1,46 +1,50 @@
 local addon,H=...
 local ui=H.ui
 local width,height=570,382
-local window,wake
-local inWorld,loading=false,false
+local window
+local loading=false
 
-local function series(version)
-    if type(version)~="string" then return end
-    local major,minor=version:match("^(%d+)%.(%d+)%.%d+")
-    return tonumber(major),tonumber(minor)
+-- Older releases shipped English bullet lists. Keep them readable alongside
+-- the multilingual releases without changing account-wide acknowledgement.
+local history={}
+for _,release in ipairs(H.releaseNotes) do
+    local locales=H.localizedPatchNotes and H.localizedPatchNotes[release.version]
+    if not locales then
+        locales={enUS={version=release.version,welcome=release.entries[1],
+            sections={{title="",items={unpack(release.entries,2)}}}}}
+    end
+    history[#history+1]={version=release.version,locales=locales}
 end
+H.releaseNotesHistory=history
+H.releaseNotesByLocale=history[1] and history[1].locales
+H.LibChev.UsePatchNotes(H,{
+    account=function() return H.db end,
+    automatic=function() return H.db and H.db.showAutomaticReleaseNotes end,
+    current=function() return H.releaseNotesByLocale and H.releaseNotesByLocale.enUS end,
+    locale=function() return GetLocale and GetLocale() or "enUS" end,
+    discordURL="https://discord.gg/g47e846uTW",
+    canOpenDiscord=function() return H:CanPresentReleaseNotes() end,
+    discordFallback=function(_,url) DEFAULT_CHAT_FRAME:AddMessage("ChocolateBars Discord: "..url) end,
+    warning=function(_,reason)
+        DEFAULT_CHAT_FRAME:AddMessage(reason=="restricted" and "ChocolateBars patch notes are available after loading and combat."
+            or "ChocolateBars could not open patch notes.")
+    end,
+})
+H.GetLoginReleaseContent=H.GetCurrentReleaseNotes
 
-local function newerSeries(version,seen)
-    local major,minor=series(version)
-    local oldMajor,oldMinor=series(seen)
-    return major and (not oldMajor or major>oldMajor or major==oldMajor and minor>oldMinor)
-end
-
-local function currentVersion()
+function H:GetAddonVersion()
     return C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addon,"Version")
 end
 
-local function canPresent()
-    return inWorld and not loading and not H.isUIRestricted() and UIParent:IsVisible()
+function H:CanPresentReleaseNotes()
+    return self.hasLoggedIn and not loading and not H.isUIRestricted() and UIParent:IsVisible()
 end
 
-local function showPage(index)
-    local release=H.releaseNotes[index]
-    if not release then return end
-    local entries={}
-    local accent=ui.paletteFor(window).accent
-    local color=("|cff%02x%02x%02x"):format(accent[1]*255,accent[2]*255,accent[3]*255)
-    for _,entry in ipairs(release.entries) do
-        entries[#entries+1]=entry:gsub("%*%*(.-)%*%*",color.."%1|r")
-    end
-    window.index=index
-    window.version:SetText("Version "..release.version)
-    window.body:SetText(table.concat(entries,"\n\n"))
-    window.content:SetHeight(math.max(1,math.ceil(window.body:GetStringHeight())+8))
-    window.scroll:SetVerticalScroll(0)
-    window.older:SetEnabled(index<#H.releaseNotes)
-    window.newer:SetEnabled(index>1)
-    ui.toggle(window.automatic,H.db.showAutomaticReleaseNotes~=false,true)
+function H:RenderDiscordSupportLink(url)
+    if not window or not window:IsVisible() then return false end
+    window.invite:SetText(url)
+    window.invite:Show(); window.invite:SetFocus(); window.invite:HighlightText()
+    return window.invite:IsVisible()
 end
 
 local function createWindow()
@@ -82,38 +86,59 @@ local function createWindow()
     frame.scroll,frame.content,frame.body=scroll,content,body
 
     ui.rect(frame,18,height-48,width-36,1,"line")
-    frame.automatic=ui.button(frame,18,height-39,253,28,"Show notes after updates",function()
+    frame.automatic=ui.button(frame,18,height-39,201,28,"Show notes after updates",function()
         H.db.showAutomaticReleaseNotes=H.db.showAutomaticReleaseNotes==false
         ui.toggle(frame.automatic,H.db.showAutomaticReleaseNotes,true)
     end,"quiet","Open patch notes once per account on a major or minor update. You can always read them in Global or with /chocolatebars notes.")
-    ui.text(frame.automatic,4,0,198,28,13,"ink","Show notes after updates")
-    frame.older=ui.button(frame,width-201,height-39,92,28,"Older",function() showPage(frame.index+1) end,"quiet","Read the previous ChocolateBars release.")
-    frame.newer=ui.button(frame,width-103,height-39,85,28,"Newer",function() showPage(frame.index-1) end,"quiet","Read the next ChocolateBars release.")
+    ui.text(frame.automatic,4,0,156,28,12,"ink","Show notes after updates")
+    frame.older=ui.button(frame,width-159,height-39,70,28,"Older",function() H:ShowReleaseNotesPage(frame.index+1) end,"quiet","Read the previous ChocolateBars release.")
+    frame.newer=ui.button(frame,width-83,height-39,65,28,"Newer",function() H:ShowReleaseNotesPage(frame.index-1) end,"quiet","Read the next ChocolateBars release.")
+    frame.discord=H:CreatePatchNotesDiscordButton(function(onClick)
+        return ui.button(frame,228,height-39,133,28,"Join our Discord",onClick,"quiet","Copy the ChocolateBars Discord invite for feedback and support.")
+    end)
+    local invite=CreateFrame("EditBox",nil,frame,"InputBoxTemplate")
+    invite:SetPoint("TOPRIGHT",-23,-63); invite:SetSize(240,26)
+    invite:SetAutoFocus(false); invite:SetFontObject("GameFontHighlight")
+    invite:SetScript("OnEscapePressed",function(self) self:ClearFocus(); self:Hide() end)
+    invite:SetScript("OnEnterPressed",function(self) self:ClearFocus(); self:Hide() end)
+    invite:SetScript("OnMouseUp",function(self) self:HighlightText() end)
+    invite:Hide()
+    frame.invite=invite
     table.insert(UISpecialFrames,name)
     return frame
 end
 
-local function stopWake()
-    if wake then wake:SetScript("OnUpdate",nil); wake:Hide() end
-end
-
-local function present(version)
+function H:RenderReleaseNotesWindow()
     if not window then window=createWindow() end
-    window:SetScale(math.min(1,UIParent:GetWidth()/(width+16),UIParent:GetHeight()/(height+16)))
-    window:Show()
-    showPage(1)
-    if window:IsVisible() and newerSeries(version,H.db.releaseNotesSeenVersion) then
-        H.db.releaseNotesSeenVersion=version
+    local browser=self.releaseNotesBrowser
+    local page=browser.entries[browser.index]
+    local accent=ui.paletteFor(window).accent
+    local color=("|cff%02x%02x%02x"):format(accent[1]*255,accent[2]*255,accent[3]*255)
+    local lines={}
+    for _,release in ipairs(page.releases) do
+        lines[#lines+1]=color..release.version.."|r"
+        lines[#lines+1]=release.notes.welcome
+        for _,section in ipairs(release.notes.sections) do
+            if section.title~="" then lines[#lines+1]=color..section.title.."|r" end
+            for _,item in ipairs(section.items) do lines[#lines+1]=item end
+        end
     end
-    stopWake()
+    window.index=browser.index
+    window:SetScale(math.min(1,UIParent:GetWidth()/(width+16),UIParent:GetHeight()/(height+16)))
+    window.version:SetText("Version "..page.displayVersion)
+    window.invite:Hide()
+    window.body:SetText((table.concat(lines,"\n\n"):gsub("%*%*(.-)%*%*",color.."%1|r")))
+    window.content:SetHeight(math.max(1,math.ceil(window.body:GetStringHeight())+8))
+    window.scroll:SetVerticalScroll(0)
+    window.older:SetEnabled(browser.index<#browser.entries)
+    window.newer:SetEnabled(browser.index>1)
+    ui.toggle(window.automatic,H.db.showAutomaticReleaseNotes~=false,true)
+    window:Show()
+    return window:IsVisible()
 end
 
 function H.openReleaseNotes()
-    if not canPresent() then
-        DEFAULT_CHAT_FRAME:AddMessage("ChocolateBars patch notes are available after loading and combat.")
-        return
-    end
-    present(currentVersion())
+    return H:OpenReleaseNotes(false)
 end
 
 function H.setNotesLoadingScreen(value)
@@ -121,24 +146,6 @@ function H.setNotesLoadingScreen(value)
 end
 
 function H.setNotesInWorld(value)
-    inWorld=value
-    stopWake()
-    if not value or not H.db or H.db.showAutomaticReleaseNotes==false then return end
-    local version=currentVersion()
-    if not H.releaseNotes[1] or version~=H.releaseNotes[1].version or not newerSeries(version,H.db.releaseNotesSeenVersion) then return end
-
-    -- World entry can precede the end of the loading screen. Wait until the
-    -- window can actually be seen, including when entering the world in combat.
-    if not wake then wake=CreateFrame("Frame") end
-    local elapsed=0
-    wake:SetScript("OnUpdate",function(_,dt)
-        elapsed=elapsed+dt
-        if elapsed<.5 then return end
-        elapsed=0
-        if not canPresent() then return end
-        stopWake()
-        local ok,why=pcall(present,version)
-        if not ok then H.debug:Append(H.LibChev.Text(why,"Could not open patch notes"),"UI") end
-    end)
-    wake:Show()
+    H.hasLoggedIn=value
+    if value then H:InitializeReleaseNotes() else H:StopReleaseNotesWakeup() end
 end

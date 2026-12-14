@@ -10,7 +10,7 @@ The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including m
 
 Fresh installs start on the full keyboard. Select **Tartarus V2** or **Tartarus Pro** in the dropdown beneath the ChocolateBars title to use refill packs. Both models share your keypad mappings and bar positions.
 
-Patch notes open once per account for a new major or minor version. Use **Global → Patch notes** or `/chocolatebars notes` to reopen them, read earlier releases, or turn off automatic announcements.
+Patch notes open once per account for a new major or minor version. Use **Global → Patch notes** or `/chocolatebars notes` to reopen them, read earlier releases, or turn off automatic announcements. **Join our Discord** gives you the ChocolateBars invite. New release notes appear in your game language and in the matching Discord channel. [ChocolateBars Discord](https://discord.gg/g47e846uTW)
 
 Clone this repository into your client’s `Interface/AddOns/chocolatebars` folder. If you download the GitHub source zip, extract it and rename its top-level folder to `chocolatebars`. The installable zip built by `scripts/package.py` already has that folder name. In all three cases the manifest should be at `Interface/AddOns/chocolatebars/chocolatebars.toc`.
 

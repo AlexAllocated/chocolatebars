@@ -1,0 +1,50 @@
+{
+  "guild_id": "1582112123973009568",
+  "bot_id": "890285739940671548",
+  "channels": {
+    "enUS": {
+      "id": "1582112452852584682",
+      "name": "changelog"
+    },
+    "deDE": {
+      "id": "1582112454610124951",
+      "name": "änderungsprotokoll"
+    },
+    "frFR": {
+      "id": "1582112456384454661",
+      "name": "journal-des-modifications"
+    },
+    "esES": {
+      "id": "1582112461476073523",
+      "name": "registro-de-cambios"
+    },
+    "ptBR": {
+      "id": "1582112462516260874",
+      "name": "registro-de-alterações"
+    },
+    "ruRU": {
+      "id": "1582112463913230376",
+      "name": "журнал-изменений"
+    },
+    "itIT": {
+      "id": "1582112465431429221",
+      "name": "registro-modifiche"
+    },
+    "koKR": {
+      "id": "1582112466698108928",
+      "name": "변경-내역"
+    },
+    "zhCN": {
+      "id": "1582112468354867231",
+      "name": "更新日志"
+    },
+    "zhTW": {
+      "id": "1582112469739118682",
+      "name": "更新日誌"
+    },
+    "esMX": {
+      "id": "1582112471332688005",
+      "name": "registro-de-cambios-latam"
+    }
+  }
+}

@@ -97,6 +97,7 @@ def main():
     parser.add_argument("--lua51",default="lua5.1"); parser.add_argument("--branch",default="main")
     args=parser.parse_args()
     root,tag,notes=prepare(args)
+    announce.verify_notes(root, tag[1:], notes)
     if args.check: return
     commit=git(root,"rev-parse","HEAD")
     output=root/".local/releases"/tag
@@ -117,12 +118,11 @@ def main():
         interfaces=re.search(r"^## Interface: (.+)$",toc,re.M)[1].split(", ")
         package={"archive":archive,"sha256":digest,"interfaces":interfaces,"flavor":"keyboard"}
         client=cf.Client(cf.token()); versions=client.versions(); cf.metadata(package,tag,notes,versions)
-        announce.verify()
+        api, plans = announce.prepare(root, archive, tag, notes)
         notes_file=output/"notes.md"; notes_file.write_text(notes+"\n")
         publish_github(root,tag,args.branch,notes_file,archive,digest)
         cf.publish([package],tag,commit,notes,output,client,versions)
-        message=announce.announce(tag,notes,output)
-        print("Announced https://discord.com/channels/"+announce.GUILD+"/"+announce.CHANNEL+"/"+message,flush=True)
+        announce.announce(api, plans, tag, output)
 
 
 if __name__=="__main__":

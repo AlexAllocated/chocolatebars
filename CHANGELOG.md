@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Open patch notes and choose Join our Discord to copy the ChocolateBars invite. Bumblebee posts each release in a dedicated channel for your language.
+- Use Older and Newer to browse release series. Each page starts with the feature release and includes the patches that followed. Earlier English-only entries remain available.
+
 ## 1.3.9
 
 - Drag abilities between ChocolateBars and visible Blizzard action bars. Unlock ChocolateBars to drag an ability out. Dropping it on an occupied slot puts the previous ability on your cursor so you can choose where it goes.
