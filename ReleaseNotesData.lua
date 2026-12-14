@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.5.1", entries={
+        "Across all 24 flavors, the translated candy names now fit the signs, ribbons and lettering styles of their original wrappers.",
+        "The small logos and compact covers have also been redrawn for half keyboards, Tartarus packs and snapped bars.",
+    }},
     {version="1.5.0", entries={
         "All 24 flavors have their own candy names, logos and taglines in each of the ten translated WoW locales. Your wrappers automatically follow your game language.",
         "Full and half keyboards, Tartarus packs and snapped bars show the new artwork. After the wrapper peels away, the same candy logo stays on the side.",
