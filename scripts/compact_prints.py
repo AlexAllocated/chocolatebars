@@ -231,12 +231,15 @@ def vignette(flavor, variant):
         return ink.crop(ink.getbbox())
 
 
-def stamp_panel(flavor, design, variant, ink, size):
+def stamp_panel(flavor, design, variant, ink, size, pictorial=False):
     # One impression directly on the larger sheet. Feather the underprint
     # around the ink; an opaque plaque would look pasted onto the panorama.
     board=Image.new("RGBA",size,design.colors[1])
     wash=Image.radial_gradient("L").resize(size,LANCZOS)
     board.putalpha(wash.point(lambda value: max(0,round(165*(1-(value/195)**2)))))
+    if pictorial:
+        place(board, ink, (50,50,68,64))
+        return board
     place(board, ink, (50,44,56,49))
     caption = caption_image(design, PRESS[flavor][1 if variant=="a" else 2])
     place(board, caption, (50,76,64,10))
@@ -283,7 +286,7 @@ def editions(flavor, brand, scene):
     yield "kit",kit.resize((1024,512),LANCZOS)
 
 
-def long_editions(flavor, full, field, brand_center, wide_width):
+def long_editions(flavor, full, field, brand_center, wide_width, pictorial=False):
     """Press new end-panel illustrations alongside the full-height approved scene.
 
     Place the first vignette on the shoulder opposite the wordmark.
@@ -294,7 +297,7 @@ def long_editions(flavor, full, field, brand_center, wide_width):
     height = full.height
     panel_width = wide_width*2 - full.width
     panels = [stamp_panel(flavor,design,variant,vignette(flavor,variant),
-                          (panel_width,height)) for variant in ("a","b")]
+                          (panel_width,height),pictorial) for variant in ("a","b")]
     # Let the scenery print nearly to the vignette. Small exterior margins
     # catch the tear at the end of a group without obscuring its interior art.
     panel_first = brand_center >= full.width/2

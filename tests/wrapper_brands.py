@@ -26,6 +26,22 @@ for a,(l,t,r,b) in cells.items():
     assert 0<l<r<1024 and 0<t<b<1024
     for other,(x,y,xx,yy) in cells.items():
         assert a==other or min(r,xx)<=max(l,x) or min(b,yy)<=max(t,y)
+# The corrected ribbon clearance was approved on the full French Milk label.
+# Compare the actual game blocks so a change in an unrelated atlas cell or
+# in Pillow's color decoder cannot invalidate this proof.
+approved = {"Full":"f7a475edd2e2bf4cf00fc5acff7c187988f4b1d603d238731c6635c36f8170f8",
+            "stamp":"9d1c46676cf3e9b129568e9c60f48ae72d69975dfd4240c9c70102a38312eb80"}
+for key,expected in approved.items():
+    stamp=key=="stamp"
+    path=root/"Media/Brands/frFR"/("ChocolateStamp.blp" if stamp else "Chocolate.blp")
+    data=path.read_bytes()
+    size=128 if stamp else 1024
+    l,t,r,b=(0,0,size,size) if stamp else cells[key]
+    assert not any(v%4 for v in (l,t,r,b))
+    start=int.from_bytes(data[20:24],"little")
+    blocks=b"".join(data[start+(row*(size//4)+l//4)*16:start+(row*(size//4)+r//4)*16]
+                    for row in range(t//4,b//4))
+    assert hashlib.sha256(blocks).hexdigest()==expected, f"French Milk {key} differs from the approved proof"
 for flavor in sorted(flavors):
     seen={k:set() for k in [*cells,"stamp","name"]}
     for locale in sorted(locales):

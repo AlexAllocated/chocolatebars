@@ -361,4 +361,94 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.5.1"] = {
+["enUS"] = {
+["version"] = "1.5.1",
+["welcome"] = "A fresh print run for our localized wrappers.",
+["sections"] = {{
+["title"] = "Wrapper artwork",
+["items"] = {"Across all 24 flavors, the translated candy names now fit the signs, ribbons and lettering styles of their original wrappers.", "The small logos and compact covers have also been redrawn for half keyboards, Tartarus packs and snapped bars."},
+}},
+},
+["deDE"] = {
+["version"] = "1.5.1",
+["welcome"] = "Frisch bedruckte Verpackungen für alle übersetzten Sorten.",
+["sections"] = {{
+["title"] = "Verpackungsdesign",
+["items"] = {"Bei allen 24 Sorten sind die übersetzten Namen jetzt auf die Schilder, Banderolen und Schriftzüge der Originalverpackungen abgestimmt.", "Auch die kleinen Logos und kompakten Verpackungen für halbe Tastaturen, Tartarus-Tastenfelder und zusammengesetzte Leisten wurden neu gestaltet."},
+}},
+},
+["esES"] = {
+["version"] = "1.5.1",
+["welcome"] = "Estrenamos diseño en los envoltorios traducidos.",
+["sections"] = {{
+["title"] = "Diseño de los envoltorios",
+["items"] = {"Los nombres traducidos de los 24 sabores se integran ahora en los carteles, las cintas y el estilo de letra de sus envoltorios originales.", "También hemos redibujado los logotipos pequeños y los envoltorios compactos para las mitades de teclado, los teclados Tartarus y las barras acopladas."},
+}},
+},
+["esMX"] = {
+["version"] = "1.5.1",
+["welcome"] = "Los envoltorios traducidos estrenan diseño.",
+["sections"] = {{
+["title"] = "Diseño de los envoltorios",
+["items"] = {"Los nombres traducidos de los 24 sabores ahora encajan en los letreros, listones y estilos de letra de sus envoltorios originales.", "También rediseñamos los logotipos pequeños y los envoltorios compactos para las mitades de teclado, los teclados Tartarus y las barras unidas."},
+}},
+},
+["frFR"] = {
+["version"] = "1.5.1",
+["welcome"] = "Les emballages traduits sortent de l’imprimerie.",
+["sections"] = {{
+["title"] = "Illustrations des emballages",
+["items"] = {"Pour les 24 saveurs, les noms traduits épousent désormais les enseignes, les rubans et le lettrage des emballages d’origine.", "Les petits logos et les emballages compacts ont aussi été redessinés pour les demi-claviers, les pavés Tartarus et les barres emboîtées."},
+}},
+},
+["itIT"] = {
+["version"] = "1.5.1",
+["welcome"] = "Una nuova veste per gli involucri tradotti.",
+["sections"] = {{
+["title"] = "Grafica degli involucri",
+["items"] = {"Per tutti e 24 i gusti, i nomi tradotti si integrano ora nelle insegne, nei nastri e nello stile dei caratteri degli involucri originali.", "Abbiamo ridisegnato anche i loghi piccoli e gli involucri compatti per le mezze tastiere, i tastierini Tartarus e le barre agganciate."},
+}},
+},
+["koKR"] = {
+["version"] = "1.5.1",
+["welcome"] = "번역된 포장지에 새 디자인을 입혔습니다.",
+["sections"] = {{
+["title"] = "포장지 디자인",
+["items"] = {"24가지 맛 모두 번역된 제품명이 원래 포장지의 간판과 리본 모양, 글씨체에 자연스럽게 어우러지도록 새로 그렸습니다.", "반쪽 키보드, Tartarus 키패드, 서로 연결한 바에 맞춰 작은 로고와 소형 포장지도 다시 그렸습니다."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.5.1",
+["welcome"] = "As embalagens traduzidas ganharam cara nova.",
+["sections"] = {{
+["title"] = "Arte das embalagens",
+["items"] = {"Nos 24 sabores, os nomes traduzidos agora acompanham as placas, as faixas e o estilo das letras das embalagens originais.", "Os logotipos pequenos e as embalagens compactas também foram redesenhados para as metades do teclado, os teclados Tartarus e as barras encaixadas."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.5.1",
+["welcome"] = "Переведённые обёртки получили новое оформление.",
+["sections"] = {{
+["title"] = "Оформление обёрток",
+["items"] = {"У всех 24 вкусов переведённые названия теперь вписаны в вывески и ленты с учётом стиля надписей на оригинальной обёртке.", "Мы также перерисовали маленькие логотипы и компактные обёртки для половинок клавиатуры, клавиатур Tartarus и состыкованных панелей."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.5.1",
+["welcome"] = "本地化包装换上了新设计。",
+["sections"] = {{
+["title"] = "包装设计",
+["items"] = {"全部 24 种口味的译名现已融入原版包装的招牌和缎带，并采用与原版相呼应的字体设计。", "我们也为半键盘、Tartarus 小键盘和拼接动作条重新设计了小标志和紧凑版包装。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.5.1",
+["welcome"] = "在地化包裝換上了新設計。",
+["sections"] = {{
+["title"] = "包裝設計",
+["items"] = {"全部 24 種口味的譯名現在都融入了原版包裝的招牌和緞帶，字體設計也呼應原版風格。", "我們也為半邊鍵盤、Tartarus 小鍵盤和拼接的快捷列重新設計了小標誌與精巧版包裝。"},
+}},
+},
+},
 }

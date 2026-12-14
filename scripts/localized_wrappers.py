@@ -1,11 +1,8 @@
 """Bake localized wrapper plates. Requires Pillow, librsvg, Lua 5.1,
-DejaVu, Liberation and Noto CJK. Set NOTO_CJK_DIR to a local fonts-noto-cjk extraction.
+See label_lettering.py for the build-only display fonts and shaping libraries. Set NOTO_CJK_DIR to a local fonts-noto-cjk extraction.
 Run from the repository root, optionally with --flavor Chocolate --locale frFR.
 """
 import argparse
-from base64 import b64encode
-from copy import deepcopy
-from io import BytesIO
 from functools import lru_cache
 import json
 from multiprocessing import Pool
@@ -86,7 +83,7 @@ def wrap(text, face, max_em, locale):
     return lines
 
 
-def lettering(text, locale, style, fill, max_em, outline=None, shadow=None):
+def lettering(text, locale, style, fill, max_em):
     face=font(locale,style,72)
     lines=wrap(text,face,max_em,locale)
     w=round(max(face.getlength(line) for line in lines))+48
@@ -94,61 +91,17 @@ def lettering(text, locale, style, fill, max_em, outline=None, shadow=None):
     draw=ImageDraw.Draw(tile)
     for i,line in enumerate(lines):
         x,y=w/2,24+i*90
-        if outline:
-            draw.text((x+2,y+6),line,font=face,anchor="mt",fill=shadow,stroke_width=5,stroke_fill=outline)
-        draw.text((x,y),line,font=face,anchor="mt",fill=fill,
-                  stroke_width=3 if outline else 0,stroke_fill=outline)
+        draw.text((x,y),line,font=face,anchor="mt",fill=fill)
     return tile.crop(tile.getbbox())
-
-
-def printed_scene(original, locale):
-    root=deepcopy(original)
-    for group in list(root.iter()):
-        for index,child in enumerate(list(group)):
-            # The ghost story is already printed as the local tagline. Retire
-            # its old balloon together with the words, leaving the campfire scene.
-            if child.get("data-ink")=="scene" and child.get("data-compact")=="omit" and child.find(".//"+compact.NS+"tspan") is not None:
-                group.remove(child)
-                continue
-            if child.tag!=compact.NS+"text" or not child.text:
-                continue
-            source=child.text.strip()
-            # The A on playing cards and the A side of a cassette are markings.
-            if source not in SIGNS[locale]:
-                continue
-            line=SIGNS[locale][source]
-            if source.isupper():
-                line=line.upper()
-            glyphs=lettering(line,locale,"sans",child.get("fill","#302622"),120)
-            png=BytesIO()
-            glyphs.save(png,format="PNG")
-            em=float(child.get("font-size","14"))
-            letterspace=float(child.get("letter-spacing","0"))
-            maxwidth=font("enUS","sans",72).getlength(source)*em/72+letterspace*len(source)
-            scale=min(em*.83/glyphs.height,maxwidth/glyphs.width)
-            width,height=glyphs.width*scale,glyphs.height*scale
-            x=float(child.get("x","0"))-width/2
-            y=float(child.get("y","0"))-height
-            picture=ET.Element(compact.NS+"image",x=str(x),y=str(y),width=str(width),height=str(height))
-            picture.set("{http://www.w3.org/1999/xlink}href","data:image/png;base64,"+b64encode(png.getvalue()).decode())
-            group.remove(child)
-            group.insert(index,picture)
-    scene=covers.separation(root,{"scene"})
-    return scene.crop(scene.getbbox())
 
 
 def art_for(flavor):
     design=compact.DESIGNS[flavor]
     root=ET.parse(covers.SOURCE/f"{flavor}.svg").getroot()
-    old=covers.separation(root,{"brand"}).getbbox()
-    field=covers.soften_field(covers.separation(root,{"field"}))
-    left_text=(old[0]+old[2]) / 2 < field.width / 2
     die=compact.vector_source(compact.ART)
     backgrounds={}
     for edition,cut in (("Half","left"),("Right","right"),("Refill","refill"),("Kit","kit"),("Thumb","thumb")):
         backgrounds[edition]=compact.backing(die,flavor,design,*SIZES[edition],cut)
-    for edition in ("Full","Panorama","Wide","Banner"):
-        backgrounds[edition]=field.resize(SIZES[edition],R)
     logo=ET.parse(stamps.SOURCE).getroot()
     plate=logo.find(f"{compact.NS}g[@id='{flavor}']")
     solo=ET.Element(logo.tag,logo.attrib)
@@ -156,30 +109,7 @@ def art_for(flavor):
     mascot=stamps.raster(solo,350,350)
     mascot=mascot.crop(mascot.getbbox())
     return (backgrounds,root,compact.vignette(flavor,"a"),compact.vignette(flavor,"b"),
-            left_text,mascot,plate)
-
-
-def wordmarks(flavor,locale,flavor_text,style,plate):
-    brand=BRANDS[locale][flavor]
-    design=compact.DESIGNS[flavor]
-    face,shadow=stamps.LETTER_INKS[plate.get("data-letter")]
-    word=lettering(brand["name"],locale,style,face,11,plate.get("stroke"),shadow)
-    angle=stamps.TYPEFACES[style][2]
-    word=word.rotate(-angle,Image.Resampling.BICUBIC,expand=True)
-    word=word.crop(word.getbbox())
-    # Set the ingredient line as a second impression in the brand's ink.
-    flavor_line=lettering(flavor_text,locale,"sans",design.colors[3],30)
-    ribbon_width=min(620,max(335,round(500*flavor_line.width/flavor_line.height/14)))
-    ribbon=Image.new("RGBA",(ribbon_width,52))
-    pen=ImageDraw.Draw(ribbon)
-    pen.polygon([(0,7),(ribbon_width-8,0),(ribbon_width,44),(7,52)],fill=design.colors[1])
-    compact.place(ribbon,flavor_line,(50,50,92,59))
-    lockup=Image.new("RGBA",(660,300))
-    compact.place(lockup,word,(50,39,96,75))
-    compact.place(lockup,ribbon,(50,84,85,21))
-    tagline=lettering(
-        brand["tagline"],locale,design.face,design.colors[3],18)
-    return word,lockup.crop(lockup.getbbox()),tagline
+            mascot)
 
 
 def sleeve_stamp(mascot,word):
@@ -198,47 +128,69 @@ def sleeve_stamp(mascot,word):
     return trap.resize((128,128),R)
 
 
-def layout(edition, design, left_text, scene, obverse, reverse, logo, tagline):
+def layout(edition, design, scene, obverse, reverse, logo, tagline):
     if edition in ("Half","Right","Refill"):
         hand={"Half":"left","Right":"right","Refill":"refill"}[edition]
         return zip((logo,obverse if edition=="Right" else scene,tagline),getattr(design,hand))
     if edition=="Thumb":
         return [(logo,(50,27,86,32)),(reverse,(50,66,76,41))]
     if edition=="Kit":
-        return [(scene,(24,51,43,80)),(logo,(68,40,57,54)),(tagline,(68,79,51,20))]
-    # The panorama keeps a single central scene. Partial runs get supporting
-    # spot illustrations on their longer edges, like the English editions.
-    def slot(x,y,w,h):
-        return (100-x if left_text else x,y,w,h)
-    if edition=="Banner":
-        return [(obverse,slot(10,50,15,65)),(scene,slot(36,49,31,88)),
-                (logo,slot(66,38,32,57)),(tagline,slot(66,79,31,20)),(reverse,slot(90,51,14,62))]
-    if edition=="Wide":
-        return [(scene,slot(26,50,43,85)),(logo,slot(62,38,37,57)),
-                (tagline,slot(62,79,37,20)),(obverse,slot(90,54,14,68))]
-    return [(scene,slot(27,50,45,87)),(logo,slot(72,38,49,62)),(tagline,slot(72,79,43,20))]
+        # Reserve the thumb controller's end of the ticket for its own vignette.
+        if design.refill[0][0]<50:
+            name_slot,scene_slot=(24,39,39,55),(57,51,26,70)
+        else:
+            name_slot,scene_slot=(51,39,38,55),(18,51,28,70)
+        return [(scene,scene_slot),(logo,name_slot),(tagline,(name_slot[0],81,36,18)),
+                (reverse,(83,52,21,50))]
+    raise KeyError(edition)
 
 
 def bake(work):
+    # Authoring dependencies are deliberately optional for the proof/package tools.
+    from regional_prints import native_source, stamp_word
     flavor,locales=work
-    backgrounds,root,obverse,reverse,left_text,mascot,plate=art_for(flavor)
-    regional_signs=any(node.tag==compact.NS+"text" and (node.text or "").strip() in SIGNS[locales[0]]
-                       for node in root.iter())
-    shared_scene=None if regional_signs else printed_scene(root,locales[0])
+    backgrounds,original,obverse,reverse,mascot=art_for(flavor)
+    design=compact.DESIGNS[flavor]
+    field=covers.soften_field(covers.separation(original,{"field"}))
     for locale in locales:
-        scene=shared_scene if shared_scene is not None else printed_scene(root,locale)
         flavors,cells=game_data(locale)
-        word,logo,tag=wordmarks(flavor,locale,*flavors[flavor],plate)
+        native=native_source(original,locale,flavor,flavors[flavor][0],BRANDS[locale][flavor],SIGNS[locale])
+        brand=covers.separation(native,{"brand"})
+        full=field.copy()
+        full.alpha_composite(covers.separation(native,{"brand","scene","caption"}))
+        long_prints={"Full":full, "Panorama":covers.panoramic(native,field,brand)}
+        left,_,right,_=brand.getbbox()
+        long_prints.update(compact.long_editions(flavor,full,field,(left+right)/2,covers.WIDE_WIDTH,pictorial=True))
+        scene=covers.separation(native,{"scene"},compact=True)
+        scene=scene.crop(scene.getbbox())
+        if flavor=="Macadamia":
+            # Its compact edition is a buff evidence tag. Print the lettering
+            # in the forensic bureau's dark green ink on that stock.
+            from copy import deepcopy
+            from regional_prints import HREF
+            pocket=deepcopy(native)
+            for el in pocket.iter():
+                if el.get(HREF)=="#mac" and not el.get("transform"):
+                    el.set("fill","#315d55")
+                    el.set("stroke","#f1deb0")
+                if el.get("data-inscription") in ("WHITE CHOCOLATE","MACADAMIA COOKIE"):
+                    el.set("fill","#355d51")
+            brand=covers.separation(pocket,{"brand"})
+        logo=brand.crop(brand.getbbox())
+        tag=lettering(BRANDS[locale][flavor]["tagline"],locale,design.face,design.colors[3],18)
         atlas=Image.new("RGBA",(1024,1024))
         for edition,(x,y,right,bottom) in cells.items():
-            board=backgrounds[edition].copy()
-            for art,slot in layout(edition,compact.DESIGNS[flavor],left_text,scene,obverse,reverse,logo,tag):
-                compact.place(board,art,slot)
-            atlas.alpha_composite(board.resize((right-x,bottom-y),R),(x,y))
+            if edition in long_prints:
+                board=long_prints[edition]
+            else:
+                board=backgrounds[edition].copy()
+                for ink,slot in layout(edition,design,scene,obverse,reverse,logo,tag):
+                    compact.place(board,ink,slot)
+            atlas.paste(board.resize((right-x,bottom-y),R),(x,y))
         folder=ROOT/"Media/Brands"/locale
         folder.mkdir(parents=True,exist_ok=True)
         blp(folder/f"{flavor}.blp",atlas)
-        blp(folder/f"{flavor}Stamp.blp",sleeve_stamp(mascot,word))
+        blp(folder/f"{flavor}Stamp.blp",sleeve_stamp(mascot,stamp_word(native,flavor,locale)))
     return flavor
 
 

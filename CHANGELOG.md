@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Across all 24 flavors, the translated candy names now fit the signs, ribbons and lettering styles of their original wrappers.
+- The small logos and compact covers have also been redrawn for half keyboards, Tartarus packs and snapped bars.
+
 ## 1.5.0
 
 - All 24 flavors have their own candy names, logos and taglines in each of the ten translated WoW locales. Your wrappers automatically follow your game language.
