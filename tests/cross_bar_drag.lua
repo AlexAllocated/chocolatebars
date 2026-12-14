@@ -44,7 +44,7 @@ local function drop(i,event)
     target.scripts[event or "OnReceiveDrag"](target)
 end
 local function escape()
-    local catcher=env.events.GLOBAL_MOUSE_DOWN
+    local catcher=next(env.events.GLOBAL_MOUSE_DOWN)
     catcher.scripts.OnKeyDown(catcher,"ESCAPE")
     assert(not env.cursor and not H.isDraggingAbility())
 end

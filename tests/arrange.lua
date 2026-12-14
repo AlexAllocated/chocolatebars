@@ -16,7 +16,7 @@ C_Item.PickupItem=function(id) nativeCursor("item",id) end
 function PickupMacro(index) nativeCursor("macro",index) end
 local function rightClick() env.event("GLOBAL_MOUSE_DOWN","RightButton") end
 local function escape()
-    local catcher=env.events.GLOBAL_MOUSE_DOWN
+    local catcher=next(env.events.GLOBAL_MOUSE_DOWN)
     assert(catcher:IsShown())
     catcher.scripts.OnKeyDown(catcher,"ESCAPE")
     assert(not catcher:IsShown() and not H.isDraggingAbility())

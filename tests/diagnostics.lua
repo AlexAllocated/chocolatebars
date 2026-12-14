@@ -5,7 +5,7 @@ for file in io.lines("chocolatebars.toc") do
 end
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local report=H.debug:BuildDiagnosticExport()
-for _,field in ipairs({"addon=ChocolateBars","library=libchev 1.3.1","client.interface=16001","hud.layout="..H.db.layout,
+for _,field in ipairs({"addon=ChocolateBars","library=libchev "..H.LibChev.VERSION,"client.interface=16001","hud.layout="..H.db.layout,
     "layer.Base.bar=","Starting "..H.db.layout}) do assert(report:find(field,1,true),field) end
 local success,passed,failed=H.debug:RunTests(false,false)
 assert(success and passed>=2 and failed==0)
