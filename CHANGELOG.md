@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.1
 
 - US Dvorak and standard Colemak are now available in Global → Appearance → Keyboard layout. Both work on the full keyboard and either half, and keep your spells on their assigned letters.
 

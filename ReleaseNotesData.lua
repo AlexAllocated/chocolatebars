@@ -1,6 +1,9 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.4.1", entries={
+        "US Dvorak and standard Colemak are now available in Global → Appearance → Keyboard layout. Both work on the full keyboard and either half, and keep your spells on their assigned letters.",
+    }},
     {version="1.4.0", entries={
         "Choose QWERTY, French AZERTY, or German QWERTZ in Global → Appearance. The full keyboard and both halves place spells on the same letters when you change layouts, including modifier and stance mappings.",
         "Settings, the mapping picker, key tooltips, and status indicators now follow your WoW language. Choose your keyboard layout independently. Tartarus V2 and Pro keep their Synapse profile inputs.",
