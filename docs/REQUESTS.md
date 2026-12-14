@@ -244,6 +244,7 @@ Each full cover was reviewed individually. All 24 also have compact and wide com
 
 ## Distribution, gallery and project copy
 
+- [x] Publish the [revised ChocolateBars commercial](https://youtu.be/QI4HqhkvyOg) and feature it in the CurseForge description. QuestTogether 10.9.2 delivers this cut as a separate, once-per-account promo across later updates and honors the self-promotion opt-out.
 - [x] Feature the approved [’90s ChocolateBars commercial](https://youtu.be/ZUku67VuB38) at the top of the CurseForge description. The QuestTogether 10.8.1 promo plays the same cut in game.
 
 - [x] Stagger the lead flavor tour. Each full keyboard begins peeling immediately, the left-hand keyboard follows halfway through that peel, and the Tartarus and thumb pack follow halfway through the second peel. All three pause fully open before the flavor changes. Verified all 24 flavors and both downloadable formats.
