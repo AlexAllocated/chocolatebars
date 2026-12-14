@@ -9,6 +9,7 @@ Updated December 13, 2026. Checked items describe work present in the developmen
 - [x] Show the destination key’s current mapping while carrying an ability or item over the HUD or Key mappings preview. The HUD includes spell ranks, inherited stance mappings and linked Blizzard slots. Verified in offline drag and tooltip tests.
 - [x] Let visible Blizzard action slots handle mouse hover during a drag from ChocolateBars, so their usual highlight follows the cursor. The drop target still handles placement once.
 - [x] The player confirmed the destination tooltips and Blizzard hover highlight look good in game. The client flavor was unspecified.
+- [x] Published 1.3.9 on GitHub and submitted the Retail and Forever ZIP to CurseForge. All 35 Lua suites and the artwork checks passed. GitHub and the CurseForge CDN delivered the same verified ZIP. The public CurseForge file list still showed 1.3.8 at verification. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.9) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10297273) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581911070354702448)
 
 ## Arrange auto-lock · version 1.3.8
 
