@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.4.0", entries={
+        "Choose QWERTY, French AZERTY, or German QWERTZ in Global → Appearance. The full keyboard and both halves place spells on the same letters when you change layouts, including modifier and stance mappings.",
+        "Settings, the mapping picker, key tooltips, and status indicators now follow your WoW language. Choose your keyboard layout independently. Tartarus V2 and Pro keep their Synapse profile inputs.",
+    }},
     {version="1.3.10", entries={
         "Open patch notes and choose Join our Discord to copy the ChocolateBars invite. Bumblebee posts each release in a dedicated channel for your language.",
         "Use Older and Newer to browse release series. Each page starts with the feature release and includes the patches that followed. Earlier English-only entries remain available.",

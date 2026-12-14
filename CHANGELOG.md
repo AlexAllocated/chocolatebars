@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.4.0
 
 - Choose QWERTY, French AZERTY, or German QWERTZ in Global → Appearance. The full keyboard and both halves place spells on the same letters when you change layouts, including modifier and stance mappings.
 - Settings, the mapping picker, key tooltips, and status indicators now follow your WoW language. Choose your keyboard layout independently. Tartarus V2 and Pro keep their Synapse profile inputs.
