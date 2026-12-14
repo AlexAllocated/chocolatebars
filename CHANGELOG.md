@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.10
 
 - Open patch notes and choose Join our Discord to copy the ChocolateBars invite. Bumblebee posts each release in a dedicated channel for your language.
 - Use Older and Newer to browse release series. Each page starts with the feature release and includes the patches that followed. Earlier English-only entries remain available.

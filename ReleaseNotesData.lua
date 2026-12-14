@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.3.10", entries={
+        "Open patch notes and choose Join our Discord to copy the ChocolateBars invite. Bumblebee posts each release in a dedicated channel for your language.",
+        "Use Older and Newer to browse release series. Each page starts with the feature release and includes the patches that followed. Earlier English-only entries remain available.",
+    }},
     {version="1.3.9", entries={
         "Drag abilities between ChocolateBars and visible Blizzard action bars. Unlock ChocolateBars to drag an ability out. Dropping it on an occupied slot puts the previous ability on your cursor so you can choose where it goes.",
         "Before you drop, hover over a ChocolateBars key to see its current spell, rank, item, or linked Blizzard action. When you drag the other way, the Blizzard slot under your cursor lights up.",
