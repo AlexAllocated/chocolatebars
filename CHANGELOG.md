@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.3.9
 
 - Drag abilities between ChocolateBars and visible Blizzard action bars. Unlock ChocolateBars to drag an ability out. Dropping it on an occupied slot puts the previous ability on your cursor so you can choose where it goes.
 - Before you drop, hover over a ChocolateBars key to see its current spell, rank, item, or linked Blizzard action. When you drag the other way, the Blizzard slot under your cursor lights up.
