@@ -1,6 +1,7 @@
 local _, H = ...
+local L=H.L
 
-H.scopeNames={shared="Shared",spec="Per specialization",loadout="Per talent loadout",blizzard="Follow WoW loadouts"}
+H.scopeNames={shared=L("Shared"),spec=L("Per specialization"),loadout=L("Per talent loadout"),blizzard=L("Follow WoW loadouts")}
 
 local function specialization()
     if PlayerUtil and PlayerUtil.GetCurrentSpecID then

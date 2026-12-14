@@ -1,5 +1,6 @@
 local _,H=...
-local labels={equipmentset="Equipment set",toy="Toy",flyout="Spell flyout",mount="Mount"}
+local L=H.L
+local labels={equipmentset=L("Equipment set"),toy=L("Toy"),flyout=L("Spell flyout"),mount=L("Mount")}
 H.collectionTypes=labels
 
 function H.collectionInfo(kind,id)

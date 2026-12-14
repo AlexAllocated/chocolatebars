@@ -1,4 +1,5 @@
 local _, H = ...
+local L=H.L
 local formSlots = {}
 H.stances={}
 H.stanceBySlot={}
@@ -18,7 +19,7 @@ function H.refreshForms()
             slots[id] = index
             local base = baseSpell(id)
             slots[base] = slots[base] or index
-            local name=C_Spell.GetSpellName(id) or ("Stance "..index)
+            local name=C_Spell.GetSpellName(id) or (H.F("Stance {1}",index))
             bySlot[index]=base
             if not names[base] then stances[#stances+1]={id=base,name=name} end
             names[base]=name

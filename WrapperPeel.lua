@@ -18,7 +18,7 @@ local function edge(wrapped,torn)
 end
 
 function H.peelGeometry(v)
-    local layout=layouts[v.layoutID]
+    local layout=layouts[v.moldID or v.layoutID]
     if layout and v.showArtwork and v.wrapped then
         return layout..edge(v.wrappedLeft,v.tornLeft)..edge(v.wrappedRight,v.tornRight)
     end
@@ -26,7 +26,7 @@ end
 
 local function revealGeometry(v)
     if v.layout==H.thumbPack and v.refillNeighbor then return end
-    local layout=layouts[v.layoutID]
+    local layout=layouts[v.moldID or v.layoutID]
     if not layout then return end
     if v.paperHeader then return H.peelGeometry(v) end
     -- Bare key styles have no resting paper. Open the temporary full wrapper
@@ -69,9 +69,9 @@ local function prepareBacking(v,p)
     local fullWidth=sampler and H.layouts.tartarus.width or layout.width
     local maskPath=media.."Break"..(sampler and "Sampler" or "Keyboard")
     local keepCaps=v.artworkMode=="keycaps"
-    local moldPath=media..palette.bare..H.deviceArtFiles[v.layoutID]..(sampler and ".blp" or "")
+    local moldPath=media..palette.bare..H.deviceArtFiles[v.moldID or v.layoutID]..(sampler and ".blp" or "")
     local path=keepCaps and (media..palette.artwork.."BreakBacking.blp") or moldPath
-    local cell=backingCells[v.layoutID]
+    local cell=backingCells[v.moldID or v.layoutID]
     backing.owner,backing.flavor,backing.split,backing.units=p,palette.artwork,false,u
     local used=0
     local function section(x,width,atlasX)
@@ -527,7 +527,7 @@ local function keyboardSheet(first,last,count,level)
         return
     end
     local pitch=first.layout.dockPitch/first.layout.wrapWidth
-    local ink=H.peelPaper[layouts[first.layoutID].."JJ"].ink
+    local ink=H.peelPaper[layouts[first.moldID or first.layoutID].."JJ"].ink
     local left,right=ink[1],(count-1)*pitch+ink[3]
     -- Fit the artwork between the title tear and bottom fold of this stretch.
     local frame=first.peeling.frame
@@ -790,7 +790,7 @@ local function begin(v,geometry,run,appearanceEdit)
         foil:SetTexture(media.."FoilRollEnds")
         foil:SetTexCoord(.125,.875,0,.5)
     else
-        printPath=media..flavor.."PeelStock"..layouts[v.layoutID]..".tga"
+        printPath=media..flavor.."PeelStock"..layouts[v.moldID or v.layoutID]..".tga"
         foil:SetTexture(media.."PeelFoil"..geometry..".blp")
     end
     foil:Show()

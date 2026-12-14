@@ -4,7 +4,7 @@ import math
 from pathlib import Path
 import subprocess
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from bar_edges import catalog
 from blp import blp
 
@@ -71,11 +71,6 @@ def wheel_channel(board, bounds, cocoa):
     edge = blend(cocoa,(32,16,12),.52)
     d.rounded_rectangle((left,px(.09),right,px(bottom+.29)),radius=px(.14),
                         fill=blend(cocoa,(51,29,21),.31),outline=edge,width=2)
-    # A printed legend identifies the three gestures even when all carry spells.
-    center = px(x+w/2)
-    cap_font = ImageFont.truetype(str(MEDIA/"Fonts"/"DejaVuSans-Bold.ttf"),px(.24))
-    ink = (252,234,204) if sum(cocoa)<450 else (53,31,23)
-    d.text((center,px(.32)), "WHEEL", font=cap_font, fill=ink, anchor="mm")
 
 
 def bonbon_cup(cx, cy, radius, paper, chocolate):

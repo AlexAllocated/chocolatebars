@@ -1,4 +1,5 @@
 local _, H = ...
+local L=H.L
 local ui = H.ui
 local unit = 36
 local hotkeyFace = NumberFontNormalSmallGray:GetFont()
@@ -256,7 +257,7 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b.legendSize=math.max(8,math.min(11,k.h*size*.45))
     b.hotkeySize=math.max(7,math.min(9,math.floor(k.h*size*.32+.5)))
     local cap=(k.id=="WU" or k.id=="WC" or k.id=="WD") and "SamplerWafer" or "Keycap"
-    b.band=ui.keyBand(k.id)
+    b.band=ui.keyBand(k.id,k.row)
     ui.paint(b.symbol,"SetTextColor",b.bareKeyStyle and "hotkeyInk" or b.band and "lightKeySecondary" or "keySecondary")
     ui.setHardwareTexture(b.cap,cap,"keycaps",b.band)
     b.wheel=cap=="SamplerWafer"
@@ -270,7 +271,7 @@ function H.placeTile(b,deck,k,size,fixedLayer)
         local pad=0
         pressed:SetPoint("TOPLEFT",b,"TOPLEFT",0,pad*size)
         pressed:SetPoint("BOTTOMRIGHT",b,"BOTTOMRIGHT",0,-pad*size)
-        ui.setHardwareTexture(pressed,artFiles[H.db.layout].."Down")
+        ui.setHardwareTexture(pressed,artFiles[layout.artID or H.db.layout].."Down")
         pressed:SetTexCoord(atlasX/layout.width,(atlasX+k.w)/layout.width,
             (k.y-pad)/layout.height,(k.y+k.h+pad)/layout.height)
     else
@@ -283,6 +284,18 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b.keyLabel=size<33 and short[k.id] or nil
     b.keyLabel=b.keyLabel or k.label
     b.legend:SetText(b.keyLabel)
+    local showWheelTitle=b.baked and k.id=="WU"
+    if showWheelTitle then
+        if not b.wheelTitle then
+            b.wheelTitle=b:CreateFontString(nil,"OVERLAY","GameFontHighlight")
+            b.wheelTitle:SetPoint("BOTTOM",b,"TOP")
+            ui.paint(b.wheelTitle,"SetTextColor","hotkeyInk")
+        end
+        b.wheelTitle:SetSize(size,size*.36)
+        b.wheelTitle:SetFont(STANDARD_TEXT_FONT,math.max(7,size*.22),"OUTLINE")
+        b.wheelTitle:SetText(L("Wheel"))
+    end
+    if b.wheelTitle then b.wheelTitle:SetShown(showWheelTitle) end
     local directions={PADN=0,PADNE=1,PADE=2,PADSE=3,PADS=4,PADSW=5,PADW=6,PADNW=7,UP=0,RIGHT=2,DOWN=4,LEFT=6}
     b.dir=directions[k.id]
     H.setKeyDepressed(b,b.depressed)
@@ -344,7 +357,7 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
     local modifier=H.modKeys[b.input or b.pressInput]
     b.displayModifier=modifier
     local outlined=b.bareKeyStyle=="outlined"
-    b.legend:SetText(outlined and slotBindingLabel(b) or modifier and modifier:sub(1,1)..modifier:sub(2):lower() or b.keyLabel)
+    b.legend:SetText(outlined and slotBindingLabel(b) or modifier and L(modifier:sub(1,1)..modifier:sub(2):lower()) or b.keyLabel)
     b.displayBinding=binding -- Keep the real shortcut available to the tooltip.
     if binding and H.isActionBarSlotOrPage(binding) then binding=nil end
     local wideFrame=b.wide and not (outlined or b.looseCaps)
@@ -447,9 +460,9 @@ local function tooltip(b,owner)
     else
         local mapping=(a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2])
             or (b.displayBinding and GetBindingName(b.displayBinding))
-        GameTooltip:SetText(mapping or (dropping and (b.displayModifier or "Empty")) or b.key.label)
+        GameTooltip:SetText(mapping or (dropping and (b.displayModifier or L("Empty"))) or b.key.label)
     end
-    if a and a.kind=="native" and b.displayBinding then ui.tooltipLine("Linked to "..GetBindingName(b.displayBinding),"hudMuted",true) end
+    if a and a.kind=="native" and b.displayBinding then ui.tooltipLine(H.F("Linked to {1}",GetBindingName(b.displayBinding)),"hudMuted",true) end
     if a and a.kind=="macro" and (b.displaySpellID or b.displayItemID) then ui.tooltipLine(a.id,"hudMuted") end
     if subtext then
         -- Some clients already put the rank to the right of the spell name.
@@ -459,26 +472,26 @@ local function tooltip(b,owner)
     end
     addKeyStatus(b)
     if a and a.kind=="spell" and H.heldUnavailable(a.id) then
-        ui.tooltipLine("Held casting needs a free slot on a Blizzard secondary action bar.","hudMuted",true)
+        ui.tooltipLine(L("Held casting needs a free slot on a Blizzard secondary action bar."),"hudMuted",true)
     end
     if b.key.pair then ui.tooltipLine(H.diagonalHelp,"hudMuted",true)
     elseif dropping then
         local layer=b.displayLayer or b.widget.routes[H.layerNow()]
-        local layerName=b.key.fixedThumb and "Thumb" or H.layerName(layer,b.displayStance)
+        local layerName=b.key.fixedThumb and L("Thumb") or H.layerName(layer,b.displayStance)
         if protected then
-            local reason=b.displayModifier and "Reserved for switching layers." or "Movement protected on "..layerName.."."
+            local reason=b.displayModifier and L("Reserved for switching layers.") or H.F("Movement protected on {1}.",layerName)
             ui.tooltipLine(reason,"hudAccent",true)
         else
             local control=ui.controlName(b.key,H.live.layout.family)
-            ui.tooltipLine("Drop onto "..control.." ("..layerName..").","hudAccent",true)
+            ui.tooltipLine(H.F("Drop onto {1} ({2}).",control, layerName),"hudAccent",true)
         end
-        if b.canReplaceMove and b.displayMove then ui.tooltipLine("Dropping here clears this movement binding in WoW.","hudMuted",true) end
-        if not protected and b.widget.routes[1]==1 and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
+        if b.canReplaceMove and b.displayMove then ui.tooltipLine(L("Dropping here clears this movement binding in WoW."),"hudMuted",true) end
+        if not protected and b.widget.routes[1]==1 and layer~=1 then ui.tooltipLine(L("Release modifiers to drop on Base."),"hudMuted") end
     else
-        ui.tooltipLine(b.displayModifier and ("Hold to select the "..b.legend:GetText().." layer.") or b.displayMove and (b.canReplaceMove and "Drop an ability to unbind this key from movement in WoW." or "Movement protected. Right-click to edit.") or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.","hudAccent")
+        ui.tooltipLine(b.displayModifier and (H.F("Hold to select the {1} layer.",b.legend:GetText())) or b.displayMove and (b.canReplaceMove and L("Drop an ability to unbind this key from movement in WoW.") or L("Movement protected. Right-click to edit.")) or b.displayBinding and L("Drop an ability to replace this shortcut.") or L("Drop an action here. Right-click to edit."),"hudAccent")
     end
     if H.arranging and not dropping and a and not b.displayMove then
-        ui.tooltipLine("Drag to move. Lock the bars to cast by clicking.", "hudMuted")
+        ui.tooltipLine(L("Drag to move. Lock the bars to cast by clicking."), "hudMuted")
     end
     GameTooltip:Show()
 end
@@ -542,7 +555,7 @@ local titleFaces={
     swing=media.."Fonts\\LiberationSerif-BoldItalic.ttf",
 }
 local locale=GetLocale and GetLocale()
-local useGameFace=locale=="koKR" or locale=="zhCN" or locale=="zhTW"
+local useGameFace=locale=="ruRU" or locale=="koKR" or locale=="zhCN" or locale=="zhTW"
 
 function H.fitWrapperTitle(title,name,room,wrapped)
     local palette=ui.paletteFor(title)
@@ -689,7 +702,7 @@ local function styleCaption(v)
     end
     local toolsLeft=lockX*u-2.5*buttonWidth-gearGap-gap
     local room=(hideTools and right*u-5 or toolsLeft-2)-textX-inset
-    local label=v.layerLabel or "Base"
+    local label=v.layerLabel or L("Base")
     if v.captionMode~=on or v.compactTools~=compact or v.toolWidth~=buttonWidth or v.gearGap~=gearGap then
         v.captionMode,v.compactTools,v.toolWidth,v.gearGap=on,compact,buttonWidth,gearGap
         setPrintOpacity(v,v.captionOpacity or 1)
@@ -823,7 +836,7 @@ local function placeWrapperHeader(art,palette,continuous)
         elseif art.wrappedRight then
             region(art.rightFlap,art.deck,x+columns,top,outerRight-x-columns,1,u)
             if keyboard and palette.id=="peppermintbark" and art.layoutID~="ansi" then
-                local leftHand=art.layoutID=="left"
+                local leftHand=art.moldID=="left"
                 headerUV(art,art.rightFlap,leftHand and 0 or 896/1024,leftHand and origin or 1,.5,.75,thumb or art.smoothRight)
             else
                 headerUV(art,art.rightFlap,896/1024,1,0,.25,thumb or art.smoothRight)
@@ -1226,7 +1239,7 @@ function H.paintBarEnds(art,palette)
     end
     placeFoilRoll(art)
     local sampler=art.layoutID=="tartarus"
-    local name=ui.media..palette.artwork..artFiles[art.layoutID].."Ends"..(sampler and ".blp" or "")
+    local name=ui.media..palette.artwork..artFiles[art.moldID or art.layoutID].."Ends"..(sampler and ".blp" or "")
     if art.endPath~=name then
         art.endPath=name
         art.cutLeft:SetTexture(name); art.endRight:SetTexture(name)
@@ -1300,7 +1313,7 @@ function H.prepareUnwrapStock(v,peel)
     end
     local l,u,palette=v.layout,v.units,ui.paletteFor(v.deck)
     local half=l.width/2
-    stock.units,stock.layout,stock.layoutID=u,l,v.layoutID
+    stock.units,stock.layout,stock.layoutID,stock.moldID=u,l,v.layoutID,v.moldID
     stock.showArtwork,stock.wrapped=true,true
     stock.joinLeft,stock.joinRight=v.joinLeft,v.joinRight
     stock.wrappedLeft,stock.wrappedRight=not v.joinLeft,not v.joinRight
@@ -1321,7 +1334,7 @@ function H.prepareUnwrapStock(v,peel)
         anchor:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,0)
     end
     stock.bottomAnchor:SetPoint("TOPLEFT",frame,"TOPLEFT",0,peel.lid and 0 or -H.wrapperHeaderHeight*u)
-    local path=media..palette.artwork..artFiles[v.layoutID]
+    local path=media..palette.artwork..artFiles[l.artID or v.layoutID]
     if peel.lid then
         local white="Interface\\Buttons\\WHITE8X8"
         stock.leftMask:SetTexture(white); stock.rightMask:SetTexture(white)
@@ -1406,6 +1419,7 @@ function H.setBarJoins(art,left,right)
 end
 function H.deviceArt(deck,art,layout,units,settings)
     art.deck,art.layout,art.layoutID,art.units=deck,layout,H.db.layout,units
+    art.moldID=layout.artID or art.layoutID
     art.showArtwork=H.hasChocolateArtwork()
     art.artworkMode=H.db.barArtwork
     if layout.family=="keyboard" then
@@ -1420,7 +1434,7 @@ function H.deviceArt(deck,art,layout,units,settings)
     art.shell:SetTexCoord(0,.5,0,1); art.rightShell:SetTexCoord(.5,1,0,1)
     art.cutLeft:SetTexCoord(0,.5,0,.5)
     for _,t in ipairs({art.shell,art.rightShell}) do
-        ui.tintHardware(t,"hardware"); ui.setHardwareTexture(t,artFiles[H.db.layout])
+        ui.tintHardware(t,"hardware"); ui.setHardwareTexture(t,artFiles[layout.artID or H.db.layout])
     end
     ui.setBarEnds(deck,art,settings,false,false)
     H.paintBarEnds(art,ui.paletteFor(deck)); placeHems(art)
@@ -1491,7 +1505,7 @@ local function openFlavorMenu(button)
     flavorOwner=button
     flavorMenu=MenuUtil.CreateContextMenu(button,function(_,menu)
         menu:SetGridMode(MenuConstants.VerticalGridDirection,2)
-        menu:CreateTitle("Shared flavor")
+        menu:CreateTitle(L("Shared flavor"))
         for _,choice in ipairs(ui.flavorChoices) do
             local icon=choice.artwork and choice.artwork.."WrapperStamp" or "FlavorCandy"
             local label="|T"..media..icon..":18:18|t "..choice.name
@@ -1540,8 +1554,8 @@ local function makeView()
     local gear=titleButton(group,toolLevel,"SettingsGear")
     local candy=titleButton(group,toolLevel,"FlavorCandy")
     v.arrange,v.settingsButton,v.flavorButton=arrange,gear,candy
-    ui.help(candy,"Choose shared flavor",function()
-        return "The shared flavor is "..ui.flavorName(H.db.theme)..". Change it for every bar and layer that inherits it, or pick Random on load."
+    ui.help(candy,L("Choose shared flavor"),function()
+        return H.F("The shared flavor is {1}. Change it for every bar and layer that inherits it, or pick Random on load.",ui.flavorName(H.db.theme))
     end)
     candy:SetScript("OnClick",openFlavorMenu)
     local function onlySettingsButton()
@@ -1550,9 +1564,9 @@ local function makeView()
         end
         return true
     end
-    ui.help(gear,"ChocolateBars settings",function()
-        if v.isThumb or onlySettingsButton() then return "Open Global for all your bars in Blizzard AddOn Settings outside combat." end
-        return "Open settings for this bar or its snapped group outside combat. The gear selects the active layer if it belongs to this group."
+    ui.help(gear,L("ChocolateBars settings"),function()
+        if v.isThumb or onlySettingsButton() then return L("Open Global for all your bars in Blizzard AddOn Settings outside combat.") end
+        return L("Open settings for this bar or its snapped group outside combat. The gear selects the active layer if it belongs to this group.")
     end)
     gear:SetScript("OnClick",function()
         if v.isThumb or onlySettingsButton() then H.openGlobalSettings(); return end
@@ -1562,16 +1576,16 @@ local function makeView()
         local bar=member or v
         H.openEditor(nil,bar.displayLayer,bar.settings)
     end)
-    ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
-        if H.arranging then return "Drag an ability to move it. A replaced ability goes on your cursor. Click the open padlock to resume mouse casting now, or let the bars lock 30 seconds after your last edit. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
-        return "Click the closed padlock outside combat and Edit Mode to arrange your bars. Mouse casting pauses while they are unlocked. Bars lock automatically 30 seconds after your last edit. Drag a title bar to move it. Drag an ability to move it. If you replace a mapped ability, click another key to place the ability now on your cursor. Drag off the layer and right-click to remove it."
+    ui.help(arrange,function() return H.arranging and L("Finish arranging") or L("Arrange abilities") end,function()
+        if H.arranging then return L("Drag an ability to move it. A replaced ability goes on your cursor. Click the open padlock to resume mouse casting now, or let the bars lock 30 seconds after your last edit. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately.") end
+        return L("Click the closed padlock outside combat and Edit Mode to arrange your bars. Mouse casting pauses while they are unlocked. Bars lock automatically 30 seconds after your last edit. Drag a title bar to move it. Drag an ability to move it. If you replace a mapped ability, click another key to place the ability now on your cursor. Drag off the layer and right-click to remove it.")
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     ui.help(header,function()
-        return v.layerLabel or "ChocolateBars settings"
+        return v.layerLabel or L("ChocolateBars settings")
     end,function()
-        if H.arranging then return "Drag the title bar to move this bar. Drag the anchor to move its group or pull an attached bar away to break it off. Hold Ctrl to snap to the global Edit Mode grid." end
-        return "Unlock Arrange with the padlock to drag bars by their titles."
+        if H.arranging then return L("Drag the title bar to move this bar. Drag the anchor to move its group or pull an attached bar away to break it off. Hold Ctrl to snap to the global Edit Mode grid.") end
+        return L("Unlock Arrange with the padlock to drag bars by their titles.")
     end)
     return v
 end
@@ -1683,7 +1697,7 @@ function H.refreshHUD(force)
             ui.showDeviceLayer(v.root,v.isThumb and 0 or layer)
             local stance=not v.isThumb and layer==1 and currentStance or 0
             if v.isThumb then thumbView=v elseif layer==active then activeView=v end
-            local label=v.isThumb and "Thumb" or H.layerName(layer,stance)
+            local label=v.isThumb and L("Thumb") or H.layerName(layer,stance)
             local multiple=not v.isThumb and H.live.multipleBars
             local captionChanged=v.layerLabel~=label or v.multipleBars~=multiple
             v.layerLabel,v.multipleBars=label,multiple
@@ -1716,7 +1730,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
     v.matte=nil -- Device and key textures are rebound when the layout is rebuilt.
     v.isThumb=layout==H.thumbPack
     v.thumbAttached=false
-    v.widgetName=v.isThumb and "Thumb controls" or H.widgetName(index)
+    v.widgetName=v.isThumb and L("Thumb controls") or H.widgetName(index)
     v.routes={}
     for n=1,#H.layers do v.routes[n]=not v.isThumb and H.ownsLayer(group,s,n) and n or home end
     ui.showDeviceLayer(root,v.isThumb and 0 or v.routes[H.layerNow()])

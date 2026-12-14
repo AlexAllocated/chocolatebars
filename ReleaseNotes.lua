@@ -1,4 +1,5 @@
 local addon,H=...
+local L=H.L
 local ui=H.ui
 local width,height=570,382
 local window
@@ -24,10 +25,10 @@ H.LibChev.UsePatchNotes(H,{
     locale=function() return GetLocale and GetLocale() or "enUS" end,
     discordURL="https://discord.gg/g47e846uTW",
     canOpenDiscord=function() return H:CanPresentReleaseNotes() end,
-    discordFallback=function(_,url) DEFAULT_CHAT_FRAME:AddMessage("ChocolateBars Discord: "..url) end,
+    discordFallback=function(_,url) DEFAULT_CHAT_FRAME:AddMessage(H.F("ChocolateBars Discord: {1}",url)) end,
     warning=function(_,reason)
-        DEFAULT_CHAT_FRAME:AddMessage(reason=="restricted" and "ChocolateBars patch notes are available after loading and combat."
-            or "ChocolateBars could not open patch notes.")
+        DEFAULT_CHAT_FRAME:AddMessage(reason=="restricted" and L("ChocolateBars patch notes are available after loading and combat.")
+            or L("ChocolateBars could not open patch notes."))
     end,
 })
 H.GetLoginReleaseContent=H.GetCurrentReleaseNotes
@@ -65,7 +66,7 @@ local function createWindow()
     header:SetScript("OnDragStart",function() frame:StartMoving() end)
     header:SetScript("OnDragStop",function() frame:StopMovingOrSizing() end)
     ui.image(header,"AddonIcon.tga",18,10,34,34)
-    ui.text(header,62,9,width-120,36,22,"ink","ChocolateBars patch notes")
+    ui.text(header,62,9,width-120,36,22,"ink",L("ChocolateBars patch notes"))
     local close=CreateFrame("Button",nil,frame,"UIPanelCloseButton")
     close:SetPoint("TOPRIGHT",-4,-4)
     close:SetScript("OnClick",function() frame:Hide() end)
@@ -86,15 +87,15 @@ local function createWindow()
     frame.scroll,frame.content,frame.body=scroll,content,body
 
     ui.rect(frame,18,height-48,width-36,1,"line")
-    frame.automatic=ui.button(frame,18,height-39,201,28,"Show notes after updates",function()
+    frame.automatic=ui.button(frame,18,height-39,201,28,L("Show notes after updates"),function()
         H.db.showAutomaticReleaseNotes=H.db.showAutomaticReleaseNotes==false
         ui.toggle(frame.automatic,H.db.showAutomaticReleaseNotes,true)
-    end,"quiet","Open patch notes once per account on a major or minor update. You can always read them in Global or with /chocolatebars notes.")
-    ui.text(frame.automatic,4,0,156,28,12,"ink","Show notes after updates")
-    frame.older=ui.button(frame,width-159,height-39,70,28,"Older",function() H:ShowReleaseNotesPage(frame.index+1) end,"quiet","Read the previous ChocolateBars release.")
-    frame.newer=ui.button(frame,width-83,height-39,65,28,"Newer",function() H:ShowReleaseNotesPage(frame.index-1) end,"quiet","Read the next ChocolateBars release.")
+    end,"quiet",L("Open patch notes once per account on a major or minor update. You can always read them in Global or with /chocolatebars notes."))
+    ui.text(frame.automatic,4,0,156,28,12,"ink",L("Show notes after updates"))
+    frame.older=ui.button(frame,width-159,height-39,70,28,L("Older"),function() H:ShowReleaseNotesPage(frame.index+1) end,"quiet",L("Read the previous ChocolateBars release."))
+    frame.newer=ui.button(frame,width-83,height-39,65,28,L("Newer"),function() H:ShowReleaseNotesPage(frame.index-1) end,"quiet",L("Read the next ChocolateBars release."))
     frame.discord=H:CreatePatchNotesDiscordButton(function(onClick)
-        return ui.button(frame,228,height-39,133,28,"Join our Discord",onClick,"quiet","Copy the ChocolateBars Discord invite for feedback and support.")
+        return ui.button(frame,228,height-39,133,28,L("Join our Discord"),onClick,"quiet",L("Copy the ChocolateBars Discord invite for feedback and support."))
     end)
     local invite=CreateFrame("EditBox",nil,frame,"InputBoxTemplate")
     invite:SetPoint("TOPRIGHT",-23,-63); invite:SetSize(240,26)
@@ -125,7 +126,7 @@ function H:RenderReleaseNotesWindow()
     end
     window.index=browser.index
     window:SetScale(math.min(1,UIParent:GetWidth()/(width+16),UIParent:GetHeight()/(height+16)))
-    window.version:SetText("Version "..page.displayVersion)
+    window.version:SetText(H.F("Version {1}",page.displayVersion))
     window.invite:Hide()
     window.body:SetText((table.concat(lines,"\n\n"):gsub("%*%*(.-)%*%*",color.."%1|r")))
     window.content:SetHeight(math.max(1,math.ceil(window.body:GetStringHeight())+8))

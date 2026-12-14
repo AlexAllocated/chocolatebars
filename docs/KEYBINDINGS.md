@@ -1,5 +1,9 @@
 # Inputs and layers
 
+Choose **Global → Appearance → Keyboard layout** to match your keyboard. QWERTY is the default. The AZERTY preset follows the French letter arrangement and QWERTZ follows the German arrangement. All three show the number row and work with the full keyboard and both halves. An ability assigned to Y stays on Y when you change layouts, including on modifier layers and in stances. The regional right halves include punctuation alongside the letters.
+
+The layout is shared across characters and independent of the WoW interface language. For a regional punctuation key that sends a different input than the printed legend, select the key in **Key mappings → Bind input** and press it once. Tartarus follows its model’s Synapse profile.
+
 Dropping an ability on an unconfigured keyboard key binds its letter or number for the current character. A saved ability from an earlier build uses the same default after reload. Capture an input to customize the key, or choose **Clear input binding** to use its abilities by mouse only. If another ChocolateBars control already owns that input, rebind or clear it before assigning the ability.
 
 The exact held combination selects Base, Shift, Ctrl, Ctrl+Shift, Alt, Alt+Shift, Alt+Ctrl or Alt+Ctrl+Shift. A mouse button configured by the device software to emit Shift participates exactly as a keyboard Shift event does. A captured modifier-only input is a layer indicator. Primary mouse clicks are reserved for interacting with WoW. The wheel and extra mouse buttons can be captured explicitly.

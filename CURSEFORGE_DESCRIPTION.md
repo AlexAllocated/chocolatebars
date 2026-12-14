@@ -16,6 +16,16 @@ If **1** already activates a spell on your Blizzard bar, that spell shows up on 
 
 Open the **Arrange padlock** to move abilities between keys, layers, or bars. While the padlock is open, mouse clicks are reserved for arranging. Drop a spell on a key you've already mapped and the previous spell lands on your cursor, ready to place somewhere else. Drag a spell off and right-click to clear it. Close the padlock to cast by mouse again. [Watch a spell change places.](https://media.forgecdn.net/attachments/2380/924/12-chocolatebars-110-place-and-rearrange-spells.gif)
 
+## Play on the keyboard you actually use
+
+Choose QWERTY, French AZERTY, or German QWERTZ under **Global → Appearance → Keyboard layout**. The full keyboard and both half-keyboards follow that choice. If Rejuvenation is on Z, it stays on Z when you switch layouts. The spell moves to the new spot on the bar, and your modifier and stance mappings follow their letters too.
+
+![Rejuvenation on Z across QWERTY, AZERTY, and QWERTZ keyboards](https://media.forgecdn.net/attachments/2402/457/keyboard-layouts-jpg.jpg)
+
+Your WoW language controls the settings, mapping picker, and key tooltips. ChocolateBars supports English, French, German, Italian, Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean, and Simplified and Traditional Chinese. You can play in French with a QWERTY keyboard or in Chinese with an AZERTY keyboard. Tartarus V2 and Pro keep the inputs from their supplied Synapse profiles.
+
+![French and Traditional Chinese settings with AZERTY selected on both](https://media.forgecdn.net/attachments/2402/459/localized-settings-jpg.jpg)
+
 ## Where do you want your Shift spells?
 
 One bar can show all **eight layers**. Hold Shift, Ctrl, Alt, or a combination to see those abilities. Release the modifiers to return to Base. If you like seeing your interrupt's cooldown all the time, give Shift a second bar. You can group layers however you like. For example, one bar could handle Base and Alt while another handles Shift and Ctrl. Each extra bar has a **resting layer** you can see and click while another bar is active.

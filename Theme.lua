@@ -1,4 +1,5 @@
 local addon,H=...
+local L=H.L
 local ui=H.ui
 ui.media="Interface\\AddOns\\"..addon.."\\Media\\"
 function ui.rect(parent,x,y,w,h,color,layer)
@@ -106,7 +107,20 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
         b.caption:ClearAllPoints()
         b.caption:SetPoint("TOPLEFT",8,0); b.caption:SetPoint("BOTTOMRIGHT",-28,0)
     end
-    function b:Label(value) self.caption:SetText(value) end
+    function b:Label(value)
+        self.caption:SetText(value)
+        if H.locale~="enUS" and H.locale~="enGB" and self.caption.GetUnboundedStringWidth then
+            local room=self.caption:GetWidth()
+            if room>0 then
+                self.caption:SetFont(STANDARD_TEXT_FONT,13,"")
+                local width=self.caption:GetUnboundedStringWidth()
+                if width>room then
+                    self.caption:SetFont(STANDARD_TEXT_FONT,math.max(10,math.floor(13*room/width)),"")
+                end
+            end
+        end
+    end
+    b:Label(title)
     function b:Tone(active)
         self.selected=active
         if navigation then
@@ -135,12 +149,12 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
 end
 function ui.controlName(k,family)
     if family=="tartarus" then
-        if k.id:match("^K%d+$") then return "Key "..k.label end
-        local names={WU="Wheel up",WD="Wheel down",WC="Wheel click",THUMB="Thumb button"}
+        if k.id:match("^K%d+$") then return H.F("Key {1}",k.label) end
+        local names={WU=L("Wheel up"),WD=L("Wheel down"),WC=L("Wheel click"),THUMB=L("Thumb button")}
         if names[k.id] then return names[k.id] end
-        return "D-pad "..k.label
+        return H.F("D-pad {1}",k.label)
     end
-    if k.id:match("^NUMPAD") then return "Numpad "..k.label end
+    if k.id:match("^NUMPAD") then return H.F("Numpad {1}",k.label) end
     return k.label
 end
 

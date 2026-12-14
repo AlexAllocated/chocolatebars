@@ -15,7 +15,7 @@ local function buildReport()
         report:Add("hud.bars",#group.widgets)
         for n,layer in ipairs(H.layers) do
             local bar=H.barForLayer(group,n)
-            report:Add("layer."..layer.name..".bar",bar and bar.id)
+            report:Add("layer."..(n==1 and "Base" or layer.prefix:sub(1,-2))..".bar",bar and bar.id)
         end
     end
     return report:Text()
@@ -23,12 +23,12 @@ end
 
 local function checks()
     local cases=lib.SelfTests()
-    cases[#cases+1]={name="Default Base inheritance",run=function()
+    cases[#cases+1]={name=H.L("Default Base inheritance"),run=function()
         local base={kind="spell",id=1}
         local record={[1]=base,stances={[2]=false}}
         assert(H.cellAction(record,1,1)==base and H.cellAction(record,1,2)==nil)
     end}
-    cases[#cases+1]={name="Shared keyboard controls",run=function()
+    cases[#cases+1]={name=H.L("Shared keyboard controls"),run=function()
         local full=H.layouts.ansi
         for _,device in ipairs({H.layouts.left,H.layouts.right}) do
             for _,key in ipairs(device.keys) do assert(full.byID[key.id]) end
@@ -53,7 +53,7 @@ function H.isUIRestricted()
 end
 
 H.debug=lib.NewDebugController({
-    addonName="ChocolateBars",
+    addonName="ChocolateBars",translate=H.L,
     getVersion=function() return C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(addon,"Version") end,
     getEnvironment=function()
         local version,build,_,interface=GetBuildInfo()

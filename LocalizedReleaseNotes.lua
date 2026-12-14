@@ -91,4 +91,94 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.4.0"] = {
+["enUS"] = {
+["version"] = "1.4.0",
+["welcome"] = "ChocolateBars now speaks your WoW language and can match the keyboard on your desk.",
+["sections"] = {{
+["title"] = "Keyboard layouts and languages",
+["items"] = {"Choose QWERTY, French AZERTY, or German QWERTZ in Global → Appearance. The full keyboard and both halves place spells on the same letters when you change layouts, including modifier and stance mappings.", "Settings, the mapping picker, key tooltips, and status indicators now follow your WoW language. Choose your keyboard layout independently. Tartarus V2 and Pro keep their Synapse profile inputs."},
+}},
+},
+["deDE"] = {
+["version"] = "1.4.0",
+["welcome"] = "ChocolateBars spricht jetzt die Sprache deines WoW-Clients und passt zu deiner Tastatur.",
+["sections"] = {{
+["title"] = "Tastaturlayouts und Sprachen",
+["items"] = {"Wähle unter Global → Aussehen zwischen QWERTY, französischem AZERTY und deutschem QWERTZ. Auf der ganzen Tastatur und auf beiden Hälften bleiben Zauber beim Wechsel auf denselben Buchstaben. Das gilt auch für Modifikatoren und Haltungen.", "Einstellungen, die Belegungsauswahl, Tasten-Tooltips und Statusanzeigen folgen der Sprache deines WoW-Clients. Das Tastaturlayout wählst du unabhängig davon. Tartarus V2 und Pro verwenden weiterhin ihre Synapse-Profile."},
+}},
+},
+["frFR"] = {
+["version"] = "1.4.0",
+["welcome"] = "ChocolateBars parle désormais la langue de votre jeu et s’adapte à votre clavier.",
+["sections"] = {{
+["title"] = "Dispositions de clavier et langues",
+["items"] = {"Dans Général → Apparence, choisissez QWERTY, AZERTY français ou QWERTZ allemand. Sur le clavier entier comme sur chaque moitié, les sorts restent associés aux mêmes lettres, y compris avec un modificateur ou en changeant de posture.", "Les réglages, le sélecteur d’affectations, les infobulles des touches et les indicateurs d’état suivent la langue de WoW. Vous pouvez choisir la disposition du clavier indépendamment. Les Tartarus V2 et Pro conservent les touches de leur profil Synapse."},
+}},
+},
+["esES"] = {
+["version"] = "1.4.0",
+["welcome"] = "ChocolateBars ya habla el idioma de tu juego y se adapta a tu teclado.",
+["sections"] = {{
+["title"] = "Distribuciones de teclado e idiomas",
+["items"] = {"En Global → Apariencia puedes elegir QWERTY, AZERTY francés o QWERTZ alemán. Al cambiar de distribución, los hechizos conservan sus letras tanto en el teclado completo como en ambas mitades, incluso si usan modificadores o dependen de una forma.", "Los ajustes, el selector de asignaciones, las descripciones de las teclas y los indicadores de estado siguen el idioma de WoW. Puedes elegir la distribución por separado. Los Tartarus V2 y Pro mantienen las teclas de su perfil de Synapse."},
+}},
+},
+["esMX"] = {
+["version"] = "1.4.0",
+["welcome"] = "ChocolateBars ahora usa el idioma de tu juego y se adapta a tu teclado.",
+["sections"] = {{
+["title"] = "Distribuciones de teclado e idiomas",
+["items"] = {"En Global → Apariencia puedes elegir QWERTY, AZERTY francés o QWERTZ alemán. En el teclado completo y en ambas mitades, tus hechizos siguen en las mismas letras al cambiar la distribución, incluso cuando usas modificadores o cambias de forma.", "La configuración, el selector de asignaciones, las descripciones de las teclas y los indicadores de estado usan el idioma de WoW. Puedes elegir la distribución por separado. Los Tartarus V2 y Pro conservan las teclas de su perfil de Synapse."},
+}},
+},
+["itIT"] = {
+["version"] = "1.4.0",
+["welcome"] = "ChocolateBars ora usa la lingua del gioco e si adatta alla tua tastiera.",
+["sections"] = {{
+["title"] = "Layout di tastiera e lingue",
+["items"] = {"In Generali → Aspetto puoi scegliere QWERTY, AZERTY francese o QWERTZ tedesco. Sulla tastiera intera e su entrambe le metà, gli incantesimi restano sulle stesse lettere quando cambi layout, anche con i modificatori e nelle diverse forme.", "Impostazioni, selettore delle assegnazioni, descrizioni dei tasti e indicatori di stato seguono la lingua di WoW. Il layout si sceglie separatamente. Tartarus V2 e Pro mantengono i tasti dei rispettivi profili Synapse."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.4.0",
+["welcome"] = "Agora o ChocolateBars usa o idioma do seu jogo e combina com o seu teclado.",
+["sections"] = {{
+["title"] = "Layouts de teclado e idiomas",
+["items"] = {"Em Global → Aparência, escolha QWERTY, AZERTY francês ou QWERTZ alemão. Ao trocar o layout, os feitiços continuam nas mesmas letras no teclado inteiro e em ambas as metades, inclusive com modificadores e ao mudar de forma.", "As configurações, o seletor de atribuições, as dicas das teclas e os indicadores de estado seguem o idioma do WoW. Você escolhe o layout separadamente. Tartarus V2 e Pro continuam usando as teclas de seus perfis Synapse."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.4.0",
+["welcome"] = "Теперь ChocolateBars использует язык вашей игры и учитывает раскладку клавиатуры.",
+["sections"] = {{
+["title"] = "Раскладки клавиатуры и языки",
+["items"] = {"В общих настройках оформления выберите QWERTY, французскую AZERTY или немецкую QWERTZ. При смене раскладки заклинания остаются на тех же буквах как на полной клавиатуре, так и на её половинах. Это касается и сочетаний с модификаторами, и привязок для разных форм.", "Настройки, выбор назначений, подсказки клавиш и индикаторы состояния отображаются на языке WoW. Раскладку можно выбрать отдельно. Tartarus V2 и Pro продолжают использовать клавиши из профилей Synapse."},
+}},
+},
+["koKR"] = {
+["version"] = "1.4.0",
+["welcome"] = "이제 ChocolateBars가 WoW의 언어와 사용 중인 키보드 배열을 지원합니다.",
+["sections"] = {{
+["title"] = "키보드 배열 및 언어",
+["items"] = {"전체 설정의 외형 메뉴에서 QWERTY, 프랑스어 AZERTY, 독일어 QWERTZ 중 하나를 선택하세요. 배열을 바꿔도 전체 키보드와 양쪽 절반에서 주문은 같은 글자 키에 유지됩니다. 조합키와 태세에 지정한 주문도 마찬가지입니다.", "설정, 키 지정 목록, 키 툴팁, 상태 표시기는 WoW 언어를 따릅니다. 키보드 배열은 따로 선택할 수 있습니다. Tartarus V2와 Pro는 기존 Synapse 프로필의 키를 계속 사용합니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.4.0",
+["welcome"] = "ChocolateBars 现在会使用你的游戏语言，也能匹配你的键盘布局。",
+["sections"] = {{
+["title"] = "键盘布局与语言",
+["items"] = {"在全局设置的外观页面选择 QWERTY、法语 AZERTY 或德语 QWERTZ。更换布局时，整个键盘和左右半边键盘上的法术仍绑定在相同的字母键上，组合键和姿态专用绑定也会保留。", "设置、按键分配列表、按键提示和状态指示会使用 WoW 的语言。键盘布局可单独选择。Tartarus V2 和 Pro 继续使用各自 Synapse 配置文件中的按键。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.4.0",
+["welcome"] = "ChocolateBars 現在會使用你的遊戲語言，也能配合你的鍵盤配置。",
+["sections"] = {{
+["title"] = "鍵盤配置與語言",
+["items"] = {"在全域設定的外觀頁面選擇 QWERTY、法文 AZERTY 或德文 QWERTZ。更換配置時，不論是完整鍵盤、左半或右半鍵盤，法術都會留在相同的字母鍵上，組合鍵與各姿態的指定法術也會保留。", "設定、按鍵指派清單、按鍵提示與狀態指示會跟隨 WoW 的語言。鍵盤配置可以獨立選擇。Tartarus V2 和 Pro 會繼續使用各自 Synapse 設定檔中的按鍵。"},
+}},
+},
+},
 }

@@ -1,9 +1,10 @@
 local _, H = ...
+local L=H.L
 H.layers = {
-    {name="Base",prefix=""}, {name="Shift",prefix="shift-"}, {name="Ctrl",prefix="ctrl-"},
-    {name="Ctrl+Shift",prefix="ctrl-shift-"}, {name="Alt",prefix="alt-"},
-    {name="Alt+Shift",prefix="alt-shift-"}, {name="Alt+Ctrl",prefix="alt-ctrl-"},
-    {name="Alt+Ctrl+Shift",prefix="alt-ctrl-shift-"},
+    {name=L("Base"),prefix=""}, {name=L("Shift"),prefix="shift-"}, {name=L("Ctrl"),prefix="ctrl-"},
+    {name=L("Ctrl+Shift"),prefix="ctrl-shift-"}, {name=L("Alt"),prefix="alt-"},
+    {name=L("Alt+Shift"),prefix="alt-shift-"}, {name=L("Alt+Ctrl"),prefix="alt-ctrl-"},
+    {name=L("Alt+Ctrl+Shift"),prefix="alt-ctrl-shift-"},
 }
 H.modKeys = {LSHIFT="SHIFT",RSHIFT="SHIFT",SHIFT="SHIFT",LCTRL="CTRL",RCTRL="CTRL",
     CTRL="CTRL",LALT="ALT",RALT="ALT",ALT="ALT"}
@@ -53,9 +54,10 @@ function H.openDB(account, character)
     character = type(character) == "table" and character or {}
     if (account.version~=nil and account.version~=1 and account.version~=2)
         or (character.version~=nil and character.version~=1) then
-        return nil,"Unknown settings version. ChocolateBars is paused."
+        return nil,L("Unknown settings version. ChocolateBars is paused.")
     end
     if not H.tartarusModels[account.tartarusModel] then account.tartarusModel=nil end
+    account.keyboardLayout=H.useKeyboardLayout(account.keyboardLayout)
     local previousLayout=account.layout
     if not H.layouts[previousLayout] then account.layout=H.layoutOrder[1] end
     if type(account.autoUpgradeRanks)~="boolean" then account.autoUpgradeRanks=true end
@@ -211,7 +213,7 @@ function H.barForLayer(group,layer)
     return group.widgets[H.barIndexForLayer(group,layer)]
 end
 function H.widgetName(index)
-    return index==1 and "Base bar" or "Bar "..index
+    return index==1 and L("Base bar") or H.F("Bar {1}",index)
 end
 local summaryOrder={1,2,3,5,4,6,7,8}
 function H.widgetLayers(group,w)
@@ -219,10 +221,10 @@ function H.widgetLayers(group,w)
     for _,n in ipairs(summaryOrder) do
         if H.ownsLayer(group,w,n) then names[#names+1]=H.layers[n].name end
     end
-    if #names==0 then return "Choose layers","Assign a modifier layer to show this bar on the HUD." end
+    if #names==0 then return L("Choose layers"),L("Assign a modifier layer to show this bar on the HUD.") end
     local full=table.concat(names,", ")
-    local brief=#names<=2 and full or (names[1]..", "..names[2].." + "..(#names-2).." more")
-    return brief,"Displays "..full.."."
+    local brief=#names<=2 and full or (H.F("{1}, {2} + {3} more",names[1], names[2], (#names-2)))
+    return brief,H.F("Displays {1}.",full)
 end
 function H.toggleWidgetLayer(group,w,n)
     if n==1 then return false end
@@ -297,13 +299,15 @@ function H.hasActions(record)
     end
     return hasStanceAction(record)
 end
-local function inputOwner(device, inputs, token, except)
-    for _, key in ipairs(device.keys) do
-        if key.id ~= except and inputs[key.id] == token then return key.id end
+-- Physical inputs are shared across the full keyboard, hand views and presets.
+-- Include saved keys that are only visible in another arrangement.
+local function inputOwner(inputs, token, except)
+    for id, input in pairs(inputs) do
+        if id~=except and input==token and H.keyboardKeyIDs[id] then return id end
     end
 end
 local function conflictMessage(token, owner)
-    return token.." is already mapped to "..owner.." in ChocolateBars. Rebind or clear that input first."
+    return H.F("{1} is already mapped to {2} in ChocolateBars. Rebind or clear that input first.",token, owner)
 end
 
 function H.controlInput(layout,configured,id)
@@ -313,7 +317,7 @@ function H.controlInput(layout,configured,id)
     end
     return configured[id]
 end
-H.diagonalHelp="The thumbstick sends two arrow keys together here. This corner lights while you hold both directions."
+H.diagonalHelp=L("The thumbstick sends two arrow keys together here. This corner lights while you hold both directions.")
 function H.keypadInputLabel(key)
     if key.profileInput then return key.profileInput end
     local pieces=H.layouts.tartarus.byID
@@ -330,7 +334,7 @@ function H.effectiveInputs(layout, configured, records)
             local id = key.id
             local r=records[id]
             local used=H.nativeBindings[id] or (r and r.move) or H.hasActions(r)
-            if configured[id] == nil and used and not inputOwner(keyboard, configured, id) then
+            if configured[id] == nil and used and not inputOwner(configured, id) then
                 inputs[id] = id
             end
         end
@@ -342,19 +346,19 @@ end
 
 function H.canAssign(layout, inputs, records, id, layer)
     local key=layout.byID[id]
-    if layout.refill and not key then return nil,"Enable the Tartarus wheel to map this control." end
+    if layout.refill and not key then return nil,L("Enable the Tartarus wheel to map this control.") end
     if key and key.pair then return nil,H.diagonalHelp end
     local token=H.controlInput(layout,inputs,id)
     if layout.family=="keyboard" and token==nil then
-        local owner=inputOwner(H.familyLayouts.keyboard,inputs,id)
+        local owner=inputOwner(inputs,id)
         if owner then return nil,conflictMessage(id,owner) end
         token=id
     end
-    if H.modKeys[token] then return nil,"This control is reserved for modifiers." end
+    if H.modKeys[token] then return nil,L("This control is reserved for modifiers.") end
     layer=H.mappingPage(id,layer)
     local move=layer==1 and H.baseMovement(records[id],token)
     if move and not H.canReplaceMovement(layout.byID[id],records[id]) then
-        return nil,H.moves[move][2].." is protected on "..H.layers[layer].name.."."
+        return nil,H.F("{1} is protected on {2}.",H.moves[move][2], H.layers[layer].name)
     end
     return true
 end
@@ -364,16 +368,16 @@ function H.continuousWheel(input,command,id)
 end
 function H.map(id,input)
     local layout,inputs,records = H.current()
-    if not layout.byID[id] then return nil,"Unknown control." end
-    if layout.family=="tartarus" then return nil,"Tartarus inputs follow the ChocolateBars Synapse profile." end
+    if not layout.byID[id] then return nil,L("Unknown control.") end
+    if layout.family=="tartarus" then return nil,L("Tartarus inputs follow the ChocolateBars Synapse profile.") end
     if input then
-        if input == "BUTTON1" or input == "BUTTON2" then return nil,"Primary mouse buttons are reserved for interacting with WoW." end
-        if H.continuousWheel(input,H.record(id).move) then return nil,"Held movement needs a key or button with a release event." end
+        if input == "BUTTON1" or input == "BUTTON2" then return nil,L("Primary mouse buttons are reserved for interacting with WoW.") end
+        if H.continuousWheel(input,H.record(id).move) then return nil,L("Held movement needs a key or button with a release event.") end
         local mod = H.modKeys[input]
-        if mod and (H.hasActions(H.record(id)) or H.record(id).move) then return nil,"Clear assignments before choosing a modifier input." end
+        if mod and (H.hasActions(H.record(id)) or H.record(id).move) then return nil,L("Clear assignments before choosing a modifier input.") end
         if not mod then
             local effective = H.effectiveInputs(layout, inputs, records)
-            local owner = inputOwner(H.familyLayouts[layout.family], effective, input, id)
+            local owner = inputOwner(effective, input, id)
             if owner then
                 local record=records[owner]
                 -- A displayed native arrow alone does not constitute a captured input.
@@ -392,15 +396,15 @@ end
 function H.put(id,layer,action,stance)
     local layout,inputs,records = H.current()
     local device=H.familyLayouts[layout.family]
-    if not device.byID[id] or not H.layers[layer] then return nil,"Unknown control or layer." end
+    if not device.byID[id] or not H.layers[layer] then return nil,L("Unknown control or layer.") end
     layer,stance=H.mappingPage(id,layer,stance)
     if action then
         local ok, why = H.canAssign(layout, inputs, records, id, layer)
         if not ok then return nil, why end
     end
     local scoped=layer==1 and stance and stance~=0
-    if scoped and not H.stanceNames[stance] then return nil,"This stance is no longer available." end
-    if action==false and not scoped then return nil,"Only a stance can hide an inherited ability." end
+    if scoped and not H.stanceNames[stance] then return nil,L("This stance is no longer available.") end
+    if action==false and not scoped then return nil,L("Only a stance can hide an inherited ability.") end
     local record=tableAt(records,id)
     -- Older finger assignments masked the WoW shortcut locally. An explicit
     -- Base edit now releases the native shortcut in the binding transaction.
@@ -419,14 +423,14 @@ function H.put(id,layer,action,stance)
 end
 function H.setMovement(id,command)
     local layout,inputs,records=H.current()
-    if not layout.byID[id] or (command and not H.moves[command]) then return nil,"Unknown movement command." end
+    if not layout.byID[id] or (command and not H.moves[command]) then return nil,L("Unknown movement command.") end
     local r = H.record(id)
     if layout.byID[id].pair and command then return nil,H.diagonalHelp end
     local token=H.controlInput(layout,inputs,id)
-    if H.continuousWheel(token,command,id) then return nil,"Held movement needs a key or button with a release event." end
+    if H.continuousWheel(token,command,id) then return nil,L("Held movement needs a key or button with a release event.") end
     if command then
-        if (not layout.byID[id].fixedThumb and hasStanceAction(r)) or H.modKeys[token] then return nil,"Clear stance abilities or choose a non-modifier input first." end
-        if r[1] then return nil,"Clear the ability on Base before assigning movement." end
+        if (not layout.byID[id].fixedThumb and hasStanceAction(r)) or H.modKeys[token] then return nil,L("Clear stance abilities or choose a non-modifier input first.") end
+        if r[1] then return nil,L("Clear the ability on Base before assigning movement.") end
     end
     r.replacedMovementInput=nil
     r.move = command
@@ -436,20 +440,20 @@ function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked)
     local layout,inputs,records=H.current()
     local device=H.familyLayouts[layout.family]
     if not device.byID[from] or not device.byID[to] or not H.layers[fromLayer] or not H.layers[toLayer] then
-        return nil,"Unknown source or destination."
+        return nil,L("Unknown source or destination.")
     end
     fromLayer,fromStance=H.mappingPage(from,fromLayer,fromStance)
     toLayer,toStance=H.mappingPage(to,toLayer,toStance)
     fromStance=fromLayer==1 and fromStance or 0
     toStance=toLayer==1 and toStance or 0
     if (fromStance~=0 and not H.stanceNames[fromStance]) or (toStance~=0 and not H.stanceNames[toStance]) then
-        return nil,"This stance is no longer available."
+        return nil,L("This stance is no longer available.")
     end
     if from == to and fromLayer == toLayer and fromStance==toStance then return true end
     local a=linked or H.cellAction(records[from],fromLayer,fromStance)
-    if not a then return nil,"The source cell is empty." end
+    if not a then return nil,L("The source cell is empty.") end
     if kind~="swap" and H.savedCellValue(records[to],toLayer,toStance) then
-        return nil,"The destination is occupied. Choose Swap or clear it first."
+        return nil,L("The destination is occupied. Choose Swap or clear it first.")
     end
     if kind == "swap" then
         local ok, why = H.canAssign(layout, inputs, records, from, fromLayer)
@@ -489,9 +493,9 @@ end
 function H.changed()
     if InCombatLockdown() then
         H.pending = true
-        return "Saved. Applies when combat ends."
+        return L("Saved. Applies when combat ends.")
     end
     local ok,why=H.apply()
     if ok then H.resetArrangeTimeout() end
-    return ok and "Saved." or ("Unable to apply: "..tostring(why))
+    return ok and L("Saved.") or (H.F("Unable to apply: {1}",tostring(why)))
 end

@@ -1,4 +1,5 @@
 local _,H=...
+local L=H.L
 local targets,surfaces={},{}
 local drag,catcher,missingIcon
 local nativeTargets={}
@@ -135,7 +136,7 @@ local function removeOffLayer()
     else ok,msg=H.assignAbility(from.id,from.layer,replacement,from.stance) end
     if ok then
         local layout=H.current()
-        msg="Removed "..H.actionLabel(from.action).." from "..H.layerName(from.layer,from.stance).." "..layout.byID[from.id].label.."."
+        msg=H.F("Removed {1} from {2} {3}.",H.actionLabel(from.action), H.layerName(from.layer,from.stance), layout.byID[from.id].label)
         H.refreshEditor()
     end
     H.feedback(msg,ok)
@@ -272,7 +273,7 @@ function H.dropOnBlizzardButton(button)
             endCarry(true)
         end
         nativeDropInProgress=nil
-        H.feedback("WoW could not confirm the drop onto that action slot.",false)
+        H.feedback(L("WoW could not confirm the drop onto that action slot."),false)
         return
     end
     local displaced=H.cursorPayload()
@@ -353,7 +354,7 @@ function H.dropAbilityOn(tile,releaseLayer)
     if ok then
         if not H.isDraggingAbility() then
             local function cell(id,n,form) return H.layerName(n,form).." "..layout.byID[id].label end
-            why="Moved "..cell(from.id,from.layer,from.stance).." to "..cell(tile.key.id,layer,stance).."."
+            why=H.F("Moved {1} to {2}.",cell(from.id,from.layer,from.stance), cell(tile.key.id,layer,stance))
         end
         H.refreshEditor()
     end
@@ -377,7 +378,7 @@ end
 
 function H.setArranging(enabled)
     if enabled and (InCombatLockdown() or not H.db.enabled or H.editMode.active) then
-        H.feedback("Arrange abilities outside combat and Edit Mode.",false); return
+        H.feedback(L("Arrange abilities outside combat and Edit Mode."),false); return
     end
     H.arranging=enabled
     H.cancelAbilityDrag()
@@ -385,7 +386,7 @@ function H.setArranging(enabled)
     H.refreshDropTargets(true)
     H.updateArrangeButtons()
     if enabled then
-        local move=H.live and H.live.titleBars=="hidden" and "Move bars in Edit Mode." or "Drag a title to move its bar."
-        H.feedback(move.." Drag an ability to move it. Replaced abilities go on your cursor.",true)
+        local move=H.live and H.live.titleBars=="hidden" and L("Move bars in Edit Mode.") or L("Drag a title to move its bar.")
+        H.feedback(H.F("{1} Drag an ability to move it. Replaced abilities go on your cursor.",move),true)
     end
 end

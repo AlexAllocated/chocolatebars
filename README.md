@@ -12,6 +12,8 @@ Fresh installs start on the full keyboard. Select **Tartarus V2** or **Tartarus 
 
 Patch notes open once per account for a new major or minor version. Use **Global → Patch notes** or `/chocolatebars notes` to reopen them, read earlier releases, or turn off automatic announcements. **Join our Discord** gives you the ChocolateBars invite. New release notes appear in your game language and in the matching Discord channel. [ChocolateBars Discord](https://discord.gg/g47e846uTW)
 
+The HUD and settings use your WoW client language. Choose **Global → Appearance → Keyboard layout** for QWERTY, French AZERTY or German QWERTZ. This choice applies to the full keyboard and both halves. Your spell assignments follow the same letters across layouts.
+
 Clone this repository into your client’s `Interface/AddOns/chocolatebars` folder. If you download the GitHub source zip, extract it and rename its top-level folder to `chocolatebars`. The installable zip built by `scripts/package.py` already has that folder name. In all three cases the manifest should be at `Interface/AddOns/chocolatebars/chocolatebars.toc`.
 
 If you used the HandCaster development build, quit WoW before upgrading. In each account and character `SavedVariables` folder under that client’s `WTF/Account`, copy `HandCaster.lua` to `chocolatebars.lua` if the destination is absent. Do the same for `HandCaster.lua.bak` if present. This carries over your mappings, appearance, and Edit Mode positions. Remove the old `Interface/AddOns/HandCaster` installation before starting WoW again.

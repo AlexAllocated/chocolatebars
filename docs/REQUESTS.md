@@ -2,6 +2,12 @@
 
 Updated December 14, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Interface languages and keyboard layouts
+
+- [x] Use the WoW client language for settings, mapping menus, key and status tooltips, movement controls, diagnostics and patch-note controls. Keep candy wrapper artwork and player-created names intact.
+- [x] Add an account-wide keyboard layout choice under Global → Appearance, independent of language. Full and half keyboards support QWERTY, French AZERTY and German QWERTZ. Keep every shared letter’s assignments, stance overrides and modifier bindings. Tartarus uses its Synapse profile.
+- [ ] Verify the regional punctuation keys on physical hardware in WoW and review the translations with native speakers before reporting live verification.
+
 ## In-game screenshot gallery
 
 - [x] Photograph Naomi Wildmane in WoW Forever using the Pharah Edit Mode profile and Sunshine’s 3472 × 2266 MacBook display mode. Captured 28 native screenshots in Thunder Bluff and the Sepulcher. The set includes all 24 flavors, seven artwork treatments, full and half keyboards, and Tartarus.

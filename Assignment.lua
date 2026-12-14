@@ -1,4 +1,5 @@
 local _, H = ...
+local L=H.L
 local pickup
 
 local function positive(n)
@@ -32,7 +33,7 @@ end
 local function macro(id)
     local name=type(id)=="string" and id or (positive(id) and GetMacroInfo(id))
     if name and H.macro(name) then return {kind="macro",id=name} end
-    return nil,"Give the macro a unique name before assigning it."
+    return nil,L("Give the macro a unique name before assigning it.")
 end
 function H.slotAssignment(slot)
     if not positive(slot) or not GetActionInfo then return end
@@ -108,16 +109,16 @@ end
 
 local function releaseShortcuts(shortcuts,set)
     if #shortcuts==0 then return true,0 end
-    if GetCurrentBindingSet()~=set then return nil,0,"The active WoW binding set changed." end
+    if GetCurrentBindingSet()~=set then return nil,0,L("The active WoW binding set changed.") end
     for i,s in ipairs(shortcuts) do
         local key,command=H.nativeShortcut(s.token,s.layer)
-        if key~=s.key or command~=s.command then return nil,i-1,"The WoW shortcut changed. Try the assignment again." end
+        if key~=s.key or command~=s.command then return nil,i-1,L("The WoW shortcut changed. Try the assignment again.") end
         local ok=pcall(SetBinding,s.key,nil,s.context)
         local stillBound=false
         for _,saved in ipairs(H.commandKeys(s.command,s.context)) do
             if saved==s.key then stillBound=true; break end
         end
-        if not ok or stillBound then return nil,i-1,"WoW could not clear the shortcut." end
+        if not ok or stillBound then return nil,i-1,L("WoW could not clear the shortcut.") end
     end
     return true,#shortcuts
 end
@@ -145,11 +146,11 @@ function H.commitAssignments(cells,edit)
             end
         end
     end
-    if #shortcuts>0 and InCombatLockdown() then return nil,"Change the WoW shortcut after combat." end
+    if #shortcuts>0 and InCombatLockdown() then return nil,L("Change the WoW shortcut after combat.") end
     local set=#shortcuts>0 and GetCurrentBindingSet()
     local ok,why=edit()
     if not ok then return nil,why end
-    if InCombatLockdown() then H.pending=true; return true,"Saved. Applies when combat ends." end
+    if InCombatLockdown() then H.pending=true; return true,L("Saved. Applies when combat ends.") end
     local oldTemporary=H.char.temporaryKeys
     local temporary=CopyTable(oldTemporary or {})
     if set then temporary[set]=temporary[set] or {} end
@@ -164,19 +165,19 @@ function H.commitAssignments(cells,edit)
         if removed>0 then H.refreshNativeBindings() end
         ok,why=applyEdit()
         if ok and removed>0 and not saveSet(set) then
-            ok,why=nil,"WoW could not save the keybinding change."
+            ok,why=nil,L("WoW could not save the keybinding change.")
         end
     end
     if not ok then
-        H.debug:Append(why or "Assignment failed","BINDINGS")
+        H.debug:Append(why or L("Assignment failed"),"BINDINGS")
         H.char.temporaryKeys=oldTemporary
         for id,backup in pairs(backups) do records[id]=backup.record; inputs[id]=backup.input end
-        if not restoreShortcuts(shortcuts,removed,set) then why="Check Blizzard Keybindings. WoW could not restore the previous shortcuts." end
+        if not restoreShortcuts(shortcuts,removed,set) then why=L("Check Blizzard Keybindings. WoW could not restore the previous shortcuts.") end
         H.refreshNativeBindings(); H.apply()
         return nil,why
     end
     H.resetArrangeTimeout()
-    return true,"Saved."
+    return true,L("Saved.")
 end
 
 function H.assignAbility(id,layer,action,stance)
@@ -190,7 +191,7 @@ local lastDrop
 local function carryReplacement(control,layer,stance,previous)
     H.carryDisplacedAbility(previous)
     -- A receive-drag and click for the same release must not swap it back.
-    local notice="Place "..H.actionLabel(previous).." on another key, or press Escape."
+    local notice=H.F("Place {1} on another key, or press Escape.",H.actionLabel(previous))
     local drop={control=control,layer=layer,stance=stance,action=previous,notice=notice}
     lastDrop=drop
     C_Timer.After(0,function() if lastDrop==drop then lastDrop=nil end end)
@@ -211,7 +212,7 @@ function H.linkedCell(id,layer,stance)
 end
 function H.unbindLinkedCell(id,layer,stance)
     layer,stance=H.mappingPage(id,layer,stance)
-    if not H.linkedCell(id,layer,stance) then return nil,"This key no longer links to a WoW action slot." end
+    if not H.linkedCell(id,layer,stance) then return nil,L("This key no longer links to a WoW action slot.") end
     return H.commitAssignments({{id,layer}},function() return true end)
 end
 
@@ -220,21 +221,21 @@ function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance)
     toLayer,toStance=H.mappingPage(to,toLayer,toStance)
     fromStance=fromLayer==1 and fromStance or 0
     toStance=toLayer==1 and toStance or 0
-    if from==to and fromLayer==toLayer and fromStance==toStance then return true,"Saved." end
+    if from==to and fromLayer==toLayer and fromStance==toStance then return true,L("Saved.") end
     local _,_,records=H.current()
     local linked
     if not H.cellAction(records[from],fromLayer,fromStance) then
         local slot=H.linkedCell(from,fromLayer,fromStance)
         if slot then
             linked=H.slotAssignment(slot.id)
-            if not linked then return nil,"This WoW action can be used from its slot but cannot be saved as a ChocolateBars mapping." end
+            if not linked then return nil,L("This WoW action can be used from its slot but cannot be saved as a ChocolateBars mapping.") end
         end
     end
     local sameCell=from==to and fromLayer==toLayer and fromStance==toStance
     local previous=not sameCell and H.cellAction(records[to],toLayer,toStance)
     if previous then
-        if InCombatLockdown() then return nil,"Swap abilities after combat." end
-        if GetCursorInfo() or H.isDraggingAbility() then return nil,"Place or cancel the ability on your cursor first." end
+        if InCombatLockdown() then return nil,L("Swap abilities after combat.") end
+        if GetCursorInfo() or H.isDraggingAbility() then return nil,L("Place or cancel the ability on your cursor first.") end
     end
     local cells={{to,toLayer,new=true}}
     if kind~="copy" then cells[#cells+1]={from,fromLayer} end
@@ -251,17 +252,17 @@ function H.nativeMappingInput(id,layer)
     if not ok then return nil,why end
     local token=H.controlInput(layout,inputs,id)
     if token==nil and layout.family=="keyboard" then token=id end
-    if not token then return nil,"Use Bind input on this control to choose a WoW shortcut." end
+    if not token then return nil,L("Use Bind input on this control to choose a WoW shortcut.") end
     return token
 end
 
 function H.assignNative(id,layer,command,replace)
     layer=H.mappingPage(id,layer)
-    if InCombatLockdown() then return nil,"Choose a mapping after combat." end
+    if InCombatLockdown() then return nil,L("Choose a mapping after combat.") end
     H.refreshNativeBindings()
     local token,why=H.nativeMappingInput(id,layer)
     if not token then return nil,why end
-    if H.continuousWheel(token,H.moves[command] and command,id) then return nil,"Held movement needs a key or button with a release event." end
+    if H.continuousWheel(token,H.moves[command] and command,id) then return nil,L("Held movement needs a key or button with a release event.") end
     local chord=H.layers[layer].prefix:upper()..token
     local context=C_KeyBindings.GetBindingContextForAction(command)
     local before=H.commandKeys(command,context)
@@ -275,7 +276,7 @@ function H.assignNative(id,layer,command,replace)
         if #before<2 then wanted[#wanted+1]=chord
         elseif replace and (before[1]==replace or before[2]==replace) then
             wanted[before[1]==replace and 1 or 2]=chord
-        else return nil,"Choose the shortcut to replace.",before end
+        else return nil,L("Choose the shortcut to replace."),before end
     end
     local old=GetBindingAction(chord,false,context)
     local previousKeys
@@ -320,17 +321,17 @@ function H.assignNative(id,layer,command,replace)
             restored=saveSet(set) and restored
         end
         H.refreshNativeBindings(); H.apply()
-        return nil,restored and "WoW could not save this shortcut." or "Check Blizzard Keybindings. WoW could not restore the previous shortcuts."
+        return nil,restored and L("WoW could not save this shortcut.") or L("Check Blizzard Keybindings. WoW could not restore the previous shortcuts.")
     end
     H.resetArrangeTimeout()
-    return true,chord.." bound to "..GetBindingName(command).." in WoW."
+    return true,H.F("{1} bound to {2} in WoW.",chord, GetBindingName(command))
 end
 
 function H.placeAbility(control,layer,action,stance,fromCursor)
     layer,stance=H.mappingPage(control,layer,stance)
-    if InCombatLockdown() then return nil,"Place abilities after combat." end
+    if InCombatLockdown() then return nil,L("Place abilities after combat.") end
     if not fromCursor and (GetCursorInfo() or H.isDraggingAbility()) then
-        return nil,"Place or cancel the ability on your cursor first."
+        return nil,L("Place or cancel the ability on your cursor first.")
     end
     local layout,_,records=H.current()
     local previous=H.cellAction(records[control],layer,stance)
@@ -352,7 +353,7 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
     end
     local input=H.live and H.live.inputs[control]
     if input then
-        return true,H.actionLabel(action).." assigned to "..H.layers[layer].prefix:upper()..input..(stance~=0 and (" in "..H.stanceNames[stance]) or "").."."
+        return true,H.F("{1} assigned to {2}{3}{4}.",H.actionLabel(action), H.layers[layer].prefix:upper(), input, (stance~=0 and (H.F(" in {1}",H.stanceNames[stance])) or ""))
     end
     return true,H.actionLabel(action).." / "..layout.byID[control].label.." / "..H.layerName(layer,stance)
 end
@@ -360,15 +361,15 @@ end
 -- The secure cast button is never used as a click-to-place target while carrying an action.
 function H.receiveCursor(control,layer,stance)
     layer,stance=H.mappingPage(control,layer,stance)
-    if InCombatLockdown() then return nil,"Drop actions after combat." end
+    if InCombatLockdown() then return nil,L("Drop actions after combat.") end
     local cursor=H.cursorPayload()
     local source=pickup and H.sameCursorPayload(pickup.cursor,cursor) and pickup
     local carried=not source and H.displacedAbility(cursor)
-    if not carried and not cursor then return nil,"Pick up a spell, item, or macro first." end
+    if not carried and not cursor then return nil,L("Pick up a spell, item, or macro first.") end
     local layout,inputs,records=H.current()
-    if not layout.byID[control] or not H.layers[layer] then return nil,"Select a visible control first." end
+    if not layout.byID[control] or not H.layers[layer] then return nil,L("Select a visible control first.") end
     stance=layer==1 and (stance or H.currentStance()) or 0
-    if stance~=0 and not H.stanceNames[stance] then return nil,"This stance is no longer available." end
+    if stance~=0 and not H.stanceNames[stance] then return nil,L("This stance is no longer available.") end
     local allowed,why=H.canAssign(layout,inputs,records,control,layer)
     if not allowed then return nil,why end
 
@@ -382,25 +383,25 @@ function H.receiveCursor(control,layer,stance)
     local supported=cursor.kind=="action" or cursor.kind=="spell" or cursor.kind=="item" or cursor.kind=="macro" or H.collectionTypes[cursor.kind]
     if source and not source.copy then
         if C_ActionBar.HasAction(source.slot) then
-            return nil,"The Blizzard source slot changed. Choose another destination."
+            return nil,L("The Blizzard source slot changed. Choose another destination.")
         end
-        if not supported then return nil,"This action cannot be mapped to a ChocolateBars key." end
+        if not supported then return nil,L("This action cannot be mapped to a ChocolateBars key.") end
         if not action then
             -- Some clients report just the emptied slot number. Temporarily
             -- return its payload to that exact slot to read its real identity.
             PlaceAction(source.slot)
-            if GetCursorInfo() then return nil,"Could not confirm the Blizzard source slot." end
+            if GetCursorInfo() then return nil,L("Could not confirm the Blizzard source slot.") end
             action=H.slotAssignment(source.slot)
-            if not action then return nil,"This action cannot be mapped. It is back on the Blizzard bar." end
+            if not action then return nil,L("This action cannot be mapped. It is back on the Blizzard bar.") end
             PickupAction(source.slot)
             if C_ActionBar.HasAction(source.slot) or not GetCursorInfo() then
-                return nil,"WoW could not pick the action back up."
+                return nil,L("WoW could not pick the action back up.")
             end
         end
     elseif not action and source and supported then
         action=H.slotAssignment(source.slot)
     end
-    if not action then return nil,reason or "This action cannot be mapped to a ChocolateBars key." end
+    if not action then return nil,reason or L("This action cannot be mapped to a ChocolateBars key.") end
     local held=H.cursorPayload()
     local owned,prior
     if source and not source.copy then
@@ -449,7 +450,7 @@ function H.learnedSpells()
     local assistant=C_AssistedCombat and C_AssistedCombat.GetActionSpell and C_AssistedCombat.GetActionSpell()
     if assistant and not seen[assistant] then
         local name=C_Spell.GetSpellName(assistant)
-        if name then spells[#spells+1]={id=assistant,name=name,icon=C_Spell.GetSpellTexture(assistant),detail="Single-button assistant"} end
+        if name then spells[#spells+1]={id=assistant,name=name,icon=C_Spell.GetSpellTexture(assistant),detail=L("Single-button assistant")} end
     end
     table.sort(spells,function(a,b)
         if a.name==b.name then return a.id>b.id end

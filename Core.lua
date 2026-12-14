@@ -1,4 +1,5 @@
 local addon,H=...
+local L=H.L
 local frame=CreateFrame("Frame")
 local repaintQueued,editorDirty,bookDirty,macroQueued
 local function message(text)
@@ -9,6 +10,7 @@ local function apply()
     H.syncSpellRanks()
     local layout,inputs,records=H.current()
     if H.live and (layout~=H.live.layout or not H.db.enabled) then H.setArranging(false) end
+    if H.live and H.live.layout~=layout then H.refreshNativeBindings() end
     local effective=H.effectiveInputs(layout,inputs,records)
     H.live={stanceBySlot=H.stanceBySlot,enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records)}
     H.live.titleBars=H.db.titleBars
@@ -30,13 +32,13 @@ function H.apply()
     local previousDevice=H.live and H.live.layout
     local ok,why=pcall(apply)
     if not ok then
-        H.debug:Append(H.LibChev.Text(why,"Setup failed"),"SETUP")
+        H.debug:Append(H.LibChev.Text(why,L("Setup failed")),"SETUP")
         H.clearNativeRoutes()
         if H.bindingOwner then ClearOverrideBindings(H.bindingOwner) end
         H.boundCount=0
         H.hideHUD(); H.live=nil
         H.setBlizzardBarMode("show")
-        message("Setup failed and bindings were released. "..tostring(why))
+        message(H.F("Setup failed and bindings were released. {1}",tostring(why)))
         geterrorhandler()(why)
     elseif previousDevice and previousDevice~=H.live.layout then
         -- The rebuilt frame pool and snap links now describe the new device.
@@ -71,13 +73,13 @@ local function refreshRoutes()
 end
 local function slash(msg)
     if H.debug:HandleCommand(msg) then return end
-    if not H.db then message("Settings are unavailable. Use /chocolatebars diag for details."); return end
+    if not H.db then message(L("Settings are unavailable. Use /chocolatebars diag for details.")); return end
     local command=msg:lower():match("^%s*(.-)%s*$")
     if command=="arrange" then H.setArranging(not H.arranging); return end
     if command=="notes" or command=="patchnotes" then H.openReleaseNotes(); return end
     if msg:lower():match("^%s*status%s*$") then
         local version,build,_,interface=GetBuildInfo()
-        message(("%s (%s), interface %s. Layout: %s. Bars: %d. Overrides: %d. Pending edits: %s."):format(
+        message((L("%s (%s), interface %s. Layout: %s. Bars: %d. Overrides: %d. Pending edits: %s.")):format(
             version,build,interface,H.deviceName(H.layouts[H.db.layout]),#H.viewSettings(H.db.layout).widgets,H.boundCount or 0,tostring(not not H.pending)))
     else H.openEditor() end
 end
@@ -96,7 +98,7 @@ end
 local function start()
     if not H.db or H.started then return end
     H.started=true
-    H.debug:Append("Starting "..H.db.layout.." keyboard layout.","LIFECYCLE")
+    H.debug:Append(H.F("Starting {1} keyboard layout.",H.db.layout),"LIFECYCLE")
     H.readAssisted()
     H.reindexMacros()
     H.refreshForms()
@@ -112,7 +114,7 @@ local function start()
     H.attachSpellBook()
     H.apply()
     if not H.char.welcomed then
-        message("Type /chocolatebars to choose a device and map your first control.")
+        message(L("Type /chocolatebars to choose a device and map your first control."))
         H.char.welcomed=true
     end
     H.rangeTimer=C_Timer.NewTicker(.35,function()
@@ -173,7 +175,7 @@ local function onEvent(_,event,name,...)
         elseif event=="PLAYER_REGEN_ENABLED" then
             H.refreshMouseoverCasting()
             H.refreshDropTargets(true)
-            if H.pending then H.apply(); H.editor.notice="Combat ended. Settings applied."; H.refreshEditor() end
+            if H.pending then H.apply(); H.editor.notice=L("Combat ended. Settings applied."); H.refreshEditor() end
         elseif event=="UPDATE_SHAPESHIFT_FORM" or event=="UPDATE_SHAPESHIFT_FORMS" or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then
             if event=="PLAYER_ENTERING_WORLD" then H.refreshNativeBindings(); H.queueLayoutRefresh() end
             if event=="SPELLS_CHANGED" then H.flyoutGeneration=(H.flyoutGeneration or 0)+1 end

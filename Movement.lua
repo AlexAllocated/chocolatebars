@@ -1,12 +1,13 @@
 local _,H=...
+local L=H.L
 H.movement = {
-    {"MOVEFORWARD","Forward","Fwd",direction=0}, {"MOVEBACKWARD","Backward","Back",direction=4},
-    {"STRAFELEFT","Strafe left","SL",direction=6}, {"STRAFERIGHT","Strafe right","SR",direction=2},
-    {"TURNLEFT","Turn left","TL",direction=6}, {"TURNRIGHT","Turn right","TR",direction=2},
-    {"JUMP","Jump / ascend","Jump",direction=0}, {"TOGGLEAUTORUN","Autorun","Run",utility=true},
-    {"SITORSTAND","Sit / descend","Down",direction=4}, {"PITCHUP","Pitch up","Up",direction=0},
-    {"PITCHDOWN","Pitch down","Down",direction=4}, {"MOVEANDSTEER","Move and steer","Fwd",direction=0},
-    {"TOGGLERUN","Run / walk","Run",utility=true}, {"FOLLOWTARGET","Follow target","Follow",utility=true},
+    {"MOVEFORWARD",L("Forward"),L("Fwd"),direction=0}, {"MOVEBACKWARD",L("Backward"),L("Back"),direction=4},
+    {"STRAFELEFT",L("Strafe left"),"SL",direction=6}, {"STRAFERIGHT",L("Strafe right"),"SR",direction=2},
+    {"TURNLEFT",L("Turn left"),"TL",direction=6}, {"TURNRIGHT",L("Turn right"),"TR",direction=2},
+    {"JUMP",L("Jump / ascend"),L("Jump"),direction=0}, {"TOGGLEAUTORUN",L("Autorun"),L("Run"),utility=true},
+    {"SITORSTAND",L("Sit / descend"),L("Down"),direction=4}, {"PITCHUP",L("Pitch up"),L("Up"),direction=0},
+    {"PITCHDOWN",L("Pitch down"),L("Down"),direction=4}, {"MOVEANDSTEER",L("Move and steer"),L("Fwd"),direction=0},
+    {"TOGGLERUN",L("Run / walk"),L("Run"),utility=true}, {"FOLLOWTARGET",L("Follow target"),L("Follow"),utility=true},
 }
 H.moves = {}
 for _,move in ipairs(H.movement) do H.moves[move[1]]=move end

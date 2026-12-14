@@ -1,4 +1,5 @@
 local _,H=...
+local L=H.L
 local edit={active=false,handles={}}
 H.editMode=edit
 
@@ -90,7 +91,7 @@ end
 local function updateTools(v)
     local scale=v.root:GetScale()
     v.tools:SetScale(1/scale)
-    v.sizeLabel:SetText(("Size %d%%"):format(math.floor(scale*100+.5)))
+    v.sizeLabel:SetText((L("Size %d%%")):format(math.floor(scale*100+.5)))
     v.smaller:SetEnabled(scale>H.minViewScale)
     v.larger:SetEnabled(scale<H.maxViewScale)
     v.undo:SetEnabled(v.before~=nil)
@@ -483,23 +484,23 @@ local function handle(v)
     b:SetScript("OnMouseDown",function(_,key) if key=="LeftButton" then choose(v) end end)
     b:SetScript("OnDragStart",function() start(v,b) end)
     b:SetScript("OnDragStop",function() stop(v,true) end)
-    H.ui.help(b,"Move ChocolateBars","Drag near either end of another ChocolateBars bar to snap them together. Move the anchor bar to move the group. Pull an attached bar away to separate it. Hold Ctrl to follow the global Edit Mode grid, or Alt to place freely. Use the toolbar for size, fine movement and Undo.")
+    H.ui.help(b,L("Move ChocolateBars"),L("Drag near either end of another ChocolateBars bar to snap them together. Move the anchor bar to move the group. Pull an attached bar away to separate it. Hold Ctrl to follow the global Edit Mode grid, or Alt to place freely. Use the toolbar for size, fine movement and Undo."))
     b:Hide()
     local f=CreateFrame("Frame",nil,b,"BackdropTemplate")
     v.tools=f; H.ui.surfaceFrame(f,"deep"); f:SetSize(315,30); f:SetPoint("BOTTOM",b,"TOP",0,3)
     f:SetClampedToScreen(true)
-    for i,op in ipairs({{6,-1,0,"left"},{2,1,0,"right"},{0,0,1,"up"},{4,0,-1,"down"}}) do
+    for i,op in ipairs({{6,-1,0,L("left")},{2,1,0,L("right")},{0,0,1,L("up")},{4,0,-1,L("down")}}) do
         local b=H.ui.button(f,3+(i-1)*26,3,24,24,"",function() nudge(v,op[2],op[3]) end)
-        H.ui.help(b,"Nudge "..op[4],"Move this bar one UI unit "..op[4].." in the current Edit Mode profile. Use repeated clicks for precise placement or drag the bar for larger moves.")
+        H.ui.help(b,H.F("Nudge {1}",op[4]),H.F("Move this bar one UI unit {1} in the current Edit Mode profile. Use repeated clicks for precise placement or drag the bar for larger moves.",op[4]))
         local arrow=H.ui.image(b,"Directions",2,2,20,20)
         H.ui.setDirection(arrow,op[1],"secondary")
     end
     v.smaller=H.ui.button(f,113,3,24,24,"-",function() resize(v,-H.viewScaleStep) end)
-    H.ui.help(v.smaller,"Decrease bar size","Shrink this bar by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The minimum size is 50%.")
+    H.ui.help(v.smaller,L("Decrease bar size"),L("Shrink this bar by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The minimum size is 50%."))
     v.sizeLabel=H.ui.text(f,138,3,75,24,13,"ink","","CENTER")
     v.larger=H.ui.button(f,214,3,24,24,"+",function() resize(v,H.viewScaleStep) end)
-    H.ui.help(v.larger,"Increase bar size","Enlarge this bar by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The maximum size is 150%.")
-    v.undo=H.ui.button(f,247,3,64,24,"Undo",function()
+    H.ui.help(v.larger,L("Increase bar size"),L("Enlarge this bar by 5 percentage points in the current Edit Mode profile. Keys, icons and cooldown numbers scale together. The maximum size is 150%."))
+    v.undo=H.ui.button(f,247,3,64,24,L("Undo"),function()
         if v.before and not InCombatLockdown() then
             local p=placement(v.before.owner,true)
             p.x,p.y,p.scale=v.before.x,v.before.y,v.before.scale
@@ -508,7 +509,7 @@ local function handle(v)
             H.positionBars(true)
         end
     end,nil,function()
-        return v.before and "Restore the position and size this bar had before your most recent drag, nudge or resize in Edit Mode." or "Move or resize this bar in Edit Mode to enable Undo for the most recent adjustment."
+        return v.before and L("Restore the position and size this bar had before your most recent drag, nudge or resize in Edit Mode.") or L("Move or resize this bar in Edit Mode to enable Undo for the most recent adjustment.")
     end)
     updateTools(v)
     f:Hide()
@@ -634,7 +635,7 @@ function H.attachEditManager()
     if m:IsEditModeActive() then enter() end
 end
 function H.openEditMode(widget)
-    if InCombatLockdown() then H.feedback("Open Edit Mode after combat.",false); return end
+    if InCombatLockdown() then H.feedback(L("Open Edit Mode after combat."),false); return end
     if not EditModeManagerFrame and C_AddOns then C_AddOns.LoadAddOn("Blizzard_EditMode") end
     H.attachEditManager()
     pendingSelection=widget

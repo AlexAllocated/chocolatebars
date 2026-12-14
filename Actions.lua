@@ -1,4 +1,5 @@
 local _, H = ...
+local L=H.L
 local targets = {}
 local cache = {}
 local macros = {}
@@ -19,10 +20,10 @@ function H.reindexMacros()
             else cache[name] = {index=i,icon=icon} end
         end
     end
-    for i=1,general do add(i,"Account macro") end
-    for i=1,personal do add(limit+i,"Character macro") end
+    for i=1,general do add(i,L("Account macro")) end
+    for i=1,personal do add(limit+i,L("Character macro")) end
     for _,row in ipairs(macros) do
-        if cache[row.id].duplicate then row.disabled=true; row.detail="Rename duplicate in Macros" end
+        if cache[row.id].duplicate then row.disabled=true; row.detail=L("Rename duplicate in Macros") end
     end
 end
 function H.availableMacros()
@@ -38,15 +39,15 @@ function H.macro(name)
 end
 
 function H.actionLabel(a)
-    if not a then return "Empty" end
+    if not a then return L("Empty") end
     if a.kind=="native" then
         local mapped=H.slotAssignment(a.id)
         if mapped then return H.actionLabel(mapped) end
         local text=C_ActionBar.GetActionText and C_ActionBar.GetActionText(a.id)
-        return public(text) and type(text)=="string" and text~="" and text or ("WoW action slot "..a.id)
+        return public(text) and type(text)=="string" and text~="" and text or (H.F("WoW action slot {1}",a.id))
     end
-    if a.kind=="spell" then return C_Spell.GetSpellName(a.id) or ("Spell "..a.id) end
-    if a.kind=="item" then return C_Item.GetItemNameByID(a.id) or ("Item "..a.id) end
+    if a.kind=="spell" then return C_Spell.GetSpellName(a.id) or (H.F("Spell {1}",a.id)) end
+    if a.kind=="item" then return C_Item.GetItemNameByID(a.id) or (H.F("Item {1}",a.id)) end
     local name=H.collectionInfo(a.kind,a.id)
     return name or tostring(a.id)
 end

@@ -4,6 +4,16 @@
 ## Title: ChocolateBars
 ## IconTexture: Interface\AddOns\chocolatebars\Media\AddonIcon.tga
 ## Notes: Keyboard and Tartarus V2 / Pro action bars with modifier layers and stance-specific mappings.
+## Notes-deDE: Aktionsleisten für Tastatur und Tartarus V2 / Pro mit Modifikatorebenen und haltungsabhängiger Tastenbelegung.
+## Notes-frFR: Barres d’action pour clavier et Tartarus V2 / Pro, avec couches de modificateurs et affectations par posture.
+## Notes-esES: Barras de acción para teclado y Tartarus V2 / Pro con capas de modificadores y asignaciones por actitud.
+## Notes-esMX: Barras de acción para teclado y Tartarus V2 / Pro con capas de modificadores y asignaciones por postura.
+## Notes-itIT: Barre delle azioni per tastiera e Tartarus V2 / Pro, con livelli per i modificatori e assegnazioni per postura.
+## Notes-ptBR: Barras de ações para teclado e Tartarus V2 / Pro, com camadas de modificadores e atribuições por postura.
+## Notes-ruRU: Панели команд для клавиатуры и Tartarus V2 / Pro с отдельными слоями для модификаторов и назначениями для стоек.
+## Notes-koKR: 키보드와 Tartarus V2 / Pro를 위한 행동 단축바입니다. 보조 키 레이어와 태세별 키 지정을 지원합니다.
+## Notes-zhCN: 适用于键盘和 Tartarus V2 / Pro 的动作条，支持修饰键分层和姿态专用按键映射。
+## Notes-zhTW: 適用於鍵盤和 Tartarus V2 / Pro 的快捷列，支援組合鍵分層與姿態專屬的按鍵指派。
 ## Author: Chev
 ## Version: 1.3.10
 ## X-License: GPL-3.0-only
@@ -16,6 +26,17 @@ Libs/libchev/Debug.lua
 Libs/libchev/DebugWindow.lua
 Libs/libchev/ReportWindow.lua
 Libs/libchev/SelfTests.lua
+Localization.lua
+Locales/deDE.lua
+Locales/esES.lua
+Locales/esMX.lua
+Locales/frFR.lua
+Locales/itIT.lua
+Locales/koKR.lua
+Locales/ptBR.lua
+Locales/ruRU.lua
+Locales/zhCN.lua
+Locales/zhTW.lua
 Layouts.lua
 BindingIcons.lua
 Movement.lua

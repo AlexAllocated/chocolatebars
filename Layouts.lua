@@ -1,4 +1,5 @@
 local _, H = ...
+local L=H.L or function(source) return source end -- Offline artwork tools load this file directly.
 H.layouts = {}
 H.deviceArtFiles = {ansi="TypingKeysFull", left="TypingKeysLeft", right="TypingKeysRight", tartarus="Sampler"}
 H.layoutOrder = {"ansi", "left", "right", "tartarus"}
@@ -16,27 +17,28 @@ local function key(list, id, label, x, y, w, h, options)
     return k
 end
 
--- Keep the number row and ANSI letter stagger in all three keyboard views.
-local typingRows = {
-    {keys="1234567890", punctuation="-=", offset=0},
-    {keys="QWERTYUIOP", punctuation="[]", offset=0.5},
-    {keys="ASDFGHJKL", punctuation=";'", offset=0.75},
-    {keys="ZXCVBNM",    punctuation=",./", offset=1.25},
+-- IDs are the WoW input names. Switching arrangements moves the same
+-- logical key and its mappings to a different place on the keyboard.
+local arrangements = {
+    QWERTY={"1234567890-=", "QWERTYUIOP[]", "ASDFGHJKL;'", "ZXCVBNM,./"},
+    AZERTY={"1234567890)=", "AZERTYUIOP^$", "QSDFGHJKLMÙ", "WXCVBN,;:!"},
+    QWERTZ={"1234567890ß´", "QWERTZUIOPÜ+", "ASDFGHJKLÖÄ", "YXCVBNM,.-"},
 }
-
-local function keyboardLayout(id, name, side, paddingColumns)
+local offsets={0,.5,.75,1.25}
+local qwertyHandEnd={10,10,9,7}
+local function keyboardLayout(rowsByKey,name,side,paddingColumns,wideRight)
     local keys, rows, minX, maxX = {}, {}, math.huge, 0
     local padding = 0.2
     local sleeveWidth = 0.48
-    for row, line in ipairs(typingRows) do
+    for row, line in ipairs(rowsByKey) do
         local bounds={}; rows[row]=bounds
-        local labels=side and line.keys or (line.keys..line.punctuation)
-        for col = 1, #labels do
-            local hand = col <= 5 and "left" or "right"
-            if not side or hand == side then
-                local label = labels:sub(col, col)
-                local x = line.offset + col - 1
-                local k = key(keys, label, label, x, padding + row - 1, 1, 1)
+        local col=0
+        local lastColumn=wideRight and 10 or qwertyHandEnd[row]
+        for label in line:gmatch("[^\128-\191][\128-\191]*") do
+            col=col+1
+            if not side or (side=="left" and col<=5) or (side=="right" and col>5 and col<=lastColumn) then
+                local x = offsets[row] + col - 1
+                local k = key(keys, label, label, x, padding + row - 1, 1, 1, {row=row})
                 bounds.first,bounds.last=bounds.first or k,k
                 minX, maxX = math.min(minX, x), math.max(maxX, x + k.w)
             end
@@ -44,21 +46,30 @@ local function keyboardLayout(id, name, side, paddingColumns)
     end
     for _, k in ipairs(keys) do k.x = k.x - minX + padding + sleeveWidth end
     local seam=keys[1].x-gap/2 -- Halfway through the gutter between neighboring caps.
-    local stagger=typingRows[#typingRows].offset
-    local pitch=side and 5 or #typingRows[1].keys+#typingRows[1].punctuation
+    local stagger=offsets[#offsets]
+    local pitch=side and 5 or 12
     -- The full layout uses the right margin for punctuation. Both hands leave
     -- enough chocolate beyond their staggered keys for the opposite foil edge.
-    H.layouts[id] = {name=name, family="keyboard", keys=keys, rows=rows,
+    return {name=name, artID=wideRight and "left" or side or "ansi", family="keyboard", keys=keys, rows=rows,
         seam=seam,bottomStagger=stagger,dockPitch=pitch,wrapWidth=pitch+2*seam+paddingColumns,
-        width=maxX-minX+2*padding+sleeveWidth, height=#typingRows-gap+2*padding}
+        width=maxX-minX+2*padding+sleeveWidth, height=#offsets-gap+2*padding}
 end
-keyboardLayout("ansi","Full ANSI keyboard",nil,1)
--- Every left-hand row has five keys. Opposite row insets add to the bottom
--- row's stagger, placing their outermost key edges equally far from the two sleeves.
-keyboardLayout("left","Left-hand keyboard","left",typingRows[#typingRows].offset)
--- With the original straight sleeve, 1.10 columns leave one key gutter
--- between the inward tip of the foil and P, the tightest of the four rows.
-keyboardLayout("right","Right-hand keyboard","right",1.10)
+local keyboardLayouts={}
+for preset,rows in pairs(arrangements) do
+    local wideRight=preset~="QWERTY"
+    keyboardLayouts[preset]={
+        ansi=keyboardLayout(rows,preset=="QWERTY" and L("Full ANSI keyboard") or L("Full keyboard"),nil,1),
+        left=keyboardLayout(rows,L("Left-hand keyboard"),"left",1.25),
+        right=keyboardLayout(rows,L("Right-hand keyboard"),"right",wideRight and 1.25 or 1.10,wideRight),
+    }
+end
+function H.useKeyboardLayout(preset)
+    if not keyboardLayouts[preset] then preset="QWERTY" end
+    for id,layout in pairs(keyboardLayouts[preset]) do H.layouts[id]=layout end
+    if H.familyLayouts then H.familyLayouts.keyboard=H.layouts.ansi end
+    return preset
+end
+H.useKeyboardLayout("QWERTY")
 
 -- Each refill owns finger keys and the wheel. A single independent thumb pack
 -- uses the same physical IDs in the editor, bindings and all mapping scopes.
@@ -82,14 +93,15 @@ do
         piece(fingers,"K"..n,("%02d"):format(n),.18+(n-1)%5,.12+math.floor((n-1)/5),1,1,
             {profileInput=profileRows:sub(n,n),replaceMovement=true})
     end
-    for i,zone in ipairs({{"WU","Up","F6"},{"WC","Click","F7"},{"WD","Down","F8"}}) do
+    for i,zone in ipairs({{"WU",L("Up"),"F6"},{"WC",L("Click"),"F7"},{"WD",L("Down"),"F8"}}) do
         piece(fingers,zone[1],zone[2],5.30,.52+(i-1)*1.27,1,1,{profileInput=zone[3]})
     end
-    piece(thumb,"THUMB","Thumb",.55,.20,1.66,.72,{profileInput="B"})
+    piece(thumb,"THUMB",L("Thumb"),.55,.20,1.66,.72,{profileInput="B"})
+    local compass={N=L("N"),NE=L("NE"),E=L("E"),SE=L("SE"),S=L("S"),SW=L("SW"),W=L("W"),NW=L("NW")}
     for i,dir in ipairs({"N","NE","E","SE","S","SW","W","NW"}) do
         local angle=(i-1)*math.pi/4
         local pair=#dir==2 and {"PAD"..dir:sub(1,1),"PAD"..dir:sub(2)} or nil
-        piece(thumb,"PAD"..dir,dir,1.34+.84*math.sin(angle)-.27,
+        piece(thumb,"PAD"..dir,compass[dir],1.34+.84*math.sin(angle)-.27,
             2.21-.84*math.cos(angle)-.27,.605,.605,{pair=pair,profileInput=thumbDirections[dir]})
     end
     piece(thumb,"K20","20",.49,3.55,1.77,.78,{profileInput="L"})
@@ -98,7 +110,7 @@ do
             wrapWidth=width,dockPitch=width,atlasOffset=offset}
     end
     H.layouts.tartarus=layout("Tartarus V2 / Pro",pad,fingerWidth+thumbWidth,0)
-    H.refill=layout("Refill pack",fingers,fingerWidth,0)
+    H.refill=layout(L("Refill pack"),fingers,fingerWidth,0)
     H.layouts.tartarus.refill=H.refill
 
     -- Splice the outer molded rim back onto the fifth column, skipping the
@@ -136,12 +148,17 @@ do
         local grain=(.034*math.sin(57*t)+.018*math.sin(181*t))*(1-.78*blend)
         return narrow+(wide-narrow)*blend+grain
     end
-    H.thumbPack=layout("Thumb",thumb,thumbWidth,fingerWidth)
+    H.thumbPack=layout(L("Thumb"),thumb,thumbWidth,fingerWidth)
 end
 H.familyLayouts = {keyboard=H.layouts.ansi, tartarus=H.layouts.tartarus}
 local function indexKeys(layout)
     layout.byID = {}
     for _, k in ipairs(layout.keys) do layout.byID[k.id] = k end
 end
-for _,layout in pairs(H.layouts) do indexKeys(layout) end
+H.keyboardKeyIDs={}
+for _,preset in pairs(keyboardLayouts) do
+    for _,key in ipairs(preset.ansi.keys) do H.keyboardKeyIDs[key.id]=true end
+    for _,layout in pairs(preset) do indexKeys(layout) end
+end
+indexKeys(H.layouts.tartarus)
 indexKeys(H.compactTartarus)
