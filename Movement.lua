@@ -157,5 +157,6 @@ function H.cellBinding(record,layer)
     if not record or record[layer] or (layer==1 and (record.move or record.hasStanceAction)) then return end
     local command=(layer==1 and record.utility) or (record.native and record.native[layer])
     local move=H.moves[command]
-    if command and (not move or move.utility) then return command end
+    -- On modifier layers, an exact movement binding is an editable WoW shortcut.
+    if layer>1 or not move or move.utility then return command end
 end

@@ -291,7 +291,7 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
         assert(a.leftStamp:IsShown()==not preferRight and a.rightStamp:IsShown()==preferRight)
         assert(b.leftStamp:IsShown()==not preferRight and b.rightStamp:IsShown()==preferRight)
         close(a.rightFlap.point[4]+a.rightFlap:GetWidth(),(a.layout.wrapWidth-.021)*36)
-        close(a.arrange.point[4],(a.layout.wrapWidth-a.layout.seam-.34)*36)
+        close(a.arrange.point[4]+a.arrange:GetWidth()/2,a.rightFlap.point[4]+a.rightFlap:GetWidth()-2)
         assert(#a.layout.keys==#a.tiles or not a.tiles[#a.layout.keys+1]:IsShown())
     end
     drag(b,a.barX+36*a.layout.dockPitch,a.barY); release(b)

@@ -103,12 +103,12 @@ dropOn("Y"); assert(assigned("Y").id=="Heal" and not env.cursor and not H.isDrag
 nativeCursor("spell",0,0,810); dropOn("I")
 assert(assigned("I").id==810 and not env.cursor and not H.isDraggingAbility())
 
--- Restore a moved Blizzard source slot, then carry the outgoing ChocolateBars
+-- Empty the moved Blizzard source slot, then carry the outgoing ChocolateBars
 -- mapping. Discarding it must leave both bars as they were after the drop.
 local source={kind="spell",id=821}
 env.slots[9]=source; env.pick(9,{"spell",0,0,821})
 dropOn("I","OnReceiveDrag")
-assert(env.slots[9]==source and assigned("I").id==821 and env.cursor[4]==810)
+assert(not env.slots[9] and assigned("I").id==821 and env.cursor[4]==810)
 rightClick(); assert(assigned("I").id==821 and not env.cursor)
 
 -- The picker uses the same handoff. Closing Settings still allows placement

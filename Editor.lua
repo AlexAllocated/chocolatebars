@@ -23,10 +23,10 @@ local scopeHelp={
 local transferHelp={
     copy="Pick an empty key or a stance key that inherits Default Base, then choose Apply copy. Both keys will have the source ability.",
     move="Pick an empty key or a stance key that inherits Default Base, then choose Apply move. Moving a stance override away restores Default Base on its source key.",
-    swap="Pick a destination key and layer, then choose Apply swap. The source ability moves there. If you replace an explicit mapping, its ability goes on your cursor. Click another key to place it or press Escape to discard it.",
+    swap="Pick a destination key and layer, then choose Apply swap. The source ability moves there. If you replace a mapped ability, its ability goes on your cursor. Click another key to place it or press Escape to discard it.",
 }
 local inputHelp="Capture the physical key, wheel direction or extra mouse button that WoW receives for this control. The captured input applies across its modifier layers and is shared across characters for this device family."
-local replaceHelp="Replacing an explicitly mapped ability puts the previous ability on your cursor. Place it on another key or press Escape. Dropping onto an inherited stance ability sets an override and leaves Default Base in place. Assigning an ability permanently clears the WoW shortcut on the same key and modifier combination. Restore that shortcut in WoW Keybindings if you want it back."
+local replaceHelp="Replacing a mapped ability puts it on your cursor, including an ability inherited from Default Base. Click another key to place it, right-click off the bar to discard it, or press Escape. Editing a stance keeps its Base mapping intact. Assigning an ability permanently clears the WoW shortcut on the same key and modifier combination. Restore that shortcut in WoW Keybindings if you want it back."
 
 local function anchor(f,parent,x,y,w,h)
     f:ClearAllPoints(); f:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
@@ -413,14 +413,13 @@ local function reservedHelp(modifier,move,fixed,replaceMove)
     if move then return move[2].." is protected on Base. Select a modifier layer to assign an ability to this key, or change the movement shortcut in WoW Keybindings." end
 end
 local function keyHelp(key)
-    if H.isDraggingAbility() then return end
     local a,move=key.displayAction,key.displayMove
     local display=a and H.actionLabel(a) or move and move[2] or key.displayBinding and GetBindingName(key.displayBinding) or "Empty"
     local subtext=H.keySpellSubtext(key)
     if subtext then display=display.." ("..subtext..")" end
     local detail=key.key.pair and H.diagonalHelp or reservedHelp(H.modKeys[key.input],move,key.key.fixedThumb,key.canReplaceMove)
     if not detail then
-        detail=a and "Drag to move this ability. If you replace an explicit mapping, click another key to place the ability now on your cursor. Right-click off the layer to remove a dragged ability."
+        detail=a and "Drag to move this ability. If you replace a mapped ability, click another key to place the ability now on your cursor. Right-click off the layer to remove a dragged ability."
             or "Select this key to choose a mapping, or drop an ability here from your spellbook or action bar."
         if key.displayBinding then detail=detail.." Dropping an ability clears this WoW shortcut." end
     end
@@ -594,7 +593,8 @@ local cueLabels={
     matte={"Matte finish","Soften the color and shine of inactive chocolate, wrapper paper and individual keycaps. Spell icons, cooldown numbers and combat indicators keep their colors. Bars regain their finish while a wrapper peels."},
     foil={"Foil tab","Point out the active bar with a folded silver tab. It hooks over the top wrapper even with the title hidden. On a bare bar it sits beside the visible title or points at the first key when the title is hidden. Hold or release a modifier to slide it along a snapped row. On separate bars it moves immediately. It also works with artwork off."},
     print={"Printed mark","Print a solid diamond and underline beside the active layer name. Other visible bars have a hollow diamond. The shape works with every flavor and on bare title bars."},
-    outline={"Bar outline","Trace the active bar in its current flavor's accent color. In a snapped group the outline follows the active segment. It also works with titles hidden or artwork turned off."},
+    glow={"Animated bar glow","A soft halo in the bar's flavor color follows the active key rows, with its upper edge just above the first row. Its brightness varies subtly. The halo slides between snapped bars as focus changes. It also works with minimal artwork. Enable Bar outline as well for a crisp border around the keys."},
+    outline={"Bar outline","Trace the active key rows in the bar's flavor color. The top edge runs just above the first playable row, below the wrapper and title. In a snapped group the outline slides to the active segment and fits its edges. It also works with titles hidden or artwork turned off."},
     fade={"Opacity fade","Set inactive bars to the opacity chosen below. This combines with Global HUD opacity and each bar's own opacity. Fading resumes after the last HUD peel. Switching it off remembers the slider value."},
 }
 local nativeBarChoices={
@@ -689,14 +689,14 @@ local function buildGlobal()
     E.hudOpacitySlider=slider(art,202,"Global HUD opacity",0,1,.01,function() return H.db.hudOpacity end,H.setHUDOpacity,
         "Adjust all ChocolateBars on this account. At 50%, a bar set to 80% appears at 40%, and inactive fading can dim it further. At 0%, bars still respond to clicks and keybindings. Wrapper peels briefly show the bars at full opacity.")
     E.inactiveCues={}
-    local cueY=53
+    local cueY=51
     for _,id in ipairs(H.inactiveCueOrder) do
         local option=cueLabels[id]
         E.inactiveCues[id]=toggleRow(cues,cueY,option[1],function()
             H.db.inactiveCues[id]=not H.db.inactiveCues[id]
             H.refreshInactiveCues(); refresh()
         end,option[2].." Applies when two or more HUD bars are visible.")
-        cueY=cueY+35
+        cueY=cueY+34
         if id=="fade" then
             E.inactiveSlider=slider(cues,cueY,"Inactive bar opacity",.2,1,.05,function() return H.db.inactive end,
                 function(v) H.db.inactive=v; H.refreshInactiveCues() end,
@@ -1275,7 +1275,7 @@ refresh=function(appearanceEdit)
         local move=H.moves[H.cellMovement(r,E.layer,stance)]
         E.drop.key,E.drop.fixedLayer,E.drop.displayStance=k,E.layer,stance
         E.selectedAction=a
-        local binding=H.cellBinding(r,E.layer) or (not a and E.layer>1 and r and r.native and r.native[E.layer])
+        local binding=H.cellBinding(r,E.layer)
         local modifier=H.modKeys[inputs[k.id]]
         local replaceMove=r and r.canReplaceMove
         local reserved=k.pair or modifier or (move and not replaceMove)

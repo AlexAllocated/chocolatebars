@@ -1,6 +1,8 @@
 local _,H=...
 local targets,surfaces={},{}
 local drag,catcher,missingIcon
+local nativeTargets={}
+local nativeDropInProgress,justDropped
 local idleTimer
 
 local function arrangeDragInProgress()
@@ -84,18 +86,25 @@ end
 function H.hasDropPayload()
     return GetCursorInfo()~=nil or (drag~=nil and not drag.id and not drag.cursor)
 end
-function H.cancelAbilityDrag()
+local function endCarry(keepCursor)
     if not drag then return end
     local cursor=drag.cursor
     drag=nil
     catcher:Hide()
     if missingIcon then missingIcon:Hide() end
-    if H.sameCursorPayload(cursor,H.cursorPayload()) then ClearCursor() end
+    for _,target in pairs(nativeTargets) do target:Hide() end
+    if not keepCursor and H.sameCursorPayload(cursor,H.cursorPayload()) then ClearCursor() end
     H.resetArrangeTimeout()
     H.refreshDropTargets()
+    H.refreshKeyTooltip()
+end
+
+function H.cancelAbilityDrag()
+    endCarry(false)
 end
 
 function H.abilityCursorChanged(cursor)
+    if nativeDropInProgress then return end
     -- Empty cursor notifications also fire while hovering. Only a held payload
     -- or a timer waiting for a drag to finish changes the idle countdown.
     if H.arranging and (cursor or not idleTimer) then H.resetArrangeTimeout() end
@@ -170,15 +179,145 @@ local function showMissingIcon(action)
     missingIcon.icon:SetTexture(H.actionIcon(action)); missingIcon:Show()
 end
 
-local function beginCarry(from)
-    GameTooltip:Hide()
-    pcall(pickUp,from.id and from.action or H.effectiveSpellAction(from.action))
+local function showNativeTargets()
+    for _,barName in ipairs(H.playerBarNames) do
+        local bar=_G[barName]
+        if bar and bar:IsVisible() then
+            for i=1,12 do
+                local name=barName=="MainActionBar" and ("ActionButton"..i) or (barName.."Button"..i)
+                local button=(bar.actionButtons and bar.actionButtons[i]) or _G[name]
+                if button and button.OnReceiveDrag then
+                    local target=nativeTargets[button]
+                    if not target then
+                        target=CreateFrame("Button",nil,button)
+                        nativeTargets[button]=target
+                        target:SetAllPoints(button)
+                        target:EnableMouse(true)
+                        -- Let the native slot handle hover while this target owns the drop.
+                        target:SetPropagateMouseMotion(true)
+                        target:RegisterForClicks("LeftButtonUp")
+                        local function drop() H.dropOnBlizzardButton(button) end
+                        target:SetScript("OnReceiveDrag",drop)
+                        target:SetScript("OnClick",drop)
+                    end
+                    target:Show()
+                end
+            end
+        end
+    end
+end
+
+local function trackCarry(from)
     from.cursor=H.cursorPayload()
     drag=from
     H.resetArrangeTimeout()
     startCatching()
-    if not from.cursor then showMissingIcon(from.action) end
+    if from.cursor then showNativeTargets() else showMissingIcon(from.action) end
     H.refreshDropTargets()
+    H.refreshKeyTooltip()
+end
+
+local function beginCarry(from)
+    from.nativeAction=from.id and from.action or H.effectiveSpellAction(from.action)
+    pcall(pickUp,from.nativeAction)
+    trackCarry(from)
+end
+
+local function placedActionMatches(action,slot)
+    local placed=H.slotAssignment(slot)
+    if not placed then return false end
+    if placed.kind==action.kind and placed.id==action.id then return true end
+    -- Some mount cursors place the summon spell rather than the journal ID.
+    return action.kind=="mount" and placed.kind=="spell" and placed.id==select(4,H.collectionInfo("mount",action.id))
+end
+
+function H.dropOnBlizzardButton(button)
+    local from=drag
+    if not from or not from.cursor or nativeDropInProgress or InCombatLockdown() or not button:IsVisible()
+        or not H.sameCursorPayload(from.cursor,H.cursorPayload()) or (from.id and not currentSource(from)) then return end
+    if justDropped and justDropped.button==button and justDropped.carry==from then return end
+    local slot=button.action
+    if not H.public(slot) or type(slot)~="number" or slot<1 then return end
+    if from.slot==slot then H.cancelAbilityDrag(); return end
+
+    local expected=from.nativeAction or from.action
+    local previous=H.slotAssignment(slot)
+    local wasOccupied=C_ActionBar.HasAction(slot)
+    local alreadyMatched=placedActionMatches(expected,slot)
+    local nativePickup
+    -- Wait for Blizzard's own handler to accept the drop before vacating the
+    -- source. Its cursor events may fire inside the call, including on swaps.
+    nativeDropInProgress=true
+    local function place()
+        if from.slot then
+            -- A mirrored ChocolateBars key represents the live Blizzard slot.
+            -- Move its actual contents, keeping its native keybindings intact.
+            ClearCursor()
+            PickupAction(from.slot)
+            nativePickup=H.cursorPayload()
+            if C_ActionBar.HasAction(from.slot) or not nativePickup then return false end
+        end
+        local held=H.cursorPayload()
+        button:OnReceiveDrag()
+        return placedActionMatches(expected,slot) and (not alreadyMatched or not H.sameCursorPayload(held,H.cursorPayload()))
+    end
+    local ran,placed=pcall(place)
+    if not ran or not placed then
+        if from.slot then
+            if not C_ActionBar.HasAction(from.slot) and H.sameCursorPayload(nativePickup,H.cursorPayload()) then
+                pcall(PlaceAction,from.slot)
+            end
+            endCarry(true)
+        elseif not H.sameCursorPayload(from.cursor,H.cursorPayload()) then
+            endCarry(true)
+        end
+        nativeDropInProgress=nil
+        H.feedback("WoW could not confirm the drop onto that action slot.",false)
+        return
+    end
+    local displaced=H.cursorPayload()
+    -- The player now owns the destination, even if it previously backed
+    -- the same held spell. Cleanup must not remove their placement.
+    local owned=H.heldSlotOwnership()
+    local previousOwner=owned[slot]
+    owned[slot]=nil
+    if from.slot then owned[from.slot]=false end
+    endCarry(true)
+    if from.id and not from.slot then
+        local value=H.vacatedCellValue(from.records[from.id],from.layer,from.stance)
+        local ok,why=H.assignAbility(from.id,from.layer,value,from.stance)
+        if not ok then
+            -- The source edit rolled back. Undo the native placement as well,
+            -- but only while the destination and cursor still belong to us.
+            local cursor=H.cursorPayload()
+            if placedActionMatches(expected,slot) and (H.sameCursorPayload(displaced,cursor) or (not displaced and not cursor)) then
+                local restored
+                if wasOccupied and displaced then
+                    restored=pcall(PlaceAction,slot) and previous and placedActionMatches(previous,slot)
+                elseif not wasOccupied and not displaced then
+                    restored=pcall(PickupAction,slot) and not C_ActionBar.HasAction(slot)
+                end
+                if restored then
+                    owned[slot]=previousOwner
+                    if GetCursorInfo() then ClearCursor() end
+                end
+            end
+            nativeDropInProgress=nil
+            H.feedback(why,false)
+            H.resetArrangeTimeout()
+            H.refreshDropTargets()
+            return
+        end
+    end
+    nativeDropInProgress=nil
+    if previous and GetCursorInfo() then
+        -- Keep Blizzard's actual displaced cursor, including opaque slot tokens.
+        trackCarry({action=previous})
+        local completed={button=button,carry=drag}
+        justDropped=completed
+        C_Timer.After(0,function() if justDropped==completed then justDropped=nil end end)
+    end
+    H.refreshEditor()
 end
 
 function H.carryDisplacedAbility(action)
@@ -228,8 +367,11 @@ function H.finishAbilityDrag()
     -- OnReceiveDrag can arrive first. Only act on the topmost target once.
     C_Timer.After(0,function()
         if drag~=released then return end
-        local tile=targets[GetMouseFoci()[1]]
-        if tile then H.dropAbilityOn(tile,layer) end
+        local frame=GetMouseFoci()[1]
+        if targets[frame] then H.dropAbilityOn(targets[frame],layer); return end
+        for button,target in pairs(nativeTargets) do
+            if frame==target and target:IsVisible() then H.dropOnBlizzardButton(button); return end
+        end
     end)
 end
 

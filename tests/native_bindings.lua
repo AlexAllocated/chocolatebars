@@ -101,7 +101,7 @@ assert(H.setMovement("WD","TOGGLEAUTORUN") and H.apply()); glyph("WD","TOGGLEAUT
 env.bindingSet=2
 env.slots[9]={kind="spell",id=812}; env.pick(9,{"action",9})
 press(tile("WD").dropTarget,"OnReceiveDrag")
-assert(env.slots[9].id==812 and not env.cursor and not H.record("WD").move)
+assert(not env.slots[9] and not env.cursor and not H.record("WD").move)
 assert(exact("F8",nil) and exact("Z","TOGGLESHEATH") and env.savedBindings[2] and env.savedBindings[1].TOGGLESHEATH[2]=="F8")
 remove("WD",1); assert(not tile("WD").displayBinding)
 assert(H.setMovement("K7","FOLLOWTARGET") and H.apply())

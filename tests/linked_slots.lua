@@ -42,6 +42,10 @@ local function editorKey(id)
 end
 linked(editorKey("1"),1)
 one.scripts.OnEnter(one); assert(GameTooltip.tooltipAction==1)
+env.cursor={"item",117}; env.event("CURSOR_CHANGED"); GameTooltip.tooltipAction=nil
+one.dropTarget.scripts.OnEnter(one.dropTarget)
+assert(GameTooltip:GetOwner()==one.dropTarget and GameTooltip.tooltipAction==1 and env.cursor[2]==117)
+one.dropTarget.scripts.OnLeave(one.dropTarget); ClearCursor(); env.event("CURSOR_CHANGED")
 env.currentSlot=1; env.event("ACTIONBAR_UPDATE_STATE")
 assert(one.currentSpellBorder.alpha==1)
 env.combat=true; page=2; env.event("ACTIONBAR_PAGE_CHANGED")

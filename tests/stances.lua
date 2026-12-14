@@ -38,6 +38,11 @@ end
 C_Spell.PickupSpell=function(id) env.cursor={"spell",0,0,id} end
 local function drop(b,id,displaced)
     env.cursor={"spell",0,0,id}; env.event("CURSOR_CHANGED")
+    if displaced and b==tile("F").dropTarget then
+        GameTooltip.tooltipSpell=nil; press(b,"OnEnter")
+        assert(GameTooltip.tooltipSpell==displaced and env.cursor[4]==id)
+        press(b,"OnLeave")
+    end
     press(b,"OnReceiveDrag")
     if displaced then
         assert(env.cursor and env.cursor[4]==displaced)
@@ -47,7 +52,7 @@ local function drop(b,id,displaced)
 end
 drop(tile("F").dropTarget,810); assert(H.record("F")[1].id==810)
 form(1); assert(tile("F").displayAction.id==810)
-drop(tile("F").dropTarget,812)
+drop(tile("F").dropTarget,812,810)
 assert(not H.isDraggingAbility())
 -- Replacing an explicit override still hands it back, even when the explicit
 -- spell on the destination happens to match its Default Base spell.
@@ -71,13 +76,18 @@ menu(E.stanceChoice,"Cat Form")
 assert(E.mappingTitle:GetText()=="Cat Form")
 assert(E.selectedAction.id==810 and E.dropHint:GetText()=="Uses default Base")
 H.openMappingPicker(); press(E.mappingRows[2])
-assert(H.record("F").stances[cat].id==812 and not env.cursor and not H.isDraggingAbility())
--- A carried explicit override also finishes placement on an inherited key.
+assert(H.record("F").stances[cat].id==812 and env.cursor[4]==810)
+env.event("GLOBAL_MOUSE_DOWN","RightButton")
+assert(not env.cursor and not H.isDraggingAbility() and H.record("F")[1].id==810)
+-- Continue a swap through another inherited key, then place the Base spell
+-- on a third key in Bear Form without changing what Default Base casts.
 assert(H.assignAbility("H",1,{kind="spell",id=821},0))
 env.cursor={"spell",0,0,810}; env.event("CURSOR_CHANGED"); press(E.drop,"OnReceiveDrag")
 assert(env.cursor and env.cursor[4]==812)
 press(tile("H").dropTarget)
 assert(H.record("H").stances[bear].id==812 and H.record("H")[1].id==821)
+assert(env.cursor[4]==821); press(tile("U").dropTarget)
+assert(H.record("U").stances[bear].id==821 and not H.record("U")[1])
 assert(not env.cursor and not H.isDraggingAbility())
 menu(E.more,"Remove stance override")
 assert(H.record("F").stances[cat]==nil and E.selectedAction.id==810 and E.dropHint:GetText()=="Uses default Base")
@@ -86,6 +96,18 @@ form(2); assert(tile("F").displayAction.id==810 and reported[810] and not report
 menu(E.more,"Leave empty in this stance")
 assert(H.record("F").stances[cat]==false and not tile("F").displayAction and not E.selectedAction)
 assert(E.dropHint:GetText()=="Empty in this stance")
+-- An explicitly empty stance key has nothing to hand back. Remove that
+-- override, then drag from a Blizzard slot onto the inherited spell.
+env.slots[12]={kind="spell",id=823}
+PickupAction(12); press(E.drop,"OnReceiveDrag")
+assert(not env.cursor and not env.slots[12] and H.record("F").stances[cat].id==823)
+menu(E.more,"Remove stance override")
+env.slots[12]={kind="spell",id=824}
+PickupAction(12); press(E.drop,"OnReceiveDrag")
+assert(env.cursor[4]==810 and not env.slots[12] and H.record("F").stances[cat].id==824)
+env.event("GLOBAL_MOUSE_DOWN","RightButton")
+assert(not env.cursor and H.record("F")[1].id==810 and H.record("F").stances[bear].id==812)
+menu(E.more,"Leave empty in this stance")
 local account,character=CopyTable(H.db),CopyTable(H.char)
 H.openDB(account,character); assert(H.apply() and not tile("F").displayAction)
 menu(E.more,"Remove stance override"); assert(tile("F").displayAction.id==810)
@@ -104,7 +126,7 @@ assert(H.assignAbility("J",1,{kind="spell",id=811},0))
 assert(H.assignAbility("J",1,{kind="spell",id=812},bear))
 assert(H.assignAbility("L",1,{kind="spell",id=821},0))
 press(tile("J").dropTarget,"OnDragStart"); assert(H.dropAbilityOn(tile("L")))
-assert(E.notice:find("Moved",1,true) and not env.cursor and not H.isDraggingAbility())
+assert(env.cursor[4]==821 and H.isDraggingAbility()); H.cancelAbilityDrag()
 assert(tile("J").displayAction.id==811 and H.record("J").stances[bear]==nil)
 assert(tile("L").displayAction.id==812 and H.record("L")[1].id==821)
 form(2); assert(tile("L").displayAction.id==821 and tile("J").displayAction.id==811)
@@ -113,7 +135,7 @@ press(tile("L").dropTarget,"OnDragStart"); assert(H.dropAbilityOn(tile("J")))
 assert(tile("L").displayAction.id==821 and H.record("L").stances[bear]==nil and tile("J").displayAction.id==812)
 assert(env.cursor[4]==810 and H.displacedAbility(H.cursorPayload()).id==810)
 -- Put the replaced override on the now-inherited source only when the player chooses it.
-press(tile("L").dropTarget); assert(not env.cursor and not H.isDraggingAbility())
+press(tile("L").dropTarget); assert(env.cursor[4]==821); H.cancelAbilityDrag()
 assert(H.record("L").stances[bear].id==810 and H.record("L")[1].id==821)
 local source=tile("F")
 press(source.dropTarget,"OnDragStart")
@@ -124,7 +146,7 @@ assert(E.notice:find("Moved",1,true))
 -- Dragging an inherited spell away still empties only the source stance.
 assert(H.assignAbility("I",1,{kind="spell",id=821},0))
 press(tile("F").dropTarget,"OnDragStart"); assert(H.dropAbilityOn(tile("I")))
-assert(H.record("I")[1].id==821 and E.notice:find("Moved",1,true) and not env.cursor)
+assert(H.record("I")[1].id==821 and env.cursor[4]==821); H.cancelAbilityDrag()
 assert(not tile("F").displayAction and tile("I").displayAction.id==820 and H.record("F")[1].id==820)
 menu(E.more,"Remove stance override"); assert(tile("F").displayAction.id==820)
 form(2); assert(tile("F").displayAction.id==820 and not tile("G").displayAction)

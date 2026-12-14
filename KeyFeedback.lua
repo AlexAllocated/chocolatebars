@@ -53,7 +53,6 @@ end
 local function releaseMouse(surface,button)
     if clicked[button]~=surface then return end
     clicked[button]=nil
-    if button=="LeftButton" then H.focusBarClick(nil) end
     refreshPress(surface.pressTile)
     observer:SetShown(activeView~=nil or next(clicked)~=nil)
 end
@@ -62,10 +61,6 @@ local function pressMouse(surface,button)
     if clicked[button] then releaseMouse(clicked[button],button) end
     clicked[button]=surface
     refreshPress(surface.pressTile)
-    if button=="LeftButton" then
-        local view=surface==surface.pressTile and surface.widget or nil
-        H.focusBarClick(view)
-    end
     observer:Show()
 end
 

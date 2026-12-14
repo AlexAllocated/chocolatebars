@@ -97,4 +97,36 @@ H.setKeyDepressed(empty,false); assert(not shows("Key held down"))
 GameTooltip:SetOwner(UIParent,"ANCHOR_NONE"); initial=builds
 H.refreshRange(); H.refreshCombatFeedback()
 assert(GameTooltip:GetOwner()==UIParent and builds==initial)
-print("Verified live key tooltip indicators, overlapping marks, item counts, cooldown expiry, secret values and tooltip ownership.")
+-- Hovering with a payload always describes the destination, including while
+-- the same key changes layer and when a swap leaves a new action on the cursor.
+local target=key.dropTarget
+local function hoverTarget(button)
+    button.scripts.OnEnter(button)
+    assert(GameTooltip:IsShown() and GameTooltip:GetOwner()==button)
+end
+local function resetTooltipIDs()
+    GameTooltip.tooltipSpell,GameTooltip.tooltipItem=nil,nil
+end
+env.cursor={"item",117}; env.event("CURSOR_CHANGED")
+resetTooltipIDs(); hoverTarget(target)
+assert(GameTooltip.tooltipSpell==810 and not GameTooltip.tooltipItem and shows("Drop onto 3 (Base)"))
+env.mods=2; env.event("MODIFIER_STATE_CHANGED")
+assert(GameTooltip.tooltipItem==71 and shows("Drop onto 3 (Ctrl)") and env.cursor[2]==117)
+hoverTarget(empty.dropTarget)
+assert(GameTooltip:GetText()=="Empty" and shows("Drop onto T"))
+empty.dropTarget.scripts.OnLeave(empty.dropTarget); ClearCursor(); env.event("CURSOR_CHANGED")
+env.mods=0; env.event("MODIFIER_STATE_CHANGED")
+C_Spell.PickupSpell=function(id) env.cursor={"spell",0,0,id} end
+C_Item.PickupItem=function(id) env.cursor={"item",id} end
+assert(H.assignAbility("F",1,{kind="item",id=117})); H.setArranging(true)
+local source=H.hudAnchor("F",1).dropTarget
+source.scripts.OnDragStart(source); assert(H.isDraggingAbility())
+resetTooltipIDs(); hoverTarget(target)
+assert(GameTooltip.tooltipSpell==810 and not GameTooltip.tooltipItem and env.cursor[2]==117)
+target.scripts.OnReceiveDrag(target)
+assert(GameTooltip:GetOwner()==target and GameTooltip:IsShown() and GameTooltip.tooltipItem==117)
+assert(H.isDraggingAbility() and env.cursor[4]==810 and H.record("3")[1].id==117)
+hoverTarget(empty.dropTarget); assert(GameTooltip:GetText()=="Empty")
+H.cancelAbilityDrag(); assert(not env.cursor and not shows("Drop onto T"))
+empty.dropTarget.scripts.OnLeave(empty.dropTarget); assert(not GameTooltip:IsShown())
+print("Verified live key tooltip indicators, overlapping marks, item counts, cooldown expiry, secret values, tooltip ownership and destination mappings during drags.")

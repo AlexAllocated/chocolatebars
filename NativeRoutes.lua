@@ -121,6 +121,14 @@ local function removeOwnedSlot(slot)
     if ok and kind and C_ActionBar.HasAction(slot) then ClearCursor() end
 end
 
+function H.heldSlotOwnership()
+    H.char.holdSlots=H.char.holdSlots or {}
+    local scopes=H.char.holdSlots
+    local scope=H.nativeSlotScope()
+    scopes[scope]=scopes[scope] or {}
+    return scopes[scope]
+end
+
 function H.prepareNativeSlots(plan,layout,records)
     wipe(heldSpells)
     for _,b in ipairs(plan) do
@@ -135,28 +143,33 @@ function H.prepareNativeSlots(plan,layout,records)
             for _,a in pairs(r.stances or {}) do collectHeld(a) end
         end
     end
-    H.char.holdSlots=H.char.holdSlots or {}
-    local scopes=H.char.holdSlots
-    local scope=H.nativeSlotScope()
-    scopes[scope]=scopes[scope] or {}
-    local owned=scopes[scope]
+    local owned=H.heldSlotOwnership()
     wipe(bySpell)
     H.awaitingCursor=false
-    if not next(heldSpells) and not next(owned) then return end
+    -- False reserves a slot a player emptied in a cross-bar move. Release
+    -- that reservation when the player puts something there again.
+    local needsSlots=next(heldSpells)
+    for slot,id in pairs(owned) do
+        if id then needsSlots=true
+        elseif C_ActionBar.HasAction(slot) then owned[slot]=nil end
+    end
+    if not needsSlots then return end
     collectSlots()
     if GetCursorInfo() then H.awaitingCursor=true; return end
     for slot,id in pairs(owned) do
-        if not exact(slot,id) then owned[slot]=nil
-        elseif not heldSpells[id] and PickupAction then
-            if removeOwnedSlot(slot) then owned[slot]=nil end
-            if GetCursorInfo() then return end
+        if id then
+            if not exact(slot,id) then owned[slot]=nil
+            elseif not heldSpells[id] and PickupAction then
+                if removeOwnedSlot(slot) then owned[slot]=nil end
+                if GetCursorInfo() then return end
+            end
         end
     end
     for id in pairs(heldSpells) do
         if not bySpell[id] and C_Spell.PickupSpell and PlaceAction then
             for _,entry in ipairs(slots) do
                 local click="CLICK "..slotRoutes[entry.command].name..":LeftButton"
-                if not C_ActionBar.HasAction(entry.slot) and not GetBindingKey(entry.command) and not GetBindingKey(click) then
+                if owned[entry.slot]~=false and not C_ActionBar.HasAction(entry.slot) and not GetBindingKey(entry.command) and not GetBindingKey(click) then
                     local picked=pcall(C_Spell.PickupSpell,id)
                     local kind,_,_,cursorID=GetCursorInfo()
                     if picked and kind=="spell" and (not cursorID or cursorID==id) and not C_ActionBar.HasAction(entry.slot) then

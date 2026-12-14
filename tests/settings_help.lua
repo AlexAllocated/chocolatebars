@@ -66,7 +66,9 @@ do
     leave(key.dropTarget); ClearCursor(); env.event("CURSOR_CHANGED")
     local editorKey
     for _,b in ipairs(E.keys) do if b.key.id=="F" then editorKey=b; break end end
+    H.carryDisplacedAbility({kind="spell",id=812})
     assert(hover(editorKey):find("Rang 2",1,true))
+    H.cancelAbilityDrag()
     ranks[810]=nil; env.event("SPELL_TEXT_UPDATE"); assert(not GameTooltip.detail:find("Rang",1,true))
     leave(editorKey)
     GameTooltip.AddLine=addLine

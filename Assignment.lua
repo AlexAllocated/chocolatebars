@@ -50,7 +50,8 @@ end
 local function cursorAction(cursor)
     local collection=H.collectionAction(cursor.kind,cursor.id)
     if collection then return collection end
-    if cursor.kind=="action" then return H.slotAssignment(cursor.id) end
+    -- An action cursor identifies a slot, which may now hold a different
+    -- action after a swap. Resolve only a pickup with a known source below.
     if cursor.kind=="macro" then return macro(cursor.id) end
     if cursor.kind=="item" and positive(cursor.id) then return {kind="item",id=cursor.id} end
     if cursor.kind=="spell" then
@@ -229,7 +230,8 @@ function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance)
             if not linked then return nil,"This WoW action can be used from its slot but cannot be saved as a ChocolateBars mapping." end
         end
     end
-    local previous=kind=="swap" and H.savedCellValue(records[to],toLayer,toStance)
+    local sameCell=from==to and fromLayer==toLayer and fromStance==toStance
+    local previous=not sameCell and H.cellAction(records[to],toLayer,toStance)
     if previous then
         if InCombatLockdown() then return nil,"Swap abilities after combat." end
         if GetCursorInfo() or H.isDraggingAbility() then return nil,"Place or cancel the ability on your cursor first." end
@@ -331,7 +333,7 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
         return nil,"Place or cancel the ability on your cursor first."
     end
     local layout,_,records=H.current()
-    local previous=H.savedCellValue(records[control],layer,stance)
+    local previous=H.cellAction(records[control],layer,stance)
     local carryingReplacement=fromCursor and H.displacedAbility(H.cursorPayload())
     local ok,why=H.assignAbility(control,layer,action,stance)
     if not ok then return nil,why end
@@ -378,28 +380,42 @@ function H.receiveCursor(control,layer,stance)
     end
     local action,reason=cursorAction(cursor)
     local supported=cursor.kind=="action" or cursor.kind=="spell" or cursor.kind=="item" or cursor.kind=="macro" or H.collectionTypes[cursor.kind]
-    if not action and source and source.copy and supported then action=H.slotAssignment(source.slot) end
-    if not action and not (source and supported and not source.copy) then
-        return nil,reason or "This action cannot be copied. Choose a learned spell in the editor."
-    end
     if source and not source.copy then
-        local existing=H.slotAssignment(source.slot)
-        local occupied=C_ActionBar.HasAction(source.slot)
-        if occupied and not (action and existing and existing.kind==action.kind and existing.id==action.id) then
-            return nil,"The source slot changed. Return the carried action to your bar."
-        elseif not occupied then
-            -- Restore only the emptied slot that supplied this exact cursor payload.
-            if not PlaceAction then return nil,"Return the action to your bar and use Choose Mapping." end
+        if C_ActionBar.HasAction(source.slot) then
+            return nil,"The Blizzard source slot changed. Choose another destination."
+        end
+        if not supported then return nil,"This action cannot be mapped to a ChocolateBars key." end
+        if not action then
+            -- Some clients report just the emptied slot number. Temporarily
+            -- return its payload to that exact slot to read its real identity.
             PlaceAction(source.slot)
-            existing=H.slotAssignment(source.slot)
-            if GetCursorInfo() or not existing or (action and action.kind~=existing.kind) then
-                return nil,"Could not confirm the source action. Choose the spell from the editor."
+            if GetCursorInfo() then return nil,"Could not confirm the Blizzard source slot." end
+            action=H.slotAssignment(source.slot)
+            if not action then return nil,"This action cannot be mapped. It is back on the Blizzard bar." end
+            PickupAction(source.slot)
+            if C_ActionBar.HasAction(source.slot) or not GetCursorInfo() then
+                return nil,"WoW could not pick the action back up."
             end
-            action=existing
+        end
+    elseif not action and source and supported then
+        action=H.slotAssignment(source.slot)
+    end
+    if not action then return nil,reason or "This action cannot be mapped to a ChocolateBars key." end
+    local held=H.cursorPayload()
+    local owned,prior
+    if source and not source.copy then
+        owned=H.heldSlotOwnership()
+        prior=owned[source.slot]
+        owned[source.slot]=false
+    end
+    local ok,notice=H.placeAbility(control,layer,action,stance,true)
+    if not ok and owned then
+        owned[source.slot]=prior
+        if not C_ActionBar.HasAction(source.slot) and H.sameCursorPayload(held,H.cursorPayload()) then
+            PlaceAction(source.slot)
         end
     end
-    if not action then return nil,"This action cannot be copied." end
-    return H.placeAbility(control,layer,action,stance,true)
+    return ok,notice
 end
 
 function H.forEachLearnedSpell(visit)

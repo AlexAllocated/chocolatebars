@@ -3,10 +3,11 @@ local H={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
+-- A legacy account with an explicit idle opacity keeps its fade when upgraded.
 HandCasterDB={layout="left",inactive=.35,wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local cues=H.db.inactiveCues
-assert(not cues.matte and cues.foil and not cues.print and cues.fade and not cues.outline)
+assert(not cues.matte and cues.foil and not cues.print and cues.fade and not cues.outline and not cues.glow)
 assert(H.db.inactive==.35 and H.live.inactive==.35)
 local group=H.viewSettings("left")
 local function view(bar)
@@ -14,6 +15,7 @@ local function view(bar)
 end
 local function checkSingle(v,layer)
     assert(v.displayLayer==layer and v.activeCaption and not v.barOutline:IsShown())
+    assert(not v.barGlow or not v.barGlow:IsShown())
     assert(not v.foilTab:IsShown() and not v.printMark:IsShown() and not v.underline:IsShown())
     assert(not v.matte and v.shell:GetAlpha()==1 and v.tiles[1].face:GetAlpha()==1)
     assert(v.root:GetAlpha()==H.db.hudOpacity*v.settings.opacity)
@@ -50,16 +52,34 @@ assert(math.abs(shift.tiles[1].face:GetEffectiveAlpha()-.45*.35)<.00001)
 assert(matteSlider and not matteSlider:IsEnabled() and matteSlider.value==.67)
 assert(slider and slider:IsEnabled() and slider.value==.35)
 -- Every slider sits between its own toggle and the next cue.
-local ordered={E.inactiveCues.fade,slider,E.inactiveCues.matte,matteSlider,E.inactiveCues.foil,E.inactiveCues.print,E.inactiveCues.outline}
+local ordered={E.inactiveCues.fade,slider,E.inactiveCues.matte,matteSlider,E.inactiveCues.foil,E.inactiveCues.print,E.inactiveCues.outline,E.inactiveCues.glow}
 for i=2,#ordered do
     local previous,current=ordered[i-1],ordered[i]
     assert(-previous.point[3]+previous:GetHeight()<=-current.point[3],"Activity cues overlap or appear out of order")
 end
+assert(-E.inactiveCues.glow.point[3]+E.inactiveCues.glow:GetHeight()<=E.globalPages.cues:GetHeight())
 local function check(v,active,peeling)
     local matte=cues.matte and not active and not peeling
     local alpha=(cues.fade and not active and not peeling) and H.db.inactive or 1
     assert(v.activeCaption==active and v.matte==matte)
     assert(v.barOutline:IsShown()==(cues.outline and active and not peeling))
+    local glow=cues.glow and active and not peeling
+    assert((v.barGlow and v.barGlow:IsShown() or false)==glow)
+    if v.barGlow then assert(v.barGlow.animationGroup:IsPlaying()==glow) end
+    if glow then
+        local group=v.barGlow.animationGroup
+        local dim,bright=unpack(group.animations)
+        assert(group.looping=="REPEAT" and dim.from==bright.to and dim.to==bright.from)
+        assert(dim.from>dim.to and dim.to>=.80 and dim.from-dim.to<=.12, "Layer glow should stay bright throughout its cycle")
+        assert(dim.duration>=1 and bright.duration>=1)
+        assert(dim.smoothing=="IN_OUT" and bright.smoothing=="IN_OUT")
+        for _,light in ipairs(v.barGlow.lights) do
+            if light:IsShown() then
+                assert(light:GetWidth()>0 and light:GetHeight()>0 and light.tex:match("BarGlow$"))
+                for i=1,3 do assert(light.tint[i]==H.ui.paletteFor(v.deck).hudAccent[i]) end
+            end
+        end
+    end
     if v.barOutline:IsShown() then
         local accent=H.ui.paletteFor(v.deck).hudAccent
         for _,stroke in ipairs(v.barOutline.strokes) do
@@ -145,8 +165,9 @@ click(E.inactiveCues.fade); assert(H.db.inactive==.6)
 env.combat=true
 local shiftKey=shift.tiles[1]
 env.downKeys.LeftButton=true
-shiftKey.scripts.OnMouseDown(shiftKey,"LeftButton"); check(base,false,false); check(shift,true,false)
-H.refreshHUD(true); check(base,false,false); check(shift,true,false)
+shiftKey.scripts.OnMouseDown(shiftKey,"LeftButton"); check(base,true,false); check(shift,false,false)
+H.refreshHUD(true); check(base,true,false); check(shift,false,false)
+assert(shiftKey.depressed)
 assert(target==env.overrides.F.target and H.layerNow()==1 and not H.pending)
 H.setHUDPeeling(true); hudSlider:SetValue(.4); check(base,true,true); check(shift,false,true)
 shiftKey.scripts.OnMouseUp(shiftKey,"LeftButton"); env.downKeys.LeftButton=false
@@ -197,10 +218,16 @@ assert(fresh.hudOpacity==1 and H.openDB({hudOpacity="invalid"},{}).hudOpacity==1
 assert(H.openDB({hudOpacity=2},{}).hudOpacity==1 and H.openDB({hudOpacity=-1},{}).hudOpacity==0)
 assert(H.openDB({matteIntensity=2},{}).matteIntensity==1 and H.openDB({matteIntensity=-1},{}).matteIntensity==0)
 assert(H.openDB({matteIntensity="invalid"},{}).matteIntensity==.67)
-assert(fresh.matteIntensity==.67 and fresh.inactive==.8 and fresh.inactiveCues.fade and fresh.inactiveCues.foil)
-assert(not fresh.inactiveCues.matte and not fresh.inactiveCues.print and not fresh.inactiveCues.outline)
+assert(fresh.matteIntensity==.67 and fresh.inactive==.8 and fresh.inactiveCues.glow and fresh.inactiveCues.foil)
+assert(not fresh.inactiveCues.matte and not fresh.inactiveCues.print and not fresh.inactiveCues.outline and not fresh.inactiveCues.fade)
 local optedOut=H.openDB({inactiveCues={matte=true,foil=false,fade=false}},{}).inactiveCues
-assert(optedOut.matte and not optedOut.foil and not optedOut.fade)
+assert(optedOut.matte and not optedOut.foil and not optedOut.fade and not optedOut.glow)
+local previous=H.openDB({inactiveCues={fade=true,foil=true,matte=false,print=false,outline=false}},{}).inactiveCues
+assert(previous.fade and previous.foil and not previous.glow)
+local explicit=H.openDB({inactiveCues={fade=false,foil=false,glow=false,outline=true}},{}).inactiveCues
+assert(explicit.outline and not explicit.fade and not explicit.foil and not explicit.glow)
+local partial=H.openDB({inactiveCues={glow=true}},{}).inactiveCues
+assert(partial.foil and partial.glow and not partial.fade)
 local repaired=H.openDB({inactiveCues={matte="invalid",print=false}},{}).inactiveCues
 assert(not repaired.matte and repaired.foil and not repaired.print and repaired.fade)
 -- Exercise the rendered position across joins and reverse before arriving.
@@ -212,6 +239,9 @@ local third=H.addWidget("left"); H.toggleWidgetLayer(group,third,3)
 assert(H.apply())
 base,shift=view(group.widgets[1]),view(second)
 local ctrl=view(third)
+assert(H.live.inactive==1 and not H.live.matte)
+assert(base.foilTab:IsShown() and base.barGlow:IsShown() and not shift.foilTab:IsShown())
+assert((not shift.barGlow or not shift.barGlow:IsShown()) and shift.tiles[1].face:GetAlpha()==1)
 local shiftPos,ctrlPos=H.viewPosition(shift),H.viewPosition(ctrl)
 shiftPos.dockTo,shiftPos.dockSide=base.settings.id,1
 ctrlPos.dockTo,ctrlPos.dockSide=second.id,1
@@ -232,13 +262,12 @@ local function advance(v,dt)
 end
 hold(0); H.refreshHUD(true); assertPoint(base,60,140)
 env.combat=true
--- Clicking a snapped segment starts the same slide as a modifier.
+-- A click on a snapped neighbor leaves the foil on the held modifier.
 local key=shift.tiles[1]
-env.downKeys.LeftButton=true; key.scripts.OnMouseDown(key,"LeftButton"); assertPoint(shift,60,140)
-advance(shift,.25); assertPoint(shift,300,125)
+env.downKeys.LeftButton=true; key.scripts.OnMouseDown(key,"LeftButton"); assertPoint(base,60,140)
+assert(key.depressed and not shift.foilStop.scripts.OnUpdate and not base.foilStop.scripts.OnUpdate)
 key.scripts.OnMouseUp(key,"LeftButton"); env.downKeys.LeftButton=false
-assertPoint(base,300,125)
-advance(base,.25); assertPoint(base,60,140)
+assertPoint(base,60,140)
 hold(1); assertPoint(shift,60,140)
 advance(shift,.08); local x,y=xy(shift); assert(x>60 and x<300 and y<140 and y>125)
 H.refreshHUD(true); assertPoint(shift,x,y)
@@ -254,57 +283,196 @@ hold(2); advance(ctrl,.04)
 ctrlPos.dockTo=nil; H.positionBars(); advance(ctrl,.01)
 assertPoint(ctrl,540,140); assert(not ctrl.foilStop.scripts.OnUpdate)
 hold(0); assertPoint(base,60,140); assert(not base.foilStop.scripts.OnUpdate)
+-- With only the foil enabled, turning it off should stop the slide entirely.
+H.db.inactiveCues.glow=false; H.refreshInactiveCues()
 hold(1); advance(shift,.04)
 H.db.inactiveCues.foil=false; H.refreshInactiveCues()
 assert(not shift.foilStop.scripts.OnUpdate and not shift.foilTab:IsShown())
 H.db.inactiveCues.foil=true; H.refreshInactiveCues(); assertPoint(shift,300,125)
 hold(0); advance(base,.04); H.hideHUD(); assert(not base.foilStop.scripts.OnUpdate)
 print("Verified continuous foil travel, rapid reversals and multi-segment jumps, combat-safe movement, detached bars and peel interruption.")
--- The outline stays on its own side of each staggered join. Reusing a view
--- for a rectangular refill must also clear its old keyboard steps.
-local function outlineSides(bar,y)
-    local sides={}
-    for _,stroke in ipairs(bar.barOutline.strokes) do
-        local ink=stroke.ink
-        if ink:IsShown() and ink:GetHeight()>ink:GetWidth() then
-            local left,top=ink.point[4],-ink.point[5]
-            if top<y*bar.units and top+ink:GetHeight()>y*bar.units then
-                sides[#sides+1]=(left+ink:GetWidth()/2)/bar.units
+-- Compare the actual outline and halo textures in screen coordinates. Include
+-- each row's height and both sides so each staggered row follows the slide.
+local function screenEdges(v,glow)
+    local edges={}
+    local function add(x,y,h)
+        edges[#edges+1]={v.deck.left+x,v.deck.top-y,v.deck.top-y-h}
+    end
+    if glow then
+        for _,light in ipairs(v.barGlow.lights) do
+            local uv=light.texCoord
+            if light:IsShown() and math.abs(uv[1]-uv[2])>.5 and math.abs(uv[3]-uv[4])<.05 then
+                add(light.point[4]+(uv[1]>uv[2] and light:GetWidth() or 0),-light.point[5],light:GetHeight())
+            end
+        end
+    else
+        for _,stroke in ipairs(v.barOutline.strokes) do
+            local ink=stroke.ink
+            if ink:IsShown() and ink:GetWidth()==1.7 and ink:GetHeight()>1.7 then
+                add(ink.point[4]+.85,-ink.point[5]+.85,ink:GetHeight()-1.7)
             end
         end
     end
-    table.sort(sides); assert(#sides==2)
-    return sides[1],sides[2]
+    table.sort(edges,function(a,b) return a[2]>b[2] or (a[2]==b[2] and a[1]<b[1]) end)
+    assert(#edges==2*(v.layout.rows and #v.layout.rows or 1))
+    return edges
 end
+local function captureEdges(v)
+    return {
+        [false]=v.barOutline:IsShown() and screenEdges(v,false),
+        [true]=v.barGlow and v.barGlow:IsShown() and screenEdges(v,true),
+    }
+end
+local function expectEdges(v,start,finish,remaining)
+    for _,glow in ipairs({false,true}) do
+        if (glow and H.live.barGlow) or (not glow and H.live.barOutline) then
+            local actual=screenEdges(v,glow)
+            for i,edge in ipairs(actual) do
+                for j,value in ipairs(edge) do
+                    local expected=finish[glow][i][j]+(start[glow][i][j]-finish[glow][i][j])*remaining
+                    assert(math.abs(value-expected)<.00001,"Rendered perimeter left its slide path")
+                end
+            end
+        end
+    end
+end
+H.db.inactiveCues.outline,H.db.inactiveCues.glow=true,true
+H.db.wrapSide="both"; shiftPos.dockTo=group.widgets[1].id; ctrlPos.dockTo=second.id
+env.mods=0; assert(H.apply())
+for i,v in ipairs({base,shift,ctrl}) do
+    v.deck.left=30+(i-1)*v.units*v.layout.dockPitch; v.deck.top=200
+end
+local a=captureEdges(base)
+hold(1); advance(shift,.2); local b=captureEdges(shift)
+hold(2); advance(ctrl,.2); local c=captureEdges(ctrl)
+for _,glow in ipairs({false,true}) do
+    for i,edge in ipairs(a[glow]) do
+        local nextEdge=b[glow][i]
+        assert(math.abs(edge[1]+base.layout.dockPitch*base.units-nextEdge[1])<.00001)
+        assert(edge[2]==nextEdge[2] and edge[3]==nextEdge[3])
+    end
+end
+hold(0); advance(base,.2)
+env.combat=true
+hold(1); expectEdges(shift,a,b,1); advance(shift,.1)
+expectEdges(shift,a,b,.25); assertPoint(shift,240,128.75)
+local mid=captureEdges(shift)
+H.refreshHUD(true); expectEdges(shift,mid,mid,0)
+hold(0); expectEdges(base,mid,a,1); advance(base,.06)
+expectEdges(base,mid,a,.49); mid=captureEdges(base)
+hold(2); expectEdges(ctrl,mid,c,1); advance(ctrl,.2); expectEdges(ctrl,mid,c,0)
+assert(not ctrl.travelBands and not ctrl.foilStop.scripts.OnUpdate)
+env.combat=false
+-- The same driver works with only one perimeter cue and no foil tab.
+H.db.inactiveCues.foil=false
+for _,glow in ipairs({false,true}) do
+    H.db.inactiveCues.outline,H.db.inactiveCues.glow=not glow,glow
+    H.refreshInactiveCues()
+    hold(0); if base.foilStop.scripts.OnUpdate then advance(base,.2) end
+    local key=shift.tiles[1]
+    env.downKeys.LeftButton=true
+    key.scripts.OnMouseDown(key,"LeftButton")
+    assert(key.depressed and base.activeCaption and not shift.activeCaption)
+    assert(not base.foilStop.scripts.OnUpdate and not shift.foilStop.scripts.OnUpdate)
+    expectEdges(base,a,a,0)
+    hold(1); expectEdges(shift,a,b,1); advance(shift,.1)
+    expectEdges(shift,a,b,.25); assert(not shift.foilTab:IsShown())
+    mid=captureEdges(shift)
+    env.downKeys.LeftButton=false
+    key.scripts.OnMouseUp(key,"LeftButton")
+    assert(not key.depressed and shift.activeCaption)
+    expectEdges(shift,mid,mid,0)
+    hold(0); expectEdges(base,mid,a,1); advance(base,.2)
+    expectEdges(base,mid,a,0)
+end
+hold(2); advance(ctrl,.05); ctrlPos.dockTo=nil; H.positionBars(); advance(ctrl,.01)
+assert(not ctrl.travelBands and not ctrl.foilStop.scripts.OnUpdate)
+hold(0); assert(not base.foilStop.scripts.OnUpdate)
+hold(1); advance(shift,.04); H.setHUDPeeling(true)
+assert(not shift.travelBands and not shift.foilStop.scripts.OnUpdate and not shift.barGlow:IsShown())
+H.setHUDPeeling(false); assert(shift.barGlow:IsShown() and not shift.travelBands)
+print("Verified synchronized perimeter travel, wrapper transitions, modifier focus during clicks, foil-free slides, reversals, jumps and cancellation.")
+-- The end sleeves sit outside the moving perimeter. The title uses the
+-- first row's width, with the tools clear of its illuminated right edge.
 local function near(actual,expected) assert(math.abs(actual-expected)<.00001) end
+local function checkPerimeter(v)
+    if v.foilStop.scripts.OnUpdate then advance(v,.2) end
+    for _,glow in ipairs({false,true}) do
+        local edges=screenEdges(v,glow)
+        for i=1,#edges,2 do
+            local left,right,top,bottom=0,v.layout.width,0,v.layout.height
+            if v.layout.rows then
+                local row=v.layout.rows[(i+1)/2]
+                local first,last=row.first,row.last
+                local gutter=(1-first.w)/2
+                left,right=first.x-gutter,last.x+last.w+gutter
+                top,bottom=first.y-gutter,last.y+last.h+gutter
+            end
+            near(edges[i][1],v.deck.left+left*v.units)
+            near(edges[i+1][1],v.deck.left+right*v.units)
+            for side=i,i+1 do
+                near(edges[side][2],v.deck.top-top*v.units)
+                near(edges[side][3],v.deck.top-bottom*v.units)
+            end
+        end
+    end
+    if v.settingsButton:IsShown() and v.wrappedRight then
+        local lock,gear,candy=v.arrange,v.settingsButton,v.flavorButton
+        local outer=v.rightFlap.point[4]+v.rightFlap:GetWidth()
+        local boundary=screenEdges(v,false)[2][1]-v.deck.left
+        local finish=lock.point[4]+lock:GetWidth()/2
+        near(finish,outer-2)
+        for _,button in ipairs({lock,gear,candy}) do
+            if button~=lock then finish=finish+button.point[4] end
+            local start=finish-button:GetWidth()
+            assert(start>=boundary+5.99 or finish<=boundary-5.99)
+            if v.layout.rows then assert(start>=boundary+5.99) end
+            assert(button:GetWidth()>=15 and button.seal:GetWidth()<=button:GetWidth())
+            assert(button:GetFrameLevel()>v.barOutline:GetFrameLevel() and button:GetFrameLevel()>v.barGlow:GetFrameLevel())
+            finish=start
+        end
+    end
+end
 for _,device in ipairs(H.layoutOrder) do
     env.mods=0
-    assert(H.openDB({layout=device,barArtwork="wrapped",wrapSide="both",wrapperAnimations=false,inactiveCues={outline=true}},{}))
+    assert(H.openDB({layout=device,barArtwork="wrapped",wrapperAnimations=false,inactiveCues={outline=true,glow=true}},{}))
     group=H.viewSettings(device)
     second=H.addWidget(device); H.toggleWidgetLayer(group,second,2); assert(H.apply())
+    if device=="tartarus" then assert(H.setThumbMode("detached")) end
     base,shift=view(group.widgets[1]),view(second)
-    local pos=H.viewPosition(shift); pos.dockTo=base.settings.id; pos.dockSide=1
-    H.positionBars(); H.refreshHUD(true)
+    local function checkPair(snapped)
+        hold(0)
+        local pos=H.viewPosition(shift); pos.dockTo=snapped and base.settings.id or nil; pos.dockSide=1
+        H.positionBars(); H.refreshHUD(true)
+        base.deck.left,base.deck.top=45,180
+        shift.deck.left,shift.deck.top=45+(snapped and shift.layout.dockPitch or shift.layout.width+2)*shift.units,180
+        assert(base.arrange:IsShown()==not snapped and shift.arrange:IsShown())
+        checkPerimeter(base)
+        hold(1); checkPerimeter(shift)
+    end
+    for _,side in ipairs({"left","right","both"}) do
+        env.setWrapEnds(H,side); checkPair(false); checkPair(true)
+    end
+    H.db.titleBars="hidden"; assert(H.apply()); checkPair(true)
+    assert(base.paperHeader and not base.header:IsVisible())
+    H.db.titleBars="always"; assert(H.apply())
+    for _,mode in ipairs({"unwrapped","keycaps","outlined","actions"}) do
+        env.setArtwork(H,mode); checkPair(false); checkPair(true)
+    end
     if device=="tartarus" then
-        assert(base.barOutline:IsShown() and not view(group.thumb).barOutline:IsShown())
-        local left,right=outlineSides(base,2)
-        near(left,-H.samplerCuff); near(right,base.layout.width)
-        H.db.tartarusWheel=false; assert(H.apply())
-        local _,compactRight=outlineSides(base,2)
-        near(compactRight,base.layout.width); assert(compactRight<right)
-        hold(1); assert(shift.barOutline:IsShown() and not view(group.thumb).barOutline:IsShown())
-    else
-        for _,mode in ipairs({"wrapped","unwrapped","keycaps","outlined","actions"}) do
-            env.setArtwork(H,mode)
-            for _,row in ipairs(base.layout.rows) do
-                local midpoint=row.first.y+.5
-                hold(0); local _,right=outlineSides(base,midpoint)
-                hold(1); local left=outlineSides(shift,midpoint)
-                near(right,left+base.layout.dockPitch)
-                near(left,row.first.x-(1-row.first.w)/2)
-            end
+        env.setArtwork(H,"wrapped"); assert(H.setThumbMode("attached"))
+        local wide=shift.layout.width
+        for _,wheel in ipairs({false,true}) do
+            H.db.tartarusWheel=wheel; env.mods=0; assert(H.apply())
+            checkPair(true); assert(wheel==(shift.layout.width==wide))
+            local to=captureEdges(shift)
+            hold(0); advance(base,.2); local from=captureEdges(base)
+            hold(1); expectEdges(shift,from,to,1); advance(shift,.1); expectEdges(shift,from,to,.25)
+            advance(shift,.1); checkPerimeter(shift)
+            local thumb=view(group.thumb)
+            assert(not thumb.barOutline:IsShown() and not (thumb.barGlow and thumb.barGlow:IsShown()))
         end
     end
 end
-print("Verified active outline geometry for every keyboard, compact refills and snapped groups.")
-print("Verified all 32 independent layer cue combinations on snapped and separate bars, single-bar suppression, modifier routing, loose caps, saved settings and peels.")
+print("Verified the shared key-row contour for the outline and glow and the clearance around title controls on separate and snapped keyboards and refills.")
+print("Verified all 64 independent layer cue combinations on snapped and separate bars, single-bar suppression, modifier routing, loose caps, saved settings and peels.")

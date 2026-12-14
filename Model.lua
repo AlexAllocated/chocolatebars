@@ -38,11 +38,11 @@ local function migrateArtwork(account,previousLayout)
         end
     end
 end
-H.inactiveCueOrder={"fade","matte","foil","print","outline"}
+H.inactiveCueOrder={"fade","matte","foil","print","outline","glow"}
 function H.snapshotInactiveCues(live)
     local cues=H.db.inactiveCues
     live.matte,live.foil,live.printMark=cues.matte,cues.foil,cues.print
-    live.barOutline=cues.outline
+    live.barOutline,live.barGlow=cues.outline,cues.glow
     live.matteIntensity=H.db.matteIntensity
     H.ui.setMatteIntensity(live.matteIntensity)
     live.inactive=cues.fade and H.db.inactive or 1
@@ -79,12 +79,16 @@ function H.openDB(account, character)
     account.locked = nil -- Retire the old HUD header drag preference.
     local opacity=account.hudOpacity
     account.hudOpacity=type(opacity)=="number" and opacity==opacity and math.max(0,math.min(1,opacity)) or 1
+    -- Older saves used the inactive opacity before there were individual cue switches.
+    local legacyFade = account.inactiveCues == nil and type(account.inactive) == "number"
     if type(account.inactive) ~= "number" then account.inactive = 0.80 end
     local strength=account.matteIntensity
     account.matteIntensity=type(strength)=="number" and strength==strength and math.max(0,math.min(1,strength)) or .67
     local cues=tableAt(account,"inactiveCues")
+    local predatesGlow = cues.glow == nil and next(cues) ~= nil
+    local companionCue = (legacyFade or predatesGlow) and "fade" or "glow"
     for _,id in ipairs(H.inactiveCueOrder) do
-        if type(cues[id])~="boolean" then cues[id]=id=="fade" or id=="foil" end
+        if type(cues[id])~="boolean" then cues[id]=id=="foil" or id==companionCue end
     end
     for family in pairs(H.familyLayouts) do
         tableAt(tableAt(account,"inputs"),family)
@@ -257,8 +261,8 @@ function H.record(id)
     local _,_,records = H.current()
     return tableAt(records,id)
 end
--- A drop displaces only what is saved on the destination page. A missing
--- stance entry inherits Default Base for display and casting.
+-- A missing stance entry inherits Default Base. False explicitly leaves
+-- the stance key empty, even when Base has a mapping.
 function H.savedCellValue(record,layer,stance)
     if not record then return end
     if layer==1 and stance and stance~=0 then

@@ -1,10 +1,22 @@
 # ChocolateBars request checklist
 
-Updated December 12, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 13, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Moving abilities between Blizzard and ChocolateBars · version 1.3.9
+
+- [x] Drag abilities in either direction between the ChocolateBars HUD and visible Blizzard player action bars. A successful move vacates the source, and a displaced ability stays on the cursor for the next drop. Verified in the Lua drag tests.
+- [x] Replacing an inherited stance ability puts it on the cursor. Place it on another stance key or discard it with an off-bar right-click. Default Base and other forms keep their mappings.
+- [x] Show the destination key’s current mapping while carrying an ability or item over the HUD or Key mappings preview. The HUD includes spell ranks, inherited stance mappings and linked Blizzard slots. Verified in offline drag and tooltip tests.
+- [x] Let visible Blizzard action slots handle mouse hover during a drag from ChocolateBars, so their usual highlight follows the cursor. The drop target still handles placement once.
+- [x] The player confirmed the destination tooltips and Blizzard hover highlight look good in game. The client flavor was unspecified.
 
 ## Arrange auto-lock · version 1.3.8
 
 - [x] Relock all bars 30 seconds after the last edit so mouse casting resumes automatically. Keep Arrange open while placing an ability or dragging a bar. Verified offline for keyboard and Tartarus. Live client confirmation is pending.
+
+## Layer activity indicators · version 1.3.9
+
+- [x] Enable **Foil tab** and **Animated bar glow** by default. Idle bars keep their configured opacity. Existing saved cues and legacy fade settings retain their behavior. Verified offline. In-game confirmation is pending.
 
 ## Global settings and bar artwork · version 1.3.7
 
@@ -16,6 +28,11 @@ Updated December 12, 2026. Checked items describe work present in the developmen
 - [x] Put **Opacity fade** first in Global → Layer activity with **Inactive bar opacity** directly beneath it. Follow with **Matte finish** and **Matte intensity**, then Foil tab and Printed mark. Each slider keeps its saved value when its toggle is off.
 - [x] Put the account-wide device selector beneath the ChocolateBars title, on the same row as Global, Bars and Key mappings. Show the current device name and dropdown arrow across the full width of the Global sidebar and preview. Hovering the selector explains its account-wide scope. Three equal-width tabs line up with the detail heading and use an underline for the active page. Device names stay on one line. Selecting a Tartarus shows its Synapse 4 profile guide in the shared header.
 - [x] Add an optional theme-colored **Bar outline** under Global → Layer activity. It follows the active segment on separate and snapped bars, including minimal artwork, and waits until the wrapper animation finishes.
+- [x] Add an optional **Animated bar glow** under Global → Layer activity. The halo stays bright around the active segment, varying from 84% to 95% opacity in its flavor color, and can be combined with Bar outline. Verified focus, independent settings and perimeter geometry offline.
+- [x] Slide the active outline and glow across snapped segments with the foil tab’s timing, including when the foil tab is off. Fit the outline and halo to the new segment as they move.
+- [x] Trace the playable rows with both Bar outline and Animated bar glow. Their upper edges stay at the first key row throughout a slide. Offline geometry checks cover wrapped and bare layouts. Move the title controls toward the outside of the right cuff so the highlight clears the icons. Keep shared controls on the end of a snapped group. The revised control placement was approved.
+- [x] Keep layer activity cues on the modifier-selected bar when clicking an ability. The clicked key depresses for the duration of the click. Offline checks cover held clicks, rapid taps, modifier changes and snapped slides.
+- [ ] Preview the revised outline, glow and click behavior in WoW on separate and snapped bars.
 - [x] Replay the preview and the actual HUD together from the preview’s lower-right corner. Global replays every visible bar. Bars replays the selected bar and matching snapped neighbors. Manual replay works with automatic peels off and uses the saved sound settings.
 - [x] Show the selected layer or stance on the Key mappings diagram, including with hidden HUD titles and bare artwork. In multi-bar layouts, identify the owning bar. The Tartarus thumb pack has its own title.
 - [ ] Confirm the Global layout, artwork picker, device selector, bar outline, mapping preview titles and synchronized preview/HUD replay in WoW. Check loose keycaps and outlined slots with a shaped flavor such as Chocolate Cherry Float.
@@ -95,7 +112,7 @@ Updated December 12, 2026. Checked items describe work present in the developmen
 
 ## Click focus · version 1.3.0
 
-- [x] **Briefly highlight an inactive bar when clicked.** Left-clicking a HUD key gives its bar the selected focus cues on mouse-down and returns focus on mouse-up, even for a quick tap. A new modifier takes focus immediately. Covered by offline tests for separate and snapped bars, combat, wrapper peels and keyboard routing. In-game verification is pending.
+- [x] **Briefly highlight an inactive bar when clicked.** Version 1.3.0 temporarily transferred focus to the clicked bar. The current layer activity change above replaces that behavior.
 
 ## Bottom-edge placement · version 1.3.0
 
@@ -136,7 +153,7 @@ Updated December 12, 2026. Checked items describe work present in the developmen
 
 - [x] **Hold all layer activity cues during the reveal.** Opacity, matte, foil tabs, printed marks, underlines and active title color return together after the last HUD peel or fracture finishes. Confirmed by local tests.
 - [x] **Adjust matte intensity.** General has a 0–100% slider for the inactive finish. The initial 67% matches the original effect and switching Matte finish off preserves the chosen value. Implemented and tested locally.
-- [x] **Mix and match layer activity cues.** General has independent Matte finish, Foil tab, Printed mark and Opacity fade controls. Opacity fade and Foil tab are enabled by default. Inactive opacity starts at 80% and remembers its slider value. Turning both title cues off leaves the title plain in wrapped and unwrapped layouts. All activity cues are suppressed with a single visible HUD bar and resume when another bar appears. Empty bar configurations do not count. Snapped bars still count individually. Local tests cover all 16 combinations and modifier changes on separate and snapped bars. Live client verification is pending.
+- [x] **Mix and match layer activity cues.** General has independent Matte finish, Foil tab, Printed mark and Opacity fade controls. This release enabled Opacity fade and Foil tab by default. Inactive opacity starts at 80% and remembers its slider value. Turning both title cues off leaves the title plain in wrapped and unwrapped layouts. All activity cues are suppressed with a single visible HUD bar and resume when another bar appears. Empty bar configurations do not count. Snapped bars still count individually. Local tests cover all 16 combinations and modifier changes on separate and snapped bars. Live client verification is pending.
 
 - [x] **Animate the Unwrapped finish on the HUD and in the settings preview.** Start with a full illustrated wrapper on the selected keyboard, tear it open, play one chocolate break, and pull both decorative ends, the torn sleeve and the finished coil away. Keep joined edges and playable keys fixed. Verified with local renders and automated tests. Live client verification is pending.
 
@@ -184,9 +201,10 @@ The client checks are in [Testing ChocolateBars](TESTING.md). The release proced
 - [x] Drop from the spellbook or an existing action bar onto the HUD or Settings diagram. Claim the exact physical key/chord, including an already-bound F. Preserve the source action-bar slot. Removing the ChocolateBars assignment leaves the displaced WoW shortcut unbound until deliberately reassigned.
 - [x] Unify the old control-type and spell selectors under **Choose Mapping**. Search spells, macros, bag items and WoW key bindings, plus supported collection actions. A selected WoW command is saved in Blizzard’s binding set and works with the addon disabled.
 - [x] Recognize native movement keys and draw directional arrows. Protect them on Base only. Modified movement keys can be mapped normally. Display flavor-appropriate binding symbols for commands such as Autorun, Sheathe/Unsheathe and Toggle UI.
+- [x] Show explicit WoW movement shortcuts such as Shift+S for Sit/Move Down on the matching modifier bar and in Key mappings. Dropping an ability can replace that shortcut. Included in 1.3.9 and verified offline. Live confirmation is pending.
 - [x] Show the contents of occupied native action-bar slots on their bound keys, including the default number row. Native page-switch shortcuts and empty slots look empty. Follow native slot and page changes until an explicit ChocolateBars mapping takes over.
 - [x] Depress keys for keyboard input and mouse clicks, including empty keys, movement keys and simultaneous presses. Use subtle hotkey legends. Clip mapped spells and native binding symbols to the flavor’s actual cap shape.
-- [x] Use an Arrange padlock. While unlocked, mouse clicks and drags edit the bars. Locking restores mouse casting. Drag between keys, layers and bars using the native ability cursor. Drag off and right-click to unbind. Replacing an explicit ability puts it on the cursor for another drop. Dropping over an inherited stance ability ends the drag without picking that ability up.
+- [x] Use an Arrange padlock. While unlocked, mouse clicks and drags edit the bars. Locking restores mouse casting. Drag between keys, layers and bars using the native ability cursor. Drag off and right-click to unbind. Replacing a mapped ability puts it on the cursor for another drop, including when the stance inherited the ability from Base.
 - [x] Inherit the current default Base ability in every stance. Override individual keys, remove an override to reveal Base again, or deliberately leave a key empty in that stance. Keep modifier layers shared across forms.
 - [x] Follow WoW’s stance/toggle behavior for abilities such as Bear Form. Honor mouseover casts on units and party frames, self/focus modifiers and spell rank in tooltips. Respect the cooldown-number preference and scale the numbers with the bar.
 - [x] Highlight spells missing from visible addon layers or visible action bars in the spellbook. A spell sitting only on a hidden Blizzard bar should still highlight.
@@ -246,6 +264,8 @@ Each full cover was reviewed individually. All 24 also have compact and wide com
 
 - [x] Publish the [revised ChocolateBars commercial](https://youtu.be/QI4HqhkvyOg) and feature it in the CurseForge description. QuestTogether 10.9.2 delivers this cut as a separate, once-per-account promo across later updates and honors the self-promotion opt-out.
 - [x] Feature the approved [’90s ChocolateBars commercial](https://youtu.be/ZUku67VuB38) at the top of the CurseForge description. The QuestTogether 10.8.1 promo plays the same cut in game.
+
+- [x] Recut the local ChocolateBars commercial prototype to 31.2 seconds. The two Shift passes, Ctrl and Alt snaps, four-layer cycle and flavor montage lead directly to the closing card.
 
 - [x] Stagger the lead flavor tour. Each full keyboard begins peeling immediately, the left-hand keyboard follows halfway through that peel, and the Tartarus and thumb pack follow halfway through the second peel. All three pause fully open before the flavor changes. Verified all 24 flavors and both downloadable formats.
 - [x] Show the same three devices under **Pick your flavor** with a finished left wrapper and one still per flavor. Keep the flavor name visible and the 1.9-second cadence. Published both tour updates in the description and confirmed the new static tour in the [public gallery](https://www.curseforge.com/wow/addons/chocolatebars/gallery).

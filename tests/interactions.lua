@@ -17,15 +17,15 @@ local first=tile("K1",1)
 env.pick(12,{"spell",0,0,810})
 assert(first.dropTarget:IsShown() and not env.slots[12])
 press(first.dropTarget,"OnReceiveDrag")
-assert(env.slots[12]==raw and H.record("K1")[1].id==810 and not env.cursor)
+assert(not env.slots[12] and H.record("K1")[1].id==810 and not env.cursor)
 assert(not first.dropTarget:IsShown())
-env.pick(12,{"action",12}) -- source slot temporarily emptied by the native pickup
+env.slots[12]=raw; env.pick(12,{"action",12}) -- source slot temporarily emptied by the native pickup
 press(tile("K2",1),"OnReceiveDrag")
-assert(env.slots[12]==raw and H.record("K2")[1].id==810)
-env.pick(12,{"spell",0,"spell"}) -- incomplete cursor metadata, restore and resolve the explicit source
+assert(not env.slots[12] and H.record("K2")[1].id==810)
+env.slots[12]=raw; env.pick(12,{"spell",0,"spell"}) -- incomplete cursor metadata, restore and resolve the explicit source
 press(tile("K3",1).dropTarget)
-assert(env.slots[12]==raw and H.record("K3")[1].id==810)
-env.pick(12,{"action",12},true)
+assert(not env.slots[12] and H.record("K3")[1].id==810)
+env.slots[12]=raw; env.pick(12,{"action",12},true)
 press(tile("K4",1).dropTarget)
 assert(env.slots[12]==raw and H.record("K4")[1].id==810)
 env.pick(12,{"spell",0,0,810}); env.slots[12]={kind="item",id=45}
@@ -323,4 +323,4 @@ for _,id in ipairs({"left","right","ansi"}) do
         assert((env.overrides["SHIFT-"..key]~=nil)==(id=="ansi"))
     end
 end
-print("Passed spellbook drop-to-bind, input restoration and conflicts, action-bar copy, Settings, Edit Mode and combat interruption.")
+print("Passed spellbook drop-to-bind, input restoration and conflicts, Blizzard action-bar moves, Settings, Edit Mode and combat interruption.")

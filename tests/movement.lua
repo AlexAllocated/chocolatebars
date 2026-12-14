@@ -19,9 +19,14 @@ local function tile(id,layer)
 end
 local function press(b,event) b.scripts[event or "OnClick"](b) end
 local function held(layer) env.mods=layer-1; env.event("MODIFIER_STATE_CHANGED") end
-local function arrow(b,command)
+local function arrow(b,command,isShortcut)
     local move=H.moves[command]
-    assert(b.displayMove==move and not b.displayAction and b.arrow:IsShown() and b.legend:IsShown())
+    if isShortcut then
+        assert(b.displayBinding==command and not b.displayMove, "Missing editable shortcut "..command)
+    else
+        assert(b.displayMove==move and not b.displayBinding)
+    end
+    assert(not b.displayAction and b.arrow:IsShown() and b.legend:IsShown())
     assert(b.legend.point[1]=="TOPRIGHT" and not b.legendPlate)
     local col,row=move.direction%4,math.floor(move.direction/4)
     assert(b.arrow.tex==H.ui.media.."Directions")
@@ -60,6 +65,8 @@ for layer,l in ipairs(H.layers) do
         local b=tile(key,layer)
         if layer==1 then
             arrow(b,command); assert(not H.put(key,1,first))
+        elseif layer==2 and key=="D" then
+            arrow(b,"STRAFELEFT",true)
         else
             normalKey(b)
         end
@@ -68,8 +75,22 @@ for layer,l in ipairs(H.layers) do
     end
 end
 assert(not H.db.inputs.keyboard.W and not H.char.assignments.keyboard.W)
+-- An exact movement shortcut appears on the Shift bar as soon as WoW saves the binding.
+held(2); normalKey(tile("S",2))
+env.bindingLabels={SITORSTAND="Sit/Move Down"}
+SetBinding("SHIFT-S","SITORSTAND"); env.event("UPDATE_BINDINGS")
+arrow(tile("S",2),"SITORSTAND",true)
+press(tile("S",2),"OnEnter"); assert(GameTooltip:GetText()=="Sit/Move Down")
+H.openEditor("S",2); arrow(editorKey("S"),"SITORSTAND",true)
+assert(E.dropName:GetText()=="Sit/Move Down" and E.drop.enabled and E.choose.enabled)
+assert(not env.overrides["SHIFT-S"])
+env.cursor={"spell",0,0,812}; env.event("CURSOR_CHANGED"); press(tile("S",2).dropTarget,"OnReceiveDrag")
+assert(not env.cursor and tile("S",2).displayAction.id==812 and not tile("S",2).arrow:IsShown())
+assert(not GetBindingKey("SITORSTAND") and GetBindingKey("MOVEBACKWARD")=="S")
+assert(H.assignAbility("S",2,nil)); normalKey(tile("S",2))
+held(1); arrow(tile("S",1),"MOVEBACKWARD")
 -- A native movement chord with no Base movement can be replaced independently.
-held(4); normalKey(tile("R",4)); held(1); normalKey(tile("R",1))
+held(4); arrow(tile("R",4),"JUMP",true); held(1); normalKey(tile("R",1))
 assert(H.put("R",1,first) and H.apply())
 assert(env.overrides.R.target and not env.overrides["CTRL-SHIFT-R"])
 H.openEditor("R",4)
@@ -88,12 +109,12 @@ assert(not E.drop.enabled and not E.choose.enabled and E.dropHint:GetText()=="Mo
 press(editorKey("W"),"OnReceiveDrag"); press(E.drop,"OnReceiveDrag")
 assert(env.cursor and not H.record("W")[1])
 press(tile("F",1).dropTarget)
-assert(not env.cursor and env.slots[12]==second and H.record("F")[1].id==812)
+assert(not env.cursor and not env.slots[12] and H.record("F")[1].id==812)
 assert(not H.transfer("F",1,"W",1,"move") and H.record("F")[1].id==812)
 press(E.layerChoice); press(E.menuRows[2])
 assert(E.choose.enabled and E.drop.enabled and E.dropName:GetText()=="Drop an ability")
 assert(E.choose.caption:GetText()=="Choose Mapping" and not E.role); normalKey(editorKey("W"))
-held(2); normalKey(tile("W",2)); normalKey(tile("D",2))
+held(2); normalKey(tile("W",2)); arrow(tile("D",2),"STRAFELEFT",true)
 env.cursor={"spell",0,0,810}; env.event("CURSOR_CHANGED"); press(tile("W",2).dropTarget)
 assert(H.record("W")[2].id==810 and not env.cursor and not tile("W",2).arrow:IsShown())
 assert(tile("W",2).attrs["shift-spell1"]==810 and env.overrides["SHIFT-W"].target.attrs["*spell1"]==810)

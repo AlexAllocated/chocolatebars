@@ -4,7 +4,6 @@ local unit = 36
 local hotkeyFace = NumberFontNormalSmallGray:GetFont()
 local views = {}
 local hudPeeling=false
-local clickFocus,clickLayer
 local allTiles={}
 local countdownFonts={}
 local countdownSetting="countdownForCooldowns"
@@ -436,12 +435,20 @@ local function tooltip(b,owner)
     if not b.key then return end
     hoveredKey=owner or b
     GameTooltip:SetOwner(hoveredKey,"ANCHOR_RIGHT")
-    local a = b.displayAction
+    local a=b.displayAction
+    local dropping=owner and (H.isDraggingAbility() or GetCursorInfo()~=nil)
+    local protected=b.displayModifier or (b.displayMove and not b.canReplaceMove) or b.key.pair
+    if dropping then b.rim:SetShown(not protected)
+    elseif owner and not b.displayModifier then b.rim:Hide() end
     local subtext=H.keySpellSubtext(b)
     if b.nativeSlot then GameTooltip:SetAction(b.nativeSlot)
     elseif b.displaySpellID then GameTooltip:SetSpellByID(subtext and b.assignedSpellID or b.displaySpellID)
     elseif b.displayItemID then GameTooltip:SetItemByID(b.displayItemID)
-    else GameTooltip:SetText((a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2]) or (b.displayBinding and GetBindingName(b.displayBinding)) or b.key.label) end
+    else
+        local mapping=(a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2])
+            or (b.displayBinding and GetBindingName(b.displayBinding))
+        GameTooltip:SetText(mapping or (dropping and (b.displayModifier or "Empty")) or b.key.label)
+    end
     if a and a.kind=="native" and b.displayBinding then ui.tooltipLine("Linked to "..GetBindingName(b.displayBinding),"hudMuted",true) end
     if a and a.kind=="macro" and (b.displaySpellID or b.displayItemID) then ui.tooltipLine(a.id,"hudMuted") end
     if subtext then
@@ -455,37 +462,28 @@ local function tooltip(b,owner)
         ui.tooltipLine("Held casting needs a free slot on a Blizzard secondary action bar.","hudMuted",true)
     end
     if b.key.pair then ui.tooltipLine(H.diagonalHelp,"hudMuted",true)
+    elseif dropping then
+        local layer=b.displayLayer or b.widget.routes[H.layerNow()]
+        local layerName=b.key.fixedThumb and "Thumb" or H.layerName(layer,b.displayStance)
+        if protected then
+            local reason=b.displayModifier and "Reserved for switching layers." or "Movement protected on "..layerName.."."
+            ui.tooltipLine(reason,"hudAccent",true)
+        else
+            local control=ui.controlName(b.key,H.live.layout.family)
+            ui.tooltipLine("Drop onto "..control.." ("..layerName..").","hudAccent",true)
+        end
+        if b.canReplaceMove and b.displayMove then ui.tooltipLine("Dropping here clears this movement binding in WoW.","hudMuted",true) end
+        if not protected and b.widget.routes[1]==1 and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
     else
         ui.tooltipLine(b.displayModifier and ("Hold to select the "..b.legend:GetText().." layer.") or b.displayMove and (b.canReplaceMove and "Drop an ability to unbind this key from movement in WoW." or "Movement protected. Right-click to edit.") or b.displayBinding and "Drop an ability to replace this shortcut." or "Drop an action here. Right-click to edit.","hudAccent")
     end
-    if H.arranging and a and not b.displayMove then
+    if H.arranging and not dropping and a and not b.displayMove then
         ui.tooltipLine("Drag to move. Lock the bars to cast by clicking.", "hudMuted")
     end
     GameTooltip:Show()
 end
 local function dropTooltip(target)
-    local b=target:GetParent()
-    if H.arranging and not H.isDraggingAbility() and not GetCursorInfo() then
-        if not b.displayModifier then b.rim:Hide() end
-        return tooltip(b,target)
-    end
-    local v=b.widget
-    local layer=v.routes[H.layerNow()]
-    local locked=b.displayModifier or b.displayMove and not b.canReplaceMove
-    b.rim:SetShown(not locked)
-    if H.isDraggingAbility() then return end
-    hoveredKey=target
-    GameTooltip:SetOwner(target,"ANCHOR_RIGHT")
-    local subtext=H.keySpellSubtext(b)
-    local label=b.displayAction and H.actionLabel(b.displayAction)
-    if subtext and label then label=label.." ("..subtext..")" end
-    local hint="Drop onto "..H.ui.controlName(b.key,H.live.layout.family)
-    GameTooltip:SetText(b.displayModifier or (locked and b.displayMove[2]) or hint)
-    if subtext and label and not locked then ui.tooltipLine(label,"hudSecondary") end
-    addKeyStatus(b)
-    ui.tooltipLine(b.displayModifier and "Reserved for switching layers" or locked and "Movement protected on "..H.layers[layer].name or H.layers[layer].name,"hudAccent")
-    if not locked and v.routes[1]==1 and layer~=1 then ui.tooltipLine("Release modifiers to drop on Base.","hudMuted") end
-    GameTooltip:Show()
+    tooltip(target:GetParent(),target)
 end
 function H.refreshKeyTooltip(statusOnly)
     if not GameTooltip:IsShown() then return end
@@ -576,53 +574,8 @@ local function setPrintOpacity(v,alpha)
     local right=stamps and stamps[v.rightStamp] or v.rightStamp
     left:SetAlpha(ink); right:SetAlpha(ink)
 end
--- Both ends of a snapped row have the same effective scale. Read the title
--- anchors in those units so bare rails, side wrappers and print marks all fit.
-local foilSlideDuration=.20
-local foilSlide={x=0,y=0}
 local function placeFoilTab(v,x,y)
     v.foilTab:SetPoint("TOPLEFT",v.foilStop,"TOPLEFT",x,y)
-end
-local function finishFoilSlide()
-    if foilSlide.from then
-        local target=foilSlide.owner
-        target.foilStop:SetScript("OnUpdate",nil)
-        placeFoilTab(target,0,0)
-    end
-    foilSlide.from=nil; foilSlide.x,foilSlide.y=0,0
-end
-local function advanceFoilSlide(_,elapsed)
-    local s=foilSlide
-    s.elapsed=s.elapsed+elapsed
-    if s.elapsed>=foilSlideDuration or s.from.dockRoot~=s.owner.dockRoot then
-        finishFoilSlide(); return
-    end
-    local remaining=(1-s.elapsed/foilSlideDuration)^2
-    s.x,s.y=s.startX*remaining,s.startY*remaining
-    placeFoilTab(s.owner,s.x,s.y)
-end
-local function focusFoilTab(target)
-    if hudPeeling or not (target and target.multipleBars and H.live.foil) then target=nil end
-    local old=foilSlide.owner
-    if target==old then return end
-    local x,y
-    if old and target and old.foilStop:IsVisible() and target.foilStop:IsVisible() and old.dockRoot and old.dockRoot==target.dockRoot then
-        local a,b=old.foilStop,target.foilStop
-        local ax,ay,bx,by=a:GetLeft(),a:GetTop(),b:GetLeft(),b:GetTop()
-        if ax and ay and bx and by then
-            -- On a quick release or another chord, depart from the visible tab.
-            x,y=ax+foilSlide.x-bx,ay+foilSlide.y-by
-        end
-    end
-    finishFoilSlide()
-    foilSlide.owner=target
-    if x and (math.abs(x)>.01 or math.abs(y)>.01) then
-        foilSlide.from,foilSlide.elapsed=old,0
-        foilSlide.startX,foilSlide.startY=x,y
-        foilSlide.x,foilSlide.y=x,y
-        placeFoilTab(target,x,y)
-        target.foilStop:SetScript("OnUpdate",advanceFoilSlide)
-    end
 end
 
 -- Hover is geometric so moving across gaps or child buttons never dismisses
@@ -697,7 +650,7 @@ local function styleCaption(v)
         left=appearance.wrappedLeft and -H.samplerCuff or 0
         right=l.width+(appearance.wrappedRight and H.samplerCuff or 0)
     end
-    local lockX=right-(on and keyboard and appearance.wrappedRight and seam+.319 or .43)
+    local lockX=right-.43
     if on and appearance.tornRight then lockX=right-1.20 end
     local textX=math.max(left+(on and appearance.tornLeft and 1.05 or .12),seam+.14)*u
     local showFocus=v.multipleBars==true and not hudPeeling
@@ -719,19 +672,34 @@ local function styleCaption(v)
         lockX=right-(on and appearance.tornRight and .65 or .17)
         if not on then textX=left*u+1 end
     end
-    local toolsLeft=lockX*u-buttonWidth/2-2*(gap+buttonWidth)
+    local gearGap=gap
+    if on and appearance.wrappedRight and not v.isThumb and not hideTools then
+        -- Put the controls on the cuff beyond the first key row. A refill
+        -- cuff fits one full-size control, so leave the seam between gear and lock.
+        local keyEdge=keyboard and seam+l.dockPitch or l.width
+        local cuffWidth=(right-keyEdge)*u
+        local padding,clearance=2,6
+        if keyboard then
+            gap=1; gearGap=gap
+            buttonWidth=math.min(buttonWidth,math.floor((cuffWidth-padding-clearance-2*gap)/3))
+        else
+            gearGap=math.max(gap,cuffWidth-padding-buttonWidth+clearance)
+        end
+        lockX=right-(padding+buttonWidth/2)/u
+    end
+    local toolsLeft=lockX*u-2.5*buttonWidth-gearGap-gap
     local room=(hideTools and right*u-5 or toolsLeft-2)-textX-inset
     local label=v.layerLabel or "Base"
-    if v.captionMode~=on or v.compactTools~=compact then
-        v.captionMode,v.compactTools=on,compact
+    if v.captionMode~=on or v.compactTools~=compact or v.toolWidth~=buttonWidth or v.gearGap~=gearGap then
+        v.captionMode,v.compactTools,v.toolWidth,v.gearGap=on,compact,buttonWidth,gearGap
         setPrintOpacity(v,v.captionOpacity or 1)
         header:ClearAllPoints(); lock:ClearAllPoints()
         v.rail:SetShown(not on)
-        gear:SetPoint("RIGHT",lock,"LEFT",-gap,0)
+        gear:SetPoint("RIGHT",lock,"LEFT",-gearGap,0)
         candy:SetPoint("RIGHT",gear,"LEFT",-gap,0)
         for _,button in ipairs({lock,gear,candy}) do
             button:SetWidth(buttonWidth)
-            local sealSize=compact and 15 or 21
+            local sealSize=compact and 15 or math.min(21,buttonWidth-1)
             button.sealStock:SetSize(sealSize,sealSize)
             button.seal:SetSize(sealSize,sealSize); button.sealHighlight:SetSize(sealSize+3,sealSize+3)
             button.rail:SetShown(not on); button.highlight:SetShown(not on)
@@ -1023,10 +991,60 @@ local function samplerCuffs(art,left,right,palette)
     return art.wrappedLeft and insetLeft or 0,art.wrappedRight and insetRight or 0
 end
 
--- Each change in row width adds a step to the perimeter. Joined segments
--- meet halfway between caps, including on the shorter right-hand rows.
+-- The outline and glow follow the same playable rows on wrapped and bare bars.
+local function perimeterBands(v)
+    if v.perimeter and not v.perimeterDirty then return v.perimeter end
+    local bands=v.perimeter or {}
+    local layout=v.layout
+    local count=0
+    local function band(left,right,top,base)
+        bands[count+1],bands[count+2],bands[count+3],bands[count+4]=left,right,top,base
+        count=count+4
+    end
+    if layout.rows then
+        for _,keys in ipairs(layout.rows) do
+            local first,last=keys.first,keys.last
+            local gutter=(1-first.w)/2
+            band(first.x-gutter,last.x+last.w+gutter,first.y-gutter,last.y+last.h+gutter)
+        end
+    else
+        band(0,layout.width,0,layout.height)
+    end
+    for i=#bands,count+1,-1 do bands[i]=nil end
+    v.perimeter=bands
+    v.perimeterDirty=false
+    return bands
+end
+
+local function traceBarPerimeter(v,edge,corner)
+    local bands=v.travelBands or perimeterBands(v)
+    local previousLeft,previousRight,bottom
+    local function step(prev,next,y,side)
+        if prev==next then return end
+        local expands=(next-prev)*side>0
+        local direction=expands and -1 or 1
+        edge(prev,y,next,y,0,direction)
+        if corner then corner(expands and next or prev,y,side,direction) end
+    end
+    local function band(left,right,top,base)
+        if previousLeft then
+            step(previousLeft,left,top,-1); step(previousRight,right,top,1)
+        else
+            edge(left,top,right,top,0,-1)
+            if corner then corner(left,top,-1,-1); corner(right,top,1,-1) end
+        end
+        edge(left,top,left,base,-1,0); edge(right,top,right,base,1,0)
+        previousLeft,previousRight,bottom=left,right,base
+    end
+    for i=1,#bands,4 do
+        band(bands[i],bands[i+1],bands[i+2],bands[i+3])
+    end
+    edge(previousLeft,bottom,previousRight,bottom,0,1)
+    if corner then corner(previousLeft,bottom,-1,1); corner(previousRight,bottom,1,1) end
+end
+
 local function placeBarOutline(v)
-    local frame,layout,unitSize=v.barOutline,v.layout,v.units
+    local frame,unitSize=v.barOutline,v.units
     local strokes=frame.strokes
     local count=0
     local function edge(x1,y1,x2,y2)
@@ -1045,49 +1063,166 @@ local function placeBarOutline(v)
         region(stroke.ink,frame,x-.85,y-.85,w+1.7,h+1.7,1)
         stroke.shadow:Show(); stroke.ink:Show()
     end
-    local previousLeft,previousRight,bottom
-    local function band(left,right,top,base)
-        if previousLeft then
-            edge(previousLeft,top,left,top); edge(previousRight,top,right,top)
-        else
-            edge(left,top,right,top)
-        end
-        edge(left,top,left,base); edge(right,top,right,base)
-        previousLeft,previousRight,bottom=left,right,base
-    end
-    local top=v.paperHeader and -H.wrapperHeaderHeight or 0
-    if layout.rows then
-        local margin=v.showArtwork and .17 or (1-layout.rows[1].first.w)/2
-        for i,row in ipairs(layout.rows) do
-            local first,last=row.first,row.last
-            local gutter=(1-first.w)/2
-            local seam=first.x-gutter
-            local left=v.wrappedLeft and .021 or v.joinLeft and seam or first.x-margin
-            local right=v.wrappedRight and layout.wrapWidth-.021
-                or v.joinRight and seam+layout.dockPitch or last.x+last.w+margin
-            if i==1 and not v.paperHeader then top=first.y-margin end
-            local nextRow=layout.rows[i+1]
-            local base=nextRow and nextRow.first.y-gutter or last.y+last.h+margin
-            band(left,right,top,base)
-            top=base
-        end
-    else
-        local left=v.wrappedLeft and -H.samplerCuff or 0
-        local right=layout.width+(v.wrappedRight and H.samplerCuff or 0)
-        band(left,right,top,layout.height)
-    end
-    edge(previousLeft,bottom,previousRight,bottom)
+    traceBarPerimeter(v,edge)
     for i=count+1,#strokes do
         strokes[i].shadow:Hide(); strokes[i].ink:Hide()
     end
     frame.dirty=false
 end
 
+-- The bright edge faces the chocolate. Mirrored quarter discs keep the
+-- falloff continuous around the outside of each step in the keyboard.
+local function placeBarGlow(v)
+    local frame=v.barGlow
+    local count=0
+    local near,strip,far=.5/32,1.5/32,31.5/32
+    local spread=.32
+    local function piece(x,y,w,h,nx,ny)
+        count=count+1
+        local light=frame.lights[count]
+        if not light then
+            light=frame:CreateTexture(nil,"ARTWORK")
+            light:SetTexture(media.."BarGlow")
+            ui.paint(light,"SetVertexColor","hudAccent")
+            frame.lights[count]=light
+        end
+        local u1,u2=near,nx==0 and strip or far
+        local v1,v2=near,ny==0 and strip or far
+        if nx<0 then u1,u2=u2,u1; x=x-spread end
+        if ny<0 then v1,v2=v2,v1; y=y-spread end
+        region(light,frame,x,y,w,h,v.units)
+        light:SetTexCoord(u1,u2,v1,v2); light:Show()
+    end
+    local function edge(x1,y1,x2,y2,nx,ny)
+        piece(math.min(x1,x2),math.min(y1,y2),
+            nx~=0 and spread or math.abs(x2-x1),ny~=0 and spread or math.abs(y2-y1),nx,ny)
+    end
+    local function corner(x,y,nx,ny) piece(x,y,spread,spread,nx,ny) end
+    traceBarPerimeter(v,edge,corner)
+    for i=count+1,#frame.lights do frame.lights[i]:Hide() end
+    frame.dirty=false
+end
+
+local function makeBarGlow(deck)
+    local glow=CreateFrame("Frame",nil,deck)
+    glow:SetAllPoints(deck); glow:EnableMouse(false)
+    glow:SetFrameLevel(deck:GetFrameLevel()+7)
+    glow.lights={}; glow.dirty=true; glow:Hide()
+    local pulse=glow:CreateAnimationGroup()
+    local brightAlpha,dimAlpha=.95,.84
+    for i=1,2 do
+        local a=pulse:CreateAnimation("Alpha")
+        a:SetOrder(i); a:SetDuration(1.05); a:SetSmoothing("IN_OUT")
+        a:SetFromAlpha(i==1 and brightAlpha or dimAlpha)
+        a:SetToAlpha(i==1 and dimAlpha or brightAlpha)
+    end
+    pulse:SetLooping("REPEAT")
+    glow:SetScript("OnShow",function() pulse:Play() end)
+    glow:SetScript("OnHide",function() pulse:Stop() end)
+    return glow
+end
+
+-- Snapped decks share an effective scale. Animate the foil in header space
+-- and the perimeter in deck space so each corner meets its own wrapper or seam.
+local focusSlide={x=0,y=0,startBands={},bands={}}
+local focusSlideDuration=.20
+
+local function anchorOffset(from,to)
+    local ax,ay,bx,by=from:GetLeft(),from:GetTop(),to:GetLeft(),to:GetTop()
+    if ax and ay and bx and by then return ax-bx,ay-by end
+end
+
+local function repaintPerimeter(v)
+    if v.barOutline:IsShown() then placeBarOutline(v) else v.barOutline.dirty=true end
+    if v.barGlow then
+        if v.barGlow:IsShown() then placeBarGlow(v) else v.barGlow.dirty=true end
+    end
+end
+
+local function finishFocusSlide()
+    local s=focusSlide
+    if s.from then
+        local v=s.owner
+        v.foilStop:SetScript("OnUpdate",nil)
+        placeFoilTab(v,0,0)
+        if v.travelBands then
+            v.travelBands=nil
+            repaintPerimeter(v)
+        end
+    end
+    s.from=nil; s.x,s.y=0,0
+end
+
+local function placeFocusSlide(remaining)
+    local s=focusSlide
+    local v=s.owner
+    s.x,s.y=s.startX*remaining,s.startY*remaining
+    placeFoilTab(v,s.x,s.y)
+    if s.perimeter then
+        local dest=perimeterBands(v)
+        for i=1,#dest do s.bands[i]=dest[i]+(s.startBands[i]-dest[i])*remaining end
+        for i=#s.bands,#dest+1,-1 do s.bands[i]=nil end
+        v.travelBands=s.bands
+        repaintPerimeter(v)
+    end
+end
+
+local function advanceFocusSlide(_,elapsed)
+    local s=focusSlide
+    s.elapsed=s.elapsed+elapsed
+    if s.elapsed>=focusSlideDuration or s.from.dockRoot~=s.owner.dockRoot then
+        finishFocusSlide(); return
+    end
+    placeFocusSlide((1-s.elapsed/focusSlideDuration)^2)
+end
+
+local function focusBarIndicators(target)
+    local perimeter=H.live and (H.live.barOutline or H.live.barGlow)
+    if hudPeeling or not (target and target.multipleBars and (H.live.foil or perimeter)) then target=nil end
+    local s=focusSlide
+    local old=s.owner
+    if s.from and s.from.dockRoot~=old.dockRoot then finishFocusSlide() end
+    if target==old then return end
+    local x,y,slidePerimeter
+    if old and target and old.root:IsVisible() and target.root:IsVisible() and old.dockRoot and old.dockRoot==target.dockRoot then
+        x,y=anchorOffset(old.foilStop,target.foilStop)
+        if x then x,y=x+s.x,y+s.y end
+        if perimeter then
+            local dx,dy=anchorOffset(old.deck,target.deck)
+            if dx then
+                -- Capture the contour currently on screen, including a partial
+                -- slide. A reversal can start between two different silhouettes.
+                local source=old.travelBands or perimeterBands(old)
+                dx,dy=dx/target.units,-dy/target.units
+                for i=1,#source,4 do
+                    s.startBands[i],s.startBands[i+1]=source[i]+dx,source[i+1]+dx
+                    s.startBands[i+2],s.startBands[i+3]=source[i+2]+dy,source[i+3]+dy
+                end
+                slidePerimeter=true
+            end
+        end
+    end
+    finishFocusSlide()
+    s.owner=target
+    if slidePerimeter or (x and (math.abs(x)>.01 or math.abs(y)>.01)) then
+        s.from,s.elapsed=old,0
+        s.startX,s.startY=x or 0,y or 0
+        s.perimeter=slidePerimeter
+        placeFocusSlide(1)
+        target.foilStop:SetScript("OnUpdate",advanceFocusSlide)
+    end
+end
+
 function H.paintBarEnds(art,palette)
     placeWrapperHeader(art,palette)
     if art.barOutline then
+        art.perimeterDirty=true
         art.barOutline.dirty=true
         if art.barOutline:IsShown() then placeBarOutline(art) end
+    end
+    if art.barGlow then
+        art.barGlow.dirty=true
+        if art.barGlow:IsShown() then placeBarGlow(art) end
     end
     placeFoilRoll(art)
     local sampler=art.layoutID=="tartarus"
@@ -1320,9 +1455,9 @@ function H.updateWrapHems()
     for _,v in ipairs(views) do if v.root:IsShown() then H.updateJoinedWrapper(v) end end
 end
 
-local function titleButton(root,header,icon)
+local function titleButton(root,level,icon)
     local button=CreateFrame("Button",nil,root)
-    button:SetFrameLevel(header:GetFrameLevel()+1)
+    button:SetFrameLevel(level)
     button:SetSize(24,20)
     button.rail=texture(button,"BACKGROUND","rail")
     button.highlight=texture(button,"HIGHLIGHT","highlight")
@@ -1399,9 +1534,11 @@ local function makeView()
     v.printMark:SetPoint("RIGHT",v.title,"LEFT",-2,0)
     v.underline=header:CreateTexture(nil,"ARTWORK")
     v.underline:SetHeight(1.5); v.underline:SetPoint("TOPLEFT",v.title,"BOTTOMLEFT",0,-1)
-    local arrange=titleButton(group,header,"Arrange")
-    local gear=titleButton(group,header,"SettingsGear")
-    local candy=titleButton(group,header,"FlavorCandy")
+    -- Keep glyphs legible if a sliding contour passes beneath the controls.
+    local toolLevel=v.foilStop:GetFrameLevel()+1
+    local arrange=titleButton(group,toolLevel,"Arrange")
+    local gear=titleButton(group,toolLevel,"SettingsGear")
+    local candy=titleButton(group,toolLevel,"FlavorCandy")
     v.arrange,v.settingsButton,v.flavorButton=arrange,gear,candy
     ui.help(candy,"Choose shared flavor",function()
         return "The shared flavor is "..ui.flavorName(H.db.theme)..". Change it for every bar and layer that inherits it, or pick Random on load."
@@ -1427,7 +1564,7 @@ local function makeView()
     end)
     ui.help(arrange,function() return H.arranging and "Finish arranging" or "Arrange abilities" end,function()
         if H.arranging then return "Drag an ability to move it. A replaced ability goes on your cursor. Click the open padlock to resume mouse casting now, or let the bars lock 30 seconds after your last edit. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately." end
-        return "Click the closed padlock outside combat and Edit Mode to arrange your bars. Mouse casting pauses while they are unlocked. Bars lock automatically 30 seconds after your last edit. Drag a title bar to move it. Drag an ability to move it. If you replace an explicit mapping, click another key to place the ability now on your cursor. Drag off the layer and right-click to remove it."
+        return "Click the closed padlock outside combat and Edit Mode to arrange your bars. Mouse casting pauses while they are unlocked. Bars lock automatically 30 seconds after your last edit. Drag a title bar to move it. Drag an ability to move it. If you replace a mapped ability, click another key to place the ability now on your cursor. Drag off the layer and right-click to remove it."
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     ui.help(header,function()
@@ -1491,14 +1628,22 @@ local function paintViewOpacity(v,active)
 end
 
 local function paintBarFocus(v,layer,captionChanged)
-    local active=v.isThumb or v==clickFocus or (not clickFocus and v.displayLayer==layer)
+    local active=v.isThumb or v.displayLayer==layer
     if captionChanged or v.activeCaption~=active or v.captionFoil~=H.live.foil or v.captionMark~=H.live.printMark then
         v.activeCaption=active
         styleCaption(v)
     end
-    local outline=v.multipleBars and active and H.live.barOutline and not hudPeeling
+    local showCue=v.multipleBars and active and not hudPeeling
+    local outline=showCue and H.live.barOutline
     if outline and v.barOutline.dirty then placeBarOutline(v) end
     v.barOutline:SetShown(not not outline)
+    if showCue and H.live.barGlow then
+        v.barGlow=v.barGlow or makeBarGlow(v.deck)
+        if v.barGlow.dirty then placeBarGlow(v) end
+        if not v.barGlow:IsShown() then v.barGlow:Show() end
+    elseif v.barGlow and v.barGlow:IsShown() then
+        v.barGlow:Hide()
+    end
     paintViewOpacity(v,active)
     return active
 end
@@ -1511,18 +1656,7 @@ local function refreshBarFocus(forceCaption)
             if paintBarFocus(v,layer,forceCaption) and not v.isThumb then focused=v end
         end
     end
-    focusFoilTab(focused)
-end
-
--- A mouse click borrows presentation only. Secure actions and physical key
--- feedback keep following the modifier chord throughout the click.
-function H.focusBarClick(v)
-    local layer=H.layerNow()
-    if v and (hudPeeling or not H.live or not H.live.multipleBars or v.isThumb or v.displayLayer==layer) then v=nil end
-    if clickFocus~=v then
-        clickFocus,clickLayer=v,layer
-        refreshBarFocus(false)
-    end
+    focusBarIndicators(focused)
 end
 
 function H.setHUDOpacity(value)
@@ -1533,14 +1667,12 @@ end
 function H.setHUDPeeling(playing)
     if hudPeeling==playing then return end
     hudPeeling=playing
-    if playing then clickFocus=nil end
     refreshBarFocus(true)
 end
 
 function H.refreshHUD(force)
     if not H.live then return end
     local active=H.layerNow()
-    if clickFocus and clickLayer~=active then clickFocus=nil end
     local currentStance=H.currentStance(H.live.stanceBySlot)
     local activeView,thumbView
     wipe(rangeTiles)
@@ -1565,7 +1697,7 @@ function H.refreshHUD(force)
     end
     H.updateWrapHems()
     H.refreshHUDPeels()
-    focusFoilTab(clickFocus or activeView)
+    focusBarIndicators(activeView)
     H.trackPressedView(activeView,active,thumbView)
     if force then H.refreshKeyTooltip() end
 end
@@ -1675,9 +1807,8 @@ function H.revealStartupBars(initialLogin) H.playStartupPeels(views,initialLogin
 
 function H.hideHUD()
     titleWatcher:Hide()
-    clickFocus=nil
     H.finishWrapperPeels()
-    focusFoilTab(nil)
+    focusBarIndicators(nil)
     H.trackPressedView(nil,nil)
     wipe(rangeTiles)
     for _,v in ipairs(views) do v.root:Hide() end
@@ -1690,8 +1821,7 @@ local function hudHeadroom()
 end
 function H.layoutHUD(layout,settings)
     H.live.headroom=hudHeadroom()
-    clickFocus=nil
-    focusFoilTab(nil)
+    focusBarIndicators(nil)
     local used=0
     local pressInputs=H.pressInputs(layout,H.live.inputs)
     if H.db.enabled then

@@ -94,7 +94,21 @@ def marks():
         return ink.resize((256,32), Image.Resampling.LANCZOS).convert("RGBA")
 
 
+def bar_glow():
+    # One soft quadrant. The perimeter renderer samples its axes for straight
+    # edges and mirrors the quadrant at outward-facing corners.
+    size = 32
+    tile = Image.new("RGBA", (size, size), "white")
+    for y in range(size):
+        for x in range(size):
+            radius = (max(x-1, 0)**2 + max(y-1, 0)**2)**.5 / (size-2)
+            alpha = max(0, 1-radius)**2 * (1 + radius*.5)
+            tile.putpixel((x, y), (255, 255, 255, round(255*alpha)))
+    return tile
+
+
 def bake(outlines):
+    bar_glow().save(MEDIA / "BarGlow.tga")
     for flavor, poses in outlines.items():
         rim_atlas(poses).save(MEDIA / (flavor + "KeyRims.tga"))
         for pose, faces in zip(("", "Down"), poses):

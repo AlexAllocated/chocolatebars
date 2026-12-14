@@ -12,6 +12,24 @@ local function frame(kind,name,parent,template)
     if name then _G[name]=f end
     return f
 end
+-- Record native animation groups without running a wall clock in the test HUD.
+function methods:CreateAnimationGroup()
+    local group={animations={},playing=false}
+    function group:CreateAnimation(kind)
+        local a={kind=kind,SetOrder=function(self,v) self.order=v end,
+            SetDuration=function(self,v) self.duration=v end,SetSmoothing=function(self,v) self.smoothing=v end,
+            SetFromAlpha=function(self,v) self.from=v end,SetToAlpha=function(self,v) self.to=v end}
+        self.animations[#self.animations+1]=a
+        return a
+    end
+    function group:SetLooping(v) self.looping=v end
+    function group:IsPlaying() return self.playing end
+    function group:Play() self.playing=true end
+    function group:Stop() self.playing=false end
+    self.animationGroup=group
+    return group
+end
+function methods:SetPropagateMouseMotion(enabled) self.propagatesMouseMotion=enabled end
 function methods:EnableMouse(value) self.mouseEnabled=value end
 local function writable(f)
     if f.protected and env.combat then error("protected write in combat") end
@@ -194,7 +212,6 @@ env.hooks={}
 function hooksecurefunc(target,key,fn)
     if type(target)=="string" then env.hooks[target]=key else env.hooks[key]=fn end
 end
-function PickupAction() end
 Enum={ForbiddenAspect={ScriptedInput=1},SpellBookSpellBank={Player=0,Pet=1},SpellBookItemType={Spell=1},EditModeLayoutType={Preset=0,Account=1,Character=2}}
 EditModeManagerFrame=frame("Frame",nil,UIParent)
 EditModeManagerFrame.Grid={gridSpacing=20}
@@ -207,8 +224,16 @@ C_ActionBar={HasAction=function(slot) return env.slots[slot]~=nil end}
 env.slots={}
 function GetActionInfo(slot) local a=env.slots[slot]; if a then return a.kind,a.id end end
 function PlaceAction(slot)
-    assert(not InCombatLockdown()); assert(not env.slots[slot],"occupied source")
-    assert(env.picked); env.slots[slot]=env.picked; env.picked=nil; env.cursor=nil
+    assert(not InCombatLockdown())
+    local cursor=assert(env.cursor)
+    local incoming=env.picked or {kind=cursor[1],id=cursor[1]=="spell" and cursor[4] or cursor[2]}
+    local previous=env.slots[slot]
+    env.slots[slot]=incoming
+    env.picked=previous
+    env.cursor=previous and {"action",slot} or nil
+end
+function PickupAction(slot,copy)
+    if env.slots[slot] then env.pick(slot,{"action",slot},copy) end
 end
 function env.pick(slot,payload,copy)
     env.picked=assert(env.slots[slot]); env.cursor=payload
@@ -231,7 +256,7 @@ function GetMacroInfo(i)
 end
 function GetMacroSpell() return 42 end
 function GetCursorInfo() if env.cursor then return unpack(env.cursor) end end
-function ClearCursor() env.cursor=nil end
+function ClearCursor() env.cursor=nil; env.picked=nil end
 function geterrorhandler() return function(why) error(why,2) end end
 function ClearOverrideBindings(_) assert(not env.combat); wipe(env.overrides) end
 function SetOverrideBinding(_,_,key,cmd) assert(not env.combat); env.overrides[key]={move=cmd} end

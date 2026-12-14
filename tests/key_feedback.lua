@@ -133,16 +133,16 @@ env.widgetLayout(H,true); assert(H.apply())
 local base,shift=tile("F",1),tile("F",2)
 mouse(shift,"LeftButton",true)
 assert(lit("F",2) and not lit("F",1))
-assert(shift.pressedCap.alpha==1 and shift.face.alpha==1 and shift.widget.foilTab:IsShown())
-assert(base.face.alpha==H.live.inactive and not base.widget.foilTab:IsShown())
--- Even taps that start and finish in the same frame return focus on mouse-up.
+assert(shift.pressedCap.alpha==H.live.inactive and shift.face.alpha==H.live.inactive and not shift.widget.foilTab:IsShown())
+assert(base.face.alpha==1 and base.widget.foilTab:IsShown())
+-- A quick tap depresses the key without any layer change.
 mouse(shift,"LeftButton",false)
 assert(not lit("F",2) and base.widget.activeCaption and not shift.widget.activeCaption)
 mouse(shift,"LeftButton",true); mouse(shift,"LeftButton",false)
 assert(base.widget.activeCaption and H.layerNow()==1)
--- A held click stays focused across HUD repaints.
+-- A held click stays depressed across HUD repaints while the modifier owns focus.
 mouse(shift,"LeftButton",true); tick(.40); H.refreshHUD(true)
-assert(shift.widget.activeCaption and not base.widget.activeCaption)
+assert(lit("F",2) and base.widget.activeCaption and not shift.widget.activeCaption)
 env.keyboardFocus={}; tick(); assert(lit("F",2))
 env.keyboardFocus=nil
 env.downKeys.F=true; tick(); assert(lit("F",1) and lit("F",2))
@@ -158,7 +158,7 @@ env.combat=false; modifiers(0)
 
 -- A new keyboard chord takes focus immediately, including during combat.
 env.combat=true
-mouse(shift,"LeftButton",true); assert(shift.widget.activeCaption)
+mouse(shift,"LeftButton",true); assert(base.widget.activeCaption and not shift.widget.activeCaption)
 modifiers(2); assert(base.widget.activeCaption and not shift.widget.activeCaption and H.layerNow()==3)
 env.downKeys.LeftButton=false; tick(.4); assert(not lit("F",2))
 env.combat=false; modifiers(0)
