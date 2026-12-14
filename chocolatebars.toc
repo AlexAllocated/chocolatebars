@@ -57,6 +57,7 @@ Arrange.lua
 KeyFeedback.lua
 ActionFaces.lua
 PeelPaper.lua
+WrapperBrands.lua
 WrapperPeel.lua
 HUD.lua
 Editor.lua

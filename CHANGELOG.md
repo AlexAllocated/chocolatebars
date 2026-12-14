@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- All 24 flavors have their own candy names, logos and taglines in each of the ten translated WoW locales. Your wrappers automatically follow your game language.
+- Full and half keyboards, Tartarus packs and snapped bars show the new artwork. After the wrapper peels away, the same candy logo stays on the side.
+
 ## 1.4.1
 
 - US Dvorak and standard Colemak are now available in Global → Appearance → Keyboard layout. Both work on the full keyboard and either half, and keep your spells on their assigned letters.

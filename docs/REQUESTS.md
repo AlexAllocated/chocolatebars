@@ -4,8 +4,10 @@ Updated December 14, 2026. Checked items describe work present in the developmen
 
 ## Interface languages and keyboard layouts
 
-- [x] Use the WoW client language for settings, mapping menus, key and status tooltips, movement controls, diagnostics and patch-note controls. Keep candy wrapper artwork and player-created names intact.
+- [x] Use the WoW client language for settings, mapping menus, key and status tooltips, movement controls, diagnostics and patch-note controls. Keep player-created names intact.
 - [x] Add an account-wide keyboard layout choice under Global → Appearance, independent of language. Full and half keyboards support QWERTY, French AZERTY, German QWERTZ, US Dvorak and standard Colemak. Keep every shared letter’s assignments, stance overrides and modifier bindings. Tartarus uses its Synapse profile.
+- [x] Give all 24 flavors original candy names, illustrated wordmarks, translated flavor labels and local taglines in each of the ten translated client locales. Use the matching small logo on the exposed wrapper and in the flavor picker. English clients use the original packaging. Included in the 1.5.0 release candidate. The offline checks cover closed wrappers, peels and exposed logos. Live client review is pending.
+- [x] Publish a closed and open Milk Chocolate render on each of the five supported devices for every supported language. The eleven sheets use left wrapping and QWERTY for a consistent comparison. Verified all eleven entries on the public [CurseForge gallery](https://www.curseforge.com/wow/addons/chocolatebars/gallery) and checked the hosted images at 1600 × 1980.
 - [ ] Verify the regional punctuation keys on physical hardware in WoW and review the translations with native speakers before reporting live verification.
 
 ## In-game screenshot gallery

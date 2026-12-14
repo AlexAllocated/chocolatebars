@@ -271,7 +271,13 @@ local function drawInk(peel,strip,left,top,right,bottom,width,height,box)
     local w,h=box[3]-box[1],box[4]-box[2]
     ink:SetPoint("TOPLEFT",peel.frame,"TOPLEFT",x1*width,-y1*height)
     ink:SetSize((x2-x1)*width,(y2-y1)*height)
-    ink:SetTexCoord((x1-box[1])/w,(x2-box[1])/w,(y1-box[2])/h,(y2-box[2])/h)
+    local u1,u2,v1,v2=(x1-box[1])/w,(x2-box[1])/w,(y1-box[2])/h,(y2-box[2])/h
+    local uv=peel.inkUV
+    if uv then
+        local du,dv=uv[2]-uv[1],uv[4]-uv[3]
+        u1,u2,v1,v2=uv[1]+du*u1,uv[1]+du*u2,uv[3]+dv*v1,uv[3]+dv*v2
+    end
+    ink:SetTexCoord(u1,u2,v1,v2)
     ink:Show()
     peel.visibleInk=ink
 end
@@ -282,7 +288,9 @@ local function drawPaper(peel,index)
     if bounds==peel.bounds then return end
     peel.bounds=bounds
     local width,height=peel.frame:GetWidth(),peel.frame:GetHeight()
-    local inkBox=peel.inkBox or (shape.flavorInk and shape.flavorInk[peel.flavor]) or shape.ink
+    -- The English plates have individual transparent margins. Localized plates
+    -- are composed edge to edge inside the common printable rectangle.
+    local inkBox=peel.inkBox or (not peel.inkUV and shape.flavorInk and shape.flavorInk[peel.flavor]) or shape.ink
     local count=#bounds/4
     peel.visibleInk=nil
     for i=1,count do
@@ -460,7 +468,8 @@ local function samplerSheet(first,last,count,level)
     local looseThumb=first.layout==H.thumbPack
     local compactSingle=count==1 and not thumb and first.layout.atlasCut~=nil
     local full=count>1 or thumb or looseThumb or compactSingle
-    local path=media..owner.flavor..(full and "SamplerStock.blp" or "SamplerLid.blp")
+    local printedStock=full or H.localizedBrands
+    local path=media..owner.flavor..(printedStock and "SamplerStock.blp" or "SamplerLid.blp")
     owner.lid:SetTexture(path)
     for i,piece in ipairs(owner.edges) do
         piece:SetTexture(path)
@@ -478,21 +487,21 @@ local function samplerSheet(first,last,count,level)
         end
     end
     owner.inkBox=nil
-    if full then
+    if printedStock then
         local aspect=width/first.layout.height
         local leftLimit=left=="O" and .48/width or .03
         local rightLimit=right=="O" and 1-.48/width or .97
         local available=math.min(.90,rightLimit-leftLimit)*aspect
         local wholeRow=not first.leftBar and not last.rightBar and (not thumb or owner.thumbFlavor==owner.flavor)
         local edition,printAspect=joinedEdition(available/.83,wholeRow)
-        if compactSingle then edition,printAspect="Refill",1.5
+        if compactSingle or not full then edition,printAspect="Refill",1.5
         elseif looseThumb then edition,printAspect="Thumb",.60
         elseif count==1 and not wholeRow then edition,printAspect="Kit",2.10 end
         local h=math.min(.83,available/printAspect)
         local w=h*printAspect/aspect
         local center=(leftLimit+rightLimit)/2
         owner.inkBox={center-w/2,.52-h/2,center+w/2,.52+h/2}
-        owner.inkPath=media..owner.flavor.."Cover"..edition..".blp"
+        owner.inkPath,owner.inkUV=H.brandPrint(owner.flavor,edition)
         owner.samplerPrint.ink:SetTexture(owner.inkPath)
     else
         owner.samplerPrint.ink:SetTexture(nil)
@@ -507,12 +516,12 @@ local function setPrint(v,first,last,offset,box,edition,level,count)
     -- Staggered decks overlap by a texel. Keep their paper in physical order
     -- even at a change of flavor or when a neighbor starts a different peel.
     setSheetLevel(v,level)
-    local path=media..p.flavor.."Cover"..(edition or coverEdition[v.layoutID])..".blp"
-    if p.groupFirst==first and p.groupLast==last and p.inkOffset==offset and p.sheetCount==count and p.inkPath==path then return end
+    local path,uv=H.brandPrint(p.flavor,edition or coverEdition[v.layoutID])
+    if p.groupFirst==first and p.groupLast==last and p.inkOffset==offset and p.sheetCount==count and p.inkPath==path and p.inkUV==uv then return end
     p.sheetCount=count
     p.groupFirst,p.groupLast,p.inkOffset=first,last,offset
     p.inkBox=box and {box[1]-offset,box[2],box[3]-offset,box[4]} or nil
-    p.inkPath=path
+    p.inkPath,p.inkUV=path,uv
     for i=1,p.used do
         p.strips[i].ink:SetTexture(p.inkPath)
     end
@@ -734,7 +743,7 @@ local function syncStamps(v)
     for original,copy in pairs(v.peelRegions.copies) do
         if original:IsShown() and not p.stamps[original] then
             p.stamps[original]=copy
-            copy:SetTexture(media..p.flavor.."WrapperStamp")
+            copy:SetTexture(media..H.brandStamp(p.flavor))
             copy:SetAlpha(original:GetAlpha())
             original:SetAlpha(0)
             copy:Show()
@@ -785,7 +794,7 @@ local function begin(v,geometry,run,appearanceEdit)
             end
         end
         for _,wing in ipairs(r.wings) do wing:SetTexture(media..flavor.."SamplerEnds.blp") end
-        r.lid:SetTexture(media..flavor.."SamplerLid.blp")
+        r.lid:SetTexture(media..flavor..(H.localizedBrands and "SamplerStock.blp" or "SamplerLid.blp"))
         foil:ClearAllPoints()
         foil:SetTexture(media.."FoilRollEnds")
         foil:SetTexCoord(.125,.875,0,.5)
@@ -794,11 +803,12 @@ local function begin(v,geometry,run,appearanceEdit)
         foil:SetTexture(media.."PeelFoil"..geometry..".blp")
     end
     foil:Show()
+    local inkPath,inkUV=H.brandPrint(flavor,coverEdition[v.layoutID])
     v.peeling={run=run,frame=frame,stamps={},strips=r.strips,used=0,printPath=printPath,foil=foil,
         edges=sampler and r.edges,edgeMasks=sampler and r.edgeMasks,wings=sampler and r.wings,caps=sampler and r.caps,
         lid=sampler and r.lid or nil,samplerPrint=sampler and r.samplerPrint or nil,
         paperU=geometry:sub(-2,-2)=="J" and .5 or 0,paperV=geometry:sub(-1)=="J" and .5 or 0,
-        inkPath=media..flavor.."Cover"..coverEdition[v.layoutID]..".blp",
+        inkPath=inkPath,inkUV=inkUV,
         geometry=geometry,removing=not v.paperHeader,layout=v.layout,appearanceEdit=appearanceEdit,
         bar=v.settings,flavor=flavor,artworkMode=v.artworkMode,leftBar=v.leftBar,rightBar=v.rightBar,thumbNeighbor=v.thumbNeighbor}
     if v.peeling.removing then

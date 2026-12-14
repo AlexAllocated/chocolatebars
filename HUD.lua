@@ -1244,7 +1244,7 @@ function H.paintBarEnds(art,palette)
         art.endPath=name
         art.cutLeft:SetTexture(name); art.endRight:SetTexture(name)
         art.topHem:SetTexture(name); art.bottomHem:SetTexture(name)
-        local stamp=ui.media..palette.artwork.."WrapperStamp"
+        local stamp=ui.media..H.brandStamp(palette.artwork)
         art.leftStamp:SetTexture(stamp); art.rightStamp:SetTexture(stamp)
     end
 
@@ -1362,8 +1362,8 @@ function H.prepareUnwrapStock(v,peel)
     while first.leftBar do first=first.leftBar end
     while last.rightBar do last=last.rightBar end
     local same=ui.paletteFor(first.deck)==ui.paletteFor(last.deck)
-    stock.leftStamp:SetTexture(media..palette.artwork.."WrapperStamp")
-    stock.rightStamp:SetTexture(media..palette.artwork.."WrapperStamp")
+    stock.leftStamp:SetTexture(media..H.brandStamp(palette.artwork))
+    stock.rightStamp:SetTexture(media..H.brandStamp(palette.artwork))
     stock.leftStamp:SetShown(stock.wrappedLeft and (not same or v.layoutID~="right"))
     stock.rightStamp:SetShown(stock.wrappedRight and (not same or v.layoutID=="right"))
     peel.stock=stock
@@ -1507,7 +1507,7 @@ local function openFlavorMenu(button)
         menu:SetGridMode(MenuConstants.VerticalGridDirection,2)
         menu:CreateTitle(L("Shared flavor"))
         for _,choice in ipairs(ui.flavorChoices) do
-            local icon=choice.artwork and choice.artwork.."WrapperStamp" or "FlavorCandy"
+            local icon=choice.artwork and H.brandStamp(choice.artwork) or "FlavorCandy"
             local label="|T"..media..icon..":18:18|t "..choice.name
             menu:CreateRadio(label,sharedFlavorSelected,chooseSharedFlavor,choice):SetTooltip(flavorTooltip)
         end

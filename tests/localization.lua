@@ -11,6 +11,19 @@ local function exercise(locale)
     for path in io.lines("chocolatebars.toc") do
         if path:match("%.lua$") then assert(loadfile(path))("chocolatebars",H) end
     end
+    local native=next(H.strings)~=nil
+    assert(native==H.localizedBrands)
+    for _,flavor in ipairs(H.ui.themeOrder) do
+        local name=flavor.artwork
+        local folder="Brands\\"..locale.."\\"
+        local stamp=native and (folder..name.."Stamp.blp") or (name.."WrapperStamp")
+        assert(H.brandStamp(name)==stamp)
+        for edition,cell in pairs(H.brandCells) do
+            local path,uv=H.brandPrint(name,edition)
+            assert(path==H.ui.media..(native and (folder..name..".blp") or (name.."Cover"..edition..".blp")))
+            assert(uv==(native and cell or nil))
+        end
+    end
     env.movementBindings.MOVEFORWARD={"Z","UP"}
     env.event("ADDON_LOADED","chocolatebars")
     env.event("PLAYER_LOGIN")

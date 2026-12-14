@@ -1,0 +1,102 @@
+{
+  "frFR": {
+    "SODA": "Soda",
+    "ROYAL RESERVE": "Réserve royale",
+    "REPLICATOR": "Réplicateur",
+    "MONKEY’S FIST": "Pomme de touline",
+    "CLOVE HITCH": "Cabestan",
+    "LUNCH": "Déjeuner",
+    "THUNDER BLUFF CREAMERY": "Laiterie des Pitons",
+    "Please rewind.": "Rembobinez."
+  },
+  "deDE": {
+    "SODA": "Brause",
+    "ROYAL RESERVE": "Königsreserve",
+    "REPLICATOR": "Replikator",
+    "MONKEY’S FIST": "Affenfaust",
+    "CLOVE HITCH": "Webeleinstek",
+    "LUNCH": "Mittagessen",
+    "THUNDER BLUFF CREAMERY": "Molkerei Donnerfels",
+    "Please rewind.": "Zurückspulen."
+  },
+  "esES": {
+    "SODA": "Gaseosa",
+    "ROYAL RESERVE": "Reserva real",
+    "REPLICATOR": "Replicador",
+    "MONKEY’S FIST": "Puño de mono",
+    "CLOVE HITCH": "Ballestrinque",
+    "LUNCH": "Almuerzo",
+    "THUNDER BLUFF CREAMERY": "Lechería de Cima del Trueno",
+    "Please rewind.": "Rebobinar."
+  },
+  "esMX": {
+    "SODA": "Refresco",
+    "ROYAL RESERVE": "Reserva de la corona",
+    "REPLICATOR": "Replicador",
+    "MONKEY’S FIST": "Puño de mono",
+    "CLOVE HITCH": "Ballestrinque",
+    "LUNCH": "Comida",
+    "THUNDER BLUFF CREAMERY": "Cremería de Cima del Trueno",
+    "Please rewind.": "Rebobina."
+  },
+  "itIT": {
+    "SODA": "Gassosa",
+    "ROYAL RESERVE": "Riserva reale",
+    "REPLICATOR": "Replicatore",
+    "MONKEY’S FIST": "Pugno di scimmia",
+    "CLOVE HITCH": "Parlato",
+    "LUNCH": "Pranzo",
+    "THUNDER BLUFF CREAMERY": "Latteria di Picco del Tuono",
+    "Please rewind.": "Riavvolgere."
+  },
+  "ptBR": {
+    "SODA": "Refri",
+    "ROYAL RESERVE": "Reserva real",
+    "REPLICATOR": "Replicador",
+    "MONKEY’S FIST": "Pinha de retinida",
+    "CLOVE HITCH": "Volta do fiel",
+    "LUNCH": "Almoço",
+    "THUNDER BLUFF CREAMERY": "Laticínios do Penhasco do Trovão",
+    "Please rewind.": "Rebobine."
+  },
+  "ruRU": {
+    "SODA": "Газировка",
+    "ROYAL RESERVE": "Царский запас",
+    "REPLICATOR": "Репликатор",
+    "MONKEY’S FIST": "Обезьяний кулак",
+    "CLOVE HITCH": "Выбленочный узел",
+    "LUNCH": "Обед",
+    "THUNDER BLUFF CREAMERY": "Молочная ферма Громового Утёса",
+    "Please rewind.": "Перемотать."
+  },
+  "koKR": {
+    "SODA": "탄산음료",
+    "ROYAL RESERVE": "왕실 비축분",
+    "REPLICATOR": "복제기",
+    "MONKEY’S FIST": "원숭이 주먹 매듭",
+    "CLOVE HITCH": "말뚝 매듭",
+    "LUNCH": "점심",
+    "THUNDER BLUFF CREAMERY": "썬더 블러프 유가공장",
+    "Please rewind.": "되감기"
+  },
+  "zhCN": {
+    "SODA": "汽水",
+    "ROYAL RESERVE": "皇家珍藏",
+    "REPLICATOR": "复制机",
+    "MONKEY’S FIST": "猴拳结",
+    "CLOVE HITCH": "双套结",
+    "LUNCH": "午餐",
+    "THUNDER BLUFF CREAMERY": "雷霆崖乳品厂",
+    "Please rewind.": "请倒带"
+  },
+  "zhTW": {
+    "SODA": "汽水",
+    "ROYAL RESERVE": "皇家珍藏",
+    "REPLICATOR": "複製機",
+    "MONKEY’S FIST": "猴拳結",
+    "CLOVE HITCH": "雙套結",
+    "LUNCH": "午餐",
+    "THUNDER BLUFF CREAMERY": "雷霆崖乳品廠",
+    "Please rewind.": "請倒帶"
+  }
+}

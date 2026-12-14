@@ -1,0 +1,145 @@
+{
+  "enUS": {
+    "version": "1.5.0",
+    "welcome": "New packaging for all 24 flavors.",
+    "sections": [
+      {
+        "title": "Localized candy wrappers",
+        "items": [
+          "All 24 flavors have their own candy names, logos and taglines in each of the ten translated WoW locales. Your wrappers automatically follow your game language.",
+          "Full and half keyboards, Tartarus packs and snapped bars show the new artwork. After the wrapper peels away, the same candy logo stays on the side."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.5.0",
+    "welcome": "Neue Verpackungen für alle 24 Sorten.",
+    "sections": [
+      {
+        "title": "Lokalisierte Schokoladenverpackungen",
+        "items": [
+          "Alle 24 Sorten haben in jeder der zehn übersetzten WoW-Sprachversionen eigene Markennamen, Logos und Sprüche. Die Verpackungen richten sich automatisch nach deiner Spielsprache.",
+          "Die neuen Motive erscheinen auf ganzen und halben Tastaturen, Tartarus-Leisten und zusammengesteckten Leisten. Nach dem Auspacken bleibt das passende Logo am Rand zu sehen."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.5.0",
+    "welcome": "De nouveaux emballages pour les 24 saveurs.",
+    "sections": [
+      {
+        "title": "Emballages localisés",
+        "items": [
+          "Chacune des 24 saveurs a son propre nom de confiserie, son logo et son slogan dans chacune des dix versions localisées de WoW prises en charge. Les emballages suivent automatiquement la langue du jeu.",
+          "Les nouveaux motifs apparaissent sur le clavier entier, les demi-claviers, les barres Tartarus et les barres emboîtées. Une fois l’emballage ouvert, le même logo reste visible sur le côté."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.5.0",
+    "welcome": "Nuevos envoltorios para los 24 sabores.",
+    "sections": [
+      {
+        "title": "Envoltorios localizados",
+        "items": [
+          "Cada uno de los 24 sabores tiene su propio nombre de marca, logotipo y eslogan en cada una de las diez versiones traducidas de WoW compatibles. Los envoltorios se adaptan automáticamente al idioma del juego.",
+          "Verás los nuevos diseños en el teclado completo, en ambas mitades, en las barras Tartarus y en las barras encajadas. Al abrir el envoltorio, el mismo logotipo queda a la vista en el lateral."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.5.0",
+    "welcome": "Nuevas envolturas para los 24 sabores.",
+    "sections": [
+      {
+        "title": "Envolturas en tu idioma",
+        "items": [
+          "Cada uno de los 24 sabores tiene su propio nombre de dulce, logo y lema en cada una de las diez versiones traducidas de WoW que admite el addon. Las envolturas usan automáticamente el idioma del juego.",
+          "Los nuevos diseños aparecen en el teclado completo, en cualquiera de sus mitades, en las barras Tartarus y en las barras unidas. Al abrir la envoltura, el mismo logo queda visible en el costado."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.5.0",
+    "welcome": "Embalagens novas para todos os 24 sabores.",
+    "sections": [
+      {
+        "title": "Embalagens no seu idioma",
+        "items": [
+          "Cada um dos 24 sabores ganhou nome de marca, logotipo e slogan próprios em cada uma das dez versões traduzidas de WoW compatíveis. As embalagens acompanham automaticamente o idioma do jogo.",
+          "A arte aparece no teclado inteiro, nas duas metades, nas barras Tartarus e nas barras encaixadas. Ao abrir a embalagem, o mesmo logotipo continua visível na lateral."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.5.0",
+    "welcome": "Новые обёртки для всех 24 вкусов.",
+    "sections": [
+      {
+        "title": "Обёртки на вашем языке",
+        "items": [
+          "У каждого из 24 вкусов появились своё название, логотип и слоган для каждой из десяти поддерживаемых локализаций WoW. Язык обёрток выбирается автоматически по языку игры.",
+          "Новые рисунки видны на полной клавиатуре, её половинах, панелях Tartarus и соединённых панелях. Когда обёртка раскрывается, тот же логотип остаётся сбоку."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.5.0",
+    "welcome": "Nuovi incarti per tutti e 24 i gusti.",
+    "sections": [
+      {
+        "title": "Incarti localizzati",
+        "items": [
+          "Ognuno dei 24 gusti ha un nome di marca, un logo e uno slogan propri in ciascuna delle dieci versioni localizzate di WoW supportate. Gli incarti seguono automaticamente la lingua del gioco.",
+          "I nuovi disegni compaiono sulla tastiera intera, sulle due metà, sulle barre Tartarus e sulle barre agganciate. Quando l’incarto si apre, lo stesso logo resta visibile sul lato."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.5.0",
+    "welcome": "24가지 맛 모두 새 포장지를 입었어요.",
+    "sections": [
+      {
+        "title": "게임 언어에 맞춘 포장지",
+        "items": [
+          "지원하는 열 가지 WoW 번역 언어마다 24가지 맛에 각기 다른 과자 이름과 로고, 광고 문구가 생겼습니다. 포장지 언어는 게임 언어에 맞춰 자동으로 바뀝니다.",
+          "전체 키보드와 왼쪽·오른쪽 반쪽 키보드, Tartarus 바, 서로 연결한 바에 새 그림이 표시됩니다. 포장지를 벗기면 옆면에 같은 로고가 남습니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.5.0",
+    "welcome": "24 种口味都换上了新包装。",
+    "sections": [
+      {
+        "title": "本地化糖果包装",
+        "items": [
+          "在支持的十种魔兽世界本地化版本中，每种版本都为全部 24 种口味设计了自己的糖果名称、标志和广告语。包装会自动使用游戏语言。",
+          "完整键盘、左右半边键盘、Tartarus 按键盘和拼接的动作条都会显示新图案。撕开包装后，侧边仍保留同款糖果标志。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.5.0",
+    "welcome": "24 種口味全都換上了新包裝。",
+    "sections": [
+      {
+        "title": "在地化糖果包裝",
+        "items": [
+          "針對支援的十種《魔獸世界》在地化版本，每個版本都為 24 種口味各自設計了糖果名稱、商標和廣告詞。包裝會自動採用遊戲語言。",
+          "完整鍵盤、左右半邊鍵盤、Tartarus 按鍵盤和拼接的快捷列都會顯示新圖案。撕開包裝後，側邊仍可看到同款糖果商標。"
+        ]
+      }
+    ]
+  }
+}

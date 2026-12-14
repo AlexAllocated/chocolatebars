@@ -1,0 +1,982 @@
+{
+  "frFR": {
+    "Chocolate": {
+      "name": "Séismeuh !",
+      "tagline": "Bien agiter. Puis reculer."
+    },
+    "DarkChocolate": {
+      "name": "Comte Croque",
+      "tagline": "À déguster avant le lever du soleil."
+    },
+    "WhiteChocolate": {
+      "name": "Parfum de croc",
+      "tagline": "À porter sur les dents."
+    },
+    "PeanutButter": {
+      "name": "Soucoupes au beurre",
+      "tagline": "À Mulgore, même les vaches décollent."
+    },
+    "CookiesCream": {
+      "name": "L’Auberge du biscuit",
+      "tagline": "Ce soir, on dort dans le lait."
+    },
+    "Caramel": {
+      "name": "Caramélien",
+      "tagline": "Lié quand ramassé. Très lié."
+    },
+    "MintChocolate": {
+      "name": "Ça caille !",
+      "tagline": "À servir avec des moufles."
+    },
+    "ChocolateOrange": {
+      "name": "Plein zeste",
+      "tagline": "Un plein d’orange et ça repart."
+    },
+    "ChocolateCherry": {
+      "name": "Chez Cerise",
+      "tagline": "Deux cerises, une seule paille."
+    },
+    "Smores": {
+      "name": "Feu follet",
+      "tagline": "On était quatre. Il y avait cinq ombres."
+    },
+    "Honeycomb": {
+      "name": "Coffre à miel",
+      "tagline": "La reine garde la clé."
+    },
+    "Ruby": {
+      "name": "Taille gourmande",
+      "tagline": "À examiner à la loupe. Puis à croquer."
+    },
+    "Pistachio": {
+      "name": "Casse-coque",
+      "tagline": "Étau vendu séparément."
+    },
+    "Wafer": {
+      "name": "Tapis croustillant",
+      "tagline": "Prière de ne pas manger les jetons."
+    },
+    "BirthdayCake": {
+      "name": "Part de test",
+      "tagline": "Une part par sujet. En théorie."
+    },
+    "RedVelvet": {
+      "name": "Premier velours",
+      "tagline": "Le tapis se déroule au premier croc."
+    },
+    "Ube": {
+      "name": "Rembobine !",
+      "tagline": "Merci de rendre la cassette au début."
+    },
+    "Pretzel": {
+      "name": "Sac de nœuds",
+      "tagline": "Celui du milieu se mange."
+    },
+    "Neapolitan": {
+      "name": "Trio givré",
+      "tagline": "Trois parfums. Une cuillère."
+    },
+    "Espresso": {
+      "name": "Café passerelle",
+      "tagline": "Un café. « Noir », si possible."
+    },
+    "PeppermintBark": {
+      "name": "Au pied !",
+      "tagline": "Promenade du jour, en sucre torsadé."
+    },
+    "Coconut": {
+      "name": "Coco en escale",
+      "tagline": "Embarquement immédiat. Noix grillées à bord."
+    },
+    "Brownie": {
+      "name": "Garde du coin",
+      "tagline": "Le morceau du coin se mérite."
+    },
+    "Macadamia": {
+      "name": "L’Affaire du biscuit",
+      "tagline": "Noix ou chocolat ? Examinez la pièce à conviction."
+    }
+  },
+  "deDE": {
+    "Chocolate": {
+      "name": "Muhbeben",
+      "tagline": "Gut schütteln. In Deckung gehen."
+    },
+    "DarkChocolate": {
+      "name": "Graf Knackula",
+      "tagline": "Vor Sonnenaufgang vernaschen."
+    },
+    "WhiteChocolate": {
+      "name": "Zahnduft",
+      "tagline": "Ein Hauch von Weiß auf den Zähnen."
+    },
+    "PeanutButter": {
+      "name": "Erdnuss-UFO",
+      "tagline": "In Mulgore fliegen heute die Kühe."
+    },
+    "CookiesCream": {
+      "name": "Zum Kekswirt",
+      "tagline": "Ein Bett im Milchbecher ist noch frei."
+    },
+    "Caramel": {
+      "name": "Klebebande",
+      "tagline": "Beim Aufheben gebunden. Und verklebt."
+    },
+    "MintChocolate": {
+      "name": "Frostzahn",
+      "tagline": "Am besten mit Fäustlingen servieren."
+    },
+    "ChocolateOrange": {
+      "name": "Vollzeste",
+      "tagline": "Volltanken mit Orange."
+    },
+    "ChocolateCherry": {
+      "name": "Kirschbrause",
+      "tagline": "Zwei Kirschen. Ein Strohhalm."
+    },
+    "Smores": {
+      "name": "Glutgeflüster",
+      "tagline": "Wir waren zu viert. Die Schatten zu fünft."
+    },
+    "Honeycomb": {
+      "name": "Wabenschatz",
+      "tagline": "Den Schlüssel hat die Königin."
+    },
+    "Ruby": {
+      "name": "Knusperkarat",
+      "tagline": "Erst die Lupe, dann der erste Biss."
+    },
+    "Pistachio": {
+      "name": "Schalenknacker",
+      "tagline": "Schraubstock separat erhältlich."
+    },
+    "Wafer": {
+      "name": "Knusperpoker",
+      "tagline": "Die Spielchips bleiben auf dem Tisch."
+    },
+    "BirthdayCake": {
+      "name": "Teststück",
+      "tagline": "Ein Stück pro Versuchsperson."
+    },
+    "RedVelvet": {
+      "name": "Samtauftritt",
+      "tagline": "Roter Teppich ab dem ersten Bissen."
+    },
+    "Ube": {
+      "name": "Bandsalat",
+      "tagline": "Bitte zurückspulen."
+    },
+    "Pretzel": {
+      "name": "Knotenpause",
+      "tagline": "Der mittlere Knoten ist das Mittagessen."
+    },
+    "Neapolitan": {
+      "name": "Dreilöffler",
+      "tagline": "Drei Sorten. Ein Löffel. Viel Glück."
+    },
+    "Espresso": {
+      "name": "Brückenkaffee",
+      "tagline": "Kaffee. „Schwarz“, wenn’s geht."
+    },
+    "PeppermintBark": {
+      "name": "Leinenlos",
+      "tagline": "Eine Runde Gassi am Zuckerfaden."
+    },
+    "Coconut": {
+      "name": "Kokosklasse",
+      "tagline": "Röstfrisch an Bord."
+    },
+    "Brownie": {
+      "name": "Eckenwache",
+      "tagline": "Das Eckstück muss man sich verdienen."
+    },
+    "Macadamia": {
+      "name": "Krümelakte",
+      "tagline": "Nuss oder Schokolade? Beweisstück A."
+    }
+  },
+  "esES": {
+    "Chocolate": {
+      "name": "Muuqueterremoto",
+      "tagline": "Agita bien. Da un paso atrás."
+    },
+    "DarkChocolate": {
+      "name": "Conde Colmillo",
+      "tagline": "Consumir antes del amanecer."
+    },
+    "WhiteChocolate": {
+      "name": "Colonia de azúcar",
+      "tagline": "Un perfume para llevar en los dientes."
+    },
+    "PeanutButter": {
+      "name": "Platillo de cacahuete",
+      "tagline": "Hoy vuelan las vacas de Mulgore."
+    },
+    "CookiesCream": {
+      "name": "La Posada del Cazo",
+      "tagline": "Queda una cama en la taza de leche."
+    },
+    "Caramel": {
+      "name": "Pega y pilla",
+      "tagline": "Se liga al recogerlo. Literalmente."
+    },
+    "MintChocolate": {
+      "name": "Mordisco polar",
+      "tagline": "Sírvelo con manoplas."
+    },
+    "ChocolateOrange": {
+      "name": "A todo gajo",
+      "tagline": "Depósito lleno de naranja."
+    },
+    "ChocolateCherry": {
+      "name": "Fuente Guinda",
+      "tagline": "Dos guindas y una pajita."
+    },
+    "Smores": {
+      "name": "Rescoldo",
+      "tagline": "Éramos cuatro. Conté cinco sombras."
+    },
+    "Honeycomb": {
+      "name": "Tesoro del panal",
+      "tagline": "La reina se ha quedado la llave."
+    },
+    "Ruby": {
+      "name": "Quilate dulce",
+      "tagline": "Primero la lupa. Luego el mordisco."
+    },
+    "Pistachio": {
+      "name": "Partecaparazones",
+      "tagline": "Tornillo de banco no incluido."
+    },
+    "Wafer": {
+      "name": "Órdago crujiente",
+      "tagline": "Las fichas no se comen."
+    },
+    "BirthdayCake": {
+      "name": "Tarta de prueba",
+      "tagline": "Una porción por sujeto de pruebas."
+    },
+    "RedVelvet": {
+      "name": "Telón de terciopelo",
+      "tagline": "La alfombra roja llega hasta la mesa."
+    },
+    "Ube": {
+      "name": "Dale a rebobinar",
+      "tagline": "Devuelve la cinta al principio."
+    },
+    "Pretzel": {
+      "name": "Nudo de merienda",
+      "tagline": "El nudo del centro es para comer."
+    },
+    "Neapolitan": {
+      "name": "Trío helado",
+      "tagline": "Tres sabores y una sola cuchara."
+    },
+    "Espresso": {
+      "name": "Café de guardia",
+      "tagline": "Un café. «Solo», si puede ser."
+    },
+    "PeppermintBark": {
+      "name": "¡A pasear!",
+      "tagline": "El perro tira del hilo de menta."
+    },
+    "Coconut": {
+      "name": "Coco en tránsito",
+      "tagline": "Embarca ya tostado."
+    },
+    "Brownie": {
+      "name": "Guardiaesquinas",
+      "tagline": "El trozo de la esquina hay que ganárselo."
+    },
+    "Macadamia": {
+      "name": "El caso de la galleta",
+      "tagline": "¿Nuez o chocolate? Acérquese a la lupa."
+    }
+  },
+  "esMX": {
+    "Chocolate": {
+      "name": "Temblor de muu",
+      "tagline": "Agita bien. ¡Y hazte para atrás!"
+    },
+    "DarkChocolate": {
+      "name": "Don Colmillo",
+      "tagline": "Que no te agarre el amanecer."
+    },
+    "WhiteChocolate": {
+      "name": "Esencia de mordida",
+      "tagline": "Perfume para estrenar en los dientes."
+    },
+    "PeanutButter": {
+      "name": "Ovni de cacahuate",
+      "tagline": "En Mulgore ya hasta las vacas vuelan."
+    },
+    "CookiesCream": {
+      "name": "Mesón de la Galleta",
+      "tagline": "Hay cuarto libre en el vaso de leche."
+    },
+    "Caramel": {
+      "name": "Pegoste",
+      "tagline": "Se liga al recogerlo. También a los dedos."
+    },
+    "MintChocolate": {
+      "name": "Frío de mordida",
+      "tagline": "Se sirve con guantes."
+    },
+    "ChocolateOrange": {
+      "name": "Arrancagajos",
+      "tagline": "Échale naranja al tanque."
+    },
+    "ChocolateCherry": {
+      "name": "Fuente Cereza",
+      "tagline": "Dos cerezas y un solo popote."
+    },
+    "Smores": {
+      "name": "Brasas y espantos",
+      "tagline": "Éramos cuatro. Salieron cinco sombras."
+    },
+    "Honeycomb": {
+      "name": "Caja de miel",
+      "tagline": "La reina trae la llave."
+    },
+    "Ruby": {
+      "name": "Joya de antojo",
+      "tagline": "Pásale la lupa antes de morder."
+    },
+    "Pistachio": {
+      "name": "Truena cáscaras",
+      "tagline": "La prensa de banco se vende aparte."
+    },
+    "Wafer": {
+      "name": "Apuesta crujiente",
+      "tagline": "Las fichas son para jugar, joven."
+    },
+    "BirthdayCake": {
+      "name": "Rebanada de prueba",
+      "tagline": "Una rebanada por sujeto de prueba."
+    },
+    "RedVelvet": {
+      "name": "Noche de estreno",
+      "tagline": "Hoy la alfombra roja llega al postre."
+    },
+    "Ube": {
+      "name": "Regrésale a la cinta",
+      "tagline": "Antes de devolverla, rebobina."
+    },
+    "Pretzel": {
+      "name": "Nudo de lonche",
+      "tagline": "El del centro sí te lo puedes comer."
+    },
+    "Neapolitan": {
+      "name": "Triple cucharada",
+      "tagline": "Tres sabores. ¿Quién trae otra cuchara?"
+    },
+    "Espresso": {
+      "name": "Café de la nave",
+      "tagline": "Un café. «Negro», por favor."
+    },
+    "PeppermintBark": {
+      "name": "Paseo de menta",
+      "tagline": "La correa viene torcida."
+    },
+    "Coconut": {
+      "name": "Coco de abordaje",
+      "tagline": "Tostadito y listo para despegar."
+    },
+    "Brownie": {
+      "name": "Centinela de esquina",
+      "tagline": "La esquina se gana."
+    },
+    "Macadamia": {
+      "name": "Galleta bajo lupa",
+      "tagline": "¿Nuez o chocolate? Ahí está la pista."
+    }
+  },
+  "itIT": {
+    "Chocolate": {
+      "name": "Muusisma",
+      "tagline": "Agitare bene. Poi fare un passo indietro."
+    },
+    "DarkChocolate": {
+      "name": "Conte Morso",
+      "tagline": "Da gustare prima dell’alba."
+    },
+    "WhiteChocolate": {
+      "name": "Essenza di morso",
+      "tagline": "Il profumo si porta sui denti."
+    },
+    "PeanutButter": {
+      "name": "Dischi al burro",
+      "tagline": "Oggi a Mulgore volano le mucche."
+    },
+    "CookiesCream": {
+      "name": "Locanda del biscotto",
+      "tagline": "C’è un letto libero nella tazza di latte."
+    },
+    "Caramel": {
+      "name": "Acchiappamolla",
+      "tagline": "Si vincola alla raccolta. Anche alle dita."
+    },
+    "MintChocolate": {
+      "name": "Brividomenta",
+      "tagline": "Servire con i guanti."
+    },
+    "ChocolateOrange": {
+      "name": "Spicchio a tavoletta",
+      "tagline": "Fai il pieno d’arancia."
+    },
+    "ChocolateCherry": {
+      "name": "Chiosco Ciliegia",
+      "tagline": "Due ciliegie, una cannuccia."
+    },
+    "Smores": {
+      "name": "Faville di paura",
+      "tagline": "Eravamo in quattro. Le ombre erano cinque."
+    },
+    "Honeycomb": {
+      "name": "Scrigno d’api",
+      "tagline": "La chiave ce l’ha la regina."
+    },
+    "Ruby": {
+      "name": "Carato goloso",
+      "tagline": "Prima la lente, poi il morso."
+    },
+    "Pistachio": {
+      "name": "Spaccaguscio",
+      "tagline": "Morsa da banco venduta a parte."
+    },
+    "Wafer": {
+      "name": "Piatto croccante",
+      "tagline": "Le fiches non si mangiano."
+    },
+    "BirthdayCake": {
+      "name": "Fetta di prova",
+      "tagline": "Una fetta per cavia."
+    },
+    "RedVelvet": {
+      "name": "Prima in velluto",
+      "tagline": "Tappeto rosso fino al dessert."
+    },
+    "Ube": {
+      "name": "Riavvolgimi",
+      "tagline": "Riavvolgere prima di restituire."
+    },
+    "Pretzel": {
+      "name": "Nodo di pausa",
+      "tagline": "Quello in mezzo è il pranzo."
+    },
+    "Neapolitan": {
+      "name": "Tre in coppa",
+      "tagline": "Tre gusti e un cucchiaino."
+    },
+    "Espresso": {
+      "name": "Caffè in plancia",
+      "tagline": "Un caffè. «Nero», grazie."
+    },
+    "PeppermintBark": {
+      "name": "Al guinzaglio",
+      "tagline": "Il filo alla menta porta a spasso il cane."
+    },
+    "Coconut": {
+      "name": "Cocco in transito",
+      "tagline": "Imbarco immediato. Cocco già tostato."
+    },
+    "Brownie": {
+      "name": "Guardia d’angolo",
+      "tagline": "Il pezzo d’angolo va conquistato."
+    },
+    "Macadamia": {
+      "name": "Il caso del biscotto",
+      "tagline": "Noce o cioccolato? Esamini il reperto."
+    }
+  },
+  "ptBR": {
+    "Chocolate": {
+      "name": "Muuremoto",
+      "tagline": "Agite bem. Depois dê um passo para trás."
+    },
+    "DarkChocolate": {
+      "name": "Conde Dentada",
+      "tagline": "Consumir antes do nascer do sol."
+    },
+    "WhiteChocolate": {
+      "name": "Perfume de mordida",
+      "tagline": "Uma fragrância para usar nos dentes."
+    },
+    "PeanutButter": {
+      "name": "Disco de amendoim",
+      "tagline": "Em Mulgore, até as vacas levantam voo."
+    },
+    "CookiesCream": {
+      "name": "Pousada do Biscoito",
+      "tagline": "Tem cama livre na caneca de leite."
+    },
+    "Caramel": {
+      "name": "Gruda e puxa",
+      "tagline": "Vincula ao pegar. Aos dedos também."
+    },
+    "MintChocolate": {
+      "name": "Menta de arrepiar",
+      "tagline": "Sirva usando luvas."
+    },
+    "ChocolateOrange": {
+      "name": "Pé no gomo",
+      "tagline": "Tanque cheio de laranja."
+    },
+    "ChocolateCherry": {
+      "name": "Fonte da Cereja",
+      "tagline": "Duas cerejas. Um canudinho."
+    },
+    "Smores": {
+      "name": "Brasa mal-assombrada",
+      "tagline": "Éramos quatro. Contamos cinco sombras."
+    },
+    "Honeycomb": {
+      "name": "Cofre de mel",
+      "tagline": "A chave fica com a rainha."
+    },
+    "Ruby": {
+      "name": "Quilate doce",
+      "tagline": "Primeiro a lupa. Depois a mordida."
+    },
+    "Pistachio": {
+      "name": "Quebra-casca",
+      "tagline": "Morsa de bancada vendida à parte."
+    },
+    "Wafer": {
+      "name": "Aposta crocante",
+      "tagline": "Não vale comer as fichas."
+    },
+    "BirthdayCake": {
+      "name": "Fatia de teste",
+      "tagline": "Uma fatia por cobaia."
+    },
+    "RedVelvet": {
+      "name": "Estreia de veludo",
+      "tagline": "Tapete vermelho até a sobremesa."
+    },
+    "Ube": {
+      "name": "Volta a fita",
+      "tagline": "Favor rebobinar antes de devolver."
+    },
+    "Pretzel": {
+      "name": "Nó de lanche",
+      "tagline": "O nó do meio é de comer."
+    },
+    "Neapolitan": {
+      "name": "Trio de colher",
+      "tagline": "Três sabores e uma colher só."
+    },
+    "Espresso": {
+      "name": "Café de bordo",
+      "tagline": "Café. «Preto», por favor."
+    },
+    "PeppermintBark": {
+      "name": "Passeio de menta",
+      "tagline": "O cachorro já pegou a cordinha."
+    },
+    "Coconut": {
+      "name": "Coco a bordo",
+      "tagline": "Tostado e pronto para decolar."
+    },
+    "Brownie": {
+      "name": "Guarda da quina",
+      "tagline": "O pedaço do canto tem que ser conquistado."
+    },
+    "Macadamia": {
+      "name": "Mistério do biscoito",
+      "tagline": "Noz ou chocolate? Pegue a lupa."
+    }
+  },
+  "ruRU": {
+    "Chocolate": {
+      "name": "Молокотряс",
+      "tagline": "Взболтайте. И отойдите подальше."
+    },
+    "DarkChocolate": {
+      "name": "Граф Клыкао",
+      "tagline": "Съесть до рассвета."
+    },
+    "WhiteChocolate": {
+      "name": "Аромат на зубок",
+      "tagline": "Эти духи носят на зубах."
+    },
+    "PeanutButter": {
+      "name": "Орехолёт",
+      "tagline": "Сегодня в Мулгоре летают даже коровы."
+    },
+    "CookiesCream": {
+      "name": "Трактир «Крошка»",
+      "tagline": "В кружке молока ещё есть свободная койка."
+    },
+    "Caramel": {
+      "name": "Хвать-тянучка",
+      "tagline": "При поднятии привязывается. И прилипает."
+    },
+    "MintChocolate": {
+      "name": "Морозный зуб",
+      "tagline": "Подавать в варежках."
+    },
+    "ChocolateOrange": {
+      "name": "Газ до дольки",
+      "tagline": "Полный бак апельсинового."
+    },
+    "ChocolateCherry": {
+      "name": "Вишнёвый фонтан",
+      "tagline": "Две вишни. Одна трубочка."
+    },
+    "Smores": {
+      "name": "Уголёк с приветом",
+      "tagline": "Нас было четверо. А теней — пять."
+    },
+    "Honeycomb": {
+      "name": "Медовый сейф",
+      "tagline": "Ключ у королевы."
+    },
+    "Ruby": {
+      "name": "Сладкий карат",
+      "tagline": "Сперва под лупу, потом на зуб."
+    },
+    "Pistachio": {
+      "name": "Щёлк да треск",
+      "tagline": "Тиски продаются отдельно."
+    },
+    "Wafer": {
+      "name": "Вафельный банк",
+      "tagline": "Фишки со стола не есть."
+    },
+    "BirthdayCake": {
+      "name": "Опытный кусок",
+      "tagline": "Испытуемому полагается один кусок."
+    },
+    "RedVelvet": {
+      "name": "Бархатная премьера",
+      "tagline": "Красная дорожка ведёт к десерту."
+    },
+    "Ube": {
+      "name": "Перемотка",
+      "tagline": "Перед возвратом перемотайте кассету."
+    },
+    "Pretzel": {
+      "name": "Узел на обед",
+      "tagline": "Средний узел можно съесть."
+    },
+    "Neapolitan": {
+      "name": "Три шарика",
+      "tagline": "Три вкуса. А ложка одна."
+    },
+    "Espresso": {
+      "name": "Кофе с мостика",
+      "tagline": "Кофе. «Чёрный», пожалуйста."
+    },
+    "PeppermintBark": {
+      "name": "Мятный поводок",
+      "tagline": "Собака уже тянет за верёвочку."
+    },
+    "Coconut": {
+      "name": "Кокос на посадку",
+      "tagline": "Обжарен и готов к взлёту."
+    },
+    "Brownie": {
+      "name": "Страж уголка",
+      "tagline": "Угловой кусок ещё надо заслужить."
+    },
+    "Macadamia": {
+      "name": "Дело о печенье",
+      "tagline": "Орех или шоколад? Рассмотрите улику."
+    }
+  },
+  "koKR": {
+    "Chocolate": {
+      "name": "음메진동",
+      "tagline": "잘 흔든 뒤 한 발 물러서세요."
+    },
+    "DarkChocolate": {
+      "name": "송곳니 백작",
+      "tagline": "해 뜨기 전에 드세요."
+    },
+    "WhiteChocolate": {
+      "name": "한입 향수",
+      "tagline": "이 향수는 치아에 바르세요."
+    },
+    "PeanutButter": {
+      "name": "땅콩 비행접시",
+      "tagline": "오늘 멀고어에서는 소도 날아요."
+    },
+    "CookiesCream": {
+      "name": "쿠키 여관",
+      "tagline": "우유잔에 빈방 하나 있습니다."
+    },
+    "Caramel": {
+      "name": "끈끈한 인연",
+      "tagline": "획득 시 귀속. 손가락에도 귀속."
+    },
+    "MintChocolate": {
+      "name": "한입 한파",
+      "tagline": "장갑을 끼고 차려 내세요."
+    },
+    "ChocolateOrange": {
+      "name": "귤속 질주",
+      "tagline": "연료는 오렌지로 가득!"
+    },
+    "ChocolateCherry": {
+      "name": "체리 다방",
+      "tagline": "체리 둘에 빨대 하나."
+    },
+    "Smores": {
+      "name": "모닥불 괴담",
+      "tagline": "우리는 넷인데 그림자는 다섯이었다."
+    },
+    "Honeycomb": {
+      "name": "꿀단지 금고",
+      "tagline": "열쇠는 여왕벌에게."
+    },
+    "Ruby": {
+      "name": "한입 보석",
+      "tagline": "감정은 돋보기로, 시식은 한입에."
+    },
+    "Pistachio": {
+      "name": "껍질 쩍!",
+      "tagline": "작업대 바이스는 별도 판매."
+    },
+    "Wafer": {
+      "name": "바삭한 판돈",
+      "tagline": "판돈으로 올린 칩은 먹지 마세요."
+    },
+    "BirthdayCake": {
+      "name": "실험용 한 조각",
+      "tagline": "피험자 한 명당 한 조각."
+    },
+    "RedVelvet": {
+      "name": "벨벳 시사회",
+      "tagline": "레드카펫을 따라가면 디저트."
+    },
+    "Ube": {
+      "name": "되감기 맛",
+      "tagline": "다 보고 나면 처음으로 감아 주세요."
+    },
+    "Pretzel": {
+      "name": "매듭 도시락",
+      "tagline": "가운데 매듭은 점심입니다."
+    },
+    "Neapolitan": {
+      "name": "삼색 한술",
+      "tagline": "맛은 셋, 숟가락은 하나."
+    },
+    "Espresso": {
+      "name": "함교 다방",
+      "tagline": "커피. ‘블랙’으로 부탁해."
+    },
+    "PeppermintBark": {
+      "name": "산책 갈까?",
+      "tagline": "민트 줄을 보니 강아지가 먼저 안다."
+    },
+    "Coconut": {
+      "name": "코코넛 탑승권",
+      "tagline": "바삭하게 구워 탑승 준비 완료."
+    },
+    "Brownie": {
+      "name": "모서리 기사단",
+      "tagline": "모서리 조각은 자격을 갖춘 자에게만."
+    },
+    "Macadamia": {
+      "name": "쿠키 수사대",
+      "tagline": "견과인가 초콜릿인가? 증거를 확대하라."
+    }
+  },
+  "zhCN": {
+    "Chocolate": {
+      "name": "哞力震波",
+      "tagline": "摇匀，再退后一步。"
+    },
+    "DarkChocolate": {
+      "name": "尖牙伯爵",
+      "tagline": "请在日出前享用。"
+    },
+    "WhiteChocolate": {
+      "name": "齿间香水",
+      "tagline": "这款香水，喷在牙上。"
+    },
+    "PeanutButter": {
+      "name": "花生飞碟",
+      "tagline": "今天，莫高雷的牛也上天了。"
+    },
+    "CookiesCream": {
+      "name": "饼干旅店",
+      "tagline": "牛奶杯里还有一间空房。"
+    },
+    "Caramel": {
+      "name": "黏上就算",
+      "tagline": "拾取后绑定，手指也不例外。"
+    },
+    "MintChocolate": {
+      "name": "薄荷寒潮",
+      "tagline": "请戴上手套再端出来。"
+    },
+    "ChocolateOrange": {
+      "name": "橙心油门",
+      "tagline": "来一箱橙子，把油加满。"
+    },
+    "ChocolateCherry": {
+      "name": "樱桃汽水铺",
+      "tagline": "两颗樱桃，一根吸管。"
+    },
+    "Smores": {
+      "name": "篝火夜话",
+      "tagline": "我们有四个人，地上有五道影子。"
+    },
+    "Honeycomb": {
+      "name": "蜂王金库",
+      "tagline": "钥匙在蜂王手里。"
+    },
+    "Ruby": {
+      "name": "一口宝石",
+      "tagline": "先用放大镜，再用牙。"
+    },
+    "Pistachio": {
+      "name": "咔嚓开壳",
+      "tagline": "台钳另售。"
+    },
+    "Wafer": {
+      "name": "脆脆筹码",
+      "tagline": "下注用的筹码不能吃。"
+    },
+    "BirthdayCake": {
+      "name": "试验切片",
+      "tagline": "每位受试者限领一块。"
+    },
+    "RedVelvet": {
+      "name": "红毯首映",
+      "tagline": "沿着红毯走，甜点就在尽头。"
+    },
+    "Ube": {
+      "name": "倒带时光",
+      "tagline": "归还前请倒带。"
+    },
+    "Pretzel": {
+      "name": "打结午餐",
+      "tagline": "中间那个结是午饭。"
+    },
+    "Neapolitan": {
+      "name": "三球一勺",
+      "tagline": "三种口味，只有一把勺。"
+    },
+    "Espresso": {
+      "name": "舰桥咖啡",
+      "tagline": "来杯咖啡，要“黑”的。"
+    },
+    "PeppermintBark": {
+      "name": "薄荷遛狗绳",
+      "tagline": "线还没拉直，小狗已经出门了。"
+    },
+    "Coconut": {
+      "name": "椰子登机牌",
+      "tagline": "烤好就登机。"
+    },
+    "Brownie": {
+      "name": "守角骑士",
+      "tagline": "配得上勇士的，是边角那块。"
+    },
+    "Macadamia": {
+      "name": "曲奇疑案",
+      "tagline": "是坚果还是巧克力？看看证物。"
+    }
+  },
+  "zhTW": {
+    "Chocolate": {
+      "name": "哞哞震一下",
+      "tagline": "搖一搖，然後退後一步。"
+    },
+    "DarkChocolate": {
+      "name": "獠牙伯爵",
+      "tagline": "請在天亮前享用。"
+    },
+    "WhiteChocolate": {
+      "name": "齒上香氛",
+      "tagline": "這瓶香水，噴在牙上。"
+    },
+    "PeanutButter": {
+      "name": "花生小飛碟",
+      "tagline": "今天莫高雷的牛也飛上天了。"
+    },
+    "CookiesCream": {
+      "name": "餅乾小棧",
+      "tagline": "牛奶杯裡還有一間空房。"
+    },
+    "Caramel": {
+      "name": "黏著不放",
+      "tagline": "拾取後綁定，連手指也一起綁。"
+    },
+    "MintChocolate": {
+      "name": "薄荷冷鋒",
+      "tagline": "戴上手套再上桌。"
+    },
+    "ChocolateOrange": {
+      "name": "橙速出發",
+      "tagline": "油箱加滿柳橙再上路。"
+    },
+    "ChocolateCherry": {
+      "name": "櫻桃冰菓室",
+      "tagline": "兩顆櫻桃，一支吸管。"
+    },
+    "Smores": {
+      "name": "營火怪談",
+      "tagline": "我們明明只有四個人，卻有五道影子。"
+    },
+    "Honeycomb": {
+      "name": "蜂后寶庫",
+      "tagline": "鑰匙在蜂后手上。"
+    },
+    "Ruby": {
+      "name": "一口紅寶",
+      "tagline": "先拿放大鏡，再張嘴。"
+    },
+    "Pistachio": {
+      "name": "喀啦開心果",
+      "tagline": "工作臺虎鉗另售。"
+    },
+    "Wafer": {
+      "name": "酥脆籌碼",
+      "tagline": "下注的籌碼別偷吃。"
+    },
+    "BirthdayCake": {
+      "name": "測試蛋糕",
+      "tagline": "每位受測者限領一片。"
+    },
+    "RedVelvet": {
+      "name": "紅絨首映",
+      "tagline": "紅毯的另一頭是甜點。"
+    },
+    "Ube": {
+      "name": "倒帶一下",
+      "tagline": "歸還前請倒帶。"
+    },
+    "Pretzel": {
+      "name": "午餐打個結",
+      "tagline": "中間那個結是午餐。"
+    },
+    "Neapolitan": {
+      "name": "三球一匙",
+      "tagline": "三種口味，一支湯匙。"
+    },
+    "Espresso": {
+      "name": "艦橋咖啡館",
+      "tagline": "來杯咖啡，要「黑」的。"
+    },
+    "PeppermintBark": {
+      "name": "牽繩散步",
+      "tagline": "薄荷繩還沒拉直，小狗已經出門了。"
+    },
+    "Coconut": {
+      "name": "椰香登機證",
+      "tagline": "烘好就登機。"
+    },
+    "Brownie": {
+      "name": "邊角守衛",
+      "tagline": "最香的邊角，只留給夠格的人。"
+    },
+    "Macadamia": {
+      "name": "餅乾鑑識課",
+      "tagline": "是堅果還是巧克力？放大看看。"
+    }
+  }
+}

@@ -1129,3 +1129,49 @@ for _,ends in ipairs({{"Right wrapped","OW"},{"Both ends wrapped","WW"},{"Left w
 end
 
 print("Verified visible login and reload peels, loading-screen order, streamed textures, stalled frames, synchronized bars, global and scoped themes, modifier flavors, reusable overlays and combat interruption.")
+
+-- A detached keypad and its thumb use different impressions from one plate.
+-- The keypad's first frame must not contain the English preprinted lid.
+do
+    local oldLocale=GetLocale
+    GetLocale=function() return "frFR" end
+    env,H=login({layout="tartarus",wrapped=true})
+    H.setThumbMode("detached")
+    group=H.viewSettings("tartarus")
+    tick=enter(env)
+    for _,entry in ipairs({{group.widgets[1],"Refill"},{group.thumb,"Thumb"}}) do
+        local v=view(H,entry[1])
+        local p=assert(v.peeling)
+        local path,cell=H.brandPrint("Chocolate",entry[2])
+        assert(p.lid.tex==H.ui.media.."ChocolateSamplerStock.blp")
+        assert(p.samplerPrint.ink.tex==path and p.inkUV==cell and p.visibleInk:IsShown())
+        update(tick,.1)
+        local uv=p.visibleInk.texCoord
+        assert(uv[1]>=cell[1] and uv[2]<=cell[2] and uv[3]>=cell[3] and uv[4]<=cell[4])
+    end
+
+    env,H=login({layout="left",wrapped=true,theme="chocolate"})
+    group=H.viewSettings("left")
+    second=H.addWidget("left")
+    assert(H.toggleWidgetLayer(group,second,2) and H.apply())
+    base,shift=view(H,group.widgets[1]),view(H,second)
+    place=H.viewPosition(shift)
+    place.dockTo,place.dockSide=base.settings.id,1
+    H.positionBars();H.refreshHUD(true);tick=enter(env)
+    local p=assert(base.peeling)
+    assert(p.groupLast==shift and p.inkUV~=H.brandCells.Half)
+    assert(p.inkUV==shift.peeling.inkUV and p.inkPath==shift.peeling.inkPath)
+    for _,v in ipairs({base,shift}) do
+        local b=v.peeling
+        for i=1,b.used do
+            local ink=b.strips[i].ink
+            if ink:IsShown() then
+                local uv=ink.texCoord
+                assert(uv[1]>=b.inkUV[1]-1e-8 and uv[2]<=b.inkUV[2]+1e-8)
+                assert(uv[3]>=b.inkUV[3]-1e-8 and uv[4]<=b.inkUV[4]+1e-8)
+            end
+        end
+    end
+    GetLocale=oldLocale
+end
+print("Verified localized wrapper artwork on a snapped keyboard, standalone keypad and thumb during the peel.")
