@@ -68,7 +68,7 @@ Leave F empty in the full keyboard view. Hold F and W together, then release eac
 
 ## Spellbook placement highlights
 
-Open the Blizzard spellbook with a learned spell assigned only to a hidden Blizzard bar. The spell should glow. Drop it onto a visible ChocolateBars key to clear the glow. Switch modifier layers, then assign a modifier to a second bar and remove that bar and switch keyboard halves. In each case, check the spell against the keys currently on screen. Show a Blizzard bar containing the same spell, then hide it or page away. Repeat on Forever with an older spell rank and on Retail with a passive spell.
+Open the Blizzard spellbook with a learned spell assigned only to a hidden, unlinked Blizzard slot. The spell should glow. Assign it to Shift+F and release Shift. The glow should stay off as you change modifiers, show Shift on a separate bar and remove that bar. Assign the same spell to a stance override and clear Shift+F. Verify the spell stays mapped outside that stance. Clear the last mapping and check that the glow returns. Show a Blizzard bar containing the spell, then hide it or page away. Repeat on Forever with an older spell rank and on Retail with a passive spell.
 
 To exercise the actual Blizzard glow code offline, run `lua5.1 tests/spellbook.lua /path/to/Blizzard_SpellBookItem.lua /path/to/ActionButtonUtilOverrides.lua` with each client's exported files.
 

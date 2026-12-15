@@ -67,7 +67,7 @@ Your **thumb controls stay the same on every layer**. Attach the thumb bar to th
 - **Mouseover casting** follows your WoW settings. Hover a party frame and press your heal key to heal that player while keeping your current target.
 - **Spell ranks** upgrade as you learn them. If you keep a cheaper heal on purpose, turn off **Auto-upgrade spell ranks**. Spells whose old ranks WoW retires still advance.
 
-ChocolateBars hides Blizzard action bars 1–8 by default. Under **Global → Action bars**, choose **Hide main bar** to keep your extra bars, or **Show all bars** to use both setups. Vehicle and possession actions appear for the ride, and your usual abilities return afterward. Pet, stance, and extra-action controls stay available. The spellbook highlights eligible spells missing from your visible bars, so you can spot a new spell you forgot to map.
+ChocolateBars hides Blizzard action bars 1–8 by default. Under **Global → Action bars**, choose **Hide main bar** to keep your extra bars, or **Show all bars** to use both setups. Vehicle and possession actions appear for the ride, and your usual abilities return afterward. Pet, stance, and extra-action controls stay available. The spellbook checks all eight layers, your stance overrides and visible Blizzard buttons for missing spells. If you put a heal on Shift+F, it stays marked as mapped when you release Shift.
 
 ## Pick your flavor
 

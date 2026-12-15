@@ -535,6 +535,7 @@ function H.makeDeviceArt(deck,hasTitle)
     local art={deck=deck,titleGroup=hasTitle and makeTitleGroup(deck) or nil}
     for _,name in ipairs({"shell","rightShell","cutLeft","endRight","topHem","bottomHem"}) do
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,name:find("Hem") and 0 or -1)
+        ui.smoothTexture(art[name])
     end
     for _,name in ipairs({"headerPaper","leftFlap","rightFlap"}) do
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,1)
@@ -881,9 +882,7 @@ function H.setSamplerHeaderSeal(art,depth,flavor)
         if original:IsShown() then
             if not seal then
                 seal=original:GetParent():CreateTexture(nil,"BACKGROUND",nil,2)
-                if seal.SetSnapToPixelGrid then
-                    seal:SetSnapToPixelGrid(false); seal:SetTexelSnappingBias(0)
-                end
+                ui.smoothTexture(seal)
                 parts[original]=seal
             end
             if seal.flavor~=flavor then
@@ -1824,7 +1823,26 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
     for i=#layout.keys+1,#v.tiles do v.tiles[i]:Hide() end
     root:Show(); H.editView(v)
 end
-function H.forEachVisibleHUDAction(visit)
+-- The spellbook counts every usable mapping, independent of which layer or
+-- stance is showing. The live records already exclude protected movement,
+-- unavailable forms and edits waiting for combat to finish.
+function H.forEachMappedHUDAction(visit)
+    for _,record in pairs(H.live.records) do
+        for layer=1,record.fixedThumb and 1 or #H.layers do
+            local action=record[layer]
+            if not action and record.native and record.native[layer] then
+                action=H.displayCellAction(record,layer,0)
+            end
+            if action then visit(action) end
+        end
+        if record.stances then
+            for _,action in pairs(record.stances) do
+                if action then visit(action) end -- false explicitly clears this stance.
+            end
+        end
+    end
+    -- Vehicle and possession pages can temporarily replace the mapped actions.
+    if not H.isTemporaryPage() then return end
     for _,v in ipairs(views) do
         if v.root:IsVisible() then
             for _,tile in ipairs(v.tiles) do

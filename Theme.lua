@@ -2,6 +2,14 @@ local addon,H=...
 local L=H.L
 local ui=H.ui
 ui.media="Interface\\AddOns\\"..addon.."\\Media\\"
+-- Adjacent pieces share subpixel coordinates. Rounding the two textures
+-- separately can expose the background at fractional UI or bar scales.
+function ui.smoothTexture(texture)
+    if texture.SetSnapToPixelGrid then
+        texture:SetSnapToPixelGrid(false)
+        texture:SetTexelSnappingBias(0)
+    end
+end
 function ui.rect(parent,x,y,w,h,color,layer)
     local t=parent:CreateTexture(nil,layer or "BACKGROUND")
     t:SetPoint("TOPLEFT",x,-y); t:SetSize(w,h); ui.paint(t,"SetColorTexture",color)

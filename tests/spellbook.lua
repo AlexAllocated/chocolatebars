@@ -106,11 +106,61 @@ book:Show(); glowing(first,true); glowing(other,true); glowing(absent,true)
 assert(hookCount==3)
 local function put(key,layer,spell) assert(H.put(key,layer,{kind="spell",id=spell}) and H.apply()) end
 put("F",1,8810); glowing(first,false)
-put("G",2,814); glowing(absent,true)
-env.mods=1; env.event("MODIFIER_STATE_CHANGED"); glowing(absent,false); glowing(first,true)
+-- Swapping the displayed layer or removing its separate bar never unmaps a spell.
+put("G",2,814); glowing(absent,false)
+env.mods=1; env.event("MODIFIER_STATE_CHANGED"); glowing(absent,false); glowing(first,false)
 env.mods=0; env.event("MODIFIER_STATE_CHANGED")
 env.widgetLayout(H,true); assert(H.apply()); glowing(absent,false); glowing(first,false)
-H.removeWidget(H.viewSettings("ansi"),2); assert(H.apply()); glowing(absent,true)
+H.removeWidget(H.viewSettings("ansi"),2); assert(H.apply()); glowing(absent,false)
+-- Only removing the final assignment brings the highlight back.
+put("H",8,814)
+assert(H.put("G",2,nil) and H.apply()); glowing(absent,false)
+assert(H.put("H",8,nil) and H.apply()); glowing(absent,true)
+for layer=1,#H.layers do
+    put("G",layer,814)
+    for mask=0,7 do
+        env.mods=mask; env.event("MODIFIER_STATE_CHANGED")
+        glowing(first,false); glowing(absent,false)
+    end
+    assert(H.put("G",layer,nil) and H.apply()); glowing(absent,true)
+end
+env.mods=0; env.event("MODIFIER_STATE_CHANGED")
+-- Pending edits must not change the applied mappings until combat ends.
+put("H",3,814)
+env.combat=true
+assert(H.put("H",3,nil) and not H.apply()); H.refreshSpellBook(); glowing(absent,false)
+env.combat=false; env.event("PLAYER_REGEN_ENABLED"); glowing(absent,true)
+-- Temporary action pages supplement the normal mappings while riding.
+local parse,actionButton=SecureCmdOptionParse,GetActionButtonForID
+function SecureCmdOptionParse(rule)
+    if rule:find("vehicleui",1,true) then return env.temporary and "special" or "normal" end
+    return parse and parse(rule)
+end
+function GetActionButtonForID(i) if i==1 then return {action=61} end end
+put("1",1,814)
+env.temporary=true; H.refreshHUD(true); H.refreshSpellBook()
+glowing(other,false); glowing(absent,false)
+env.temporary=false; H.refreshHUD(true); H.refreshSpellBook()
+glowing(other,true); glowing(absent,false)
+assert(H.put("1",1,nil) and H.apply()); glowing(absent,true)
+SecureCmdOptionParse,GetActionButtonForID=parse,actionButton
+-- The default and a learned form override both count throughout a form switch.
+local bear=3411
+function GetNumShapeshiftForms() return 1 end
+function GetShapeshiftFormInfo() return bear,env.stanceSlot==1,true,bear end
+env.event("UPDATE_SHAPESHIFT_FORMS")
+assert(H.put("F",1,{kind="spell",id=814},bear) and H.apply())
+glowing(first,false); glowing(absent,false)
+env.stanceSlot=1; env.event("UPDATE_SHAPESHIFT_FORM")
+glowing(first,false); glowing(absent,false)
+assert(H.put("F",1,false,bear) and H.apply()); glowing(first,false); glowing(absent,true)
+assert(H.put("F",1,nil,bear) and H.apply())
+env.stanceSlot=0; env.event("UPDATE_SHAPESHIFT_FORM")
+-- A mirrored Blizzard slot counts on an inactive modifier and follows paging.
+env.movementBindings={ACTIONBUTTON1={"SHIFT-1"}}; env.event("UPDATE_BINDINGS")
+b.action=61; H.refreshSpellBook(); glowing(other,false)
+b.action=1; H.refreshSpellBook(); glowing(other,true)
+env.movementBindings={}; env.event("UPDATE_BINDINGS")
 H.db.layout="right"; assert(H.apply()); glowing(first,true)
 H.db.layout="ansi"; assert(H.apply())
 env.movementBindings={MOVEFORWARD={"F"}}; env.event("UPDATE_BINDINGS"); glowing(first,true)
@@ -125,7 +175,7 @@ b:Show(); b.action=14; env.slots[14]={kind="macro",id=2,name="Buff"}
 function GetMacroSpell(m) return (m=="Buff" or m==139) and 814 or nil end
 poll(); glowing(absent,false)
 b:Hide(); poll(); glowing(absent,true)
-assert(H.put("L",1,{kind="macro",id="Buff"}) and H.apply()); glowing(absent,false)
+assert(H.put("L",3,{kind="macro",id="Buff"}) and H.apply()); glowing(absent,false)
 
 local function newPage(rows)
     page=rows
@@ -141,6 +191,8 @@ local future=row(820,status.NotMissing,spellTypes.FutureSpell)
 local offspec=row(821,status.NotMissing); offspec.spellBookItemInfo.isOffSpec=true
 newPage({flyout,pet,stance,low,auto,passive,future,offspec})
 glowing(flyout,true); glowing(pet,true); glowing(stance,true)
+assert(H.put("G",4,{kind="flyout",id=3}) and H.apply()); glowing(flyout,false)
+assert(H.put("G",4,nil) and H.apply()); glowing(flyout,true)
 glowing(low,ActionButtonUtil.OverrideStatusForUnplacedSpell(status.MissingFromAllBars,819,true)==status.MissingFromAllBars)
 for _,item in ipairs({auto,passive,future,offspec}) do glowing(item,false) end
 local petbar=bar("PetActionBar"); button(petbar,1,nil)
@@ -181,4 +233,4 @@ H.db.enabled=false; assert(not H.apply()); H.refreshSpellBook(); glowing(first,t
 env.combat=false; env.event("PLAYER_REGEN_ENABLED"); glowing(first,false); glowing(other,false)
 glowing(absent,true) -- Blizzard gets its unmodified status when the HUD is disabled.
 book:Hide(); H.db.enabled=true; assert(H.apply()); book:Show(); glowing(first,true)
-print("Passed spellbook glow, native bar visibility and paging, HUD layers, protected movement, macro/form placement and native restoration.")
+print("Passed spellbook glow, native bar visibility and paging, all layers and stances, protected movement, macro and flyout placement and native restoration.")

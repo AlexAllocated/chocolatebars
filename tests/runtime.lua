@@ -131,6 +131,8 @@ function methods:SetDesaturated(value) self.desaturated=value; self.desaturation
 function methods:SetDesaturation(value) self.desaturation=value; self.desaturated=value>0 end
 function methods:SetAtlas(atlas) self.tex=atlas end
 function methods:SetTexCoord(...) self.texCoord={...} end
+function methods:SetSnapToPixelGrid(snap) self.snapToPixelGrid=snap end
+function methods:SetTexelSnappingBias(bias) self.texelBias=bias end
 function methods:SetAlpha(alpha) self.alpha=alpha end
 function methods:GetAlpha() return self.alpha or 1 end
 function methods:SetJustifyH(align) self.align=align end

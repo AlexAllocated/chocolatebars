@@ -2,6 +2,19 @@
 
 Updated December 15, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Spellbook highlights across layers · local preview
+
+- [x] Count spells across all eight modifier layers and learned stances on the active device and loadout, even for a hidden layer. Keep counting linked Blizzard slots and visible Blizzard buttons.
+- [x] Verified all 64 mapping and modifier combinations, duplicate removal, stance overrides, protected movement, combat deferral, linked pages, temporary actions, macros and flyouts offline. The combined preview passed all 42 Lua suites and packaging checks for 2,201 files.
+- [ ] Confirm the spellbook stays clear of false highlights when switching layers and forms in game. This change has not been published.
+
+## Snapped keyboard seams · local preview
+
+- [x] Close the hairline gap between snapped keyboards along the rows and at the steps between rows. Preserve key spacing, click targets and wrapper ends.
+- [x] Reproduced the gap in the 1.7.0 artwork and checked the new joints on all 24 flavors for full, left and right keyboards. Milk Chocolate also passed 416 scale and position combinations per layout.
+- [x] Verified Lua syntax, 42 offline suites, secure button dispatch, the translated catalogs, artwork checks and all 2,201 files in the private ZIP. Confirmed the Forever and Retail links point to this checkout.
+- [ ] Check the Ctrl and Alt join on the four snapped bars in game. This fix has not been published.
+
 ## ChocolateBars 1.7.0 delivery
 
 - [x] Published [1.7.0 on GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.7.0) with shortcut dragging, clickable commands, custom cursors and magnetic alignment guides. Verified all 2,201 packaged files and the GitHub ZIP checksum.

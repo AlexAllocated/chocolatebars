@@ -63,11 +63,11 @@ assert(tile("F").displayStance==bear and tile("F").displayAction.id==812)
 local reported={}
 local refreshBook=H.refreshSpellBook
 H.refreshSpellBook=function()
-    wipe(reported); H.forEachVisibleHUDAction(function(a) reported[a.id]=true end)
+    wipe(reported); H.forEachMappedHUDAction(function(a) reported[a.id]=true end)
     refreshBook()
 end
-form(2); assert(reported[810] and not reported[812])
-form(1); assert(reported[812] and not reported[810])
+form(2); assert(reported[810] and reported[812])
+form(1); assert(reported[812] and reported[810])
 H.openEditor("F",1)
 assert(E.stanceChoice:IsShown() and E.stanceChoice.caption:GetText()=="Bear Form")
 assert(E.mappingTitle:GetText()=="Bear Form")
@@ -92,7 +92,7 @@ assert(not env.cursor and not H.isDraggingAbility())
 menu(E.more,"Remove stance override")
 assert(H.record("F").stances[cat]==nil and E.selectedAction.id==810 and E.dropHint:GetText()=="Uses default Base")
 assert(tile("F").displayAction.id==812) -- still in Bear while editing Cat
-form(2); assert(tile("F").displayAction.id==810 and reported[810] and not reported[812])
+form(2); assert(tile("F").displayAction.id==810 and reported[810] and reported[812])
 menu(E.more,"Leave empty in this stance")
 assert(H.record("F").stances[cat]==false and not tile("F").displayAction and not E.selectedAction)
 assert(E.dropHint:GetText()=="Empty in this stance")

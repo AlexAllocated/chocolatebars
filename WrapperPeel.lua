@@ -50,12 +50,7 @@ function H.setFoilOpacity(v,alpha)
     end
 end
 
-local function smoothTexture(texture)
-    if texture.SetSnapToPixelGrid then
-        texture:SetSnapToPixelGrid(false)
-        texture:SetTexelSnappingBias(0)
-    end
-end
+local smoothTexture=H.ui.smoothTexture
 
 -- The wrapper draws above the buttons. Its chocolate backing draws directly
 -- on the deck below them, so casting, legends and cooldowns never travel.

@@ -136,7 +136,16 @@ def keyboard_ends(bare, wrapped, keys, extra, mold, match_left_sleeve, header_to
             section.paste(chocolate,(px(n),0))
             score = chocolate.crop((0,0,px(.025),chocolate.height))
             section.paste(ImageEnhance.Brightness(score).enhance(.82),(px(n),0))
+        # Seal the joint with one source pixel of gutter on each side. Two
+        # separately filtered edges otherwise show the world between them.
         joined.paste(section,(start,top))
+        joined.paste(section.crop((0,0,1,section.height)),(start-1,top))
+        joined.paste(section.crop((section.width-1,0,section.width,section.height)),(end,top))
+        if i:
+            # The stagger also leaves a horizontal cut between adjacent rows.
+            joined.paste(joined.crop((previous_start-1,top-1,start-1,top)),(previous_start-1,top))
+            joined.paste(joined.crop((previous_end+1,top,end+1,top+1)),(previous_end+1,top-1))
+        previous_start,previous_end = start,end
         # Extend the real mold at its original pitch. Sampling the same
         # row preserves the flavor's face, bevel, and horizontal gutters.
         if match_left_sleeve:
@@ -211,8 +220,12 @@ def bake():
                      rails(both,paper)]
             atlas = Image.new("RGBA",(CELL[0]*2,CELL[1]*2))
             for i,part in enumerate(parts):
-                atlas.paste(part.resize(CELL,Image.Resampling.LANCZOS),
-                            ((i%2)*CELL[0],(i//2)*CELL[1]))
+                cell = part.resize(CELL,Image.Resampling.LANCZOS)
+                if i < 2 and layout != "tartarus":
+                    # Keep the internal cut opaque up to the gutter. Filtering
+                    # its alpha twice leaves translucent rings along the join.
+                    cell.putalpha(part.getchannel("A").resize(CELL,Image.Resampling.NEAREST))
+                atlas.paste(cell,((i%2)*CELL[0],(i//2)*CELL[1]))
             atlas.save(MEDIA/(flavor+name+"Ends.tga"))
     print(f"Baked independent seams, right sleeves and wrapper hems for {len(flavors)} flavors.")
 

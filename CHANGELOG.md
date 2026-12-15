@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The spellbook now checks all eight layers and every learned stance on your current layout. Spells stay marked as mapped when you switch layers or forms.
+- Fixed a thin gap that could appear between snapped keyboard bars at some scales. The fix covers all 24 flavors.
+
 ## 1.7.0
 
 - Unlock **Arrange** or open **Key mappings** and drag a shortcut to another key. This changes the active WoW bindings for every character using that set. The command’s other key stays bound.

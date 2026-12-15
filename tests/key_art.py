@@ -449,6 +449,23 @@ def check_wrapper_headers(inks,columns):
                 assert ratio(luminance(ink),luminance(image.getpixel((x,156))[:3]))>=4.5, (flavor,"pad ink")
 
 
+def check_join_coverage(alpha, split, wrap_width, height, pitch, flavor, device):
+    # Render the facing atlas cells at the same pitch as the HUD. Inspect
+    # the entire stair-step, including corners, in between physical pixels.
+    cw,ch = alpha.width//2,alpha.height//2
+    for scale,phase in ((22.5,.25),(36,0),(44,.5),(67.5,.75)):
+        size = (round(2*scale),round((height-.4)*scale))
+        def sample(origin,span,cell):
+            sx,sy = cw/span,ch/height
+            x,y = .25-phase/scale,.2-phase/scale
+            transform = (sx/scale,0,cell*cw+(x-origin)*sx,0,sy/scale,y*sy)
+            return alpha.transform(size,Image.Transform.AFFINE,transform,Image.Resampling.BILINEAR)
+        left = sample(split-pitch,wrap_width-split,1)
+        right = sample(0,split,0)
+        exposed = ImageChops.multiply(ImageOps.invert(left),ImageOps.invert(right))
+        assert exposed.getextrema()[1]==0, (flavor,device,"gap in snapped bars",scale,exposed.getbbox())
+
+
 def check_docking(flavors, dimensions, keys, wrap_widths):
     for flavor,bare_flavor in flavors:
         for device,name in layouts.items():
@@ -468,6 +485,7 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
                 assert sample(1,width+.05,height*.45)>210
                 continue
             pitch=sum(k[3]==keys[device][0][3] for k in keys[device])
+            check_join_coverage(alpha,split,wrap_width,height,pitch,flavor,device)
             with Image.open(ROOT/"Media"/(flavor+name+".tga")) as wrapped:
                 original=wrapped.convert("RGB")
                 if device=="left":

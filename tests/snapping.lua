@@ -299,6 +299,9 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
     drag(b,a.barX+36*a.layout.dockPitch,a.barY); release(b)
     assert(b.dockParent==a and not b.wrappedLeft)
     assert(a.endRight:IsShown()==(id~="tartarus"))
+    for _,tex in ipairs({a.shell,a.rightShell,a.endRight,b.cutLeft,b.topHem,b.bottomHem}) do
+        assert(tex.snapToPixelGrid==false and tex.texelBias==0)
+    end
     H.setViewScale(a.settings,.75)
     drag(a,a.barX,-100); release(a)
     close(chocolateBottom(a),0); close(chocolateBottom(b),0)

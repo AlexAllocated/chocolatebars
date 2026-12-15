@@ -697,4 +697,94 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.7.1"] = {
+["enUS"] = {
+["version"] = "1.7.1",
+["welcome"] = "Your spellbook now remembers what you put on Shift+F when you release Shift.",
+["sections"] = {{
+["title"] = "Spellbook and snapped bars",
+["items"] = {"The spellbook now checks all eight layers and every learned stance on your current layout. Spells stay marked as mapped when you switch layers or forms.", "Fixed a thin gap that could appear between snapped keyboard bars at some scales. The fix covers all 24 flavors."},
+}},
+},
+["deDE"] = {
+["version"] = "1.7.1",
+["welcome"] = "Das Zauberbuch merkt sich jetzt auch nach dem Loslassen der Umschalttaste, was du auf Umschalt+F gelegt hast.",
+["sections"] = {{
+["title"] = "Zauberbuch und angedockte Leisten",
+["items"] = {"Das Zauberbuch prüft jetzt alle acht Ebenen und alle erlernten Haltungen deines aktuellen Layouts. Beim Wechsel der Ebene oder Gestalt gelten zugewiesene Zauber weiterhin als belegt.", "Bei bestimmten Skalierungen konnte zwischen angedockten Tastaturleisten ein schmaler Spalt entstehen. Das wurde für alle 24 Sorten behoben."},
+}},
+},
+["frFR"] = {
+["version"] = "1.7.1",
+["welcome"] = "Le grimoire garde en mémoire le sort attribué à Maj+F quand vous relâchez la touche Maj.",
+["sections"] = {{
+["title"] = "Grimoire et barres accolées",
+["items"] = {"Le grimoire vérifie désormais les huit couches et toutes les postures apprises pour votre disposition actuelle. Les sorts restent marqués comme assignés quand vous changez de couche ou de forme.", "Un mince espace pouvait apparaître entre les barres de clavier accolées à certaines échelles. Ce défaut a été corrigé pour les 24 saveurs."},
+}},
+},
+["esES"] = {
+["version"] = "1.7.1",
+["welcome"] = "El libro de hechizos ya recuerda qué asignaste a Mayús+F cuando sueltas Mayús.",
+["sections"] = {{
+["title"] = "Libro de hechizos y barras acopladas",
+["items"] = {"El libro de hechizos ahora comprueba las ocho capas y todas las posturas aprendidas de tu distribución actual. Los hechizos siguen figurando como asignados al cambiar de capa o de forma.", "Se ha corregido una pequeña separación que podía aparecer entre las barras de teclado acopladas a ciertas escalas. La corrección se aplica a los 24 sabores."},
+}},
+},
+["esMX"] = {
+["version"] = "1.7.1",
+["welcome"] = "El libro de hechizos ya recuerda qué asignaste a Mayús+F cuando sueltas Mayús.",
+["sections"] = {{
+["title"] = "Libro de hechizos y barras acopladas",
+["items"] = {"El libro de hechizos ahora revisa las ocho capas y todas las posturas aprendidas de tu distribución actual. Al cambiar de capa o de forma, los hechizos siguen apareciendo como asignados.", "Corregimos un pequeño espacio que a veces se veía entre las barras de teclado acopladas al cambiar la escala. La corrección abarca los 24 sabores."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.7.1",
+["welcome"] = "O grimório agora lembra o que você atribuiu a Shift+F mesmo depois de soltar Shift.",
+["sections"] = {{
+["title"] = "Grimório e barras encaixadas",
+["items"] = {"O grimório agora verifica as oito camadas e todas as posturas aprendidas no layout atual. Os feitiços continuam marcados como atribuídos quando você muda de camada ou de forma.", "Corrigimos uma pequena fresta que podia aparecer entre as barras de teclado encaixadas em certas escalas. A correção vale para todos os 24 sabores."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.7.1",
+["welcome"] = "Книга заклинаний теперь помнит, что назначено на Shift+F, даже когда вы отпускаете Shift.",
+["sections"] = {{
+["title"] = "Книга заклинаний и стыковка панелей",
+["items"] = {"Книга заклинаний теперь учитывает все восемь слоёв и все изученные стойки в текущей раскладке. При смене слоя или облика назначенные заклинания больше не подсвечиваются как отсутствующие на панелях.", "При некоторых значениях масштаба между состыкованными панелями клавиатуры появлялась тонкая щель. Это исправлено для всех 24 вкусов."},
+}},
+},
+["itIT"] = {
+["version"] = "1.7.1",
+["welcome"] = "Il grimorio ora ricorda cosa hai assegnato a Maiusc+F anche quando rilasci Maiusc.",
+["sections"] = {{
+["title"] = "Grimorio e barre agganciate",
+["items"] = {"Il grimorio ora controlla tutti gli otto livelli e tutte le posture apprese nella configurazione attuale. Gli incantesimi restano contrassegnati come assegnati quando cambi livello o forma.", "È stato eliminato il sottile spazio che poteva comparire tra le barre della tastiera agganciate a determinate scale. La correzione vale per tutti e 24 i gusti."},
+}},
+},
+["koKR"] = {
+["version"] = "1.7.1",
+["welcome"] = "이제 Shift 키에서 손을 떼도 주문책에서 Shift+F에 지정한 주문을 기억합니다.",
+["sections"] = {{
+["title"] = "주문책과 연결된 단축바",
+["items"] = {"이제 주문책에서 현재 배치의 레이어 8개와 배운 모든 태세를 확인합니다. 레이어나 변신 형태를 바꿔도 지정한 주문은 계속 배치된 것으로 표시됩니다.", "일부 배율에서 연결된 키보드 단축바 사이에 가느다란 틈이 생기던 문제를 24가지 맛 모두에서 수정했습니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.7.1",
+["welcome"] = "现在松开 Shift 键后，法术书仍会记住你为 Shift+F 分配的法术。",
+["sections"] = {{
+["title"] = "法术书和拼接的动作条",
+["items"] = {"法术书现在会检查当前布局的全部 8 个按键层和所有已学会的姿态。切换按键层或形态时，已分配的法术仍会显示为已放置。", "修复了在某些缩放比例下拼接的键盘动作条之间会出现细缝的问题，涵盖全部 24 种口味。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.7.1",
+["welcome"] = "現在放開 Shift 鍵後，法術書仍會記得你指派給 Shift+F 的法術。",
+["sections"] = {{
+["title"] = "法術書與拼接的快捷列",
+["items"] = {"法術書現在會檢查目前配置的全部 8 個按鍵層和所有已學會的姿態。切換按鍵層或形態時，已指派的法術仍會顯示為已放置。", "修正了在某些縮放比例下，拼接的鍵盤快捷列之間會出現細縫的問題。這項修正適用於全部 24 種口味。"},
+}},
+},
+},
 }
