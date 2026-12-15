@@ -28,6 +28,14 @@ In **Settings → AddOns → ChocolateBars → Key mappings**, select a key and 
 
 You can also drop a spell, bag item, uniquely named macro, flyout, equipment set, toy, or mount onto the HUD or the Settings diagram. Dropping or choosing a different ability over a mapped ability puts the previous ability on your cursor. Click another key to place the carried ability. Replacing an inherited stance spell puts it on your cursor and leaves Default Base intact. Press Escape to discard what you’re carrying. A successful assignment permanently clears any existing WoW shortcut on that exact key and modifier combination. Clearing the ability leaves the shortcut empty. To restore a command, assign it explicitly in Blizzard Keybindings or the **Key Bindings** tab. A second key bound to the same command keeps working.
 
+## Move and click WoW shortcuts
+
+Unlock **Arrange** or open **Key mappings**. Drag a shortcut such as **Backpack** to another key. The icon replaces your pointer while you drag. Center it over the destination and release. Hold Shift as you drop on a bar that switches layers to bind the Shift version. This changes your active WoW binding set, including other characters that share it. A second shortcut for the same command stays in place.
+
+If you replace another shortcut or ability, click another key to place it or press Escape to discard it. To unbind a shortcut, drag it off the bar and right-click. To cancel a move before dropping, press Escape.
+
+Lock the bars to use shortcuts by left-clicking. Hover to see whether the shortcut is clickable. For commands that require a key, such as moving forward, the tooltip and click reminder show which key to press.
+
 ## Set up a Tartarus V2 Pro
 
 Choose **Tartarus V2 Pro → Setup guide**. Follow the [manual Synapse 4 setup](profiles/README.md#tartarus-v2-pro) for the wide keys, three side buttons and clickable thumbstick. The five-row keypad has 27 finger keys and no wheel. The thumb bar stays the same as you change layers.
@@ -104,6 +112,8 @@ Choose **Global → Appearance → Bar artwork** for every bar and layer. **Left
 Choose **Global → Appearance → Default flavor** to set the flavor. To give a bar or layer its own flavor, select it under **Bars** and open **Flavor**. The checked item tells you whether it inherits or has its own choice.
 
 The HUD gear opens the displayed bar and layer. In a snapped group it opens the bar showing the active layer, or the bar bearing the gear if the active layer is outside the group. In the layer inspector, **Shown on** moves that layer to a different bar on the current keyboard. Its chosen flavor travels with it. An inherited flavor follows the destination bar. Wrapped bars print the title and Arrange lock on the paper above the keys. The torn foil exposes part of a decorative row of chocolate squares. Each exposed cuff carries the active flavor’s stamp. On wrapped keyboards, the silver lining rolls up beneath the bottom row.
+
+To line up separate bars, drag one near the edge or center of another in **Arrange** or **Edit Mode**. Gold guides show the matching row and column. The bars gently snap into alignment and stay independent. A joined group lines up as one bar, including its wrappers and attached thumb bar. Hold **Alt** for free placement or **Ctrl** for the grid.
 
 In **Edit Mode**, or by dragging the title or a blank area with **Arrange** unlocked, move a bar near the left or right end of another, align their rows, and release when they snap. The attached bar matches the anchor’s size. Only the touching ends unwrap. A snapped group shares the lock at its right end. Hold **Ctrl** while dragging to snap the scaled group’s center to Blizzard’s global Edit Mode grid. If both exterior ends are wrapped, thin folds connect them across the top and bottom. Drag the anchor to move the group, or drag an attached bar away to separate it and restore its own wrapper and size. Hold Alt to place a bar freely near another bar. Size and nudge controls apply to the joined group. Undo restores the previous attachment, and Reset positions separates the bars in the current profile.
 

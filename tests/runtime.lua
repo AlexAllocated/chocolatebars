@@ -263,6 +263,7 @@ function GetMacroInfo(i)
     if i==139 then return env.duplicateMacro and "Heal" or "Buff",456 end
 end
 function GetMacroSpell() return 42 end
+function SetCursor(texture) env.cursorTexture=texture end
 function GetCursorInfo() if env.cursor then return unpack(env.cursor) end end
 function ClearCursor() env.cursor=nil; env.picked=nil end
 function geterrorhandler() return function(why) error(why,2) end end

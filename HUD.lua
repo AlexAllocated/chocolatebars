@@ -419,7 +419,7 @@ local function receive(b)
     H.refreshDropTargets(true)
 end
 function H.refreshDropTargets(force)
-    if H.arranging then H.editMode.refreshResizeCursor() end
+    H.editMode.refreshCursor() -- Key mappings can also carry a shortcut with Arrange locked.
     -- The editing surface takes the entire gesture, including mouse-down,
     -- so a drag cannot cast before WoW recognizes it as a drag.
     local active=H.live and not InCombatLockdown() and (H.arranging or H.isDraggingAbility() or GetCursorInfo()~=nil) or false
@@ -500,6 +500,12 @@ local function tooltip(b,owner)
         if not protected and b.widget.routes[1]==1 and layer~=1 then ui.tooltipLine(L("Release modifiers to drop on Base."),"hudMuted") end
     else
         ui.tooltipLine(b.displayModifier and (H.F("Hold to select the {1} layer.",b.legend:GetText())) or b.displayMove and (b.canReplaceMove and L("Drop an ability to unbind this key from movement in WoW.") or L("Movement protected. Right-click to edit.")) or b.displayBinding and L("Drop an ability to replace this shortcut.") or L("Drop an action here. Right-click to edit."),"hudAccent")
+    end
+    if not dropping and not H.arranging then
+        local hint=H.shortcutHint(b)
+        if hint then ui.tooltipLine(hint,"hudMuted",true) end
+    elseif H.arranging and not dropping and H.draggableShortcut(b) then
+        ui.tooltipLine(L("Drag to move this WoW shortcut. Right-click off the bar to unbind it."),"hudMuted",true)
     end
     if H.arranging and not dropping and a and not b.displayMove then
         ui.tooltipLine(L("Drag to move. Lock the bars to cast by clicking."), "hudMuted")
@@ -1597,7 +1603,10 @@ local function makeView()
     ui.help(header,function()
         return v.layerLabel or L("ChocolateBars settings")
     end,function()
-        if H.canArrangeBars() then return L("Drag the anchor bar to move its group. Pull an attached bar away to separate it. Hold Ctrl to align the group to the grid or Alt to move freely.") end
+        if H.canArrangeBars() then
+            return L("Drag the anchor bar to move its group. Pull an attached bar away to separate it. Hold Ctrl to align the group to the grid or Alt to move freely.")
+                .." "..L("Gold guides help you line up bar edges and centers.")
+        end
         return H.arrangeHint()
     end)
     return v
@@ -1761,7 +1770,8 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
             b:SetScript("OnEnter",function(self) tooltip(self) end)
             b:SetScript("OnLeave",function() GameTooltip:Hide() end)
             b:HookScript("OnClick",function(self,button,down)
-                if button=="RightButton" and not down then H.openEditor(self.key.id,v.routes[H.layerNow()]) end
+                if button=="RightButton" and not down then H.openEditor(self.key.id,v.routes[H.layerNow()])
+                elseif button=="LeftButton" then H.clickShortcut(self,down) end
             end)
             local function place()
                 if H.dropAbilityOn(b) then return end
@@ -1803,8 +1813,9 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
             local owned=r[shown] or (shown==1 and r.hasStanceAction)
             local index=owned and H.specialIndex(token and H.layers[shown].prefix:upper()..token,r.temporarySlots and r.temporarySlots[shown])
             b.temporaryIndices[shown]=index
-            H.prepareSlotClick(b,layer.prefix,index,H.cellBinding(r,shown))
-            H.setAction(b,layer.prefix,r[shown])
+            local command=H.cellBinding(r,shown)
+            H.prepareSlotClick(b,layer.prefix,index,command)
+            H.setAction(b,layer.prefix,r[shown],nil,command)
         end
         b:SetAttribute("hc-widget",true)
         H.setStanceActions(b,home==1 and r.stances or nil)

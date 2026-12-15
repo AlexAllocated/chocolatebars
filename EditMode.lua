@@ -248,29 +248,29 @@ local function groupBounds(first)
     return left,top,right,bottom
 end
 
--- A resize keeps its initial diagonal even when the pointer leaves the
--- corner or crosses another bar. Only reset a cursor we actually set.
-local hoveredGrip,resizeCursor
-function edit.refreshResizeCursor()
+-- A carried shortcut takes priority over every grip. Use a single cursor
+-- owner so crossing a corner never clears the icon or a native pickup.
+local hoveredGrip,activeCursor
+function edit.refreshCursor()
     local grip=edit.resize and edit.resize.grip or hoveredGrip
-    local texture
-    if grip and H.canArrangeBars() and grip:IsVisible() and not InCombatLockdown()
+    local texture=H.shortcutCursor()
+    if not texture and grip and H.canArrangeBars() and grip:IsVisible() and not InCombatLockdown()
         and not H.isDraggingAbility() and not GetCursorInfo() then
         texture=grip.cursorTexture
     end
-    if texture~=resizeCursor then
-        resizeCursor=texture
+    if texture~=activeCursor then
+        activeCursor=texture
         SetCursor(texture)
     end
 end
 local function enterGrip(grip)
     hoveredGrip=grip
-    edit.refreshResizeCursor()
+    edit.refreshCursor()
 end
 local function leaveGrip(grip)
     if hoveredGrip==grip then
         hoveredGrip=nil
-        edit.refreshResizeCursor()
+        edit.refreshCursor()
     end
 end
 
@@ -278,7 +278,7 @@ function H.cancelArrangeResize(keepHover)
     local r=edit.resize
     edit.resize=nil
     if not keepHover then hoveredGrip=nil end
-    edit.refreshResizeCursor()
+    edit.refreshCursor()
     if not r then return end
     r.grip:SetScript("OnUpdate",nil)
     r.grip.readout:Hide()
@@ -324,7 +324,7 @@ local function beginResize(first,grip)
     edit.resize={first=first,owner=anchor,grip=grip,start=scale,scale=scale,x=x,y=y,
         width=grip.xSign*(right-left)/scale,height=grip.ySign*(top-bottom)/scale,
         fixedX=fixedX,fixedY=fixedY,dx=(anchor.barX-fixedX)/scale,dy=(anchor.barY-fixedY)/scale}
-    edit.refreshResizeCursor()
+    edit.refreshCursor()
     grip.readout:ClearAllPoints()
     grip.readout:SetPoint(grip.corner,grip,grip.corner,-grip.xSign*16,-grip.ySign*16)
     grip.readout.text:SetText(L("Size %d%%"):format(math.floor(scale*100+.5)))
@@ -448,33 +448,94 @@ local function movingWidths(v,scale)
     end
     return (low+leftOverhang(left,true))*scale,(high+rightOverhang(right,true))*scale
 end
--- Measure after docking and screen clamping so the guide describes the
--- visible group, even when its anchor is in the middle of a row.
-local function updateCenterGuide(v)
+local captureRadius,releaseRadius,epsilon=8,11,.001
+local function newGuide(vertical)
+    local guide=CreateFrame("Frame",nil,UIParent)
+    guide:SetFrameStrata("HIGH")
+    guide:EnableMouse(false)
+    local edge=guide:CreateTexture(nil,"BACKGROUND")
+    local x,y=vertical and 1 or 0,vertical and 0 or 1
+    edge:SetPoint("TOPLEFT",-x,y); edge:SetPoint("BOTTOMRIGHT",x,-y)
+    edge:SetColorTexture(.12,.06,.02,.48)
+    local line=guide:CreateTexture(nil,"ARTWORK")
+    line:SetAllPoints(); line:SetColorTexture(1,.83,.43,.93)
+    return guide
+end
+
+-- Use the same footprint as the grid, excluding the temporary Arrange title.
+local function alignmentBounds(first)
+    local l,t,r,b=groupBounds(first)
+    return l,t-extraTitle(first)*first.barScale,r,b
+end
+
+-- Compare like edges and midpoints. Only the first segment of a stationary
+-- group contributes, so a bar can't attract its own children or thumb bar.
+local function alignment(v,vertical,lo,hi,held)
+    local shift,mark,spanMin,spanMax,rank
+    for other in pairs(edit.handles) do
+        if other.layoutID==v.layoutID and other.root:IsVisible() and other.dockRoot~=v.dockRoot
+            and not other.leftBar and not other.refillNeighbor then
+            local l,t,r,b=alignmentBounds(other)
+            local a,z,from,to=l,r,b,t
+            if not vertical then a,z,from,to=b,t,l,r end
+            -- Prefer a single center line when equally sized bars match on all three.
+            for i=1,3 do
+                local target=i==1 and (a+z)/2 or i==2 and a or z
+                local delta=target-(i==1 and (lo+hi)/2 or i==2 and lo or hi)
+                local distance=math.abs(delta)
+                if distance<=(target==held and releaseRadius or captureRadius) then
+                    if not shift or distance<math.abs(shift)-epsilon or
+                        (math.abs(distance-math.abs(shift))<epsilon and (i<rank or i==rank and target<mark)) then
+                        shift,mark,spanMin,spanMax,rank=delta,target,from,to,i
+                    elseif i==rank and math.abs(target-mark)<epsilon then
+                        spanMin,spanMax=math.min(spanMin,from),math.max(spanMax,to)
+                    end
+                end
+            end
+        end
+    end
+    return shift,mark,spanMin,spanMax
+end
+
+local function showAlignment(v,vertical,lo,hi,from,to)
+    local key=vertical and "xGuide" or "yGuide"
+    local line=edit[key]
+    local delta,mark,start,finish=alignment(v,vertical,lo,hi)
+    if not delta or math.abs(delta)>epsilon or (vertical and v.drag.centered) then
+        if line then line:Hide() end
+        return
+    end
+    if not line then line=newGuide(vertical); edit[key]=line end
+    start,finish=math.min(start,from)-8,math.max(finish,to)+8
+    local mid,length=(start+finish)/2,finish-start
+    line:ClearAllPoints()
+    line:SetPoint("CENTER",UIParent,"BOTTOMLEFT",vertical and mark or mid,vertical and mid or mark)
+    line:SetSize(vertical and 2 or length,vertical and length or 2)
+    line:Show()
+    return mark
+end
+
+-- Check the final position after docking and screen clamping before drawing.
+local function updateGuides(v)
     local first=v.refillNeighbor or v
     while first.leftBar do first=first.leftBar end
-    local left,_,right=groupBounds(first)
-    local centered=math.abs(left+right-UIParent:GetWidth())<.001
+    local left,top,right,bottom=alignmentBounds(first)
+    local centered=math.abs(left+right-UIParent:GetWidth())<epsilon
     v.drag.centered=centered
     local guide=edit.centerGuide
     if centered and not guide then
-        guide=CreateFrame("Frame",nil,UIParent)
+        guide=newGuide(true)
         edit.centerGuide=guide
-        guide:SetFrameStrata("HIGH")
-        guide:EnableMouse(false)
         guide:SetPoint("TOP",UIParent,"TOP")
         guide:SetPoint("BOTTOM",UIParent,"BOTTOM")
         guide:SetWidth(2)
-        local edge=guide:CreateTexture(nil,"BACKGROUND")
-        edge:SetPoint("TOPLEFT",-1,0); edge:SetPoint("BOTTOMRIGHT",1,0)
-        edge:SetColorTexture(.12,.06,.02,.48)
-        local line=guide:CreateTexture(nil,"ARTWORK")
-        line:SetAllPoints(); line:SetColorTexture(1,.83,.43,.93)
     end
     if guide and guide:IsShown()~=centered then guide:SetShown(centered) end
+    v.drag.alignX=showAlignment(v,true,left,right,bottom,top)
+    v.drag.alignY=showAlignment(v,false,bottom,top,left,right)
 end
 
-local function coordinates(v,x,y,snap)
+local function coordinates(v,x,y,snap,align)
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
     local scale=placement(v.settings).scale
     local bottom,top=verticalBounds(v,scale,h)
@@ -492,18 +553,23 @@ local function coordinates(v,x,y,snap)
             ox,oy,step=cx*ratio,cy*ratio,step*ratio
         end
     end
-    local function place(value,origin,center,lower,upper,radius)
+    local function place(value,origin,center,lower,upper,radius,vertical)
         -- Even a custom grid with an offset origin must allow screen center.
         if v.drag and not IsAltKeyDown() and math.abs(value-center)<=(step and step/2 or radius) then
             return clamp(center,lower,upper)
+        end
+        if align then
+            local far=vertical and high or v.root:GetHeight()*scale/2
+            local shift=alignment(v,vertical,value-lower,value+far,v.drag[vertical and "alignX" or "alignY"])
+            if shift then return clamp(value+shift,lower,upper) end
         end
         if step then return gridCoordinate(value,origin,step,lower,upper) end
         return clamp(value,lower,upper)
     end
     -- On free drags, give the vertical guide a little extra release room
     -- so small hand movements along it won't make the line flicker.
-    local radius=v.drag and v.drag.centered and 11 or 8
-    return place(x,ox-dx,w/2-dx,low,w-high,radius),place(y,oy-dy,h/2-dy,bottom,top,5)
+    local radius=v.drag and v.drag.centered and releaseRadius or captureRadius
+    return place(x,ox-dx,w/2-dx,low,w-high,radius,true),place(y,oy-dy,h/2-dy,bottom,top,5,false)
 end
 local function contactDistance(v,other,sign,freeScale,pitch)
     local layout=v.layout
@@ -608,9 +674,11 @@ local function dragPosition(v)
     local grid=IsControlKeyDown()
     local target,side
     if not grid then target,side=snapTarget(v,x,y) end
-    local nativeGrid=edit.active and not target and not IsAltKeyDown()
-        and EditModeManagerFrame and EditModeManagerFrame:IsSnapEnabled()
-    x,y=coordinates(v,x,y,grid or nativeGrid)
+    local align=not grid and not target and not IsAltKeyDown()
+    local nativeGrid=edit.active and align and EditModeManagerFrame and EditModeManagerFrame:IsSnapEnabled()
+    local detached=align and v.dockParent
+    local rawX,rawY=x,y
+    x,y=coordinates(v,x,y,grid or nativeGrid,align)
     if drag.x==x and drag.y==y and drag.target==target and drag.side==side then return false end
     if v.layout.family=="tartarus" then
         showPreview(v,target,side)
@@ -619,6 +687,12 @@ local function dragPosition(v)
         if target then H.playBarSound("snap") end
     end
     drag.x,drag.y,drag.target,drag.side=x,y,target,side
+    if detached then
+        -- Only on separation, resolve the restored wrappers and thumb position
+        -- so the former group is available as a target on this same frame.
+        H.positionBars()
+        drag.x,drag.y=coordinates(v,rawX,rawY,nativeGrid,true)
+    end
     return true
 end
 local function stop(v,commit)
@@ -626,6 +700,8 @@ local function stop(v,commit)
     if not drag then return end
     drag.surface:SetScript("OnUpdate",nil)
     if edit.centerGuide then edit.centerGuide:Hide() end
+    if edit.xGuide then edit.xGuide:Hide() end
+    if edit.yGuide then edit.yGuide:Hide() end
     if ghost then ghost:Hide() end
     receivingEdges(nil)
     if InCombatLockdown() then v.drag=nil; H.pending=true; return end
@@ -673,11 +749,13 @@ local function start(v,surface)
     v.drag={surface=surface,dx=v.barX-x,dy=v.barY-y,x=v.barX,y=v.barY,original=v.dockParent,target=v.dockParent,side=v.isThumb and 1 or placement(v.settings).dockSide}
     H.resetArrangeTimeout()
     if v.layout.family=="tartarus" then receivingEdges(v) end
-    updateCenterGuide(v)
+    updateGuides(v)
     surface:SetScript("OnUpdate",function()
         if InCombatLockdown() then stop(v,false); return end
-        if dragPosition(v) then H.positionBars() end
-        updateCenterGuide(v)
+        if dragPosition(v) then
+            H.positionBars()
+            updateGuides(v)
+        end
     end)
 end
 function H.enableTitleDrag(v,enabled)
@@ -730,7 +808,8 @@ local function handle(v)
     b:SetScript("OnMouseDown",function(_,key) if key=="LeftButton" then choose(v) end end)
     b:SetScript("OnDragStart",function() start(v,b) end)
     b:SetScript("OnDragStop",function() stop(v,true) end)
-    H.ui.help(b,L("Move ChocolateBars"),L("Drag near either end of another ChocolateBars bar to snap them together. Move the anchor bar to move the group. Pull an attached bar away to separate it. Hold Ctrl to follow the global Edit Mode grid, or Alt to place freely. Use the toolbar for size, fine movement and Undo."))
+    H.ui.help(b,L("Move ChocolateBars"),L("Drag near either end of another ChocolateBars bar to snap them together. Move the anchor bar to move the group. Pull an attached bar away to separate it. Hold Ctrl to follow the global Edit Mode grid, or Alt to place freely. Use the toolbar for size, fine movement and Undo.")
+        .." "..L("Gold guides help you line up bar edges and centers."))
     b:Hide()
     local f=CreateFrame("Frame",nil,b,"BackdropTemplate")
     v.tools=f; H.ui.surfaceFrame(f,"deep"); f:SetSize(315,30); f:SetPoint("BOTTOM",b,"TOP",0,3)

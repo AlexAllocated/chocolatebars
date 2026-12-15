@@ -46,6 +46,7 @@ Loadouts.lua
 Collections.lua
 NativeRoutes.lua
 CombatFeedback.lua
+ShortcutClicks.lua
 Actions.lua
 Spells.lua
 Assignment.lua

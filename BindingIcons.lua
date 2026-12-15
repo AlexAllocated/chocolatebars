@@ -62,6 +62,27 @@ function H.isActionBarSlotOrPage(command)
     return numberedBarCommands[command:match("^([A-Z]+)%d+$")] or command:match("^MULTIACTIONBAR%d+BUTTON%d+$")~=nil
 end
 
+-- A cursor needs a complete texture. Use the same glyph selection for
+-- the HUD atlas and the individually baked, centered drag cursors.
+local function bindingCell(command)
+    local cell=cells[command]
+    if not cell then
+        if H.isActionBarSlotOrPage(command) then cell=names.bar
+        elseif command:match("^[A-Z]+VIEW%d+$") then cell=names.view
+        elseif command:match("^HOUSING_") then cell=names.house
+        else cell=names.shortcut end
+    end
+    return cell
+end
+
+function H.bindingCursorTexture(command)
+    local marker=command:match("^RAIDTARGET([1-8])$")
+    if marker then return [[Interface\TargetingFrame\UI-RaidTargetingIcon_]]..marker..".crosshair" end
+    local move=H.moves[command]
+    local name=move and move.direction and ("direction"..move.direction) or H.bindingGlyphs[bindingCell(command)+1][1]
+    return H.ui.media.."Cursors\\"..name..".crosshair"
+end
+
 function H.showBindingIcon(texture,command,role)
     role=role or "hudAccent"
     local movement=H.moves and H.moves[command]
@@ -76,13 +97,7 @@ function H.showBindingIcon(texture,command,role)
         texture:SetTexCoord(x/4,(x+1)/4,y/4,(y+1)/4)
         return
     end
-    local cell=cells[command]
-    if not cell then
-        if H.isActionBarSlotOrPage(command) then cell=names.bar
-        elseif command:match("^[A-Z]+VIEW%d+$") then cell=names.view
-        elseif command:match("^HOUSING_") then cell=names.house
-        else cell=names.shortcut end
-    end
+    local cell=bindingCell(command)
     local x,y=cell%8,math.floor(cell/8)
     H.ui.paint(texture,"SetVertexColor",role)
     texture:SetTexture(H.ui.media.."Bindings")

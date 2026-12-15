@@ -1,6 +1,22 @@
 # ChocolateBars request checklist
 
-Updated December 14, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 15, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## WoW shortcut dragging and clicks · version 1.7.0
+
+- [x] Move native shortcuts in Arrange and Key mappings. Save the exact key in the active binding set, keep alternates, support modifier layers and carry displaced mappings. Protect reserved movement, stance overrides and interrupted moves.
+- [x] Replace the pointer with the shortcut icon on pickup and after a swap, centered on the drop point in Arrange and Key mappings. Keep the normal WoW cursor for real abilities.
+- [x] Left-click supported commands on locked bars. Explain keyboard-only and combat restrictions on hover and click. Translate the hints in all ten catalogs.
+- [x] Replace the protected generic binding call reported on Sheathe in Forever. Use dedicated UI handlers and secure button actions. Test that no click attempts the forbidden API.
+- [x] Verified Lua syntax, 42 offline suites, Blizzard secure button dispatch, 677 messages in ten translation catalogs and all 2,201 files in the private preview ZIP, including 47 drag cursor textures. Confirmed no packaged Lua calls the generic binding API.
+- [x] Seen in game in Forever. After a reload the user confirmed that both Sheathe clicks worked without a protected action warning.
+- [ ] Verify drag cursor appearance, native shortcut moves and the remaining clicks in game, including on Retail.
+
+## Bar alignment guides · version 1.7.0
+
+- [x] Add magnetic horizontal and vertical guides while dragging bars in Arrange and Edit Mode. Match centers and corresponding edges, including the outside of a snapped group. Preserve screen centering, Ctrl for the grid and Alt for free placement.
+- [x] Checked Lua syntax, 40 offline suites, 671 messages in ten translation catalogs and the private 2,153-file preview ZIP. Verified the release ZIP separately.
+- [ ] Check guide placement and feel in game.
 
 ## Tartarus V2 Pro and Arrange controls · version 1.6.0
 

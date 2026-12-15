@@ -485,3 +485,28 @@ for _,edge in ipairs({true,false}) do
     verify(H.hudAnchor("V",1),false,"spell",1735)
 end
 print("Verified repaired Demoralizing Roar casts Rank 2 through Blizzard mouse and keyboard dispatch on either click edge.")
+
+-- A real click runs a preloaded target, focus or fixed macro exactly once,
+-- even in combat, and never dispatches through a stale modifier attribute.
+do
+    local calls={}
+    local function remember(kind,id) calls[#calls+1]=kind.." "..id end
+    function TargetUnit(unit) remember("target",unit) end
+    function FocusUnit(unit) remember("focus",unit) end
+    function CursorHasItem() return false end
+    C_Macro={RunMacroText=function(text) remember("macro",text) end}
+    local button=CreateFrame("Button",nil,UIParent,"SecureActionButtonTemplate")
+    H.initSecureButton(button)
+    H.setAction(button,"",nil,nil,"TARGETSELF")
+    H.setAction(button,"shift-",nil,nil,"FOCUSTARGET")
+    H.setAction(button,"ctrl-",nil,nil,"TARGETNEARESTENEMY")
+    H.setAction(button,"alt-",nil,nil,"MOVEFORWARD")
+    env.combat=true
+    for _,edge in ipairs({true,false}) do
+        keydown=edge; wipe(calls)
+        for _,mods in ipairs({0,1,2,4}) do env.mods=mods; click(button,false) end
+        assert(table.concat(calls,",")=="target player,focus target,macro /targetenemy",table.concat(calls,","))
+    end
+    env.combat=false
+    print("Verified combat shortcut dispatch through the exported secure action handler.")
+end

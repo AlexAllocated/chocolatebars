@@ -40,6 +40,7 @@ end
 
 function H.actionLabel(a)
     if not a then return L("Empty") end
+    if a.kind=="binding" then return GetBindingName(a.id) or a.id end
     if a.kind=="native" then
         local mapped=H.slotAssignment(a.id)
         if mapped then return H.actionLabel(mapped) end
@@ -77,14 +78,15 @@ local function secureValue(a,button,suffix)
     end
     if a.kind=="macro" and H.macro(a.id) then return "macro","macro",a.id end
 end
-function H.setAction(button,prefix,a,suffix)
+function H.setAction(button,prefix,a,suffix,command)
     suffix=suffix or "1"
     local kind,attribute,value = secureValue(a,button,prefix..suffix)
+    if not a and command then kind,attribute,value=H.secureShortcut(command) end
     local values=button.handCasterActions
     if not values then values={}; button.handCasterActions=values end
     local old=values[prefix..suffix]
     local hold=kind=="action" and C_Spell.IsPressHoldReleaseSpell and C_Spell.IsPressHoldReleaseSpell(C_Spell.GetOverrideSpell(a.id) or a.id)
-    if old and old.kind==kind and old.value==value and old.hold==hold then return end
+    if old and old.kind==kind and old.attribute==attribute and old.value==value and old.hold==hold then return end
     if old and old.attribute and old.attribute~=attribute then button:SetAttribute(prefix..old.attribute..suffix,nil) end
     button:SetAttribute(prefix.."type"..suffix,kind or "")
     if attribute then button:SetAttribute(prefix..attribute..suffix,value) end

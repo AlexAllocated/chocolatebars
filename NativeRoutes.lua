@@ -31,6 +31,10 @@ local function buttonSlot(button)
     if H.public(slot) and type(slot)=="number" and slot>0 then return slot end
 end
 
+function H.isNativeSlotBinding(command)
+    return slotRoutes[command]~=nil
+end
+
 function H.slotRoute(command)
     local route=slotRoutes[command]
     if not route then return end

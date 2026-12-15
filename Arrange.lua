@@ -64,6 +64,7 @@ end
 local function currentSource(from)
     local _,_,records=H.current()
     if InCombatLockdown() or H.db.layout~=from.layout or records~=from.records then return false end
+    if from.action.kind=="binding" then return H.shortcutUnchanged(from.action,from.id,from.layer) end
     if from.slot then
         local slot,command=H.linkedCell(from.id,from.layer,from.stance)
         if not slot or slot.id~=from.slot or command~=from.command then return false end
@@ -74,6 +75,9 @@ local function currentSource(from)
     return saved==from.savedAction and saved.kind==from.action.kind and H.effectiveSpellAction(saved).id==from.action.id
 end
 
+function H.shortcutCursor()
+    return drag and drag.shortcutCursor
+end
 function H.isDraggingAbility()
     return drag~=nil
 end
@@ -132,7 +136,9 @@ local function removeOffLayer()
     if not from.id or (cursor and not H.sameCursorPayload(from.cursor,cursor)) or not currentSource(from) then return end
     local replacement=H.vacatedCellValue(from.records[from.id],from.layer,from.stance)
     local ok,msg
-    if from.slot then ok,msg=H.unbindLinkedCell(from.id,from.layer,from.stance)
+    if from.action.kind=="binding" then
+        ok,msg=H.commitAssignments({{from.id,from.layer}},function() return true end)
+    elseif from.slot then ok,msg=H.unbindLinkedCell(from.id,from.layer,from.stance)
     else ok,msg=H.assignAbility(from.id,from.layer,replacement,from.stance) end
     if ok then
         local layout=H.current()
@@ -164,8 +170,7 @@ local function startCatching()
     catcher:Show()
 end
 
--- An unlearned spell or deleted macro can still have a saved assignment.
--- Keep it movable/removable when the client cannot supply a native cursor.
+-- Keep unlearned spells and deleted macros visible if pickup failed.
 local function showMissingIcon(action)
     if not missingIcon then
         missingIcon=CreateFrame("Frame",nil,UIParent)
@@ -177,7 +182,8 @@ local function showMissingIcon(action)
             self:ClearAllPoints(); self:SetPoint("BOTTOMRIGHT",UIParent,"BOTTOMLEFT",x/scale-2,y/scale+2)
         end)
     end
-    missingIcon.icon:SetTexture(H.actionIcon(action)); missingIcon:Show()
+    missingIcon.icon:SetTexture(H.actionIcon(action))
+    missingIcon:Show()
 end
 
 local function showNativeTargets()
@@ -213,12 +219,15 @@ local function trackCarry(from)
     drag=from
     H.resetArrangeTimeout()
     startCatching()
-    if from.cursor then showNativeTargets() else showMissingIcon(from.action) end
+    if from.cursor then showNativeTargets()
+    elseif from.action.kind=="binding" then from.shortcutCursor=H.bindingCursorTexture(from.action.id)
+    else showMissingIcon(from.action) end
     H.refreshDropTargets()
     H.refreshKeyTooltip()
 end
 
 local function beginCarry(from)
+    if from.action.kind=="binding" then return trackCarry(from) end
     from.nativeAction=from.id and from.action or H.effectiveSpellAction(from.action)
     pcall(pickUp,from.nativeAction)
     trackCarry(from)
@@ -326,10 +335,15 @@ function H.carryDisplacedAbility(action)
 end
 
 function H.startAbilityDrag(tile)
-    if drag or InCombatLockdown() or GetCursorInfo() or not tile.displayAction then return end
+    if drag or InCombatLockdown() or GetCursorInfo() or not tile.key then return end
     local _,_,records=H.current()
     local from={layout=H.db.layout,records=records,id=tile.key.id,layer=tile.displayLayer,stance=tile.displayStance or 0,action=tile.displayAction}
-    if from.action.kind=="native" then
+    if not from.action then
+        local command=H.draggableShortcut(tile)
+        if not command then return end
+        from.action=H.shortcutAt(from.id,from.layer,command)
+        if not from.action then return end
+    elseif from.action.kind=="native" then
         from.slot,from.command=from.action.id,tile.displayBinding
         from.action=H.slotAssignment(from.slot)
         if not from.command or not from.action then return end
@@ -345,14 +359,21 @@ function H.dropAbilityOn(tile,releaseLayer)
     local from,cursor=drag,H.cursorPayload()
     H.cancelAbilityDrag()
     if (from.cursor or cursor) and not H.sameCursorPayload(from.cursor,cursor) then return true end
-    if not tile or not tile:IsVisible() or not currentSource(from) then return true end
+    if not tile or not tile:IsVisible() then return true end
+    local shortcut=from.action.kind=="binding"
+    if not shortcut and not currentSource(from) then return true end
     local layout=H.current()
     local layer=tile.fixedLayer or tile.widget.routes[releaseLayer or H.layerNow()]
     local stance=layer==1 and (tile.fixedLayer and tile.displayStance or H.currentStance()) or 0
     if from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
-    local ok,why=H.transferAbility(from.id,from.layer,tile.key.id,layer,"swap",from.stance,stance)
+    local ok,why
+    if shortcut then
+        ok,why=H.moveShortcut(from.action,tile.key.id,layer,stance,from.id,from.layer)
+    else
+        ok,why=H.transferAbility(from.id,from.layer,tile.key.id,layer,"swap",from.stance,stance)
+    end
     if ok then
-        if not H.isDraggingAbility() then
+        if not shortcut and not H.isDraggingAbility() then
             local function cell(id,n,form) return H.layerName(n,form).." "..layout.byID[id].label end
             why=H.F("Moved {1} to {2}.",cell(from.id,from.layer,from.stance), cell(tile.key.id,layer,stance))
         end

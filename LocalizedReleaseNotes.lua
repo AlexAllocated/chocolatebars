@@ -574,4 +574,127 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.7.0"] = {
+["enUS"] = {
+["version"] = "1.7.0",
+["welcome"] = "Move WoW shortcuts like spells and line up your bars with gold guides.",
+["sections"] = {{
+["title"] = "WoW shortcuts",
+["items"] = {"Unlock **Arrange** or open **Key mappings** and drag a shortcut to another key. This changes the active WoW bindings for every character using that set. The command’s other key stays bound.", "The shortcut icon replaces your pointer. Drop it on another shortcut or ability to pick up what was there. Click a new key to place it or press Escape to discard it.", "Lock the bars and left-click a shortcut to open your bags, sheathe your weapon or use other supported commands. If a command needs the keyboard, hovering or clicking shows which key to press."},
+}, {
+["title"] = "Aligning bars",
+["items"] = {"Drag a bar near another in Arrange or Edit Mode. Gold guides help the edges and centers snap into line horizontally and vertically. Hold Alt to move freely."},
+}},
+},
+["deDE"] = {
+["version"] = "1.7.0",
+["welcome"] = "Verschiebe WoW-Tastenkürzel wie Zauber und richte deine Leisten an goldenen Hilfslinien aus.",
+["sections"] = {{
+["title"] = "WoW-Tastenkürzel",
+["items"] = {"Öffne das Schloss oder die **Tastenbelegung** und ziehe ein Kürzel auf eine andere Taste. Die Änderung gilt für alle Charaktere, die diese WoW-Tastenbelegung nutzen. Die zweite Taste für denselben Befehl bleibt erhalten.", "Das Kürzelsymbol ersetzt den Mauszeiger. Legst du es auf ein anderes Kürzel oder eine Fähigkeit, nimmst du die bisherige Belegung auf. Klicke zum Ablegen auf eine andere Taste oder drücke Esc zum Verwerfen.", "Bei gesperrten Leisten kannst du per Linksklick deine Taschen öffnen, deine Waffe wegstecken und weitere Befehle ausführen. Ist die Tastatur nötig, siehst du beim Zeigen oder Klicken, welche Taste du drücken musst."},
+}, {
+["title"] = "Leisten ausrichten",
+["items"] = {"Ziehe beim Anordnen oder im Bearbeitungsmodus eine Leiste nahe an eine andere. Goldene Hilfslinien zeigen, wo die Kanten und Mittelpunkte waagerecht und senkrecht einrasten. Halte Alt zum freien Verschieben."},
+}},
+},
+["frFR"] = {
+["version"] = "1.7.0",
+["welcome"] = "Déplacez vos raccourcis de WoW comme des sorts et alignez vos barres grâce aux repères dorés.",
+["sections"] = {{
+["title"] = "Raccourcis de WoW",
+["items"] = {"Déverrouillez les barres ou ouvrez **Affectations**, puis faites glisser un raccourci sur une autre touche. Ce changement s’applique à tous les personnages qui partagent ces raccourcis dans WoW. La deuxième touche de la commande reste affectée.", "L’icône du raccourci remplace le pointeur. Déposez-la sur un autre raccourci ou une technique pour récupérer son contenu. Cliquez sur une autre touche pour l’y déposer ou appuyez sur Échap pour l’abandonner.", "Une fois les barres verrouillées, un clic gauche suffit pour ouvrir vos sacs, rengainer votre arme ou utiliser d’autres commandes compatibles. Si le clavier est nécessaire, un survol ou un clic indique la touche à utiliser."},
+}, {
+["title"] = "Alignement des barres",
+["items"] = {"Rapprochez deux barres lors du placement ou en mode Édition. Des repères dorés guident l’alignement automatique de leurs bords et de leurs centres sur les deux axes. Maintenez Alt pour les déplacer librement."},
+}},
+},
+["esES"] = {
+["version"] = "1.7.0",
+["welcome"] = "Mueve los atajos de WoW como si fueran hechizos y alinea las barras con las guías doradas.",
+["sections"] = {{
+["title"] = "Atajos de WoW",
+["items"] = {"Desbloquea las barras o abre **Asignaciones de teclas** y arrastra un atajo a otra tecla. El cambio afecta a todos los personajes que compartan esa configuración de WoW. La segunda tecla del comando se conserva.", "El icono del atajo sustituye al puntero. Si lo sueltas sobre otro atajo o habilidad, el cursor recoge lo que había en esa tecla. Haz clic en otra para colocarlo o pulsa Esc para descartarlo.", "Con las barras bloqueadas, haz clic izquierdo para abrir las bolsas, envainar el arma o usar otros comandos compatibles. Si necesitas el teclado, al pasar el ratón por encima o hacer clic verás qué tecla pulsar."},
+}, {
+["title"] = "Alineación de barras",
+["items"] = {"Al organizar las barras o en el modo de edición, arrastra una cerca de otra. Las guías doradas ayudan a alinear automáticamente los bordes y los centros en horizontal y en vertical. Mantén Alt para moverlas libremente."},
+}},
+},
+["esMX"] = {
+["version"] = "1.7.0",
+["welcome"] = "Mueve los atajos de WoW como si fueran hechizos y alinea las barras con las guías doradas.",
+["sections"] = {{
+["title"] = "Atajos de WoW",
+["items"] = {"Desbloquea las barras o abre **Asignaciones de teclas** y arrastra un atajo a otra tecla. El cambio se aplica a todos los personajes que compartan esa configuración de WoW. La segunda tecla del comando se conserva.", "El ícono del atajo reemplaza al puntero. Si lo sueltas sobre otro atajo o habilidad, el cursor recoge lo que había en esa tecla. Haz clic en otra para colocarlo o presiona Esc para descartarlo.", "Con las barras bloqueadas, haz clic izquierdo para abrir las bolsas, envainar el arma o usar otros comandos compatibles. Si necesitas el teclado, pasa el cursor por encima o haz clic para ver qué tecla presionar."},
+}, {
+["title"] = "Alineación de barras",
+["items"] = {"Al organizar las barras o en el modo de edición, arrastra una cerca de otra. Las guías doradas ayudan a alinear automáticamente los bordes y los centros en ambos ejes. Mantén presionada la tecla Alt para moverlas libremente."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.7.0",
+["welcome"] = "Mova os atalhos do WoW como se fossem feitiços e alinhe suas barras com as guias douradas.",
+["sections"] = {{
+["title"] = "Atalhos do WoW",
+["items"] = {"Desbloqueie as barras ou abra **Atribuições de teclas** e arraste um atalho para outra tecla. A mudança vale para todos os personagens que usam essa configuração do WoW. A segunda tecla do comando continua atribuída.", "O ícone do atalho substitui o ponteiro. Ao soltá-lo sobre outro atalho ou habilidade, o que estava ali vai para o cursor. Clique em outra tecla para colocar esse atalho ou habilidade ou pressione Esc para descartar.", "Com as barras bloqueadas, clique com o botão esquerdo para abrir as bolsas, guardar a arma ou usar outros comandos compatíveis. Se precisar do teclado, passe o cursor sobre o atalho ou clique nele para ver qual tecla pressionar."},
+}, {
+["title"] = "Alinhamento das barras",
+["items"] = {"Ao organizar as barras ou no Modo de Edição, arraste uma barra para perto de outra. As guias douradas ajudam a alinhar as bordas e os centros automaticamente nos dois eixos. Segure Alt para mover livremente."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.7.0",
+["welcome"] = "Перетаскивайте сочетания клавиш WoW как заклинания и выравнивайте панели по золотистым направляющим.",
+["sections"] = {{
+["title"] = "Назначения клавиш WoW",
+["items"] = {"Разблокируйте панели или откройте **Назначения клавиш** и перетащите команду на другую клавишу. Изменение затронет всех персонажей с этим набором назначений WoW. Вторая клавиша команды сохранится.", "Значок команды заменяет указатель мыши. Если на выбранной клавише уже есть команда или способность, она перейдёт на курсор. Щёлкните по другой клавише, чтобы поместить её туда, или нажмите Esc, чтобы убрать её с курсора.", "Заблокируйте панели и щёлкните левой кнопкой мыши по значку, чтобы открыть сумки, убрать оружие или выполнить другую доступную команду. Если нужна клавиатура, при наведении или щелчке появится подсказка с нужной клавишей."},
+}, {
+["title"] = "Выравнивание панелей",
+["items"] = {"При расстановке панелей или в режиме редактирования подведите одну панель к другой. Золотистые линии помогут автоматически выровнять края и центры по горизонтали и вертикали. Для свободного перемещения удерживайте Alt."},
+}},
+},
+["itIT"] = {
+["version"] = "1.7.0",
+["welcome"] = "Sposta i comandi di WoW come gli incantesimi e allinea le barre con le guide dorate.",
+["sections"] = {{
+["title"] = "Comandi di WoW",
+["items"] = {"Sblocca le barre o apri **Assegnazione tasti** e trascina un comando su un altro tasto. La modifica vale per tutti i personaggi che condividono questa configurazione di WoW. Il secondo tasto del comando resta assegnato.", "L’icona del comando sostituisce il puntatore. Se la rilasci su un altro comando o un’abilità, il cursore raccoglie ciò che era sul tasto. Fai clic su un altro tasto per assegnarlo o premi Esc per scartarlo.", "Con le barre bloccate, fai clic sinistro per aprire le borse, rinfoderare l’arma o usare altri comandi compatibili. Se serve la tastiera, passa il mouse sul comando o fai clic per vedere quale tasto premere."},
+}, {
+["title"] = "Allineamento delle barre",
+["items"] = {"Quando sistemi le barre o usi la modalità di modifica, trascina una barra vicino a un’altra. Le guide dorate aiutano ad allineare automaticamente bordi e centri in orizzontale e in verticale. Tieni premuto Alt per spostarle liberamente."},
+}},
+},
+["koKR"] = {
+["version"] = "1.7.0",
+["welcome"] = "주문처럼 WoW 단축키를 옮기고 금빛 안내선에 맞춰 바를 정렬해 보세요.",
+["sections"] = {{
+["title"] = "WoW 단축키",
+["items"] = {"바 잠금을 해제하거나 **키 지정**을 열고 단축키를 다른 키로 드래그하세요. 같은 WoW 단축키 설정을 공유하는 모든 캐릭터에 적용됩니다. 같은 명령에 지정된 두 번째 키는 그대로 유지됩니다.", "드래그하는 동안 단축키 아이콘이 마우스 포인터를 대신합니다. 다른 단축키나 능력 위에 놓으면 기존 항목이 커서에 붙습니다. 다른 키를 클릭해 배치하거나 Esc 키를 눌러 버리세요.", "바를 잠그면 단축키를 좌클릭해 가방을 열거나 무기를 넣는 등 여러 명령을 실행할 수 있습니다. 키보드가 필요한 경우 마우스를 올리거나 클릭하면 누를 키가 표시됩니다."},
+}, {
+["title"] = "바 정렬",
+["items"] = {"바를 배치하거나 편집 모드를 사용할 때 다른 바 가까이로 드래그하세요. 가장자리와 중심이 가로와 세로로 자동 정렬되는 위치에 금빛 안내선이 나타납니다. Alt 키를 누른 채로 자유롭게 이동할 수 있습니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.7.0",
+["welcome"] = "像拖动法术一样移动魔兽世界快捷键，用金色参考线对齐动作条。",
+["sections"] = {{
+["title"] = "魔兽世界快捷键",
+["items"] = {"解锁动作条或打开**按键映射**，将快捷键拖到另一个按键上。所有共用这套快捷键设置的角色都会受到影响。同一条命令绑定的另一个按键会保留。", "拖动时，快捷键图标会替换鼠标指针。松开时，如果目标按键已有快捷键或技能，原来的内容就会跟随光标。点击其他按键即可放置，按 Esc 可丢弃。", "锁定动作条后，左键点击快捷键即可打开背包、收起武器或使用其他支持的命令。如果某条命令需要使用键盘，悬停或点击时会提示要按哪个键。"},
+}, {
+["title"] = "对齐动作条",
+["items"] = {"整理动作条或使用编辑模式时，将一条动作条拖到另一条附近。边缘和中心会沿水平和垂直方向自动吸附对齐，金色参考线会标出对齐位置。按住 Alt 可自由移动。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.7.0",
+["welcome"] = "像拖曳法術一樣移動魔獸世界快捷鍵，用金色參考線對齊快捷列。",
+["sections"] = {{
+["title"] = "魔獸世界快捷鍵",
+["items"] = {"解鎖快捷列或開啟**按鍵對映**，將快捷鍵拖曳到另一個按鍵上。所有共用這組快捷鍵設定的角色都會套用變更。同一指令的第二個按鍵會保留。", "拖曳時，快捷鍵圖示會取代滑鼠指標。放開時，如果目標按鍵已有快捷鍵或技能，原來的內容就會跟著游標移動。點選其他按鍵即可放置，按 Esc 可捨棄。", "鎖定快捷列後，按滑鼠左鍵即可開啟背包、收起武器或使用其他支援的指令。若指令需要使用鍵盤，將滑鼠移到圖示上或點一下，就會顯示該按哪個鍵。"},
+}, {
+["title"] = "對齊快捷列",
+["items"] = {"整理快捷列或使用編輯模式時，將一個快捷列拖曳到另一個附近。邊緣和中心會沿水平和垂直方向自動吸附對齊，金色參考線會標示對齊位置。按住 Alt 可自由移動。"},
+}},
+},
+},
 }

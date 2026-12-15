@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Unlock **Arrange** or open **Key mappings** and drag a shortcut to another key. This changes the active WoW bindings for every character using that set. The command’s other key stays bound.
+- The shortcut icon replaces your pointer. Drop it on another shortcut or ability to pick up what was there. Click a new key to place it or press Escape to discard it.
+- Lock the bars and left-click a shortcut to open your bags, sheathe your weapon or use other supported commands. If a command needs the keyboard, hovering or clicking shows which key to press.
+- Drag a bar near another in Arrange or Edit Mode. Gold guides help the edges and centers snap into line horizontally and vertically. Hold Alt to move freely.
+
 ## 1.6.0
 
 - Choose **Tartarus V2 Pro** to see the five-row keypad and a thumb bar with three side buttons and a clickable stick. Open **Setup guide** for the Synapse 4 remaps.

@@ -427,7 +427,10 @@ local function keyHelp(key)
     local subtext=H.keySpellSubtext(key)
     if subtext then display=display.." ("..subtext..")" end
     local detail=key.key.pair and H.diagonalHelp or reservedHelp(H.modKeys[key.input],move,key.key.fixedThumb,key.canReplaceMove)
-    if not detail then
+    if H.draggableShortcut(key) then
+        local help=L("Drag to move this WoW shortcut. Right-click off the bar to unbind it.")
+        detail=detail and (help.." "..detail) or H.F("{1} Dropping an ability clears this WoW shortcut.",help)
+    elseif not detail then
         detail=a and L("Drag to move this ability. If you replace a mapped ability, click another key to place the ability now on your cursor. Right-click off the layer to remove a dragged ability.")
             or L("Select this key to choose a mapping, or drop an ability here from your spellbook or action bar.")
         if key.displayBinding then detail=H.F("{1} Dropping an ability clears this WoW shortcut.",detail) end

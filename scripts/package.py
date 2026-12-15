@@ -13,6 +13,7 @@ def runtime_tga(path):
 
 files = [toc, *(root / line for line in lines if line and not line.startswith("#")),
          *sorted(p for p in (root / "Media").glob("*.tga") if runtime_tga(p)), *sorted(p for p in (root / "Media").glob("*.blp") if not p.stem.startswith("PeelMask")), *sorted((root / "Media").glob("*.ogg")), root / "README.md", root / "LICENSE",
+         *sorted((root / "Media/Cursors").glob("*.tga")),
          *sorted((root / "Media/Brands").glob("*/*.blp")),
          *sorted((root / "Media/Fonts").glob("*.ttf")), *sorted((root / "Media/Fonts").glob("*-LICENSE.txt")),
          root / "profiles/ChocolateBars-Tartarus-V2.synapse4", root / "profiles/ChocolateBars-Tartarus-Pro.synapse4",

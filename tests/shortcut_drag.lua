@@ -1,0 +1,152 @@
+local env=dofile("tests/runtime.lua")
+local H={}
+for file in io.lines("chocolatebars.toc") do
+    if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
+end
+env.movementBindings={TOGGLEAUTORUN={"R","NUMLOCK"},TOGGLESHEATH={"Z","F8"},TOGGLEUI={"ALT-Z"},
+    MOVEFORWARD={"W","UP"},SITORSTAND={"SHIFT-S"},TOGGLEWORLDMAP={"M"},TOGGLEBACKPACK={"B"},
+    TOGGLEQUESTLOG={"L"},TOGGLECURRENCY={"C"},HOUSING_TOGGLEEDITOR={"P"},ACTIONBUTTON1={"1"},ACTIONBUTTON2={"2"}}
+local slot=CreateFrame("Button","ActionButton2",UIParent)
+slot.action=2
+env.slots[2]={kind="spell",id=812}
+env.bindingContexts={HOUSING_TOGGLEEDITOR="housing"}
+C_Spell.PickupSpell=function(id) env.cursor={"spell",0,0,id}; env.event("CURSOR_CHANGED") end
+env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
+H.db.layout="ansi"; env.widgetLayout(H,false)
+local function cursor(name)
+    local expected=name and H.ui.media.."Cursors\\"..name..".crosshair"
+    assert(env.cursorTexture==expected,tostring(env.cursorTexture).." vs "..tostring(expected))
+end
+for _,row in ipairs(H.bindingGlyphs) do
+    local command=row[2]:match("%S+") or "UNKNOWN_ADDON_COMMAND"
+    assert(H.bindingCursorTexture(command)==H.ui.media.."Cursors\\"..row[1]..".crosshair",command)
+    local file=assert(io.open("Media/Cursors/"..row[1]..".tga","rb"))
+    file:close()
+end
+assert(H.bindingCursorTexture("RAIDTARGET8")==[[Interface\TargetingFrame\UI-RaidTargetingIcon_8.crosshair]])
+local function held(mask) env.mods=mask; env.event("MODIFIER_STATE_CHANGED") end
+local function key(id,n) return (assert(H.hudAnchor(id,n or 1),id)) end
+local function press(b,event) b.scripts[event](b,"LeftButton") end
+local function start(id,n)
+    local b=key(id,n).dropTarget
+    press(b,"OnDragStart")
+    assert(H.isDraggingAbility(),id)
+    return b
+end
+local function drop(id,n)
+    press(key(id,n).dropTarget,"OnReceiveDrag")
+end
+local function keys(command,expected)
+    local current=table.concat(env.movementBindings[command]," ")
+    assert(current==expected,command.." "..current.." vs "..expected)
+    assert(table.concat(env.savedBindings[env.bindingSet][command]," ")==expected)
+end
+local function heldBinding(command)
+    assert(not env.cursor)
+    local a=assert(H.displacedAbility(nil))
+    assert(a.kind=="binding" and a.id==command)
+    assert(env.cursorTexture==H.bindingCursorTexture(command))
+end
+local function release(b,to)
+    env.mouseFoci=to and {to} or {}
+    press(b,"OnDragStop")
+end
+local function escape()
+    local catcher=next(env.events.GLOBAL_MOUSE_DOWN)
+    catcher.scripts.OnKeyDown(catcher,"ESCAPE")
+end
+H.setArranging(true)
+-- Drag-stop fallback when there's no engine cursor. The source remains live
+-- while selecting a different modifier layer and is replaced in the same slot.
+local src=start("R"); cursor("run")
+-- A corner should never replace the active drag with a resize arrow.
+local grip=key("R").widget.arrangeFrame.grips.TOPRIGHT
+grip.scripts.OnEnter(grip); cursor("run")
+env.event("CURSOR_CHANGED"); cursor("run")
+grip.scripts.OnLeave(grip); cursor("run")
+assert(not env.cursor and not env.nativeWrites)
+env.advanceTimers(35); assert(H.arranging)
+held(1); cursor("run"); release(src,key("F",2).dropTarget); cursor(nil)
+keys("TOGGLEAUTORUN","SHIFT-F NUMLOCK")
+assert(not H.isDraggingAbility() and not env.overrides["SHIFT-F"])
+assert(key("F",2).displayBinding=="TOGGLEAUTORUN")
+held(0); assert(not key("R").displayBinding)
+-- The next drop restores the displaced binding's slot order. No command
+-- gets written to ChocolateBars' saved ability records.
+src=start("M"); cursor("map"); drop("Z"); cursor("sheath"); release(src,key("Z").dropTarget)
+keys("TOGGLEWORLDMAP","Z"); keys("TOGGLESHEATH","F8"); heldBinding("TOGGLESHEATH")
+drop("W"); heldBinding("TOGGLESHEATH"); keys("MOVEFORWARD","W UP")
+drop("X"); keys("TOGGLESHEATH","X F8"); assert(not H.isDraggingAbility() and not H.record("X")[1])
+held(4); start("Z",5); held(1); drop("S",2)
+keys("TOGGLEUI","SHIFT-S"); keys("SITORSTAND",""); heldBinding("SITORSTAND"); cursor("direction4")
+drop("D",2); keys("SITORSTAND","SHIFT-D")
+held(0); press(key("W").dropTarget,"OnDragStart"); assert(not H.isDraggingAbility())
+-- Empty Blizzard slots do not offer an invisible shortcut on the cursor.
+-- Occupied slots keep their live link and the original action in the slot.
+start("B"); drop("1"); keys("TOGGLEBACKPACK","1"); assert(not H.isDraggingAbility())
+start("1"); drop("2"); heldBinding("ACTIONBUTTON2")
+drop("3"); assert(key("3").displayAction.id==2 and env.slots[2].id==812)
+start("2"); drop("B"); keys("TOGGLEBACKPACK","B")
+-- A command and a spell can displace each other and chain to another key.
+assert(H.assignAbility("G",1,{kind="spell",id=810}))
+start("X"); cursor("sheath"); drop("G"); cursor(nil); keys("TOGGLESHEATH","G F8")
+assert(not H.record("G")[1] and env.cursor[4]==810)
+drop("C"); assert(H.record("C")[1].id==810); heldBinding("TOGGLECURRENCY")
+drop("J"); keys("TOGGLECURRENCY","J")
+start("C"); drop("J"); heldBinding("TOGGLECURRENCY")
+assert(not H.record("C")[1] and H.record("J")[1].id==810)
+escape(); cursor(nil); keys("TOGGLECURRENCY","")
+-- Escape, same-key drops, protected movement, click-only, a changed binding
+-- set, changed alternate and stance conflicts must never modify the source.
+local writes=env.nativeWrites
+start("Z"); escape(); cursor(nil)
+start("Z"); env.cursor={"item",117}; env.event("CURSOR_CHANGED"); cursor(nil)
+assert(not H.isDraggingAbility() and env.cursor[2]==117); ClearCursor(); env.event("CURSOR_CHANGED")
+start("Z"); H.setArranging(false); cursor(nil); H.setArranging(true)
+start("Z"); drop("Z")
+start("Z"); drop("W")
+assert(H.map("N",nil)); assert(H.apply())
+start("Z"); drop("N")
+start("Z"); env.bindingSet=2; drop("Y"); env.bindingSet=1
+start("Z"); env.movementBindings.TOGGLEWORLDMAP[2]="F4"; drop("Y")
+env.movementBindings.TOGGLEWORLDMAP[2]=nil
+H.record("H").stances={[42]={kind="spell",id=812}}
+start("Z"); drop("H"); assert(H.record("H").stances[42].id==812)
+assert(writes==env.nativeWrites); keys("TOGGLEWORLDMAP","Z")
+-- Failed saves and rebuilds restore both commands and any displaced spell.
+env.rejectKey="G"; start("Z"); drop("G"); env.rejectKey=nil
+keys("TOGGLEWORLDMAP","Z"); keys("TOGGLESHEATH","G F8")
+env.failSave=true; start("Z"); drop("G")
+keys("TOGGLEWORLDMAP","Z"); keys("TOGGLESHEATH","G F8")
+assert(not H.isDraggingAbility())
+local apply=H.apply
+start("G"); H.apply=function() H.apply=apply; return nil,"Failed" end; drop("J")
+keys("TOGGLESHEATH","G F8"); assert(H.record("J")[1].id==810)
+-- Drag off, then right-click, removes only the key that was picked up.
+src=start("G"); release(src); cursor("sheath"); env.event("GLOBAL_MOUSE_DOWN","RightButton"); cursor(nil)
+keys("TOGGLESHEATH","F8"); assert(not H.isDraggingAbility())
+-- An addon editor drag also moves a sole key, even with the HUD locked.
+H.setArranging(false); H.openEditor("Z",1)
+local function editorKey(id)
+    for _,b in ipairs(H.editor.keys) do if b.key.id==id then return b end end
+end
+press(editorKey("Z"),"OnDragStart"); cursor("map"); press(editorKey("U"),"OnReceiveDrag"); cursor(nil)
+keys("TOGGLEWORLDMAP","U")
+H.editor.panel:Hide()
+-- Character binding set and a context-specific shortcut leave the account
+-- and the global command in place. The fixed thumb uses Base with Shift held.
+env.bindingSet=2; env.activeContext="housing"; env.event("UPDATE_BINDINGS")
+H.setArranging(true); start("P"); drop("U")
+keys("HOUSING_TOGGLEEDITOR","U"); keys("TOGGLEWORLDMAP","U")
+assert(not H.isDraggingAbility() and env.savedBindings[1].HOUSING_TOGGLEEDITOR[1]=="P")
+start("B"); drop("U"); keys("TOGGLEBACKPACK","B"); keys("TOGGLEWORLDMAP","U")
+env.activeContext=nil; H.db.layout="tartarus"; assert(H.apply()); H.setArranging(true)
+local thumb
+for _,k in ipairs(H.live.layout.keys) do if k.fixedThumb and k.profileInput=="B" then thumb=k.id end end
+start("K7"); cursor("direction0"); drop("K4"); keys("MOVEFORWARD","4 UP")
+held(1); start(assert(thumb)); drop("K2",2)
+keys("TOGGLEBACKPACK","SHIFT-2")
+start("K2",2); drop(thumb); keys("TOGGLEBACKPACK","B")
+start(thumb); cursor("bag"); env.combat=true; env.event("PLAYER_REGEN_DISABLED"); cursor(nil)
+assert(not H.isDraggingAbility()); keys("TOGGLEBACKPACK","B")
+print("Verified shortcut drag chains, slot order, rollback, stale edits, editor, modifiers, thumb and combat.")

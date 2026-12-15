@@ -2,6 +2,7 @@
 import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw
+from finish_media import direction_arrows
 
 ROOT = Path(__file__).resolve().parents[1]
 # Centerlines, solid silhouettes and circular details in a 24-unit square.
@@ -75,13 +76,32 @@ def draw_icon(paths):
     cell.paste(im.resize((60, 60), Image.Resampling.LANCZOS), (2, 2))
     return cell
 
+def cursor(glyph):
+    # SetCursor has no atlas/UV support. Give the white key symbol a small
+    # cocoa backing and a fine rim so it reads on both dark and pale keys.
+    face = Image.new("RGBA", (128, 128))
+    draw = ImageDraw.Draw(face)
+    draw.rounded_rectangle((2, 2, 125, 125), 22, fill="#190d09")
+    draw.rounded_rectangle((7, 7, 120, 120), 17, fill="#402319", outline="#ffda93", width=5)
+    face.alpha_composite(glyph.resize((112,112), Image.Resampling.LANCZOS), (8,8))
+    return face.resize((32,32), Image.Resampling.LANCZOS)
+
+
 def bake():
     query = 'local h={}; assert(loadfile("BindingIcons.lua"))("chocolatebars",h); for _,r in ipairs(h.bindingGlyphs) do print(r[1]) end'
     names = subprocess.check_output(["lua5.1","-"],input=query,cwd=ROOT,text=True).splitlines()
     assert len(names)<=64 and set(names)==set(ART) and len(names)==len(ART)
     atlas = Image.new("RGBA",(512,512))
+    cursors = ROOT/"Media"/"Cursors"
+    cursors.mkdir(exist_ok=True)
     for i,name in enumerate(names):
-        atlas.paste(draw_icon(ART[name]), (i%8*64,i//8*64))
+        glyph = draw_icon(ART[name])
+        atlas.paste(glyph, (i%8*64,i//8*64))
+        cursor(glyph).save(cursors/f"{name}.tga")
+    arrows = direction_arrows()
+    for i in (0,2,4,6):
+        x,y = i%4*64,i//4*64
+        cursor(arrows.crop((x,y,x+64,y+64))).save(cursors/f"direction{i}.tga")
     atlas.save(ROOT/"Media"/"Bindings.tga")
 
 if __name__=="__main__":
