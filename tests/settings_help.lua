@@ -134,7 +134,7 @@ assert(not E.bindInput:IsVisible() and E.pickerHint:GetText()==H.diagonalHelp)
 walk(E.picker); E.picker:Hide()
 
 for _,layout in ipairs(H.layoutOrder) do
-    click(E.globalTab); menu(E.device,layout=="tartarus" and "Tartarus Pro" or H.layouts[layout].name)
+    click(E.globalTab); menu(E.device,layout=="tartarus" and "Tartarus V2" or H.layouts[layout].name)
     click(E.globalTab); walk(E.global)
     menu(E.flavorRow.choice)
     click(E.widgetTab); click(E.widgetRows[1]); walk(E.widgets); menu(E.styleTarget,"Shift layer"); menu(E.styleHost)
@@ -159,7 +159,7 @@ E.layerChoice:Hide(); assert(not GameTooltip:IsShown()); E.layerChoice:Show()
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
 for v in pairs(H.editMode.handles) do
     if v.root:IsShown() then
-        assert(hover(v.header):find("drag",1,true)); hover(v.arrange)
+        assert(hover(v.header):find("gold corner",1,true)); hover(v.arrange)
         assert(hover(v.settingsButton):find("AddOn Settings",1,true))
         hover(v.handle); v.handle.scripts.OnMouseDown(v.handle,"LeftButton")
         walk(v.tools); assert(hover(v.undo):find("enable Undo",1,true))

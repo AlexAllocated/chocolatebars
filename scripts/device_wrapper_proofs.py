@@ -17,7 +17,7 @@ LOCALES={
  'esES':('Español (España)','Spanish (Spain)'),'esMX':('Español (Latinoamérica)','Spanish (Latin America)'),
  'itIT':('Italiano','Italian'),'ptBR':('Português (Brasil)','Brazilian Portuguese'),'ruRU':('Русский','Russian'),
  'koKR':('한국어','Korean'),'zhCN':('简体中文','Simplified Chinese'),'zhTW':('繁體中文','Traditional Chinese')}
-DEVICES=[('ansi','V2'),('left','V2'),('right','V2'),('tartarus','V2'),('tartarus','Pro')]
+DEVICES=[('ansi','V2'),('left','V2'),('right','V2'),('tartarus','V2'),('tartarusPro','Pro'),('tartarusV2Pro','V2Pro')]
 @lru_cache(None)
 def font(size,locale='enUS',bold=True):
     return label_font(locale,"sans",max(1,round(size)))
@@ -41,7 +41,7 @@ def capture(locale,device,model,theme="chocolate",frame="closed",wrap="left"):
     result=subprocess.check_output(['lua5.1',str(BASE/'capture_wrapper_proof.lua'),locale,device,model,theme,frame,wrap],text=True)
     for l in result.splitlines():
         name,*items=l.split('\t');rows[name].append(items)
-    if device=="tartarus":
+    if device.startswith("tartarus"):
         # A missing independently anchored seal exposes the molded keys before
         # the first tear. Check coverage at both sides of the refill/thumb join.
         seal=[t for t in rows['peel'] if t[0]=='headerSeal']
@@ -109,7 +109,7 @@ def board(rows,locale,sealed):
 def page(locale,folder):
     native,english=LOCALES[locale]
     first=capture(locale,*DEVICES[0])
-    im=Image.new('RGB',(1600,1980),'#241c1a');draw=ImageDraw.Draw(im)
+    im=Image.new('RGB',(1600,230+350*len(DEVICES)),'#241c1a');draw=ImageDraw.Draw(im)
     def label(x,y,text,size,style=locale,ink='#ffefd8',anchor='lm'):
         draw.text((x,y),text,font=font(size,style),fill=ink,anchor=anchor)
     emblem=Image.open('docs/discord-icon.png').convert('RGBA');emblem.thumbnail((58,58),R)
@@ -129,8 +129,8 @@ def page(locale,folder):
             obj=board(rows,locale,sealed)
             obj.thumbnail((700,252),R)
             im.paste(obj,(cx-obj.width//2,top+64+(252-obj.height)//2),obj)
-            if device=='tartarus':samples.append(obj.tobytes())
-    assert samples[0:2]==samples[2:4] and names[3:] == ['Tartarus V2','Tartarus Pro']
+            if device in ('tartarus','tartarusPro'):samples.append(obj.tobytes())
+    assert samples[0:2]==samples[2:4] and names[3:] == ['Tartarus V2','Tartarus Pro','Tartarus V2 Pro']
     filename=f'ChocolateBars-devices-{locale}.jpg'
     im.save(folder/filename,'JPEG',quality=95,subsampling=0,optimize=True)
     return folder/filename

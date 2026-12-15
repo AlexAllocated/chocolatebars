@@ -181,6 +181,9 @@ env.mods=0;env.event("MODIFIER_STATE_CHANGED");assert(base.peeling.flavor=="Choc
 local function checkBacking(v,p,thumb)
     local board=assert(thumb and p.thumbBacking or p.backing)
     local path=v.artworkMode=="keycaps" and "BreakBacking.blp" or v.layout.family=="tartarus" and "Sampler.blp" or "TypingKeys"
+    if v.layout.hardware then
+        path=v.layout.hardware..(v.artworkMode=="keycaps" and "Backing.blp" or ".blp")
+    end
     assert(board.owner==p and board.deck==v.deck and board.used==(v.layout.atlasCut and 4 or 2))
     for i=1,board.used do
         local part=board.parts[i]
@@ -194,7 +197,9 @@ local function checkBacking(v,p,thumb)
             assert(intact and intact.parent==v.deck and intact:IsVisible() and intact:GetEffectiveAlpha()>0)
             assert(not intact.mask and intact.sublevel>part.face.sublevel)
             local palette=H.ui.paletteFor(v.deck)
-            assert(intact.tex:find(palette.bare..H.deviceArtFiles[v.layoutID],1,true))
+            local mold=v.layout.hardware and palette.artwork..v.layout.hardware
+                or palette.bare..H.deviceArtFiles[v.moldID or v.layoutID]
+            assert(intact.tex:find(mold,1,true))
             assert(intact.texCoord[1]==part.l and intact.texCoord[2]==part.r)
             assert(intact.point[4]==part.x and intact.point[5]==0)
         end
@@ -586,7 +591,7 @@ for _,device in ipairs({"left","right","ansi"}) do
 end
 
 -- A bare snapped row shares its sheet, including the attached Tartarus thumb.
-for _,device in ipairs({"right","tartarus"}) do
+for _,device in ipairs({"right","tartarus","tartarusPro","tartarusV2Pro"}) do
     env,H=login({layout=device,artwork=false,bareKeyStyle="outlined",wrapped=true,tartarusWheel=false})
     group=H.viewSettings(device); second=H.addWidget(device)
     H.toggleWidgetLayer(group,second,2)
@@ -601,11 +606,15 @@ for _,device in ipairs({"right","tartarus"}) do
     local board=checkBacking(base,a)
     local nextBoard=checkBacking(shift,b)
     local thumbBoard
-    if device=="tartarus" then
+    if group.thumb then
         thumbBoard=checkBacking(view(H,group.thumb),b,true)
-        local skip=base.layout.atlasSkip
-        assert(board.parts[3].l==(base.layout.atlasCut+skip)/H.layouts.tartarus.width)
-        assert(thumbBoard.parts[1].l==H.thumbPack.atlasOffset/H.layouts.tartarus.width)
+        local d=H.layouts[device]
+        if base.layout.atlasSkip then
+            assert(board.parts[3].l==(base.layout.atlasCut+base.layout.atlasSkip)/d.width)
+        else
+            assert(board.parts[1].mask.tex:match("BreakSamplerV2ProTop$"))
+        end
+        assert(thumbBoard.parts[1].l==d.thumbBar.atlasOffset/d.width)
         local thumb=view(H,group.thumb)
         assert(a.sheetThumb==thumb and thumb.coveredRefill==a and not thumb.peeling)
         assert(not thumb.headerPaper:IsVisible() and b.stock.thumbPaper:IsVisible())
@@ -705,7 +714,7 @@ for _,device in ipairs({"left","right","ansi","tartarus"}) do
         if a.lid then
             local thumb=last==4 and view(H,group.thumb) or nil
             assert(a.sheetThumb==thumb)
-            local width=(last-first+1)*H.refill.width+(thumb and H.thumbPack.width or 0)
+            local width=(last-first+1)*H.refill.width+(thumb and H.thumbBar.width or 0)
             assert(math.abs(a.frame:GetWidth()-width*row[first].units)<.001)
             if thumb then assert(thumb.coveredRefill==a) end
         end
@@ -895,7 +904,7 @@ for _,wrapped in ipairs({true,false}) do
     base=view(H,H.viewSettings("tartarus").widgets[1])
     local p=assert(base.peeling)
     assert(p.geometry=="SamplerWJ" and p.lid.tex:match("ChocolateSamplerStock%.blp$"))
-    assert(p.lid:GetHeight()==H.refill.height*base.units and p.samplerPrint.ink.tex:match("CoverFull%.blp$") and p.frame:GetWidth()==(base.layout.width+H.thumbPack.width)*base.units and not view(H,H.viewSettings("tartarus").thumb).peeling)
+    assert(p.lid:GetHeight()==H.refill.height*base.units and p.samplerPrint.ink.tex:match("CoverFull%.blp$") and p.frame:GetWidth()==(base.layout.width+H.thumbBar.width)*base.units and not view(H,H.viewSettings("tartarus").thumb).peeling)
     p.lid.loading=true;update(tick,.1,10);assert(p.index==0)
     p.lid.loading=false;update(tick,.1,20)
     assert(p.index>0 and p.lid:GetHeight()<H.refill.height*base.units and p.foil:IsShown())
@@ -917,7 +926,7 @@ for _,wrapped in ipairs({true,false}) do
     local thumb=view(H,group.thumb)
     local p=assert(thumb.peeling)
     assert(p.samplerPrint.ink.tex:match("CoverThumb%.blp$") and p.visibleInk:IsShown())
-    assert(p.frame:GetWidth()==H.thumbPack.width*thumb.units and not p.sheetThumb)
+    assert(p.frame:GetWidth()==H.thumbBar.width*thumb.units and not p.sheetThumb)
     local box=p.inkBox
     local aspect=(box[3]-box[1])*p.frame:GetWidth()/((box[4]-box[2])*p.frame:GetHeight())
     assert(math.abs(aspect-.6)<1e-6)
@@ -991,7 +1000,7 @@ for _,wrapped in ipairs({true,false}) do
     local thumb=view(H,group.thumb)
     local function joined()
         local owner=assert(row[1].peeling)
-        assert(owner.frame:GetWidth()==(count*H.refill.width+H.thumbPack.width)*row[1].units)
+        assert(owner.frame:GetWidth()==(count*H.refill.width+H.thumbBar.width)*row[1].units)
         assert(owner.frame:GetHeight()==H.refill.height*row[1].units)
         assert(owner.sheetThumb==thumb and thumb.coveredRefill==owner and not thumb.peeling)
         coverAboveKeys(row[1],thumb.tiles)

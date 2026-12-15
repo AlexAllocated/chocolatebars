@@ -438,7 +438,7 @@ for _,device in ipairs(H.layoutOrder) do
     assert(H.openDB({layout=device,barArtwork="wrapped",wrapperAnimations=false,inactiveCues={outline=true,glow=true}},{}))
     group=H.viewSettings(device)
     second=H.addWidget(device); H.toggleWidgetLayer(group,second,2); assert(H.apply())
-    if device=="tartarus" then assert(H.setThumbMode("detached")) end
+    if H.layouts[device].thumbBar then assert(H.setThumbMode("detached")) end
     base,shift=view(group.widgets[1]),view(second)
     local function checkPair(snapped)
         hold(0)
@@ -463,7 +463,7 @@ for _,device in ipairs(H.layoutOrder) do
         env.setArtwork(H,"wrapped"); assert(H.setThumbMode("attached"))
         local wide=shift.layout.width
         for _,wheel in ipairs({false,true}) do
-            H.db.tartarusWheel=wheel; env.mods=0; assert(H.apply())
+            group.wheel=wheel; env.mods=0; assert(H.apply())
             checkPair(true); assert(wheel==(shift.layout.width==wide))
             local to=captureEdges(shift)
             hold(0); advance(base,.2); local from=captureEdges(base)

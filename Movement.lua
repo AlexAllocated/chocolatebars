@@ -56,9 +56,12 @@ H.nativeBindings={}
 function H.refreshNativeBindings()
     local tokens,current,cache={},{},{}
     for _,key in ipairs(H.familyLayouts.keyboard.keys) do tokens[key.id]=true end
-    for _,key in ipairs(H.layouts.tartarus.keys) do
-        local token=key.profileInput
-        if token and not H.modKeys[token] then tokens[token]=true end
+    for _,layout in pairs(H.familyLayouts) do
+        if layout.refill then
+            for _,key in ipairs(layout.keys) do
+                if key.profileInput then tokens[key.profileInput]=true end
+            end
+        end
     end
     for _,family in pairs(H.db.inputs) do
         if type(family)=="table" then

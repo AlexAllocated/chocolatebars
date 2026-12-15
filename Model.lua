@@ -49,6 +49,23 @@ function H.snapshotInactiveCues(live)
     live.inactive=cues.fade and H.db.inactive or 1
 end
 
+-- Both models used to store their placements under "tartarus". Migrate
+-- account and character profiles independently on each owner's first load.
+local function splitTartarusPositions(owner)
+    if owner.splitTartarus then return end
+    for _,group in pairs(owner.positions or {}) do
+        local additions={}
+        for id,position in pairs(group) do
+            local suffix=type(id)=="string" and id:match("^tartarus:(.+)$")
+            if suffix and not group["tartarusPro:"..suffix] then
+                additions["tartarusPro:"..suffix]=CopyTable(position)
+            end
+        end
+        for id,position in pairs(additions) do group[id]=position end
+    end
+    owner.splitTartarus=true
+end
+
 function H.openDB(account, character)
     account = type(account) == "table" and account or {}
     character = type(character) == "table" and character or {}
@@ -61,6 +78,7 @@ function H.openDB(account, character)
     local previousLayout=account.layout
     if not H.layouts[previousLayout] then account.layout=H.layoutOrder[1] end
     if type(account.autoUpgradeRanks)~="boolean" then account.autoUpgradeRanks=true end
+    if account.arrangeMode~="abilities" then account.arrangeMode="both" end
     if account.enabled == nil then account.enabled = true end
     if type(account.wrapperAnimations)~="boolean" then account.wrapperAnimations=true end
     if type(account.soundEffects)~="boolean" then account.soundEffects=true end
@@ -74,7 +92,6 @@ function H.openDB(account, character)
     end
     account.hideBlizzardBars=nil
     if account.titleBars~="hover" and account.titleBars~="hidden" then account.titleBars="always" end
-    if type(account.tartarusWheel)~="boolean" then account.tartarusWheel=true end
     account.keypadPreset=nil
     character.keypadInputDefaults=nil
     account.palm=nil -- Retire the optional Tartarus extension on existing saves.
@@ -121,14 +138,22 @@ function H.openDB(account, character)
     account.artwork,account.wrapped,account.bareKeyStyle=nil,nil,nil
     account.layerWrappers,account.layerEnds=nil,nil
     if account.wrapSide~="left" and account.wrapSide~="right" and account.wrapSide~="both" then account.wrapSide=nil end
+    if account.layout=="tartarus" and account.tartarusModel=="Pro" then account.layout="tartarusPro" end
+    if account.layout=="tartarusPro" then account.tartarusModel="Pro" end
+    splitTartarusPositions(account)
+    splitTartarusPositions(character)
     -- Carry the old fixed-layer positions forward before retiring account.mode.
     for _,layoutID in ipairs(H.layoutOrder) do
+        if layoutID=="tartarusPro" and not account.views[layoutID] then
+            account.views[layoutID]=CopyTable(account.views.tartarus)
+        end
         H.migrateWidgets(account,layoutID,account.mode=="fixed")
         local group=account.views[layoutID]
+        if H.layouts[layoutID].compact and account.tartarusWheel==false and group.wheel==nil then group.wheel=false end
         for _,bar in ipairs(group.widgets) do bar.wrapped,bar.wrapSide=nil,nil end
         if group.thumb then group.thumb.wrapped,group.thumb.wrapSide=nil,nil end
     end
-    account.mode=nil
+    account.mode,account.tartarusWheel=nil,nil
     account.version,character.version=2,1
     H.db, H.char = account, character
     H.scopedAssignments,H.scopeKey=nil,nil
@@ -155,7 +180,7 @@ local function makeWidget(id,slot,home,old)
 end
 function H.migrateWidgets(account,layoutID,separate)
     local old=account.views[layoutID] or {}
-    if layoutID=="tartarus" then old.thumb=old.thumb or {id="thumb",x=.76,y=.24,scale=1,opacity=1} end
+    if H.layouts[layoutID].thumbBar then old.thumb=old.thumb or {id="thumb",x=.76,y=.24,scale=1,opacity=1} end
     if old.widgets then return end
     local group={widgets={},owners={},nextID=1,thumb=old.thumb}
     if separate then
@@ -251,12 +276,13 @@ end
 function H.current()
     if not H.layouts[H.db.layout] then H.db.layout=H.layoutOrder[1] end
     local layout = H.layouts[H.db.layout]
-    if layout.refill and not H.db.tartarusWheel then layout=H.compactTartarus end
-    return layout,H.db.inputs[layout.family],tableAt(H.scopedAssignments or H.char.assignments,layout.family)
+    if layout.compact and H.viewSettings(H.db.layout).wheel==false then layout=layout.compact end
+    local bank=layout.bank or layout.family
+    return layout,H.db.inputs[bank],tableAt(H.scopedAssignments or H.char.assignments,bank)
 end
 function H.mappingPage(id,layer,stance)
-    local key=H.layouts.tartarus.byID[id]
-    if H.db.layout=="tartarus" and key and key.fixedThumb then return 1,0 end
+    local key=H.layouts[H.db.layout].byID[id]
+    if key and key.fixedThumb then return 1,0 end
     return layer,stance
 end
 function H.record(id)
@@ -320,7 +346,7 @@ end
 H.diagonalHelp=L("The thumbstick sends two arrow keys together here. This corner lights while you hold both directions.")
 function H.keypadInputLabel(key)
     if key.profileInput then return key.profileInput end
-    local pieces=H.layouts.tartarus.byID
+    local pieces=H.layouts[H.db.layout].byID
     return pieces[key.pair[1]].profileInput.." + "..pieces[key.pair[2]].profileInput
 end
 
@@ -395,7 +421,7 @@ function H.map(id,input)
 end
 function H.put(id,layer,action,stance)
     local layout,inputs,records = H.current()
-    local device=H.familyLayouts[layout.family]
+    local device=H.familyLayouts[layout.bank or layout.family]
     if not device.byID[id] or not H.layers[layer] then return nil,L("Unknown control or layer.") end
     layer,stance=H.mappingPage(id,layer,stance)
     if action then
@@ -438,7 +464,7 @@ function H.setMovement(id,command)
 end
 function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked)
     local layout,inputs,records=H.current()
-    local device=H.familyLayouts[layout.family]
+    local device=H.familyLayouts[layout.bank or layout.family]
     if not device.byID[from] or not device.byID[to] or not H.layers[fromLayer] or not H.layers[toLayer] then
         return nil,L("Unknown source or destination.")
     end

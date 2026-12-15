@@ -139,7 +139,8 @@ end
 -- dispatches its existing ChocolateBars binding.
 function H.flashWheelKey(id,layer)
     if not activeView or layer~=activeLayer or GetCurrentKeyBoardFocus() then return end
-    local view=H.layouts.tartarus.byID[id] and H.layouts.tartarus.byID[id].fixedThumb and thumbView or activeView
+    local key=H.live.layout.byID[id]
+    local view=key and key.fixedThumb and thumbView or activeView
     for i=1,#(view.layout or H.live.layout).keys do
         local tile=view.tiles[i]
         if tile.key.id==id then

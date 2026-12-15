@@ -116,8 +116,8 @@ H.db.barArtwork="wrapped"
 for _,layout in ipairs(H.layoutOrder) do
     device(layout)
     local b=tile(H.live.layout.keys[1].id,1)
-    local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="Sampler"}
-    assert(b.pressedCap.tex==H.ui.media.."Chocolate"..art[layout].."Down"..(layout=="tartarus" and ".blp" or ""))
+    local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="Sampler",tartarusPro="Sampler",tartarusV2Pro="SamplerV2Pro"}
+    assert(b.pressedCap.tex==H.ui.media.."Chocolate"..art[layout].."Down"..(H.layouts[layout].thumbBar and ".blp" or ""))
     assert(not lit(b.key.id,1))
 end
 local function mouse(surface,button,down)

@@ -1,6 +1,6 @@
 # ChocolateBars
 
-ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors your keyboard or Tartarus V2 / Pro keypad. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
+ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors your keyboard or Tartarus V2, Pro or V2 Pro keypad. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
 
 The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. The left and right halves show their letters and digits. All three views share assignments for the keys they display.
 
@@ -8,7 +8,7 @@ The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including m
 
 ## Install or upgrade
 
-Fresh installs start on the full keyboard. Select **Tartarus V2** or **Tartarus Pro** in the dropdown beneath the ChocolateBars title to use refill packs. Both models share your keypad mappings and bar positions.
+Fresh installs start on the full keyboard. Choose your model beneath the ChocolateBars title. Each Tartarus remembers its own bars, layer assignments and Edit Mode positions. V2 and Pro keep their shared key mappings and each starts with your previous layout. V2 Pro has its own key mappings.
 
 Patch notes open once per account for a new major or minor version. Use **Global → Patch notes** or `/chocolatebars notes` to reopen them, read earlier releases, or turn off automatic announcements. **Join our Discord** gives you the ChocolateBars invite. New release notes appear in your game language and in the matching Discord channel. [ChocolateBars Discord](https://discord.gg/g47e846uTW)
 
@@ -28,6 +28,10 @@ In **Settings → AddOns → ChocolateBars → Key mappings**, select a key and 
 
 You can also drop a spell, bag item, uniquely named macro, flyout, equipment set, toy, or mount onto the HUD or the Settings diagram. Dropping or choosing a different ability over a mapped ability puts the previous ability on your cursor. Click another key to place the carried ability. Replacing an inherited stance spell puts it on your cursor and leaves Default Base intact. Press Escape to discard what you’re carrying. A successful assignment permanently clears any existing WoW shortcut on that exact key and modifier combination. Clearing the ability leaves the shortcut empty. To restore a command, assign it explicitly in Blizzard Keybindings or the **Key Bindings** tab. A second key bound to the same command keeps working.
 
+## Set up a Tartarus V2 Pro
+
+Choose **Tartarus V2 Pro → Setup guide**. Follow the [manual Synapse 4 setup](profiles/README.md#tartarus-v2-pro) for the wide keys, three side buttons and clickable thumbstick. The five-row keypad has 27 finger keys and no wheel. The thumb bar stays the same as you change layers.
+
 ## Set up a Tartarus V2 or Pro
 
 From the dropdown beneath the ChocolateBars title, choose **Tartarus V2** or **Tartarus Pro**, then **Get V2 profile** or **Get Pro profile**. Copy the link into your browser, or use the file included in `Interface/AddOns/chocolatebars/profiles`. In Razer Synapse 4, open your keypad, choose **Import** from the profile menu, then select **ChocolateBars**. Drop a spell on **07** and press that piece to cast with **W**. Use the thumbstick to move and hold modifiers on your keyboard or another device to switch layers. [Both profile downloads](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles)
@@ -45,7 +49,9 @@ Turn off **Bars → Show keypad wheel** to remove the wheel column from every Ta
 
 Dropping a spell on finger key 07 clears W from **Move Forward** in WoW. Up Arrow stays bound if it was your other forward shortcut, so you can still move with the thumbstick. While Tartarus is active, W on your regular keyboard casts the same spell. Clearing the spell leaves W unbound. To restore movement on W, assign it again in **Blizzard Keybindings** or **Choose Mapping → Key Bindings**.
 
-Under **Bars → Thumb**, choose **Attached right**, **Detached**, or **Hidden**. The pack starts at the right end of the Base group. In Arrange or Edit Mode, drag its title to place it separately or drop it on another group’s highlighted right edge. Hiding the pack keeps its inputs working and its controls available in Key mappings.
+## Position your thumb bar
+
+Under **Bars → Thumb bar**, choose **Attached right**, **Detached**, or **Hidden**. The thumb bar starts at the right end of the Base group. In Arrange or Edit Mode, drag its title to place it separately or drop it on another group’s highlighted right edge. Hiding the thumb bar keeps its inputs working and its controls available in Key mappings.
 
 ## Action behavior and loadouts
 
@@ -73,7 +79,11 @@ Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and 
 
 A flavor-colored outline around the whole key marks the spell WoW reports as current. For a next-swing attack such as Maul, the outline lasts until the attack fires or you cancel it.
 
-Under **Global → Appearance → Title bars**, choose **Always show**, **Show on hover**, or **Hide always**. Hover anywhere on a snapped row to reveal its shared controls. With titles hidden, use `/chocolatebars` for settings, `/chocolatebars arrange` to toggle ability dragging, and Blizzard Edit Mode to move bars.
+Under **Global → Appearance → Title bars**, choose **Always show**, **Show on hover**, or **Hide always**. Hover anywhere on a snapped row to reveal its shared controls. During play you can hide the titles and use `/chocolatebars` for settings. Unlock with `/chocolatebars arrange` to bring every title back until you lock the bars.
+
+**Global → Action bars → Arrange mode** defaults to **Bars and abilities**. Choose **Abilities only** to move spells without moving or resizing the bars. Titles and a plain gold border still appear. You can always adjust the layout in Blizzard Edit Mode.
+
+With **Bars and abilities**, drag the title or empty space inside a gold border to move a bar. Drag the anchor to move its group. Pull a joined bar away to separate it. Drag any gold corner to resize the group from 50% to 150%. Hold Ctrl while resizing for 5% steps, or while moving to align the scaled group’s center to the grid. As you drag near the middle of the screen, the group snaps to a vertical gold guide even without Ctrl. Alt lets you move freely. Your bars lock 30 seconds after your last edit.
 
 To rearrange abilities on the HUD, click the closed **Arrange abilities** padlock beside the device title. Left-drag an ability to its new key. If that key has a mapped ability, its previous ability goes on your cursor. Click any key to place it, including the original key if you want to exchange the two. An empty destination ends the drag. To clear an assignment, drag it off the layer and right-click. You can release the left button first. Before you drop, Escape keeps the original assignment. After you drop, Escape discards the ability on your cursor and keeps the placement you just made. Start dragging on the source layer, then hold or release modifiers to show the destination. You can also drag from ChocolateBars onto a visible Blizzard action bar. A successful move empties the source slot. If the Blizzard slot was occupied, its previous action goes on your cursor. While Arrange is unlocked, clicks on the bars only edit or place abilities. Close the padlock to cast by clicking again. Click the open padlock to lock abilities in place. You can also drag between keys on the Settings diagram.
 
@@ -95,7 +105,7 @@ Choose **Global → Appearance → Default flavor** to set the flavor. To give a
 
 The HUD gear opens the displayed bar and layer. In a snapped group it opens the bar showing the active layer, or the bar bearing the gear if the active layer is outside the group. In the layer inspector, **Shown on** moves that layer to a different bar on the current keyboard. Its chosen flavor travels with it. An inherited flavor follows the destination bar. Wrapped bars print the title and Arrange lock on the paper above the keys. The torn foil exposes part of a decorative row of chocolate squares. Each exposed cuff carries the active flavor’s stamp. On wrapped keyboards, the silver lining rolls up beneath the bottom row.
 
-In **Edit Mode**, or by dragging a title strip with **Arrange** unlocked, move a bar near the left or right end of another, align their rows, and release when they snap. The attached bar matches the anchor’s size. Only the touching ends unwrap. A snapped group shares the lock at its right end. Hold **Ctrl** while dragging to snap the bar’s center to Blizzard’s global Edit Mode grid. If both exterior ends are wrapped, thin folds connect them across the top and bottom. Drag the anchor to move the group, or drag an attached bar away to separate it and restore its own wrapper and size. Hold Alt to place a bar freely near another bar. Size and nudge controls apply to the joined group. Undo restores the previous attachment, and Reset positions separates the bars in the current profile.
+In **Edit Mode**, or by dragging the title or a blank area with **Arrange** unlocked, move a bar near the left or right end of another, align their rows, and release when they snap. The attached bar matches the anchor’s size. Only the touching ends unwrap. A snapped group shares the lock at its right end. Hold **Ctrl** while dragging to snap the scaled group’s center to Blizzard’s global Edit Mode grid. If both exterior ends are wrapped, thin folds connect them across the top and bottom. Drag the anchor to move the group, or drag an attached bar away to separate it and restore its own wrapper and size. Hold Alt to place a bar freely near another bar. Size and nudge controls apply to the joined group. Undo restores the previous attachment, and Reset positions separates the bars in the current profile.
 
 **Bars → Layers & placement** contains placement tools for the selected device in the current profile. To move a bar, open **Esc → Edit Mode** or **Move in Edit Mode**. In Edit Mode, drag anywhere on the ChocolateBars device to position the bar. Click the gear beside the Arrange padlock to open ChocolateBars settings. Snapped bars share both buttons at the right end. Free-standing bars can be moved and scaled independently. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected bar in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size are saved per device and bar in the active Blizzard Edit Mode profile. Switching profiles, including through a specialization change, restores that profile’s placements. Closing Edit Mode keeps your edits.
 

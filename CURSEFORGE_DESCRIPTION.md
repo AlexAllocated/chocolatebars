@@ -2,7 +2,7 @@
 
 ChocolateBars puts your WoW action bars in the shape of the keyboard or Razer Tartarus under your hand. Drag a heal onto **F** and press F to cast it. Hold Shift, put your interrupt on the same key, and you can see exactly what your finger will do either way. Available for **WoW Retail and WoW Forever**.
 
-[![Each flavor unwraps in turn on the full keyboard, left-hand keyboard and Tartarus with thumb pack](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-full-unwrap.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-full-unwrap.gif)
+[![Each flavor unwraps in turn on the full keyboard, left-hand keyboard and Tartarus with thumb bar](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-full-unwrap.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-full-unwrap.gif)
 
 My wife Nikki and I used to arrange our Blizzard bars like the left half of a keyboard. We'd bind every slot to the key it looked like, then build the whole thing again for Shift. I loved being able to glance at a spell and know where to reach. I made ChocolateBars so we could keep playing that way and move a spell just by dragging it. The name was Nikki's idea. We were watching *Holiday Baking Championship* on the couch while I worked on the addon, and she pointed out that the little keyboard looked like a chocolate bar. She was right.
 
@@ -13,6 +13,8 @@ Open **Settings → AddOns → ChocolateBars** or type **/chocolatebars**. You s
 If **1** already activates a spell on your Blizzard bar, that spell shows up on **1** right away. Outside combat, drag a spell from your spellbook or a visible Blizzard bar onto the key you want. Your directional movement keys show arrows and are protected on the base keyboard layer. You can still put an ability on **Shift+W** and use plain W to move forward.
 
 **Right-click a key** to open its settings, then select **Choose Mapping**. You can assign spells, macros, bag items, mounts, toys, equipment sets, spell flyouts, or a WoW command like Autorun. Native shortcuts such as bags and targeting have their own key icons. Keyboard slots can also use a different physical input, including an extra mouse button. Assigning an ability replaces the WoW shortcut on that exact key combination. You can restore the shortcut in WoW's Keybindings.
+
+Unlock a bar and its title appears inside a gold border. Drag empty space to move it or pull any corner to resize the group. The group snaps to a gold guide at screen center. To keep your layout fixed while moving spells, choose **Global → Action bars → Arrange mode → Abilities only**. Hold Ctrl while moving to snap the group’s center to the grid, or while resizing for 5% steps.
 
 Open the **Arrange padlock** to move abilities between keys, layers, or bars. While the padlock is open, mouse clicks are reserved for arranging. Drop a spell on a key you've already mapped and the previous spell lands on your cursor, ready to place somewhere else. Drag a spell off and right-click to clear it. Close the padlock to cast by mouse again. [Watch a spell change places.](https://media.forgecdn.net/attachments/2380/924/12-chocolatebars-110-place-and-rearrange-spells.gif)
 
@@ -50,11 +52,13 @@ You can edit a form under **Key mappings**, see which bar and stance you're edit
 
 ## Using a Razer Tartarus?
 
+Every model remembers its own bar layout. For **Tartarus V2 Pro**, open **Setup guide** for the [manual Synapse 4 setup](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles#tartarus-v2-pro). You get 27 finger keys and a thumb bar with three side buttons and a clickable stick.
+
 Select **Tartarus V2** or **Tartarus Pro** in Settings and import the matching ChocolateBars profile into **Razer Synapse 4**. You get four rows of finger keys for abilities. The thumbstick sends arrow keys for movement, which frees up the keypad's **W** for a spell. The two thumb buttons send **B** and **L**, handy for bags and your quest log. [Get the V2 or Pro profile.](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles)
 
-[![A Tartarus finger keypad on its own and with the separate thumb pack attached](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/tartarus-keypad-and-thumb.png)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/tartarus-keypad-and-thumb.png)
+[![A Tartarus finger keypad on its own and with the separate thumb bar attached](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/tartarus-keypad-and-thumb.png)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/tartarus-keypad-and-thumb.png)
 
-Your **thumb controls stay the same on every layer**. Attach the thumb pack to the right of a bar group, move it somewhere else, or hide it and keep using the controls. The keypad wheel sends F6, F7, and F8, leaving your mouse wheel free. Turn off **Show keypad wheel** and the whole column comes off for a narrower bar.
+Your **thumb controls stay the same on every layer**. Attach the thumb bar to the right of a bar group, move it somewhere else, or hide it and keep using the controls. On V2 and Pro, the keypad wheel sends F6, F7, and F8, leaving your mouse wheel free. Turn off **Show keypad wheel** and the whole column comes off for a narrower bar.
 
 ## What your keys tell you in combat
 
@@ -71,11 +75,11 @@ Want to pick a flavor at a glance? Here are all 24 on my character’s HUD, from
 
 [![All 24 ChocolateBars flavors photographed in game, with examples of left, right and double wrappers, bare chocolate, keycaps, outlined slots, and actions only](https://media.forgecdn.net/attachments/2399/611/all-24-chocolatebars-flavors-in-game-jpg.jpg)](https://media.forgecdn.net/attachments/2399/611/all-24-chocolatebars-flavors-in-game-jpg.jpg)
 
-Milk Chocolate with a left wrapper is the default. Click the **candy beside the gear** to try another flavor, or choose **Random on load** for a surprise. Give Shift its own flavor if you'd like to recognize it at a glance. Bars inherit the global flavor, and layers inherit their bar’s flavor until you choose a different one. Here’s how each flavor looks with the left wrapper on, from a full keyboard to a Tartarus with its thumb pack.
+Milk Chocolate with a left wrapper is the default. Click the **candy beside the gear** to try another flavor, or choose **Random on load** for a surprise. Give Shift its own flavor if you'd like to recognize it at a glance. Bars inherit the global flavor, and layers inherit their bar’s flavor until you choose a different one. Here’s how each flavor looks with the left wrapper on, from a full keyboard to a Tartarus with its thumb bar.
 
-[![All 24 flavors shown left-wrapped on the full keyboard, left-hand keyboard and Tartarus with thumb pack](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-left-wrapped.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-left-wrapped.gif)
+[![All 24 flavors shown left-wrapped on the full keyboard, left-hand keyboard and Tartarus with thumb bar](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-left-wrapped.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-left-wrapped.gif)
 
-Under **Global → Appearance**, choose **Left wrapped**, **Right wrapped**, **Both ends wrapped**, or **Unwrapped**. For a lighter HUD, **Keycaps only** leaves the molded pieces, **Outlined slots** keeps each flavor's shape and key labels even on empty slots, and **Actions only** hides idle empty keys. You can adjust opacity globally or per bar and show titles always, on hover, or never. [Compare the wrapper ends.](https://media.forgecdn.net/attachments/2380/930/19-chocolatebars-110-left-right-and-both-wrapper.png) [See unwrapped bars and individual keycaps.](https://media.forgecdn.net/attachments/2376/977/20-cb-unwrapped-and-individual-keycaps-png.png)
+Under **Global → Appearance**, choose **Left wrapped**, **Right wrapped**, **Both ends wrapped**, or **Unwrapped**. For a lighter HUD, **Keycaps only** leaves the molded pieces, **Outlined slots** keeps each flavor's shape and key labels even on empty slots, and **Actions only** hides idle empty keys. You can adjust opacity globally or per bar and show titles always, on hover, or only while arranging. [Compare the wrapper ends.](https://media.forgecdn.net/attachments/2380/930/19-chocolatebars-110-left-right-and-both-wrapper.png) [See unwrapped bars and individual keycaps.](https://media.forgecdn.net/attachments/2376/977/20-cb-unwrapped-and-individual-keycaps-png.png)
 
 [![Keycaps and outlined slots in Cherry Float, Peanut Butter, Orange, and Espresso](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/keycaps-and-outlined-slots.png)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/main/docs/gallery/keycaps-and-outlined-slots.png)
 

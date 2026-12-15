@@ -1,5 +1,8 @@
 -- Geometry for the archived hardware-shaped TGA source art.
 local _,H=...
+-- These tools only render the archived hardware molds.
+H.layouts.tartarusV2Pro,H.layouts.tartarusPro=nil,nil
+H.layoutOrder={"ansi","left","right","tartarus"}
 local gap = 0.065
 
 local function key(list, id, label, x, y, w, h, options)

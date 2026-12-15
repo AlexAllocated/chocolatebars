@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 90" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
   <!-- Two original spot illustrations per flavor. Drawn as screen prints so
-       their silhouettes survive on the thumb pack as well as on longer strips.
+       their silhouettes survive on the thumb bar as well as on longer strips.
        The highlight ink is supplied by the flavor at press time. -->
   <g id="Chocolate">
     <g data-side="a"><path class="spot" d="m40 19 33-2 1 9 8 11 4 37q-19 9-47 4l-5-39 9-13z"/><path d="m39 21 37-3m-37 22q19 3 39-3m-36 35q19 4 38-2m-7-43 11 2 4 12-9 2"/><path d="m54 49 6-6 10 5-3 9-8 5-8-6zM17 70l9-3m-7-23 8 1m63-19 8-5"/></g>

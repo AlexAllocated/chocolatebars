@@ -8,8 +8,10 @@ local pageTop=92
 local sidebarWidth,detailWidth=258,390
 local W,HEIGHT=720,pageTop+407
 
-local deviceHelp=L("Choose the device for all your bars, mappings and previews on this account. Full, left-hand and right-hand keyboards share their keys. Tartarus V2 and Pro share a separate set of assignments. Select your Tartarus model to get its Razer Synapse 4 profile.")
+local deviceHelp=L("Choose a device for all bars. The keyboard views share mappings. Tartarus V2 and Pro share another set. Tartarus V2 Pro has its own mappings.")
+local proHelp=L("Show 27 keys and a separate thumb bar. Open Setup guide for the V2 Pro bindings in Synapse 4.")
 local deviceChoices={
+    tartarusV2Pro=proHelp,
     tartarus=L("Show the Tartarus refill and thumb controls. The settings header offers the Synapse 4 download for this model. It sends four keyboard rows, arrows on the stick, B and L on the thumb, and F6, F7 and F8 on the wheel."),
     ansi=L("Show the letters, number row and punctuation of your selected keyboard layout. The letter and number mappings are shared with both half-keyboard views."),
     left=L("Show the left half of your selected keyboard layout. The full keyboard uses the same assignments. Keys on the other half drop out of this HUD and its input overrides."),
@@ -59,6 +61,7 @@ local function closePopup()
     if E.popup then E.popup:Hide() end
     if E.picker then E.picker:Hide() end
     if E.profileGuide then E.profileGuide:Hide() end
+    if E.proGuide then E.proGuide:Hide() end
 end
 local function selected(id)
     local key=H.layouts[H.db.layout].byID[id]
@@ -196,13 +199,13 @@ local function deviceMenu(b)
         items[#items+1]={H.tartarusModels[model] or layout.name,function()
             if model then H.db.tartarusModel=model end
             if id==H.db.layout then refresh(); return end
-            if H.layouts[H.db.layout].family~=layout.family then E.transfer=nil end
+            if H.layouts[H.db.layout].refill or layout.refill then E.transfer=nil end
             E.widgetIndex=1; E.styleLayer=nil
             H.db.layout=id; selected(layout.keys[1].id); saved(true)
-        end,id==H.db.layout and (not model or model==H.db.tartarusModel),help=deviceChoices[id]}
+        end,id==H.db.layout and (not model or model==H.db.tartarusModel),help=deviceChoices[layout.compact and "tartarus" or id]}
     end
     for _,id in ipairs(H.layoutOrder) do
-        if id=="tartarus" then add(id,"V2"); add(id,"Pro") else add(id) end
+        add(id,id=="tartarus" and "V2" or id=="tartarusPro" and "Pro" or nil)
     end
     menu(b,items)
 end
@@ -415,7 +418,7 @@ end
 local function reservedHelp(modifier,move,fixed,replaceMove)
     if modifier then return H.F("{1} selects modifier layers across the device. Bind a different physical input to assign abilities to this control.",modifier) end
     if move and replaceMove then return L("Dropping an ability clears this key from the movement command in WoW. Your regular keyboard sends the same key. Any other shortcut for this movement stays bound.") end
-    if move and fixed then return H.F("{1} is protected on the thumb pack with every modifier. Change movement in WoW Keybindings.",move[2]) end
+    if move and fixed then return H.F("{1} is protected on the thumb bar with every modifier. Change movement in WoW Keybindings.",move[2]) end
     if move then return H.F("{1} is protected on Base. Select a modifier layer to assign an ability to this key, or change the movement shortcut in WoW Keybindings.",move[2]) end
 end
 local function keyHelp(key)
@@ -484,13 +487,13 @@ local function updateCanvas(layout,inputs,records,stance)
     E.thumbDeck:SetShown(keypad)
     if keypad then
         E.thumbDeck:SetPoint("TOPLEFT",E.deck,"TOPLEFT",layout.refill.width*units,0)
-        E.thumbDeck:SetSize(H.thumbPack.width*units,deviceHeight*units)
+        E.thumbDeck:SetSize(layout.thumbBar.width*units,deviceHeight*units)
         ui.showDeviceLayer(E.thumbDeck,0)
-        H.deviceArt(E.thumbDeck,E.thumbArt,H.thumbPack,units,H.viewSettings("tartarus").thumb)
+        H.deviceArt(E.thumbDeck,E.thumbArt,layout.thumbBar,units,H.viewSettings(H.db.layout).thumb)
         E.art.thumbNeighbor,E.thumbArt.refillNeighbor=E.thumbArt,E.art
         H.setBarJoins(E.art,false,true); H.setBarJoins(E.thumbArt,true,false)
         H.updateJoinedWrapper(E.art); H.updateJoinedWrapper(E.thumbArt)
-        placeMappingTitle(E.thumbArt,E.mappingThumbTitle,L("Thumb"))
+        placeMappingTitle(E.thumbArt,E.mappingThumbTitle,L("Thumb bar"))
     end
     placeMappingTitle(E.art,E.mappingTitle,label)
     for i,k in ipairs(layout.keys) do
@@ -498,7 +501,7 @@ local function updateCanvas(layout,inputs,records,stance)
         local slot=i
         if k.fixedThumb then
             slot=i-#layout.refill.keys
-            deck,pool,k=E.thumbDeck,E.thumbKeys,H.thumbPack.keys[slot]
+            deck,pool,k=E.thumbDeck,E.thumbKeys,layout.thumbBar.keys[slot]
         end
         local b=pool[slot]
         if not b then
@@ -528,6 +531,7 @@ local function updateCanvas(layout,inputs,records,stance)
         H.styleTile(b,b.displayAction,H.cellMovement(r,page,form),k.id==E.id,false,H.cellBinding(r,page),r and r.canReplaceMove)
     end
     local fingerCount=keypad and #layout.refill.keys or #layout.keys
+    for i=keypad and #layout.thumbBar.keys+1 or 1,#E.thumbKeys do E.thumbKeys[i]:Hide() end
     for i=fingerCount+1,#E.fingerKeys do E.fingerKeys[i]:Hide() end
     for i=#layout.keys+1,#E.keys do E.keys[i]=nil end
     if wide then
@@ -608,6 +612,10 @@ local nativeBarChoices={
     {"main",L("Hide main bar"),L("Hide Action Bar 1. Extra action bars follow your WoW settings.")},
     {"all",L("Hide all bars"),L("Hide Blizzard action bars 1 through 8.")},
 }
+local arrangeChoices={
+    {"both",L("Bars and abilities"),L("Drag the title or empty space to move a bar. Drag a gold corner to resize.")},
+    {"abilities",L("Abilities only"),L("Bar positions and sizes are locked. Use WoW Edit Mode to change them.")},
+}
 local appearanceChoices={
     {"left",L("Left wrapped"),L("The default for every device. Keep the printed wrapper on the left end of each bar or snapped row.")},
     {"right",L("Right wrapped"),L("Keep the printed wrapper on the right end of each bar or snapped row, on every device.")},
@@ -632,7 +640,7 @@ end
 local titleBarChoices={
     {"always",L("Always show"),L("Keep the layer title and the flavor, settings and Arrange buttons visible on each bar or snapped group.")},
     {"hover",L("Show on hover"),L("Reveal the title when your pointer is over the bar. Hover over any part of a snapped group to reach its shared buttons.")},
-    {"hidden",L("Hide always"),L("Hide the name and buttons, including while arranging. Wrapped bars keep their top paper. Use /chocolatebars for Settings or /chocolatebars arrange to unlock or lock abilities. Move bars in WoW Edit Mode.")},
+    {"hidden",L("Hide always"),L("Hide titles during play. Type /chocolatebars arrange to show them while editing.")},
 }
 local function modeRow(parent,y,label,choices,get,set,help)
     local title=ui.text(parent,16,y,166,30,14,"ink",label)
@@ -682,7 +690,11 @@ local function buildGlobal()
         function() return H.db.enabled and H.db.blizzardBarMode or "show" end,
         function(mode) H.db.blizzardBarMode=mode end,
         L("Choose which Blizzard action bars appear alongside ChocolateBars. Hide main bar keeps your extra bars available. Vehicle and possession controls stay available in every mode. Disabling ChocolateBars restores WoW's visibility settings."))
-    E.rankUpgrade=toggleRow(general,151,L("Auto-upgrade spell ranks"),function()
+    E.arrangeMode=modeRow(general,151,L("Arrange mode"),arrangeChoices,
+        function() return H.db.arrangeMode end,
+        function(mode) H.db.arrangeMode=mode end,
+        L("Choose what the padlock unlocks. Both modes let you drag abilities. Choose Abilities only to keep your bars in place."))
+    E.rankUpgrade=toggleRow(general,199,L("Auto-upgrade spell ranks"),function()
         H.db.autoUpgradeRanks=not H.db.autoUpgradeRanks; saved(true)
     end,L("Use the highest rank you have learned on every ChocolateBars spell key. Turn this off to use the rank you originally mapped, such as a cheaper heal. If WoW replaces that rank entirely, the key always uses the highest learned rank. Applies across characters, layers and stances."))
     E.bg=modeRow(art,102,L("Bar artwork"),appearanceChoices,selectedArtwork,selectArtwork,
@@ -699,7 +711,7 @@ local function buildGlobal()
         L("Choose the letter arrangement for the full keyboard and both keyboard halves. Your spells stay on their assigned keys. The Tartarus uses its Synapse profile."))
     E.titleBars=modeRow(art,149,L("Title bars"),titleBarChoices,function() return H.db.titleBars end,
         function(mode) H.db.titleBars=mode end,
-        L("Choose when the layer name and buttons appear on your HUD. Wrapped bars keep their top paper in all three modes. Hover reveals a whole snapped row without moving its keys. With titles hidden, open Settings with /chocolatebars, toggle Arrange with /chocolatebars arrange and move bars in Edit Mode."))
+        L("Choose when to show titles and buttons. Wrapped bars keep their paper. Arrange always shows titles."))
     E.hudOpacitySlider=slider(art,202,L("Global HUD opacity"),0,1,.01,function() return H.db.hudOpacity end,H.setHUDOpacity,
         L("Adjust all ChocolateBars on this account. At 50%, a bar set to 80% appears at 40%, and inactive fading can dim it further. At 0%, bars still respond to clicks and keybindings. Wrapper peels briefly show the bars at full opacity."))
     E.inactiveCues={}
@@ -835,7 +847,7 @@ local function buildStyle(d)
     E.previewArt=H.makeDeviceArt(E.previewDeck,true); E.previewKeys={}
     E.previewThumbDeck=CreateFrame("Frame",nil,E.previewDeck); ui.registerDevice(E.previewThumbDeck)
     E.previewThumb=H.makeDeviceArt(E.previewThumbDeck,true); E.previewThumbKeys={}
-    E.previewThumbTitle=ui.text(E.previewThumb.titleGroup,0,0,92,20,14,"wrapperInk",L("Thumb"))
+    E.previewThumbTitle=ui.text(E.previewThumb.titleGroup,0,0,92,20,14,"wrapperInk",L("Thumb bar"))
     E.previewArt.root=E.previewDeck
     E.previewArt.isSettingsPreview=true
     local replay=ui.button(E.previewBox,0,0,24,24,"",function()
@@ -942,7 +954,7 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
     local headroom=H.wrapperHeaderHeight*36
     local head=wrapped and headroom or 0
     if H.db.titleBars=="hidden" and head==0 then headroom=0 end
-    if attached then w=w+H.thumbPack.width*36 end
+    if attached then w=w+layout.thumbBar.width*36 end
     local cuffWidth=layout.family=="tartarus" and 2*H.samplerCuff*36 or 0
     local gutter=E.previewReplay:GetWidth()+4
     local scale=math.min((E.previewBox:GetWidth()-gutter-12)/(w+cuffWidth),(E.previewBox:GetHeight()-8)/(headroom+h))
@@ -957,14 +969,14 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
     thumbDeck:SetShown(attached)
     if attached then
         thumbDeck:SetPoint("TOPLEFT",deck,"TOPLEFT",layout.width*36,0)
-        thumbDeck:SetSize(H.thumbPack.width*36,h)
+        thumbDeck:SetSize(layout.thumbBar.width*36,h)
         ui.showDeviceLayer(thumbDeck,0)
-        H.deviceArt(thumbDeck,E.previewThumb,H.thumbPack,36,H.viewSettings("tartarus").thumb)
+        H.deviceArt(thumbDeck,E.previewThumb,layout.thumbBar,36,H.viewSettings(H.db.layout).thumb)
         H.setBarJoins(art,false,true); H.setBarJoins(E.previewThumb,true,false)
         H.updateJoinedWrapper(art); H.updateJoinedWrapper(E.previewThumb)
         E.previewThumbTitle:SetShown(E.previewThumb.paperHeader)
         anchor(E.previewThumbTitle,thumbDeck,4,-H.wrapperHeaderHeight*36+3,84,20)
-        H.fitWrapperTitle(E.previewThumbTitle,L("Thumb"),84,true)
+        H.fitWrapperTitle(E.previewThumbTitle,L("Thumb bar"),84,true)
     end
     local shown=layer or (bar and H.widgetHome(H.viewSettings(H.db.layout),bar)) or 1
     local stance=shown==1 and H.currentStance() or 0
@@ -986,19 +998,54 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
         for i=#keys+1,#pool do pool[i]:Hide() end
     end
     paintKeys(layout.keys,deck,E.previewKeys,shown,stance)
-    if attached then paintKeys(H.thumbPack.keys,thumbDeck,E.previewThumbKeys,1,0) end
+    if attached then paintKeys(layout.thumbBar.keys,thumbDeck,E.previewThumbKeys,1,0) end
     previewTitles(E.previewBox:IsMouseOver())
     H.refreshWrapperPeel(art,appearanceEdit)
 end
 
+local function guideOverlay()
+    local overlay=CreateFrame("Button",nil,E.body)
+    overlay:SetAllPoints(); overlay:SetFrameLevel(E.body:GetFrameLevel()+45)
+    overlay:SetScript("OnClick",closePopup)
+    return overlay
+end
+
+local function showProGuide()
+    closePopup()
+    if not E.proGuide then
+        E.proGuide=guideOverlay()
+        local card=ui.box(E.proGuide,63,80,594,304,"deep"); card:EnableMouse(true)
+        local model=H.layouts.tartarusV2Pro
+        ui.text(card,16,10,562,30,19,"accent",H.F("{1} setup",model.name))
+        ui.text(card,16,46,562,44,14,"ink",L("In Synapse 4, start with the default keymap. Change only these controls, in the order shown."))
+        local function line(i,label,inputs)
+            local y=94+(i-1)*39
+            ui.rect(card,16,y,562,1,"line")
+            ui.text(card,16,y+2,315,35,14,"ink",label)
+            ui.text(card,336,y+2,242,35,14,"accent",inputs,"RIGHT")
+        end
+        local function signals(ids)
+            local values={}
+            for i,id in ipairs(ids) do values[i]=model.byID["K"..id].profileInput end
+            return table.concat(values," / ")
+        end
+        line(1,"7 / 13 / 19 / 24",signals({7,13,19,24}))
+        line(2,L("Side buttons 28–30, top to bottom"),signals({28,29,30}))
+        line(3,L("Thumbstick press (31)"),signals({31}))
+        line(4,L("Thumbstick directions"),L("4-way, arrow keys"))
+        ui.button(card,458,264,120,27,L("Done"),closePopup,"quiet",L("Close the setup guide and return to ChocolateBars settings."))
+    end
+    E.proGuide:Show()
+end
+
 local function showProfileGuide()
+    if H.db.layout=="tartarusV2Pro" then return showProGuide() end
     local model=H.db.tartarusModel
     if not model then deviceMenu(E.device); return end
     closePopup()
     if not E.profileGuide then
-        local overlay=CreateFrame("Button",nil,E.body)
-        E.profileGuide=overlay; overlay:SetAllPoints(); overlay:SetFrameLevel(E.body:GetFrameLevel()+45)
-        overlay:SetScript("OnClick",closePopup)
+        local overlay=guideOverlay()
+        E.profileGuide=overlay
         local card=ui.box(overlay,63,119,594,222,"deep"); card:EnableMouse(true)
         E.profileTitle=ui.text(card,16,8,562,30,19,"accent")
         ui.text(card,16,42,562,42,14,"ink",L("Press Ctrl+C and paste the link into your browser. In Razer Synapse 4, open your keypad, choose Import from the profile menu, then select ChocolateBars."))
@@ -1049,17 +1096,18 @@ local function buildWidgets()
         local _,g=selectedWidget(); chooseBar(math.min(#g.widgets,E.widgetIndex+pageSize))
     end,nil,L("Show the next group of bars on this device."))
     local modes={{"attached",L("Attached right")},{"detached",L("Detached")},{"hidden",L("Hidden")}}
-    E.thumbMode=ui.button(list,12,280,232,25,L("Thumb controls"),function(button)
+    E.thumbMode=ui.button(list,12,280,232,25,L("Thumb bar"),function(button)
         local choices={}
         for _,entry in ipairs(modes) do
             choices[#choices+1]={entry[2],function() say(H.setThumbMode(entry[1])); refresh() end,entry[1]==H.thumbMode()}
         end
         menu(button,choices)
-    end,"dropdown",L("One thumb pack keeps its joystick and both buttons across every layer and stance. Attach it to the right of a refill group, place it separately, or hide the artwork and keep using its inputs. Placement follows your Edit Mode profile."))
+    end,"dropdown",L("The thumb bar keeps the same controls across layers and stances. Attach it on the right, move it separately or hide it without disabling its inputs. Position is saved per Edit Mode profile."))
     E.wheelToggle=ui.button(list,12,307,232,25,L("Show keypad wheel"),function()
-        H.db.tartarusWheel=not H.db.tartarusWheel
+        local group=H.viewSettings(H.db.layout)
+        group.wheel=group.wheel==false
         saved(true)
-    end,"quiet",L("Show wheel up, click and down on every Tartarus bar. Turn this off to remove the wheel column and pull snapped bars and the thumb pack closer. ChocolateBars releases F6, F7 and F8 until you turn the wheel back on. Your saved wheel mappings return with it."))
+    end,"quiet",L("Hide the wheel to narrow the bar and free F6, F7 and F8. Show it again to restore your wheel mappings."))
     ui.text(E.wheelToggle,6,0,176,25,14,"ink",L("Show keypad wheel"))
     E.thumbModeLabels={}
     for _,entry in ipairs(modes) do E.thumbModeLabels[entry[1]]=entry[2] end
@@ -1120,12 +1168,13 @@ local function refreshWidgets(layout,inputs,records,appearanceEdit)
     local w,g=selectedWidget()
     local start=math.floor((E.widgetIndex-1)/pageSize)*pageSize
     local keypad=layout.family=="tartarus"
-    E.thumbMode:SetShown(keypad); E.wheelToggle:SetShown(keypad)
-    if keypad then ui.toggle(E.wheelToggle,H.db.tartarusWheel,true) end
-    local navY=keypad and 335 or 321
+    local wheel=H.layouts[H.db.layout].compact~=nil
+    E.thumbMode:SetShown(keypad); E.wheelToggle:SetShown(wheel)
+    if wheel then ui.toggle(E.wheelToggle,g.wheel~=false,true) end
+    local navY=wheel and 335 or 321
     anchor(E.widgetPrev,E.widgetPrev:GetParent(),12,navY,109,27)
     anchor(E.widgetNext,E.widgetNext:GetParent(),135,navY,109,27)
-    if keypad then E.thumbMode:Label(H.F("Thumb / {1}",E.thumbModeLabels[H.thumbMode()])) end
+    if keypad then E.thumbMode:Label(H.F("Thumb bar / {1}",E.thumbModeLabels[H.thumbMode()])) end
     for i,row in ipairs(E.widgetRows) do
         local index=start+i
         local item=g.widgets[index]
@@ -1168,8 +1217,9 @@ local function build(panel)
     ui.paint(ui.image(root,"Mark",12,5,34,34),"SetVertexColor","accent")
     ui.text(root,55,4,325,36,23,"ink","ChocolateBars")
     E.profileHint=ui.text(root,382,8,176,27,13,"muted",L("Requires Synapse 4"),"RIGHT")
-    E.getProfile=ui.button(root,568,8,142,27,"",showProfileGuide,"quiet",
-        L("Tartarus requires its ChocolateBars input profile in Razer Synapse 4. Open the guide to copy the model's download link or find the file included with the addon."))
+    E.getProfile=ui.button(root,568,8,142,27,"",showProfileGuide,"quiet",function()
+        return H.db.layout=="tartarusV2Pro" and proHelp or L("Tartarus requires its ChocolateBars input profile in Razer Synapse 4. Open the guide to copy the model's download link or find the file included with the addon.")
+    end)
 
     local rowY,rowHeight=45,32
     -- The device field spans the sidebar. The tabs span the detail heading below it.
@@ -1255,7 +1305,7 @@ local function build(panel)
         return InCombatLockdown() and H.F("{1} Capture is available after combat.",inputHelp) or inputHelp
     end)
     ui.help(E.inputInfo,L("Physical input"),function()
-        return H.db.layout=="tartarus" and L("The ChocolateBars Synapse profile sends this input to WoW. Your regular keyboard and equivalent keypad inputs share the same bindings.") or inputHelp
+        return H.current().refill and L("The ChocolateBars Synapse profile sends this input to WoW. Your regular keyboard and equivalent keypad inputs share the same bindings.") or inputHelp
     end)
     E.status=ui.text(root,12,HEIGHT-31,696,28,12,"muted")
     buildGlobal(); buildWidgets(); makeCapture()
@@ -1337,7 +1387,7 @@ refresh=function(appearanceEdit)
         ui.toggle(E.enabled,H.db.enabled,true)
         ui.toggle(E.rankUpgrade,H.db.autoUpgradeRanks,true)
         E.nativeBars:SetEnabled(H.db.enabled)
-        E.nativeBars:RefreshLabel()
+        E.nativeBars:RefreshLabel(); E.arrangeMode:RefreshLabel()
         for _,id in ipairs(H.inactiveCueOrder) do ui.toggle(E.inactiveCues[id],H.db.inactiveCues[id],true) end
         E.matteSlider(H.db.inactiveCues.matte)
         E.inactiveSlider(H.db.inactiveCues.fade)
@@ -1352,7 +1402,7 @@ refresh=function(appearanceEdit)
     E.status:SetWidth(E.tab=="global" and 528 or 696)
     if keypadSetup then
         local model=H.db.tartarusModel
-        E.getProfile:Label(model and (H.F("Get {1} profile",model)) or L("Choose model"))
+        E.getProfile:Label(layout.model and L("Setup guide") or model and (H.F("Get {1} profile",model)) or L("Choose model"))
     end
     E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and L("Drag an ability to move it, or select a key to choose its mapping.") or ""))
     ui.refreshHelp()

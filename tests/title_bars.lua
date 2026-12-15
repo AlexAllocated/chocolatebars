@@ -140,13 +140,13 @@ assert(base.root:GetHeight()==reserved)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
 H.finishWrapperPeels()
 assert(base.root:GetHeight()==base.deck:GetHeight())
-SlashCmdList.HANDCASTER("arrange"); assert(H.arranging and not shift.arrange:IsVisible())
-SlashCmdList.HANDCASTER("arrange"); assert(not H.arranging)
+SlashCmdList.HANDCASTER("arrange"); assert(H.arranging and shift.arrange:IsVisible() and shift.titleDraggable)
+SlashCmdList.HANDCASTER("arrange"); assert(not H.arranging and not shift.header:IsVisible())
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
 assert(base.handle:IsVisible() and not base.header:IsVisible())
 env.editActive=false; EventRegistry.callbacks["EditMode.Exit"]()
 
-H.db.layout="tartarus"; H.db.tartarusWheel=false; assert(H.apply())
+H.db.layout="tartarus"; H.viewSettings("tartarus").wheel=false; assert(H.apply())
 group=H.viewSettings("tartarus")
 base=view(group.widgets[1]); local thumb=view(group.thumb)
 p=assert(base.peeling)
@@ -159,7 +159,7 @@ assert(base.header:IsVisible() and thumb.header:IsVisible() and p.stock.thumbPap
 assert(base.peeling==p and not base.peelRegions.clip.clipsChildren)
 thumb.hoverArea.mouseOver=false; tick()
 assert(not thumb.header:IsVisible() and base.peelRegions.clip.clipsChildren)
-H.db.tartarusWheel=true; assert(H.apply())
+H.viewSettings("tartarus").wheel=true; assert(H.apply())
 assert(base.peeling~=p and math.abs(base.peeling.frame:GetWidth()-base.deck:GetWidth()-thumb.deck:GetWidth())<.001)
 H.setThumbMode("detached"); thumb.hoverArea.mouseOver=true; tick()
 assert(thumb.settingsButton:IsVisible() and not base.header:IsVisible())
@@ -226,16 +226,16 @@ for _,device in ipairs(H.layoutOrder) do
         for _,artwork in ipairs({"wrapped","unwrapped","keycaps","outlined","actions"}) do
             env.setArtwork(H,artwork)
             checkMappingTitle(E.mappingTitle,E.art,"Shift (Bar 2)")
-            assert(E.mappingThumbTitle:IsVisible()==(device=="tartarus"))
-            if device=="tartarus" then checkMappingTitle(E.mappingThumbTitle,E.thumbArt,"Thumb") end
+            assert(E.mappingThumbTitle:IsVisible()==(H.layouts[device].refill~=nil))
+            if H.layouts[device].refill~=nil then checkMappingTitle(E.mappingThumbTitle,E.thumbArt,"Thumb bar") end
             local head=E.art.paperHeader and H.wrapperHeaderHeight*E.art.units or 20
             assert(math.abs(E.deck.point[5]+head/2)<.001 and E.keys[1]:IsVisible())
         end
     end
-    if device=="tartarus" then
-        H.openEditor("K20",2)
+    if H.layouts[device].refill~=nil then
+        H.openEditor(layout.thumbBar.keys[1].id,2)
         checkMappingTitle(E.mappingTitle,E.art,"Shift (Bar 2)")
-        checkMappingTitle(E.mappingThumbTitle,E.thumbArt,"Thumb")
+        checkMappingTitle(E.mappingThumbTitle,E.thumbArt,"Thumb bar")
         assert(E.layerChoice.caption:GetText()=="Thumb (all layers)")
     end
     H.openEditor(layout.keys[1].id,2)

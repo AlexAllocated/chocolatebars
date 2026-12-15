@@ -205,7 +205,9 @@ press(base.handle,"OnDragStart"); env.pointerX=env.pointerX+107; env.pointerY=en
 press(base.handle,"OnUpdate"); press(base.handle,"OnDragStop")
 local moved=H.viewPosition(base)
 assert(moved.x~=prior.x and moved.y~=prior.y and other.x==H.viewPosition(shift).x)
-assert(math.abs((moved.x*1440-720)/20-math.floor((moved.x*1440-720)/20+.5))<.00001)
+-- The centered footprint includes the left wrapper and the thumb bar on the right.
+local groupX=moved.x*1440+(base.thumbNeighbor.root:GetWidth()-base.units*H.samplerCuff)*base.barScale/2
+assert(math.abs((groupX-720)/20-math.floor((groupX-720)/20+.5))<.00001)
 env.hooks.RevertAllChanges(); assert(H.viewPosition(base).x==prior.x)
 press(base.larger); H.saveViewPosition(base,320,287); EventRegistry.callbacks["EditMode.SavedLayouts"]()
 press(base.smaller); H.saveViewPosition(base,405,395); env.hooks.RevertAllChanges()

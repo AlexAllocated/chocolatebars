@@ -41,6 +41,50 @@ local function release(from,to,srcLayer,destLayer)
 end
 local function held(n) env.mods=n-1; env.event("MODIFIER_STATE_CHANGED") end
 
+-- Switching the global Arrange option while unlocked changes only the
+-- layout controls. Ability moves still use the normal cursor and timeout.
+do
+    H.db.titleBars="hidden"; assert(H.apply())
+    H.openEditor()
+    local E=H.editor
+    press(E.globalTab); press(E.sectionButtons.actions)
+    assert(E.arrangeMode:IsVisible() and E.arrangeMode.caption:GetText()=="Bars and abilities")
+    assert(H.db.arrangeMode=="both")
+    local function setMode(row)
+        press(E.arrangeMode); press(E.menuRows[row])
+    end
+    local bar=view()
+    press(bar.arrange)
+    assert(bar.titleDraggable and bar.moveSurface:IsVisible())
+    local corner=bar.arrangeFrame.grips.TOPLEFT
+    assert(corner:IsVisible())
+    setMode(2)
+    assert(H.db.arrangeMode=="abilities" and E.arrangeMode.caption:GetText()=="Abilities only")
+    assert(H.arranging and bar.header:IsVisible() and bar.arrangeFrame:IsVisible())
+    assert(not bar.header.scripts.OnDragStart and not bar.moveSurface:IsVisible() and not corner:IsVisible())
+    press(corner,"OnDragStart"); press(bar.moveSurface,"OnDragStart")
+    assert(not H.editMode.resize and not bar.drag)
+    start("F"); release("F","V")
+    assert(assigned("V")==flame and not assigned("F"))
+    start("V"); release("V","F")
+    assert(assigned("F")==flame and not assigned("V"))
+    env.advanceTimers(30)
+    assert(not H.arranging and not bar.header:IsVisible())
+    press(bar.arrange,"OnEnter"); assert(GameTooltip.detail:find("WoW Edit Mode",1,true))
+    press(bar.arrange,"OnLeave")
+    -- Blizzard Edit Mode remains independently available for placement.
+    env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
+    press(bar.handle,"OnDragStart"); assert(bar.drag); press(bar.handle,"OnDragStop")
+    env.editActive=false; EventRegistry.callbacks["EditMode.Exit"]()
+    press(bar.arrange)
+    assert(not bar.titleDraggable and not corner:IsVisible())
+    setMode(1)
+    assert(H.arranging and bar.titleDraggable and bar.moveSurface:IsVisible() and corner:IsVisible())
+    press(bar.arrange)
+    H.db.titleBars="always"; assert(H.apply())
+    E.panel:Hide()
+end
+
 -- The padlock counts edit idle time. HUD refreshes, hover changes and
 -- modifier presses must not keep mouse casting disabled.
 press(view().arrange)

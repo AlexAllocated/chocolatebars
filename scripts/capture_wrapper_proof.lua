@@ -10,7 +10,7 @@ HandCasterDB={layout=device,keyboardLayout="QWERTY",theme=arg[4] or "chocolate",
 env.event("ADDON_LOADED","chocolatebars");env.event("PLAYER_LOGIN")
 assert(H.db.keyboardLayout=="QWERTY" and H.locale==locale)
 if device=="tartarus" then assert(H.db.tartarusModel==model) end
-print("device",H.deviceName(H.layouts[device]),H.ui.themes[H.db.theme].name,H.L("Left wrapped"))
+print("device",H.deviceName(H.live.layout),H.ui.themes[H.db.theme].name,H.L("Left wrapped"))
 local vis={}
 for v in pairs(H.editMode.handles) do if v.root:IsShown() then table.insert(vis,v) end end
 table.sort(vis,function(a,b) return not a.isThumb and b.isThumb end)
@@ -21,7 +21,7 @@ local function texture(t)
  return (name:gsub("\\","/"))
 end
 for _,v in ipairs(vis) do
- local xo=v.isThumb and H.refill.width*v.units or 0
+ local xo=v.isThumb and H.live.layout.refill.width*v.units or 0
  local function art(n,t)
   if t and t.IsShown and t:IsShown() and type(t.tex)=="string" and t.point and t.width and t.height then
    print("art",n,texture(t),xo+(t.point[4] or 0),-(t.point[5] or 0),t.width,t.height,vec(uv(t)),vec(t.tint or {1,1,1}),t.alpha or 1)
@@ -33,7 +33,7 @@ for _,v in ipairs(vis) do
  for _,b in ipairs(v.tiles) do if b:IsShown() then
   local k=b.key
   local wt=b.wheelTitle and b.wheelTitle:IsShown() and b.wheelTitle:GetText() or ""
-  print("key",k.id,k.label,xo+(k.x+k.w/2)*v.units,(k.y+k.h/2)*v.units,k.w*v.units,k.h*v.units,vec(b.legend.textColor),b.dir or "-",b.symbol:GetText() or "", wt,k.row or 0)
+  print("key",k.id,k.label,xo+(k.x+k.w/2)*v.units-b.cutOffset,(k.y+k.h/2)*v.units,k.w*v.units,k.h*v.units,vec(b.legend.textColor),b.dir or "-",b.symbol:GetText() or "", wt,k.row or 0)
  end end
  for _,n in ipairs({"header","title","arrange","settingsButton","flavorButton"}) do
   local t=v[n]
@@ -62,7 +62,7 @@ end
 for _,v in ipairs(vis) do
  local active=v.peeling
  local header=active and active.stock or v
- local offset=v.isThumb and H.refill.width*v.units or 0
+ local offset=v.isThumb and H.live.layout.refill.width*v.units or 0
  for _,original in ipairs({header.headerPaper,header.leftFlap,header.rightFlap,header.thumbPaper}) do
   local seal=header.sealParts and header.sealParts[original]
   if seal and seal:IsShown() then

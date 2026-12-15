@@ -101,13 +101,15 @@ env.setArtwork(H,"wrapped"); H.setViewScale(side.settings,1)
 env.snap=false; env.mods=2
 local step=EditModeManagerFrame.Grid.gridSpacing
 titleDrag(side,base.barX+titlePitch+2,base.barY-2); env.event("MODIFIER_STATE_CHANGED")
-local gx=720+math.floor((env.pointerX-720)/step+.5)*step
-local gy=450+math.floor((env.pointerY-450)/step+.5)*step
+local dx=(side.layout.wrapWidth-side.layout.width)*side.units*side.barScale/2
+local dy=side.foilOverhang*side.barScale/2
+local gx=720+math.floor((env.pointerX+dx-720)/step+.5)*step-dx
+local gy=450+math.floor((env.pointerY+dy-450)/step+.5)*step-dy
 assert(not side.dockParent); close(side.barX,gx); close(side.barY,gy)
 titleRelease(side); close(H.viewPosition(side).x*1440,gx); close(H.viewPosition(side).y*900,gy)
 -- The lowest reachable intersection can lie inside the former foil margin.
 local minimum=side.barY-chocolateBottom(side)
-local gridY=450+math.ceil((minimum-450)/step)*step
+local gridY=450+math.ceil((minimum+dy-450)/step)*step-dy
 titleDrag(side,side.barX,-100); titleRelease(side)
 close(side.barY,gridY); assert(chocolateBottom(side)>=0)
 -- A hidden Blizzard grid can have its own origin and effective scale.
@@ -115,14 +117,14 @@ local grid=EditModeManagerFrame.Grid
 grid.GetCenter=function() return 370,190 end
 grid.GetEffectiveScale=function() return 2 end
 titleDrag(side,1460,870); titleRelease(side)
-close((side.barX-740)/(2*step),math.floor((side.barX-740)/(2*step)+.5))
-close((side.barY-380)/(2*step),math.floor((side.barY-380)/(2*step)+.5))
+close((side.barX+dx-740)/(2*step),math.floor((side.barX+dx-740)/(2*step)+.5))
+close((side.barY+dy-380)/(2*step),math.floor((side.barY+dy-380)/(2*step)+.5))
 assert(side.barX+side.root:GetWidth()/2+(side.layout.wrapWidth-side.layout.width)*36<=1440)
 grid.GetCenter=nil; grid.GetEffectiveScale=nil
 local priorAPI,priorEnum=C_EditMode,Enum.EditModeAccountSetting
 EditModeManagerFrame.Grid=nil; Enum.EditModeAccountSetting={GridSpacing=9}
 C_EditMode={GetAccountSettings=function() return {{setting=9,value=30}} end}
-titleDrag(side,811,514); titleRelease(side); close(side.barX,810); close(side.barY,510)
+titleDrag(side,811,514); titleRelease(side); close(side.barX+dx,810); close(side.barY+dy,510)
 C_EditMode=priorAPI; Enum.EditModeAccountSetting=priorEnum; EditModeManagerFrame.Grid=grid
 env.mods=0; env.event("MODIFIER_STATE_CHANGED")
 titleDrag(side,975,700)

@@ -98,3 +98,29 @@ for flavor, bare in flavors.items():
             assert ImageChops.difference(face.convert("RGB"), pressed.convert("RGB")).getbbox(), (prefix,key)
 assert len(distinct_lids) == len(flavors)
 print(f"Verified {len(flavors)} flavor covers, wafer bites, snap ends and all {len(keys)} pressed targets.")
+
+# V2 Pro uses a full-width backing and separate beveled keys for each cut.
+from tartarus_v2_pro import geometry, mold_styles
+w,h,fingers,_,_,keys,cuts,rows = geometry()
+assert len(keys)==39 and cuts=={"K23":"Shoulder","K27":"Slope"}
+styles=mold_styles()
+for flavor in flavors:
+    stem = flavor+"SamplerV2Pro"
+    body = texture(media / (stem+".blp"),(1024,512))
+    down = texture(media / (stem+"Down.blp"),(1024,512))
+    backing = texture(media / (stem+"Backing.blp"),(512,256))
+    texture(media / (stem+"Ends.blp"),(256,512))
+    for key,(x,y,kw,kh) in keys.items():
+        box = (round(x*1024/w),round(y*512/h),round((x+kw)*1024/w),round((y+kh)*512/h))
+        a,b=body.crop(box),down.crop(box)
+        assert a.getchannel("A").getextrema()[0]>240,(flavor,key,"missing cap")
+        assert ImageChops.difference(a.convert("RGB"), b.convert("RGB")).getbbox(),(flavor,key,"missing travel")
+        assert backing.getpixel((round((x+kw/2)*512/w),round((y+kh/2)*256/h)))[3]>240
+    outline=("Chocolate" if flavor in styles else flavor)+"SamplerV2Pro"
+    for cut in cuts.values():
+        texture(media / (outline+cut+"KeyRims.blp"),(1024,128))
+        for pose in ("","Down"):
+            texture(media / (stem+cut+"Keycap"+pose+".blp"),(256,128))
+            mask=texture(media / (outline+cut+"SlotMask"+pose+".blp"),(256,128)).getchannel("A")
+            assert mask.getpixel((60,64))>230 and mask.getpixel((221,108))<20
+print(f"Verified all {len(keys)} V2 Pro controls, angled keycaps, masks, rims and backing in {len(flavors)} flavors.")

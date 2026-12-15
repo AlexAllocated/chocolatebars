@@ -149,6 +149,7 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
 end
 function ui.controlName(k,family)
     if family=="tartarus" then
+        if k.id=="K31" then return L("Thumbstick press (31)") end
         if k.id:match("^K%d+$") then return H.F("Key {1}",k.label) end
         local names={WU=L("Wheel up"),WD=L("Wheel down"),WC=L("Wheel click"),THUMB=L("Thumb button")}
         if names[k.id] then return names[k.id] end

@@ -43,7 +43,7 @@ end
 local first={kind="spell",id=810}
 local second={kind="spell",id=812}
 local E=H.editor
-assert(not env.overrides.W and env.overrides["SHIFT-UP"].move=="MOVEFORWARD") -- independent stock thumb pack
+assert(not env.overrides.W and env.overrides["SHIFT-UP"].move=="MOVEFORWARD") -- independent stock thumb bar
 local account,character=H.db,H.char
 -- Previously hidden modifier abilities become available without rewriting the assignments.
 for _,settings in ipairs({{allowModifiedMovement=false},{allowModifiedMovement=true},

@@ -2,6 +2,20 @@
 
 Updated December 14, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Tartarus V2 Pro and Arrange controls · version 1.6.0
+
+- [x] Add the V2 Pro as its own device with 27 finger keys, a wide left column, different cuts on keys 23 and 27, and an independent thumb bar with three side keys and a clickable stick. Use “thumb bar” throughout. Provide manual Synapse 4 setup in Settings and the profile guide.
+- [x] Generate all 24 flavors, including dedicated inlays for shaped caps on the sloping keys. Check the five-row peel and break masks.
+- [x] Separate V2 and Pro layout data, including the wheel, bar count, layer groups and per-profile thumb positions. Migrate existing layouts to both while preserving shared mappings for equivalent controls.
+- [x] Show titles and a gold border in Arrange. Move by dragging empty space or the title. Keep the keys for mapping. Resize from any of the four corners with Ctrl for 5% steps. Remove the separate grip.
+- [x] Center the matching diagonal arrow on the actual click point when hovering a gold corner and throughout the resize drag. Leave held spell and item cursors visible. Tested offline, pending in-game cursor review.
+- [x] Give the horizontal center a gentle snap without Ctrl. Show a full-height gold line only while the visible group is centered during a move. Alt allows free placement.
+- [x] Under Global → Action bars, let Arrange unlock bars and abilities by default or just abilities. In Abilities only, retain titles, a plain gold border, the timer and key dragging. Keep placement available in Blizzard Edit Mode.
+- [x] Snap the center of the scaled group to the grid in Arrange and Edit Mode. Check preview and drop at multiple scales including asymmetric wrappers, a left-docked segment and the attached thumb bar.
+- [x] Passed Lua syntax, 39 offline Lua suites, ten locale catalogs and the artwork tests. Verified 2,153 files in the private preview ZIP, including all 248 V2 Pro assets. Both Windows addon links point to this checkout.
+- [ ] Verify on physical V2 Pro hardware and in WoW, including combat, different UI scales and saved Edit Mode profiles.
+- [ ] Publish 1.6.0 for Retail and Forever and verify the eleven localized announcements.
+
 ## Interface languages and keyboard layouts
 
 - [x] Use the WoW client language for settings, mapping menus, key and status tooltips, movement controls, diagnostics and patch-note controls. Keep player-created names intact.
@@ -15,7 +29,7 @@ Updated December 14, 2026. Checked items describe work present in the developmen
 ## In-game screenshot gallery
 
 - [x] Photograph Naomi Wildmane in WoW Forever using the Pharah Edit Mode profile and Sunshine’s 3472 × 2266 MacBook display mode. Captured 28 native screenshots in Thunder Bluff and the Sepulcher. The set includes all 24 flavors, seven artwork treatments, full and half keyboards, and Tartarus.
-- [x] Show separated bars alongside snapped groups. The gallery includes a two-bar Bear Form setup, four freestanding modifier bars, and two separate Tartarus keypads with a detached thumb pack. Checked their clearance from the player frame and bag buttons in game.
+- [x] Show separated bars alongside snapped groups. The gallery includes a two-bar Bear Form setup, four freestanding modifier bars, and two separate Tartarus keypads with a detached thumb bar. Checked their clearance from the player frame and bag buttons in game.
 - [x] Package the original screenshots with a layout sheet and flavor index for local review. Published both composites in the CurseForge description and uploaded them to the gallery alongside eight gameplay screenshots. Verified the hosted gameplay files at 3472 × 2266, including all three unsnapped setups. [Description](https://www.curseforge.com/wow/addons/chocolatebars) · [Gallery](https://www.curseforge.com/wow/addons/chocolatebars/gallery)
 
 ## Moving abilities between Blizzard and ChocolateBars · version 1.3.9
@@ -51,14 +65,14 @@ Updated December 14, 2026. Checked items describe work present in the developmen
 - [x] Keep layer activity cues on the modifier-selected bar when clicking an ability. The clicked key depresses for the duration of the click. Offline checks cover held clicks, rapid taps, modifier changes and snapped slides.
 - [ ] Preview the revised outline, glow and click behavior in WoW on separate and snapped bars.
 - [x] Replay the preview and the actual HUD together from the preview’s lower-right corner. Global replays every visible bar. Bars replays the selected bar and matching snapped neighbors. Manual replay works with automatic peels off and uses the saved sound settings.
-- [x] Show the selected layer or stance on the Key mappings diagram, including with hidden HUD titles and bare artwork. In multi-bar layouts, identify the owning bar. The Tartarus thumb pack has its own title.
+- [x] Show the selected layer or stance on the Key mappings diagram, including with hidden HUD titles and bare artwork. In multi-bar layouts, identify the owning bar. The Tartarus thumb bar has its own title.
 - [ ] Confirm the Global layout, artwork picker, device selector, bar outline, mapping preview titles and synchronized preview/HUD replay in WoW. Check loose keycaps and outlined slots with a shaped flavor such as Chocolate Cherry Float.
 - [x] Published 1.3.7 for Retail and Forever and announced it in the shared Discord changelog. All 34 Lua suites and the artwork checks passed on the tag. GitHub and the CurseForge CDN delivered the same verified ZIP. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.7) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10258812) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581446521784901643)
 
 ## Breakaway chocolate backing · version 1.3.7
 
 - [x] When Bar artwork is set to **Keycaps only**, reveal a solid chocolate mold, then split it on the break sound and slide both pieces out from under the keys. In **Outlined slots** and **Actions only** the chocolate caps travel with the pieces. Mapped actions, their labels and the selected slot style stay in place.
-- [x] Use the selected flavor on keyboards, refills and thumb packs, including snapped bars, compact wheel layouts and the settings preview. A fully illustrated bar keeps its chocolate backing when unwrapped.
+- [x] Use the selected flavor on keyboards, refills and thumb bars, including snapped bars, compact wheel layouts and the settings preview. A fully illustrated bar keeps its chocolate backing when unwrapped.
 - [x] Keep the complete unmasked mold and its caps visible under the paper from the first frame through the last turn of foil. Switch to the departing pieces on the break sound.
 - [ ] Confirm the corrected reveal and breakaway in WoW.
 - [x] Shipped the breakaway animation in 1.3.7.
@@ -66,7 +80,7 @@ Updated December 14, 2026. Checked items describe work present in the developmen
 ## Wrapper animations with bare artwork · version 1.3.6
 
 - [x] Play the full unwrap for Keycaps only, Outlined slots and Actions only when wrapper animations are enabled. After the peel and breakaway, show the selected artwork and restore the bar's opacity. Keep the same behavior on reload, flavor and device changes, and in the Bars settings preview.
-- [x] Exercise artwork changes through Settings, hidden titles, snapped keyboards, compact Tartarus with its thumb pack, disabling animation and combat interruption in offline tests.
+- [x] Exercise artwork changes through Settings, hidden titles, snapped keyboards, compact Tartarus with its thumb bar, disabling animation and combat interruption in offline tests.
 - [ ] Confirm the visual in game.
 - [x] Published 1.3.6 for Retail and Forever and announced it in Discord. All 34 Lua suites and the artwork checks passed. GitHub and the CurseForge CDN delivered the same verified ZIP. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.6) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10257253) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581432032645619883)
 
@@ -90,18 +104,18 @@ Updated December 14, 2026. Checked items describe work present in the developmen
 
 ## HUD title bars · versions 1.3.2 and 1.3.3
 
-- [x] Add account-wide Always show, Show on hover and Hide always choices. Hover reveals the snapped group's titles and shared controls, including from an attached thumb pack. Hide always removes the title text and its controls. The appearance preview follows the selected mode. Use `/chocolatebars arrange` to lock or unlock abilities with hidden titles.
+- [x] Add account-wide Always show, Show on hover and Hide always choices. Hover reveals the snapped group's titles and shared controls, including from an attached thumb bar. Hide always removes the title text and its controls. The appearance preview follows the selected mode. Use `/chocolatebars arrange` to lock or unlock abilities with hidden titles.
 - [x] Keep wrapper peels and breakaways inside the visible bar when titles are hidden. Revealing titles on hover continues the current animation. Compact Tartarus sheets span the visible refills and attached thumb. In 1.3.2, transparent slots skipped the wrapper. The bare-artwork animation change above updates that behavior.
 - [x] Keep the closed wrapper above spell icons, cooldowns, stack counts, key labels and combat indicators when the title is hidden. The sheet follows the highest deck across snapped keyboards and attached Tartarus controls.
 - [x] With title bars hidden, point the active foil tab at the first key. Hovering in Show on hover mode returns it to the title. The tab still slides on snapped rows and stays hidden during a peel or with just one layer bar.
 - [x] The player confirmed the corrected wrapper and foil tab look good in game.
 - [x] Published the checked build as 1.3.2 for Retail and Forever. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.2) · [CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10255259) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581410090412675235)
-- [x] Preserve the top wrapper in Hide always and Show on hover. Covered by offline checks for snapped keyboards, modifier changes in combat, the Tartarus thumb pack and the settings preview.
+- [x] Preserve the top wrapper in Hide always and Show on hover. Covered by offline checks for snapped keyboards, modifier changes in combat, the Tartarus thumb bar and the settings preview.
 
 ## Blizzard bar visibility and compact Tartarus · version 1.3.2
 
 - [x] Choose Show all bars, Hide main bar, or Hide all bars in General. Hiding the main bar preserves enabled extra bars and temporary vehicle controls. Existing installs keep their previous visibility choice.
-- [x] Switch off the wheel column in Bars for Tartarus V2 or Pro. Keypads shrink across the HUD, editor, snap points and wrapper peels. The thumb pack keeps its size, and turning the wheel back on restores its saved assignments.
+- [x] Switch off the wheel column in Bars for Tartarus V2 or Pro. Keypads shrink across the HUD, editor, snap points and wrapper peels. The thumb bar keeps its size, and turning the wheel back on restores its saved assignments.
 - [x] Add Outlined slots and Actions only to General → Bar artwork. Outlined slots keeps nearly full-size spell icons and an upper-right keybinding label on every transparent slot, including empty ones. The outline now follows the flavor’s key shape. Actions only hides idle empty slots. Keep mapped icons and cooldowns on transparent keys and reveal the mapping grid while arranging or carrying an ability.
 - [x] Published these settings in 1.3.2.
 - [ ] Verify Blizzard bar visibility and compact Tartarus on live hardware.
@@ -145,7 +159,7 @@ Updated December 14, 2026. Checked items describe work present in the developmen
 
 ## Sliding foil tab · version 1.3.0
 
-- [x] **Slide the foil focus tab along snapped bars.** Changing modifiers moves the tab between titles in the same row. Releasing a modifier or changing direction mid-slide starts from the tab’s current position. Separate bars switch immediately, and the thumb pack never takes layer focus. Offline tests and packaging passed. Live client verification is pending.
+- [x] **Slide the foil focus tab along snapped bars.** Changing modifiers moves the tab between titles in the same row. Releasing a modifier or changing direction mid-slide starts from the tab’s current position. Separate bars switch immediately, and the thumb bar never takes layer focus. Offline tests and packaging passed. Live client verification is pending.
 
 ## Tartarus profile setup · version 1.2.2
 
@@ -203,10 +217,10 @@ The client checks are in [Testing ChocolateBars](TESTING.md). The release proced
 - [x] **Local Tartarus V2 sampler.** Register the keypad as an optional device with 32 controls, the ChocolateBars Synapse profile, molded finger pieces, a three-bite wafer wheel, eight thumb chocolates in a fluted truffle cup. All 24 flavors get a finger-bank wrapper reveal. The full keyboard stays the fresh-install default.
 - [x] **Remove the Tartarus palm rest.** All keypad bars and previews use the compact footprint, including on old saves. The optional control and its runtime artwork have been retired.
 - [x] **Refill packs.** Use rectangular finger and wheel refills with visible receiving edges, a landing outline and a release-to-snap seam.
-- [x] **One independent thumb pack.** Its eight joystick directions, thumb button and key 20 use a fixed mapping across modifiers and stances. The pack follows the right end of its chosen group, can be placed separately or hidden, and retains its input routes in all three positions. The layout follows the Edit Mode profile. Implemented locally.
+- [x] **One independent thumb bar.** Its eight joystick directions, thumb button and key 20 use a fixed mapping across modifiers and stances. The pack follows the right end of its chosen group, can be placed separately or hidden, and retains its input routes in all three positions. The layout follows the Edit Mode profile. Implemented locally.
 - [x] **Ship one fixed Tartarus input layout.** Import the model-specific ChocolateBars profile in Synapse 4. Both files are on GitHub and passed the import decoder. Both models send 12345 / QWERT / ASDFG / ZXCV, arrows on the stick, B and L on the thumb, and F6 / F7 / F8 on the wheel. The local addon expects these signals and shows them read-only. Existing ability assignments stay on their physical pieces. In-game physical-input customization for Tartarus is deferred pending player demand.
 - [x] **Readable wheel controls.** Up, Click and Down each have a full-size keycap, with the gesture printed below the shortcut or bound spell. Implemented locally across all 24 flavors.
-- [x] **Keyboard wrapping for Tartarus refills.** Left, right and both-end cuffs follow the shared, bar and layer wrap choices. Extra squares continue the finger grid under the torn paper without a perimeter line. The right end of an attached thumb pack extends with smooth chocolate. Flavor logos print on exposed cuffs. Matching snapped refills and their attached thumb pack share one full-width paper texture, illustration and moving foil roll. The thumb keeps its fixed bindings. Offline checks cover wrapped, unwrapped, attached and detached configurations. The user confirmed theme-change playback and the shared refill illustration in game. After reloading, the user confirmed in game that switching to Unwrapped carries the top wrapper over the attached thumb pack.
+- [x] **Keyboard wrapping for Tartarus refills.** Left, right and both-end cuffs follow the shared, bar and layer wrap choices. Extra squares continue the finger grid under the torn paper without a perimeter line. The right end of an attached thumb bar extends with smooth chocolate. Flavor logos print on exposed cuffs. Matching snapped refills and their attached thumb bar share one full-width paper texture, illustration and moving foil roll. The thumb keeps its fixed bindings. Offline checks cover wrapped, unwrapped, attached and detached configurations. The user confirmed theme-change playback and the shared refill illustration in game. After reloading, the user confirmed in game that switching to Unwrapped carries the top wrapper over the attached thumb bar.
 - [x] **Start the Tartarus peel with intact paper.** The top tear opens with the foil roll across the finger refills and Thumb. The exposed strip above Thumb uses the same smooth chocolate as its right edge, including in Settings and during the temporary wrap for Unwrapped bars. Verified locally with the HUD animation and artwork checks. In-game confirmation is pending.
 - [x] **Unbind native movement when mapping a Tartarus finger key.** Dropping or choosing an ability on finger 07 removes W from Move Forward in the active WoW binding set and keeps the alternate Up Arrow shortcut. Base movement on keyboards and the thumbstick stays protected. Clearing an ability or switching devices keeps the chord unbound. Covered by offline HUD, editor and binding-set checks. In-game confirmation is pending.
 - [x] **In-game patch notes.** Show new major and minor release notes once per account, with history, a manual reader and an opt-out.
@@ -284,7 +298,7 @@ Each full cover was reviewed individually. All 24 also have compact and wide com
 
 - [x] Recut the local ChocolateBars commercial prototype to 31.2 seconds. The two Shift passes, Ctrl and Alt snaps, four-layer cycle and flavor montage lead directly to the closing card.
 
-- [x] Stagger the lead flavor tour. Each full keyboard begins peeling immediately, the left-hand keyboard follows halfway through that peel, and the Tartarus and thumb pack follow halfway through the second peel. All three pause fully open before the flavor changes. Verified all 24 flavors and both downloadable formats.
+- [x] Stagger the lead flavor tour. Each full keyboard begins peeling immediately, the left-hand keyboard follows halfway through that peel, and the Tartarus and thumb bar follow halfway through the second peel. All three pause fully open before the flavor changes. Verified all 24 flavors and both downloadable formats.
 - [x] Show the same three devices under **Pick your flavor** with a finished left wrapper and one still per flavor. Keep the flavor name visible and the 1.9-second cadence. Published both tour updates in the description and confirmed the new static tour in the [public gallery](https://www.curseforge.com/wow/addons/chocolatebars/gallery).
 
 - [x] Publish a comprehensive, upbeat description for new players, including keyboard and Tartarus setup, mappings, modifier layers, stance inheritance, talent loadouts, combat feedback, Blizzard bars and appearance controls. Verified the six sections and six inline images on the public CurseForge page.

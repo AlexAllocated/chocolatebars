@@ -4,7 +4,7 @@ local H={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
-assert(table.concat(H.layoutOrder,",")=="ansi,left,right,tartarus")
+assert(table.concat(H.layoutOrder,",")=="ansi,left,right,tartarus,tartarusPro,tartarusV2Pro")
 assert(H.layouts.tartarus==H.familyLayouts.tartarus and #H.layouts.tartarus.keys==32)
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.db.layout=="ansi" and H.live.layout==H.layouts.ansi and H.boundCount==0)
@@ -28,7 +28,7 @@ H.setViewScale(base.settings,1)
 H.openEditor("F",1)
 local E=H.editor
 local function click(button) button.scripts.OnClick(button) end
-local deviceNames={H.layouts.ansi.name,H.layouts.left.name,H.layouts.right.name,"Tartarus V2","Tartarus Pro"}
+local deviceNames={H.layouts.ansi.name,H.layouts.left.name,H.layouts.right.name,"Tartarus V2","Tartarus Pro","Tartarus V2 Pro"}
 local function choose(button,id)
     click(button)
     local seen=0
@@ -86,6 +86,6 @@ for _,id in ipairs(H.layoutOrder) do
     account.layout=id
     assert(H.openDB(account,char) and H.apply())
     assert(account.layout==id and account.views.tartarus==savedBars and not next(account.inputs.tartarus))
-    assert((env.overrides["1"]~=nil)==(id=="tartarus"))
+    assert((env.overrides["1"]~=nil)==(H.layouts[id].compact~=nil))
 end
 print("Passed keyboard and Tartarus installation, bottom-center placement, both device menus, layout switching and saved keypad migration.")

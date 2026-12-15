@@ -1,5 +1,30 @@
 # ChocolateBars for the Razer Tartarus
 
+## Tartarus V2 Pro
+
+Select **Tartarus V2 Pro → Setup guide** in ChocolateBars. Make a new Synapse 4 profile starting with the [factory keymap](https://dl.razerzone.com/master-guides/RazerSynapse4/TARTARUSV2PRO-00000747-en.pdf). This model uses a manual setup. The V2 and Pro imports below are for the older keypads.
+
+| Control | Send to WoW |
+| --- | --- |
+| Wide keys 7, 13, 19, 24 | F6, F7, F8, F9 respectively |
+| Side buttons 28, 29, 30 from top to bottom | F10, F11, F12 respectively |
+| Thumbstick press 31 | L |
+| Thumbstick movement | Four-way digital mode with the matching arrow keys |
+
+Leave the other keys at their defaults. From top to bottom, the five rows should send the following inputs.
+
+~~~text
+`   1  2  3      4  5
+F6  Q  W  E      R  T
+F7  A  S  D      F  G
+F8  Z  X  C      V
+F9  B  I  Space
+~~~
+
+The side buttons will send ordinary key presses instead of switching profiles or keymaps. Hold modifiers on your keyboard or another device to change layers. WoW sees the same signals from both devices, so check the bindings for F6 through F12, L and Space before replacing them. Keep arrow keys bound to movement if you plan to put abilities on WASD. The thumb bar stays on one layer. Key 20 is a finger key on this model.
+
+## Tartarus V2 and Tartarus Pro
+
 [Download for Tartarus V2](https://github.com/AlexAllocated/chocolatebars/raw/refs/heads/main/profiles/ChocolateBars-Tartarus-V2.synapse4) · [Download for Tartarus Pro](https://github.com/AlexAllocated/chocolatebars/raw/refs/heads/main/profiles/ChocolateBars-Tartarus-Pro.synapse4)
 
 Open your Tartarus in Razer Synapse 4 and choose **Import** from the profile menu. Browse to the file for your model, import **ChocolateBars**, then select that profile. You can switch back to your previous profile from the same menu.

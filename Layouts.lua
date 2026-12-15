@@ -2,10 +2,10 @@ local _, H = ...
 local L=H.L or function(source) return source end -- Offline artwork tools load this file directly.
 H.layouts = {}
 H.deviceArtFiles = {ansi="TypingKeysFull", left="TypingKeysLeft", right="TypingKeysRight", tartarus="Sampler"}
-H.layoutOrder = {"ansi", "left", "right", "tartarus"}
+H.layoutOrder = {"ansi", "left", "right", "tartarus", "tartarusPro", "tartarusV2Pro"}
 H.tartarusModels = {V2="Tartarus V2", Pro="Tartarus Pro"}
 function H.deviceName(layout)
-    return layout.family=="tartarus" and H.tartarusModels[H.db.tartarusModel] or layout.name
+    return layout.model or layout.family=="tartarus" and H.tartarusModels[H.db.tartarusModel] or layout.name
 end
 local gap = 0.065
 
@@ -73,24 +73,49 @@ function H.useKeyboardLayout(preset)
 end
 H.useKeyboardLayout("QWERTY")
 
--- Each refill owns finger keys and the wheel. A single independent thumb pack
+-- Each refill owns the finger keys. A single independent thumb bar
 -- uses the same physical IDs in the editor, bindings and all mapping scopes.
 do
     -- Physical signals from the downloadable, model-specific Synapse profiles.
     local profileRows="12345QWERTASDFGZXCV"
-    local thumbDirections={N="UP",E="RIGHT",S="DOWN",W="LEFT"}
-    local fingerWidth,thumbWidth,height=6.48,2.68,4.63
-    local pad,fingers,thumb={},{},{}
-    local function piece(list,id,label,x,y,w,h,options)
-        local k=key(list,id,label,x,y,w,h,options)
-        local offset=list==thumb and fingerWidth or 0
-        k.fixedThumb=list==thumb
-        local combined={}
-        for field,value in pairs(k) do combined[field]=value end
-        combined.x=x+offset
-        k.atlasX=combined.x
-        pad[#pad+1]=combined
+
+    local function keypad(fingerWidth,thumbWidth,height)
+        local thumbDirections={N="UP",E="RIGHT",S="DOWN",W="LEFT"}
+        local pad,fingers,thumb={},{},{}
+        local function piece(list,id,label,x,y,w,h,options)
+            local k=key(list,id,label,x,y,w,h,options)
+            local offset=list==thumb and fingerWidth or 0
+            k.fixedThumb=list==thumb
+            local combined={}
+            for field,value in pairs(k) do combined[field]=value end
+            combined.x=x+offset
+            k.atlasX=combined.x
+            pad[#pad+1]=combined
+        end
+        local function layout(name,keys,width,offset)
+            return {name=name,family="tartarus",keys=keys,width=width,height=height,
+                wrapWidth=width,dockPitch=width,atlasOffset=offset,atlasWidth=fingerWidth+thumbWidth}
+        end
+        local device=layout("Tartarus V2 / Pro",pad,fingerWidth+thumbWidth,0)
+        device.refill=layout(L("Refill pack"),fingers,fingerWidth,0)
+        device.thumbBar=layout(L("Thumb bar"),thumb,thumbWidth,fingerWidth)
+        device.thumbBar.isThumb=true
+        device.refill.thumbBar=device.thumbBar
+        local function stick(cx,cy,radius,extent)
+            local compass={N=L("N"),NE=L("NE"),E=L("E"),SE=L("SE"),S=L("S"),SW=L("SW"),W=L("W"),NW=L("NW")}
+            for i,dir in ipairs({"N","NE","E","SE","S","SW","W","NW"}) do
+                local angle=(i-1)*math.pi/4
+                local pair=#dir==2 and {"PAD"..dir:sub(1,1),"PAD"..dir:sub(2)} or nil
+                piece(thumb,"PAD"..dir,compass[dir],cx+radius*math.sin(angle)-extent/2,
+                    cy-radius*math.cos(angle)-extent/2,extent+gap,extent+gap,{pair=pair,profileInput=thumbDirections[dir]})
+            end
+        end
+        return device,piece,stick
     end
+
+    local fingerWidth,thumbWidth,height=6.48,2.68,4.63
+    local classic,piece,stick=keypad(fingerWidth,thumbWidth,height)
+    local fingers,thumb,pad=classic.refill.keys,classic.thumbBar.keys,classic.keys
     for n=1,19 do
         piece(fingers,"K"..n,("%02d"):format(n),.18+(n-1)%5,.12+math.floor((n-1)/5),1,1,
             {profileInput=profileRows:sub(n,n),replaceMovement=true})
@@ -99,21 +124,12 @@ do
         piece(fingers,zone[1],zone[2],5.30,.52+(i-1)*1.27,1,1,{profileInput=zone[3]})
     end
     piece(thumb,"THUMB",L("Thumb"),.55,.20,1.66,.72,{profileInput="B"})
-    local compass={N=L("N"),NE=L("NE"),E=L("E"),SE=L("SE"),S=L("S"),SW=L("SW"),W=L("W"),NW=L("NW")}
-    for i,dir in ipairs({"N","NE","E","SE","S","SW","W","NW"}) do
-        local angle=(i-1)*math.pi/4
-        local pair=#dir==2 and {"PAD"..dir:sub(1,1),"PAD"..dir:sub(2)} or nil
-        piece(thumb,"PAD"..dir,compass[dir],1.34+.84*math.sin(angle)-.27,
-            2.21-.84*math.cos(angle)-.27,.605,.605,{pair=pair,profileInput=thumbDirections[dir]})
-    end
+    stick(1.34,2.21,.84,.54)
     piece(thumb,"K20","20",.49,3.55,1.77,.78,{profileInput="L"})
-    local function layout(name,keys,width,offset)
-        return {name=name,family="tartarus",keys=keys,width=width,height=height,
-            wrapWidth=width,dockPitch=width,atlasOffset=offset}
-    end
-    H.layouts.tartarus=layout("Tartarus V2 / Pro",pad,fingerWidth+thumbWidth,0)
-    H.refill=layout(L("Refill pack"),fingers,fingerWidth,0)
-    H.layouts.tartarus.refill=H.refill
+    classic.artID,classic.refill.artID,classic.thumbBar.artID="tartarus","tartarus","tartarus"
+    H.layouts.tartarus=classic
+    H.refill=classic.refill
+    H.thumbBar=classic.thumbBar
 
     -- Splice the outer molded rim back onto the fifth column, skipping the
     -- wheel channel in the atlas. Thumb UVs stay at their original location.
@@ -131,16 +147,80 @@ do
             compactPad[#compactPad+1]=k
         end
     end
-    H.compactTartarus=layout(H.layouts.tartarus.name,compactPad,fingerWidth-removed+thumbWidth,0)
-    local compactRefill=layout(H.refill.name,compactFingers,fingerWidth-removed,0)
-    compactRefill.atlasCut,compactRefill.atlasSkip=wheelStart,removed
-    H.compactTartarus.refill=compactRefill
+    local function compact(source,keys)
+        local result={}
+        for field,value in pairs(source) do result[field]=value end
+        result.keys=keys
+        result.width=source.width-removed
+        result.wrapWidth,result.dockPitch=result.width,result.width
+        return result
+    end
+    H.compactTartarus=compact(classic,compactPad)
+    H.compactTartarus.refill=compact(H.refill,compactFingers)
+    H.compactTartarus.refill.atlasCut,H.compactTartarus.refill.atlasSkip=wheelStart,removed
+    classic.compact=H.compactTartarus
+    -- The V2 and Pro share input IDs and artwork. Distinct layout identities
+    -- keep bar ownership, Edit Mode placements and device transitions separate.
+    local function proLayout(source)
+        local result={}
+        for field,value in pairs(source) do result[field]=value end
+        result.name=H.tartarusModels.Pro
+        return result
+    end
+    H.layouts.tartarusPro=proLayout(classic)
+    H.layouts.tartarusPro.compact=proLayout(classic.compact)
+
+    -- V2 Pro has a separate mapping bank. In particular, 20 is now a finger
+    -- key. Widths are measured in normal key pitches, including the gutter.
+    local pro,place,thumbstick=keypad(7.04,4.15,5.26)
+    pro.name,pro.model,pro.bank="Tartarus V2 Pro","Tartarus V2 Pro","tartarusV2Pro"
+    H.layouts.tartarusV2Pro=pro
+    for _,layout in ipairs({pro,pro.refill,pro.thumbBar}) do
+        layout.artID="tartarus"
+        layout.hardware="SamplerV2Pro"
+    end
+    -- Raised inlays retain the original cap (including its spell mask).
+    -- Their backing and the plain chocolate cuts share the same perimeter.
+    H.v2ProMolds={
+        Chocolate="plain",DarkChocolate="plain",Caramel="plain",
+        ChocolateCherry="inlay",ChocolateOrange="inlay",PeanutButter="inlay",
+        Pistachio="inlay",Pretzel="inlay",Macadamia="inlay",Espresso="inlay",
+        Coconut="inlay",BirthdayCake="inlay",PeppermintBark="inlay",
+        Honeycomb="inlay",Ube="inlay",Brownie="inlay",
+    }
+    local rows={
+        {"`","1","2","3","4","5"},
+        {"F6","Q","W","E","R","T"},
+        {"F7","A","S","D","F","G"},
+        {"F8","Z","X","C","V"},
+        {"F9","B","I","SPACE"},
+    }
+    local number=0
+    for row,inputs in ipairs(rows) do
+        local x=.18
+        for column,input in ipairs(inputs) do
+            number=number+1
+            local cut=number==23 and "Shoulder" or number==27 and "Slope" or nil
+            local width=column==1 and 1.75 or cut and 2 or 1
+            place(pro.refill.keys,"K"..number,tostring(number),x,.16+row-1,width,1,
+                {row=row,profileInput=input,replaceMovement=true,cut=cut})
+            x=x+width
+        end
+    end
+    local side=pro.thumbBar.keys
+    place(side,"K28","28",.16,.37,1.51,1.06,{profileInput="F10"})
+    place(side,"K29","29",.14,1.96,.94,1,{profileInput="F11"})
+    place(side,"K30","30",.24,3.46,.94,1,{profileInput="F12"})
+    local cx,cy=2.595,2.64
+    place(side,"K31","31",cx-.41,cy-.41,.82+gap,.82+gap,{profileInput="L"})
+    thumbstick(cx,cy,1.045,.635)
+
     -- Decorative end pieces extend outside the control grid. Snaps meet at its fixed pitch.
     H.samplerCuff=.98
     H.samplerInset={.14,.11}
     -- Depth of the colored sleeve, measured inward from its outer edge.
     -- The final decorative square is under the broad fold. Keep the foil
-    -- inside even the thumb pack's .075-unit gutter at its deepest point.
+    -- inside even the thumb bar's .075-unit gutter at its deepest point.
     function H.samplerFoldDepth(right,y)
         local t=right and 1-y or y
         local blend=math.min(1,math.max(0,(t-.12)/.55))
@@ -150,9 +230,8 @@ do
         local grain=(.034*math.sin(57*t)+.018*math.sin(181*t))*(1-.78*blend)
         return narrow+(wide-narrow)*blend+grain
     end
-    H.thumbPack=layout(L("Thumb"),thumb,thumbWidth,fingerWidth)
 end
-H.familyLayouts = {keyboard=H.layouts.ansi, tartarus=H.layouts.tartarus}
+H.familyLayouts = {keyboard=H.layouts.ansi, tartarus=H.layouts.tartarus, tartarusV2Pro=H.layouts.tartarusV2Pro}
 local function indexKeys(layout)
     layout.byID = {}
     for _, k in ipairs(layout.keys) do layout.byID[k.id] = k end
@@ -164,3 +243,6 @@ for _,preset in pairs(keyboardLayouts) do
 end
 indexKeys(H.layouts.tartarus)
 indexKeys(H.compactTartarus)
+H.layouts.tartarusPro.byID=H.layouts.tartarus.byID
+H.layouts.tartarusPro.compact.byID=H.compactTartarus.byID
+indexKeys(H.layouts.tartarusV2Pro)

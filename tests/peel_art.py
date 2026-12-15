@@ -149,7 +149,8 @@ def check_offcuts(device, layout, themes):
 # must go around every real control, including wheel gestures and the thumb.
 bare_flavors, devices = catalog(legacy=False)
 for device, (width, height, _, keys) in devices.items():
-    mask_name = "Sampler" if device == "tartarus" else "Keyboard"
+    mask_name = {"tartarus":"Sampler", "tartarusPro":"Sampler",
+                 "tartarusV2Pro":"SamplerV2Pro"}.get(device,"Keyboard")
     top = Image.open(media/f"Break{mask_name}Top.tga").getchannel("A")
     bottom = Image.open(media/f"Break{mask_name}Bottom.tga").getchannel("A")
     assert ImageChops.difference(top, ImageChops.invert(bottom)).getbbox() is None

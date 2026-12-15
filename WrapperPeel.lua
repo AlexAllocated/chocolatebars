@@ -25,7 +25,7 @@ function H.peelGeometry(v)
 end
 
 local function revealGeometry(v)
-    if v.layout==H.thumbPack and v.refillNeighbor then return end
+    if v.layout.isThumb and v.refillNeighbor then return end
     local layout=layouts[v.moldID or v.layoutID]
     if not layout then return end
     if v.paperHeader then return H.peelGeometry(v) end
@@ -66,11 +66,15 @@ local function prepareBacking(v,p)
     v.breakBacking=backing
     local layout,u,palette=v.layout,v.units,H.ui.paletteFor(v.deck)
     local sampler=layout.family=="tartarus"
-    local fullWidth=sampler and H.layouts.tartarus.width or layout.width
-    local maskPath=media.."Break"..(sampler and "Sampler" or "Keyboard")
+    local fullWidth=sampler and layout.atlasWidth or layout.width
+    local maskPath=media.."Break"..(layout.hardware or sampler and "Sampler" or "Keyboard")
     local keepCaps=v.artworkMode=="keycaps"
     local moldPath=media..palette.bare..H.deviceArtFiles[v.moldID or v.layoutID]..(sampler and ".blp" or "")
     local path=keepCaps and (media..palette.artwork.."BreakBacking.blp") or moldPath
+    if layout.hardware then
+        moldPath=media..palette.artwork..layout.hardware..".blp"
+        path=keepCaps and media..palette.artwork..layout.hardware.."Backing.blp" or moldPath
+    end
     local cell=backingCells[v.moldID or v.layoutID]
     backing.owner,backing.flavor,backing.split,backing.units=p,palette.artwork,false,u
     local used=0
@@ -97,7 +101,7 @@ local function prepareBacking(v,p)
             part.x,part.l,part.r=x*u,l,r
             local face,mask=part.face,part.mask
             face:SetTexture(path)
-            if keepCaps then face:SetTexCoord(cell[1]+l*.5,cell[1]+r*.5,cell[2],cell[2]+.5)
+            if keepCaps and not layout.hardware then face:SetTexCoord(cell[1]+l*.5,cell[1]+r*.5,cell[2],cell[2]+.5)
             else face:SetTexCoord(l,r,0,1) end
             mask:SetTexture(maskPath..(side==1 and "Top" or "Bottom"),"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
             mask:SetTexCoord(l,r,0,1)
@@ -465,8 +469,8 @@ local function samplerSheet(first,last,count,level)
     setSheetLevel(first,level)
     owner.frame:SetSize(width*first.units,first.layout.height*first.units)
     owner.firstEdge,owner.lastEdge=left,right
-    local looseThumb=first.layout==H.thumbPack
-    local compactSingle=count==1 and not thumb and first.layout.atlasCut~=nil
+    local looseThumb=first.layout.isThumb
+    local compactSingle=count==1 and not thumb and (first.layout.atlasCut~=nil or first.layout.hardware~=nil)
     local full=count>1 or thumb or looseThumb or compactSingle
     local printedStock=full or H.localizedBrands
     local path=media..owner.flavor..(printedStock and "SamplerStock.blp" or "SamplerLid.blp")
@@ -516,7 +520,7 @@ local function setPrint(v,first,last,offset,box,edition,level,count)
     -- Staggered decks overlap by a texel. Keep their paper in physical order
     -- even at a change of flavor or when a neighbor starts a different peel.
     setSheetLevel(v,level)
-    local path,uv=H.brandPrint(p.flavor,edition or coverEdition[v.layoutID])
+    local path,uv=H.brandPrint(p.flavor,edition or coverEdition[v.moldID or v.layoutID])
     if p.groupFirst==first and p.groupLast==last and p.inkOffset==offset and p.sheetCount==count and p.inkPath==path and p.inkUV==uv then return end
     p.sheetCount=count
     p.groupFirst,p.groupLast,p.inkOffset=first,last,offset
@@ -803,7 +807,7 @@ local function begin(v,geometry,run,appearanceEdit)
         foil:SetTexture(media.."PeelFoil"..geometry..".blp")
     end
     foil:Show()
-    local inkPath,inkUV=H.brandPrint(flavor,coverEdition[v.layoutID])
+    local inkPath,inkUV=H.brandPrint(flavor,coverEdition[v.moldID or v.layoutID])
     v.peeling={run=run,frame=frame,stamps={},strips=r.strips,used=0,printPath=printPath,foil=foil,
         edges=sampler and r.edges,edgeMasks=sampler and r.edgeMasks,wings=sampler and r.wings,caps=sampler and r.caps,
         lid=sampler and r.lid or nil,samplerPrint=sampler and r.samplerPrint or nil,

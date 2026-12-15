@@ -7,7 +7,7 @@ local nativeDropInProgress,justDropped
 local idleTimer
 
 local function arrangeDragInProgress()
-    if drag or GetCursorInfo() then return true end
+    if drag or H.editMode.resize or GetCursorInfo() then return true end
     for view in pairs(H.editMode.handles) do
         if view.drag then return true end
     end
@@ -376,17 +376,38 @@ function H.finishAbilityDrag()
     end)
 end
 
+function H.canArrangeBars()
+    return H.arranging==true and H.db.arrangeMode=="both"
+end
+
+function H.arrangeHint()
+    if H.db.arrangeMode=="abilities" then
+        return L("Bar positions and sizes are locked. Use WoW Edit Mode to change them.")
+    end
+    return L("Drag the title or empty space to move a bar. Drag a gold corner to resize.")
+end
+
 function H.setArranging(enabled)
     if enabled and (InCombatLockdown() or not H.db.enabled or H.editMode.active) then
         H.feedback(L("Arrange abilities outside combat and Edit Mode."),false); return
     end
+    local changed=(H.arranging==true)~=enabled
     H.arranging=enabled
     H.cancelAbilityDrag()
     H.resetArrangeTimeout()
     H.refreshDropTargets(true)
     H.updateArrangeButtons()
+    if changed then
+        H.refreshTitleBars()
+        if InCombatLockdown() then
+            H.editMode.refreshArrangeFrames()
+            if H.live and H.live.headroom==0 then H.pending=true end
+        else
+            H.positionBars()
+        end
+    end
     if enabled then
-        local move=H.live and H.live.titleBars=="hidden" and L("Move bars in Edit Mode.") or L("Drag a title to move its bar.")
+        local move=H.arrangeHint()
         H.feedback(H.F("{1} Drag an ability to move it. Replaced abilities go on your cursor.",move),true)
     end
 end

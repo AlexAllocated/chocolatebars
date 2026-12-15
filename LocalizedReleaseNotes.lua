@@ -451,4 +451,127 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.6.0"] = {
+["enUS"] = {
+["version"] = "1.6.0",
+["welcome"] = "The Tartarus V2 Pro is here! You can also resize a whole row of bars with one drag.",
+["sections"] = {{
+["title"] = "Tartarus layouts",
+["items"] = {"Choose **Tartarus V2 Pro** to see the five-row keypad and a thumb bar with three side buttons and a clickable stick. Open **Setup guide** for the Synapse 4 remaps.", "Tartarus V2 and Pro each remember their own bars, wheel visibility and placement, starting with a copy of your previous layout."},
+}, {
+["title"] = "Moving and resizing bars",
+["items"] = {"Unlock Arrange to see every title and a gold border. Drag empty space to move a bar or drag any corner to resize the group. Hold Ctrl for 5% size steps.", "Choose **Global → Action bars → Arrange mode → Abilities only** to keep your layout in place while you move spells.", "Drag a bar near screen center to snap it there. A vertical gold guide marks the center of the whole group, including the thumb bar and wrapper ends. Hold Alt to place it freely."},
+}},
+},
+["deDE"] = {
+["version"] = "1.6.0",
+["welcome"] = "Der Tartarus V2 Pro ist da! Außerdem kannst du jetzt eine ganze Leistenreihe auf einmal skalieren.",
+["sections"] = {{
+["title"] = "Tartarus-Layouts",
+["items"] = {"Wähle **Tartarus V2 Pro** für fünf Tastenreihen und eine Daumenleiste mit drei Seitentasten und einem drückbaren Stick. Unter **Einrichtung** findest du die Tastenbelegung für Synapse 4.", "Tartarus V2 und Pro speichern Leisten, Anzeige des Scrollrads und Positionen jetzt getrennt. Beide übernehmen zunächst dein bisheriges Layout."},
+}, {
+["title"] = "Leisten verschieben und skalieren",
+["items"] = {"Öffne das Schloss, um alle Titel und den goldenen Rahmen zu sehen. Ziehe an einer freien Stelle, um eine Leiste zu verschieben, oder an einer Ecke, um die Gruppe zu skalieren. Mit Strg änderst du die Größe in Schritten von 5 %.", "Wähle **Global → Aktionsleisten → Anordnen → Nur Fähigkeiten**, damit die Leisten beim Verschieben von Zaubern an ihrem Platz bleiben.", "Ziehe eine Leiste zur Bildschirmmitte, bis sie einrastet. Eine senkrechte goldene Linie markiert die Mitte der Gruppe samt Daumenleiste und Verpackung. Halte Alt zum freien Platzieren."},
+}},
+},
+["frFR"] = {
+["version"] = "1.6.0",
+["welcome"] = "Le Tartarus V2 Pro arrive ! Vous pouvez aussi redimensionner toute une rangée de barres en un seul geste.",
+["sections"] = {{
+["title"] = "Dispositions Tartarus",
+["items"] = {"Choisissez **Tartarus V2 Pro** pour afficher cinq rangées de touches et une barre de pouce avec trois boutons latéraux et un stick cliquable. Ouvrez **Configuration** pour voir les touches à modifier dans Synapse 4.", "Les Tartarus V2 et Pro mémorisent séparément leurs barres, la visibilité de la molette et leurs positions. Chacun reprend votre disposition actuelle pour commencer."},
+}, {
+["title"] = "Déplacer et redimensionner les barres",
+["items"] = {"Ouvrez le cadenas pour afficher tous les titres et le cadre doré. Faites glisser une zone vide pour déplacer la barre ou un coin pour redimensionner le groupe. Maintenez Ctrl pour avancer par pas de 5 %.", "Choisissez **Général → Barres d’action → Réorganisation → Techniques seules** pour déplacer vos sorts sans déplacer les barres.", "Approchez une barre du milieu de l’écran pour la centrer. Une ligne verticale dorée indique le centre du groupe, barre de pouce et emballage compris. Maintenez Alt pour placer la barre librement."},
+}},
+},
+["esES"] = {
+["version"] = "1.6.0",
+["welcome"] = "¡Ya puedes usar el Tartarus V2 Pro! También puedes cambiar el tamaño de toda una fila de barras con un solo gesto.",
+["sections"] = {{
+["title"] = "Diseños de Tartarus",
+["items"] = {"Elige **Tartarus V2 Pro** para ver cinco filas de teclas y una barra del pulgar con tres botones laterales y una palanca que puedes pulsar. Abre **Guía de ajuste** para ver qué teclas debes cambiar en Synapse 4.", "Tartarus V2 y Pro guardan por separado sus barras, la visibilidad de la rueda y las posiciones. Ambos parten de una copia de tu diseño actual."},
+}, {
+["title"] = "Mover las barras y cambiar su tamaño",
+["items"] = {"Abre el candado para ver todos los títulos y el borde dorado. Arrastra un espacio vacío para mover la barra o una esquina para cambiar el tamaño del grupo. Mantén pulsada Ctrl para ajustarlo en pasos del 5 %.", "Elige **Global → Barras de acción → Modo de organización → Solo habilidades** para mover hechizos sin desplazar las barras.", "Acerca la barra al centro de la pantalla para que se alinee. Una línea dorada vertical marca el centro del grupo, incluidos la barra del pulgar y los extremos del envoltorio. Mantén pulsada Alt para moverla libremente."},
+}},
+},
+["esMX"] = {
+["version"] = "1.6.0",
+["welcome"] = "¡Ya puedes usar el Tartarus V2 Pro! También puedes ajustar el tamaño de toda una fila de barras con un solo movimiento.",
+["sections"] = {{
+["title"] = "Diseños de Tartarus",
+["items"] = {"Selecciona **Tartarus V2 Pro** para ver cinco filas de teclas y una barra del pulgar con tres botones laterales y una palanca que puedes presionar. Abre **Guía de ajuste** para consultar las asignaciones de Synapse 4.", "Tartarus V2 y Pro ahora guardan por separado sus barras, la visibilidad de la rueda y las posiciones. Ambos empiezan con una copia de tu diseño actual."},
+}, {
+["title"] = "Mover las barras y ajustar su tamaño",
+["items"] = {"Abre el candado para ver todos los títulos y el borde dorado. Arrastra un espacio vacío para mover la barra o cualquier esquina para ajustar el tamaño del grupo. Mantén presionada Ctrl para cambiarlo en pasos del 5 %.", "Elige **Global → Barras de acción → Modo de organización → Solo habilidades** para mover hechizos sin cambiar las barras de lugar.", "Acerca una barra al centro de la pantalla para alinearla. Una línea dorada vertical señala el centro del grupo, incluidos la barra del pulgar y los extremos de la envoltura. Mantén presionada Alt para moverla libremente."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.6.0",
+["welcome"] = "O Tartarus V2 Pro chegou! Agora você também pode redimensionar uma fileira inteira de barras de uma só vez.",
+["sections"] = {{
+["title"] = "Layouts do Tartarus",
+["items"] = {"Escolha **Tartarus V2 Pro** para ver cinco fileiras de teclas e uma barra do polegar com três botões laterais e um direcional clicável. Abra **Configuração** para ver quais teclas alterar no Synapse 4.", "Tartarus V2 e Pro agora salvam separadamente as barras, a exibição da roda de rolagem e as posições. Cada modelo começa com uma cópia do seu layout anterior."},
+}, {
+["title"] = "Mover e redimensionar as barras",
+["items"] = {"Abra o cadeado para ver todos os títulos e a borda dourada. Arraste um espaço vazio para mover a barra ou um canto para redimensionar o grupo. Segure Ctrl para ajustar de 5% em 5%.", "Escolha **Global → Barras de ações → Modo de organização → Só habilidades** para mover feitiços sem tirar as barras do lugar.", "Arraste uma barra para perto do centro da tela para alinhá-la. Uma linha vertical dourada marca o centro do grupo, incluindo a barra do polegar e as pontas da embalagem. Segure Alt para posicionar livremente."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.6.0",
+["welcome"] = "Теперь можно играть с Tartarus V2 Pro и менять размер целого ряда панелей одним движением!",
+["sections"] = {{
+["title"] = "Раскладки Tartarus",
+["items"] = {"Выберите **Tartarus V2 Pro**, чтобы увидеть пять рядов клавиш и панель для большого пальца с тремя боковыми кнопками и нажимным стиком. Откройте раздел **Настройка**, чтобы узнать, какие клавиши переназначить в Synapse 4.", "Tartarus V2 и Pro теперь отдельно сохраняют набор панелей, видимость колёсика и расположение панелей. Изначально для обеих моделей используется копия прежней раскладки."},
+}, {
+["title"] = "Перемещение панелей и изменение размера",
+["items"] = {"Откройте замок, чтобы увидеть все заголовки и золотую рамку. Перетащите панель за пустое место или потяните за любой угол, чтобы изменить размер группы. Удерживайте Ctrl для изменения с шагом 5%.", "Выберите **Общие → Панели команд → Режим расстановки → Только способности**, чтобы перемещать заклинания, оставляя панели на месте.", "Подведите панель к центру экрана, и она выровняется автоматически. Вертикальная золотая линия отмечает середину всей группы с учётом панели для большого пальца и краёв обёртки. Для свободного перемещения удерживайте Alt."},
+}},
+},
+["itIT"] = {
+["version"] = "1.6.0",
+["welcome"] = "Arriva il Tartarus V2 Pro! Ora puoi anche ridimensionare un’intera fila di barre con un solo gesto.",
+["sections"] = {{
+["title"] = "Disposizioni Tartarus",
+["items"] = {"Scegli **Tartarus V2 Pro** per visualizzare cinque file di tasti e una barra del pollice con tre pulsanti laterali e uno stick cliccabile. Apri **Guida rapida** per vedere quali tasti riassegnare in Synapse 4.", "Tartarus V2 e Pro ora salvano separatamente le barre, la visibilità della rotellina e le posizioni. Entrambi partono da una copia della disposizione precedente."},
+}, {
+["title"] = "Spostare e ridimensionare le barre",
+["items"] = {"Apri il lucchetto per vedere tutti i titoli e il bordo dorato. Trascina uno spazio vuoto per spostare la barra o un angolo per ridimensionare il gruppo. Tieni premuto Ctrl per procedere a passi del 5%.", "Scegli **Generali → Barre delle azioni → Modalità disposizione → Solo abilità** per spostare gli incantesimi senza muovere le barre.", "Avvicina una barra al centro dello schermo per allinearla. Una linea verticale dorata indica il centro del gruppo, comprese la barra del pollice e le estremità dell’involucro. Tieni premuto Alt per posizionarla liberamente."},
+}},
+},
+["koKR"] = {
+["version"] = "1.6.0",
+["welcome"] = "Tartarus V2 Pro를 지원합니다! 이제 한 번의 드래그로 바 한 줄의 크기를 함께 조절할 수 있습니다.",
+["sections"] = {{
+["title"] = "Tartarus 배치",
+["items"] = {"**Tartarus V2 Pro**를 선택하면 다섯 줄의 키와 측면 버튼 세 개, 누를 수 있는 스틱이 있는 엄지 바가 표시됩니다. **설정 안내**에서 Synapse 4의 키 변경 사항을 확인하세요.", "Tartarus V2와 Pro는 기존 배치를 각각 복사한 후 바 구성과 휠 표시 여부, 위치를 별도로 저장합니다."},
+}, {
+["title"] = "바 이동 및 크기 조절",
+["items"] = {"자물쇠를 열면 모든 제목과 금색 테두리가 표시됩니다. 빈 곳을 드래그해 바를 이동하거나 모서리를 드래그해 그룹 크기를 조절하세요. Ctrl을 누르면 5%씩 조절됩니다.", "**공통 → 행동 단축바 → 배치 모드 → 능력만**을 선택하면 바를 고정한 채 주문만 옮길 수 있습니다.", "바를 화면 중앙으로 끌면 자동으로 정렬됩니다. 금색 세로선은 엄지 바와 포장지 양 끝을 포함한 그룹의 중앙을 표시합니다. Alt를 누르면 자유롭게 이동할 수 있습니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.6.0",
+["welcome"] = "现已支持 Tartarus V2 Pro！拖动一次即可调整整排动作条的大小。",
+["sections"] = {{
+["title"] = "Tartarus 布局",
+["items"] = {"选择 **Tartarus V2 Pro** 即可显示五排按键和带有三个侧键及可按压摇杆的拇指栏。打开**设置指南**查看需要在 Synapse 4 中更改的键位。", "Tartarus V2 和 Pro 会各自复制一份原有布局，之后分别保存动作条配置、滚轮显示状态和位置。"},
+}, {
+["title"] = "移动动作条和调整大小",
+["items"] = {"解锁后会显示所有标题和金色边框。拖动空白区域可移动动作条，拖动任意边角可调整整组大小。按住 Ctrl 可按 5% 的幅度调整。", "选择**全局 → 动作条 → 布局模式 → 仅技能**，即可在移动法术时保持动作条位置不变。", "将动作条拖到屏幕中央附近即可自动居中。金色竖线标出整组的中心，计算时会包含拇指栏和两端的包装纸。按住 Alt 可自由移动。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.6.0",
+["welcome"] = "現在支援 Tartarus V2 Pro！拖曳一次就能調整整排快捷列的大小。",
+["sections"] = {{
+["title"] = "Tartarus 配置",
+["items"] = {"選擇 **Tartarus V2 Pro** 即可顯示五排按鍵和附有三個側鍵及可按壓搖桿的拇指列。開啟**設定指南**查看需要在 Synapse 4 中變更的按鍵設定。", "Tartarus V2 和 Pro 會各自複製一份原有配置，之後分別儲存快捷列配置、滾輪顯示狀態和位置。"},
+}, {
+["title"] = "移動快捷列與調整大小",
+["items"] = {"解鎖後會顯示所有標題和金色邊框。拖曳空白處可移動快捷列，拖曳任一角落可調整整組大小。按住 Ctrl 可每次調整 5%。", "選擇**全域性 → 快捷列 → 配置模式 → 僅技能**即可移動法術，並讓快捷列保持原位。", "將快捷列拖曳到螢幕中央附近即可自動置中。金色垂直線標示整組的中心，包含拇指列與兩端的包裝紙。按住 Alt 可自由移動。"},
+}},
+},
+},
 }

@@ -218,8 +218,8 @@ assert(H.put("K1",1,{kind="spell",id=810}) and H.apply())
 local snapshot=H.live
 for _,model in ipairs({"V2","Pro"}) do
     choose(E.device,"Tartarus "..model)
-    assert(H.db.layout=="tartarus" and H.db.tartarusModel==model and E.device.caption:GetText()=="Tartarus "..model)
-    assert(H.live==snapshot and H.viewSettings("tartarus")==refill and H.live.records.K1[1].id==810)
+    assert(H.db.layout==(model=="V2" and "tartarus" or "tartarusPro") and H.db.tartarusModel==model and E.device.caption:GetText()=="Tartarus "..model)
+    assert((H.live==snapshot)==(model=="V2") and H.viewSettings("tartarus")==refill and H.live.records.K1[1].id==810)
     assert(E.profileHint:IsVisible() and E.profileHint:GetText():find("Synapse 4",1,true))
     click(E.device)
     for _,row in ipairs(E.menuRows) do

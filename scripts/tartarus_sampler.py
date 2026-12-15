@@ -149,7 +149,7 @@ end"""
     return list(zip(*(map(float,line.split()) for line in lines)))
 
 
-def sampler_ends(flavor, stock, cocoa, cuff, insets, height, keys, finger_width):
+def sampler_ends(flavor, stock, cocoa, cuff, insets, height, keys, finger_width, *, rows=4, name="Sampler"):
     """Upper atlas cells are permanent cuffs; lower cells complete the closed paper along the same tear."""
     w,h=px(cuff),px(height)
     face=read(flavor+"Keycap.tga")
@@ -162,15 +162,17 @@ def sampler_ends(flavor, stock, cocoa, cuff, insets, height, keys, finger_width)
         mold=Image.new("RGBA",(px(cuff+inset),h))
         pack_body(mold,-1 if right else 0,cuff+inset+(0 if right else 1),height,cocoa)
         if right: thumb_end=mold.copy()
-        x=max(.01,keys["WU"][0]+1-finger_width+inset) if right else cuff+keys["K1"][0]-1
-        for row in range(4):
+        first=keys["K1"]
+        last=keys.get("WU") or keys["K6"]
+        x=max(.01,last[0]+1-finger_width+inset) if right else cuff+first[0]-1
+        for row in range(rows):
             # The broad folded end covers this decorative square. Do not print
             # a fragment of its bevel in the tiny gutter past the foil.
-            if row == (0 if right else 3): continue
+            if row == (0 if right else rows-1): continue
             cap=face
             if flavor=="Neapolitan" and row<3:
                 cap=read(flavor+("Strawberry" if row==0 else "Vanilla")+"Keycap.tga")
-            put(mold,cap,x,keys["K1"][1]+row,*keys["K1"][2:])
+            put(mold,cap,x,first[1]+row,first[3],first[3])
         full_width=finger_width+2*cuff
         # The seal can extend a little past the decorative column into the
         # empty gutter. Give the permanent paper that space in the upper atlas.
@@ -191,7 +193,8 @@ def sampler_ends(flavor, stock, cocoa, cuff, insets, height, keys, finger_width)
         mold.alpha_composite(material)
         if right:
             thumb_end.alpha_composite(material)
-            blp(MEDIA/(flavor+"SamplerThumbEnd.blp"),thumb_end.resize((256,512),LANCZOS))
+            if name=="Sampler":
+                blp(MEDIA/(flavor+"SamplerThumbEnd.blp"),thumb_end.resize((256,512),LANCZOS))
         x=256 if right else 0
         atlas.alpha_composite(mold.resize((256,512),LANCZOS),(x,0))
         # The closed paper overlaps the thin silver lip until it is peeled.
@@ -201,7 +204,11 @@ def sampler_ends(flavor, stock, cocoa, cuff, insets, height, keys, finger_width)
         start = pixels-w if right else 0
         wing = wing.crop((start,0,start+w,h))
         atlas.alpha_composite(wing.resize((256,512),LANCZOS),(x,512))
-    blp(MEDIA/(flavor+"SamplerEnds.blp"),atlas)
+    if name!="Sampler":
+        # Same paper and tear as the four-row sampler. Only the upper cells
+        # (the decorative keys) change. Moving wings use the shared stock.
+        atlas=atlas.crop((0,0,512,512)).resize((256,512),LANCZOS)
+    blp(MEDIA/(flavor+name+"Ends.blp"),atlas)
 
 
 def bake_tear_masks(width):
@@ -273,7 +280,7 @@ def bake():
     bake_tear_masks(finger_width)
     for name,bare in flavors.items():
         bake_flavor(name,bare,layouts["tartarus"],finger_width,cuff,insets,keys)
-    print(f"Baked finger refills, thumb packs and covers for {len(flavors)} flavors.")
+    print(f"Baked finger refills, thumb bars and covers for {len(flavors)} flavors.")
 
 
 if __name__=="__main__":

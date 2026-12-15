@@ -3,11 +3,11 @@ local _, H = ...
 H.releaseNotes = {
     {version="1.5.1", entries={
         "Across all 24 flavors, the translated candy names now fit the signs, ribbons and lettering styles of their original wrappers.",
-        "The small logos and compact covers have also been redrawn for half keyboards, Tartarus packs and snapped bars.",
+        "The small logos and compact covers have also been redrawn for half keyboards, Tartarus bars and snapped bars.",
     }},
     {version="1.5.0", entries={
         "All 24 flavors have their own candy names, logos and taglines in each of the ten translated WoW locales. Your wrappers automatically follow your game language.",
-        "Full and half keyboards, Tartarus packs and snapped bars show the new artwork. After the wrapper peels away, the same candy logo stays on the side.",
+        "Full and half keyboards, Tartarus bars and snapped bars show the new artwork. After the wrapper peels away, the same candy logo stays on the side.",
     }},
     {version="1.4.1", entries={
         "US Dvorak and standard Colemak are now available in Global → Appearance → Keyboard layout. Both work on the full keyboard and either half, and keep your spells on their assigned letters.",
@@ -33,7 +33,7 @@ H.releaseNotes = {
     {version="1.3.7", entries={
         "**Keycaps only** leaves just the molded chocolate pieces. **Outlined slots** follows the same shape around spells and empty keys. Try Chocolate Cherry Float for heart-shaped slots that still show their keybindings.",
         "Pick your device at the top of Settings, then go to **Global → Appearance → Bar artwork** to choose how all your bars look. Left wrapped is the default. Right wrapped, both ends wrapped, unwrapped, and the minimal styles are all in the same menu. You can still mix flavors across bars and layers.",
-        "**Key mappings** shows the bar and layer or stance you’re editing, even if you hide your HUD titles. The Tartarus thumb pack has its own label.",
+        "**Key mappings** shows the bar and layer or stance you’re editing, even if you hide your HUD titles. The Tartarus thumb bar has its own label.",
         "Want a clearer cue when you hold Shift? Turn on **Bar outline** under **Global → Layer activity** to trace the active bar in its flavor’s color. The opacity and matte intensity sliders now sit directly beneath their toggles.",
         "The full chocolate bar stays visible as the paper peels. In **Keycaps only**, the backing breaks away from the keys. In **Outlined slots** and **Actions only**, the caps go with it. Use the replay arrow in the Global or Bars preview to watch the animation there and on your HUD.",
     }},
@@ -55,7 +55,7 @@ H.releaseNotes = {
         "**General → Title bars** lets you hide the titles entirely or show them on hover. Point anywhere on a snapped group to reveal its controls. With titles hidden, the foil tab points at the first key and slides along the row when you hold Shift. Use /chocolatebars arrange to unlock your bars and WoW Edit Mode to move them.",
         "Wrapper artwork covers the spell icons, cooldowns and key labels until the foil peels past them, even on snapped bars with their titles hidden.",
         "Keep your extra Blizzard bars with **General → Blizzard action bars → Hide main bar**. You can also show all Blizzard bars or hide them all.",
-        "On Tartarus V2 and Pro, turn off **Show keypad wheel** under **Bars** to remove the wheel column. Snapped refills, the thumb pack and the animated wrapper all fit the narrower keypad.",
+        "On Tartarus V2 and Pro, turn off **Show keypad wheel** under **Bars** to remove the wheel column. Snapped refills, the thumb bar and the animated wrapper all fit the narrower keypad.",
         "**Global HUD opacity** adjusts all your bars together. Unlocking Arrange pauses mouse casting, so you can move an ability without using it. Lock the bars to cast by clicking again.",
     }},
     {version="1.3.1", entries={
@@ -74,14 +74,14 @@ H.releaseNotes = {
         "Already set up your keypad? Choose your model and keep your existing key mappings, layers and bar positions.",
     }},
     {version="1.2.1", entries={
-        "All 24 flavors now have artwork drawn for each bar shape. Try Peppermint Bark on a left-hand keyboard to see the dog walking its yo-yo, switch to the right half for a close-up of the yo-yo, or detach the Tartarus thumb pack for a little paw-print label.",
+        "All 24 flavors now have artwork drawn for each bar shape. Try Peppermint Bark on a left-hand keyboard to see the dog walking its yo-yo, switch to the right half for a close-up of the yo-yo, or detach the Tartarus thumb bar for a little paw-print label.",
         "Snapped bars share a wrapper wherever matching flavors sit next to each other. If Base and Shift are Peppermint Bark and Ctrl is White Chocolate, Base and Shift now get one big Twirl cover.",
         "Changing devices in Settings peels the new wrapper on your HUD and in the preview. On Tartarus, the wide end of each sleeve covers the last decorative chocolate square, giving the flavor logo more room.",
     }},
     {version="1.2.0", entries={
         "**Tartarus V2 and Pro.** Import the Synapse 4 profile for your model from the addon's profiles folder, then choose Tartarus V2 / Pro under Bars. Drop a spell on piece 07 and press W to cast it. This frees W from Move Forward in WoW. If Up Arrow was also bound to Move Forward, the thumbstick still moves you.",
-        "**Build a row of refills.** Give Shift its own keypad, unlock Arrange, and drag that refill to the highlighted edge of Base to snap them together. Keep the thumb pack on the right, detach it, or hide it. Its controls work the same on every layer. The keypad wheel uses F6, F7 and F8, so your mouse can keep scrolling the camera.",
-        "**Pick a flavor.** All 24 flavors fit the keypad. Snap matching refills together and one wrapper peels across the whole row, thumb pack included. Keyboard players get the new Matte intensity slider too. Find it under General when Matte finish is on.",
+        "**Build a row of refills.** Give Shift its own keypad, unlock Arrange, and drag that refill to the highlighted edge of Base to snap them together. Keep the thumb bar on the right, detach it, or hide it. Its controls work the same on every layer. The keypad wheel uses F6, F7 and F8, so your mouse can keep scrolling the camera.",
+        "**Pick a flavor.** All 24 flavors fit the keypad. Snap matching refills together and one wrapper peels across the whole row, thumb bar included. Keyboard players get the new Matte intensity slider too. Find it under General when Matte finish is on.",
         "**Patch notes in game.** Catch up once when a major or minor update arrives. Open Patch notes in General or type /chocolatebars notes to read them again or browse older releases.",
     }},
     {version="1.1.1", entries={

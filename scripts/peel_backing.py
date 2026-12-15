@@ -51,6 +51,12 @@ def fracture_masks(name, layout, finger_width, keys):
     if name == "Keyboard":
         starts = sorted({y for _,y,_,_ in rects})
         key_seam = (rows[1]+starts[2])/2
+    elif name == "SamplerV2Pro":
+        # Between rows two and three. Cross the narrow join at the left
+        # of the thumb bar, then clear both button 28 and the entire stick.
+        key_seam = (keys["K7"][1]+keys["K7"][3]+keys["K13"][1])/2
+        thumb_seam = (keys["K28"][1]+keys["K28"][3]+keys["PADNW"][1])/2
+        stick_seam = keys["PADN"][1]-.14
     else:
         key_seam = (keys["K6"][1]+keys["K6"][3]+keys["K11"][1])/2
         wheel_seam = (keys["WU"][1]+keys["WU"][3]+keys["WC"][1])/2
@@ -69,6 +75,11 @@ def fracture_masks(name, layout, finger_width, keys):
                 wheel_start = keys["WU"][0]
                 t = min(1, max(0, (x-wheel_start+.13)/.12))
                 seam += (wheel_seam-key_seam)*t
+        if name == "SamplerV2Pro" and x >= finger_width:
+            if x < keys["K28"][0]+keys["K28"][2]+.025:
+                seam = thumb_seam
+            else:
+                seam = stick_seam
         tooth = .014*sin(19*x)+.008*sin(41*x+1)
         draw.line((column, 0, column, round((seam+tooth)*CELL[1]/height)-1), fill=255)
     for side, alpha in (("Top", upper), ("Bottom", upper.point(lambda v: 255-v))):

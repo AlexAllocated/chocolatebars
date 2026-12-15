@@ -158,24 +158,27 @@ local function fitActionFace(b)
     local palette=ui.paletteFor(b)
     local outlined=b.bareKeyStyle=="outlined"
     local flavor=palette.artwork
-    local looseFlavor=b.looseCaps and flavor or nil
+    local cut=b.key.cut
+    local mold=cut and (H.v2ProMolds[flavor] and "Chocolate" or flavor).."SamplerV2Pro"..cut or flavor
+    local ext=cut and ".blp" or ""
+    local looseFlavor=b.looseCaps and mold or nil
     if looseFlavor~=b.capMaskFlavor then
         local path=looseFlavor and media..looseFlavor.."SlotMask"
-        b.capMask=clipLooseCap(b.cap,b.capMask,path)
-        b.pressedCapMask=clipLooseCap(b.pressedCap,b.pressedCapMask,path and path.."Down")
+        b.capMask=clipLooseCap(b.cap,b.capMask,path and path..ext)
+        b.pressedCapMask=clipLooseCap(b.pressedCap,b.pressedCapMask,path and path.."Down"..ext)
         b.capMaskFlavor=looseFlavor
     end
-    if b.rimFlavor~=flavor or b.rimPressed~=b.depressed then
+    if b.rimFlavor~=mold or b.rimPressed~=b.depressed then
         local v=b.depressed and .5 or 0
         for index,rim in ipairs(b.keyRims) do
-            if b.rimFlavor~=flavor then rim:SetTexture(media..flavor.."KeyRims") end
+            if b.rimFlavor~=mold then rim:SetTexture(media..mold.."KeyRims"..ext) end
             local u=math.min(index-1,4)/8 -- Selection, hover and the resting outline share the fifth cell.
             rim:SetTexCoord(u,u+.125,v,v+.5)
         end
-        b.rimFlavor,b.rimPressed=flavor,b.depressed
+        b.rimFlavor,b.rimPressed=mold,b.depressed
     end
     local shape=b.depressed and H.actionFaces[flavor.."Down"] or H.actionFaces[flavor]
-    local mask=outlined and flavor.."SlotMask"..(b.depressed and "Down" or "") or shape.texture
+    local mask=outlined and mold.."SlotMask"..(b.depressed and "Down" or "")..ext or shape.texture
     local width=outlined and b.slotWidth or shape.span*b.keyExtent
     local height=outlined and b.slotHeight or width
     if shape==b.iconShape and b.iconExtent==b.keyExtent and mask==b.faceMaskName
@@ -190,7 +193,7 @@ local function fitActionFace(b)
     b.iconShape,b.iconExtent=shape,b.keyExtent
     b.iconWidth,b.iconHeight=width,height
     b.icon:SetSize(width,height)
-    b.icon:SetPoint("CENTER",b.face,"CENTER",outlined and 0 or shape.x*b.keyExtent,outlined and 0 or shape.y*b.keyExtent)
+    b.icon:SetPoint("CENTER",b.face,"CENTER",outlined and 0 or shape.x*b.keyExtent-b.cutOffset,outlined and 0 or shape.y*b.keyExtent)
     -- Crop square ability art to rectangular thumb slots without distorting it.
     local u=.43*math.min(1,width/height)
     local v=.43*math.min(1,height/width)
@@ -239,6 +242,10 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     placeSlotRim(b)
     b.face:SetSize(b.slotWidth,b.slotHeight)
     b.keyExtent=math.min(k.w,k.h)*size
+    -- Center square spells on the broad portion of each angled key. The
+    -- outline and the loose cap still occupy the complete molded silhouette.
+    b.cutOffset=(k.cut=="Slope" and .43 or k.cut and .34 or 0)*size
+    if b.iconCut~=k.cut then b.iconCut=k.cut; b.iconExtent=nil end
     local markSize=math.min(13,math.max(8,b.keyExtent*.34))
     for _,mark in ipairs(b.feedbackMarks) do mark:SetSize(markSize,markSize) end
     -- Font size is in local keycap units. The native countdown inherits the
@@ -257,6 +264,7 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b.legendSize=math.max(8,math.min(11,k.h*size*.45))
     b.hotkeySize=math.max(7,math.min(9,math.floor(k.h*size*.32+.5)))
     local cap=(k.id=="WU" or k.id=="WC" or k.id=="WD") and "SamplerWafer" or "Keycap"
+    if k.cut then cap="SamplerV2Pro"..k.cut.."Keycap" end
     b.band=ui.keyBand(k.id,k.row)
     ui.paint(b.symbol,"SetTextColor",b.bareKeyStyle and "hotkeyInk" or b.band and "lightKeySecondary" or "keySecondary")
     ui.setHardwareTexture(b.cap,cap,"keycaps",b.band)
@@ -271,7 +279,7 @@ function H.placeTile(b,deck,k,size,fixedLayer)
         local pad=0
         pressed:SetPoint("TOPLEFT",b,"TOPLEFT",0,pad*size)
         pressed:SetPoint("BOTTOMRIGHT",b,"BOTTOMRIGHT",0,-pad*size)
-        ui.setHardwareTexture(pressed,artFiles[layout.artID or H.db.layout].."Down")
+        ui.setHardwareTexture(pressed,(layout.hardware or artFiles[layout.artID or H.db.layout]).."Down",layout.hardware and "print")
         pressed:SetTexCoord(atlasX/layout.width,(atlasX+k.w)/layout.width,
             (k.y-pad)/layout.height,(k.y+k.h+pad)/layout.height)
     else
@@ -300,8 +308,8 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b.dir=directions[k.id]
     H.setKeyDepressed(b,b.depressed)
     b.count:ClearAllPoints()
-    b.count:SetPoint(b.wheel and "BOTTOMLEFT" or "BOTTOMRIGHT",b.wheel and 2 or -2,2)
-    b.wide=k.w>1.8*k.h or k.h>1.8*k.w
+    b.count:SetPoint(b.wheel and "BOTTOMLEFT" or "BOTTOMRIGHT",b.wheel and 2 or -2-2*b.cutOffset,2)
+    b.wide=not k.cut and (k.w>1.8*k.h or k.h>1.8*k.w)
     b:Show()
 end
 
@@ -385,17 +393,17 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
     b.legend:ClearAllPoints()
     local legendRole
     if outlined then
-        b.legend:SetPoint("TOPRIGHT",-2,-2)
+        b.legend:SetPoint("TOPRIGHT",-2-b.cutOffset*.55,-2)
         legendRole="hotkeyInk"
     elseif b.wheel then
         -- The fixed gesture caption is outside the face, clear of action art and cooldowns.
         b.legend:SetPoint("TOP",b,"BOTTOM",0,0)
         legendRole="hudInk"
     elseif b.cornerLegend then
-        b.legend:SetPoint("TOPRIGHT",-3,-3)
+        b.legend:SetPoint("TOPRIGHT",-3-b.cutOffset*.55,-3)
         legendRole="hotkeyInk"
     else
-        b.legend:SetPoint("CENTER",0,1)
+        b.legend:SetPoint("CENTER",-b.cutOffset,1)
         legendRole=selected and keyAccent or (b.band and "lightKeyInk" or "keyInk")
     end
     ui.paint(b.legend,"SetTextColor",b.bareKeyStyle and "hotkeyInk" or legendRole)
@@ -411,6 +419,7 @@ local function receive(b)
     H.refreshDropTargets(true)
 end
 function H.refreshDropTargets(force)
+    if H.arranging then H.editMode.refreshResizeCursor() end
     -- The editing surface takes the entire gesture, including mouse-down,
     -- so a drag cannot cast before WoW recognizes it as a drag.
     local active=H.live and not InCombatLockdown() and (H.arranging or H.isDraggingAbility() or GetCursorInfo()~=nil) or false
@@ -433,8 +442,10 @@ local function paintLock(v)
     ui.paint(icon,"SetVertexColor",(v.captionStock or v.paperHeader) and "wrapperInk" or (H.arranging and "hudAccent" or "hudInk"))
 end
 function H.updateArrangeButtons()
+    local movable=H.canArrangeBars() and H.live~=nil
+    if not movable then H.cancelArrangeResize() end
     for _,v in ipairs(views) do
-        paintLock(v); H.enableTitleDrag(v,H.arranging==true and H.live and H.live.titleBars~="hidden")
+        paintLock(v); H.enableTitleDrag(v,movable)
     end
     ui.refreshHelp()
 end
@@ -477,7 +488,7 @@ local function tooltip(b,owner)
     if b.key.pair then ui.tooltipLine(H.diagonalHelp,"hudMuted",true)
     elseif dropping then
         local layer=b.displayLayer or b.widget.routes[H.layerNow()]
-        local layerName=b.key.fixedThumb and L("Thumb") or H.layerName(layer,b.displayStance)
+        local layerName=b.key.fixedThumb and L("Thumb bar") or H.layerName(layer,b.displayStance)
         if protected then
             local reason=b.displayModifier and L("Reserved for switching layers.") or H.F("Movement protected on {1}.",layerName)
             ui.tooltipLine(reason,"hudAccent",true)
@@ -617,7 +628,7 @@ function H.setBarTitleVisible(art,shown)
     if stock and stock.titleGroup and stock.titleGroup:IsShown()~=shown then stock.titleGroup:SetShown(shown) end
 end
 local function refreshTitleVisibility()
-    local mode=H.live and H.live.titleBars or "hidden"
+    local mode=H.arranging and "always" or H.live and H.live.titleBars or "hidden"
     wipe(hoveredGroups)
     if mode=="hover" then
         if flavorMenu and Menu.GetManager():GetOpenMenu()~=flavorMenu then
@@ -644,7 +655,7 @@ titleWatcher:SetScript("OnUpdate",function(_,elapsed)
 end)
 titleWatcher:Hide()
 function H.refreshTitleBars()
-    titleWatcher:SetShown(H.live and H.live.enabled and H.live.titleBars=="hover")
+    titleWatcher:SetShown(not H.arranging and H.live and H.live.enabled and H.live.titleBars=="hover")
     refreshTitleVisibility()
 end
 
@@ -702,7 +713,7 @@ local function styleCaption(v)
     end
     local toolsLeft=lockX*u-2.5*buttonWidth-gearGap-gap
     local room=(hideTools and right*u-5 or toolsLeft-2)-textX-inset
-    local label=v.layerLabel or L("Base")
+    local label=compact and room<70 and L("Thumb") or v.layerLabel or L("Base")
     if v.captionMode~=on or v.compactTools~=compact or v.toolWidth~=buttonWidth or v.gearGap~=gearGap then
         v.captionMode,v.compactTools,v.toolWidth,v.gearGap=on,compact,buttonWidth,gearGap
         setPrintOpacity(v,v.captionOpacity or 1)
@@ -783,7 +794,7 @@ local function placeWrapperHeader(art,palette,continuous)
     local l,u=art.layout,art.units
     local on=art.showArtwork and art.wrapped
     art.paperHeader=on
-    local thumb=l==H.thumbPack
+    local thumb=l.isThumb
     local thumbPath=ui.media..palette.artwork.."SamplerThumbHeader.blp"
     local path=thumb and thumbPath or ui.media..palette.artwork.."WrapperHeaderEnds"
     if art.headerPath~=path then
@@ -813,12 +824,12 @@ local function placeWrapperHeader(art,palette,continuous)
         local cell=(800/1024)/(full.wrapWidth-2*full.seam)
         local first=tornLeft and 1 or 0
         local last=tornRight and columns-1 or columns
-        local paperEnd=art.smoothRight and columns-H.thumbPack.width or last
+        local paperEnd=art.smoothRight and columns-l.thumbBar.width or last
         region(art.headerPaper,art.deck,x+first,top,paperEnd-first,1,u)
         headerUV(art,art.headerPaper,origin+cell*first,origin+cell*paperEnd,0,.25,thumb)
         if art.smoothRight then
-            region(art.thumbPaper,art.deck,paperEnd,top,H.thumbPack.width,1,u)
-            headerUV(art,art.thumbPaper,origin,origin+cell*H.thumbPack.width,0,.25,true)
+            region(art.thumbPaper,art.deck,paperEnd,top,l.thumbBar.width,1,u)
+            headerUV(art,art.thumbPaper,origin,origin+cell*l.thumbBar.width,0,.25,true)
         end
         if tornLeft then
             region(art.leftFlap,art.deck,x,top,1,1,u)
@@ -981,20 +992,21 @@ end
 
 local function samplerCuffs(art,left,right,palette)
     local w,h,u=art.layout.width,art.layout.height,art.units
-    local file=media..palette.artwork.."SamplerEnds.blp"
+    local file=media..palette.artwork..(art.layout.hardware or "Sampler").."Ends.blp"
+    local bottom=art.layout.hardware and 1 or .5
     for _,piece in ipairs({left,right}) do piece:SetTexture(file) end
-    local thumb=art.layout==H.thumbPack
+    local thumb=art.layout.isThumb
     local a,b=H.samplerInset[1],H.samplerInset[2]
     local insetLeft,insetRight=thumb and .075 or a,(thumb or art.smoothRight) and .075 or b
     local leftSize,rightSize=H.samplerCuff+insetLeft,H.samplerCuff+insetRight
     region(left,art.leftAnchor or art.deck,-H.samplerCuff,0,leftSize,h,u)
     region(right,art.rightAnchor or art.deck,w-insetRight,0,rightSize,h,u)
-    left:SetTexCoord(0,.5*leftSize/(H.samplerCuff+a),0,.5)
+    left:SetTexCoord(0,.5*leftSize/(H.samplerCuff+a),0,bottom)
     if thumb or art.smoothRight then
         right:SetTexture(media..palette.artwork.."SamplerThumbEnd.blp")
         right:SetTexCoord(1-rightSize/(H.samplerCuff+b),1,0,1)
     else
-        right:SetTexCoord(1-.5*rightSize/(H.samplerCuff+b),1,0,.5)
+        right:SetTexCoord(1-.5*rightSize/(H.samplerCuff+b),1,0,bottom)
     end
     left:SetShown(art.showArtwork and art.wrappedLeft)
     right:SetShown(art.showArtwork and art.wrappedRight)
@@ -1238,7 +1250,7 @@ function H.paintBarEnds(art,palette)
         if art.barGlow:IsShown() then placeBarGlow(art) end
     end
     placeFoilRoll(art)
-    local sampler=art.layoutID=="tartarus"
+    local sampler=art.layout.family=="tartarus"
     local name=ui.media..palette.artwork..artFiles[art.moldID or art.layoutID].."Ends"..(sampler and ".blp" or "")
     if art.endPath~=name then
         art.endPath=name
@@ -1249,7 +1261,7 @@ function H.paintBarEnds(art,palette)
     end
 
     if sampler then
-        local complete=H.layouts.tartarus
+        local complete=H.layouts[art.layoutID]
         local x,w=art.layout.atlasOffset,art.layout.width
         local left,right=samplerCuffs(art,art.cutLeft,art.endRight,palette)
         local split=art.layout.atlasCut or w/2
@@ -1320,7 +1332,8 @@ function H.prepareUnwrapStock(v,peel)
     stock.smoothRight=peel.lid and v.thumbNeighbor and not v.thumbNeighbor.paperHeader
     if stock.smoothRight then
         local w=l.width+v.thumbNeighbor.layout.width
-        stock.layout={family=l.family,width=w,wrapWidth=w,dockPitch=w,height=l.height}
+        stock.layout={family=l.family,width=w,wrapWidth=w,dockPitch=w,height=l.height,
+            thumbBar=l.thumbBar,hardware=l.hardware}
         stock.joinRight,stock.wrappedRight=false,true
     end
     if stock.smoothRight and not stock.thumbPaper then
@@ -1434,7 +1447,7 @@ function H.deviceArt(deck,art,layout,units,settings)
     art.shell:SetTexCoord(0,.5,0,1); art.rightShell:SetTexCoord(.5,1,0,1)
     art.cutLeft:SetTexCoord(0,.5,0,.5)
     for _,t in ipairs({art.shell,art.rightShell}) do
-        ui.tintHardware(t,"hardware"); ui.setHardwareTexture(t,artFiles[layout.artID or H.db.layout])
+        ui.tintHardware(t,"hardware"); ui.setHardwareTexture(t,layout.hardware or artFiles[layout.artID or H.db.layout],layout.hardware and "print")
     end
     ui.setBarEnds(deck,art,settings,false,false)
     H.paintBarEnds(art,ui.paletteFor(deck)); placeHems(art)
@@ -1578,14 +1591,14 @@ local function makeView()
     end)
     ui.help(arrange,function() return H.arranging and L("Finish arranging") or L("Arrange abilities") end,function()
         if H.arranging then return L("Drag an ability to move it. A replaced ability goes on your cursor. Click the open padlock to resume mouse casting now, or let the bars lock 30 seconds after your last edit. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately.") end
-        return L("Click the closed padlock outside combat and Edit Mode to arrange your bars. Mouse casting pauses while they are unlocked. Bars lock automatically 30 seconds after your last edit. Drag a title bar to move it. Drag an ability to move it. If you replace a mapped ability, click another key to place the ability now on your cursor. Drag off the layer and right-click to remove it.")
+        return L("Click the closed padlock outside combat and Edit Mode. Mouse casting pauses until you lock the bars or 30 seconds pass without an edit.").." "..H.arrangeHint()
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
     ui.help(header,function()
         return v.layerLabel or L("ChocolateBars settings")
     end,function()
-        if H.arranging then return L("Drag the title bar to move this bar. Drag the anchor to move its group or pull an attached bar away to break it off. Hold Ctrl to snap to the global Edit Mode grid.") end
-        return L("Unlock Arrange with the padlock to drag bars by their titles.")
+        if H.canArrangeBars() then return L("Drag the anchor bar to move its group. Pull an attached bar away to separate it. Hold Ctrl to align the group to the grid or Alt to move freely.") end
+        return H.arrangeHint()
     end)
     return v
 end
@@ -1697,7 +1710,7 @@ function H.refreshHUD(force)
             ui.showDeviceLayer(v.root,v.isThumb and 0 or layer)
             local stance=not v.isThumb and layer==1 and currentStance or 0
             if v.isThumb then thumbView=v elseif layer==active then activeView=v end
-            local label=v.isThumb and L("Thumb") or H.layerName(layer,stance)
+            local label=v.isThumb and L("Thumb bar") or H.layerName(layer,stance)
             local multiple=not v.isThumb and H.live.multipleBars
             local captionChanged=v.layerLabel~=label or v.multipleBars~=multiple
             v.layerLabel,v.multipleBars=label,multiple
@@ -1728,9 +1741,9 @@ local function setupView(v,layout,group,s,index,home,pressInputs)
     if v.settings~=s then H.releaseEditView(v) end
     v.settings=s
     v.matte=nil -- Device and key textures are rebound when the layout is rebuilt.
-    v.isThumb=layout==H.thumbPack
+    v.isThumb=layout.isThumb or false
     v.thumbAttached=false
-    v.widgetName=v.isThumb and L("Thumb controls") or H.widgetName(index)
+    v.widgetName=v.isThumb and L("Thumb bar") or H.widgetName(index)
     v.routes={}
     for n=1,#H.layers do v.routes[n]=not v.isThumb and H.ownsLayer(group,s,n) and n or home end
     ui.showDeviceLayer(root,v.isThumb and 0 or v.routes[H.layerNow()])
@@ -1852,13 +1865,14 @@ function H.layoutHUD(layout,settings)
     if used>0 and layout.family=="tartarus" and H.thumbMode()~="hidden" then
         used=used+1
         views[used]=views[used] or makeView()
-        setupView(views[used],H.thumbPack,settings,settings.thumb,0,1,pressInputs)
+        setupView(views[used],layout.thumbBar,settings,settings.thumb,0,1,pressInputs)
     end
     for i=used+1,#views do H.releaseEditView(views[i]); views[i].root:Hide() end
+    -- A bar added while unlocked needs its drag surface before positioning.
+    H.updateArrangeButtons()
     H.positionBars()
     H.refreshHUD(true)
     H.refreshDropTargets(true)
-    H.updateArrangeButtons()
 end
 
 function H.refreshRange()
