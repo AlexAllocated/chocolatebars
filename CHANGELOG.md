@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.0
 
 - Unlock **Arrange** or open **Key mappings** and drag a shortcut to another key. This changes the active WoW bindings for every character using that set. The command’s other key stays bound.
 - The shortcut icon replaces your pointer. Drop it on another shortcut or ability to pick up what was there. Click a new key to place it or press Escape to discard it.
