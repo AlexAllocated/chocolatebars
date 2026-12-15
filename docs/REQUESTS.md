@@ -2,6 +2,12 @@
 
 Updated December 15, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## ChocolateBars 1.7.0 delivery
+
+- [x] Published [1.7.0 on GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.7.0) with shortcut dragging, clickable commands, custom cursors and magnetic alignment guides. Verified all 2,201 packaged files and the GitHub ZIP checksum.
+- [x] Submitted the same [Retail and Forever ZIP to CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10321942). Submission confirmed. Moderation is separate.
+- [x] Checked the upgrade from 1.6.0 offline in all eleven languages. Retrieved the [Discord announcement](https://discord.com/channels/1582112123973009568/1582112452852584682/1582312291276427337) and its ten translations and verified each against the released notes.
+
 ## WoW shortcut dragging and clicks · version 1.7.0
 
 - [x] Move native shortcuts in Arrange and Key mappings. Save the exact key in the active binding set, keep alternates, support modifier layers and carry displaced mappings. Protect reserved movement, stance overrides and interrupted moves.
