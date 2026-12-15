@@ -1,6 +1,13 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.6.0", entries={
+        "Choose **Tartarus V2 Pro** to see the five-row keypad and a thumb bar with three side buttons and a clickable stick. Open **Setup guide** for the Synapse 4 remaps.",
+        "Tartarus V2 and Pro each remember their own bars, wheel visibility and placement, starting with a copy of your previous layout.",
+        "Unlock Arrange to see every title and a gold border. Drag empty space to move a bar or drag any corner to resize the group. Hold Ctrl for 5% size steps.",
+        "Choose **Global → Action bars → Arrange mode → Abilities only** to keep your layout in place while you move spells.",
+        "Drag a bar near screen center to snap it there. A vertical gold guide marks the center of the whole group, including the thumb bar and wrapper ends. Hold Alt to place it freely.",
+    }},
     {version="1.5.1", entries={
         "Across all 24 flavors, the translated candy names now fit the signs, ribbons and lettering styles of their original wrappers.",
         "The small logos and compact covers have also been redrawn for half keyboards, Tartarus bars and snapped bars.",

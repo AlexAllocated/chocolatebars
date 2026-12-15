@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.6.0
 
 - Choose **Tartarus V2 Pro** to see the five-row keypad and a thumb bar with three side buttons and a clickable stick. Open **Setup guide** for the Synapse 4 remaps.
 - Tartarus V2 and Pro each remember their own bars, wheel visibility and placement, starting with a copy of your previous layout.
