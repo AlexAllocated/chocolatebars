@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.7.1", entries={
+        "The spellbook now checks all eight layers and every learned stance on your current layout. Spells stay marked as mapped when you switch layers or forms.",
+        "Fixed a thin gap that could appear between snapped keyboard bars at some scales. The fix covers all 24 flavors.",
+    }},
     {version="1.7.0", entries={
         "Unlock **Arrange** or open **Key mappings** and drag a shortcut to another key. This changes the active WoW bindings for every character using that set. The command’s other key stays bound.",
         "The shortcut icon replaces your pointer. Drop it on another shortcut or ability to pick up what was there. Click a new key to place it or press Escape to discard it.",

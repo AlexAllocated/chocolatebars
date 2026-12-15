@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.7.1
 
 - The spellbook now checks all eight layers and every learned stance on your current layout. Spells stay marked as mapped when you switch layers or forms.
 - Fixed a thin gap that could appear between snapped keyboard bars at some scales. The fix covers all 24 flavors.
