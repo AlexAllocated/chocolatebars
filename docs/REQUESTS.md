@@ -2,18 +2,24 @@
 
 Updated December 15, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Spellbook highlights across layers · local preview
+## ChocolateBars 1.7.1 delivery
+
+- [x] Published [1.7.1 on GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.7.1) with the spellbook and snapped keyboard fixes. Verified the release tag, all 2,201 packaged files and the uploaded ZIP checksum.
+- [x] Submitted the same [Retail and Forever ZIP to CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10340167). Submission confirmed. Moderation is separate.
+- [x] Simulated a 1.7.0 upgrade and checked both entries in all eleven languages. Retrieved the [Discord changelog](https://discord.com/channels/1582112123973009568/1582112452852584682/1582508605805174906) and all ten translations and verified their contents against the release.
+
+## Spellbook highlights across layers · version 1.7.1
 
 - [x] Count spells across all eight modifier layers and learned stances on the active device and loadout, even for a hidden layer. Keep counting linked Blizzard slots and visible Blizzard buttons.
 - [x] Verified all 64 mapping and modifier combinations, duplicate removal, stance overrides, protected movement, combat deferral, linked pages, temporary actions, macros and flyouts offline. The combined preview passed all 42 Lua suites and packaging checks for 2,201 files.
-- [ ] Confirm the spellbook stays clear of false highlights when switching layers and forms in game. This change has not been published.
+- [ ] Confirm the spellbook stays clear of false highlights when switching layers and forms in game.
 
-## Snapped keyboard seams · local preview
+## Snapped keyboard seams · version 1.7.1
 
 - [x] Close the hairline gap between snapped keyboards along the rows and at the steps between rows. Preserve key spacing, click targets and wrapper ends.
 - [x] Reproduced the gap in the 1.7.0 artwork and checked the new joints on all 24 flavors for full, left and right keyboards. Milk Chocolate also passed 416 scale and position combinations per layout.
 - [x] Verified Lua syntax, 42 offline suites, secure button dispatch, the translated catalogs, artwork checks and all 2,201 files in the private ZIP. Confirmed the Forever and Retail links point to this checkout.
-- [ ] Check the Ctrl and Alt join on the four snapped bars in game. This fix has not been published.
+- [ ] Check the Ctrl and Alt join on the four snapped bars in game.
 
 ## ChocolateBars 1.7.0 delivery
 
