@@ -34,6 +34,20 @@ assert(frame.scroll.scrollChild==frame.content and frame.content:GetHeight()>=fr
 assert(not frame.newer:IsEnabled() and frame.older:IsEnabled())
 frame.older.scripts.OnClick(); assert(frame.index==2 and frame.version.text=="Version "..H.releaseNotesBrowser.entries[2].displayVersion)
 frame.newer.scripts.OnClick(); assert(frame.index==1 and account.releaseNotesSeenVersion==version)
+-- The standard in-game font renders Unicode path arrows as missing glyphs.
+local originalLocale=GetLocale
+for locale in pairs(H.localizedPatchNotes["1.6.0"]) do
+    GetLocale=function() return locale end
+    assert(H:OpenReleaseNotes(false))
+    for i,page in ipairs(H.releaseNotesBrowser.entries) do
+        assert(H:ShowReleaseNotesPage(i,true))
+        assert(not frame.body.text:find("→",1,true),locale.." "..page.version)
+        if locale=="enUS" and page.notes.version=="1.6.0" then
+            assert(frame.body.text:find("Global > Action bars > Arrange mode > Abilities only|r",1,true))
+        end
+    end
+end
+GetLocale=originalLocale
 frame:Hide(); env.event("PLAYER_ENTERING_WORLD",false,false); tick(env); assert(not frame:IsVisible())
 -- Same account, another character or patch, and manual access while opted out.
 env,H,version=boot(account); env.event("PLAYER_ENTERING_WORLD",false,true); tick(env)

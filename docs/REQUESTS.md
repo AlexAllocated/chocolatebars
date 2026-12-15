@@ -13,6 +13,7 @@ Updated December 14, 2026. Checked items describe work present in the developmen
 - [x] Under Global → Action bars, let Arrange unlock bars and abilities by default or just abilities. In Abilities only, retain titles, a plain gold border, the timer and key dragging. Keep placement available in Blizzard Edit Mode.
 - [x] Snap the center of the scaled group to the grid in Arrange and Edit Mode. Check preview and drop at multiple scales including asymmetric wrappers, a left-docked segment and the attached thumb bar.
 - [x] Passed Lua syntax, 39 offline Lua suites, ten locale catalogs and the artwork tests. Verified 2,153 files in the private preview ZIP, including all 248 V2 Pro assets. Both Windows addon links point to this checkout.
+- [x] Use a plain `>` between settings in the in-game patch notes. Checked current and archived pages in all eleven languages offline after the missing glyph report. In-game confirmation is pending.
 - [ ] Verify on physical V2 Pro hardware and in WoW, including combat, different UI scales and saved Edit Mode profiles.
 - [ ] Publish 1.6.0 for Retail and Forever and verify the eleven localized announcements.
 
