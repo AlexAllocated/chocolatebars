@@ -15,7 +15,7 @@ Updated December 14, 2026. Checked items describe work present in the developmen
 - [x] Passed Lua syntax, 39 offline Lua suites, ten locale catalogs and the artwork tests. Verified 2,153 files in the private preview ZIP, including all 248 V2 Pro assets. Both Windows addon links point to this checkout.
 - [x] Use a plain `>` between settings in the in-game patch notes. Checked current and archived pages in all eleven languages offline after the missing glyph report. In-game confirmation is pending.
 - [ ] Verify on physical V2 Pro hardware and in WoW, including combat, different UI scales and saved Edit Mode profiles.
-- [ ] Publish 1.6.0 for Retail and Forever and verify the eleven localized announcements.
+- [x] Published [ChocolateBars 1.6.0 on GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.6.0) and submitted the matching [Retail and Forever ZIP to CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10316652). Verified the archive checksum and all eleven localized Discord announcements.
 
 ## Interface languages and keyboard layouts
 
