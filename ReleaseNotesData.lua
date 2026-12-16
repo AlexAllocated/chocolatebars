@@ -1,6 +1,14 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.8.0", entries={
+        "Drag a companion from the Pet Journal or a saved transmog outfit onto a key. **Collections** also includes random pets, favorite mounts and the flight style switch where available.",
+        "Map a combat pet spell or command by dragging it onto a key. The key keeps its assignment when you rearrange the pet bar. Middle-click a spell marked **A** to toggle autocast.",
+        "Unlock **Arrange** and drag empty space to move a snapped group. Drag an attached bar by its title to separate it.",
+        "Hover a spell in your spellbook to light up its keys. Flyouts now show cooldowns and charges. Outside combat, drag a spell out of a flyout onto its own key.",
+        "Account and character macros can share a name. If an action needs to stay on a Blizzard bar, you can link a key to its slot and use whatever you put there.",
+        "Keys now show equipped items, crafting quality and locked outfits. Releasing an empowered spell after switching layers or pages releases the original action.",
+    }},
     {version="1.7.1", entries={
         "The spellbook now checks all eight layers and every learned stance on your current layout. Spells stay marked as mapped when you switch layers or forms.",
         "Fixed a thin gap that could appear between snapped keyboard bars at some scales. The fix covers all 24 flavors.",

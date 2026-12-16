@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.8.0
 
 - Drag a companion from the Pet Journal or a saved transmog outfit onto a key. **Collections** also includes random pets, favorite mounts and the flight style switch where available.
 - Map a combat pet spell or command by dragging it onto a key. The key keeps its assignment when you rearrange the pet bar. Middle-click a spell marked **A** to toggle autocast.
