@@ -2,6 +2,12 @@
 
 Updated December 15, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## ChocolateBars 1.8.0 delivery
+
+- [x] Published [1.8.0 on GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.8.0). Verified the release commit, all 2,202 packaged files and the uploaded ZIP checksum.
+- [x] Submitted the same [Retail and Forever ZIP to CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10346982). Submission confirmed. Public availability was unverified at release time.
+- [x] Simulated upgrading from 1.7.1 in all eleven languages. Each showed the six changes once. Retrieved the [Discord changelog](https://discord.com/channels/1582112123973009568/1582112452852584682/1582570849783783479) and all ten translations and verified their contents against the release.
+
 ## Action bar compatibility and snapped group movement · version 1.8.0
 
 - [x] Map Pet Journal companions by individual ID and saved transmog outfits by outfit ID. Support direct drops, Collections search, clicks, key presses, swaps, picking back up and active indicators. The player confirmed both drops and activations in Forever.
@@ -12,7 +18,6 @@ Updated December 15, 2026. Checked items describe work present in the developmen
 - [x] Implement the five audit priorities locally. Combat pet spells, orders and autocast coexist with numbered pet shortcuts. Add special collection buttons, live flyout children, scoped macro identities, confirmed live slot links, spellbook hover and new placement marks, status feedback, range events and secure release across page and modifier changes.
 - [x] Cover the expanded behavior with offline tests for pet reordering, missing pets, journal round trips, macro collisions and renames, stale prompts, protection of hidden linked slots, flyout edges, indicators and combat dispatch.
 - [ ] Run the [live checks](TESTING.md#action-bar-compatibility-checks-on-forever-and-retail) for the expanded behavior.
-- [ ] Verify GitHub, CurseForge and all eleven Discord channels for 1.8.0.
 
 ## ChocolateBars 1.7.1 delivery
 
