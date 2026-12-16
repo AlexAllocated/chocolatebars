@@ -82,6 +82,31 @@ env.mods=0; env.event("MODIFIER_STATE_CHANGED"); H.openEditor=openEditor
 assert(base.header:GetWidth()>base.title:GetStringWidth()+60)
 titleDrag(base,base.barX+43,base.barY+15); titleRelease(base)
 close(side.barX-base.barX,titlePitch); assert(#env.sounds==silent+1)
+-- Grab the child's background and join the pair to a third bar. The preview
+-- changes the root, but the original anchor still owns the gesture at release.
+do
+    H.saveViewPosition(tail,308,632)
+    local bg=side.moveSurface
+    env.pointerX,env.pointerY=side.barX,side.barY
+    bg.scripts.OnDragStart(bg)
+    env.pointerX,env.pointerY=tail.barX+2*titlePitch,tail.barY
+    bg.scripts.OnUpdate(bg)
+    assert(side.dockRoot==tail and side.dockParent==base and base.drag)
+    bg.scripts.OnDragStop(bg)
+    assert(not base.drag and not bg.scripts.OnUpdate and H.viewPosition(base).dockTo==tail.settings.id)
+    local before=#env.sounds
+    local area=base.moveSurface
+    env.pointerX,env.pointerY=base.barX,base.barY
+    area.scripts.OnDragStart(area)
+    env.pointerX,env.pointerY=base.barX+62,base.barY-85
+    area.scripts.OnUpdate(area); area.scripts.OnDragStop(area)
+    close(tail.barX,370); close(tail.barY,547)
+    close(side.barX-tail.barX,2*titlePitch)
+    assert(#env.sounds==before and base.dockParent==tail and side.dockParent==base)
+    titleDrag(base,453,420); titleRelease(base)
+    assert(not base.dockParent and side.dockParent==base and #env.sounds==before+1)
+    silent=silent+2
+end
 titleDrag(side,side.barX+85,side.barY+65); titleRelease(side); sound("BarBreak-Foley01")
 assert(side.settingsButton:IsShown() and base.settingsButton:IsShown())
 assert(not side.dockParent and side.arrange:IsShown() and base.arrange:IsShown() and #env.sounds==silent+2)

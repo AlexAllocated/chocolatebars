@@ -41,7 +41,10 @@ local function refreshPress(tile)
             if surface.pressTile==tile then down=true; break end
         end
     end
-    if tile.depressed~=down then H.setKeyDepressed(tile,down) end
+    if tile.depressed~=down then
+        H.setKeyDepressed(tile,down)
+        if down and tile.widget then H.flashMissingResource(tile) end
+    end
 end
 
 local function showInput(tile,down)

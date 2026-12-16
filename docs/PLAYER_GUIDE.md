@@ -17,7 +17,7 @@ The circular arrow in the lower-right corner of the settings preview replays the
 | Save space with one bar | Leave the layers on Base. Hold Shift, Ctrl, Alt, any pair, or all three to see the corresponding spells. Release them to return to Base. |
 | See several layers at once | Choose **Add bar**, then assign layers to it. For example, let Base also show Alt and give a second bar Shift and Ctrl. Set its **Resting layer** to the one you want to see while another bar is active. You can click a spell on that resting layer. |
 | Keep your bars in different places | Give movement and combat the center of the screen and park a utility layer off to the side. All bars use the selected keyboard shape. Choose how to mark the active layer in **Global → Layer activity**. Each bar also has its own opacity. |
-| Make a row, or a row plus a spare bar | Open the padlock and drag the title strip or an empty area to either free end of a neighbor. The touching ends unwrap and the group shares a gear and padlock. If there is just one gear on screen, it opens Global. With multiple groups, each gear opens its own bar settings. Add more bars at the ends, or leave some free. Drag the anchor to move the whole row. Pull an attached bar away to restore its wrapper and independent size. Snapping and breaking have different pitches in game. |
+| Make a row, or a row plus a spare bar | Open the padlock and drag the title strip or an empty area to either free end of a neighbor. The touching ends unwrap and the group shares a gear and padlock. If there is just one gear on screen, it opens Global. With multiple groups, each gear opens its own bar settings. Add more bars at the ends, or leave some free. Drag empty space on any bar, including an attached thumb bar, to move the whole row. Pull an attached bar away by its title to restore its wrapper and independent size. Snapping and breaking have different pitches in game. |
 | Set up a different screen for raiding | In Blizzard **Edit Mode**, drag anywhere on the bar. Use the size controls to scale from 50% to 150% in 5% steps. Ctrl-drag snaps to the global grid. Alt-drag allows free placement near another bar. Undo restores the previous placement. Reset positions separates the bars in the current profile. Switching profiles restores the placement, scale and joins saved in each. |
 
 See the [keyboard halves](gallery/Left%20and%20right%20keyboards.jpg), [single, spread-out, snapped and mixed layouts](gallery/One%20bar%20and%20multi-bar%20layouts.gif), [left-hand snap](gallery/Snap%20left-hand%20bars%20together.gif), [right-hand break](gallery/Break%20right-hand%20bars%20apart.gif), [modifier highlights](gallery/Switch%20and%20highlight%20modifier%20layers.gif) and [Edit Mode profile switch](gallery/Edit%20Mode%20placement%20and%20scale.gif).
@@ -29,14 +29,23 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 | Mapping | One way to use it |
 | --- | --- |
 | Spell | Put a heal on F or an interrupt on Shift+F. Drag from the spellbook, choose a learned spell, or move a spell from a visible Blizzard bar. Hover the key to see the spell and its rank when the client supplies one. |
-| Macro | Put a saved account or character macro on a key. Give it a unique name so ChocolateBars can find it again. |
-| Bag item | Put a potion or Hearthstone somewhere you can reach. The key follows the item and can show its count. |
+| Macro | Select an account or character macro. Matching names work across the two WoW tabs. Rename duplicates within the same tab first. |
+| Bag item | Put a potion or Hearthstone somewhere you can reach. The key follows the item and can show its count. A check marks equipped gear. Crafted items and reagents can show their quality badge. |
 | Mount or toy | Give a utility layer a favorite mount or toy. **Collections** lists owned entries. The toy list follows your Toy Box filters. |
-| Spell flyout | Put a learned flyout on one key, then open it to choose a spell. This works well for portals. |
+| Combat pet | Drag a pet spell or order onto a key, or choose it under **Collections**. Middle-click a spell marked **A** to switch autocast on or off. Hover it to check the current state. Right-click still opens the editor. |
+| Companion pet | Drag an individual companion from the Pet Journal or search **Collections** by its nickname or species. Renaming it keeps your shortcut. Choose the random pet action to use favorites when you have them. |
+| Transmog outfit | Drag a saved outfit onto a key to toggle it. Map **Show Equipped Gear** to return to your gear’s appearance. **Collections** also lists your outfits. |
+| Spell flyout | Put a learned flyout on one key, then open it to choose a spell. Check cooldowns before casting or drag a spell out onto its own key outside combat. |
 | Equipment set | Put an existing set on a key so you can equip your fishing or combat gear. |
 | WoW key binding | Assign Autorun, Sheathe/Unsheathe, Toggle UI, bags, maps or another command using **Key Bindings**. It saves into WoW's active binding set and works with ChocolateBars disabled. A key bound to an occupied WoW action slot shows and uses that slot. Empty slots and paging shortcuts leave the cap clear. |
 | Movement | The Base layer puts arrows on your actual movement keys and protects them from ability drops. Shift+W can hold a spell while plain W still moves forward. An empty modified movement combination stays available to WoW. |
 | A different physical input | Choose **Bind input** to capture another key, the wheel or an extra mouse button. A mouse button programmed to emit Shift switches layers like keyboard Shift. Physical inputs are account-wide. Character abilities are saved separately. |
+
+**Which pet action should I pick?** Choose Follow to keep that order wherever it sits on the pet bar. Choose a specific pet spell to keep that spell when you rearrange the pet bar. If a different pet lacks the spell, the key dims until it becomes available again. Choose a numbered pet button in **Key Bindings** if you want the key to follow a particular slot.
+
+**What does linking a slot mean?** Some actions only work on a Blizzard action bar. If ChocolateBars can identify the source slot, it offers to keep the action there and link your key to it. Accepting replaces the key mapping. Moving something else into that slot changes what the key does. Cancel to leave the key alone.
+
+**Finding your spells.** Hover a spell or flyout in the spellbook to see its matching keys light up on visible bars. Mappings on other layers still count as assigned. A new placement lights briefly on the destination key.
 
 [See examples of what fits on a key.](gallery/What%20to%20put%20on%20a%20key.gif)
 

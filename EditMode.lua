@@ -397,7 +397,7 @@ function edit.refreshArrangeFrames()
         if v.moveSurface and v.moveSurface:IsShown() and v.root:IsShown() then
             local left,right=leftOverhang(v),rightOverhang(v)
             local pad=5/v.barScale
-            -- Use the same gesture as this segment's title, including at the joined edges.
+            -- Cover the entire group background, including the joined edges.
             v.moveSurface:SetPoint("TOPLEFT",v.root,"TOPLEFT",-left-pad,extraTitle(v)+pad)
             v.moveSurface:SetPoint("BOTTOMRIGHT",v.root,"BOTTOMRIGHT",right+pad,v.foilOverhang-pad)
         end
@@ -699,6 +699,7 @@ local function stop(v,commit)
     local drag=v.drag
     if not drag then return end
     drag.surface:SetScript("OnUpdate",nil)
+    drag.surface.dragOwner=nil
     if edit.centerGuide then edit.centerGuide:Hide() end
     if edit.xGuide then edit.xGuide:Hide() end
     if edit.yGuide then edit.yGuide:Hide() end
@@ -724,7 +725,12 @@ local function stop(v,commit)
     H.positionBars(commit)
     if v.isThumb and commit then H.refreshEditor() end
 end
+local function cancelBackgroundDrag(v)
+    local owner=v.moveSurface and v.moveSurface.dragOwner
+    if owner then stop(owner,false) end
+end
 function H.releaseEditView(v)
+    cancelBackgroundDrag(v)
     if edit.resize and (edit.resize.owner==v or edit.resize.first==v) then H.cancelArrangeResize() end
     if edit.selected==v then unselect() end
     if v.drag then stop(v,false) end
@@ -746,6 +752,7 @@ local function start(v,surface)
     end
     if GameTooltip:GetOwner()==surface then GameTooltip:Hide() end
     local x,y=cursor(); remember(v)
+    surface.dragOwner=v
     v.drag={surface=surface,dx=v.barX-x,dy=v.barY-y,x=v.barX,y=v.barY,original=v.dockParent,target=v.dockParent,side=v.isThumb and 1 or placement(v.settings).dockSide}
     H.resetArrangeTimeout()
     if v.layout.family=="tartarus" then receivingEdges(v) end
@@ -773,8 +780,12 @@ function H.enableTitleDrag(v,enabled)
             surface:SetFrameLevel(v.root:GetFrameLevel())
             surface:EnableMouse(true)
             surface:RegisterForDrag("LeftButton")
-            surface:SetScript("OnDragStart",function() start(v,surface) end)
-            surface:SetScript("OnDragStop",function() stop(v,true) end)
+            -- Move the anchor even when grabbing a child or its attached thumb bar.
+            -- A snap preview can change dockRoot before the mouse is released.
+            surface:SetScript("OnDragStart",function() start(v.dockRoot or v,surface) end)
+            surface:SetScript("OnDragStop",function()
+                if surface.dragOwner then stop(surface.dragOwner,true) end
+            end)
             H.registerDragSurface(surface)
         end
         v.moveSurface:Show()
@@ -782,7 +793,8 @@ function H.enableTitleDrag(v,enabled)
         header:SetScript("OnDragStart",function() start(v,header) end)
         header:SetScript("OnDragStop",function() stop(v,true) end)
     else
-        if v.drag and (v.drag.surface==header or v.drag.surface==v.moveSurface) then stop(v,false) end
+        cancelBackgroundDrag(v)
+        if v.drag and v.drag.surface~=v.handle then stop(v,false) end
         if v.moveSurface then v.moveSurface:Hide() end
         header:RegisterForDrag()
         header:SetScript("OnDragStart",nil); header:SetScript("OnDragStop",nil)

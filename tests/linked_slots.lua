@@ -48,10 +48,14 @@ assert(GameTooltip:GetOwner()==one.dropTarget and GameTooltip.tooltipAction==1 a
 one.dropTarget.scripts.OnLeave(one.dropTarget); ClearCursor(); env.event("CURSOR_CHANGED")
 env.currentSlot=1; env.event("ACTIONBAR_UPDATE_STATE")
 assert(one.currentSpellBorder.alpha==1)
+C_ActionBar.IsAttackAction=function(slot) return slot==1 end
+C_ActionBar.IsAutoRepeatAction=function(slot) return slot==13 end
+env.event("ACTIONBAR_UPDATE_STATE")
+assert(one.repeatFlash:GetAlpha()==1)
 env.combat=true; page=2; env.event("ACTIONBAR_PAGE_CHANGED")
 assert(not one.displayAction and not editorKey("1").displayAction and not env.overrides["1"])
 env.slots[13]={kind="spell",id=812}; env.event("ACTIONBAR_SLOT_CHANGED",13)
-linked(one,13); linked(editorKey("1"),13); assert(H.editor.dropName:GetText()=="Spell 812")
+assert(one.repeatFlash:GetAlpha()==1); linked(one,13); linked(editorKey("1"),13); assert(H.editor.dropName:GetText()=="Spell 812")
 env.slots[13]={kind="item",id=310}; env.event("ACTIONBAR_SLOT_CHANGED",13)
 assert(one.displayItemID==310 and not one.displaySpellID)
 env.slots[181]={kind="spell",id=820}; override:Show(); env.event("UPDATE_OVERRIDE_ACTIONBAR")
@@ -79,3 +83,15 @@ assert(H.assignAbility("F",1,{kind="spell",id=812}) and key("F").displayAction.i
 assert(env.slots[1].id==810 and not select(2,H.nativeShortcut("F",1)))
 assert(H.assignAbility("F",1,nil) and not key("F").displayAction)
 print("Passed live WoW slot links on a fresh character, modified and alternate shortcuts, page and vehicle changes in combat, settings, safe moves and replacement.")
+
+local tile=key("F")
+C_ActionBar.GetSpell=function(slot) if slot==63 then return 500 end end
+C_ActionBar.IsEquippedAction=function(slot) return slot==63 end
+C_ActionBar.GetProfessionQualityInfo=function(slot) if slot==63 then return {iconInventory="Tier3"} end end
+env.slots[63]={kind="item",id=310}
+H.paintAction(tile,{kind="native",id=63})
+assert(tile.effectSpellID==500 and tile.quality:IsShown() and tile.quality.tex=="Tier3")
+assert(tile.activeGlow:GetAlpha()==1 and tile.repeatFlash:GetAlpha()==0)
+H.paintAction(tile,nil)
+assert(not tile.quality:IsShown() and not tile.effectSpellID and tile.activeGlow:GetAlpha()==0)
+print("Verified linked attack, auto-repeat, equipped item, quality and effect feedback.")

@@ -52,19 +52,20 @@ local types={
     {id="macro",name=L("Macros"),search=L("Search macros"),empty=L("No macros"),load=H.availableMacros},
     {id="item",name=L("Bag Items"),search=L("Search items in your bags"),empty=L("No items in your bags"),load=bagItems},
     {id="binding",name=L("Key Bindings"),search=L("Search WoW commands, categories or shortcuts"),empty=L("No key bindings"),load=keyBindings},
-    {id="collection",name=L("Collections"),search=L("Search mounts, toys, sets and flyouts"),empty=L("No available collections"),load=H.collectionRows},
+    {id="collection",name=L("Collections"),search=L("Search collections"),empty=L("No available collections"),load=H.collectionRows},
 }
 
 local categoryHelp={
     spell=L("Browse active spells learned by this character. Select a spell to cast it from the chosen key, layer and Base stance."),
-    macro=L("Browse account and character macros. ChocolateBars runs the selected macro by name. Give duplicate macros unique names in the WoW macro editor first."),
+    macro=L("Macros with the same name can be used if they are on different tabs in WoW. Rename duplicates on the same tab."),
     item=L("Browse items currently in your backpack and equipped bags. Assign an item here to use it from the chosen key while you have it in your inventory."),
     binding=L("Assign a WoW command to the physical shortcut in your active WoW binding set. It works with ChocolateBars disabled. Assigning a Base command also clears this control's ChocolateBars stance overrides."),
-    collection=L("Browse learned flyouts, equipment sets, owned mounts and toys. Toys follow your current Toy Box filters. Pick an entry to use it from the selected key and layer."),
+    collection=L("Choose combat pet abilities, companions, outfits, mounts, toys, equipment sets or flyouts. Toys follow your Toy Box filters."),
 }
 local resultHelp={
     spell=L("Cast this learned spell"),macro=L("Run this macro by its saved name"),item=L("Use this bag item"),
     toy=L("Use this collected toy"),mount=L("Summon this mount"),equipmentset=L("Equip this saved gear set"),
+    battlepet=L("Summon this companion"),outfit=L("Toggle this outfit"),
     flyout=L("Open this flyout and choose one of its learned spells"),
 }
 local function optionHelp(button)
@@ -79,7 +80,7 @@ local function optionHelp(button)
         local effect=E.mappingTarget.layer==1 and L("This replaces the Base assignment and all stance overrides for this control.") or L("This replaces the ChocolateBars assignment on the selected layer.")
         return H.F("Save {1} in WoW Keybindings for the selected shortcut. If both slots are occupied, choose which shortcut to replace. {2}",row.name, effect)
     end
-    return H.F("{1} from {2}. Assigning it clears any existing WoW shortcut on that key and modifier combination.",resultHelp[row.kind or E.mappingType.id], E.mappingTarget.label)
+    return H.F("{1} from {2}. Assigning it clears any existing WoW shortcut on that key and modifier combination.",resultHelp[row.kind or E.mappingType.id] or row.name, E.mappingTarget.label)
 end
 
 local function update()
@@ -111,6 +112,8 @@ local function reload()
     E.catalog=E.mappingType.load()
     table.sort(E.catalog,function(a,b)
         if a.name~=b.name then return a.name<b.name end
+        if a.kind~=b.kind then return (a.kind or "")<(b.kind or "") end
+        if type(a.id)~=type(b.id) then return type(a.id)<type(b.id) end
         if a.id~=b.id then return a.id>b.id end
         return (a.group or "")<(b.group or "")
     end)
@@ -129,7 +132,7 @@ local function selectType(t)
         local stances=target.layer==1 and H.record(target.id).stances
         hint=why or (stances and next(stances) and L("Saves in WoW and replaces Base and its stance overrides.")
             or L("Saves in WoW Keybindings and works with ChocolateBars disabled."))
-    elseif t.id=="collection" then hint=L("Known flyouts, equipment sets, mounts and toys matching Toy Box filters")
+    elseif t.id=="collection" then hint=L("Pets, outfits, mounts, toys, sets and flyouts")
     elseif t.id=="macro" then hint=L("Account and character macros")
     elseif t.id=="item" then hint=L("Items in your backpack and equipped bags")
     else hint=L("Active spells learned by this character") end
@@ -153,14 +156,16 @@ local function assign(row,replace)
     local ok,why,slots
     if t.id=="binding" then
         ok,why,slots=H.assignNative(target.id,target.layer,row.id,replace)
-    elseif t.id=="macro" and not H.macro(row.id) then why=L("This macro was renamed, removed or has a duplicate name.")
+    elseif t.id=="collection" and not H.collectionAction(row.kind,row.id) then
+        why=L("This action cannot be mapped to a ChocolateBars key.")
+    elseif t.id=="macro" and not H.macro(row.id,row.scope) then why=L("This macro was renamed, removed or has a duplicate name.")
     else
         if t.id=="item" then
             local carried=false
             for _,item in ipairs(bagItems()) do if item.id==row.id then carried=true; break end end
             if not carried then why=L("This item is no longer in your bags.") end
         end
-        if not why then ok,why=H.placeAbility(target.id,target.layer,{kind=row.kind or t.id,id=row.id},target.stance) end
+        if not why then ok,why=H.placeAbility(target.id,target.layer,{kind=row.kind or t.id,id=row.id,scope=row.scope},target.stance) end
     end
     if slots then
         E.replaceRow=row; E.replaceTitle:SetText(row.name)
@@ -250,6 +255,7 @@ function H.openMappingPicker(kind)
 end
 
 local events={BAG_UPDATE_DELAYED="item",GET_ITEM_INFO_RECEIVED="item",UPDATE_MACROS="macro",
+    PET_BAR_UPDATE="collection",UNIT_PET="collection",TRANSMOG_OUTFITS_CHANGED="collection",PET_JOURNAL_LIST_UPDATE="collection",
     EQUIPMENT_SETS_CHANGED="collection",SPELL_FLYOUT_UPDATE="collection",TOYS_UPDATED="collection",NEW_TOY_ADDED="collection",NEW_MOUNT_ADDED="collection",
     UPDATE_BINDINGS="binding",SPELLS_CHANGED="spell",UPDATE_SHAPESHIFT_FORMS="spell"}
 function H.refreshMappingPicker(event)

@@ -74,7 +74,7 @@ end
 -- Index only present, fixed-page Blizzard buttons. Reuse an exact spell match
 -- first. Only empty slots can become backing storage for a held spell.
 local slots,bySpell={},{}
-local heldSpells={}
+local heldSpells,linkedSlots={},{}
 function H.nativeSpellID(slot)
     local kind,id,subtype=GetActionInfo(slot)
     if not H.public(kind) or kind~="spell" then return end
@@ -104,6 +104,7 @@ local function collectSlots()
     end
 end
 local function collectHeld(action)
+    if action and action.kind=="slot" then linkedSlots[action.id]=true; return end
     if not action or action.kind~="spell" then return end
     local id=action.id
     if not H.isAssistantSpell(id) and not GetCVarBool("ActionButtonUseKeyHeldSpell") and
@@ -134,7 +135,7 @@ function H.heldSlotOwnership()
 end
 
 function H.prepareNativeSlots(plan,layout,records)
-    wipe(heldSpells)
+    wipe(heldSpells); wipe(linkedSlots)
     for _,b in ipairs(plan) do
         collectHeld(b.action)
         for _,action in pairs(b.stances or {}) do collectHeld(action) end
@@ -158,11 +159,14 @@ function H.prepareNativeSlots(plan,layout,records)
         elseif C_ActionBar.HasAction(slot) then owned[slot]=nil end
     end
     if not needsSlots then return end
+    H.forEachSavedAction(function(action)
+        if action.kind=="slot" then linkedSlots[action.id]=true end
+    end)
     collectSlots()
     if GetCursorInfo() then H.awaitingCursor=true; return end
     for slot,id in pairs(owned) do
         if id then
-            if not exact(slot,id) then owned[slot]=nil
+            if linkedSlots[slot] or not exact(slot,id) then owned[slot]=nil
             elseif not heldSpells[id] and PickupAction then
                 if removeOwnedSlot(slot) then owned[slot]=nil end
                 if GetCursorInfo() then return end
@@ -173,7 +177,7 @@ function H.prepareNativeSlots(plan,layout,records)
         if not bySpell[id] and C_Spell.PickupSpell and PlaceAction then
             for _,entry in ipairs(slots) do
                 local click="CLICK "..slotRoutes[entry.command].name..":LeftButton"
-                if owned[entry.slot]~=false and not C_ActionBar.HasAction(entry.slot) and not GetBindingKey(entry.command) and not GetBindingKey(click) then
+                if not linkedSlots[entry.slot] and owned[entry.slot]~=false and not C_ActionBar.HasAction(entry.slot) and not GetBindingKey(entry.command) and not GetBindingKey(click) then
                     local picked=pcall(C_Spell.PickupSpell,id)
                     local kind,_,_,cursorID=GetCursorInfo()
                     if picked and kind=="spell" and (not cursorID or cursorID==id) and not C_ActionBar.HasAction(entry.slot) then

@@ -35,11 +35,15 @@ end
 local function pickUp(action)
     local kind,id=action.kind,action.id
     if kind=="spell" then C_Spell.PickupSpell(id)
+    elseif kind=="petaction" then H.pickupPetAbility(id)
+    elseif kind=="special" then H.pickupSpecial(id)
     elseif kind=="item" then C_Item.PickupItem(id)
     elseif kind=="macro" then
-        local macro=H.macro(id)
+        local macro=H.macro(id,action.scope)
         if macro then PickupMacro(macro.index) end
     elseif kind=="equipmentset" then C_EquipmentSet.PickupEquipmentSet(id)
+    elseif kind=="battlepet" and C_PetJournal and C_PetJournal.PickupPet then C_PetJournal.PickupPet(id)
+    elseif kind=="outfit" and C_TransmogOutfitInfo and C_TransmogOutfitInfo.PickupOutfit then C_TransmogOutfitInfo.PickupOutfit(id)
     elseif kind=="toy" then C_ToyBox.PickupToyBoxItem(id)
     elseif kind=="mount" then
         for i=1,C_MountJournal.GetNumDisplayedMounts() do
@@ -69,10 +73,10 @@ local function currentSource(from)
         local slot,command=H.linkedCell(from.id,from.layer,from.stance)
         if not slot or slot.id~=from.slot or command~=from.command then return false end
         local current=H.slotAssignment(slot.id)
-        return current and current.kind==from.action.kind and current.id==from.action.id
+        return H.sameMapping(current,from.action)
     end
     local saved=H.cellAction(records[from.id],from.layer,from.stance)
-    return saved==from.savedAction and saved.kind==from.action.kind and H.effectiveSpellAction(saved).id==from.action.id
+    return saved==from.savedAction and H.sameMapping(H.effectiveSpellAction(saved),from.action)
 end
 
 function H.shortcutCursor()
@@ -236,7 +240,8 @@ end
 local function placedActionMatches(action,slot)
     local placed=H.slotAssignment(slot)
     if not placed then return false end
-    if placed.kind==action.kind and placed.id==action.id then return true end
+    if H.sameMapping(placed,action) then return true end
+    if action.kind=="petaction" and placed.kind=="spell" and action.id==placed.id then return true end
     -- Some mount cursors place the summon spell rather than the journal ID.
     return action.kind=="mount" and placed.kind=="spell" and placed.id==select(4,H.collectionInfo("mount",action.id))
 end
@@ -405,7 +410,7 @@ function H.arrangeHint()
     if H.db.arrangeMode=="abilities" then
         return L("Bar positions and sizes are locked. Use WoW Edit Mode to change them.")
     end
-    return L("Drag the title or empty space to move a bar. Drag a gold corner to resize.")
+    return L("Drag empty space to move the group, an attached bar's title to separate it, or a gold corner to resize.")
 end
 
 function H.setArranging(enabled)

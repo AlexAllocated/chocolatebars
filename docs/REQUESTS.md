@@ -2,6 +2,18 @@
 
 Updated December 15, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Action bar compatibility and snapped group movement · version 1.8.0
+
+- [x] Map Pet Journal companions by individual ID and saved transmog outfits by outfit ID. Support direct drops, Collections search, clicks, key presses, swaps, picking back up and active indicators. The player confirmed both drops and activations in Forever.
+- [x] Move a snapped group from any empty space in Arrange, including attached bars and the thumb bar. Retain title separation, key drags, corner resize, snapping and Edit Mode behavior. Updated hints in all shipped locales.
+- [x] Review Blizzard action bar parity on Forever and Retail. Record supported actions, linked-slot limitations and priorities in [the parity audit](ACTION_BAR_PARITY.md). Add equipped-item and crafting quality feedback and improve linked repeat and item-effect feedback.
+- [x] Verified 46 Lua suites, both exported secure template runs, Lua syntax, 690 messages across ten translations and 2,202 files in the private preview package.
+- [ ] Check snapped background dragging, title separation, equipment badges and both directions of collection swaps in game. Verify Retail behavior.
+- [x] Implement the five audit priorities locally. Combat pet spells, orders and autocast coexist with numbered pet shortcuts. Add special collection buttons, live flyout children, scoped macro identities, confirmed live slot links, spellbook hover and new placement marks, status feedback, range events and secure release across page and modifier changes.
+- [x] Cover the expanded behavior with offline tests for pet reordering, missing pets, journal round trips, macro collisions and renames, stale prompts, protection of hidden linked slots, flyout edges, indicators and combat dispatch.
+- [ ] Run the [live checks](TESTING.md#action-bar-compatibility-checks-on-forever-and-retail) for the expanded behavior.
+- [ ] Verify GitHub, CurseForge and all eleven Discord channels for 1.8.0.
+
 ## ChocolateBars 1.7.1 delivery
 
 - [x] Published [1.7.1 on GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.7.1) with the spellbook and snapped keyboard fixes. Verified the release tag, all 2,201 packaged files and the uploaded ZIP checksum.

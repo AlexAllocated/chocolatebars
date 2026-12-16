@@ -92,7 +92,7 @@ for _,c in ipairs({"TOPLEFT","TOPRIGHT","BOTTOMLEFT","BOTTOMRIGHT"}) do
     assert(cursorTexture==r.grip.cursorTexture)
     r.grip.scripts.OnLeave(r.grip); assert(not cursorTexture)
 end
--- The free space behind the buttons moves its own segment exactly like its title.
+-- Empty space moves the whole group, even when grabbed on a child.
 local surface=a.moveSurface
 assert(surface:IsVisible() and surface.mouseEnabled and surface.dragButton=="LeftButton")
 assert(surface:GetFrameLevel()<a.tiles[1].dropTarget:GetFrameLevel() and surface:GetFrameLevel()<a.arrange:GetFrameLevel())
@@ -105,6 +105,29 @@ env.pointerX,env.pointerY=x+65,y+40
 surface.scripts.OnUpdate(surface,.016)
 surface.scripts.OnDragStop(surface)
 near(a.barX,x+65); near(b.barY,y+40); assert(b.dockRoot==a and not a.drag)
+local function moveByBackground(child,root)
+    local area=child.moveSurface
+    local oldX,oldY=root.barX,root.barY
+    local dx,dy=child.barX-oldX,child.barY-oldY
+    env.pointerX,env.pointerY=child.barX,child.barY
+    area.scripts.OnDragStart(area)
+    assert(root.drag and not child.drag and root.drag.surface==area)
+    env.pointerX,env.pointerY=env.pointerX-50,env.pointerY+32
+    env.mods=4
+    area.scripts.OnUpdate(area,.016)
+    assert(child.dockRoot==root)
+    area.scripts.OnDragStop(area)
+    env.mods=0
+    assert(not root.drag and not area.scripts.OnUpdate and not area.dragOwner)
+    H.positionBars()
+    near(root.barX,oldX-50); near(root.barY,oldY+32)
+    near(child.barX-root.barX,dx); near(child.barY-root.barY,dy)
+    assert(child.dockRoot==root)
+end
+moveByBackground(b,a)
+b.moveSurface.scripts.OnDragStart(b.moveSurface); H.setArranging(false)
+assert(not a.drag and not b.moveSurface.scripts.OnUpdate and b.dockRoot==a)
+H.setArranging(true)
 a.tiles[1].dropTarget.scripts.OnDragStart(a.tiles[1].dropTarget)
 assert(not a.drag and not H.editMode.resize)
 H.cancelAbilityDrag()
@@ -127,7 +150,15 @@ assert(extra.moveSurface:IsVisible() and extra.moveSurface.point[1]=="BOTTOMRIGH
 assert(extra.arrangeFrame:IsVisible() and extra.header:IsVisible())
 r=begin(base,"TOPLEFT"); move(r,-.2); finish(r)
 near(thumb.barScale,.8); near(base.barScale,.8)
-assert(H.setThumbMode("detached"))
+H.saveViewPosition(base,580,360)
+moveByBackground(thumb,base)
+assert(H.thumbMode()=="attached")
+-- Only the thumb title peels this bar off in Arrange.
+env.pointerX,env.pointerY=thumb.barX,thumb.barY
+thumb.header.scripts.OnDragStart(thumb.header)
+env.pointerX,env.pointerY=1100,580
+thumb.header.scripts.OnDragStop(thumb.header)
+assert(H.thumbMode()=="detached" and thumb.dockRoot==thumb)
 r=begin(thumb); move(r,.21); finish(r); near(thumb.barScale,1.21); near(base.barScale,.8)
 -- Changing Edit Mode profiles must not commit the old drag to the new one.
 r=begin(base); move(r,.4)

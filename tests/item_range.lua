@@ -44,3 +44,21 @@ C_Item.IsUsableItem=function() return false,true end
 H.refreshRange()
 assert(item.icon.tint[2]==H.ui.paletteFor(item).lowTint[2] and plain.icon.tint[2]==H.ui.paletteFor(plain).lowTint[2])
 print("Passed saved item, toy and item-macro range feedback at login, on target changes and during combat refresh.")
+
+-- Gear and quality follow the displayed item, even through an item macro.
+EQUIPPED="Equipped"
+C_TradeSkillUI={
+    GetItemReagentQualityInfo=function(id) if id==73 then return {iconInventory="Silver"} end end,
+    GetItemCraftedQualityInfo=function(id) if id==71 then return {iconInventory="Gold"} end end,
+}
+C_Item.IsEquippedItem=function(id) return id==71 end
+env.event("PLAYER_EQUIPMENT_CHANGED")
+assert(item.quality:IsShown() and item.quality.tex=="Gold" and macro.quality.tex=="Gold")
+assert(plain.quality.tex=="Silver" and not toy.quality:IsShown())
+assert(item.activeGlow:GetAlpha()==1 and macro.activeGlow:GetAlpha()==1 and plain.activeGlow:GetAlpha()==0)
+assert(H.keyIndicatorText(item):find("Equipped"))
+C_Item.IsEquippedItem=function() return false end
+C_TradeSkillUI=nil
+env.event("PLAYER_EQUIPMENT_CHANGED")
+assert(item.activeGlow:GetAlpha()==0 and not item.quality:IsShown())
+print("Verified crafted and reagent quality, equipment changes and item macros.")

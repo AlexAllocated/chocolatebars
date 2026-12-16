@@ -9,6 +9,7 @@ local allTiles={}
 local countdownFonts={}
 local countdownSetting="countdownForCooldowns"
 local function updateCooldownNumbers()
+    H.refreshFlyouts()
     local hide=CVarCallbackRegistry:GetCVarValueBool(countdownSetting)~=true
     for _,tile in ipairs(allTiles) do tile.cd:SetHideCountdownNumbers(hide); tile.lockout:SetHideCountdownNumbers(hide) end
 end
@@ -80,6 +81,11 @@ function H.makeTile(parent,secure)
     b.depressed=false
     H.watchKeyClicks(b,b)
     H.addCombatFeedback(b,legend)
+    b.actionText=legend:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+    b.actionText:SetFont(STANDARD_TEXT_FONT,9,"OUTLINE")
+    b.actionText:SetWordWrap(false)
+    b.actionText:SetPoint("BOTTOM",b.icon,"BOTTOM",0,1)
+    ui.paint(b.actionText,"SetTextColor","hotkeyInk")
     local maskInks={"unusableTint","lowTint","farTint"}
     for i,mask in ipairs({"unusableMask","lowMask","farMask"}) do
         local t=face:CreateTexture(nil,"ARTWORK",nil,i)
@@ -98,6 +104,13 @@ function H.makeTile(parent,secure)
     local hover=face:CreateTexture(nil,"BORDER",nil,-1)
     hover:SetAllPoints(b); ui.paint(hover,"SetVertexColor","hudInk"); hover:SetAlpha(.8); hover:Hide()
     b.keyRims[6]=hover
+    b.discovery=b.currentSpellBorder:GetParent():CreateTexture(nil,"OVERLAY")
+    b.discovery:SetAllPoints(b); b.discovery:Hide()
+    ui.paint(b.discovery,"SetVertexColor","procInk")
+    b:HookScript("OnEnter",function(self)
+        self.justPlaced=nil
+        if not self.bookMatch then self.discovery:Hide() end
+    end)
     b:HookScript("OnEnter",function() hover:Show() end)
     b:HookScript("OnLeave",function() hover:Hide() end)
     b:HookScript("OnHide",function() hover:Hide() end)
@@ -175,6 +188,12 @@ local function fitActionFace(b)
             local u=math.min(index-1,4)/8 -- Selection, hover and the resting outline share the fifth cell.
             rim:SetTexCoord(u,u+.125,v,v+.5)
         end
+        if b.rimFlavor~=mold then
+            b.discovery:SetTexture(media..mold.."KeyRims"..ext)
+            b.resourceFlash:SetTexture(media..mold.."KeyRims"..ext)
+        end
+        b.resourceFlash:SetTexCoord(0,.125,v,v+.5)
+        b.discovery:SetTexCoord(.125,.25,v,v+.5)
         b.rimFlavor,b.rimPressed=mold,b.depressed
     end
     local shape=b.depressed and H.actionFaces[flavor.."Down"] or H.actionFaces[flavor]
@@ -247,6 +266,7 @@ function H.placeTile(b,deck,k,size,fixedLayer)
     b.cutOffset=(k.cut=="Slope" and .43 or k.cut and .34 or 0)*size
     if b.iconCut~=k.cut then b.iconCut=k.cut; b.iconExtent=nil end
     local markSize=math.min(13,math.max(8,b.keyExtent*.34))
+    b.quality:SetSize(markSize,markSize)
     for _,mark in ipairs(b.feedbackMarks) do mark:SetSize(markSize,markSize) end
     -- Font size is in local keycap units. The native countdown inherits the
     -- view scale through its cooldown frame, including separate layer views.
@@ -465,14 +485,17 @@ local function tooltip(b,owner)
     if dropping then b.rim:SetShown(not protected)
     elseif owner and not b.displayModifier then b.rim:Hide() end
     local subtext=H.keySpellSubtext(b)
-    if b.nativeSlot then GameTooltip:SetAction(b.nativeSlot)
+    if b.nativeSlot and C_ActionBar.HasAction(b.nativeSlot) then GameTooltip:SetAction(b.nativeSlot)
     elseif b.displaySpellID then GameTooltip:SetSpellByID(subtext and b.assignedSpellID or b.displaySpellID)
     elseif b.displayItemID then GameTooltip:SetItemByID(b.displayItemID)
+    elseif a and a.kind=="outfit" and a.id~=0 and GameTooltip.SetOutfit and H.collectionInfo(a.kind,a.id) then
+        GameTooltip:SetOutfit(a.id)
     else
         local mapping=(a and H.actionLabel(a)) or (b.displayMove and b.displayMove[2])
             or (b.displayBinding and GetBindingName(b.displayBinding))
         GameTooltip:SetText(mapping or (dropping and (b.displayModifier or L("Empty"))) or b.key.label)
     end
+    if a and a.kind=="slot" then ui.tooltipLine(H.F("Linked to {1}",H.F("WoW action slot {1}",a.id)),"hudMuted",true) end
     if a and a.kind=="native" and b.displayBinding then ui.tooltipLine(H.F("Linked to {1}",GetBindingName(b.displayBinding)),"hudMuted",true) end
     if a and a.kind=="macro" and (b.displaySpellID or b.displayItemID) then ui.tooltipLine(a.id,"hudMuted") end
     if subtext then
@@ -1603,12 +1626,46 @@ local function makeView()
         return v.layerLabel or L("ChocolateBars settings")
     end,function()
         if H.canArrangeBars() then
-            return L("Drag the anchor bar to move its group. Pull an attached bar away to separate it. Hold Ctrl to align the group to the grid or Alt to move freely.")
+            return L("Drag empty space to move the group. Pull an attached bar away by its title to separate it. Hold Ctrl to follow the grid or Alt to move freely.")
                 .." "..L("Gold guides help you line up bar edges and centers.")
         end
         return H.arrangeHint()
     end)
     return v
+end
+local searchKind,searchID
+local function showDiscovery(b)
+    local match=false
+    if searchID and b.displayAction then
+        if searchKind=="flyout" then match=b.flyoutID==searchID
+        elseif searchKind=="petaction" then match=b.petActionID==searchID
+        elseif searchKind=="spell" then
+            local spell=b.displaySpellID
+            match=spell==searchID or b.assignedSpellID==searchID or b.effectSpellID==searchID
+            if not match and spell then
+                local base=C_Spell.GetBaseSpell(spell)
+                match=H.public(base) and base==searchID
+            end
+        end
+    end
+    b.bookMatch=match
+    if b.justPlaced and (b.justPlaced.action~=b.displayAction or b.justPlaced.layer~=b.displayLayer) then b.justPlaced=nil end
+    b.discovery:SetShown(match or b.justPlaced~=nil)
+end
+function H.findOnBars(kind,id)
+    if not H.public(id) then return end
+    searchKind,searchID=kind,id
+    for _,b in ipairs(allTiles) do if b.widget then showDiscovery(b) end end
+end
+function H.markPlacement(id,layer,stance)
+    local b=H.hudAnchor(id,layer)
+    if not b or not b.displayAction or b.displayLayer~=layer or (stance or 0)~=(b.displayStance or 0) then return end
+    local mark={action=b.displayAction,layer=layer}
+    b.justPlaced=mark
+    showDiscovery(b)
+    C_Timer.After(2,function()
+        if b.justPlaced==mark then b.justPlaced=nil; showDiscovery(b) end
+    end)
 end
 local function paintTile(b,layer,stance,force)
     local id=b.key.id
@@ -1621,6 +1678,7 @@ local function paintTile(b,layer,stance,force)
     end
     if a~=b.displayAction or (force and a) then H.paintAction(b,a) end
     b.displayLayer,b.displayAction,b.displayStance=layer,a,stance
+    showDiscovery(b)
     local mod=H.modKeys[input or ""] or (not input and b.key.role)
     local mask=(b.key.fixedThumb and H.layerNow() or layer)-1
     local on=mod=="SHIFT" and mask%2==1 or mod=="CTRL" and math.floor(mask/2)%2==1 or mod=="ALT" and mask>=4
@@ -1726,7 +1784,7 @@ function H.refreshHUD(force)
             for i=1,#v.layout.keys do
                 local b=v.tiles[i]
                 if force or b.displayLayer~=layer or b.displayStance~=stance or v.isThumb and H.modKeys[H.live.inputs[b.key.id]] then paintTile(b,layer,stance,force) end
-                if b.nativeSlot or b.displaySpellID or b.displayItemID then rangeTiles[#rangeTiles+1]=b end
+                if b.nativeSlot or b.displaySpellID or b.displayItemID or b.petActionID then rangeTiles[#rangeTiles+1]=b end
             end
         end
     end
@@ -1904,8 +1962,13 @@ function H.layoutHUD(layout,settings)
     H.refreshDropTargets(true)
 end
 
-function H.refreshRange()
-    for _,tile in ipairs(rangeTiles) do H.updateUsability(tile) end
+function H.refreshRange(slot,combat,inRange,checksRange)
+    for _,tile in ipairs(rangeTiles) do
+        if not slot or tile.nativeSlot==slot then
+            if combat then tile.combatFar=H.public(checksRange) and checksRange and H.public(inRange) and inRange==false end
+            H.updateUsability(tile)
+        end
+    end
     H.refreshKeyTooltip(true)
 end
 

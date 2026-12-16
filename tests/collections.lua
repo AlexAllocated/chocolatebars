@@ -132,3 +132,20 @@ assert(g.displaySpellID==800); g.scripts.OnEnter(g); assert(GameTooltip.tooltipS
 env.mods=1; env.event("MODIFIER_STATE_CHANGED")
 assert(g.displayItemID==71 and not g.displaySpellID and GameTooltip.tooltipItem==71)
 print("Passed collection picker, secure keyboard flyouts and dismissal, owned toys/mounts, set ID zero, cursor dispatch and conditional macro icon/tooltip refresh.")
+
+-- Screen-edge placement uses restricted frame handles even during combat.
+env.combat=false
+anchor.GetRect=function() return 50,UIParent:GetHeight()-40,32,32 end
+H.closeFlyouts()
+launch:flyoutPre("LeftButton",false)
+assert(panel.point[1]=="TOPLEFT" and panel.point[3]=="BOTTOMLEFT")
+assert(child.cd.duration and child.recharge.duration and child.icon.tex)
+C_Spell.PickupSpell=function(id) env.cursor={"spell",0,0,id} end
+env.combat=true; child.scripts.OnDragStart(child); assert(not env.cursor and panel:IsShown())
+env.combat=false; child.scripts.OnDragStart(child)
+assert(env.cursor[4]==42 and not panel:IsShown())
+ClearCursor()
+anchor.GetRect=function() return 50,5,32,32 end
+launch:flyoutPre("LeftButton",false)
+assert(panel.point[1]=="BOTTOMLEFT" and panel.point[3]=="TOPLEFT")
+print("Verified flyout child pickup, combat-safe dragging, cooldowns and both screen edges.")

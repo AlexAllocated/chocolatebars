@@ -126,8 +126,13 @@ env.combat=false
 castingHeld=true
 assert(H.assignAbility("G",1,{kind="spell",id=88}))
 assert(H.heldUnavailable(88) and env.slots[169]==sentinel and env.slots[170].id==42)
-env.cursor={"item",99}
+-- A linked slot is intentionally available to its owner even when empty.
+assert(H.assignAbility("J",1,{kind="slot",id=169}))
 env.slots[169]=nil; env.event("ACTIONBAR_SLOT_CHANGED",169)
+assert(not env.slots[169] and H.heldUnavailable(88))
+env.cursor={"item",99}
+assert(H.put("J",1,nil)); assert(H.apply())
+env.event("ACTIONBAR_SLOT_CHANGED",169)
 assert(env.cursor[2]==99 and env.slots[169]==nil and H.awaitingCursor)
 ClearCursor(); env.event("CURSOR_CHANGED")
 assert(env.slots[169].id==88 and H.nativeSpellSlot(88)==169)

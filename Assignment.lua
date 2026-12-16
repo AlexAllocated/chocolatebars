@@ -14,6 +14,7 @@ function H.sameCursorPayload(a,b)
 end
 function H.watchPickups()
     if not hooksecurefunc or type(PickupAction) ~= "function" then return end
+    H.watchJournalPickups(); H.watchPetPickups()
     -- Track only the current user-initiated pickup. No binding or bar enumeration.
     hooksecurefunc("PickupAction", function(slot, copy)
         pickup=nil
@@ -25,30 +26,43 @@ function H.watchPickups()
 end
 function H.cursorChanged()
     local cursor=H.cursorPayload()
+    H.petCursorChanged(cursor); H.journalCursorAction(cursor)
     H.abilityCursorChanged(cursor)
     if pickup and not H.sameCursorPayload(pickup.cursor,cursor) then pickup=nil end
     H.refreshDropTargets()
     if H.arranging then H.refreshKeyTooltip() end
 end
 local function macro(id)
-    local name=type(id)=="string" and id or (positive(id) and GetMacroInfo(id))
-    if name and H.macro(name) then return {kind="macro",id=name} end
+    local m=positive(id) and H.macroAt(id) or type(id)=="string" and H.macro(id)
+    if m then return {kind="macro",id=type(id)=="string" and id or m.name,scope=m.scope} end
     return nil,L("Give the macro a unique name before assigning it.")
 end
 function H.slotAssignment(slot)
     if not positive(slot) or not GetActionInfo then return end
-    local ok,kind,id=pcall(GetActionInfo,slot)
+    local ok,kind,id,subtype=pcall(GetActionInfo,slot)
     if not ok or not H.public(kind) or not H.public(id) then return end
     if kind=="macro" then
         local text=C_ActionBar and C_ActionBar.GetActionText and C_ActionBar.GetActionText(slot)
-        return macro(H.public(text) and text or id)
+        -- A resolved macro can report its spell or item ID in place of the index.
+        if not H.public(text) or not H.public(subtype) then return end
+        local m=positive(id) and H.macroAt(id)
+        if m and (not subtype or subtype=="macro") and (not text or text=="" or text==m.name) then return macro(id) end
+        return macro(text)
     end
+    if kind=="spell" and H.public(subtype) and subtype=="pet" then kind="petaction" end
     if kind=="spell" then id=H.nativeSpellID(slot) end
+    local special=H.specialAssignment(kind,id)
+    if special then return special end
+    if kind=="summonpet" then kind="battlepet" end
+    if kind=="summonmount" then kind="mount" end
     local collection=H.collectionAction(kind,id)
     if collection then return collection end
     if (kind=="spell" or kind=="item") and positive(id) then return {kind=kind,id=id} end
 end
 local function cursorAction(cursor)
+    local known=H.journalCursorAction(cursor) or H.petCursorAction(cursor) or (cursor.kind~="spell" and H.specialAssignment(cursor.kind,cursor.id))
+    if known then return known end
+    if cursor.kind=="petaction" or (cursor.kind=="spell" and (cursor.book=="pet" or cursor.book==Enum.SpellBookSpellBank.Pet)) then return end
     local collection=H.collectionAction(cursor.kind,cursor.id)
     if collection then return collection end
     -- An action cursor identifies a slot, which may now hold a different
@@ -64,7 +78,7 @@ local function cursorAction(cursor)
             if ok and info and info.itemType==Enum.SpellBookItemType.Flyout then return H.collectionAction("flyout",info.actionID) end
             id=ok and info and info.spellID
         end
-        if positive(id) then return {kind="spell",id=id} end
+        if positive(id) then return H.specialAssignment("spell",id) or {kind="spell",id=id} end
     end
 end
 
@@ -306,6 +320,7 @@ function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance)
     local cells={{to,toLayer,new=true}}
     if kind~="copy" then cells[#cells+1]={from,fromLayer} end
     local ok,why=H.commitAssignments(cells,function() return H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked) end)
+    if ok then H.markPlacement(to,toLayer,toStance) end
     if ok and previous then return carryReplacement(to,toLayer,toStance,previous) end
     if ok and shortcut then return carryShortcut(to,toLayer,toStance,shortcut) end
     return ok,why
@@ -453,9 +468,10 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
         end
         pickup=nil
     end
+    H.markPlacement(control,layer,stance)
     if shortcut then return carryShortcut(control,layer,stance,shortcut) end
     local oldAction,newAction=H.effectiveSpellAction(previous),H.effectiveSpellAction(action)
-    if oldAction and (carryingReplacement or oldAction.kind~=newAction.kind or oldAction.id~=newAction.id) then
+    if oldAction and (carryingReplacement or not H.sameMapping(oldAction,newAction)) then
         return carryReplacement(control,layer,stance,previous)
     end
     local input=H.live and H.live.inputs[control]
@@ -463,6 +479,46 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
         return true,H.F("{1} assigned to {2}{3}{4}.",H.actionLabel(action), H.layers[layer].prefix:upper(), input, (stance~=0 and (H.F(" in {1}",H.stanceNames[stance])) or ""))
     end
     return true,H.actionLabel(action).." / "..layout.byID[control].label.." / "..H.layerName(layer,stance)
+end
+
+-- Unknown actions stay on the user's original Blizzard button. A fixed
+-- slot link is only created after confirmation, never by probing the cursor.
+local function offerLink(slot,control,layer,stance)
+    local reason=L("This action cannot be mapped. It is back on the Blizzard bar.")
+    if not StaticPopupDialogs or not StaticPopup_Show or not C_ActionBar.HasAction(slot) then return nil,reason end
+    local kind,id=GetActionInfo(slot)
+    if not H.public(kind) or not H.public(id) or not kind then return nil,reason end
+    local layout,_,records=H.current()
+    local previous=H.cellAction(records[control],layer,stance)
+    local key=H.nativeMappingInput(control,layer)
+    local chord=H.layers[layer].prefix:upper()..(key or layout.byID[control].label)
+    local set=GetCurrentBindingSet()
+    local _,binding,context=H.nativeShortcut(key,layer)
+    local dialog="CHOCOLATEBARS_LINK_SLOT"
+    if not StaticPopupDialogs[dialog] then
+        StaticPopupDialogs[dialog]={
+            text="%s",button1=ACCEPT,button2=CANCEL,timeout=0,whileDead=true,hideOnEscape=true,
+            OnAccept=function(_,accept) accept() end,
+        }
+    end
+    local function accept()
+        local current,_,saved=H.current()
+        local newKind,newID=GetActionInfo(slot)
+        local _,newBinding,newContext=H.nativeShortcut(key,layer)
+        if InCombatLockdown() or current~=layout or saved~=records or not H.db.enabled
+            or not H.public(newKind) or not H.public(newID) or newKind~=kind or newID~=id
+            or H.cellAction(saved[control],layer,stance)~=previous
+            or H.nativeMappingInput(control,layer)~=key or GetCurrentBindingSet()~=set
+            or newBinding~=binding or newContext~=context then
+            H.feedback(L("The Blizzard source slot changed. Choose another destination."),false)
+            return
+        end
+        local ok,why=H.placeAbility(control,layer,{kind="slot",id=slot},stance)
+        H.feedback(why,ok)
+    end
+    local prompt=H.F("Link {1} to WoW slot {2}? This replaces the key mapping. The action stays on the Blizzard bar and the key follows that slot.",chord,slot)
+    if StaticPopup_Show(dialog,prompt,nil,accept) then return true,H.F("WoW action slot {1}",slot) end
+    return nil,reason
 end
 
 -- The secure cast button is never used as a click-to-place target while carrying an action.
@@ -488,26 +544,31 @@ function H.receiveCursor(control,layer,stance)
         return H.placeAbility(control,layer,carried,stance,true)
     end
     local action,reason=cursorAction(cursor)
-    local supported=cursor.kind=="action" or cursor.kind=="spell" or cursor.kind=="item" or cursor.kind=="macro" or H.collectionTypes[cursor.kind]
     if source and not source.copy then
         if C_ActionBar.HasAction(source.slot) then
             return nil,L("The Blizzard source slot changed. Choose another destination.")
         end
-        if not supported then return nil,L("This action cannot be mapped to a ChocolateBars key.") end
         if not action then
             -- Some clients report just the emptied slot number. Temporarily
             -- return its payload to that exact slot to read its real identity.
             PlaceAction(source.slot)
             if GetCursorInfo() then return nil,L("Could not confirm the Blizzard source slot.") end
             action=H.slotAssignment(source.slot)
-            if not action then return nil,L("This action cannot be mapped. It is back on the Blizzard bar.") end
+            if not action then
+                pickup=nil
+                return offerLink(source.slot,control,layer,stance)
+            end
             PickupAction(source.slot)
             if C_ActionBar.HasAction(source.slot) or not GetCursorInfo() then
                 return nil,L("WoW could not pick the action back up.")
             end
         end
-    elseif not action and source and supported then
+    elseif not action and source then
         action=H.slotAssignment(source.slot)
+        if not action and StaticPopup_Show and C_ActionBar.HasAction(source.slot) then
+            ClearCursor(); pickup=nil
+            return offerLink(source.slot,control,layer,stance)
+        end
     end
     if not action then return nil,reason or L("This action cannot be mapped to a ChocolateBars key.") end
     local held=H.cursorPayload()

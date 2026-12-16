@@ -451,6 +451,14 @@ local function clickSlot(slot)
     assert(#edges==1 and edges[1][2]==slot,"wrong mirrored slot "..slot)
 end
 clickSlot(1)
+-- The same physical button can change pages while a player is holding it.
+main:SetAttribute("pressAndHoldAction",true)
+env.combat=true; wipe(edges)
+env.dispatch(key,"LeftButton",true,true,false)
+livePage=11; env.event("ACTIONBAR_PAGE_CHANGED")
+env.dispatch(key,"LeftButton",false,true,false)
+assert(#edges==2 and edges[1][2]==1 and edges[2][1]=="up" and edges[2][2]==1)
+env.combat=false; main:SetAttribute("pressAndHoldAction",false)
 env.combat=true; livePage=11; env.event("ACTIONBAR_PAGE_CHANGED"); clickSlot(121)
 assert(key.nativeSlot==121 and edges[1][4]=="mouseover")
 override:Show(); env.event("UPDATE_OVERRIDE_ACTIONBAR"); clickSlot(181); assert(key.nativeSlot==181)
@@ -509,4 +517,71 @@ do
     end
     env.combat=false
     print("Verified combat shortcut dispatch through the exported secure action handler.")
+end
+
+-- Use the client's own outfit handler and macro dispatch, with a different
+-- action on each modifier. Index zero is valid and differs from clearing.
+do
+    local calls={}
+    C_Macro={RunMacroText=function(text) calls[#calls+1]=text end}
+    C_PetJournal={}
+    Constants={TransmogOutfitDataConsts={CLEAR_TRANSMOG_OUTFIT_MANUAL_SPELL_ID=17}}
+    C_TransmogOutfitInfo={
+        GetOutfitInfo=function(id) return {name="Test",playerFacingOutfitIndex=id==32 and 0 or 4} end,
+        ClearOutfit=function() calls[#calls+1]="clear" end,
+        ChangeToOutfit=function(index,toggle) assert(toggle); calls[#calls+1]="toggle "..index end,
+    }
+    local pet="BattlePet-0-0000000A1234"
+    local button=CreateFrame("Button",nil,UIParent,"SecureActionButtonTemplate")
+    H.initSecureButton(button)
+    H.setAction(button,"",{kind="macro",id="Buff"})
+    H.setAction(button,"",{kind="battlepet",id=pet})
+    H.setAction(button,"shift-",{kind="outfit",id=0})
+    H.setAction(button,"shift-",{kind="outfit",id=87})
+    H.setAction(button,"ctrl-",{kind="outfit",id=0})
+    H.setAction(button,"alt-",{kind="outfit",id=32})
+    for _,edge in ipairs({true,false}) do
+        keydown=edge
+        for _,keyboard in ipairs({true,false}) do
+            wipe(calls)
+            for _,mods in ipairs({0,1,2,4}) do env.mods=mods; click(button,keyboard) end
+            assert(table.concat(calls,",")=="/summonpet "..pet..",toggle 4,clear,toggle 0",table.concat(calls,","))
+        end
+    end
+    print("Verified pet and outfit clicks and keypresses through the exported secure action handler.")
+end
+
+-- A page/modifier transition after an empowered press must release the same action.
+do
+    env.mods=0; env.temporary=false; env.combat=false
+    keydown=false
+    C_Spell.IsPressHoldReleaseSpell=function(id) return id==42 end
+    local button=CreateFrame("Button",nil,UIParent,"SecureActionButtonTemplate")
+    H.initSecureButton(button)
+    button.GetID=function() return 0 end
+    button.CalculateAction=SecureActionButtonMixin.CalculateAction
+    env.slots[170]={kind="spell",id=42}
+    H.setAction(button,"",{kind="slot",id=170})
+    H.setAction(button,"shift-",{kind="slot",id=121})
+    wipe(edges)
+    env.combat=true
+    env.dispatch(button,"LeftButton",true,true,false)
+    env.mods=1
+    env.dispatch(button,"LeftButton",false,true,false)
+    assert(#edges==2 and edges[1][1]=="down" and edges[2][1]=="up" and edges[1][2]==170 and edges[2][2]==170)
+    env.mods=0; env.combat=false
+    local calls={}
+    C_Macro={RunMacroText=function(text) calls[#calls+1]=text end}
+    H.setAction(button,"",{kind="petaction",id=501})
+    H.setAction(button,"shift-",{kind="petaction",id="PET_FOLLOW"})
+    for _,edge in ipairs({true,false}) do
+        keydown=edge; wipe(calls)
+        env.combat=true; env.mods=0
+        for _,down in ipairs({true,false}) do env.dispatch(button,"MiddleButton",down,false,true) end
+        env.mods=1
+        for _,down in ipairs({true,false}) do env.dispatch(button,"LeftButton",down,false,true) end
+        assert(#calls==2 and calls[1]=="/petautocasttoggle "..C_Spell.GetSpellName(501) and calls[2]=="/petfollow",table.concat(calls,","))
+        env.combat=false
+    end
+    print("Verified empowered release after layer change, middle-click autocast and combat orders.")
 end

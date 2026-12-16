@@ -362,7 +362,9 @@ issecretvalue=function(v) return rawequal(v,secret) end
 -- Execute the addon's secure pre-click body with simulated macro conditions.
 function SecureHandlerWrapScript(button,script,header,body,after)
     assert(not env.combat and script=="OnClick" and not button.securePreClick)
-    local scope={control=header,GetActionBarPage=function() return C_ActionBar.GetActionBarPage() end,SecureCmdOptionParse=function(rule)
+    local scope={control=header,GetActionInfo=GetActionInfo,
+        IsPressHoldReleaseSpell=function(id) return C_Spell.IsPressHoldReleaseSpell and C_Spell.IsPressHoldReleaseSpell(id) end,
+        GetActionBarPage=function() return C_ActionBar.GetActionBarPage() end,SecureCmdOptionParse=function(rule)
         if rule:find("vehicleui",1,true) then return env.temporary and "yes" end
         for condition,name in rule:gmatch("%[([^%]]+)%]%s*(%w+)") do
             local slot=tonumber(condition:match("form:(%d+)"))

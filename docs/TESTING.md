@@ -6,6 +6,15 @@ From the Ubuntu checkout run the Lua suites listed in the README, parse each run
 
 A second offline check runs ChocolateBars buttons through Blizzard's exported secure action dispatch. Run `lua5.1 tests/template.lua /path/to/SecureTemplates.lua` with the Forever or Retail export. Pass the matching Blizzard_ActionBar/Shared/StanceBar.lua as a second argument to exercise Blizzard’s stance click handler. Native casts and the frame API are simulated. The check covers both click edges, mouse and keyboard routes, empty combinations, named macros, items, self/focus modifiers and inactive bar clicks.
 
+## Action bar compatibility checks on Forever and Retail
+
+1. On a character with a combat pet, assign Follow, an autocast spell, and a numbered pet shortcut on separate keys. Move the pet spell to a different pet slot. Confirm its original key still casts it and the numbered shortcut follows the new contents. Switch pets, dismiss and resummon. Check range, active state, cooldowns and the unavailable state. Test middle-click on the spell in and out of combat. Right-click should still edit.
+2. Drag a random pet, random favorite mount and flight style button where available. Move each to an ordinary Blizzard bar and back. Compare the pet action with and without favorites. Check a locked outfit and Show Equipped Gear. Try a pet battle and Party Sync.
+3. Open a multi-row flyout near the top, bottom and sides of the screen. Click a child in combat, then drag a child outside combat. Change cooldown numbers and check the selected spell’s cooldown, charges, target range and current border.
+4. Put two same-named macros on different WoW tabs with different icons. Assign both, swap their keys, rename one, then reload. Try a same-tab duplicate and verify no ambiguous name executes. Check a conditional target, an inventory slot and a cast sequence.
+5. Test a Blizzard action without an independent identity. Cancel the proposed link, then accept. Verify the original slot stays intact. Replace and clear its contents, change devices and switch talent loadouts. No other spell should use that cleared slot for held casting. Repeat with an outdated confirmation and during a combat transition.
+6. Hover a spell, a pet spell and a flyout in the spellbook. Check visible key outlines, hidden-layer placement and the temporary highlight on a new drop. Compare a held spell on a modifier change, a vehicle page change, mouseover, self and focus cast. Check the resource flash and game-mode overlays on a client that enables them. Inspect the Lua error log for blocked actions.
+
 ## Verify the 0.2 interaction changes
 
 1. Reload Forever. Open **Settings → AddOns → ChocolateBars** directly from Blizzard's settings sidebar. Select a left-hand key, then a full keyboard key. The inspector should reflow and remain inside Settings.
@@ -115,6 +124,15 @@ Assign Bear Form once. Press the bound key to enter the form and verify the acti
 
 Record each live result as passed, failed or untested. The 0.2 drop, Settings and Edit Mode paths have offline integration coverage. A live playtest is still required for client input, taint and hardware behavior.
 
+
+## Collection actions and snapped groups
+
+Run the journal, collection, item range, linked slot, snapping and Arrange resize Lua tests. Use the exported secure-template test to verify the outfit toggle, equipped-gear action and companion command on both click edges.
+
+1. Outside combat, drop a companion from the Pet Journal and a saved transmog outfit on two empty keys. Try keyboard and mouse, including a modifier layer. Verify the check moves on a summon or outfit change. Rename a pet and verify its key still summons that exact pet.
+2. Swap a pet and outfit, then place the displaced action on a third key. Move each to a Blizzard slot and back. Check that a rejected drop preserves the source. Map Show Equipped Gear and test it with an outfit active. Reload and verify the assignments.
+3. Equip a trinket, then remove it. Check its equipped mark on a mapped item and on a linked slot. Try a quality-ranked consumable and check the top left badge. Confirm no badge is left after replacing it with a spell.
+4. Unlock Arrange. Drag empty space on a middle or end bar, then on an attached Tartarus thumb bar. The entire group should follow without a break sound. Pull an attached title away to separate it. Verify Ctrl, Alt, corners, keys, automatic lock and Abilities only. Repeat with titles normally hidden. Check that a reload restores each join.
 
 ## Combat action parity
 

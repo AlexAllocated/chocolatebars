@@ -280,6 +280,20 @@ function H.current()
     local bank=layout.bank or layout.family
     return layout,H.db.inputs[bank],tableAt(H.scopedAssignments or H.char.assignments,bank)
 end
+-- Some changes concern the saved action even when its device, modifier,
+-- form or talent loadout is not displayed by the current HUD.
+function H.forEachSavedAction(visit)
+    local function bankActions(banks)
+        for _,records in pairs(banks or {}) do
+            for _,record in pairs(records) do
+                for n=1,#H.layers do if record[n] then visit(record[n]) end end
+                for _,action in pairs(record.stances or {}) do if action then visit(action) end end
+            end
+        end
+    end
+    bankActions(H.char.assignments)
+    for _,banks in pairs(H.char.scopes or {}) do bankActions(banks) end
+end
 function H.mappingPage(id,layer,stance)
     local key=H.layouts[H.db.layout].byID[id]
     if key and key.fixedThumb then return 1,0 end

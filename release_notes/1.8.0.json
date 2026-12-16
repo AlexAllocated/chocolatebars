@@ -1,0 +1,244 @@
+{
+  "enUS": {
+    "version": "1.8.0",
+    "welcome": "Give your favorite companion a key, switch outfits with a click or move a whole row of snapped bars at once.",
+    "sections": [
+      {
+        "title": "Pets and collections",
+        "items": [
+          "Drag a companion from the Pet Journal or a saved transmog outfit onto a key. **Collections** also includes random pets, favorite mounts and the flight style switch where available.",
+          "Map a combat pet spell or command by dragging it onto a key. The key keeps its assignment when you rearrange the pet bar. Middle-click a spell marked **A** to toggle autocast."
+        ]
+      },
+      {
+        "title": "Moving and using actions",
+        "items": [
+          "Unlock **Arrange** and drag empty space to move a snapped group. Drag an attached bar by its title to separate it.",
+          "Hover a spell in your spellbook to light up its keys. Flyouts now show cooldowns and charges. Outside combat, drag a spell out of a flyout onto its own key.",
+          "Account and character macros can share a name. If an action needs to stay on a Blizzard bar, you can link a key to its slot and use whatever you put there.",
+          "Keys now show equipped items, crafting quality and locked outfits. Releasing an empowered spell after switching layers or pages releases the original action."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.8.0",
+    "welcome": "Rufe dein Lieblingshaustier per Tastendruck, wechsle dein Outfit mit einem Klick oder verschiebe mehrere verbundene Leisten zusammen.",
+    "sections": [
+      {
+        "title": "Begleiter und Sammlungen",
+        "items": [
+          "Ziehe ein Haustier aus dem Wildtierführer oder ein gespeichertes Transmogrifikationsoutfit auf eine Taste. Unter **Sammlungen** findest du je nach Verfügbarkeit auch zufällige Haustiere, favorisierte Reittiere und den Wechsel des Flugstils.",
+          "Ziehe eine Fähigkeit oder einen Befehl deines Kampfbegleiters auf eine Taste. Die Belegung bleibt erhalten, wenn du die Begleiterleiste umsortierst. Ein Mittelklick auf einen Zauber mit **A** schaltet das automatische Wirken um."
+        ]
+      },
+      {
+        "title": "Aktionen verschieben und nutzen",
+        "items": [
+          "Öffne das Schloss bei **Fähigkeiten anordnen** und ziehe an einer freien Stelle, um die ganze Leistengruppe zu verschieben. Ziehe eine angedockte Leiste am Titel, um sie zu lösen.",
+          "Fahre im Zauberbuch über einen Zauber, um seine Tasten hervorzuheben. Die Zauberauswahl zeigt jetzt Abklingzeiten und Aufladungen. Außerhalb des Kampfes kannst du einzelne Zauber auf eigene Tasten ziehen.",
+          "Account- und Charaktermakros dürfen gleich heißen. Muss eine Aktion auf einer Blizzard-Leiste bleiben, kannst du eine Taste mit dem Platz verknüpfen. Die Taste nutzt dann die dort abgelegte Aktion.",
+          "Tasten zeigen angelegte Gegenstände, Herstellungsqualität und gesperrte Outfits an. Beim Loslassen eines ermächtigten Zaubers wird auch nach einem Ebenen- oder Seitenwechsel die ursprüngliche Aktion ausgelöst."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.8.0",
+    "welcome": "Invoquez votre mascotte préférée avec une touche, changez de tenue en un clic ou déplacez plusieurs barres attachées en un seul geste.",
+    "sections": [
+      {
+        "title": "Familiers et collections",
+        "items": [
+          "Glissez une mascotte du codex ou une tenue de transmogrification enregistrée sur une touche. Selon votre version du jeu, les **Collections** proposent aussi une mascotte aléatoire, vos montures favorites et le changement de style de vol.",
+          "Glissez un sort ou un ordre de votre familier sur une touche. Si vous réorganisez sa barre, la touche garde sa fonction. Un clic central sur un sort marqué **A** active ou désactive l’incantation automatique."
+        ]
+      },
+      {
+        "title": "Déplacer et utiliser les actions",
+        "items": [
+          "Ouvrez le cadenas **Organiser les techniques** et faites glisser un espace vide pour déplacer tout le groupe. Tirez une barre par son titre pour la détacher.",
+          "Survolez un sort du grimoire pour éclairer les touches correspondantes. Les palettes de sorts affichent les temps de recharge et les charges. Hors combat, glissez un sort de la palette sur sa propre touche.",
+          "Une macro de compte et une macro de personnage peuvent porter le même nom. Si une action doit rester sur une barre Blizzard, liez une touche à son emplacement. La touche utilisera l’action qui s’y trouve.",
+          "Les touches indiquent les objets équipés, la qualité de fabrication et les tenues verrouillées. Si vous changez de page ou de couche pendant la charge d’un sort renforcé, relâcher la touche déclenche bien le sort initial."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.8.0",
+    "welcome": "Invoca a tu mascota favorita con una tecla, cambia de atuendo con un clic o mueve varias barras unidas de una sola vez.",
+    "sections": [
+      {
+        "title": "Mascotas y colecciones",
+        "items": [
+          "Arrastra una mascota del diario de mascotas o un atuendo de transfiguración guardado a una tecla. En **Colecciones** también encontrarás mascotas aleatorias, monturas favoritas y el cambio de estilo de vuelo cuando estén disponibles.",
+          "Arrastra un hechizo o una orden de tu mascota de combate a una tecla. La asignación se mantiene aunque reorganices la barra de mascota. Haz clic con el botón central en un hechizo marcado con **A** para alternar el lanzamiento automático."
+        ]
+      },
+      {
+        "title": "Mover y usar acciones",
+        "items": [
+          "Abre el candado de **Organizar facultades** y arrastra un espacio vacío para mover todo el grupo. Arrastra una barra unida por el título para separarla.",
+          "Pasa el cursor por un hechizo del libro para iluminar sus teclas. Los menús de hechizos muestran las reutilizaciones y las cargas. Fuera de combate puedes arrastrar un hechizo del menú a su propia tecla.",
+          "Las macros de cuenta y de personaje pueden tener el mismo nombre. Si una acción debe quedarse en una barra de Blizzard, vincula la tecla a esa casilla para usar la acción que coloques allí.",
+          "Las teclas indican los objetos equipados, la calidad de fabricación y los atuendos bloqueados. Si cambias de capa o página mientras cargas un hechizo potenciado, al soltar la tecla se lanza el hechizo original."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.8.0",
+    "welcome": "Invoca a tu mascota favorita con una tecla, cambia de atuendo con un clic o mueve varias barras unidas de una sola vez.",
+    "sections": [
+      {
+        "title": "Mascotas y colecciones",
+        "items": [
+          "Arrastra una mascota del diario de mascotas o un atuendo de transfiguración guardado a una tecla. En **Colecciones** también encontrarás mascotas aleatorias, monturas favoritas y el cambio de estilo de vuelo cuando estén disponibles.",
+          "Arrastra un hechizo o una orden de tu mascota de combate a una tecla. La asignación se mantiene aunque reorganices la barra de mascota. Haz clic con el botón central en un hechizo marcado con **A** para alternar el lanzamiento automático."
+        ]
+      },
+      {
+        "title": "Mover y usar acciones",
+        "items": [
+          "Abre el candado de **Organizar facultades** y arrastra un espacio vacío para mover todo el grupo. Arrastra una barra unida por el título para separarla.",
+          "Coloca el cursor sobre un hechizo del libro para iluminar sus teclas. Los menús de hechizos muestran los tiempos de reutilización y las cargas. Fuera de combate puedes arrastrar un hechizo del menú a su propia tecla.",
+          "Las macros de cuenta y de personaje pueden tener el mismo nombre. Si una acción debe quedarse en una barra de Blizzard, vincula la tecla a esa casilla para usar la acción que coloques allí.",
+          "Las teclas indican los objetos equipados, la calidad de fabricación y los atuendos bloqueados. Si cambias de capa o página mientras cargas un hechizo potenciado, al soltar la tecla se lanza el hechizo original."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.8.0",
+    "welcome": "Invoque sua mascote favorita com uma tecla, troque de traje com um clique ou mova várias barras encaixadas de uma vez.",
+    "sections": [
+      {
+        "title": "Ajudantes e coleções",
+        "items": [
+          "Arraste uma mascote do guia ou um traje de transmogrificação salvo para uma tecla. Nas coleções, você também encontra mascotes aleatórias, montarias favoritas e a troca de estilo de voo quando disponíveis.",
+          "Arraste um feitiço ou comando do seu ajudante para uma tecla. A atribuição continua a mesma quando você reorganiza a barra do ajudante. Clique com o botão do meio em um feitiço marcado com **A** para alternar o lançamento automático."
+        ]
+      },
+      {
+        "title": "Mover e usar ações",
+        "items": [
+          "Abra o cadeado de **Organizar habilidades** e arraste um espaço vazio para mover o grupo todo. Arraste uma barra encaixada pelo título para separá-la.",
+          "Passe o cursor sobre um feitiço no grimório para iluminar as teclas correspondentes. Os menus de feitiços mostram recargas e cargas. Fora de combate, arraste um feitiço do menu para uma tecla própria.",
+          "Macros de conta e de personagem podem ter o mesmo nome. Se uma ação precisar ficar na barra da Blizzard, vincule uma tecla ao espaço para usar a ação que você colocar ali.",
+          "As teclas indicam itens equipados, qualidade de criação e trajes bloqueados. Se você mudar de camada ou página enquanto carrega um feitiço potencializado, soltar a tecla libera o feitiço original."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.8.0",
+    "welcome": "Призывайте любимого спутника одной клавишей, меняйте наряд одним щелчком и перемещайте сцепленные панели вместе.",
+    "sections": [
+      {
+        "title": "Питомцы и коллекции",
+        "items": [
+          "Перетащите на клавишу спутника из журнала питомцев или сохранённый наряд для трансмогрификации. В разделе **Коллекции** также доступны случайные питомцы, избранные средства передвижения и смена стиля полёта, если игра их поддерживает.",
+          "Перетащите на клавишу заклинание или команду боевого питомца. Назначение сохранится, даже если переставить кнопки на панели питомца. Щелчок средней кнопкой мыши по заклинанию с меткой **A** переключает автоприменение."
+        ]
+      },
+      {
+        "title": "Перемещение панелей и действия",
+        "items": [
+          "Откройте замок **Расставить способности** и потяните за пустое место, чтобы переместить всю группу. Потяните за заголовок присоединённой панели, чтобы отделить её.",
+          "Наведите указатель на заклинание в книге, чтобы подсветить его клавиши. В меню заклинаний видны заряды и время восстановления. Вне боя можно перетащить заклинание из меню на отдельную клавишу.",
+          "Макросы учётной записи и персонажа могут называться одинаково. Если действие должно оставаться на панели Blizzard, свяжите клавишу с этой ячейкой. Клавиша будет использовать действие из неё.",
+          "На клавишах видны надетые предметы, качество изготовления и заблокированные наряды. Если сменить слой или страницу во время подготовки усиленного заклинания, при отпускании клавиши сработает исходное заклинание."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.8.0",
+    "welcome": "Evoca la tua mascotte preferita con un tasto, cambia completo con un clic o sposta insieme tutte le barre agganciate.",
+    "sections": [
+      {
+        "title": "Famigli e collezioni",
+        "items": [
+          "Trascina su un tasto una mascotte dal diario o un completo di trasmogrificazione salvato. In **Collezioni** trovi anche mascotte casuali, cavalcature preferite e il cambio dello stile di volo, se disponibili.",
+          "Trascina su un tasto un incantesimo o un comando del famiglio. Il tasto mantiene la sua funzione anche se riordini la barra del famiglio. Fai clic con il pulsante centrale su un incantesimo con la **A** per attivare o disattivare il lancio automatico."
+        ]
+      },
+      {
+        "title": "Spostare e usare le azioni",
+        "items": [
+          "Apri il lucchetto **Disponi le abilità** e trascina uno spazio vuoto per spostare tutto il gruppo. Trascina una barra agganciata dal titolo per separarla.",
+          "Passa il puntatore su un incantesimo nel grimorio per evidenziarne i tasti. I menu degli incantesimi mostrano tempi di recupero e cariche. Fuori dal combattimento puoi trascinare un incantesimo dal menu su un tasto dedicato.",
+          "Le macro dell’account e del personaggio possono avere lo stesso nome. Se un’azione deve restare su una barra Blizzard, collega un tasto al suo scomparto per usare ciò che vi inserisci.",
+          "I tasti indicano gli oggetti equipaggiati, la qualità di creazione e i completi bloccati. Se cambi livello o pagina mentre carichi un incantesimo potenziato, al rilascio del tasto si attiva l’incantesimo originale."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.8.0",
+    "welcome": "좋아하는 애완동물을 단축키로 소환하고 클릭 한 번으로 의상을 바꿔 보세요. 붙여 놓은 단축바도 한꺼번에 옮길 수 있습니다.",
+    "sections": [
+      {
+        "title": "소환수와 모음집",
+        "items": [
+          "애완동물 도감의 애완동물이나 저장한 형상변환 의상을 키로 끌어 놓으세요. 게임에서 지원하는 경우 **모음집**에서 무작위 애완동물 소환, 즐겨찾는 탈것 소환, 비행 방식 전환도 선택할 수 있습니다.",
+          "전투 소환수의 주문이나 명령을 키로 끌어 놓으세요. 소환수 단축바의 순서를 바꿔도 키 설정은 유지됩니다. **A**가 표시된 주문을 마우스 가운데 버튼으로 클릭하면 자동 시전이 전환됩니다."
+        ]
+      },
+      {
+        "title": "단축바 이동과 기술 사용",
+        "items": [
+          "**기술 배치** 자물쇠를 열고 빈 곳을 끌면 연결된 단축바가 함께 이동합니다. 단축바 하나를 떼려면 해당 단축바의 제목을 끌어 보세요.",
+          "주문책의 주문에 마우스를 올리면 해당 키가 강조됩니다. 주문 펼침 메뉴에서 재사용 대기시간과 충전 횟수를 볼 수 있습니다. 전투 중이 아닐 때는 메뉴의 주문을 별도 키로 끌어 놓을 수 있습니다.",
+          "계정 매크로와 캐릭터 매크로에 같은 이름을 사용할 수 있습니다. 블리자드 단축바에 남겨야 하는 행동은 해당 칸에 키를 연결하세요. 칸의 내용이 바뀌면 키의 기능도 바뀝니다.",
+          "키에 장착한 아이템, 제작 품질, 잠긴 의상이 표시됩니다. 강화 주문을 시전하는 도중 레이어나 페이지를 바꿔도 키를 놓으면 원래 주문이 발동합니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.8.0",
+    "welcome": "一键召唤心爱的小宠物，单击切换装扮，还能一次移动整组已吸附的动作条。",
+    "sections": [
+      {
+        "title": "宠物与收藏品",
+        "items": [
+          "将宠物手册中的小宠物或已保存的幻化装扮拖到按键上。如果游戏支持，还可以在**收藏品**中选择随机召唤小宠物、召唤偏好的坐骑或切换飞行模式。",
+          "将战斗宠物的法术或指令拖到按键上。即使重新排列宠物动作条，按键也会保留原来的功能。用鼠标中键单击标有 **A** 的法术即可开关自动施法。"
+        ]
+      },
+      {
+        "title": "移动动作条与使用技能",
+        "items": [
+          "打开**排列技能**的锁，拖动空白处即可移动整组动作条。要单独拆下一条，请拖动它的标题。",
+          "将鼠标悬停在法术书中的法术上，对应按键就会亮起。法术弹出菜单现在会显示冷却时间和充能次数。脱离战斗后，可以将菜单中的法术拖到单独的按键上。",
+          "账号宏和角色宏可以同名。如果某个动作必须保留在暴雪动作条上，可以将按键关联到该栏位。按键会使用栏位中当前的动作。",
+          "按键现在会标明已装备的物品、制作品质和被锁定的装扮。施放蓄力法术时，即使切换了按键层或动作条页面，松开按键也会释放原来的法术。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.8.0",
+    "welcome": "一鍵召喚喜愛的小寵物、點一下切換裝扮，還能一次移動整組接在一起的快捷列。",
+    "sections": [
+      {
+        "title": "寵物與收藏",
+        "items": [
+          "將寵物日誌中的小寵物或儲存的塑形裝扮拖到按鍵上。若遊戲支援，也可在**收藏品**中選用隨機召喚小寵物、召喚偏好的坐騎或切換飛行模式。",
+          "將戰鬥寵物的法術或指令拖到按鍵上。即使重新排列寵物快捷列，按鍵也會保留原本的功能。用滑鼠中鍵點擊標有 **A** 的法術，即可開啟或關閉自動施法。"
+        ]
+      },
+      {
+        "title": "移動快捷列與使用技能",
+        "items": [
+          "打開**排列技能**的鎖頭，拖曳空白處即可移動整組快捷列。要拆下其中一條，請拖曳該快捷列的標題。",
+          "將滑鼠移到法術書的法術上，對應的按鍵就會亮起。法術彈出選單現在會顯示冷卻時間和充能次數。脫離戰鬥後，可將選單中的法術拖到獨立按鍵上。",
+          "帳號巨集和角色巨集可以同名。如果某個動作必須留在暴雪快捷列上，可以將按鍵連結到該欄位。按鍵會使用欄位中目前的動作。",
+          "按鍵現在會標示已裝備的物品、製作品質與鎖定的裝扮。施放蓄力法術時，即使切換按鍵層或快捷列頁面，放開按鍵仍會釋放原來的法術。"
+        ]
+      }
+    ]
+  }
+}

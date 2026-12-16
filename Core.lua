@@ -57,6 +57,7 @@ local function refreshSoon(refreshSettings,refreshBook)
     C_Timer.After(0,function()
         repaintQueued=false
         H.refreshHUD(true)
+        H.refreshFlyouts()
         if bookDirty then bookDirty=false; H.refreshSpellBook() end
         if editorDirty then editorDirty=false; H.refreshEditor() end
     end)
@@ -100,10 +101,13 @@ local function start()
     H.started=true
     H.debug:Append(H.F("Starting {1} keyboard layout.",H.db.layout),"LIFECYCLE")
     H.readAssisted()
+    H.indexPetActions()
     H.reindexMacros()
     H.refreshForms()
     H.refreshNativeBindings()
     H.watchPickups()
+    H.petFavoritesChanged()
+    H.watchMacroRenames()
     H.watchCooldownNumbers()
     CVarCallbackRegistry:RegisterCallback("enableMouseoverCast",H.refreshMouseoverCasting,H)
     CVarCallbackRegistry:RegisterCallback("ActionButtonUseKeyHeldSpell",refreshRoutes,H)
@@ -120,6 +124,7 @@ local function start()
     H.rangeTimer=C_Timer.NewTicker(.35,function()
         if H.live and H.live.enabled then
             H.refreshRange()
+            H.refreshFlyouts()
             if H.assistedChanged() then refreshSoon(true) end
         end
     end)
@@ -155,10 +160,20 @@ local function onEvent(_,event,name,...)
         elseif event=="CURSOR_CHANGED" then
             H.cursorChanged()
             if H.awaitingCursor and not GetCursorInfo() then refreshRoutes() end
+        elseif event=="ACTION_RANGE_CHECK_UPDATE" or event=="ACTION_COMBAT_ACTION_RANGE_CHECK_UPDATE" then
+            if H.public(name) then H.refreshRange(name,event=="ACTION_COMBAT_ACTION_RANGE_CHECK_UPDATE",...) end
         elseif event=="ACTIONBAR_SLOT_CHANGED" then
             if H.heldSlotChanged(name) then refreshRoutes() else refreshSoon(true,true) end
         elseif event=="ACTIONBAR_PAGE_CHANGED" or event=="UPDATE_BONUS_ACTIONBAR" or event=="UPDATE_OVERRIDE_ACTIONBAR"
             or event=="UPDATE_VEHICLE_ACTIONBAR" or event=="UPDATE_POSSESS_BAR" then refreshSoon(true,true)
+        elseif event=="PET_BAR_UPDATE" or event=="UNIT_PET" or event=="PET_SPELL_POWER_UPDATE" or event=="PET_UI_UPDATE" then
+            if event~="UNIT_PET" or name=="player" then H.indexPetActions(); refreshSoon(true,true) end
+        elseif event=="PET_BAR_UPDATE_COOLDOWN" or event=="PET_BAR_UPDATE_USABLE" then refreshSoon()
+        elseif event=="PET_JOURNAL_LIST_UPDATE" then
+            if H.petFavoritesChanged() then refreshRoutes() else refreshSoon(true) end
+        elseif event=="TRANSMOG_OUTFITS_CHANGED" then refreshRoutes()
+        elseif event=="TRANSMOG_DISPLAYED_OUTFIT_CHANGED" or event=="PET_BATTLE_OPENING_START" or event=="PET_BATTLE_CLOSE"
+            or event=="UPDATE_SUMMONPETS_ACTION" or event=="COMPANION_UPDATE" then refreshSoon(true)
         elseif event=="EQUIPMENT_SETS_CHANGED" or event=="SPELL_FLYOUT_UPDATE" then
             H.flyoutGeneration=(H.flyoutGeneration or 0)+1; refreshRoutes()
         elseif event=="UNIT_ENTERED_VEHICLE" or event=="UNIT_EXITED_VEHICLE" then
@@ -177,8 +192,8 @@ local function onEvent(_,event,name,...)
             H.refreshDropTargets(true)
             if H.pending then H.apply(); H.editor.notice=L("Combat ended. Settings applied."); H.refreshEditor() end
         elseif event=="UPDATE_SHAPESHIFT_FORM" or event=="UPDATE_SHAPESHIFT_FORMS" or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then
-            if event=="PLAYER_ENTERING_WORLD" then H.refreshNativeBindings(); H.queueLayoutRefresh() end
-            if event=="SPELLS_CHANGED" then H.flyoutGeneration=(H.flyoutGeneration or 0)+1 end
+            if event=="PLAYER_ENTERING_WORLD" then H.indexPetActions(); H.refreshNativeBindings(); H.queueLayoutRefresh() end
+            if event=="SPELLS_CHANGED" then H.indexPetActions(); H.flyoutGeneration=(H.flyoutGeneration or 0)+1 end
             if event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.invalidateSpellRanks() end
             local rosterChanged=H.refreshForms()
             if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
@@ -188,6 +203,7 @@ local function onEvent(_,event,name,...)
             if H.rankTextReady() then H.invalidateSpellRanks(); refreshRoutes() end
             H.refreshKeyTooltip(); H.ui.refreshHelp()
         elseif event=="CURRENT_SPELL_CAST_CHANGED" then H.refreshCurrentSpells()
+        elseif event=="LEVEL_LINKED_LEVEL_CHANGED" or event=="PARTY_SYNC_STATE_CHANGED" then refreshSoon(true,true)
         elseif event=="ACTIONBAR_UPDATE_STATE" or event=="SPELL_UPDATE_ICON" or event=="PLAYER_TARGET_CHANGED"
             or event=="UPDATE_MOUSEOVER_UNIT" or event=="PLAYER_EQUIPMENT_CHANGED" then
             refreshSoon(true)
@@ -210,7 +226,9 @@ for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","LOADING_SCREEN_ENABLED","L
     "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","LOSS_OF_CONTROL_ADDED","LOSS_OF_CONTROL_UPDATE",
     "SPELL_ACTIVATION_OVERLAY_GLOW_SHOW","SPELL_ACTIVATION_OVERLAY_GLOW_HIDE","START_AUTOREPEAT_SPELL","STOP_AUTOREPEAT_SPELL",
     "PLAYER_ENTER_COMBAT","PLAYER_LEAVE_COMBAT","UPDATE_MOUSEOVER_UNIT","PLAYER_EQUIPMENT_CHANGED","EQUIPMENT_SETS_CHANGED",
-    "SPELL_FLYOUT_UPDATE","TOYS_UPDATED","NEW_TOY_ADDED","NEW_MOUNT_ADDED","ACTIONBAR_SLOT_CHANGED","ACTIONBAR_PAGE_CHANGED",
+    "PET_BAR_UPDATE","PET_BAR_UPDATE_COOLDOWN","PET_BAR_UPDATE_USABLE","UNIT_PET","PET_UI_UPDATE","PET_SPELL_POWER_UPDATE",
+    "PET_BATTLE_OPENING_START","PET_BATTLE_CLOSE","TRANSMOG_OUTFITS_CHANGED","TRANSMOG_DISPLAYED_OUTFIT_CHANGED","PET_JOURNAL_LIST_UPDATE","COMPANION_UPDATE","UPDATE_SUMMONPETS_ACTION",
+    "LEVEL_LINKED_LEVEL_CHANGED","PARTY_SYNC_STATE_CHANGED","ACTION_RANGE_CHECK_UPDATE","ACTION_COMBAT_ACTION_RANGE_CHECK_UPDATE","SPELL_FLYOUT_UPDATE","TOYS_UPDATED","NEW_TOY_ADDED","NEW_MOUNT_ADDED","ACTIONBAR_SLOT_CHANGED","ACTIONBAR_PAGE_CHANGED",
     "UPDATE_BONUS_ACTIONBAR","UPDATE_OVERRIDE_ACTIONBAR","UPDATE_POSSESS_BAR","UPDATE_VEHICLE_ACTIONBAR",
     "UNIT_ENTERED_VEHICLE","UNIT_EXITED_VEHICLE","TRAIT_CONFIG_UPDATED","TRAIT_CONFIG_LIST_UPDATED","ACTIVE_TALENT_GROUP_CHANGED",
     "ACTIVE_PLAYER_SPECIALIZATION_CHANGED","PLAYER_TALENT_UPDATE"}) do

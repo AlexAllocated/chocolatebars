@@ -1,7 +1,7 @@
 local _,H=...
 local book
 local hooked={}
-local function newIndex() return {slots={},spells={},flyouts={},petButtons={}} end
+local function newIndex() return {slots={},spells={},flyouts={},petButtons={},petActions={}} end
 local mapped,scratch=newIndex(),newIndex()
 
 local function id(value)
@@ -28,18 +28,22 @@ local function addSlot(slot)
     if not H.public(kind) then return end
     if kind=="spell" then addSpell(actionID); addSpell(H.nativeSpellID(slot))
     elseif kind=="macro" then
-        local name=C_ActionBar.GetActionText(slot)
-        if H.public(name) and name then addSpell(GetMacroSpell(name)) end
+        local action=H.slotAssignment(slot)
+        local m=action and H.macro(action.id,action.scope)
+        if m then addSpell(GetMacroSpell(m.index)) end
     end
 end
 local function hudAction(action)
     if action.kind=="spell" then addSpell(action.id)
-    elseif action.kind=="native" and id(action.id) then
+    elseif action.kind=="petaction" then
+        scratch.petActions[action.id]=true
+        addSpell(action.id)
+    elseif (action.kind=="native" or action.kind=="slot") and id(action.id) then
         addSlot(action.id)
     elseif action.kind=="flyout" then scratch.flyouts[action.id]=true
-    elseif action.kind=="mount" then addSpell(select(4,H.collectionInfo(action.kind,action.id)))
+    elseif action.kind=="mount" or action.kind=="special" then addSpell(select(4,H.collectionInfo(action.kind,action.id)))
     elseif action.kind=="macro" then
-        local macro=H.macro(action.id)
+        local macro=H.macro(action.id,action.scope)
         if macro then addSpell(GetMacroSpell(macro.index)) end
     end
 end
@@ -123,7 +127,7 @@ local function updateItem(item)
         found=mapped.flyouts[info.actionID] or intersects(mapped.slots,C_ActionBar.FindFlyoutActionButtons(info.actionID))
     elseif info.itemType==types.PetAction then
         if C_PetInfo.IsPetActionPassive(info.actionID) then return end
-        found=(id(info.spellID) and mapped.spells[info.spellID])
+        found=mapped.petActions[H.petActionID(info.actionID)] or (id(info.spellID) and mapped.spells[info.spellID])
             or intersects(mapped.slots,C_ActionBar.FindPetActionButtons(info.actionID))
             or intersects(mapped.petButtons,C_ActionBar.GetPetActionPetBarIndices(info.actionID))
     else return end
@@ -155,12 +159,27 @@ local function refresh(force)
     book:ForEachDisplayedSpell(refreshRow)
 end
 function H.refreshSpellBook() refresh(true) end
+local watched={}
+local function watchHighlights()
+    local function observe(name,callback)
+        if not watched[name] and type(_G[name])=="function" then
+            hooksecurefunc(name,callback)
+            watched[name]=true
+        end
+    end
+    observe("UpdateOnBarHighlightMarksBySpell",function(id) H.findOnBars("spell",id) end)
+    observe("UpdateOnBarHighlightMarksByFlyout",function(id) H.findOnBars("flyout",id) end)
+    observe("UpdateOnBarHighlightMarksByPetAction",function(id) H.findOnBars("petaction",H.petActionID(id)) end)
+    observe("ClearOnBarHighlightMarks",function() H.findOnBars() end)
+end
 function H.attachSpellBook()
+    watchHighlights()
     local frame=PlayerSpellsFrame and PlayerSpellsFrame.SpellBookFrame
     if not frame or frame==book then return end
     book=frame
     EventRegistry:RegisterCallback("PlayerSpellsFrame.SpellBookFrame.DisplayedSpellsChanged",H.refreshSpellBook,H)
     frame:HookScript("OnShow",H.refreshSpellBook)
+    frame:HookScript("OnHide",function() H.findOnBars() end)
     -- Blizzard bar visibility, paging and opacity can change without a slot
     -- changing. Observe those transitions only while the spellbook is open.
     local elapsed=0

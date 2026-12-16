@@ -36,8 +36,20 @@ function H.addCombatFeedback(b,legend)
         b.feedbackMarks[#b.feedbackMarks+1]=t
         return t
     end
+    b.resourceFlash=rim(legend,"resourceInk")
+    b.resourceFlash:Hide()
+    b.outfitLock=mark(legend,7,"TOPLEFT",1,-1)
+    b.outfitLock:Hide()
+    b.autoMark=legend:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
+    b.autoMark:SetPoint("TOPLEFT",b,"TOPLEFT",1,-1)
+    b.autoMark:SetText("A")
+    b.autoMark:Hide()
     b.currentSpellBorder=rim(legend,"queueInk")
     b.currentSpellBorder:SetAlpha(0)
+    -- Share the top-left corner with the transient proc mark, behind it.
+    b.quality=legend:CreateTexture(nil,"ARTWORK")
+    b.quality:SetPoint("TOPLEFT",b,"TOPLEFT",1,-1)
+    b.quality:Hide()
     b.proc=layer()
     local procRim=rim(b.proc,"procInk")
     mark(b.proc,1,"TOPLEFT",1,-1)
@@ -100,20 +112,72 @@ end
 
 -- Read the same marks that are painted on the hovered key. Retail can keep
 -- a region's alpha or cooldown secret even while the player can see it.
+function H.paintActionStatus(b,a)
+    local slot=b.nativeSlot
+    local outfit=a and a.kind=="outfit" and a.id
+    if slot then
+        local kind,id=GetActionInfo(slot)
+        if H.public(kind) and H.public(id) and kind=="outfit" then outfit=id end
+        if C_ActionBar.IsEquippedGearOutfitAction then
+            local clear=C_ActionBar.IsEquippedGearOutfitAction(slot)
+            if H.public(clear) and clear then outfit=0 end
+        end
+        if C_ActionBar.IsAutoCastPetAction and C_ActionBar.IsEnabledAutoCastPetAction then
+            local allowed=C_ActionBar.IsAutoCastPetAction(slot)
+            if H.public(allowed) and allowed then
+                local enabled=C_ActionBar.IsEnabledAutoCastPetAction(slot)
+                if H.public(enabled) then b.petAuto=enabled end
+            end
+        end
+    end
+    local api=C_TransmogOutfitInfo
+    local locked
+    if C_LevelLink then
+        if slot and C_LevelLink.IsActionLocked then locked=C_LevelLink.IsActionLocked(slot)
+        elseif b.displaySpellID and C_LevelLink.IsSpellLocked then locked=C_LevelLink.IsSpellLocked(b.displaySpellID) end
+    end
+    b.levelLocked=H.public(locked) and locked
+    if outfit and api then
+        local locked
+        if outfit==0 and api.IsEquippedGearOutfitLocked then locked=api.IsEquippedGearOutfitLocked()
+        elseif outfit~=0 and api.IsLockedOutfit then locked=api.IsLockedOutfit(outfit) end
+        b.outfitLocked=H.public(locked) and locked
+    end
+    b.outfitLock:SetShown(not not (b.outfitLocked or b.levelLocked))
+    local game=GameRulesUtil
+    if game and game.GetActionButtonTypeOverlayStrategy and game.ActionButtonTypeOverlayStrategy
+        and SpellTypeIconOverlayMixin and SpellTypeIconOverlayMixin.UpdateForSpellID and b.displaySpellID
+        and game.GetActionButtonTypeOverlayStrategy()~=game.ActionButtonTypeOverlayStrategy.None then
+        if not b.typeOverlay then
+            b.typeOverlay=CreateFrame("Frame",nil,b,"SpellTypeIconOverlayTemplate")
+            b.typeOverlay:Attach(b)
+        end
+        b.typeOverlay:UpdateForSpellID(b.displaySpellID)
+    elseif b.typeOverlay then b.typeOverlay:Hide() end
+    b.autoMark:SetShown(b.petAuto~=nil)
+    if b.petAuto~=nil then H.ui.paint(b.autoMark,"SetTextColor",b.petAuto and "queueInk" or "hudMuted") end
+end
+
 function H.keyIndicatorText(b)
     if not b.displayAction then return b.depressed and L("Key held down") or nil end
     local lines={}
+    if b.levelLocked then lines[#lines+1]=L("Locked by Party Sync") end
+    if b.outfitLocked then lines[#lines+1]=L("Outfit locked") end
+    if b.petAuto~=nil then
+        lines[#lines+1]=b.petAuto and L("Autocast on") or L("Autocast off")
+        if b.petActionID and type(b.petActionID)=="number" then lines[#lines+1]=L("Middle-click to toggle autocast") end
+    end
     for _,entry in ipairs(restrictions) do
         local active=lit(b[entry[1]])
         if active==nil then break end
-        if active then lines[#lines+1]=entry[2]; break end
+        if active then lines[#lines+1]=entry[1]=="unusableMark" and b.petError or entry[2]; break end
     end
     local casting=b.castLabel:GetText() or ""
     if casting=="X" and cast then lines[#lines+1]=cast.failure
     elseif castStatus[casting] then lines[#lines+1]=castStatus[casting] end
     local repeating,toggled=lit(b.repeatFlash),lit(b.activeGlow)
     if repeating then lines[#lines+1]=L("Repeating attack (double arrows)") end
-    if toggled then lines[#lines+1]=L("Toggled on (check)") end
+    if toggled then lines[#lines+1]=b.displayItemID and EQUIPPED or L("Toggled on (check)") end
     if repeating==false and toggled==false and casting=="" and lit(b.currentSpellBorder) then
         lines[#lines+1]=b.displaySpellID and L("Queued for next swing (outline)") or L("Current action (outline)")
     end
@@ -168,7 +232,13 @@ function H.combatFeedback(b)
     end
     b.proc:SetAlphaFromBoolean(overlay)
     local repeatState=false
-    if id and C_Spell.IsAutoAttackSpell and C_Spell.IsAutoAttackSpell(id) then repeatState=C_Spell.IsCurrentSpell(id)
+    if b.nativeSlot and C_ActionBar.IsAutoRepeatAction and C_ActionBar.IsAttackAction and C_ActionBar.IsCurrentAction then
+        repeatState=C_ActionBar.IsAutoRepeatAction(b.nativeSlot)
+        if H.public(repeatState) and not repeatState then
+            local attack=C_ActionBar.IsAttackAction(b.nativeSlot)
+            if H.public(attack) and attack then repeatState=C_ActionBar.IsCurrentAction(b.nativeSlot) end
+        end
+    elseif id and C_Spell.IsAutoAttackSpell and C_Spell.IsAutoAttackSpell(id) then repeatState=C_Spell.IsCurrentSpell(id)
     elseif id and C_Spell.IsAutoRepeatSpell and C_Spell.IsAutoRepeatSpell(id) then
         repeatState=autoRepeat
         if repeatState==nil then repeatState=C_Spell.IsCurrentSpell(id) end
@@ -255,10 +325,22 @@ function H.updateLockout(b,id,actionSlot)
     b.recharge:SetAlphaFromBoolean(replace,0,1)
 end
 
+function H.flashMissingResource(b)
+    if H.arranging or not b.displayAction or not b.resourceFlash or not C_GameRules or not Enum.GameRule then return end
+    local rule=Enum.GameRule.FlashActionButtonOnInsufficientResource
+    if not rule or not C_GameRules.IsGameRuleActive(rule) then return end
+    local missing
+    if b.nativeSlot and IsActionLackingRequirements then missing=IsActionLackingRequirements(b.nativeSlot)
+    elseif b.displaySpellID then missing=select(2,C_Spell.IsSpellUsable(b.displaySpellID)) end
+    if not H.public(missing) or not missing or b.resourceFlash:IsShown() then return end
+    b.resourceFlash:Show()
+    C_Timer.After(.5,function() b.resourceFlash:Hide() end)
+end
 function H.updateUsability(b)
     local id,item=b.displaySpellID,b.displayItemID
     local usable,low,range
-    if b.nativeSlot and C_ActionBar.IsUsableAction then
+    if b.petActionID then usable,low,range=H.petUsability(b.petActionID)
+    elseif b.nativeSlot and C_ActionBar.IsUsableAction then
         usable,low=C_ActionBar.IsUsableAction(b.nativeSlot)
         if C_ActionBar.IsActionInRange then range=C_ActionBar.IsActionInRange(b.nativeSlot,"target") end
     elseif item then
@@ -271,8 +353,8 @@ function H.updateUsability(b)
         usable,low=C_Spell.IsSpellUsable(id)
         range=C_Spell.IsSpellInRange(id,"target")
     else return end
-    local far=H.public(range) and range==false
-    local missing=H.public(usable) and usable==false
+    local far=b.combatFar or (H.public(range) and range==false)
+    local missing=b.levelLocked or (H.public(usable) and usable==false)
     local resource=H.public(low) and low==true
     b.icon:SetDesaturated(missing and not resource and not far)
     H.ui.paint(b.icon,"SetVertexColor",far and "farTint" or resource and "lowTint" or missing and "unusableTint" or "white")
@@ -288,7 +370,7 @@ function H.updateUsability(b)
     else
         b.unusableMark:SetAlphaFromBoolean(usable,0,1); b.unusableMask:SetAlphaFromBoolean(usable,0,.55)
     end
-    if H.public(range) then
+    if b.combatFar or H.public(range) then
         b.farMark:SetAlpha(far and 1 or 0); b.farMask:SetAlpha(0)
     else
         b.farMark:SetAlphaFromBoolean(range,0,1); b.farMask:SetAlphaFromBoolean(range,0,.35)

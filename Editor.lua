@@ -616,7 +616,7 @@ local nativeBarChoices={
     {"all",L("Hide all bars"),L("Hide Blizzard action bars 1 through 8.")},
 }
 local arrangeChoices={
-    {"both",L("Bars and abilities"),L("Drag the title or empty space to move a bar. Drag a gold corner to resize.")},
+    {"both",L("Bars and abilities"),L("Drag empty space to move the group, an attached bar's title to separate it, or a gold corner to resize.")},
     {"abilities",L("Abilities only"),L("Bar positions and sizes are locked. Use WoW Edit Mode to change them.")},
 }
 local appearanceChoices={

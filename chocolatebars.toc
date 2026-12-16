@@ -43,6 +43,7 @@ Movement.lua
 Sounds.lua
 Model.lua
 Loadouts.lua
+PetActions.lua
 Collections.lua
 NativeRoutes.lua
 CombatFeedback.lua
