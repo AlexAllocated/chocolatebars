@@ -5,25 +5,26 @@ local repaintQueued,editorDirty,bookDirty,macroQueued
 local function message(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cff76e6ceChocolateBars|r  "..text)
 end
+-- A mouse also has a compact projection for minimal artwork. It keeps
+-- the same controls, bindings and identity when the box is removed.
+local function deviceChanged(old,new)
+    if old==new then return false end
+    return not (old.mouse and old.mouse==new.mouse and old.mirror==new.mirror and old.extras==new.extras)
+end
 local function apply()
     H.selectMappingScope()
     H.syncSpellRanks()
     local layout,inputs,records=H.current()
-    if H.live and (layout~=H.live.layout or not H.db.enabled) then H.setArranging(false) end
-    if H.live and H.live.layout~=layout then H.refreshNativeBindings() end
-    local effective=H.effectiveInputs(layout,inputs,records)
-    H.live={stanceBySlot=H.stanceBySlot,enabled=H.db.enabled,layout=layout,inputs=effective,records=H.resolveRecords(layout,effective,records)}
-    H.live.titleBars=H.db.titleBars
-    H.live.barArtwork=H.db.barArtwork
-    H.live.wrapSide=H.wrapSide()
-    H.snapshotInactiveCues(H.live)
-    local plan=H.db.enabled and H.bindingPlan(layout,H.live.inputs,H.live.records) or {}
-    H.prepareNativeSlots(plan,H.db.enabled and layout,H.live.records)
+    local changed=H.live and deviceChanged(H.live.layout,layout)
+    if H.live and (changed or not H.db.enabled) then H.setArranging(false) end
+    if changed then H.refreshNativeBindings() end
+    local live,plan=H.prepareDevices()
+    if not live.enabled then H.setArranging(false) end
     H.closeFlyouts()
     H.layoutHUD(layout,H.viewSettings(H.db.layout))
-    H.rebind(layout,H.live.inputs,H.live.records,H.db.enabled,plan)
+    H.rebind(layout,H.live.inputs,H.live.records,H.live.enabled,plan)
     H.watchBlizzardBars()
-    H.setBlizzardBarMode(H.db.enabled and H.db.blizzardBarMode or "show")
+    H.setBlizzardBarMode(H.live.enabled and H.db.blizzardBarMode or "show")
 end
 function H.apply()
     if not H.db then return end
@@ -40,7 +41,7 @@ function H.apply()
         H.setBlizzardBarMode("show")
         message(H.F("Setup failed and bindings were released. {1}",tostring(why)))
         geterrorhandler()(why)
-    elseif previousDevice and previousDevice~=H.live.layout then
+    elseif previousDevice and deviceChanged(previousDevice,H.live.layout) then
         -- The rebuilt frame pool and snap links now describe the new device.
         -- Queue its HUD and visible settings preview on the same tear clock.
         H.refreshHUDPeels("device")

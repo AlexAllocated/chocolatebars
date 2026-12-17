@@ -12,6 +12,7 @@ root=Path(__file__).resolve().parents[1]
 media=root/'Media'
 sys.path.insert(0,str(root/'scripts'))
 from bar_edges import NAMES, catalog
+from peel_paper import fit_crimps
 
 lua='local H={}; assert(loadfile("Palettes.lua"))("chocolatebars",H); for _,p in ipairs(H.ui.themeOrder) do print(p.artwork) end'
 flavors=subprocess.check_output(['lua5.1','-'],input=lua,text=True,cwd=root).splitlines()
@@ -183,9 +184,21 @@ for flavor,bare in bare_flavors.items():
             if device!="tartarus":
                 # The capless plate carries the flavor and lighting of the
                 # gutter on each side, including the pale Neapolitan rows.
+                # Average over a tenth of a key pitch on the biscuit. A
+                # single pixel may fall in a dark perforation or on its rim.
+                field=plate
+                if flavor=="Smores":
+                    field=plate.convert("RGB").filter(ImageFilter.BoxBlur(round(.10*512/width)))
                 for x,y,w,h in keys:
                     def sample(x):
-                        return plate.getpixel((round(x*512/width),round((y+h*.5)*256/height)))[:3]
+                        u,v=round(x*512/width),round((y+h*.5)*256/height)
+                        if flavor=="CookiesCream":
+                            # Compare the cream around each chip. A cookie can
+                            # span the entire gutter between two keycaps.
+                            rx,ry=round(.15*512/width),round(.15*256/height)
+                            area=field.crop((u-rx,v-ry,u+rx,v+ry))
+                            return [hi for lo,hi in area.getextrema()[:3]]
+                        return field.getpixel((u,v))[:3]
                     mid=sample(x+w*.5)
                     neighbors=list(zip(sample(x-.025),sample(x+w+.025)))
                     assert max(abs(value-sum(pair)/2) for value,pair in zip(mid,neighbors))<25,(flavor,device,x,y,mid,neighbors)
@@ -216,6 +229,7 @@ for device in ('Ansi','Left','Right'):
                 assert sum(outside.histogram()[128:])<=2,(shape,flavor,"clipped foreground")
             for i,rectangles in enumerate(poses):
                 target=cell(paper,i).point(lambda v: 255 if v>=128 else 0)
+                target=fit_crimps(target,closed,a+b,layouts[device.lower()][2])
                 assert target.size==(width,height)
                 direct=Image.new('L',target.size)
                 draw=ImageDraw.Draw(direct)
@@ -228,6 +242,11 @@ for device in ('Ansi','Left','Right'):
                 mismatch=ImageChops.difference(direct,target).histogram()[255]
                 assert mismatch <= width*height*.008, (shape,i,mismatch)
                 if i==0:
+                    for edge,side in ((0,a),(1,b)):
+                        if side=="W":
+                            m=round(.32*width/layouts[device.lower()][2])
+                            x=m+1 if not edge else width-2-m
+                            assert all(direct.getpixel((x,y)) for y in range(22,114)),(shape,"open crimp",x)
                     assert direct.getpixel((width//2,height//2))==255, (shape,"closed cover misses the middle keys")
                 if i==47:assert total==0
             silver=foil.getchannel('A')
@@ -238,4 +257,14 @@ for device in ('Ansi','Left','Right'):
             assert alpha.crop((64,0,448,64)).getbbox(),shape
             assert bool(alpha.crop((0,0,64,64)).getbbox())==(a!='J'),shape
             assert bool(alpha.crop((448,0,512,64)).getbbox())==(b!='J'),shape
+            # Both atlas rows sample the same projection. At mid-height the
+            # smooth left edge has a continuous reflection. Only the right
+            # cross-section has dark windings between the bright ridges.
+            for side,y,joined in (('left',96,a=='J'),('right',32,b=='J')):
+                if joined:
+                    continue
+                start=0 if side=='left' else 448
+                colors=[finished.getpixel((x,y)) for x in range(start,start+64)]
+                values=[r for r,g,blue,opacity in colors if opacity>=240]
+                assert values and (max(values)-min(values)>90)==(side=='right'),(shape,side)
 print(f'Verified {len(seen)} illustrated covers, {3 * len(flavors)} wrapper stocks and all 1,296 direct paper poses, foil sequences and resting spirals.')

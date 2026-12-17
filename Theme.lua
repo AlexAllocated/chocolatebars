@@ -27,10 +27,37 @@ function ui.text(parent,x,y,w,h,size,color,text,align)
     ui.paint(t,"SetTextColor",color or "ink"); t:SetText(text or "")
     return t
 end
+-- Settings headings use the wrapper typeface when it has the required glyphs.
+-- Fit against the actual font and available space, including translated labels.
+function ui.fitLine(t,n,heading)
+    local cjk=H.locale=="koKR" or H.locale=="zhCN" or H.locale=="zhTW"
+    local face=heading and not cjk and ui.media.."Fonts\\DejaVuSerif-Bold.ttf" or STANDARD_TEXT_FONT
+    t:SetFont(face,n,"")
+    t:SetWordWrap(false)
+    t:SetShadowOffset(0,0)
+    if t.GetUnboundedStringWidth and t:GetWidth()>1 then
+        local raw=t:GetUnboundedStringWidth()
+        if raw>t:GetWidth() then t:SetFont(face,math.max(10,math.floor(n*t:GetWidth()/raw)),"") end
+    end
+end
+function ui.heading(parent,x,y,w,h,title)
+    local t=ui.text(parent,x,y,w,h,18,"ink",title)
+    ui.fitLine(t,18,true)
+    return t
+end
 function ui.box(parent,x,y,w,h,color)
     local f=CreateFrame("Frame",nil,parent,"BackdropTemplate")
     f:SetPoint("TOPLEFT",x,-y); f:SetSize(w,h)
     ui.surfaceFrame(f,color); return f
+end
+function ui.dialog(parent,w,h)
+    local card=ui.box(parent,0,0,w,h,"deep")
+    card:ClearAllPoints(); card:SetPoint("CENTER",parent,"CENTER",0,0)
+    card:EnableMouse(true)
+    ui.image(card,"StudioPanel.blp",1,1,w-2,h-2,"BORDER")
+    ui.image(card,"StudioHead.blp",1,1,w-2,46,"BORDER")
+    ui.rect(card,15,47,w-30,1,"line","ARTWORK"):SetAlpha(.5)
+    return card
 end
 function ui.surfaceFrame(f,color)
     f:SetBackdrop({bgFile="Interface\\Buttons\\WHITE8X8",edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
@@ -54,7 +81,10 @@ local function showHelp(frame)
     if not body then hideHelp(frame); return end
     local title=frame.helpTitle
     if type(title)=="function" then title=title(frame) end
-    title=title or frame.caption:GetText()
+    -- An icon-only control may have no caption, or an empty FontString
+    -- whose GetText returns nil. GameTooltip:SetText requires a title.
+    if not title or title=="" then title=frame.caption and frame.caption:GetText() end
+    if not title or title=="" then title="ChocolateBars" end
     if GameTooltip:GetOwner()~=frame or not GameTooltip:IsShown() then
         GameTooltip:SetOwner(frame,"ANCHOR_RIGHT")
     elseif helpOwner==frame and frame.lastHelpTitle==title and frame.lastHelpText==body then
@@ -100,7 +130,10 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
     b.bg:ClearAllPoints(); b.bg:SetAllPoints()
     b.edge:ClearAllPoints(); b.edge:SetPoint("BOTTOMLEFT"); b.edge:SetPoint("BOTTOMRIGHT"); b.edge:SetHeight(1)
     b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",5,0); b.caption:SetPoint("BOTTOMRIGHT",-5,0)
-    local navigation=style=="tab" or style=="section"
+    local navigation=style=="tab" or style=="section" or style=="row"
+    b.finish=b:CreateTexture(nil,"BACKGROUND",nil,1)
+    b.finish:SetAllPoints(b)
+    ui.smoothTexture(b.finish)
     if style=="tab" then
         b.edge:SetHeight(2)
     elseif style=="section" then
@@ -113,29 +146,26 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
         ui.paint(b.caret,"SetVertexColor","ink")
         b.caret:SetSize(12,12); b.caret:SetPoint("RIGHT",-10,0)
         b.caption:ClearAllPoints()
-        b.caption:SetPoint("TOPLEFT",8,0); b.caption:SetPoint("BOTTOMRIGHT",-28,0)
+        b.caption:SetPoint("TOPLEFT",10,0); b.caption:SetPoint("BOTTOMRIGHT",-28,0)
+        b.caption:SetJustifyH("LEFT")
     end
     function b:Label(value)
         self.caption:SetText(value)
-        if H.locale~="enUS" and H.locale~="enGB" and self.caption.GetUnboundedStringWidth then
-            local room=self.caption:GetWidth()
-            if room>0 then
-                self.caption:SetFont(STANDARD_TEXT_FONT,13,"")
-                local width=self.caption:GetUnboundedStringWidth()
-                if width>room then
-                    self.caption:SetFont(STANDARD_TEXT_FONT,math.max(10,math.floor(13*room/width)),"")
-                end
-            end
-        end
+        ui.fitLine(self.caption,13)
     end
     b:Label(title)
     function b:Tone(active)
         self.selected=active
         if navigation then
-            self.bg:SetAlpha(style=="section" and active and .45 or 0)
-            self.edge:SetShown(active)
+            self.bg:SetAlpha(style=="section" and active and .3 or 0)
+            self.edge:SetShown(active and style~="row")
         end
+        if not navigation then self.edge:Hide() end
         local primary=style=="primary"
+        local finish=primary and "Gold" or active and "Chosen" or style=="dropdown" and "Field" or "Dark"
+        self.finish:SetTexture(ui.media.."Studio"..finish..".blp")
+        self.finish:SetAlpha(navigation and (active and .38 or 0) or style=="quiet" and .62 or 1)
+        if not navigation then self.bg:SetAlpha(0) end
         local bg=primary and "primary" or active and "selected" or style=="quiet" and "quiet" or "surface"
         ui.paint(self.bg,"SetColorTexture",bg)
         ui.paint(self.caption,"SetTextColor",primary and "onPrimary" or active and "accent" or "ink")
@@ -144,7 +174,8 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
     b:Tone(false)
     b:SetScript("OnEnter",function(self)
         if self:IsEnabled() then
-            if navigation then self.bg:SetAlpha(.5) end
+            self.bg:SetAlpha(navigation and .5 or .85)
+            self.finish:SetAlpha(navigation and .35 or .68)
             ui.paint(self.bg,"SetColorTexture",style=="primary" and "primaryHover" or "hover")
         end
     end)
@@ -156,6 +187,7 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
     return b
 end
 function ui.controlName(k,family)
+    if k.controlName then return k.controlName end
     if family=="tartarus" then
         if k.id=="K31" then return L("Thumbstick press (31)") end
         if k.id:match("^K%d+$") then return H.F("Key {1}",k.label) end
@@ -174,6 +206,7 @@ function ui.toggle(b,state,enabled)
         b.switchThumb=b:CreateTexture(nil,"ARTWORK",nil,1)
         b.switchThumb:SetTexture(ui.media.."ToggleThumb"); b.switchThumb:SetSize(12,12)
         b.caption:Hide(); b.bg:Hide(); b.edge:Hide()
+        if b.finish then b.finish:Hide() end
     end
     b.switch:SetTexture(ui.media..(state and "ToggleOn" or "ToggleOff"))
     ui.paint(b.switch,"SetVertexColor",state and "accent" or "white")

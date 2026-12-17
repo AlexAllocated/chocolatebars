@@ -18,7 +18,11 @@ local function checkBottomCenter()
 end
 checkBottomCenter()
 UIParent:SetSize(2560,1440); env.event("DISPLAY_SIZE_CHANGED")
-H.setViewScale(base.settings,1.25); checkBottomCenter()
+checkBottomCenter()
+local cx,cy=base.barX+.09*base.units,base.barY+base.foilOverhang/2
+H.setViewScale(base.settings,1.25)
+assert(math.abs(base.barX+.09*base.units*1.25-cx)<.001)
+assert(math.abs(base.barY+base.foilOverhang*1.25/2-cy)<.001)
 H.saveViewPosition(base,640,720)
 assert(base.barX==640 and base.barY==720)
 UIParent:SetSize(1440,900); env.event("DISPLAY_SIZE_CHANGED")

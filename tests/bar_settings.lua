@@ -25,44 +25,42 @@ end
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.put("F",2,{kind="spell",id=810}) and H.apply())
 H.openEditor()
+assert(E.studio.root:IsVisible())
+click(E.globalTab)
 local group=H.viewSettings("ansi")
 local base=group.widgets[1]
 assert(E.tab=="global" and E.globalTab.caption:GetText()=="Global" and E.flavorRow.choice:IsVisible())
--- All four controls share one row, below the title and clear of page content.
-local heading
-for _,region in ipairs(env.all) do
-    if region:GetParent()==E.body and region.text=="ChocolateBars" then heading=region end
+-- One shared shell, including when navigation enters or leaves the device tree.
+local tabs={E.globalTab,E.deviceTab,E.widgetTab,E.controlTab}
+local pinned={E.home,E.device,E.deviceLabel,E.devices,E.patchNotes,unpack(tabs)}
+local function bounds(b)
+    local p=b.point
+    return table.concat({p[4] or p[2],p[5] or p[3],b:GetWidth(),b:GetHeight()},",")
 end
-local last=E.device
-assert(heading and -heading.point[3]+heading:GetHeight()<=-last.point[3])
-assert(last.helpTitle=="Input device" and last.caption.wordWrap==false)
-for _,control in ipairs({E.globalTab,E.widgetTab,E.controlTab}) do
-    assert(control:GetParent()==E.body and control.point[3]==last.point[3])
-    assert(control:GetHeight()==last:GetHeight() and last.point[2]+last:GetWidth()<control.point[2])
-    last=control
+local initial={}
+for _,b in ipairs(pinned) do initial[b]=bounds(b) end
+local edge=E.home.point[4]+E.home:GetWidth()
+for _,tab in ipairs(tabs) do
+    assert(tab.point[2]>=edge and tab.point[3]==E.globalTab.point[3])
+    assert(-tab.point[3]+tab:GetHeight()<-E.global.point[5])
+    edge=tab.point[2]+tab:GetWidth()
 end
-assert(-last.point[3]+last:GetHeight() < -E.global.point[5])
-assert(last.point[2]+last:GetWidth()<=E.body:GetWidth())
--- The shared controls meet the same column edges as the preview and heading.
+assert(edge<=E.body:GetWidth())
 local sidebarX=E.global.point[4]+E.globalStyle.point[4]
-assert(E.device.point[2]==sidebarX)
-assert(E.device.point[2]+E.device:GetWidth()==sidebarX+E.globalStyle:GetWidth())
+assert(E.device.point[2]==sidebarX and E.devices.point[2]+E.devices:GetWidth()==sidebarX+E.globalStyle:GetWidth())
+assert(E.device.helpTitle=="Input device" and E.device.caption.wordWrap==false and E.device.caption.align=="LEFT")
 for id,page in pairs(E.globalPages) do
     local section=E.sectionButtons[id]
     assert(E.global.point[4]+section.point[2]==sidebarX and section:GetWidth()==E.globalStyle:GetWidth())
-    assert(E.device.caption.align=="LEFT" and E.device.caption.points[1][2]==section.caption.points[1][2])
-    local title
-    for _,region in ipairs(env.all) do
-        if region:GetParent()==page and region.text==section.caption:GetText() then title=region end
-    end
-    local x=E.global.point[4]+page.point[4]+assert(title).point[2]
-    assert(E.globalTab.point[2]==x and E.controlTab.point[2]+E.controlTab:GetWidth()==x+title:GetWidth())
+    assert(-E.global.point[5]-section.point[3]>=-E.device.point[3]+E.device:GetHeight())
+    assert(section.caption.align=="LEFT")
 end
-assert(E.globalTab:GetWidth()==E.widgetTab:GetWidth() and E.widgetTab:GetWidth()==E.controlTab:GetWidth())
-for _,tab in ipairs({E.globalTab,E.widgetTab,E.controlTab}) do
+for _,tab in ipairs(tabs) do
     click(tab)
-    assert(tab.bg:GetAlpha()==0 and E.device:IsVisible())
-    for _,other in ipairs({E.globalTab,E.widgetTab,E.controlTab}) do assert(other.edge:IsShown()==(tab==other)) end
+    for _,b in ipairs(pinned) do
+        assert(b:IsVisible() and b:GetParent()==E.body and bounds(b)==initial[b])
+    end
+    for _,other in ipairs(tabs) do assert(other.edge:IsShown()==(tab==other)) end
 end
 click(E.globalTab)
 local sections={appearance=E.bg,cues=E.inactiveCues.matte,actions=E.nativeBars,effects=E.peelToggle}
@@ -76,10 +74,11 @@ for _,section in ipairs({"appearance","actions","effects","cues"}) do
 end
 H.openEditor("F",2)
 click(barView(base).settingsButton)
+assert(E.studio.buttons.art:IsVisible()); click(E.globalTab)
 assert(E.tab=="global" and not E.styleTarget:IsVisible() and E.flavorRow.source:GetText()=="Global default")
 assert(E.globalSection=="appearance" and E.bg:IsVisible() and E.bg.caption:GetText()=="Left wrapped")
 click(E.widgetTab); click(E.widgetRows[1])
-assert(E.flavorRow.source:GetText()=="Inherited from Global")
+assert(E.flavorRow.source:GetText()=="Inherited from "..H.layouts.ansi.name)
 -- Pinning the current flavor and inheriting it look identical on the HUD.
 -- Settings must identify which choice will follow the next parent change.
 local flavor=E.flavorRow
@@ -95,12 +94,12 @@ local function checked(button)
     assert(selected,"Missing checked choice")
     return selected.caption:GetText()
 end
-assert(checked(flavor.choice)=="Inherit from Global")
+assert(checked(flavor.choice)=="Inherit from "..H.layouts.ansi.name)
 assert(E.menuRows[1].detail:GetText()=="Milk Chocolate" and E.menuHeading:GetText()=="Override for this bar")
 click(E.popup); flavorChoice("Milk Chocolate")
 assert(flavor.source:GetText()=="Overridden on this bar" and checked(flavor.choice)=="Milk Chocolate")
-click(E.popup); flavorChoice("Inherit from Global")
-assert(base.theme==nil and flavor.source:GetText()=="Inherited from Global")
+click(E.popup); flavorChoice("Inherit from "..H.layouts.ansi.name)
+assert(base.theme==nil and flavor.source:GetText()=="Inherited from "..H.layouts.ansi.name)
 click(E.globalTab)
 assert(flavor.source:GetText()=="Global default" and checked(flavor.choice)=="Milk Chocolate")
 assert(not E.menuRows[1].detail:IsShown() and not E.menuHeading:IsShown())
@@ -126,7 +125,7 @@ assert(H.ui.paletteFor(side.deck).id=="dark" and side.side=="both")
 env.mods=1; env.event("MODIFIER_STATE_CHANGED")
 local first=barView(base)
 assert(H.ui.paletteFor(first.deck).id=="mint" and first.wrappedLeft and first.wrappedRight)
-click(first.settingsButton); assert(E.styleLayer==2 and E.widgetIndex==1)
+click(first.settingsButton); assert(E.styleLayer==2 and E.widgetIndex==1); assert(E.widgetTab.selected)
 click(E.globalTab)
 assert(E.bg.caption:GetText()=="Both ends wrapped" and checked(E.bg)=="Both ends wrapped")
 assert(E.columnLabels[1]:GetText()=="Chocolate bar" and E.columnLabels[2]:GetText()=="Minimal styles")
@@ -168,7 +167,7 @@ assert(not E.panel:IsShown() and E.tab=="controls")
 SettingsPanel:Hide()
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
 assert(not SettingsPanel:IsShown())
-click(first.settingsButton); assert(E.panel:IsVisible() and E.styleLayer==2 and E.layer==3)
+click(first.settingsButton); assert(E.panel:IsVisible() and E.styleLayer==2 and E.layer==3); assert(E.widgetTab.selected)
 click(E.controlTab); assert(E.layer==3 and E.scope:IsVisible())
 
 click(E.globalTab); choose(E.bg,"Left wrapped")
@@ -178,13 +177,18 @@ click(E.globalTab); choose(E.bg,"Right wrapped")
 choose(E.device,H.layouts.right.name)
 assert(E.previewArt.side=="right" and E.previewArt.wrappedRight and not E.previewArt.wrappedLeft)
 choose(E.device,H.layouts.ansi.name)
+-- Both devices are following the same global default.
+assert(E.previewArt.wrappedRight and not E.previewArt.wrappedLeft)
+local _,handSide=H.presentation("right")
+assert(handSide=="right")
+choose(E.bg,"Right wrapped")
 assert(E.previewArt.wrappedRight and not E.previewArt.wrappedLeft)
 local saved=CopyTable(H.db)
 assert(H.openDB(saved,CopyTable(H.char)) and H.apply())
 group=H.viewSettings("ansi")
 side=barView(group.widgets[2])
 assert(group.widgets[2].theme=="dark" and group.widgets[2].wrapSide==nil and side.wrappedRight and not side.wrappedLeft)
-assert(H.db.layerThemes[2]=="mint" and group.owners[3]==side.settings.id)
+assert(group.flavors[2]=="mint" and group.owners[3]==side.settings.id)
 -- Saves from the two-dropdown UI must open on the effective style without a new selection.
 for _,entry in ipairs({{"wrapped",false,names[1]},{"wrapped","left",names[1]},
     {"wrapped","right",names[2]},{"wrapped","both",names[3]},{"unwrapped","right",names[4]},
@@ -201,7 +205,7 @@ click(E.widgetTab)
 local old=CopyTable(H.db)
 old.barArtwork=nil; old.artwork=false; old.wrapped=true; old.bareKeyStyle="outlined"
 old.views.ansi.widgets[2].wrapSide="right"; old.views.ansi.widgets[2].wrapped=true
-old.layerWrappers={[3]=true}; old.layerEnds={[3]="right"}; old.layerThemes[3]="ruby"
+old.layerWrappers={[3]=true}; old.layerEnds={[3]="right"}; old.layerThemes[3]="ruby"; old.views.ansi.flavors=nil
 assert(H.openDB(old,CopyTable(H.char)) and H.apply())
 other=H.viewSettings("ansi").widgets[2]; side=barView(other)
 assert(H.db.barArtwork=="outlined" and H.db.wrapped==nil and H.db.layerWrappers==nil and H.db.layerEnds==nil)

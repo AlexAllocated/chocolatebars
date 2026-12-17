@@ -1,0 +1,52 @@
+# ChocolateBars molds, printing and sound
+
+The playable addon reads only the finished files in Media. This offline build needs Blender 4.5, Lua 5.1, Python with Pillow, NumPy and ispc_texcomp, FFmpeg, Node with playwright-core, and Chromium. Use an absolute executable path for BLENDER and CHROME. Set FONTS to a folder containing Fraunces.ttf, Barlow.ttf and Bricolage.ttf. Keep the existing wrapper source SVGs and slot masks when rebuilding.
+
+Run from the repository root in bash.
+
+```bash
+set -euo pipefail
+root=$PWD
+export BLENDER=${BLENDER:-$(command -v blender)}
+export STUDIO="$root/.local/milk-studio"
+mkdir -p "$STUDIO/bakes"
+lua5.1 scripts/confectionery/layout.lua > "$STUDIO/pieces.tsv"
+cp scripts/confectionery/{studio.py,ribbon-colors.json} "$STUDIO/"
+(
+    cd "$STUDIO"
+    for key in ansi-bare tartarus-bare tartarusV2Pro-bare; do
+        "$BLENDER" -b --factory-startup --python-exit-code 1 -P "$root/scripts/confectionery/bars.py" -- "$key" milk 150 22
+    done
+    for prop in bottle chunks; do
+        "$BLENDER" -b --factory-startup --python-exit-code 1 -P "$root/scripts/confectionery/bonbon.py" -- "$prop" milk 1024 24
+    done
+)
+python3 scripts/confectionery/cast.py
+node scripts/confectionery/print.cjs
+python3 scripts/confectionery/press.py
+python3 scripts/confectionery/tablets.py
+python3 scripts/confectionery/foil.py
+python3 scripts/confectionery/jackets.py
+python3 scripts/peel_paper.py
+python3 scripts/confectionery/stationery.py
+python3 scripts/unbox_sound.py
+lua5.1 tests/projected_wrapper.lua
+lua5.1 tests/tablets.lua
+lua5.1 tests/studio.lua
+lua5.1 tests/startup_peel.lua
+lua5.1 tests/inheritance.lua
+lua5.1 tests/mapping_workspace.lua
+lua5.1 tests/cartons.lua
+lua5.1 tests/devices.lua
+python3 tests/confectionery_art.py
+python3 tests/peel_art.py
+```
+
+The mouse build reads control centers and Neapolitan color bands from `Devices.lua` through `mouse_layout.lua`. Both the tablet and mouse builds use the same key geometry in `caps.py` and material definitions in `recipes.py`. The mouse build caches PNGs in `.local/cast` and checks hashes of the plate data and rendering sources before reuse. A single artwork name after cast.py limits a material test to one flavor, for example `python3 scripts/confectionery/cast.py Chocolate`. Keep the render pitch at 150 for press.py. The first pass uses the existing cover dimensions as its packing targets.
+
+The projection build saves each flavor’s five bare castings, three upper projections (`-wrapped`), two keypad extensions (`-stock`) and tasting piece in `.local/tablets/<flavor>/bakes/`. Refresh affected cached poses when the camera, geometry, or materials change. Rebuild the original paper assets before the final jacket pass. Each TabletCrown atlas stacks three 168-pixel rows for the keyboard, Tartarus and V2 Pro. The Jacket atlas holds four keyboard ends on top, with printed stock, mouse rail tips, their matching offcuts and inside keypad joints below. SamplerThumbEnd holds the side extensions for both keypad molds. The mouse box uses a separate rail. Peppermint retains its snap-specific striped stock. For other keyboards, `keyboard_print` extends the fold past the visible edges of the peel mask. The closed fold lands at row 115 of 126. Keep that value aligned with `WrapperPeel.lua` when changing the paper masks. Snapped bars sample one sheet using the physical distance between their centers.
+
+S'mores and Cookies & Cream also use `-intact` and `-backing` renders in the tablet cache. These are flat because the break masks are registered to the controls. Run tablets.py after any legacy keyboard or sampler builds, then jackets.py. Refresh the corresponding tablet poses when changing cracker grain, scores, cookie distribution or lighting in recipes.py. Each flavor shares its base material between mouse and tablet. Check the Cookies & Cream front wall repeat in Confectionery.lua after a rebake so the join stays between chunks. In bars.py the S'mores slab depth is 0.27 units against a standard depth of 0.825. The top face extends toward the roll to keep the projected footprint and mask alignment fixed. Keep the 1.5-unit spacing of the notches and scores in sync with the repeat in Confectionery.lua for long snapped groups.
+
+Rebuild the carton sound independently with `python3 scripts/unbox_sound.py`. It produces the master and gain variants without touching the recorded tear or the snap.
+

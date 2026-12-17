@@ -139,10 +139,12 @@ local function selectType(t)
     local layout,configured,records=H.current()
     local inputs=H.effectiveInputs(layout,configured,records)
     local canCapture=t.id=="binding" and E.inputError and not inputs[target.id] and
-        layout.family=="keyboard" and inputs[target.id]==false
+        (layout.mouse or (layout.family=="keyboard" and inputs[target.id]==false))
     E.bindInput:SetShown(not not canCapture)
     if canCapture then hint=L("Capture the physical input for this shortcut.") end
+    E.pickerHint:SetWidth(canCapture and 421 or 544)
     E.pickerHint:SetText(hint)
+    ui.fitLine(E.pickerHint,12)
     E.placeholder:SetText(t.search)
     E.catalog={}; E.search:SetText(""); E.placeholder:Show()
     reload(); E.search:SetFocus()
@@ -184,20 +186,20 @@ local function build()
     local f=CreateFrame("Frame",nil,E.body); E.picker=f
     f:SetAllPoints(); f:SetFrameLevel(E.body:GetFrameLevel()+48); f:EnableMouse(true)
     ui.rect(f,0,0,E.body:GetWidth(),E.body:GetHeight(),"scrim")
-    local card=ui.box(f,0,0,576,460,"deep")
-    card:ClearAllPoints(); card:SetPoint("CENTER",f,"CENTER")
-    ui.text(card,16,9,200,35,20,"accent",L("Choose Mapping"))
-    E.pickerTitle=ui.text(card,219,10,243,33,14,"ink","","RIGHT")
-    ui.button(card,474,12,86,28,L("Close"),function() f:Hide() end,"quiet",L("Return to the selected control. Browsing and searching leave its current assignment in place until you choose a result."))
+    local card=ui.dialog(f,576,460)
+    ui.heading(card,16,6,200,35,L("Choose Mapping"))
+    E.pickerTitle=ui.text(card,219,7,243,33,14,"ink","","RIGHT")
+    ui.button(card,474,9,86,28,L("Close"),function() f:Hide() end,"quiet",L("Return to the selected control. Browsing and searching leave its current assignment in place until you choose a result."))
     E.mappingTabs={}
     for i,t in ipairs(types) do
-        E.mappingTabs[i]=ui.button(card,16+(i-1)*110,52,106,30,t.name,function() selectType(t) end,nil,categoryHelp[t.id])
+        E.mappingTabs[i]=ui.button(card,16+(i-1)*110,52,106,30,t.name,function() selectType(t) end,"tab",categoryHelp[t.id])
     end
     E.pickerHint=ui.text(card,16,84,544,25,12,"muted")
     E.bindInput=ui.button(card,448,84,112,24,L("Bind input"),function()
         H.captureForMapping(function() H.openMappingPicker("binding") end)
     end,"quiet",L("Capture the key, wheel or mouse button for this control so WoW can bind the selected layer to a command. Confirm the input to return to Key Bindings."))
     local field=ui.box(card,16,111,544,32,"surface")
+    ui.image(field,"StudioField.blp",0,0,544,32,"BORDER")
     E.search=CreateFrame("EditBox",nil,field); E.search:SetAutoFocus(false)
     E.search:SetPoint("TOPLEFT",11,-2); E.search:SetPoint("BOTTOMRIGHT",-9,2)
     E.search:SetFontObject(GameFontHighlight); ui.paint(E.search,"SetTextColor","ink"); E.search:SetMaxLetters(72)
@@ -212,7 +214,8 @@ local function build()
     E.search:SetScript("OnEnterPressed",function() if not E.slotPrompt:IsShown() then assign(E.mappingRows[1].option) end end)
     E.mappingRows={}
     for i=1,pageSize do
-        local b=ui.button(card,16,153+(i-1)*43,544,40,"",function(self) assign(self.option) end,"quiet")
+        local b=ui.button(card,16,153+(i-1)*43,544,40,"",function(self) assign(self.option) end,"row")
+        if i>1 then ui.rect(card,16,151+(i-1)*43,544,1,"line","ARTWORK"):SetAlpha(.25) end
         ui.help(b,function(self) return self.option and self.option.name end,optionHelp)
         b.icon=b:CreateTexture(nil,"ARTWORK"); b.icon:SetPoint("LEFT",6,0); b.icon:SetSize(30,30)
         b.name=ui.text(b,45,1,318,38,14,"ink")
@@ -229,7 +232,7 @@ local function build()
     local prompt=CreateFrame("Frame",nil,card); E.slotPrompt=prompt
     prompt:SetAllPoints(); prompt:SetFrameLevel(card:GetFrameLevel()+10); prompt:EnableMouse(true)
     ui.rect(prompt,0,0,576,460,"scrim")
-    local dialog=ui.box(prompt,63,147,450,155,"deep")
+    local dialog=ui.dialog(prompt,450,155)
     E.replaceTitle=ui.text(dialog,16,12,320,30,18,"accent")
     ui.text(dialog,16,52,418,35,14,"ink",L("Both shortcuts are in use. Which one should this key replace?"))
     E.replaceButtons={}
@@ -248,7 +251,7 @@ function H.openMappingPicker(kind)
     if not E.picker then build() end
     local layout=H.layouts[H.db.layout]
     local stance=H.editorStance()
-    local label=ui.controlName(layout.byID[E.id],layout.family).." / "..(layout.byID[E.id].fixedThumb and L("Thumb (all layers)") or H.layerName(E.layer,stance))
+    local label=ui.controlName(layout.byID[E.id],layout.family).." / "..(H.fixedInput(layout.byID[E.id]) and (layout.mouse and L("All layers") or L("Thumb (all layers)")) or H.layerName(E.layer,stance))
     E.mappingTarget={id=E.id,layer=E.layer,stance=stance,layout=H.db.layout,label=label}
     E.pickerTitle:SetText(label); E.picker:Show()
     selectType(kind=="binding" and types[4] or types[1])

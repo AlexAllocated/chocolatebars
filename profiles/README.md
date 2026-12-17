@@ -21,7 +21,7 @@ F8  Z  X  C      V
 F9  B  I  Space
 ~~~
 
-The side buttons will send ordinary key presses instead of switching profiles or keymaps. Hold modifiers on your keyboard or another device to change layers. WoW sees the same signals from both devices, so check the bindings for F6 through F12, L and Space before replacing them. Keep arrow keys bound to movement if you plan to put abilities on WASD. The thumb bar stays on one layer. Key 20 is a finger key on this model.
+The side buttons will send ordinary key presses instead of switching profiles or keymaps. Hold modifiers on your keyboard or another device to change layers. WoW sees the same signals from both devices, so check the bindings for F6 through F12, L and Space before replacing them. Keep arrow keys bound to movement if you plan to put abilities on WASD. The thumb bar stays on one layer by default. Turn on **Devices → Thumb follows modifiers** for separate assignments. Key 20 is a finger key on this model.
 
 ## Tartarus V2 and Tartarus Pro
 
@@ -42,4 +42,4 @@ Open your Tartarus in Razer Synapse 4 and choose **Import** from the profile men
 
 Move with the stick and use the finger keys for abilities. The keypad wheel shares F6–F8 with your keyboard. Your mouse keeps its own scroll and middle-click bindings. Hold Shift, Ctrl or Alt on your keyboard or another device when you want a modified action.
 
-The profile works with ordinary WoW action bars. In **Settings → AddOns → ChocolateBars**, use the dropdown beneath the title to select **Tartarus V2** or **Tartarus Pro**. The **Get V2 profile** or **Get Pro profile** button shows the download link and bundled filename for that model. Once the profile is active in Synapse, drop an ability onto a piece. ChocolateBars already knows the inputs in this profile. For example, a spell on piece **07** casts when WoW receives **W** from either the keypad or your keyboard.
+The profile works with ordinary WoW action bars. In **Settings → AddOns → ChocolateBars**, open **Devices → Add device** and choose **Tartarus V2** or **Tartarus Pro**. The **Get V2 profile** or **Get Pro profile** button shows the download link and bundled filename for that model. Once the profile is active in Synapse, drop an ability onto a piece. ChocolateBars already knows the inputs in this profile. For example, a spell on piece **07** casts when WoW receives **W** from either the keypad or your keyboard.

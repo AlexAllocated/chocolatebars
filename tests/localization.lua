@@ -37,6 +37,19 @@ local function exercise(locale)
     H.openEditor("Y",2)
     local E=H.editor
     local function click(button) button.scripts.OnClick(button) end
+    -- Navigation remains fixed when switching panes in every client language.
+    local tabs={E.globalTab,E.deviceTab,E.widgetTab,E.controlTab}
+    local positions={}
+    for _,tab in ipairs(tabs) do positions[tab]=tab.point end
+    for _,tab in ipairs(tabs) do
+        click(tab)
+        assert(E.device:IsVisible() and E.patchNotes:IsVisible())
+        for _,b in ipairs(tabs) do
+            assert(b:IsVisible() and positions[b]==b.point and b.caption.wordWrap==false)
+            assert(b.selected==(tab==b))
+        end
+    end
+    H.openEditor("Y",2)
     click(E.globalTab)
     local function choose(button,label)
         click(button)

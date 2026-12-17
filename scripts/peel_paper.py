@@ -37,6 +37,36 @@ def bands(image):
     return boxes
 
 
+def fit_crimps(alpha, closed, ends, width):
+    """Meet the molded sleeve at each crimp until the fold passes that row."""
+    if 'W' not in ends:
+        return alpha
+    # The foil simulation follows the old diagonal side tear. The new paper
+    # follows each key row instead. Extend only the outside edge of paper
+    # that still reaches its closed position, never across the moving roll.
+    w, h = alpha.size
+    margin = round(.32 * w / width)
+    limit = round(2.9 * w / width)
+    frame = alpha.point(lambda v: 255 if v >= 128 else 0)
+    raw = frame.tobytes()
+    ref = closed.tobytes()
+    for y in range(h):
+        row = raw[y*w:(y+1)*w]
+        if not row.strip(b'\0'):
+            continue
+        start, end = row.find(b'\xff'), row.rfind(b'\xff') + 1
+        initial = ref[y*w:(y+1)*w]
+        if ends[0]=='W' and start < limit and start <= initial.find(b'\xff')+1:
+            frame.paste(255, (min(margin,start),y,start,y+1))
+        if ends[1]=='W' and end > w-limit and end >= initial.rfind(b'\xff'):
+            frame.paste(255, (end,y,max(w-margin,end),y+1))
+    if ends[0]=='W':
+        frame.paste(0,(0,0,margin,h))
+    if ends[1]=='W':
+        frame.paste(0,(w-margin,0,w,h))
+    return frame
+
+
 def paper_rectangles(alpha):
     solid = alpha.point(lambda value: 255 if value >= 128 else 0)
     horizontal = bands(solid)
@@ -136,9 +166,11 @@ def generate():
                 fitted = ink_bounds(closed, aspect, device, left+right, footprint)
                 lines.append(f"            {flavor} = " + "{" + ",".join(f"{n:.6f}" for n in fitted) + "},")
             lines.append("        },")
+        original = alpha.crop((1, 1, cw-1, ch-1)).point(lambda v: 255 if v>=128 else 0)
         for pose in range(FRAME_COUNT):
             x, y = pose % 8 * cw, pose // 8 * ch
-            boxes = paper_rectangles(alpha.crop((x + 1, y + 1, x + cw - 1, y + ch - 1)))
+            tile = alpha.crop((x + 1, y + 1, x + cw - 1, y + ch - 1))
+            boxes = paper_rectangles(fit_crimps(tile, original, left+right, wrap_width))
             encoded = "".join(f"\\{edge:03d}" for box in boxes for edge in box)
             lines.append(f'        "{encoded}",')
             largest = max(largest, len(boxes))

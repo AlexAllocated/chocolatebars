@@ -29,8 +29,15 @@ local function checkView(v,id,name,wrapped)
     local p=ui.themes[id]
     if wrapped==nil then wrapped=H.db.barArtwork=="wrapped" end
     local prefix=wrapped and p.artwork or p.bare
-    assert(v.shell.tex==ui.media..prefix..name)
-    assert(v.leftStamp.tex==ui.media..p.artwork.."WrapperStamp" and v.rightStamp.tex==v.leftStamp.tex)
+    if wrapped then
+        assert(v.shell.tex==ui.media..prefix..(v.layout.rows and "Jacket.blp" or name))
+        assert(v.leftStamp.tex==ui.media..p.artwork.."WrapperStamp" and v.rightStamp.tex==v.leftStamp.tex)
+    else
+        assert(not v.shell:IsVisible())
+    end
+    if H.hasChocolateArtwork() then
+        assert(v.sculpture.base:IsVisible() and v.sculpture.base.tex:find(ui.media..p.artwork.."Tablet",1,true))
+    end
     local paper=wrapped and H.hasChocolateArtwork()
     assert(v.rollBody:IsShown()==paper)
     assert(v.leftStamp:IsShown()==(paper and v.wrappedLeft))
@@ -47,7 +54,7 @@ local function checkView(v,id,name,wrapped)
     assert(v.settingsButton.sealStock:IsShown()==paper and v.settingsButton.sealStock.tex==ui.media..p.artwork.."WrapperLabel")
     color(v.settingsButton.icon.tint,paper and p.wrapperInk or p.hudInk)
     if paper then
-        assert(v.headerPaper.tex==ui.media..p.artwork.."WrapperHeaderEnds")
+        assert(v.headerPaper.tex==ui.media..p.artwork..(v.layout.family=="tartarus" and "SamplerThumbHeader.blp" or "WrapperHeaderEnds"))
         color(v.title.textColor,p.wrapperInk)
     end
     local b=v.tiles[1]
@@ -60,7 +67,7 @@ local function checkView(v,id,name,wrapped)
     color(b.assisted.tint,p.procInk); color(b.lowMark.tint,p.resourceInk); color(b.lockoutMark.tint,p.warningInk)
     color(b.cd.swipeColor,p.cooldownSwipe); color(b.lockout.swipeColor,p.lockoutSwipe)
     color(b.legend.textColor,p.lightKeyInk)
-    assert(b.legend.outline==(p.plainPrint and "" or "OUTLINE"))
+    assert(b.legend.outline==((b.baked or p.plainPrint) and "" or "OUTLINE"))
 end
 env.movementBindings={MOVEFORWARD={"W"}}
 HandCasterDB={layout="ansi",mode="fixed",layerThemes={[3]="obsolete",[90]="ruby"},layerWrappers={[3]="wrong",[90]=false}}
@@ -73,6 +80,7 @@ local flavor=E.flavorRow.choice
 local function inspect(layer)
     local group=H.viewSettings(H.db.layout)
     H.openEditor(nil,layer,H.barForLayer(group,layer))
+    assert(E.widgetTab.selected and E.stylePane:IsVisible())
 end
 local function shared(field,value)
     click(E.globalTab); choose(field,value)
@@ -83,9 +91,9 @@ local held=key(base.tiles,"F")
 local snapshot,route,spellIcon=H.live,env.overrides.F.target,held.icon.tex
 env.combat=true
 inspect(2)
-assert(E.flavorRow.source:GetText()=="Inherited from Bar 2 (Global)")
+assert(E.flavorRow.source:GetText()=="Inherited from Bar 2")
 choose(flavor,"Ruby Chocolate")
-assert(flavor.caption:GetText()=="Ruby Chocolate" and H.db.layerThemes[2]=="ruby")
+assert(flavor.caption:GetText()=="Ruby Chocolate" and H.db.views.ansi.flavors[2]=="ruby")
 checkView(base,"chocolate","TypingKeysFull",true); checkView(shift,"ruby","TypingKeysFull",true)
 color(key(base.tiles,"W").arrow.tint,ui.themes.chocolate.keySecondary)
 shared(flavor,"Red Velvet")
@@ -94,14 +102,14 @@ color(E.keyTitle.textColor,ui.themes.redvelvet.accent)
 assert(held.icon.tex==spellIcon and held.depressed and held.pressedCap:IsShown())
 assert(H.live==snapshot and env.overrides.F.target==route and not H.pending)
 click(E.controlTab); choose(E.layerChoice,"Shift")
-assert(E.art.shell.tex==ui.media.."RubyTypingKeysFull")
+assert(E.art.shell.tex==ui.media.."RubyJacket.blp")
 color(key(E.keys,"G").legend.textColor,ui.themes.ruby.keyInk)
 click(E.widgetTab); inspect(2)
 -- Either preference can match the current global setting and still be pinned.
 inspect(2); choose(flavor,"Red Velvet"); shared(flavor,"Dark Chocolate")
 checkView(shift,"redvelvet","TypingKeysFull",true)
 inspect(2); choose(flavor,"Inherit from Bar 2")
-assert(not H.db.layerThemes[2] and flavor.caption:GetText()=="Dark Chocolate")
+assert(not H.db.views.ansi.flavors[2] and flavor.caption:GetText()=="Dark Chocolate")
 checkView(shift,"dark","TypingKeysFull",true)
 -- Changing bar artwork in combat stages geometry; even a modifier repaint keeps the live wrapper.
 env.setArtwork(H,"unwrapped"); env.mods=1; env.event("MODIFIER_STATE_CHANGED")
@@ -124,18 +132,19 @@ end
 choose(flavor,"Inherit from Base bar"); ids[8]="dark"
 checkView(changing,"dark","TypingKeysFull",false)
 env.combat=false; env.mods=0; env.downKeys.F=false
--- The same eight choices follow the device and survive switching display modes and logging in.
+-- An unrelated device follows Global, while the original keeps its layer choices.
 click(E.globalTab); choose(E.device,"Tartarus Pro"); env.widgetLayout(H,true,true)
 assert(H.apply())
 for _,mode in ipairs({"Left wrapped","Unwrapped","Keycaps only"}) do
     choose(E.bg,mode)
     for i,id in ipairs(ids) do
-        checkView(view(i),id,"Sampler.blp",mode=="Left wrapped")
-        assert(view(i).shell:IsShown()==(mode~="Keycaps only"))
+        checkView(view(i),"dark","Sampler.blp",mode=="Left wrapped")
+        assert(view(i).shell:IsShown()==(mode=="Left wrapped"))
+        assert(view(i).sculpture.base:IsVisible()==(mode~="Keycaps only"))
     end
 end
 local saved=CopyTable(H.db)
 H.openDB(saved,{}); assert(H.apply())
-assert(H.db.theme=="dark" and H.db.barArtwork=="keycaps" and H.db.layerThemes[1]=="mint" and not H.db.layerThemes[8])
+assert(H.db.theme=="dark" and H.db.barArtwork=="keycaps" and H.db.views.ansi.flavors[1]=="mint" and not H.db.views.ansi.flavors[8] and not next(H.db.views.tartarusPro.flavors))
 assert(H.db.layerWrappers==nil and H.db.layerEnds==nil)
 print("Passed flavor inheritance and overrides with global artwork, eight simultaneous layers, live modifier switching in combat, editor previews, wrappers, pressed and loose keys, device switching and persistence.")

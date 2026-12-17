@@ -28,8 +28,10 @@ local function center(v)
     local l,r=left.root:GetWidth()/2,right.root:GetWidth()/2
     if left.layout.family=="tartarus" then
         if left.wrappedLeft then l=l+H.samplerCuff*left.units end
-        if right.wrappedRight then r=r+H.samplerCuff*right.units end
-    elseif right.wrappedRight then r=r+(right.layout.wrapWidth-right.layout.width)*right.units end
+        if right.wrappedRight then r=r+H.samplerCuff*right.units
+        elseif right.layout.isThumb then r=r+.45*right.units end
+    elseif right.wrappedRight then r=r+(right.layout.wrapWidth-right.layout.width)*right.units
+    else r=r+.18*right.units end
     return (left.barX-l*left.barScale+right.barX+r*right.barScale)/2,v.barY+v.foilOverhang*v.barScale/2
 end
 local function verify(v,x,y)
@@ -79,6 +81,13 @@ for _,id in ipairs({"left","tartarusV2Pro"}) do
     grid.GetCenter=function() return w+8,h-9 end
     check(v,w,h)
     grid.GetCenter=nil
+    -- A real snap to the screen guide stays centered through settings edits.
+    for _,side in ipairs({"right","left","both"}) do
+        H.setArtwork(nil,nil,side);assert(H.apply())
+        verify(v,w,h)
+    end
+    H.setViewScale(side,.85)
+    verify(v,w,h)
     assert(H.apply())
     verify(view(g.widgets[1]),w,h)
 end

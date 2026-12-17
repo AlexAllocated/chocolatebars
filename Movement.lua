@@ -105,7 +105,7 @@ end
 
 -- Saved fingers from earlier versions can still layer abilities over a native
 -- movement binding until the player next edits that key.
-function H.resolveRecords(layout,inputs,saved)
+function H.resolveRecords(layout,inputs,saved,deviceID)
     local records={}
     for _,key in ipairs(layout.keys) do
         local id=key.id
@@ -113,7 +113,8 @@ function H.resolveRecords(layout,inputs,saved)
         local move=H.baseMovement(source,inputs[id])
         local native=H.nativeBindings[inputs[id]]
         if source or native then
-            local record={fixedThumb=key.fixedThumb,move=move,native=native,temporarySlots=source and source.temporarySlots and CopyTable(source.temporarySlots)}
+            local fixed=H.fixedInput(key,layout,deviceID)
+            local record={fixedThumb=fixed,move=move,native=native,temporarySlots=source and source.temporarySlots and CopyTable(source.temporarySlots)}
             record.canReplaceMove=H.canReplaceMovement(key,source)
             if move and record.canReplaceMove and source then
                 if source.replacedMovementInput==inputs[id] or source[1] then
@@ -129,10 +130,10 @@ function H.resolveRecords(layout,inputs,saved)
             if not move and source and H.moves[source.move] and H.moves[source.move].utility then record.utility=source.move end
             records[id]=record
             if source then
-                for n=1,key.fixedThumb and 1 or #H.layers do
+                for n=1,fixed and 1 or #H.layers do
                     if n~=1 or not move then record[n]=H.effectiveSpellAction(source[n]) end
                 end
-                if not key.fixedThumb and not move and source.stances then
+                if not fixed and not key.fixedThumb and not move and source.stances then
                     for stance,variant in pairs(source.stances) do
                         if H.stanceNames[stance] then
                             record.stances=record.stances or {}

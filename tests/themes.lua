@@ -110,7 +110,7 @@ for i,palette in ipairs(ui.themeOrder) do
             assert(view.header.alpha==(wrapped and math.sqrt(alpha) or alpha))
             assert(view.header.alpha==view.leftStamp.alpha and view.header.alpha==view.settingsButton.alpha)
             assert(view.shell.alpha==alpha)
-            assert(view.shell.tex==art.."TypingKeysFull")
+            if wrapped then assert(view.shell.tex==art.."Jacket.blp") else assert(not view.shell:IsVisible()) end
             assert(tile(view,"F").pressedCap.tex==art.."TypingKeysFullDown")
             sameColor(view.shell.tint,palette.hardware)
             assert(not view.shell.desaturated)
@@ -133,7 +133,7 @@ for i,palette in ipairs(ui.themeOrder) do
                     sameColor(button.seal.tint,palette.wrapperInk)
                     sameColor(button.sealHighlight.tint,palette.wrapperInk)
                 end
-                assert(view.title.outline=="" and view.headerPaper.tex==ui.media..palette.artwork.."WrapperHeaderEnds")
+                assert(view.title.outline=="" and view.headerPaper.tex==ui.media..palette.artwork..(view.layout.family=="tartarus" and "SamplerThumbHeader.blp" or "WrapperHeaderEnds"))
             end
         end
         assert(held.depressed and held.pressedCap:IsShown() and env.overrides.F.target==binding and not H.pending)
@@ -172,10 +172,10 @@ for i,palette in ipairs(ui.themeOrder) do
     local empty=tile(views[1],"G").legend
     sameColor(empty.textColor,palette.lightKeyInk)
     sameColor(tile(views[1],"V").legend.textColor,palette.keyInk)
-    local plain=palette.plainPrint
-    assert(empty.outline==(plain and "" or "OUTLINE") and empty.fontSize==(plain and 12 or 11))
+    assert(empty.outline=="" and empty.fontSize==tile(views[1],"G").legendSize)
+    assert(empty.fontFile:find("DejaVuSans%-Bold.ttf"))
     local dx,dy=empty:GetShadowOffset()
-    assert(dx==(plain and 0 or 1) and dy==(plain and 0 or -1))
+    assert(dx==.7 and dy==-1)
     assert(held.legend.outline=="OUTLINE" and held.legend.fontSize==9)
     assert(held.legend.fontFile==NumberFontNormalSmallGray:GetFont() and held.legend.point[1]=="TOPRIGHT")
     assert(not held.legendPlate and held.count.point[1]=="BOTTOMRIGHT")
@@ -234,7 +234,12 @@ for _,palette in ipairs(ui.themeOrder) do
             assert(H.apply()); H.refreshEditor()
             local body=prefix
             local ext=layout=="tartarus" and ".blp" or ""
-            assert(views[1].shell.tex==body..name..ext and E.art.shell.tex==body..name..ext)
+            if layout=="tartarus" or wrapped then
+                local skin=layout=="tartarus" and body..name..ext or body.."Jacket.blp"
+                assert(views[1].shell.tex==skin and E.art.shell.tex==skin)
+            else
+                assert(not views[1].shell:IsVisible() and not E.art.shell:IsVisible())
+            end
             assert(not views[1].wrappedRight and views[1].wrappedLeft==wrapped)
             assert(views[1].tiles[1].pressedCap.tex==body..name.."Down"..ext)
         end

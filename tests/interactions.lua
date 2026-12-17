@@ -111,7 +111,7 @@ end
 local tearSlider,breakSlider
 for _,f in ipairs(env.all) do
     if f.kind=="Slider" and f:GetParent()==E.soundsToggle:GetParent() then
-        if f.helpTitle=="Wrapper tear volume" then tearSlider=f else breakSlider=f end
+        if f.helpTitle=="Tear and unbox volume" then tearSlider=f else breakSlider=f end
     end
 end
 assert(tearSlider.value==.5 and breakSlider.value==1)
@@ -172,10 +172,13 @@ press(E.globalTab); menuChoice(E.device,1)
 checkPanelLayout(E.bg:GetParent())
 checkPanelLayout(E.nativeBars:GetParent())
 assert(E.global:IsVisible() and E.bg:IsVisible())
-assert(not tile("1",1).baked)
-assert(E.bg.caption:GetText()=="Keycaps only")
+assert(not tile("1",1).baked and H.presentation("tartarus")=="keycaps")
+menuChoice(E.bg,5)
+assert(not tile("1",1).baked and E.bg.caption:GetText()=="Keycaps only")
 menuChoice(E.bg,1); assert(H.hasChocolateArtwork() and tile("1",1).baked)
 press(E.globalTab); menuChoice(E.device,4)
+assert(tile("K1",1).baked and E.bg.caption:GetText()=="Left wrapped")
+menuChoice(E.bg,1)
 assert(tile("K1",1).baked and tile("K1",2).baked)
 env.combat=true; env.event("PLAYER_REGEN_DISABLED"); menuChoice(E.bg,5)
 assert(H.pending and not H.hasChocolateArtwork() and tile("K1",1).baked and tile("K1",2).baked)
@@ -206,7 +209,7 @@ press(base.handle,"OnUpdate"); press(base.handle,"OnDragStop")
 local moved=H.viewPosition(base)
 assert(moved.x~=prior.x and moved.y~=prior.y and other.x==H.viewPosition(shift).x)
 -- The centered footprint includes the left wrapper and the thumb bar on the right.
-local groupX=moved.x*1440+(base.thumbNeighbor.root:GetWidth()-base.units*H.samplerCuff)*base.barScale/2
+local groupX=moved.x*1440+(base.thumbNeighbor.root:GetWidth()+base.units*(.45-H.samplerCuff))*base.barScale/2
 assert(math.abs((groupX-720)/20-math.floor((groupX-720)/20+.5))<.00001)
 env.hooks.RevertAllChanges(); assert(H.viewPosition(base).x==prior.x)
 press(base.larger); H.saveViewPosition(base,320,287); EventRegistry.callbacks["EditMode.SavedLayouts"]()
@@ -218,7 +221,8 @@ assert(shift.header:GetWidth()>shift.title:GetStringWidth()+16)
 assert(not shift.header.scripts.OnClick)
 press(shift.settingsButton); assert(E.tab=="bars" and E.styleLayer==2 and E.widgetIndex==2 and SettingsPanel:IsShown())
 env.nativeLayout={layoutName="Solo",layoutType=1}; env.event("EDIT_MODE_LAYOUTS_UPDATED")
-assert(H.viewPosition(base).x==prior.x and base.root:GetScale()==size)
+-- Solo starts at the device default, independent of artwork changes in Raid.
+assert(H.viewPosition(base).x==base.settings.x and base.root:GetScale()==size)
 env.nativeLayout={layoutName="Raid",layoutType=1}; env.event("EDIT_MODE_LAYOUTS_UPDATED")
 assert(H.viewPosition(base).x==320/1440 and base.root:GetScale()==size+.05)
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
@@ -240,7 +244,9 @@ for _,frame in ipairs(env.all) do if frame.kind=="Slider" and frame:GetParent()=
 sizeSlider:SetValue(1.15); assert(dynamic.root:GetScale()==1.15)
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
 dynamic.handle.scripts.OnMouseDown(dynamic.handle,"LeftButton"); press(dynamic.larger)
-assert(dynamic.root:GetScale()==1.2 and H.viewPosition(dynamic).x==.48)
+local overhang=.18*dynamic.units/2
+assert(dynamic.root:GetScale()==1.2)
+assert(math.abs(dynamic.barX+overhang*1.2-(.48*1440+overhang))<.001)
 H.refreshEditor(); assert(sizeSlider.value==1.2)
 H.setViewScale(dynamic.settings,2); assert(not dynamic.larger.enabled and dynamic.root:GetScale()==1.5)
 H.setViewScale(dynamic.settings,.2); assert(not dynamic.smaller.enabled and dynamic.root:GetScale()==.5)

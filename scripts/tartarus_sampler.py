@@ -255,6 +255,10 @@ def bake_flavor(flavor, bare, layout, finger_width, cuff, insets, keys):
         body=molded.resize((1024,512),LANCZOS)
         for prefix in (flavor,bare):
             blp(MEDIA/(prefix+"Sampler"+suffix+".blp"),body)
+    bake_paper(flavor,stock,cocoa,cuff,insets,height,keys,finger_width)
+
+
+def bake_paper(flavor,stock,cocoa,cuff,insets,height,keys,finger_width):
     sampler_ends(flavor,stock,cocoa,cuff,insets,height,keys,finger_width)
     # The single-refill lid carries its compact illustration. Snapped refills
     # sample adjacent sections of a continuous sheet and draw one full print.

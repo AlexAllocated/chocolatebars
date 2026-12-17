@@ -1,5 +1,5 @@
 local _,H=...
-local clips={tear="WrapperTear-Paper01", fracture="BarBreak-Foley01", snap="BarJoin-Foley02"}
+local clips={unbox="Unbox-Cardboard02",tear="WrapperTear-Paper01", fracture="BarBreak-Foley01", snap="BarJoin-Foley02"}
 local active={}
 
 -- Custom files use WoW's SFX channel. Each slider step has a matching gain
@@ -28,7 +28,7 @@ end
 
 function H.playBarSound(cue)
     if not H.db.soundEffects then return end
-    local volume=cue=="tear" and H.db.tearVolume or H.db.breakVolume
+    local volume=(cue=="tear" or cue=="unbox") and H.db.tearVolume or H.db.breakVolume
     if volume==0 then return end
     H.stopBarSound(cue)
     local name=clips[cue]
@@ -58,6 +58,7 @@ function H.setBarVolume(cue,value)
     if cue=="tear" then H.db.tearVolume=volume else H.db.breakVolume=volume end
     if volume==0 then
         H.stopBarSound(cue)
+        if cue=="tear" then H.stopBarSound("unbox") end
         if cue=="fracture" then H.stopBarSound("snap") end
     end
 end

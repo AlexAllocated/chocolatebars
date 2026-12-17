@@ -1,0 +1,82 @@
+"""Bake the same 3D poses used in the study, at production resolution for each recipe."""
+from cast import here,root,blp,recipes,out
+import json, os, subprocess, sys, shutil
+from PIL import Image, ImageFilter
+from pathlib import Path
+
+def tablet_texture(src,dims):
+    image=src.resize(dims,Image.Resampling.LANCZOS)
+    # BC3 chooses a shared color range for each 4x4 block. A single
+    # near-transparent white or purple pixel can discolor the opaque lip.
+    # Extend the nearest edge colors into the gutter, retaining exact coverage.
+    alpha=image.getchannel("A")
+    gutter=image.convert("RGBa").filter(ImageFilter.BoxBlur(3)).convert("RGBA")
+    image.paste(gutter,mask=alpha.point(lambda a: 255 if a<96 else 0))
+    image.putalpha(alpha)
+    return image
+
+def fracture_plates(flavor,directory):
+    # Minimalist layouts shed their backing along masks in deck coordinates.
+    # Bake the same projections into those existing slots, with and without
+    # the keys. The two views must match until the instant the slab splits.
+    from bar_edges import bake,catalog,NAMES
+    from peel_backing import DEVICES,CELL
+    bare,layouts=catalog(legacy=False)
+    atlas=Image.new("RGBA",(2*CELL[0],2*CELL[1]))
+    for i,device in enumerate((*DEVICES,"tartarusV2Pro")):
+        w,h,_,keys=layouts[device]
+        pro=device=="tartarusV2Pro"
+        keyboard=device in ("ansi","left","right")
+        filename=(flavor+"SamplerV2Pro.blp" if pro else
+                  bare[flavor]+(NAMES[device]+".tga" if keyboard else "Sampler.blp"))
+        pose=json.loads((directory/(device+"-bare.json")).read_text())
+        x=pose['keys'][0]['x']-keys[0][0]
+        y=pose['keys'][0]['y']-keys[0][1]
+        def deck(style,size):
+            with Image.open(directory/(device+"-"+style+".png")) as raw:
+                scaleX,scaleY=raw.width/pose['w'],raw.height/pose['h']
+                box=(x*scaleX,y*scaleY,(x+w)*scaleX,(y+h)*scaleY)
+                return raw.convert("RGBA").transform(size,Image.Transform.EXTENT,box,Image.Resampling.BICUBIC)
+        full=deck("intact",(1024,512))
+        board=deck("backing",CELL)
+        board.putalpha(full.resize(CELL,Image.Resampling.LANCZOS).getchannel("A"))
+        if keyboard:full.save(out/filename)
+        else:blp(out/filename,full)
+        if pro:blp(out/(flavor+"SamplerV2ProBacking.blp"),board)
+        else:atlas.paste(board,(i%2*CELL[0],i//2*CELL[1]))
+    blp(out/(flavor+"BreakBacking.blp"),atlas)
+    # The matching end sheets also sample the bare keyboards.
+    bake(flavor)
+
+
+work=root/'.local/tablets'
+work.mkdir(parents=True,exist_ok=True)
+baker=os.environ.get('BLENDER','blender')
+layout=subprocess.check_output(['lua5.1','scripts/confectionery/layout.lua'],cwd=root)
+for flavor in sys.argv[1:] or recipes:
+    stage=work/flavor
+    directory=stage/'bakes'
+    directory.mkdir(parents=True,exist_ok=True)
+    for src in ('studio.py','ribbon-colors.json'):shutil.copyfile(here/src,stage/src)
+    (stage/'pieces.tsv').write_bytes(layout)
+    if not (directory/'sample.png').exists():
+        with (stage/'sample.log').open('w') as log:
+            subprocess.run([baker,'-b','-t','12','--factory-startup','--python-exit-code','1','-P',str(here/'morsels.py'),'--','ansi-bare','milk','512','18'],cwd=stage,check=True,env={**os.environ,'TABLET_RECIPE':flavor},stdout=log,stderr=log)
+    molds=('ansi','left','right','tartarus','tartarusV2Pro')
+    poses=['ansi-wrapped','tartarus-wrapped','tartarusV2Pro-wrapped','tartarus-stock','tartarusV2Pro-stock']
+    match_backing=flavor in ("Smores","CookiesCream","MintChocolate")
+    if match_backing:
+        poses.extend(device+"-"+style for device in molds for style in ("intact","backing"))
+    for shape in (*molds,*poses):
+        name=shape+'-bare' if shape in molds else shape
+        image=directory/(name+'.png')
+        if not image.exists():
+            with (stage/(shape+'.log')).open('w') as log:
+                subprocess.run([baker,'-b','-t','12','--factory-startup','--python-exit-code','1','-P',str(here/'bars.py'),'--',name,'milk','130','19'],cwd=stage,check=True,env={**os.environ,'TABLET_RECIPE':flavor},stdout=log,stderr=log)
+        if shape in poses:continue
+        src=Image.open(image).convert('RGBA')
+        dims=(512 if shape in ('left','right') else 1024,512)
+        blp(out/(flavor+'Tablet'+shape[0].upper()+shape[1:]+'.blp'),tablet_texture(src,dims))
+    if match_backing:fracture_plates(flavor,directory)
+    print(flavor,flush=True)
+

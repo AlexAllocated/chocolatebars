@@ -49,7 +49,7 @@ H.saveViewPosition(base,560,350)
 drag(other,base.barX+base.root:GetWidth(),base.barY+9)
 assert(other.drag.target==base and not other.dockParent and base.snapEdges.RIGHT:IsShown())
 release(other); touch(base,other); touch(other,thumb)
-assert(not base.snapEdges.RIGHT:IsShown() and thumb.dockParent==other and not thumb.arrange:IsShown())
+assert(not base.snapEdges.RIGHT:IsShown() and thumb.dockParent==other and thumb.arrange:IsShown() and not other.arrange:IsShown())
 
 -- Folding away the wheel removes its inputs and a column from every refill.
 -- The attached thumb and the remaining keys keep their size and placement.

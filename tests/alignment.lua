@@ -50,6 +50,7 @@ local function drop()
     surface.scripts.OnDragStop(surface)
     guides()
 end
+H.db.barArtwork="outlined"
 local a,b,c=bars("left")
 local function cy(v) return v.barY+v.foilOverhang*v.barScale/2 end
 H.saveViewPosition(a,401,269); H.saveViewPosition(b,1194,487); H.saveViewPosition(c,755,945)
@@ -66,7 +67,7 @@ env.mods=0; move(405,489); drop()
 H.positionBars(); close(c.barX,401); close(c.barY,487); assert(not c.dockParent)
 -- A grid drag takes precedence over a nearby off-grid alignment.
 env.mods=2; start(c); move(402,488)
-close(c.barX,400); close(cy(c)%20,0); guides()
+close(c.barX,400); close(cy(c),math.floor(cy(c)/20+.5)*20); guides()
 drop(); env.mods=0
 -- With unequal scales each outer edge and the center can be aligned.
 H.setViewScale(c.settings,.65)
@@ -111,13 +112,14 @@ env.mods=2; move(a.barX+6,248); close(c.barX,1000+math.floor((a.barX+6-1000)/20+
 drop(); env.mods=0
 env.editActive=false; EventRegistry.callbacks["EditMode.Exit"]()
 -- The left wrapper and the attached thumb bar contribute to both axes.
+H.db.barArtwork="wrapped"
 a,b,c=bars("tartarusV2Pro")
 H.setViewScale(a.settings,.75)
 H.saveViewPosition(a,545,244); H.saveViewPosition(b,1194,863); H.saveViewPosition(c,1640,360)
 H.setArranging(true)
 local thumb=assert(a.thumbNeighbor)
 local left=a.barX-(a.root:GetWidth()/2+H.samplerCuff*a.units)*a.barScale
-local right=thumb.barX+thumb.root:GetWidth()/2*thumb.barScale
+local right=thumb.barX+(thumb.root:GetWidth()/2+.45*thumb.units)*thumb.barScale
 local center=(left+right)/2
 start(b); move(center+H.samplerCuff*b.units/2+5,907)
 close(b.barX-H.samplerCuff*b.units/2,center); guides(center)

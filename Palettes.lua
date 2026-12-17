@@ -20,99 +20,99 @@ end
 
 -- Each flavor supplies the ink for legends printed directly on the chocolate.
 local presets = {
-    {id="chocolate", lightWrapperInk=true, name=L("Milk Chocolate"), artwork="Chocolate", lettering="bounce", bare="Unwrapped",
+    {id="chocolate", lightWrapperInk=true, name=L("Milk Chocolate"), artwork="Chocolate", foil="ffcb7c", lettering="bounce", bare="Unwrapped",
         swatches={"4d2b20","b45254"}, cues={"ffb8ae","ffdc8d"},
         colors={"291912","472d22","846046","fff1d9","ddc4ab","f5bd80","f39c9e"},
         print={"fff0d8","ffd5a4","f7bbbb"}, description=L("Smooth milk-chocolate squares with a red foil-lined wrapper.")},
-    {id="dark", lightWrapperInk=true, name=L("Dark Chocolate"), artwork="DarkChocolate", lettering="crest",
+    {id="dark", lightWrapperInk=true, name=L("Dark Chocolate"), artwork="DarkChocolate", foil="e3c3ff", lettering="crest",
         swatches={"2b1e1c","744563"}, cues={"ebbbfb","ffe3a4"},
         colors={"1d1519","33252a","765465","fff1e4","d7bec9","e6adc2","f2c88b"},
         description=L("Deep bittersweet chocolate with a berry-colored wrapper.")},
-    {id="white", name=L("White Chocolate"), artwork="WhiteChocolate", lettering="crest", plainPrint=true,
+    {id="white", name=L("White Chocolate"), artwork="WhiteChocolate", foil="bddfe6", lettering="crest", plainPrint=true,
         swatches={"d8d4cd","5c9486"}, cues={"b7f9d9","fff1b0"},
         colors={"1c2924","304037","607b69","fff4d8","d3d8c4","f5dda6","a6ddbc"},
         print={"2e2118","332316","19372c"}, description=L("Ivory tiles with one hand-cut corner, golden bevels and cocoa lettering. The wrapper is green.")},
-    {id="peanutbutter", name=L("Peanut Butter Chocolate"), artwork="PeanutButter", lettering="punch", plainPrint=true,
+    {id="peanutbutter", name=L("Peanut Butter Chocolate"), artwork="PeanutButter", foil="ffda78", lettering="punch", plainPrint=true,
         swatches={"cfad8b","c37047"}, cues={"ffdd9b","ffb895"},
         colors={"2c2017","493222","87623e","fff1d6","dfc5a4","ffbe78","f1dc94"},
         print={"281710","301d0f","332011"}, description=L("Smooth peanut butter centers in fluted chocolate cups, with an orange wrapper.")},
-    {id="cookiescream", name=L("Cookies & Cream"), artwork="CookiesCream", lettering="punch", plainPrint=true,
+    {id="cookiescream", name=L("Cookies & Cream"), artwork="CookiesCream", foil="c8e8ff", lettering="punch", plainPrint=true,
         swatches={"c0bab3","5485a5"}, cues={"b3e8ff","ffddb4"},
         colors={"1d222a","303845","58697c","f5f1e9","c5cfd9","adcff2","ead6b8"},
         print={"302326","382129","28262c"}, description=L("Smooth vanilla keytops with cocoa lettering and a thin biscuit layer along each bevel. The blue wrapper carries a cookie stamp and silver foil.")},
-    {id="caramel", name=L("Caramel Chocolate"), artwork="Caramel", lettering="swing",
+    {id="caramel", name=L("Caramel Chocolate"), artwork="Caramel", foil="ffb661", lettering="swing",
         swatches={"724424","bb8750"}, cues={"ffda7b","ffbca9"},
         colors={"2b1a16","473029","805a43","fff2db","dec0a6","f4bb64","ffc99b"},
         print={"fff6e3","ffedd0","ffe9c7"}, description=L("Golden caramel ribbons across the cocoa squares, with an amber wrapper.")},
-    {id="mint", lightWrapperInk=true, name=L("Mint Chocolate"), artwork="MintChocolate", lettering="punch", plainPrint=true,
+    {id="mint", lightWrapperInk=true, name=L("Mint Chocolate"), artwork="MintChocolate", foil="9ef3dc", lettering="punch", plainPrint=true,
         swatches={"514846","397c67"}, cues={"a5ffcf","c1efff"},
         colors={"182722","293c34","547663","f0f6e9","bfd6c6","b0e9c4","a6e3d5"},
         print={"ebffed","f4ffea","d5ffea"}, description=L("Dark chocolate layered over a cool mint filling, with a peppermint-green wrapper.")},
-    {id="orange", name=L("Chocolate Orange"), artwork="ChocolateOrange", lettering="punch", plainPrint=true,
+    {id="orange", name=L("Chocolate Orange"), artwork="ChocolateOrange", foil="ffb878", lettering="punch", plainPrint=true,
         swatches={"705248","ce7843"}, cues={"ffcc87","fff09e"},
         colors={"291d19","433029","80573d","fff2e3","dec5b2","ffbd80","ffdc9c"},
         print={"fffcf2","fffef7","fffcf0"}, description=L("Chocolate segments with curved edges of candied orange peel and a tangerine wrapper.")},
-    {id="cherry", lightWrapperInk=true, name=L("Chocolate Cherry Float"), artwork="ChocolateCherry", lettering="bounce", plainPrint=true,
+    {id="cherry", lightWrapperInk=true, name=L("Chocolate Cherry Float"), artwork="ChocolateCherry", foil="ff9c99", lettering="bounce", plainPrint=true,
         swatches={"6f4f55","ae4053"}, cues={"ffb1cb","ffdfb6"},
         colors={"2a1920","432a34","805263","fff0e9","dec0c7","ffbbc7","ffdbcd"},
         print={"fff9f8","fffaf5","fff8fc"}, description=L("Heart-shaped chocolate bonbons with a ruby cherry filling and a deep cherry-red wrapper.")},
-    {id="smores", lightWrapperInk=true, name=L("S'mores"), artwork="Smores", lettering="punch", plainPrint=true,
+    {id="smores", lightWrapperInk=true, name=L("S'mores"), artwork="Smores", foil="faba75", lettering="punch", plainPrint=true,
         swatches={"6c534a","617c9b"}, cues={"ffdcab","bcdfff"},
         colors={"252029","3b333d","735a54","fff4e3","dfcbb8","f2c493","c6d7f3"},
         print={"fffaf0","fffdf3","fff8eb"}, description=L("Milk chocolate and toasted marshmallow on a graham cracker. Press a key to squash the marshmallow seam.")},
-    {id="honeycomb", name=L("Honeycomb Crunch"), artwork="Honeycomb", lettering="bounce", plainPrint=true,
+    {id="honeycomb", name=L("Honeycomb Crunch"), artwork="Honeycomb", foil="ffdd70", lettering="bounce", plainPrint=true,
         swatches={"584e49","c29b5a"}, cues={"ffe486","ffd1a4"},
         colors={"272017","423222","856638","fff5de","dfcfb1","ffce79","f5e4aa"},
         print={"fff5dd","fffae9","fff4d8"}, description=L("Dark chocolate with a snapped corner revealing amber honeycomb pockets and a honey-gold wrapper.")},
-    {id="ruby", lightWrapperInk=true, name=L("Ruby Chocolate"), artwork="Ruby", lettering="crest", plainPrint=true,
+    {id="ruby", lightWrapperInk=true, name=L("Ruby Chocolate"), artwork="Ruby", foil="ffc2d7", lettering="crest", plainPrint=true,
         swatches={"d4b4bc","98547c"}, cues={"ffbed9","ffdda6"},
         colors={"2b1c27","472f3c","81576d","fff0f1","e1c6d1","f8b8cc","f2dbb8"},
         print={"33162b","40152f","391b32"}, description=L("Faceted dusty-rose chocolate with a broad satin bevel, plum lettering and a mulberry wrapper.")},
-    {id="pistachio", name=L("Pistachio Praline"), artwork="Pistachio", lettering="punch", plainPrint=true,
+    {id="pistachio", name=L("Pistachio Praline"), artwork="Pistachio", foil="e1ed9c", lettering="punch", plainPrint=true,
         swatches={"c2caaf","979760"}, cues={"daf397","ffe0a8"},
         colors={"24271c","373e2b","69764d","f5f3de","d5d8be","d4e7a2","f1d69f"},
         print={"212518","283019","252819"}, description=L("Smooth pistachio-green pralines with espresso lettering, a toasted nut rim and an olive wrapper.")},
-    {id="wafer", name=L("Chocolate Wafer"), artwork="Wafer", lettering="punch", plainPrint=true,
+    {id="wafer", name=L("Chocolate Wafer"), artwork="Wafer", foil="ffe0a9", lettering="punch", plainPrint=true,
         swatches={"6b564e","768ea5"}, cues={"b5e0ff","ffd59e"},
         colors={"20242b","333b45","607180","f6f2ec","cbd3db","b5d5ef","edcc9e"},
         print={"fffaf2","fffcf6","fff9ef"}, description=L("A cocoa top over two crisp wafer stripes with a blue wrapper.")},
-    {id="birthdaycake", name=L("Birthday Cake"), artwork="BirthdayCake", lettering="bounce", plainPrint=true,
+    {id="birthdaycake", name=L("Birthday Cake"), artwork="BirthdayCake", foil="e2c1ff", lettering="bounce", plainPrint=true,
         swatches={"d9d5ce","9589ba"}, cues={"dfc8ff","aaf9e1"},
         colors={"292135","42334f","76638c","fff3ec","dfcce5","e2c1fa","abe4e0"},
         print={"302039","34213f","252c3b"}, description=L("Vanilla-frosted chocolate with colorful sprinkles on the key edges and lilac wrapper.")},
-    {id="redvelvet", name=L("Red Velvet"), artwork="RedVelvet", lettering="crest", plainPrint=true,
+    {id="redvelvet", name=L("Red Velvet"), artwork="RedVelvet", foil="eea979", lettering="crest", plainPrint=true,
         swatches={"8c4a53","c5b7a9"}, cues={"ffb5b3","ffeac5"},
         colors={"2c1920","452a32","845762","fff1e4","e2c9bc","f5b9b5","f5dfbe"},
         print={"fffbef","fffcf4","fff9ed"}, description=L("Crimson cocoa cake squares with cream-cheese frosting along the cut edge and an ivory wrapper.")},
-    {id="ube", name=L("Ube White Chocolate"), artwork="Ube", lettering="swing", plainPrint=true,
+    {id="ube", name=L("Ube White Chocolate"), artwork="Ube", foil="deb6ff", lettering="swing", plainPrint=true,
         swatches={"66508f","b9babe"}, cues={"dfc2ff","ffe3a6"},
         colors={"251c31","3c2d4c","755987","fff4ef","e4cedf","e2b8ff","fce3bf"},
         print={"fff8ed","fffaf2","fff6ef"}, description=L("Deep violet ube squares with a shaved lavender corner, ivory lettering and brushed silver paper.")},
-    {id="pretzel", name=L("Chocolate-Dipped Pretzel"), artwork="Pretzel", lettering="swing", plainPrint=true,
+    {id="pretzel", name=L("Chocolate-Dipped Pretzel"), artwork="Pretzel", foil="ffd694", lettering="swing", plainPrint=true,
         swatches={"6b5148","c0a480"}, cues={"ffdc96","ffbea0"},
         colors={"29211b","413328","796149","fff4dc","decab0","f6ca85","f2d7ae"},
         print={"fffff8","ffffff","fffef9"}, description=L("Rounded pretzel bites dipped in milk chocolate, with flake salt on the toasted corner and a twisted bakery stamp on parchment.")},
-    {id="neapolitan", name=L("Neapolitan"), artwork="Neapolitan", lettering="bounce", plainPrint=true, bandedKeys=true,
+    {id="neapolitan", name=L("Neapolitan"), artwork="Neapolitan", foil="ffced1", lettering="bounce", plainPrint=true, bandedKeys=true,
         swatches={"d8b1b9","8caba8"}, cues={"ffbfd3","bdffdf"},
         colors={"292028","43343b","7a6570","fff4e8","dfced2","ffc4cf","c9eadb"},
         print={"fff9eb","fffcf1","fff7e9"}, description=L("Strawberry on top, two vanilla rows in the middle and cocoa on the bottom. The lettering changes with each band, even on loose keys.")},
-    {id="espresso", lightWrapperInk=true, name=L("Espresso Truffle"), artwork="Espresso", lettering="punch", plainPrint=true,
+    {id="espresso", lightWrapperInk=true, name=L("Espresso Truffle"), artwork="Espresso", foil="e0b088", lettering="punch", plainPrint=true,
         swatches={"52504b","ba7246"}, cues={"ffe0a1","ffb18a"},
         colors={"211b1c","382b29","6b5145","fff2df","dbc5ae","edb88d","f5d7a8"},
         print={"fff5e3","fff9ee","fff5e7"}, description=L("Bittersweet espresso domes in copper foil. Press a key to expose more of the crema crescent.")},
-    {id="peppermintbark", name=L("Peppermint Bark"), artwork="PeppermintBark", lettering="swing", plainPrint=true,
+    {id="peppermintbark", name=L("Peppermint Bark"), artwork="PeppermintBark", foil="e6f5ff", lettering="swing", plainPrint=true,
         swatches={"d9d6d2","c34a50"}, cues={"ffbbc1","bdffdd"},
         colors={"2c2024","493038","7d5863","fff6e9","e2cdd1","ffbdc3","cfecda"},
         print={"321924","3c1724","262129"}, description=L("Ivory bark over bittersweet chocolate with candy-cane chips on the snapped edge and striped peppermint paper.")},
-    {id="coconut", name=L("Toasted Coconut"), artwork="Coconut", lettering="swing", plainPrint=true,
+    {id="coconut", name=L("Toasted Coconut"), artwork="Coconut", foil="c3ebf3", lettering="swing", plainPrint=true,
         swatches={"685650","789a83"}, cues={"def5b4","ffddb3"},
         colors={"21271f","343d32","63765d","fff4dd","d6dbca","d3e8ad","f5d6a0"},
         print={"fff9e9","fffcf3","fff9ed"}, description=L("Rounded dark chocolate shells with a snowy coconut center and toasted fibers along the cut edge. The wrapper is sage green.")},
-    {id="brownie", name=L("Brownie"), artwork="Brownie", lettering="punch", plainPrint=true, lightWrapperInk=true,
+    {id="brownie", name=L("Brownie"), artwork="Brownie", foil="e1ad82", lettering="punch", plainPrint=true, lightWrapperInk=true,
         swatches={"40261e","813c50"}, cues={"ffd2a4","ffb6d0"},
         colors={"261b1b","40272b","78514e","fff2df","e3cbbb","f6c39c","efa5ae"},
         print={"fff9ef","fffcf2","fff8ee"}, description=L("Dark fudge brownie squares with a baked-in cheesecake swirl, a cut crumb edge and a mulberry bakery wrapper.")},
-    {id="macadamia", name=L("Macadamia"), artwork="Macadamia", lettering="crest", plainPrint=true,
+    {id="macadamia", name=L("Macadamia"), artwork="Macadamia", foil="ffc68c", lettering="crest", plainPrint=true,
         swatches={"e5c99e","77abb0"}, cues={"aeeff1","ffe7a8"},
         colors={"222824","33403a","667a68","fff4db","d6deca","f4d8a4","a8ddcf"},
         print={"332419","35241a","292921"}, description=L("Round macadamia pralines with an ivory white-chocolate face and a toasted nut rim. The sea-glass wrapper carries a nut and leaf stamp.")},
@@ -121,6 +121,7 @@ local roles = {"deep", "surface", "line", "ink", "muted", "accent", "secondary"}
 for _, row in ipairs(presets) do
     local p = {name=row.name, id=row.id, artwork=row.artwork, bare=row.bare or row.artwork.."Bare",
         description=row.description, lettering=row.lettering, plainPrint=row.plainPrint or false, white={1,1,1}, hardware={1,1,1}}
+    p.foilColor=rgb(row.foil)
     p.chocolateColor, p.wrapperColor = rgb(row.swatches[1]), rgb(row.swatches[2])
     for i, role in ipairs(roles) do p[role] = rgb(row.colors[i]) end
     -- The two bright inks are chosen for each confection's filling and wrapper.
@@ -296,14 +297,27 @@ local function repaintDevice(group)
     local layer=group.layer
     local art=group.ends
     local bar=art and art.styleBar
-    local palette=ui.flavorPalette(H.flavorValue(bar,layer)) or ui.palette
-    local wrapped=H.db.barArtwork=="wrapped"
-    if not art then return repaint(group,palette,wrapped) end
-    local side=H.wrapSide()
-    -- HUD geometry and paper change together after combat. Settings previews use the saved choice.
-    if art.routes and H.live then
-        wrapped=H.live.barArtwork=="wrapped"
-        side=H.live.wrapSide
+    local globalPreview=art and art.previewDefaults
+    local devicePreview=art and art.previewDeviceDefaults and art.layoutID
+    if devicePreview then bar,layer=nil,nil end
+    local palette=globalPreview and ui.palette or ui.flavorPalette(H.flavorValue(bar,layer,devicePreview)) or ui.palette
+    if not art then return repaint(group,palette,H.db.barArtwork=="wrapped") end
+    -- The HUD uses the settings captured when the secure keys were built.
+    -- Settings previews can show edits waiting for combat to finish.
+    local mode,side
+    if art.styles then
+        local style=art.styles[layer] or art.styles[0]
+        mode,side=style.mode,style.side
+    elseif globalPreview then
+        mode,side=H.presentation()
+    else
+        mode,side=H.presentation(art.layoutID,bar,layer)
+    end
+    local wrapped=mode=="wrapped"
+    if art.artworkMode~=mode then
+        art.artworkMode=mode
+        art.showArtwork=H.hasChocolateArtwork(mode)
+        group.endsDirty=true
     end
     local sideChanged=art.side~=side
     art.side=side
@@ -348,11 +362,11 @@ function H.selectTheme(id,newSession)
     refreshThemes()
 end
 
-function H.setFlavor(bar,layer,value)
+function H.setFlavor(bar,layer,value,id)
+    if value and not ui.isFlavorChoice(value) then return end
     H.resetArrangeTimeout()
-    if layer then H.db.layerThemes[layer]=value
-    elseif bar then bar.theme=value
-    else H.selectTheme(value); return end
+    if not (bar or layer or id) then H.selectTheme(value); return end
+    H.writeStyle(bar,layer,id,"theme","flavors",value)
     refreshThemes()
 end
 

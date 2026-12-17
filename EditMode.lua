@@ -11,8 +11,8 @@ H.minViewScale, H.maxViewScale, H.viewScaleStep = .5, 1.5, .05
 function H.viewPosition(v)
     return placement(v.settings)
 end
-function H.thumbMode()
-    local thumb=H.viewSettings(H.db.layout).thumb
+function H.thumbMode(id)
+    local thumb=H.viewSettings(id or H.db.layout).thumb
     return placement(thumb).thumbMode or "attached"
 end
 function H.setThumbMode(mode)
@@ -22,8 +22,9 @@ function H.setThumbMode(mode)
     return H.changed()
 end
 local function scaleOwner(settings)
-    local group=H.viewSettings(H.db.layout)
-    if settings==group.thumb and H.thumbMode()=="attached" then
+    local id=H.deviceOf(settings)
+    local group=H.viewSettings(id)
+    if settings==group.thumb and H.thumbMode(id)=="attached" then
         for v in pairs(edit.handles) do
             if v.settings==settings and v.root:IsShown() and v.dockRoot then return v.dockRoot.settings end
         end
@@ -58,17 +59,22 @@ local function anchor(v,x,y)
 end
 local function leftOverhang(v,outer)
     if not v.wrapped or v.side=="right" or (not outer and (v.leftBar or v.refillNeighbor)) then return 0 end
-    return v.layout.family=="tartarus" and H.samplerCuff*v.units or 0
+    return (v.layout.mouse or v.layout.family=="tartarus") and H.samplerCuff*v.units or 0
 end
 local function rightOverhang(v,outer)
-    if not v.wrapped or v.side=="left" or (not outer and (v.rightBar or v.thumbNeighbor)) then return 0 end
-    if v.layout.family=="tartarus" then return H.samplerCuff*v.units end
+    if not outer and (v.rightBar or v.thumbNeighbor) then return 0 end
+    if not v.wrapped or v.side=="left" then
+        if not v.showArtwork then return 0 end
+        -- Preserve the visible edge that projects beyond the last key.
+        return (v.layout.isThumb and .45 or v.layout.rows and .18 or 0)*v.units
+    end
+    if v.layout.mouse or v.layout.family=="tartarus" then return H.samplerCuff*v.units end
     return (v.layout.wrapWidth-v.layout.width)*v.units
 end
 -- The secure frame reserves room for the roll even on unwrapped layers.
 -- Only the chocolate body and header need to stay inside the screen.
 local function extraTitle(v)
-    return H.arranging and H.live.headroom==0 and 20 or 0
+    return H.arranging and (v.deviceLive or H.live).headroom==0 and 20 or 0
 end
 local function verticalBounds(v,scale,screenHeight)
     local half=v.root:GetHeight()/2
@@ -93,19 +99,121 @@ local function updateTools(v)
     v.undo:SetEnabled(v.before~=nil)
     H.ui.refreshHelp()
 end
+-- Arrange follows the visible object. The layout grid and screen clamp
+-- intentionally let the roll hang over the screen edge. In Arrange the
+-- frame encloses it, with a uniform screen-space gap to each gold corner.
+local arrangeGap=10
+local function arrangeInsets(v)
+    local l,r=leftOverhang(v),rightOverhang(v)
+    local top,bottom=extraTitle(v),v.foilOverhang
+    if v.showArtwork and not v.layout.mouse then
+        local d,u=v.layout,v.units
+        if v.paperHeader then
+            local crimp=(d.rows and .087 or .108)*u
+            if v.wrappedLeft then l=l+crimp end
+            if v.wrappedRight then r=r+crimp end
+            bottom=0
+        else
+            -- Only the paper uses the tall title allowance. The bare rail
+            -- is exactly 20 units high even when normally hidden.
+            top=20-v.deviceLive.headroom
+        end
+        if not v.wrappedLeft and not v.leftBar and not v.refillNeighbor then
+            if d.rows then l=-(v.paperHeader and d.seam or d.seam-.12)*u
+            elseif not v.paperHeader and not d.isThumb then l=-.11*u end
+        end
+    end
+    return l,r,top,bottom
+end
+local function groupBounds(first,arrange)
+    local last=first
+    while last.rightBar do last=last.rightBar end
+    last=last.thumbNeighbor or last
+    local scale=first.barScale
+    local leftPad,rightPad=leftOverhang(first),rightOverhang(last)
+    local upper,lower=extraTitle(first),first.foilOverhang
+    if arrange then
+        local a,_,c,d=arrangeInsets(first)
+        leftPad,upper,lower=a,c,d
+        rightPad=select(2,arrangeInsets(last))
+    end
+    local left=first.barX-(first.root:GetWidth()/2+leftPad)*scale
+    local right=last.barX+(last.root:GetWidth()/2+rightPad)*scale
+    local top=first.barY+(first.root:GetHeight()/2+upper)*scale
+    local bottom=first.barY-(first.root:GetHeight()/2-lower)*scale
+    return left,top,right,bottom
+end
+
+-- Use the same footprint as the grid, excluding the temporary Arrange title.
+local function alignmentBounds(first)
+    local l,t,r,b=groupBounds(first)
+    return l,t-extraTitle(first)*first.barScale,r,b
+end
+
+-- The view pool can be reassigned during a rebuild. Follow the saved anchor
+-- in this Edit Mode profile, even when a different segment is leftmost.
+function edit.captureCenters()
+    if edit.resize or profiles.isWaiting() then return end
+    local centers={}
+    for first in pairs(edit.handles) do
+        if first.drag then return end
+        if first.root:IsShown() and not first.leftBar and not first.refillNeighbor then
+            local owner=first.dockRoot
+            local p=owner and owner.anchorRecord
+            if p and p.x==owner.savedX and p.y==owner.savedY then
+                local l,t,r,b=alignmentBounds(first)
+                centers[p]={x=(l+r)/2,y=(t+b)/2,left=l-owner.barX,right=r-owner.barX,
+                    top=t-owner.barY,bottom=b-owner.barY}
+            end
+        end
+    end
+    return centers
+end
+
+-- Resolve attachments first, then move the entire group once. Use the grid's
+-- center, so the decorative roll and temporary Arrange title cannot shift it.
+local function fitGroup(first,w,h,centers)
+    local owner=first.dockRoot
+    local p=owner.anchorRecord
+    local old=centers and centers[p]
+    local l,t,r,b=alignmentBounds(first)
+    -- Compare extents relative to the anchor. A normal refresh must not
+    -- bake a temporary screen clamp into the player's saved position.
+    local keepX=old and (math.abs(l-owner.barX-old.left)>.001
+        or math.abs(r-owner.barX-old.right)>.001)
+    local keepY=old and (math.abs(t-owner.barY-old.top)>.001
+        or math.abs(b-owner.barY-old.bottom)>.001)
+    local dx=keepX and old.x-(l+r)/2 or 0
+    local dy=keepY and old.y-(t+b)/2 or 0
+    if r-l<=w then dx=clamp(dx,-l,w-r) end
+    dy=clamp(first.barY+dy,verticalBounds(first,first.barScale,h))-first.barY
+    local bar=first
+    while bar do
+        bar.barX,bar.barY=bar.barX+dx,bar.barY+dy
+        bar=bar.rightBar or bar.thumbNeighbor
+    end
+    -- A height adjustment can turn the initial bottom anchor into a fixed
+    -- position. Keep the default bottom inset until the height changes.
+    if keepX and math.abs(dx)>.001 then p.x=owner.barX/w end
+    if keepY and math.abs(dy)>.001 then p.y=owner.barY/h end
+    owner.savedX,owner.savedY=p.x,p.y
+end
+
 -- Each profile stores a directed attachment to a stable bar ID. Resolve the
 -- chain from its stationary anchor so a resolution or scale change keeps the
 -- key pitch exact. Hidden members fall back to their last free placement.
-function H.positionBars(saveFallback)
+local function positionDevice(deviceID,saveFallback,centers)
     if InCombatLockdown() or not H.live then return end
     local byID,thumb={},nil
-    local ordered=H.viewSettings(H.db.layout).widgets
+    local ordered=H.viewSettings(deviceID).widgets
     local w,h=UIParent:GetWidth(),UIParent:GetHeight()
     for v in pairs(edit.handles) do
-        v.leftBar,v.rightBar,v.dockRoot,v.dockParent=nil,nil,nil,nil
-        v.refillNeighbor,v.thumbNeighbor=nil,nil
-        if v.root:IsShown() and v.layoutID==H.db.layout then
-            if v.isThumb then thumb=v else byID[v.settings.id]=v end
+        if v.layoutID==deviceID then
+            v.leftBar,v.rightBar,v.dockRoot,v.dockParent=nil,nil,nil,nil
+            v.refillNeighbor,v.thumbNeighbor=nil,nil
+            if v.root:IsShown() then
+                if v.isThumb then thumb=v else byID[v.settings.id]=v end
+            end
         end
     end
     local visiting={}
@@ -113,6 +221,7 @@ function H.positionBars(saveFallback)
         if v.dockRoot then return end
         visiting[v]=true
         local p=placement(v.settings)
+        v.anchorRecord=p
         local drag=v.drag
         local parent,side=not v.isThumb and byID[p.dockTo],p.dockSide
         v.barScale=p.scale
@@ -127,7 +236,6 @@ function H.positionBars(saveFallback)
             if v.layout.family=="tartarus" then parent,side=nil,nil else parent,side=drag.target,drag.side end
             v.barX,v.barY=drag.x,drag.y
         end
-        v.barY=clamp(v.barY,verticalBounds(v,v.barScale,h))
         if parent and not visiting[parent] and (side==1 or side==-1) then
             resolve(parent)
             local left,right=v,parent
@@ -147,25 +255,14 @@ function H.positionBars(saveFallback)
         local v=byID[settings.id]
         if v then resolve(v) end
     end
+    -- A pending plate change can leave the old mouse on screen for one
+    -- positioning pass after its saved widgets have moved to the new plate.
+    for _,v in pairs(byID) do if not v.dockRoot then resolve(v) end end
     local thumbParent
-    if thumb and H.thumbMode()=="attached" and not thumb.drag then
+    if thumb and H.thumbMode(deviceID)=="attached" and not thumb.drag then
         local p=placement(thumb.settings)
         thumbParent=byID[p.dockTo] or byID[ordered[1].id]
         while thumbParent and thumbParent.rightBar do thumbParent=thumbParent.rightBar end
-    end
-    for _,v in pairs(byID) do
-        if not v.leftBar and (v.rightBar or thumbParent==v) then
-            local last=v
-            while last.rightBar do last=last.rightBar end
-            local half=v.root:GetWidth()*v.barScale/2
-            local allowance=rightOverhang(last)*last.barScale
-            if last==thumbParent then allowance=(thumb.root:GetWidth()+rightOverhang(thumb))*v.barScale end
-            local lo,hi=v.barX-half-leftOverhang(v)*v.barScale,last.barX+half+allowance
-            local dx=0
-            if hi-lo<=w then dx=math.max(-lo,math.min(w-hi,0)) end
-            local bar=v
-            while bar do bar.barX=bar.barX+dx; bar=bar.rightBar end
-        end
     end
     if thumb then
         resolve(thumb)
@@ -179,22 +276,25 @@ function H.positionBars(saveFallback)
         byID[thumb.settings.id]=thumb
     end
     for _,v in pairs(byID) do
+        if not v.leftBar and not v.refillNeighbor then fitGroup(v,w,h,centers) end
+    end
+    for _,v in pairs(byID) do
         local extra=rightOverhang(v)
         if v.root.SetClampRectInsets then v.root:SetClampRectInsets(-leftOverhang(v),extra,-extraTitle(v),v.foilOverhang) end
-        if not v.leftBar and not v.rightBar and not (v==thumbParent or v.thumbAttached) then
-            local half=v.root:GetWidth()*v.barScale/2
-            v.barX=math.max(half+leftOverhang(v)*v.barScale,math.min(w-half-extra*v.barScale,v.barX))
-        end
         v.root:SetClampedToScreen(not (v.leftBar or v.rightBar or v.thumbAttached))
         v.root:SetScale(v.barScale); anchor(v,v.barX,v.barY)
         H.setBarJoins(v,v.leftBar or v.refillNeighbor,v.rightBar or v.thumbNeighbor)
-        if v.displayLayer and (v.thumbNeighbor or v.isThumb) then H.refreshThumbCaption(v) end
+        if v.displayLayer and v.layout.family=="tartarus" then H.refreshThumbCaption(v) end
         if saveFallback and v.dockParent then
             local p=placement(v.settings,true)
             p.x,p.y=v.barX/w,v.barY/h
         end
         if v.tools then sizeHandle(v); updateTools(v) end
     end
+end
+function H.positionBars(saveFallback,centers)
+    if InCombatLockdown() or not H.live then return end
+    for _,id in ipairs(H.live.order or {H.db.layout}) do positionDevice(id,saveFallback,centers) end
     H.updateWrapHems()
     H.refreshTitleBars()
     edit.refreshArrangeFrames()
@@ -206,6 +306,11 @@ function H.saveViewPosition(v,x,y)
     H.positionBars(true)
 end
 function H.resetEditPositions()
+    -- Reset also removes joins. Do not preserve the old group's midpoint
+    -- when its anchor already happens to have the default coordinates.
+    for v in pairs(edit.handles) do
+        if v.layoutID==H.db.layout then v.anchorRecord=nil end
+    end
     local settings=H.viewSettings(H.db.layout)
     if settings.thumb then
         local p=placement(settings.thumb,true)
@@ -235,19 +340,6 @@ local function cursor()
 end
 -- A drag previews one scale on the whole chain. Only the anchor's placement
 -- is written on release, so a profile change or combat can discard the preview.
-local function groupBounds(first)
-    local last=first
-    while last.rightBar do last=last.rightBar end
-    last=last.thumbNeighbor or last
-    local scale=first.barScale
-    local leftPad,rightPad=leftOverhang(first),rightOverhang(last)
-    local left=first.barX-(first.root:GetWidth()/2+leftPad)*scale
-    local right=last.barX+(last.root:GetWidth()/2+rightPad)*scale
-    local top=first.barY+(first.root:GetHeight()/2+extraTitle(first))*scale
-    local bottom=first.barY-(first.root:GetHeight()/2-first.foilOverhang)*scale
-    return left,top,right,bottom
-end
-
 -- A carried shortcut takes priority over every grip. Use a single cursor
 -- owner so crossing a corner never clears the icon or a native pickup.
 local hoveredGrip,activeCursor
@@ -316,7 +408,7 @@ end
 local function beginResize(first,grip)
     if not H.canArrangeBars() or edit.resize or InCombatLockdown() or H.isDraggingAbility() or GetCursorInfo() then return end
     if GameTooltip:GetOwner()==grip then GameTooltip:Hide() end
-    local left,top,right,bottom=groupBounds(first)
+    local left,top,right,bottom=groupBounds(first,true)
     local anchor,scale=first.dockRoot,first.barScale
     local x,y=cursor()
     local fixedX=grip.xSign>0 and left or right
@@ -395,23 +487,25 @@ end
 function edit.refreshArrangeFrames()
     for v in pairs(edit.handles) do
         if v.moveSurface and v.moveSurface:IsShown() and v.root:IsShown() then
-            local left,right=leftOverhang(v),rightOverhang(v)
-            local pad=5/v.barScale
+            local left,right,upper,lower=arrangeInsets(v)
+            local pad=arrangeGap/v.barScale
             -- Cover the entire group background, including the joined edges.
-            v.moveSurface:SetPoint("TOPLEFT",v.root,"TOPLEFT",-left-pad,extraTitle(v)+pad)
-            v.moveSurface:SetPoint("BOTTOMRIGHT",v.root,"BOTTOMRIGHT",right+pad,v.foilOverhang-pad)
+            v.moveSurface:SetPoint("TOPLEFT",v.root,"TOPLEFT",-left-pad,upper+pad)
+            v.moveSurface:SetPoint("BOTTOMRIGHT",v.root,"BOTTOMRIGHT",right+pad,lower-pad)
         end
         local f=v.arrangeFrame
         if H.arranging and v.root:IsShown() and not v.leftBar and not v.refillNeighbor and not InCombatLockdown() then
             if not f then f=newArrangeFrame(v); v.arrangeFrame=f end
             f.corners:SetShown(H.canArrangeBars())
-            local left,top,right,bottom=groupBounds(v)
+            local left,top,right,bottom=groupBounds(v,true)
             local scale=v.barScale
             f:SetScale(1/scale)
             -- Inset the border at the screen edge so all four corners stay reachable.
-            local x,y=math.max(0,left-5),math.min(UIParent:GetHeight(),top+5)
-            f:SetPoint("TOPLEFT",v.root,"TOPLEFT",x-left-leftOverhang(v)*scale,y-top+extraTitle(v)*scale)
-            f:SetSize(math.min(UIParent:GetWidth(),right+5)-x,y-math.max(0,bottom-5))
+            local x,y=math.max(0,left-arrangeGap),math.min(UIParent:GetHeight(),top+arrangeGap)
+            local rootLeft=v.barX-v.root:GetWidth()*scale/2
+            local rootTop=v.barY+v.root:GetHeight()*scale/2
+            f:SetPoint("TOPLEFT",v.root,"TOPLEFT",x-rootLeft,y-rootTop)
+            f:SetSize(math.min(UIParent:GetWidth(),right+arrangeGap)-x,y-math.max(0,bottom-arrangeGap))
             f:Show()
         elseif f then f:Hide() end
     end
@@ -460,12 +554,6 @@ local function newGuide(vertical)
     local line=guide:CreateTexture(nil,"ARTWORK")
     line:SetAllPoints(); line:SetColorTexture(1,.83,.43,.93)
     return guide
-end
-
--- Use the same footprint as the grid, excluding the temporary Arrange title.
-local function alignmentBounds(first)
-    local l,t,r,b=groupBounds(first)
-    return l,t-extraTitle(first)*first.barScale,r,b
 end
 
 -- Compare like edges and midpoints. Only the first segment of a stationary
@@ -592,7 +680,7 @@ local function snapTarget(v,x,y)
     local best,side,distance
     local freeScale=placement(v.settings).scale
     for other in pairs(edit.handles) do
-        if other~=v and other.root:IsShown() and (other.layout==v.layout or v.isThumb and other.layout.family=="tartarus")
+        if other~=v and other.layoutID==v.layoutID and other.root:IsShown() and (other.layout==v.layout or v.isThumb and other.layout.family=="tartarus")
             and not other.isThumb and other.barX then
             local ancestor=other
             while ancestor and ancestor~=v do ancestor=ancestor.dockParent end
@@ -623,7 +711,7 @@ end
 local ghost
 local function receivingEdges(moving)
     for v in pairs(edit.handles) do
-        local eligible=moving and v~=moving and v.layout and v.layout.family=="tartarus" and not v.isThumb and v.root:IsVisible()
+        local eligible=moving and v~=moving and v.layoutID==moving.layoutID and v.layout and v.layout.family=="tartarus" and not v.isThumb and v.root:IsVisible()
         local ancestor=v
         while eligible and ancestor do
             if ancestor==moving then eligible=false end
@@ -815,7 +903,7 @@ local function handle(v)
     local b=CreateFrame("Frame",nil,v.root,"EditModeSystemSelectionTemplate")
     v.handle=b; sizeHandle(v)
     b:SetSystem({GetSystemName=function()
-        return "ChocolateBars / "..H.deviceName(H.layouts[H.db.layout]).." / "..v.widgetName
+        return "ChocolateBars / "..H.deviceName(H.layouts[v.layoutID]).." / "..v.widgetName
     end})
     b:SetScript("OnMouseDown",function(_,key) if key=="LeftButton" then choose(v) end end)
     b:SetScript("OnDragStart",function() start(v,b) end)
@@ -872,14 +960,16 @@ local function saveBaseline()
     edit.baseline=group and CopyTable(group) or nil
     edit.fallback=nil
     if not group then
-        local views=H.viewSettings(H.db.layout)
         edit.fallback={}
-        if views.thumb then
-            local s=views.thumb
-            edit.fallback[s]={x=s.x,y=s.y,scale=s.scale,dockTo=s.dockTo,dockSide=s.dockSide,thumbMode=s.thumbMode}
-        end
-        for _,s in ipairs(views.widgets) do
-            edit.fallback[s]={x=s.x,y=s.y,scale=s.scale,dockTo=s.dockTo,dockSide=s.dockSide}
+        for _,id in ipairs(H.activeDevices()) do
+            local views=H.viewSettings(id)
+            if views.thumb then
+                local s=views.thumb
+                edit.fallback[s]={x=s.x,y=s.y,scale=s.scale,dockTo=s.dockTo,dockSide=s.dockSide,thumbMode=s.thumbMode}
+            end
+            for _,s in ipairs(views.widgets) do
+                edit.fallback[s]={x=s.x,y=s.y,scale=s.scale,dockTo=s.dockTo,dockSide=s.dockSide}
+            end
         end
     end
 end
@@ -905,11 +995,16 @@ function H.layoutSwitched()
     for v in pairs(edit.handles) do
         if switched then stop(v,false); v.before=nil end
     end
-    local visibleThumb=false
-    for v in pairs(edit.handles) do if v.isThumb and v.root:IsShown() then visibleThumb=true end end
-    if H.live and H.live.enabled and H.live.layout.family=="tartarus" and visibleThumb~=(H.thumbMode()~="hidden") then
-        H.apply()
-    else H.positionBars() end
+    local visibleThumb,rebuild={}
+    for v in pairs(edit.handles) do
+        if v.isThumb and v.root:IsShown() then visibleThumb[v.layoutID]=true end
+    end
+    if H.live and H.live.enabled then
+        for id,d in pairs(H.live.devices) do
+            if d.layout.refill and (visibleThumb[id] or false)~=(H.thumbMode(id)~="hidden") then rebuild=true end
+        end
+    end
+    if rebuild then H.apply() else H.positionBars() end
     if switched and edit.active then saveBaseline() end
     H.refreshEditor()
 end

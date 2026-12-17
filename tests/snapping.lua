@@ -17,7 +17,7 @@ end
 local function close(a,b) assert(math.abs(a-b)<.001, a.." ~= "..b) end
 -- Measure from the actual deck anchor to the bottom of the molded body.
 local function chocolateBottom(v)
-    return v.barY+(v.root:GetHeight()/2+v.deck.point[3]-v.layout.height*v.units)*v.barScale
+    return v.barY+(v.root:GetHeight()/2+v.deck.point[3]-(v.showArtwork and H.moldHeight(v.layout) or v.layout.height)*v.units)*v.barScale
 end
 local function drag(bar,x,y)
     env.pointerX,env.pointerY=bar.barX,bar.barY
@@ -29,8 +29,8 @@ local baseSetting=bars().widgets[1]; local child=add(2); local third=add(3)
 local base,side,tail=view(baseSetting),view(child),view(third)
 assert(baseSetting.scale==1 and H.wrapSide()=="left")
 assert(not base.tornLeft and base.tornRight and base.rightFlap.texCoord[3]==.5)
-assert(base.rollLeft:IsShown() and base.rollLeft.texCoord[3]==0)
-assert(base.rollRight:IsShown() and base.rollRight.texCoord[3]==.5)
+assert(base.rollLeft:IsShown() and base.rollLeft.texCoord[3]==.5)
+assert(base.rollRight:IsShown() and base.rollRight.texCoord[3]==0)
 close(base.rollBody.point[4]+base.rollBody:GetWidth(),base.rollRight.point[4])
 close(base.rollRight.point[4]+base.rollRight:GetWidth(),(base.layout.keys[#base.layout.keys].x+base.layout.keys[#base.layout.keys].w+.17)*base.units)
 -- Keep long localized labels inside their own bar and expose the full name on hover.
@@ -115,7 +115,7 @@ assert(not side.dockParent and side.arrange:IsShown() and base.arrange:IsShown()
 H.setViewScale(side.settings,1.25)
 titleDrag(side,side.barX,-100); titleRelease(side)
 close(chocolateBottom(side),0)
-close(side.root.clampInsets[4],side.deck:GetHeight()-side.layout.height*side.units)
+close(side.root.clampInsets[4],side.deck:GetHeight()-H.moldHeight(side.layout)*side.units)
 assert(side.rollBody:IsShown() and side.root.clampInsets[4]>0)
 env.setArtwork(H,"unwrapped"); assert(not side.rollBody:IsShown())
 titleDrag(side,side.barX,50); titleRelease(side)
@@ -185,7 +185,7 @@ local pitch=36*H.layouts.left.dockPitch
 drag(side,base.barX+pitch+6,base.barY-4)
 assert(side.dockParent==base and not H.viewPosition(side).dockTo)
 assert(base.wrappedLeft and not base.wrappedRight and side.wrappedRight and not side.wrappedLeft)
-assert(base.topHem:IsShown() and side.bottomHem:IsShown() and side.cutLeft:IsShown())
+assert(base.topHem:IsShown() and side.bottomHem:IsShown() and not side.cutLeft:IsShown())
 assert(base.leftStamp:IsShown() and not base.rightStamp:IsShown())
 assert(not side.rightStamp:IsShown() and not side.leftStamp:IsShown())
 H.selectLayerTheme(2,"mint"); assert(base.leftStamp:IsShown() and side.rightStamp:IsShown())
@@ -193,7 +193,8 @@ H.selectLayerTheme(2,nil); assert(base.leftStamp:IsShown() and not side.rightSta
 assert(base.rollBody:IsShown() and side.rollBody:IsShown())
 assert(not base.tornRight and not side.tornLeft)
 assert(not base.rollRight:IsShown() and not side.rollLeft:IsShown())
-close(base.rollBody.point[4]+base.rollBody:GetWidth(),side.rollBody.point[4]+pitch)
+local overlap=base.rollBody.point[4]+base.rollBody:GetWidth()-side.rollBody.point[4]-pitch
+close(overlap*base.deck:GetEffectiveScale(),1.1)
 local rollY=-base.rollLeft.point[5]
 local lastKey=base.layout.keys[#base.layout.keys]
 assert(rollY>(lastKey.y+lastKey.h)*36)
@@ -210,7 +211,7 @@ drag(tail,side.barX+pitch,side.barY); release(tail)
 assert(tail.dockParent==side and side.leftBar==base and side.rightBar==tail)
 assert(tail.settingsButton:IsVisible() and not side.settingsButton:IsVisible() and not base.settingsButton:IsVisible())
 H.openEditor("F",2); tail.settingsButton.scripts.OnClick()
-assert(E.tab=="global" and not E.styleTarget:IsVisible() and E.flavorRow.source:GetText()=="Global default")
+assert(E.page=="device" and E.studio.buttons.art:IsVisible() and E.globalTab:IsVisible())
 assert(not base.arrange:IsShown() and not side.arrange:IsShown() and tail.arrange:IsShown())
 assert(not side.wrappedLeft and not side.wrappedRight and side.topHem:IsShown())
 assert(side.printMark.point[2]==side.title)
@@ -276,11 +277,11 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
     assert(a.headerPaper.texCoord[3]==0)
     assert(not a.tornLeft and a.tornRight==not a.thumbNeighbor)
     if id=="tartarus" then
-        assert(not a.rightFlap:IsShown() and a.headerPaper.tex:match("WrapperHeaderEnds$") and a.rollBody:IsShown())
+        assert(not a.rightFlap:IsShown() and a.headerPaper.tex:match("SamplerThumbHeader%.blp$") and a.rollBody:IsShown())
     else
         assert(a.rollLeft:IsShown() and a.rollRight:IsShown())
-        assert(a.rollLeft.texCoord[3]==(a.wrappedLeft and 0 or .5))
-        assert(a.rollRight.texCoord[3]==(a.wrappedRight and 0 or .5))
+        assert(a.rollLeft.texCoord[3]==.5)
+        assert(a.rollRight.texCoord[3]==0)
     end
     H.db.barArtwork="keycaps"; assert(H.apply()); assert(not a.headerPaper:IsShown() and a.rail:IsShown())
     assert(a.title:GetText()=="Base" and b.title:GetText()==shiftName)
@@ -294,7 +295,12 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
         for _,stamp in ipairs({a.leftStamp,a.rightStamp}) do
             local x,y=stamp.point[4]/a.units,-stamp.point[5]/a.units
             local w,h=stamp:GetWidth()/a.units,stamp:GetHeight()/a.units
-            assert(w>1 and h>1 and x>=0 and y>=0 and x+w<=a.layout.wrapWidth and y+h<=a.layout.height)
+            assert(w>=.8 and math.abs(w-h)<.001)
+            if stamp==a.leftStamp then
+                assert(x>=.32 and y>=3.28 and y+h<=H.moldHeight(a.layout)*.90-.06)
+            else
+                assert(x+w<=a.layout.wrapWidth-.29 and y>=.05 and y+h<=(a.layout.artID=="left" and .99 or .90))
+            end
             for _,key in ipairs(a.layout.keys) do
                 assert(x+w<=key.x or key.x+key.w<=x or y+h<=key.y or key.y+key.h<=y,
                     id.." wrapper logo overlaps "..key.id)
@@ -323,7 +329,7 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
     end
     drag(b,a.barX+36*a.layout.dockPitch,a.barY); release(b)
     assert(b.dockParent==a and not b.wrappedLeft)
-    assert(a.endRight:IsShown()==(id~="tartarus"))
+    assert(not a.endRight:IsShown(),"a snap never carries a second, flat inner sleeve")
     for _,tex in ipairs({a.shell,a.rightShell,a.endRight,b.cutLeft,b.topHem,b.bottomHem}) do
         assert(tex.snapToPixelGrid==false and tex.texelBias==0)
     end

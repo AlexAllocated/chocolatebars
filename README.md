@@ -1,6 +1,6 @@
 # ChocolateBars
 
-ChocolateBars replaces WoW’s action bars with an on-screen layout that mirrors your keyboard or Tartarus V2, Pro or V2 Pro keypad. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
+ChocolateBars replaces WoW’s action bars with on-screen layouts for your keyboard, Tartarus keypad and mouse. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
 
 The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. The left and right halves show their letters and digits. All three views share assignments for the keys they display.
 
@@ -8,15 +8,33 @@ The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including m
 
 ## Install or upgrade
 
-Fresh installs start on the full keyboard. Choose your model beneath the ChocolateBars title. Each Tartarus remembers its own bars, layer assignments and Edit Mode positions. V2 and Pro keep their shared key mappings and each starts with your previous layout. V2 Pro has its own key mappings.
+Fresh installs start on the full keyboard. Open **/chocolatebars** and select your keyboard in the sidebar, or choose **Add device** to add another. Each Tartarus remembers its own bars, layer assignments and Edit Mode positions. V2 and Pro keep their shared key mappings and each starts with your previous layout. V2 Pro has its own key mappings.
 
-Patch notes open once per account for a new major or minor version. Use **Global → Patch notes** or `/chocolatebars notes` to reopen them, read earlier releases, or turn off automatic announcements. **Join our Discord** gives you the ChocolateBars invite. New release notes appear in your game language and in the matching Discord channel. [ChocolateBars Discord](https://discord.gg/g47e846uTW)
+Patch notes open once per account for a new major or minor version. Use **Patch notes** at the bottom of the window or `/chocolatebars notes` to reopen them, read earlier releases, or turn off automatic announcements. **Join our Discord** gives you the ChocolateBars invite. New release notes appear in your game language and in the matching Discord channel. [ChocolateBars Discord](https://discord.gg/g47e846uTW)
 
-The HUD and settings use your WoW client language. Choose **Global → Appearance → Keyboard layout** for QWERTY, French AZERTY, German QWERTZ, US Dvorak or Colemak. This choice applies to the full keyboard and both halves. Your spell assignments follow the same letters across layouts.
+The HUD and settings use your WoW client language. Choose your keyboard in the sidebar and open **Keyboard layout** for QWERTY, French AZERTY, German QWERTZ, US Dvorak or Colemak. This choice applies to the full keyboard and both halves. Your spell assignments follow the same letters across layouts.
 
 Clone this repository into your client’s `Interface/AddOns/chocolatebars` folder. If you download the GitHub source zip, extract it and rename its top-level folder to `chocolatebars`. The installable zip built by `scripts/package.py` already has that folder name. In all three cases the manifest should be at `Interface/AddOns/chocolatebars/chocolatebars.toc`.
 
 If you used the HandCaster development build, quit WoW before upgrading. In each account and character `SavedVariables` folder under that client’s `WTF/Account`, copy `HandCaster.lua` to `chocolatebars.lua` if the destination is absent. Do the same for `HandCaster.lua.bak` if present. This carries over your mappings, appearance, and Edit Mode positions. Remove the old `Interface/AddOns/HandCaster` installation before starting WoW again.
+
+## Play with more than one device
+
+Open **Settings → AddOns → ChocolateBars → Devices → Add device**. For example, keep your keyboard on screen and add **Naga / MMO 12** beside it. Select a device to edit it. Use the **Enabled** switch to temporarily hide the device and release its bindings. Each device has its own bars, layers, artwork and positions. The keyboard’s **Input device** and the mouse’s **Side buttons** selectors change the layout. **Remove device** takes it off the HUD and keeps its settings for next time.
+
+### Mouse setup
+
+Choose a layout by the shape of the side buttons. Changing **Side buttons** keeps the mouse’s bars, positions, sizes and appearance in every Edit Mode profile. Button inputs and assignments stay with each side-button layout. Use **Mirror mouse** to reverse the picture while keeping the button numbers. Set each side button to send the signal below in your mouse software, or use **Key mappings → Bind input** to tell ChocolateBars what the button sends.
+
+| Layout | Default signals in button order |
+| --- | --- |
+| Two buttons or Basilisk / 3 | Mouse buttons 4 and 5, then 6 if present |
+| Four, six, seven or nine buttons | Numpad 1 through the button count |
+| Naga / MMO 12 | Numpad 1–9, Numpad 0, Numpad minus, Numpad plus |
+
+The number row and the number pad send different keys. If your mouse sends the same keystroke as a keyboard or keypad, WoW cannot tell which device sent it. Give the side buttons their own inputs and check Num Lock. Mouse setup is manual. The included Synapse imports are for the Tartarus V2 and Pro.
+
+The mouse’s **Wheel and extras** option adds three wheel controls and two extra buttons. They start unbound so you keep your normal camera controls. **Follow modifiers** lets the selected mouse switch layers with Shift, Ctrl and Alt. Leave it off for one set of actions on every layer. When moving a spell between different devices, assign it from the spellbook on the destination device before clearing the old assignment.
 
 ## Assign your first spell
 
@@ -38,11 +56,11 @@ Lock the bars to use shortcuts by left-clicking. Hover to see whether the shortc
 
 ## Set up a Tartarus V2 Pro
 
-Choose **Tartarus V2 Pro → Setup guide**. Follow the [manual Synapse 4 setup](profiles/README.md#tartarus-v2-pro) for the wide keys, three side buttons and clickable thumbstick. The five-row keypad has 27 finger keys and no wheel. The thumb bar stays the same as you change layers.
+Choose **Tartarus V2 Pro → Setup guide**. Follow the [manual Synapse 4 setup](profiles/README.md#tartarus-v2-pro) for the wide keys, three side buttons and clickable thumbstick. The five-row keypad has 27 finger keys and no wheel. By default the thumb bar stays the same as you change layers.
 
 ## Set up a Tartarus V2 or Pro
 
-From the dropdown beneath the ChocolateBars title, choose **Tartarus V2** or **Tartarus Pro**, then **Get V2 profile** or **Get Pro profile**. Copy the link into your browser, or use the file included in `Interface/AddOns/chocolatebars/profiles`. In Razer Synapse 4, open your keypad, choose **Import** from the profile menu, then select **ChocolateBars**. Drop a spell on **07** and press that piece to cast with **W**. Use the thumbstick to move and hold modifiers on your keyboard or another device to switch layers. [Both profile downloads](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles)
+Under **Add device**, choose **Tartarus V2** or **Tartarus Pro**, then select **Get V2 profile** or **Get Pro profile**. Copy the link into your browser, or use the file included in `Interface/AddOns/chocolatebars/profiles`. In Razer Synapse 4, open your keypad, choose **Import** from the profile menu, then select **ChocolateBars**. Drop a spell on **07** and press that piece to cast with **W**. Use the thumbstick to move and hold modifiers on your keyboard or another device to switch layers. [Both profile downloads](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles)
 
 | Pieces | Inputs |
 | --- | --- |
@@ -59,6 +77,8 @@ Dropping a spell on finger key 07 clears W from **Move Forward** in WoW. Up Arro
 
 ## Position your thumb bar
 
+The thumb bar starts with one set of actions across layers. Turn on **Devices → Thumb follows modifiers** for separate assignments. Diagonals still show a pair of directions.
+
 Under **Bars → Thumb bar**, choose **Attached right**, **Detached**, or **Hidden**. The thumb bar starts at the right end of the Base group. In Arrange or Edit Mode, drag its title to place it separately or drop it on another group’s highlighted right edge. Hiding the thumb bar keeps its inputs working and its controls available in Key mappings.
 
 ## Action behavior and loadouts
@@ -69,7 +89,7 @@ Under **Bars → Thumb bar**, choose **Attached right**, **Detached**, or **Hidd
 
 **Macros and Blizzard slots.** Pick account and character macros separately, even if they share a name. Names must be unique within each WoW macro tab. For an action that needs a Blizzard slot, ChocolateBars can offer a live link when you drop it. The action stays on the Blizzard bar. Accepting the prompt makes your key follow that exact slot.
 
-Under **Key mappings → Mappings**, choose **Shared**, **Per specialization**, **Per talent loadout**, or **Follow WoW loadouts**. Shared is the default for existing and new characters. The first specialization starts with a copy of the shared mappings. Each new talent loadout starts with a copy of its specialization. Follow WoW lets talent loadouts configured to share action bars use their specialization's mappings. Keyboard inputs and Edit Mode positions are independent of this choice.
+Under **Key mappings → Mapping scope**, choose **Shared**, **Per specialization**, **Per talent loadout**, or **Follow WoW loadouts**. Shared is the default for existing and new characters. The first specialization starts with a copy of the shared mappings. Each new talent loadout starts with a copy of its specialization. Follow WoW lets talent loadouts configured to share action bars use their specialization's mappings. Keyboard inputs and Edit Mode positions are independent of this choice.
 
 Combat indicators take their colors from the flavor currently displayed. Corners and a star mark a proc. Side lights pulse while an attack repeats. A check marks an active toggle. A queued action such as Maul has an outline around the whole key. A drop signals a resource shortage, an exclamation mark signals an out-of-range target, and a slash marks an unusable action. Lockouts show a padlock and a tinted cooldown swipe and follow Blizzard's cooldown-number setting. Casts, channels, empowered spells, interruptions and pending ground-target placement have distinct key feedback. On clients with Assisted Combat, the recommendation follows Blizzard’s Assisted Highlight setting and the single-button assistant displays the recommended spell.
 
@@ -105,29 +125,31 @@ Choose the keyboard on **Bars**, then select the layer and physical control in *
 
 ## Group layers into HUD bars
 
-Open **Settings → AddOns → ChocolateBars → Bars**. The permanent **Base bar** shows Base and every modifier combination you haven’t assigned elsewhere. **Add bar**, then select the layers you want it to show. For example, give Bar 2 **Shift** and **Ctrl** and move it to the right in Edit Mode. Holding Shift or Ctrl activates the right bar. Base, Alt and the four remaining combinations appear on the left.
+Open **Settings → AddOns → ChocolateBars** and select your device. The permanent **Base bar** shows Base and every modifier combination you haven’t assigned elsewhere. **Add bar**, then select the layers you want it to show. For example, give Bar 2 **Shift** and **Ctrl** and move it to the right in Edit Mode. Holding Shift or Ctrl activates the right bar. Base, Alt and the four remaining combinations appear on the left.
 
 When another bar is active, Base displays Base and secondary bars display their chosen **Resting layer**, dimmed. Click or drop onto a bar to use the layer it shows. Deselecting a layer or removing its bar returns it to Base. An empty secondary bar stays in Settings until you assign it a layer.
 
-All bars show the selected device. Each device layout remembers its own bar groups. Each bar has its own opacity, and its position and size follow the active Blizzard Edit Mode profile. **Global → Appearance → Global HUD opacity** adjusts all bars across characters and devices. Each bar keeps its own opacity, and inactive fading can dim it further.
+Open **Settings → AddOns → ChocolateBars** or type `/chocolatebars`. Use **Global** for defaults, **Devices** to add or change hardware, **Bars** to edit appearance and layer placement, and **Key mappings** to assign actions. The input device menu stays in the upper left as you switch tabs.
 
-In **Global → Animation and sound**, turn off **Animate wrapper peels** to show your keys immediately, or turn off **Play bar sounds** to keep the animation silent. Each consecutive stretch of snapped bars with the same flavor shares one illustrated cover. For example, two Peppermint Bark bars share a label even if the next bar is White Chocolate. Another Peppermint Bark bar beyond it gets its own label. Wider stretches use panoramic artwork. Each flavor also has labels drawn for the left keyboard, right keyboard, Tartarus refill, refill with thumb attached, and detached thumb. All visible bars stay at full opacity during the peel, then return to their configured opacity for the current layer. Switching devices in Settings replays the peel on your HUD and in the appearance preview. Flavor changes also peel in the preview. The wrapper tear starts at 50%, with finer adjustments at the quiet end of the slider. Breaking bars apart and snapping them together share a separate volume, initially 100%. Release either slider to hear it at the selected level.
+Your keyboard, keypad and mouse can stay visible together. Each remembers its own bar groups and layer assignments. Bar positions and sizes follow your active Blizzard Edit Mode profile. **Global → Appearance → Global HUD opacity** adjusts all bars across characters and devices. Each bar keeps its own opacity, and inactive fading can dim it further.
 
-Choose **Global → Appearance → Bar artwork** for every bar and layer. **Left wrapped** is the default for every device. Choose **Right wrapped** or **Both ends wrapped** to move or extend the paper. **Unwrapped** leaves the chocolate and keys exposed. For a lighter HUD, choose **Keycaps only**, **Outlined slots**, or **Actions only**.
+In **Global → Animation and sound**, turn off **Animate wrapper peels** to show your keys immediately, or turn off **Play bar sounds** to keep the animation silent. Each consecutive stretch of snapped bars with the same flavor shares one illustrated cover. For example, two Peppermint Bark bars share a label even if the next bar is White Chocolate. Another Peppermint Bark bar beyond it gets its own label. Wider stretches use panoramic artwork. Each flavor also has labels drawn for the left keyboard, right keyboard, Tartarus refill, refill with thumb attached, and detached thumb. All visible bars stay at full opacity during the peel, then return to their configured opacity for the current layer. Switching devices in Settings replays the peel on your HUD and in the appearance preview. Flavor changes also peel in the preview. **Tear and unbox volume** starts at 50%, with finer adjustments at the quiet end of the slider. Breaking bars apart and snapping them together share a separate volume, initially 100%. Release either slider to hear it at the selected level.
 
-Choose **Global → Appearance → Default flavor** to set the flavor. To give a bar or layer its own flavor, select it under **Bars** and open **Flavor**. The checked item tells you whether it inherits or has its own choice.
+Choose **Global → Appearance → Bar artwork** to set the default style. **Left wrapped** is the starting choice. Keyboard and Tartarus bars always start their animation fully wrapped. After the peel, **Left wrapped** snaps off the right end and **Right wrapped** snaps off the left. **Both ends wrapped** keeps both ends. **Unwrapped** removes all the paper and extra chocolate. **Keycaps only**, **Outlined slots** and **Actions only** pare the bar down further. A mouse opens in a hinged gift box with a foil tray.
 
-The HUD gear opens the displayed bar and layer. In a snapped group it opens the bar showing the active layer, or the bar bearing the gear if the active layer is outside the group. In the layer inspector, **Shown on** moves that layer to a different bar on the current keyboard. Its chosen flavor travels with it. An inherited flavor follows the destination bar. Wrapped bars print the title and Arrange lock on the paper above the keys. The torn foil exposes part of a decorative row of chocolate squares. Each exposed cuff carries the active flavor’s stamp. On wrapped keyboards, the silver lining rolls up beneath the bottom row.
+**Default flavor** and **Bar artwork** each pass from global settings to the device, then to each bar, then to its layers. You can change either setting at any level. For example, set Peanut Butter Chocolate on the keyboard, Milk Chocolate on one bar, and Mint Chocolate on that bar’s Shift layer. Switch Shift back to inheritance and it returns to Milk Chocolate. The menus show the inherited choice and any override.
 
-To line up separate bars, drag one near the edge or center of another in **Arrange** or **Edit Mode**. Gold guides show the matching row and column. The bars gently snap into alignment and stay independent. A joined group lines up as one bar, including its wrappers and attached thumb bar. Hold **Alt** for free placement or **Ctrl** for the grid.
+The HUD gear opens the device or its selected bar. In a snapped group it opens the bar showing the active layer, or the bar bearing the gear if the active layer is outside the group. In the layer inspector, **Shown on** moves that layer to a different bar on the current keyboard. Its chosen flavor travels with it. An inherited flavor follows the destination bar. Wrapped bars print the title and Arrange lock on the paper above the keys. The tear reveals a hint of the decorative keys on keyboards and solid chocolate on Tartarus. A groove divides the keypad from the thumb bar right up to the torn edge. The wrapper stamp and the foil rolled beneath the keys match the flavor.
+
+To line up separate bars, drag one near the edge or center of another in **Arrange** or **Edit Mode**. Gold guides show the matching row and column. The bars gently snap into alignment and stay independent. A joined group lines up as one bar, including its wrappers and attached thumb bar. Changes to artwork, size and device options keep the group centered where you placed it, as far as the screen edges allow. Hold **Alt** for free placement or **Ctrl** for the grid.
 
 In **Edit Mode**, or by dragging the title or a blank area with **Arrange** unlocked, move a bar near the left or right end of another, align their rows, and release when they snap. The attached bar matches the anchor’s size. Only the touching ends unwrap. A snapped group shares the lock at its right end. Hold **Ctrl** while dragging to snap the scaled group’s center to Blizzard’s global Edit Mode grid. If both exterior ends are wrapped, thin folds connect them across the top and bottom. In Arrange, drag empty space on any segment to move the group. Pull an attached bar away by its title to restore its own wrapper and size. Hold Alt to place a bar freely near another bar. Size and nudge controls apply to the joined group. Undo restores the previous attachment, and Reset positions separates the bars in the current profile.
 
-**Bars → Layers & placement** contains placement tools for the selected device in the current profile. To move a bar, open **Esc → Edit Mode** or **Move in Edit Mode**. In Edit Mode, drag anywhere on the ChocolateBars device to position the bar. Click the gear beside the Arrange padlock to open ChocolateBars settings. Snapped bars share both buttons at the right end. Free-standing bars can be moved and scaled independently. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected bar in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size are saved per device and bar in the active Blizzard Edit Mode profile. Switching profiles, including through a specialization change, restores that profile’s placements. Closing Edit Mode keeps your edits.
+Each bar’s **Layers & placement** page contains placement tools for the selected device in the current profile. To move a bar, open **Esc → Edit Mode** or **Move in Edit Mode**. In Edit Mode, drag anywhere on the ChocolateBars device to position the bar. Click the gear beside the Arrange padlock to open ChocolateBars settings. Snapped bars share both buttons at the right end. Free-standing bars can be moved and scaled independently. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected bar in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size are saved per device and bar in the active Blizzard Edit Mode profile. Switching profiles, including through a specialization change, restores that profile’s placements. Closing Edit Mode keeps your edits.
 
 ChocolateBars uses Blizzard’s **Options → Action Bars → Show Numbers for Cooldowns** setting. Changing it updates the HUD immediately. Countdown digits scale with their bar, including when a profile switch restores its size.
 
-Under **Settings → AddOns → ChocolateBars → Global**, choose a **Default flavor**. Milk Chocolate with its red wrapper is the default. The other flavors are Dark Chocolate, White Chocolate, Peanut Butter Chocolate, Cookies & Cream, Caramel Chocolate, Mint Chocolate, Chocolate Orange, Chocolate Cherry Float, S'mores, Honeycomb Crunch, Ruby Chocolate, Pistachio Praline, Chocolate Wafer, Birthday Cake, Red Velvet, Ube White Chocolate, Chocolate-Dipped Pretzel, Neapolitan, Espresso Truffle, Peppermint Bark, Toasted Coconut, Brownie, and Macadamia. The global flavor colors the settings panel and every layer that inherits it. A layer with its own flavor keeps it when moved to another bar or device.
+Under **Settings → AddOns → ChocolateBars → Global → Appearance**, choose a **Default flavor**. Milk Chocolate with its red wrapper is the default. The other flavors are Dark Chocolate, White Chocolate, Peanut Butter Chocolate, Cookies & Cream, Caramel Chocolate, Mint Chocolate, Chocolate Orange, Chocolate Cherry Float, S'mores, Honeycomb Crunch, Ruby Chocolate, Pistachio Praline, Chocolate Wafer, Birthday Cake, Red Velvet, Ube White Chocolate, Chocolate-Dipped Pretzel, Neapolitan, Espresso Truffle, Peppermint Bark, Toasted Coconut, Brownie, and Macadamia. The default applies to every bar and layer that inherits it. A layer with its own flavor keeps it when moved to another bar or device.
 
 ChocolateBars hides Blizzard action bars 1–8 by default. In **Global → Action bars → Blizzard action bars**, **Hide main bar** keeps your enabled extra bars visible, and **Show all bars** follows WoW’s settings for every bar. Disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
@@ -175,7 +197,9 @@ lua5.1 tests/cooldown_numbers.lua
 python3 scripts/package.py
 ```
 
-Runtime textures ship in the addon. To rebuild the original device artwork, run `python3 scripts/art.py` with Blender, Lua 5.1 and Pillow available. Set `BLENDER` to the Linux Blender executable when using a portable install. [Live test checklist](docs/TESTING.md) · [Keybindings](docs/KEYBINDINGS.md)
+Runtime textures ship in the addon. The [mold and packaging guide](scripts/confectionery/README.md) covers the current 3D tablets, mouse boxes, wrapper stock, settings artwork and audio. To rebuild the original device artwork, run `python3 scripts/art.py` with Blender, Lua 5.1 and Pillow available. Set `BLENDER` to the Linux Blender executable when using a portable install. [Live test checklist](docs/TESTING.md) · [Keybindings](docs/KEYBINDINGS.md)
+
+Build instructions for the new molds, packaging and box sound are in `scripts/confectionery/README.md` in the source repository.
 
 ## License
 
@@ -185,4 +209,4 @@ The embedded LibChev library is MIT licensed. Its license and revision manifest 
 
 The break and join sounds use the final snap from Finnssound’s dark chocolate recording, released under CC0 1.0. ChocolateBars trims it to a single break and plays that clip two semitones higher when bars join. [Original recording](https://freesound.org/people/Finnssound/sounds/660866/) · [CC0 dedication](https://creativecommons.org/publicdomain/zero/1.0/)
 
-The wrapper peel uses a single recorded paper rip by colorsCrimsonTears, released under CC0. ChocolateBars trims the close-up recording and lowers its volume for the game’s sound-effects channel. [Original recording on Freesound](https://freesound.org/people/colorsCrimsonTears/sounds/566199/)
+The mouse box uses original synthesized paper and cardboard sounds. The wrapper peel uses a single recorded paper rip by colorsCrimsonTears, released under CC0. ChocolateBars trims the close-up recording and lowers its volume for the game’s sound-effects channel. [Original recording on Freesound](https://freesound.org/people/colorsCrimsonTears/sounds/566199/)

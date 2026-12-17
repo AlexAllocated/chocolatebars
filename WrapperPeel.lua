@@ -12,6 +12,15 @@ local frameCount,hold,duration=48,1.12,1.65
 local startupHold=1.40
 local withdrawTime=.81
 
+function H.hasPaperAnimation() return hudPeels>0 or pending~=nil end
+
+-- The camera sees the rounded back on the left and the spiral on the
+-- right. Wrap choices change the span, never the viewing direction.
+function H.setFoilTip(texture,right)
+    if right then texture:SetTexCoord(.875,1,0,.5)
+    else texture:SetTexCoord(0,.125,.5,1) end
+end
+
 local function edge(wrapped,torn)
     if wrapped then return "W" end
     return torn and "O" or "J"
@@ -28,14 +37,14 @@ local function revealGeometry(v)
     if v.layout.isThumb and v.refillNeighbor then return end
     local layout=layouts[v.moldID or v.layoutID]
     if not layout then return end
-    if v.paperHeader then return H.peelGeometry(v) end
-    -- Bare key styles have no resting paper. Open the temporary full wrapper
-    -- and carry its foil and chocolate cuffs away just as for an unwrapped bar.
+    -- Every physical outside edge starts sealed. Joints between snapped
+    -- bars are always internal, even across a change of flavor.
     return layout..(v.joinLeft and "J" or "W")..(v.joinRight and "J" or "W")
 end
 
 function H.setFoilOpacity(v,alpha)
-    local visible=(v.peeling or v.coveredRefill) and 0 or alpha
+    local reveal=v.peeling or v.coveredRefill
+    local visible=reveal and not reveal.landed and 0 or alpha
     v.rollLeft:SetAlpha(visible)
     v.rollBody:SetAlpha(visible)
     v.rollRight:SetAlpha(visible)
@@ -45,6 +54,7 @@ function H.setFoilOpacity(v,alpha)
         for i=1,peel.used do
             peel.strips[i]:SetAlpha(alpha)
             peel.strips[i].ink:SetAlpha(alpha)
+            peel.strips[i].gilt:SetAlpha(alpha)
         end
         peel.foil:SetAlpha(alpha)
     end
@@ -169,12 +179,26 @@ local function releaseThumb(p)
     p.sheetThumb=nil
 end
 
-local function samplerHeaderPose(v,p,depth)
+local function sealHeader(v,p,depth)
     H.setSamplerHeaderSeal(p.stock or v,depth,p.flavor)
+    for _,cap in ipairs(p.ends) do
+        H.setSamplerHeaderSeal(cap,depth,H.ui.paletteFor(cap.art.deck).artwork)
+    end
+end
+
+local function samplerHeaderPose(v,p,depth)
+    sealHeader(v,p,depth)
     -- A bare attached thumb is already part of the temporary extended stock.
     if p.thumbNeighbor and not (p.stock and p.stock.smoothRight) then
-        H.setSamplerHeaderSeal(p.thumbNeighbor,depth,H.ui.paletteFor(p.thumbNeighbor.deck).artwork)
+        H.setSamplerHeaderSeal(p.thumbStock or p.thumbNeighbor,depth,H.ui.paletteFor(p.thumbNeighbor.deck).artwork)
     end
+end
+
+local function clearStock(v,stock)
+    if not stock then return end
+    H.releaseUnwrapCaption(v)
+    for _,texture in ipairs(stock.textures) do texture:Hide() end
+    if stock.caption then stock.caption:Hide() end
 end
 
 local function finish(v)
@@ -191,20 +215,20 @@ local function finish(v)
     clearBacking(peel.backing,peel)
     clearBacking(peel.thumbBacking,peel)
     peel.frame:Hide()
+    sealHeader(v,peel,0)
+    for _,cap in ipairs(peel.ends) do cap.deck:Hide() end
     if peel.lid then
         samplerHeaderPose(v,peel,0)
         releaseThumb(peel)
         for _,edge in ipairs(peel.edges) do edge:Hide(); edge:SetTexture(nil) end
         peel.lid:Hide(); peel.lid:SetTexture(nil)
         peel.samplerPrint.ink:Hide(); peel.samplerPrint.ink:SetTexture(nil)
+        peel.samplerPrint.gilt:Hide(); peel.samplerPrint.gilt:SetTexture(nil)
         for _,tex in ipairs(peel.wings) do tex:Hide(); tex:SetTexture(nil) end
         for _,tex in ipairs(peel.caps) do tex:Hide() end
     end
-    if peel.stock then
-        H.releaseUnwrapCaption(v)
-        for _,texture in ipairs(peel.stock.textures) do texture:Hide() end
-        if peel.stock.caption then peel.stock.caption:Hide() end
-    end
+    clearStock(v,peel.stock)
+    clearStock(peel.thumbNeighbor,peel.thumbStock)
     for original,copy in pairs(peel.stamps) do
         original:SetAlpha(copy:GetAlpha())
         copy:Hide()
@@ -216,6 +240,7 @@ local function finish(v)
         strip:SetTexture(nil)
         strip.ink:Hide()
         strip.ink:SetTexture(nil)
+        strip.gilt:Hide(); strip.gilt:SetTexture(nil)
     end
     H.setFoilOpacity(v,v.captionOpacity or 1)
     if not v.isSettingsPreview then
@@ -225,6 +250,7 @@ local function finish(v)
 end
 
 function H.finishWrapperPeels()
+    H.closeCartons()
     pending=nil
     for run in pairs(runs) do
         for v in pairs(run.views) do finish(v) end
@@ -242,6 +268,7 @@ function H.setWrapperAnimations(enabled)
 end
 
 function H.clearWrapperPeel(v)
+    H.stopCarton(v)
     finish(v)
     v.peelFlavor=nil
 end
@@ -251,11 +278,18 @@ local function blocked(v,appearanceEdit)
         or (not appearanceEdit and not (v and v.isSettingsPreview) and (H.arranging or H.editMode.active))
 end
 
+H.wrapperBlocked=blocked
+
+local function thumbFinish(v)
+    local thumb=v.thumbNeighbor
+    if thumb then return thumb.paperHeader and thumb.side or thumb.artworkMode end
+end
+
 local function valid(v)
     local p=v.peeling
     return v.root:IsVisible() and not blocked(v,p.appearanceEdit) and p.bar==v.settings and p.geometry==revealGeometry(v) and p.removing==(not v.paperHeader)
-        and p.layout==v.layout and p.artworkMode==v.artworkMode
-        and p.leftBar==v.leftBar and p.rightBar==v.rightBar and p.thumbNeighbor==v.thumbNeighbor
+        and p.layout==v.layout and p.artworkMode==v.artworkMode and p.side==v.side
+        and p.leftBar==v.leftBar and p.rightBar==v.rightBar and p.thumbNeighbor==v.thumbNeighbor and p.thumbFinish==thumbFinish(v)
         and p.flavor==H.ui.paletteFor(v.deck).artwork
 end
 
@@ -266,11 +300,20 @@ local function drawInk(peel,strip,left,top,right,bottom,width,height,box)
     local x1,y1=math.max(left,box[1]),math.max(top,box[2])
     local x2,y2=math.min(right,box[3]),math.min(bottom,box[4])
     local ink=strip.ink
-    if x1>=x2 or y1>=y2 then ink:Hide(); return end
+    if x1>=x2 or y1>=y2 then ink:Hide(); strip.gilt:Hide(); return end
     local w,h=box[3]-box[1],box[4]-box[2]
     ink:SetPoint("TOPLEFT",peel.frame,"TOPLEFT",x1*width,-y1*height)
     ink:SetSize((x2-x1)*width,(y2-y1)*height)
     local u1,u2,v1,v2=(x1-box[1])/w,(x2-box[1])/w,(y1-box[2])/h,(y2-box[2])/h
+    -- The foil goes below the language-specific artwork, sharing its exact
+    -- crop and movement but not the atlas offsets of the translated text.
+    local gilt=strip.gilt
+    if strip.die~=peel.flavor or not gilt:IsShown() then
+        gilt:SetTexture(media..peel.flavor.."GiltPrint.blp")
+        strip.die=peel.flavor
+    end
+    gilt:SetTexCoord(u1,u2,v1,v2)
+    gilt:Show()
     local uv=peel.inkUV
     if uv then
         local du,dv=uv[2]-uv[1],uv[4]-uv[3]
@@ -279,6 +322,13 @@ local function drawInk(peel,strip,left,top,right,bottom,width,height,box)
     ink:SetTexCoord(u1,u2,v1,v2)
     ink:Show()
     peel.visibleInk=ink
+end
+
+local function printPlate(frame,strip)
+    strip.ink=frame:CreateTexture(nil,"ARTWORK",nil,2)
+    strip.gilt=frame:CreateTexture(nil,"ARTWORK",nil,1)
+    strip.gilt:SetAllPoints(strip.ink)
+    smoothTexture(strip.ink); smoothTexture(strip.gilt)
 end
 
 local function drawPaper(peel,index)
@@ -290,6 +340,14 @@ local function drawPaper(peel,index)
     -- The English plates have individual transparent margins. Localized plates
     -- are composed edge to edge inside the common printable rectangle.
     local inkBox=peel.inkBox or (not peel.inkUV and shape.flavorInk and shape.flavorInk[peel.flavor]) or shape.ink
+    -- Clear the folded gold band without cropping the label or tagline.
+    if inkBox[4]>.802 then
+        if peel.fitSource~=inkBox then
+            peel.fitSource=inkBox
+            peel.fitBox={inkBox[1],inkBox[2],inkBox[3],.802}
+        end
+        inkBox=peel.fitBox
+    end
     local count=#bounds/4
     peel.visibleInk=nil
     for i=1,count do
@@ -301,25 +359,33 @@ local function drawPaper(peel,index)
         if not strip then
             strip=peel.frame:CreateTexture(nil,"ARTWORK")
             smoothTexture(strip)
-            strip.ink=peel.frame:CreateTexture(nil,"ARTWORK",nil,1)
-            smoothTexture(strip.ink)
+            printPlate(peel.frame,strip)
             peel.strips[i]=strip
         end
         if i>peel.used then
             strip:SetTexture(peel.printPath)
             strip.ink:SetTexture(peel.inkPath)
             strip.ink:SetAlpha(peel.alpha or 1)
+            strip.gilt:SetAlpha(peel.alpha or 1)
             strip:SetAlpha(peel.alpha or 1)
             strip:Show()
         end
         strip:SetPoint("TOPLEFT",peel.frame,"TOPLEFT",left*width,-top*height)
         strip:SetSize((right-left)*width,(bottom-top)*height)
-        strip:SetTexCoord(peel.paperU+.5*left,peel.paperU+.5*right,peel.paperV+.5*top,peel.paperV+.5*bottom)
+        if peel.flavor=="PeppermintBark" then
+            strip:SetTexCoord(peel.paperU+.5*left,peel.paperU+.5*right,peel.paperV+.5*top,peel.paperV+.5*bottom)
+        else
+            -- Sample a single printed sheet across every connected strip.
+            -- Clamping the top of each strip separately bowed the bottom rule.
+            local x=peel.inkOffset or 0
+            local span=peel.paperSpan or 1
+            strip:SetTexCoord(.0005+.499*(x+left)/span,.0005+.499*(x+right)/span,.5+.5*top,.5+.5*bottom)
+        end
         drawInk(peel,strip,left,top,right,bottom,width,height,inkBox)
     end
     for i=count+1,peel.used do
         peel.strips[i]:Hide()
-        peel.strips[i].ink:Hide()
+        peel.strips[i].ink:Hide(); peel.strips[i].gilt:Hide()
     end
     peel.used=count
 end
@@ -333,14 +399,15 @@ local function poseSampler(v,index)
     -- The highest baked foil lies about .30 key units above the playable
     -- deck. Start the tear in intact paper and finish at the usual coil.
     local overlap=.36
-    local front=(v.layout.height+overlap)*travel-overlap
+    local body=H.moldHeight(v.layout)
+    local front=(body+overlap)*travel-overlap
     samplerHeaderPose(v,p,math.max(0,1-H.wrapperHeaderHeight-front))
-    if p.sheetLeader and p.sheetLeader~=v then
-        p.lid:Hide(); p.samplerPrint.ink:Hide(); p.foil:Hide(); p.visibleInk=nil
+    if p.landed or p.sheetLeader and p.sheetLeader~=v then
+        p.lid:Hide(); p.samplerPrint.ink:Hide(); p.samplerPrint.gilt:Hide(); p.foil:Hide(); p.visibleInk=nil
         for i=1,2 do p.wings[i]:Hide(); p.caps[i]:Hide(); p.edges[i]:Hide() end
         return
     end
-    local y=math.max(0,front)/v.layout.height
+    local y=math.max(0,front)/body
     local width,height=p.frame:GetWidth(),p.frame:GetHeight()
     local first=p.firstEdge or p.geometry:sub(-2,-2)
     local last=p.lastEdge or p.geometry:sub(-1)
@@ -366,16 +433,20 @@ local function poseSampler(v,index)
     end
     p.visibleInk=nil
     if p.inkBox then drawInk(p,p.samplerPrint,left/width,y,right/width,1,width,height,p.inkBox)
-    else p.samplerPrint.ink:Hide() end
+    else p.samplerPrint.ink:Hide(); p.samplerPrint.gilt:Hide() end
     for i,wing in ipairs(p.wings) do
         local right=i==2
         local wrapped=(right and last or first)=="W"
         wing:SetShown(wrapped and index<frameCount-1)
         if wrapped and index<frameCount-1 then
-            local extra=H.samplerCuff*v.units
+            -- Leave the pressed border visible along both sides, as on
+            -- the keyboard sheet. Only the inside of the sleeve peels.
+            local trim=.32
+            local extra=(H.samplerCuff-trim)*v.units
+            local margin=.5*trim/H.samplerCuff
             wing:SetPoint("TOPLEFT",p.frame,"TOPLEFT",right and width or -extra,-height*y)
             wing:SetSize(extra,height*(1-y))
-            wing:SetTexCoord(right and .5 or 0,right and 1 or .5,.5+y*.5,1)
+            wing:SetTexCoord(right and .5 or margin,right and 1-margin or .5,.5+y*.5,1)
         end
     end
     local curl=math.min(1,t*9)
@@ -383,22 +454,22 @@ local function poseSampler(v,index)
     local start=H.samplerLip(first,false,y)*v.units
     local stop=width-H.samplerLip(last,true,y)*v.units
     local d=.50*curl*v.units
-    local rollTop=(-front+.16*curl)*v.units
+    local depth=.12*y^6
+    local rollTop=(-front+.16*curl-depth)*v.units
     for i,cap in ipairs(p.caps) do
         local right=i==2
         local kind=right and last or first
         cap:SetShown(curl>.001 and kind~="J")
         if cap:IsShown() then
             cap:SetPoint("TOPLEFT",p.frame,"TOPLEFT",right and stop-d or start,rollTop)
-            cap:SetSize(d,.58*curl*v.units)
-            local row=kind=="O" and .5 or 0
-            cap:SetTexCoord(right and .875 or 0,right and 1 or .125,row,row+.5)
+            cap:SetSize(d,(.54-depth)*curl*v.units)
+            H.setFoilTip(cap,right)
             if right then stop=stop-d else start=start+d end
         end
     end
     if curl>.001 then
         p.foil:SetPoint("TOPLEFT",p.frame,"TOPLEFT",start,rollTop)
-        p.foil:SetSize(stop-start,.58*curl*v.units)
+        p.foil:SetSize(stop-start,(.54-depth)*curl*v.units)
         p.foil:SetTexCoord(.125,.875,0,.5)
     end
 end
@@ -442,9 +513,7 @@ local function samplerSheet(first,last,count,level)
     end
     local left=owner.geometry:sub(-2,-2)
     local right=last.peeling.geometry:sub(-1)
-    if thumb then
-        right=(thumb.wrappedRight or owner.removing and not thumb.paperHeader) and "W" or "O"
-    end
+    if thumb then right="W" end
     local width=count*first.layout.width+(thumb and thumb.layout.width or 0)
     local member=first
     repeat
@@ -462,12 +531,12 @@ local function samplerSheet(first,last,count,level)
     owner.thumbFlavor=thumb and H.ui.paletteFor(thumb.deck).artwork
     if thumb then thumb.coveredRefill=owner; H.setFoilOpacity(thumb,thumb.captionOpacity or 1) end
     setSheetLevel(first,level)
-    owner.frame:SetSize(width*first.units,first.layout.height*first.units)
+    owner.frame:SetSize(width*first.units,H.moldHeight(first.layout)*first.units)
     owner.firstEdge,owner.lastEdge=left,right
     local looseThumb=first.layout.isThumb
     local compactSingle=count==1 and not thumb and (first.layout.atlasCut~=nil or first.layout.hardware~=nil)
     local full=count>1 or thumb or looseThumb or compactSingle
-    local printedStock=full or H.localizedBrands
+    local printedStock=full or H.localizedBrands or owner.flavor=="Chocolate"
     local path=media..owner.flavor..(printedStock and "SamplerStock.blp" or "SamplerLid.blp")
     owner.lid:SetTexture(path)
     for i,piece in ipairs(owner.edges) do
@@ -487,7 +556,7 @@ local function samplerSheet(first,last,count,level)
     end
     owner.inkBox=nil
     if printedStock then
-        local aspect=width/first.layout.height
+        local aspect=width/H.moldHeight(first.layout)
         local leftLimit=left=="O" and .48/width or .03
         local rightLimit=right=="O" and 1-.48/width or .97
         local available=math.min(.90,rightLimit-leftLimit)*aspect
@@ -496,10 +565,10 @@ local function samplerSheet(first,last,count,level)
         if compactSingle or not full then edition,printAspect="Refill",1.5
         elseif looseThumb then edition,printAspect="Thumb",.60
         elseif count==1 and not wholeRow then edition,printAspect="Kit",2.10 end
-        local h=math.min(.83,available/printAspect)
+        local h=math.min(.81,available/printAspect)
         local w=h*printAspect/aspect
         local center=(leftLimit+rightLimit)/2
-        owner.inkBox={center-w/2,.52-h/2,center+w/2,.52+h/2}
+        owner.inkBox={center-w/2,.47-h/2,center+w/2,.47+h/2}
         owner.inkPath,owner.inkUV=H.brandPrint(owner.flavor,edition)
         owner.samplerPrint.ink:SetTexture(owner.inkPath)
     else
@@ -518,6 +587,7 @@ local function setPrint(v,first,last,offset,box,edition,level,count)
     local path,uv=H.brandPrint(p.flavor,edition or coverEdition[v.moldID or v.layoutID])
     if p.groupFirst==first and p.groupLast==last and p.inkOffset==offset and p.sheetCount==count and p.inkPath==path and p.inkUV==uv then return end
     p.sheetCount=count
+    p.paperSpan=1+(count-1)*v.layout.dockPitch/v.layout.wrapWidth
     p.groupFirst,p.groupLast,p.inkOffset=first,last,offset
     p.inkBox=box and {box[1]-offset,box[2],box[3]-offset,box[4]} or nil
     p.inkPath,p.inkUV=path,uv
@@ -596,16 +666,24 @@ local function pose(v,index)
     local insetV=1/1024
     local l,r=x/8+insetU,(x+1)/8-insetU
     local t,b=y/8+insetV,(y+1)/8-insetV
+    -- Keep the crown unbroken until the fold pulls the paper from the key tops.
+    sealHeader(v,peel,math.max(0,.45-6*(index/(frameCount-1))^1.38))
     drawPaper(peel,index)
     peel.foil:SetTexCoord(l,r,t,b)
     -- An exposed end snapped to a bare neighbor still lands at the shared mold
     -- seam. Ease only the loose coil to that position during its final turn.
-    if peel.fitScale then
-        local f=math.min(1,math.max(0,((index/(frameCount-1))^.86-.84)/.10))
+    local f=math.min(1,math.max(0,((index/(frameCount-1))^.86-.84)/.10))
+    if f>0 then
         local mix=f*f*(3-2*f)
+        local oldHeight=peel.frame:GetHeight()
+        local h=v.layout.height+H.wrapperHeaderHeight
+        -- The final atlas frame holds a .58-unit coil. Collapse just the
+        -- last turn to the live .42-unit roll on the projected front edge.
+        local newHeight=(h+.47)*(.42/.58)*v.units
+        local offset=(H.moldHeight(v.layout)+H.wrapperHeaderHeight-.04-(h-.16)*(.42/.58))*v.units
         peel.foil:ClearAllPoints()
-        peel.foil:SetPoint("TOPLEFT",peel.frame,"TOPLEFT",peel.fitOffset*mix,0)
-        peel.foil:SetSize(peel.frame:GetWidth()*(1+(peel.fitScale-1)*mix),peel.frame:GetHeight())
+        peel.foil:SetPoint("TOPLEFT",peel.frame,"TOPLEFT",(peel.fitOffset or 0)*mix,-offset*mix)
+        peel.foil:SetSize(peel.frame:GetWidth()*(1+((peel.fitScale or 1)-1)*mix),oldHeight+(newHeight-oldHeight)*mix)
     end
 end
 
@@ -618,19 +696,27 @@ local function sealReady(art)
     return true
 end
 
+local function stockReady(stock)
+    if not stock then return true end
+    if not sealReady(stock) then return false end
+    for _,t in ipairs(stock.textures) do
+        if t:IsShown() and not t:IsObjectLoaded() then return false end
+    end
+    for _,side in ipairs({"left","right"}) do
+        local mask=stock[side.."Mask"]
+        if mask and stock[side=="left" and "wrappedLeft" or "wrappedRight"]
+            and mask.IsObjectLoaded and not mask:IsObjectLoaded() then return false end
+    end
+    return true
+end
+
 local function loaded(v)
     local p=v.peeling
     if not backingReady(p.backing,p) or not backingReady(p.thumbBacking,p) then return false end
-    if p.stock then
-        for _,region in ipairs(p.stock.textures) do
-            if region:IsShown() and not region:IsObjectLoaded() then return false end
-        end
-        if p.stock.wrappedLeft and p.stock.leftMask.IsObjectLoaded and not p.stock.leftMask:IsObjectLoaded() then return false end
-        if p.stock.wrappedRight and p.stock.rightMask.IsObjectLoaded and not p.stock.rightMask:IsObjectLoaded() then return false end
-    end
+    if not sealReady(v) or not stockReady(p.stock) or not stockReady(p.thumbStock) then return false end
+    for _,cap in ipairs(p.ends) do if not stockReady(cap) then return false end end
     if p.lid then
-        if not sealReady(p.stock or v)
-            or (p.thumbNeighbor and not sealReady(p.thumbNeighbor)) then return false end
+        if p.thumbNeighbor and not sealReady(p.thumbNeighbor) then return false end
         if p.sheetLeader and p.sheetLeader.peeling~=p then return true end
         for i,piece in ipairs(p.edges) do
             local mask=p.edgeMasks[i]
@@ -643,23 +729,42 @@ end
 
 -- Open the scored seams on the break sound, then fade the loose pieces
 -- as each travels outward perpendicular to its edge.
+local function withdrawStock(v,stock,frame,top,outward,down,alpha)
+    H.releaseUnwrapCaption(v)
+    stock.leftAnchor:SetPoint("TOPLEFT",v.deck,"TOPLEFT",-outward,0)
+    stock.rightAnchor:SetPoint("TOPLEFT",v.deck,"TOPLEFT",outward,0)
+    stock.deck:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,outward)
+    frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,top-down)
+    frame:SetAlpha(alpha)
+end
+
 local function withdraw(v,elapsed)
     local p=v.peeling
-    local stock=p.stock
-    H.releaseUnwrapCaption(v)
     local split=math.min(elapsed/.14,1)
     split=1-(1-split)^3
     local gap=split*.26*v.units
     local pull=math.min(1,math.max(0,(elapsed-.16)/(withdrawTime-.16)))
     local travel=pull*(.45+.55*pull)
     local outward=gap+2.25*v.units*travel
-    stock.leftAnchor:SetPoint("TOPLEFT",v.deck,"TOPLEFT",-outward,0)
-    stock.rightAnchor:SetPoint("TOPLEFT",v.deck,"TOPLEFT",outward,0)
-    stock.deck:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,outward)
-    local down=gap+travel*(p.frame:GetHeight()+v.units*.3)
-    p.frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,(p.lid and 0 or H.wrapperHeaderHeight*v.units)-down)
     local alpha=1-pull*pull*(3-2*pull)
-    p.frame:SetAlpha(alpha)
+    local down=gap+travel*(p.frame:GetHeight()+v.units*.3)
+    for _,cap in ipairs(p.ends) do
+        cap.headerPaper:Hide()
+        cap.deck:SetPoint("TOPLEFT",cap.art.deck,"TOPLEFT",cap.breakEnd=="left" and -outward or outward,0)
+        cap.deck:SetAlpha(alpha)
+    end
+    if p.stock then
+        withdrawStock(v,p.stock,p.frame,p.lid and 0 or H.wrapperHeaderHeight*v.units,outward,down,alpha)
+    elseif not p.landed then
+        -- Hand the coil back to the permanent artwork. The upper band,
+        -- surviving cuff and snapped neighbors stay perfectly still.
+        p.landed=true
+        p.foil:Hide()
+        if p.caps then for _,tip in ipairs(p.caps) do tip:Hide() end end
+        H.setFoilOpacity(v,v.captionOpacity or 1)
+        if p.sheetThumb then H.setFoilOpacity(p.sheetThumb,p.sheetThumb.captionOpacity or 1) end
+    end
+    if p.thumbStock then withdrawStock(p.thumbNeighbor,p.thumbStock,p.thumbFrame,0,outward,down,alpha) end
     moveBacking(p.backing,p,split,travel,alpha)
     moveBacking(p.thumbBacking,p,split,travel,alpha)
 end
@@ -691,7 +796,7 @@ local function step(run,delta)
             finish(v)
         elseif index<frameCount then
             pose(v,index)
-        elseif v.peeling.removing and motion<duration+withdrawTime then
+        elseif v.peeling.breaks and motion<duration+withdrawTime then
             pose(v,frameCount-1)
             if not run.fractured then
                 run.fractured=true
@@ -755,6 +860,42 @@ local function syncStamps(v)
     end
 end
 
+local function prepareFinish(v,p,r)
+    local thumb=v.thumbNeighbor
+    p.thumbFinish=thumbFinish(v)
+    p.ends={}
+    if p.removing then
+        H.prepareUnwrapStock(v,p)
+        if not v.showArtwork then p.backing=prepareBacking(v,p) end
+    elseif not v.joinLeft and not v.wrappedLeft then
+        H.preparePeelEnd(v,p,"left")
+    end
+    -- An attached thumb shares the single printed sheet but owns its
+    -- finish. Both outside ends can break when their overrides disagree.
+    local last=thumb or v
+    if last.paperHeader and not last.joinRight and not last.wrappedRight then
+        H.preparePeelEnd(v,p,"right")
+    end
+    if thumb and not thumb.paperHeader and not p.removing then
+        -- Only the thumb sheds its top band. Give its stock a separate
+        -- motion frame so the keypad title, foil and stamp stay put.
+        if not r.thumb then
+            r.thumb={frame=CreateFrame("Frame",nil,r.frame)}
+            r.thumb.frame:EnableMouse(false)
+        end
+        local frame=r.thumb.frame
+        frame:SetAlpha(1)
+        frame:SetFrameLevel(r.frame:GetFrameLevel())
+        frame:SetPoint("TOPLEFT",thumb.deck,"TOPLEFT",0,0)
+        frame:SetSize(thumb.layout.width*thumb.units,H.moldHeight(thumb.layout)*thumb.units)
+        local section={frame=frame,lid=true,regions=r.thumb}
+        H.prepareUnwrapStock(thumb,section)
+        p.thumbFrame,p.thumbStock=frame,section.stock
+    end
+    if thumb and not thumb.showArtwork then p.thumbBacking=prepareBacking(thumb,p) end
+    p.breaks=p.removing or p.thumbStock~=nil or #p.ends>0
+end
+
 local function begin(v,geometry,run,appearanceEdit)
     local r=v.peelRegions or createRegions(v)
     v.peelRegions=r
@@ -766,19 +907,26 @@ local function begin(v,geometry,run,appearanceEdit)
     setSheetLevel(v,level)
     frame:SetAlpha(1)
     frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,H.wrapperHeaderHeight*v.units)
-    frame:SetSize(v.layout.wrapWidth*v.units,(v.layout.height+H.wrapperHeaderHeight+.47)*v.units)
+    -- At rest the bottom of the closed keyboard paper is row 115 of
+    -- the 126-row animation. Land it exactly on the cuffs' bottom edge.
+    local sampler=geometry:sub(1,7)=="Sampler"
+    if not sampler then
+        local height=(H.moldHeight(v.layout)+H.wrapperHeaderHeight)*H.peelPaper[geometry].height/115
+        frame:SetSize(v.layout.wrapWidth*v.units,height*v.units)
+    end
     foil:ClearAllPoints()
     foil:SetAllPoints(frame)
-    local flavor=H.ui.paletteFor(v.deck).artwork
-    local sampler=geometry:sub(1,7)=="Sampler"
+    local palette=H.ui.paletteFor(v.deck)
+    local flavor=palette.artwork
     local printPath
     if sampler then
         frame:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,0)
-        frame:SetSize(v.layout.width*v.units,v.layout.height*v.units)
+        frame:SetSize(v.layout.width*v.units,H.moldHeight(v.layout)*v.units)
         if not r.lid then
             r.lid=frame:CreateTexture(nil,"ARTWORK")
-            r.samplerPrint={ink=frame:CreateTexture(nil,"ARTWORK",nil,1)}
-            smoothTexture(r.lid); smoothTexture(r.samplerPrint.ink)
+            r.samplerPrint={}
+            printPlate(frame,r.samplerPrint)
+            smoothTexture(r.lid)
             r.wings={}; r.caps={}; r.edges={}; r.edgeMasks={}
             for i=1,2 do
                 local piece=frame:CreateTexture(nil,"ARTWORK")
@@ -793,14 +941,19 @@ local function begin(v,geometry,run,appearanceEdit)
             end
         end
         for _,wing in ipairs(r.wings) do wing:SetTexture(media..flavor.."SamplerEnds.blp") end
-        r.lid:SetTexture(media..flavor..(H.localizedBrands and "SamplerStock.blp" or "SamplerLid.blp"))
+        r.lid:SetTexture(media..flavor..((H.localizedBrands or flavor=="Chocolate") and "SamplerStock.blp" or "SamplerLid.blp"))
         foil:ClearAllPoints()
         foil:SetTexture(media.."FoilRollEnds")
         foil:SetTexCoord(.125,.875,0,.5)
     else
-        printPath=media..flavor.."PeelStock"..layouts[v.moldID or v.layoutID]..".tga"
+        -- The stripe phase of Peppermint changes at each snap. All other
+        -- flavors use the continuous folded stock from the sleeve atlas.
+        printPath=flavor=="PeppermintBark" and media..flavor.."PeelStock"..layouts[v.moldID or v.layoutID]..".tga"
+            or media..flavor.."Jacket.blp"
         foil:SetTexture(media.."PeelFoil"..geometry..".blp")
     end
+    foil:SetVertexColor(unpack(palette.foilColor))
+    if sampler then for _,cap in ipairs(r.caps) do cap:SetVertexColor(unpack(palette.foilColor)) end end
     foil:Show()
     local inkPath,inkUV=H.brandPrint(flavor,coverEdition[v.moldID or v.layoutID])
     v.peeling={run=run,frame=frame,stamps={},strips=r.strips,used=0,printPath=printPath,foil=foil,
@@ -808,15 +961,9 @@ local function begin(v,geometry,run,appearanceEdit)
         lid=sampler and r.lid or nil,samplerPrint=sampler and r.samplerPrint or nil,
         paperU=geometry:sub(-2,-2)=="J" and .5 or 0,paperV=geometry:sub(-1)=="J" and .5 or 0,
         inkPath=inkPath,inkUV=inkUV,
-        geometry=geometry,removing=not v.paperHeader,layout=v.layout,appearanceEdit=appearanceEdit,
+        geometry=geometry,removing=not v.paperHeader,side=v.side,layout=v.layout,appearanceEdit=appearanceEdit,
         bar=v.settings,flavor=flavor,artworkMode=v.artworkMode,leftBar=v.leftBar,rightBar=v.rightBar,thumbNeighbor=v.thumbNeighbor}
-    if v.peeling.removing then
-        H.prepareUnwrapStock(v,v.peeling)
-        if not v.showArtwork then
-            v.peeling.backing=prepareBacking(v,v.peeling)
-            if v.thumbNeighbor then v.peeling.thumbBacking=prepareBacking(v.thumbNeighbor,v.peeling) end
-        end
-    end
+    prepareFinish(v,v.peeling,r)
     if not sampler then
         local originalLeft,originalRight=H.foilSpan(v,true)
         local actualLeft,actualRight=H.foilSpan(v,false)
@@ -856,7 +1003,7 @@ local function prepare(_,delta)
         -- A manual replay may already have claimed this bar during login.
         if v.root:IsVisible() and not v.peeling then
             local geometry=revealGeometry(v)
-            if geometry then begin(v,geometry,run) end
+            if v.layout.mouse then H.carton(v,"start") elseif geometry then begin(v,geometry,run) end
         end
     end
     layoutPrints(run)
@@ -872,7 +1019,7 @@ function H.playStartupPeels(views,initialLogin)
     waitForScreen=initialLogin and (not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid("LOADING_SCREEN_DISABLED"))
     pending=views
     for _,v in ipairs(views) do
-        if v.root:IsShown() and revealGeometry(v) then H.setHUDPeeling(true); break end
+        if v.root:IsShown() and (v.layout.mouse or revealGeometry(v)) then H.setHUDPeeling(true); break end
     end
     driver:SetScript("OnUpdate",prepare)
 end
@@ -923,6 +1070,7 @@ function H.replayWrapperPeels(preview,views)
     -- Use one clock and one set of sounds, even when the HUD has several flavors.
     local run={views={},elapsed=0,wait=0,manual=true}
     local function restart(view)
+        if view.layout.mouse then H.carton(view,"replay"); return end
         local geometry=revealGeometry(view)
         if not geometry then return end -- Attached thumbs are covered by their refill.
         finish(view)
@@ -930,7 +1078,7 @@ function H.replayWrapperPeels(preview,views)
     end
     restart(preview)
     for _,view in ipairs(views) do
-        if view.root:IsVisible() and (not preview.settings or view.settings==preview.settings) then
+        if view.root:IsVisible() and (preview.devicePreview and preview.layoutID==view.layoutID or not preview.settings or view.settings==preview.settings) then
             restart(view)
             if preview.settings and view.peeling then
                 extendPeel(view,"leftBar",view.peeling)
@@ -943,6 +1091,14 @@ function H.replayWrapperPeels(preview,views)
 end
 
 function H.refreshWrapperPeel(v,appearanceEdit)
+    if v.layout and (v.layout.mouse or v.carton) then
+        H.carton(v,appearanceEdit)
+        if v.layout.mouse then
+            if v.peeling then finish(v) end
+            v.peelFlavor=nil
+            return
+        end
+    end
     if v.peeling then
         local p=v.peeling
         if valid(v) then
@@ -957,10 +1113,19 @@ function H.refreshWrapperPeel(v,appearanceEdit)
     local flavor=H.ui.paletteFor(v.deck).artwork
     local geometry=revealGeometry(v)
     local sameBar=v.peelFlavor and v.peelBar==v.settings and v.peelLayout==v.layoutID
-    local artworkChanged=sameBar and v.peelArtwork~=v.artworkMode
+    local thumb=thumbFinish(v)
+    local thumbFlavor=v.thumbNeighbor and H.ui.paletteFor(v.thumbNeighbor.deck).artwork
+    -- An attached thumb shares the keypad's sheet. An idle sheet needs
+    -- a new reveal, while a moving one already refreshes its print above.
+    local thumbChanged=v.thumbNeighbor and v.peelThumb==v.thumbNeighbor and
+        (v.peelThumbFinish~=thumb or not v.peeling and v.peelThumbFlavor~=thumbFlavor)
+    v.peelThumb,v.peelThumbFinish,v.peelThumbFlavor=v.thumbNeighbor,thumb,thumbFlavor
+    -- Changing ends keeps the same "wrapped" mode. Treat it as an
+    -- appearance edit too so Arrange and Edit Mode permit the reveal.
+    local artworkChanged=sameBar and (v.peelArtwork~=v.artworkMode or v.peelWrapped~=v.wrapped
+        or v.wrapped and v.peelSide~=v.side or thumbChanged)
     if artworkChanged and not appearanceEdit then appearanceEdit="style" end
-    local changed=v.peelFlavor~=flavor or v.peelWrapped~=v.wrapped or artworkChanged
-        or (v.wrapped and v.peelSide~=v.side)
+    local changed=v.peelFlavor~=flavor or artworkChanged
     v.peelBar,v.peelLayout,v.peelFlavor=v.settings,v.layoutID,flavor
     v.peelWrapped,v.peelSide,v.peelArtwork=v.wrapped,v.side,v.artworkMode
     if (appearanceEdit=="device" or sameBar and changed) and geometry and (started or v.isSettingsPreview)

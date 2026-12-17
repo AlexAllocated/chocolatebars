@@ -446,7 +446,9 @@ for _,device in ipairs(H.layoutOrder) do
         H.positionBars(); H.refreshHUD(true)
         base.deck.left,base.deck.top=45,180
         shift.deck.left,shift.deck.top=45+(snapped and shift.layout.dockPitch or shift.layout.width+2)*shift.units,180
-        assert(base.arrange:IsShown()==not snapped and shift.arrange:IsShown())
+        local endBar=shift.thumbNeighbor or shift
+        assert(base.arrange:IsShown()==not snapped and endBar.arrange:IsShown())
+        if endBar~=shift then assert(not shift.arrange:IsShown()) end
         checkPerimeter(base)
         hold(1); checkPerimeter(shift)
     end

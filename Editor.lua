@@ -1,14 +1,15 @@
 local _,H=...
 local L=H.L
 local ui=H.ui
-local E={layer=1,tab="global",globalSection="appearance",widgetIndex=1,keys={},notice=""}
+local E={page="device",layer=1,tab="devices",globalSection="appearance",widgetIndex=1,keys={},notice=""}
 H.editor=E
 local refresh
-local pageTop=92
-local sidebarWidth,detailWidth=258,390
-local W,HEIGHT=720,pageTop+407
+local W,HEIGHT=720,499
+local pageTop,sidebarWidth,detailWidth=56,208,442
 
-local deviceHelp=L("Choose a device for all bars. The keyboard views share mappings. Tartarus V2 and Pro share another set. Tartarus V2 Pro has its own mappings.")
+local deviceHelp=L("Add devices to use together. Select a device to edit its bars, layers and artwork.")
+local mouseHelp=L("Use mouse buttons 4 to 6 on small mice. For larger mice, assign numpad 1 to 9, 0, minus and plus in order. Change inputs in Key mappings.")
+local modifierHelp=L("Off uses Base with every modifier. Turn on to use separate mappings for Shift, Ctrl, Alt and their combinations.")
 local proHelp=L("Show 27 keys and a separate thumb bar. Open Setup guide for the V2 Pro bindings in Synapse 4.")
 local deviceChoices={
     tartarusV2Pro=proHelp,
@@ -37,7 +38,10 @@ local function anchor(f,parent,x,y,w,h)
 end
 local function say(msg)
     E.notice=msg or ""
-    if E.status then E.status:SetText(E.notice) end
+    if E.status then
+        E.status:SetText(E.notice)
+        E.assigned:SetShown(E.tab=="controls" and E.notice=="")
+    end
 end
 local function editorVisible()
     return E.panel and E.panel:IsVisible() and SettingsPanel and SettingsPanel:IsVisible()
@@ -65,7 +69,9 @@ local function closePopup()
 end
 local function selected(id)
     local key=H.layouts[H.db.layout].byID[id]
-    if key and key.fixedThumb then
+    if key and key.mouse and H.fixedInput(key) then
+        E.layer=1; E.fingerLayer=nil
+    elseif H.fixedInput(key) then
         E.fingerLayer=E.fingerLayer or E.layer
         E.layer=1
     elseif E.fingerLayer then
@@ -77,7 +83,7 @@ local function saved(ok,why)
     say(ok and H.changed() or why); refresh()
 end
 function H.editorStance()
-    if E.layer~=1 or E.fingerLayer then return 0 end
+    if E.layer~=1 or E.fingerLayer or H.fixedInput(H.layouts[H.db.layout].byID[E.id]) then return 0 end
     if E.stance and E.stance~=0 and not H.stanceNames[E.stance] then E.stance=nil end
     return E.stance or H.currentStance()
 end
@@ -87,7 +93,10 @@ local function drop(id)
     say(msg); refresh()
 end
 local function selectTab(tab)
-    closePopup(); E.tab=tab; E.confirm=nil; E.transfer=nil; say(""); refresh()
+    if tab~="controls" then E.mappingOrigin=nil end
+    if E.page=="thumb" then E.styleLayer=nil end
+    if tab=="devices" then E.studio.focus=true end
+    closePopup(); E.page=tab=="devices" and "device" or nil; E.tab=tab; E.confirm=nil; E.transfer=nil; say(""); refresh()
 end
 
 local function themeSwatches(button,palette)
@@ -113,8 +122,11 @@ local function menu(button,items,columns,overrideHeading)
         E.popup=CreateFrame("Button",nil,E.body); E.popup:SetAllPoints(); E.popup:SetFrameLevel(E.body:GetFrameLevel()+45)
         E.popup:SetScript("OnClick",closePopup)
         E.menuBox=ui.box(E.popup,0,0,232,40,"deep"); E.menuBox:SetClampedToScreen(true)
+        local sheet=ui.image(E.menuBox,"StudioRail.blp",0,0,1,1,"BORDER")
+        sheet:ClearAllPoints(); sheet:SetAllPoints(E.menuBox)
         E.menuRows={}
     end
+    local host=E.body
     local box=E.menuBox
     box:ClearAllPoints()
     local groups=button.menuGroups
@@ -124,19 +136,30 @@ local function menu(button,items,columns,overrideHeading)
     local gridTop=groups and 28 or overrideHeading and 60 or 4
     local rows=groups and groups.rows or math.ceil((#items-firstValue+1)/columns)
     local h=gridTop+rows*27+4
-    local side=(button.field or button==E.styleTarget or button==E.styleHost or button==E.widgetHome or button==E.stanceChoice) and "RIGHT" or "LEFT"
-    local buttonBottom,bodyBottom=button:GetBottom(),E.body:GetBottom()
-    local below=buttonBottom and bodyBottom and buttonBottom-bodyBottom
+    -- The device tree is scaled inside the shared canvas. Convert its
+    -- coordinates before fitting multi-column and bottom-edge menus.
+    local ratio=button:GetEffectiveScale()/host:GetEffectiveScale()
+    local buttonWidth=button:GetWidth()*ratio
+    local width=button.field=="theme" and 252 or overrideHeading and math.max(218,buttonWidth) or 218
+    local total=width*columns
+    box:SetSize(total,h)
+    local left,origin=button:GetLeft(),host:GetLeft()
+    local dx=0
+    if left and origin then
+        left=left*ratio-origin
+        local align=left+buttonWidth/2>W/2 and left+buttonWidth-total or left
+        dx=math.max(6,math.min(W-total-6,align))-left
+    end
+    local buttonBottom,bodyBottom=button:GetBottom(),host:GetBottom()
+    local below=buttonBottom and bodyBottom and buttonBottom*ratio-bodyBottom
     if not below or below>=h+3 then
-        box:SetPoint("TOP"..side,button,"BOTTOM"..side,0,-3)
-    elseif E.body:GetHeight()-below-button:GetHeight()>=h+3 then
-        box:SetPoint("BOTTOM"..side,button,"TOP"..side,0,3)
+        box:SetPoint("TOPLEFT",button,"BOTTOMLEFT",dx,-3)
+    elseif host:GetHeight()-below-button:GetHeight()*ratio>=h+3 then
+        box:SetPoint("BOTTOMLEFT",button,"TOPLEFT",dx,3)
     else
         -- Keep taller flavor menus inside Settings when neither side has room.
-        box:SetPoint("BOTTOM"..side,button,"BOTTOM"..side,0,4-below)
+        box:SetPoint("BOTTOMLEFT",button,"BOTTOMLEFT",dx,4-below)
     end
-    local width=button.field=="theme" and 252 or overrideHeading and button:GetWidth() or 218
-    box:SetSize(width*columns,h)
     if groups then
         E.columnLabels=E.columnLabels or {}
         for i,name in ipairs(groups) do
@@ -159,10 +182,10 @@ local function menu(button,items,columns,overrideHeading)
     for i,item in ipairs(items) do
         local b=E.menuRows[i]
         if not b then
-            b=ui.button(box,4,4+(i-1)*27,210,26,"",function(self) closePopup(); self.pick() end,"quiet")
+            b=ui.button(box,4,4+(i-1)*27,210,26,"",function(self) closePopup(); self.pick() end,"row")
             E.menuRows[i]=b
         end
-        b:Label(item[1]); b.pick=item[2]; b:Tone(item[3]); ui.help(b,nil,item.help); b:Show()
+        b.pick=item[2]; b:Tone(item[3]); ui.help(b,nil,item.help); b:Show()
         b:ClearAllPoints()
         local index=i-firstValue
         if index<0 then
@@ -172,19 +195,23 @@ local function menu(button,items,columns,overrideHeading)
             b:SetPoint("TOPLEFT",4+math.floor(index/rows)*width,-gridTop-(index%rows)*27)
             b:SetSize(width-8,26)
         end
-        if button.field and not b.check then
+        local checked=button.field or button==E.devices
+        if checked and not b.check then
             b.check=b:CreateTexture(nil,"OVERLAY")
-            b.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
-            b.check:SetSize(19,19); b.check:SetPoint("LEFT",3,0)
+            b.check:SetTexture(ui.media.."StudioTick.blp")
+            b.check:SetSize(13,13); b.check:SetPoint("LEFT",7,0)
         end
-        if b.check then b.check:SetShown(button.field~=nil and item[3]) end
-        local inset=button.field and 25 or 6
+        if b.check then b.check:SetShown(checked and item[3] or false) end
+        local inset=checked and 25 or 6
         b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",inset,0)
         b.caption:SetPoint("BOTTOMRIGHT",item.palette and -52 or -6,item.detail and 16 or 0)
-        b.caption:SetJustifyH((button.field or item.palette) and "LEFT" or "CENTER")
+        b.caption:SetJustifyH("LEFT")
+        b:Label(item[1])
         if item.detail then
             if not b.detail then b.detail=ui.text(b,inset,18,260,16,12,"muted") end
+            b.detail:SetWidth(b:GetWidth()-inset-10)
             b.detail:SetText(item.detail)
+            ui.fitLine(b.detail,12)
         end
         if b.detail then b.detail:SetShown(item.detail~=nil) end
         themeSwatches(b,item.palette)
@@ -192,20 +219,67 @@ local function menu(button,items,columns,overrideHeading)
     for i=#items+1,#E.menuRows do E.menuRows[i]:Hide() end
     E.popup:Show(); ui.refreshHelp()
 end
-local function deviceMenu(b)
-    local items={}
-    local function add(id,model)
-        local layout=H.layouts[id]
-        items[#items+1]={H.tartarusModels[model] or layout.name,function()
-            if model then H.db.tartarusModel=model end
-            if id==H.db.layout then refresh(); return end
-            if H.layouts[H.db.layout].refill or layout.refill then E.transfer=nil end
-            E.widgetIndex=1; E.styleLayer=nil
-            H.db.layout=id; selected(layout.keys[1].id); saved(true)
-        end,id==H.db.layout and (not model or model==H.db.tartarusModel),help=deviceChoices[layout.compact and "tartarus" or id]}
+local function pickDevice(id,operation)
+    if id==H.db.layout and operation~="remove" then
+        if id=="tartarus" then H.db.tartarusModel="V2" end
+        refresh()
+        return
     end
-    for _,id in ipairs(H.layoutOrder) do
-        add(id,id=="tartarus" and "V2" or id=="tartarusPro" and "Pro" or nil)
+    if not H.changeDevice(id,operation) then return end
+    E.transfer=nil; E.widgetIndex=1; E.styleLayer=nil
+    if E.page then E.page="device"; E.studio.focus=true end
+    selected(H.current().keys[1].id)
+    saved(true)
+end
+local function deviceLabel(id)
+    return id=="tartarus" and H.tartarusModels.V2 or id=="tartarusPro" and H.tartarusModels.Pro or H.deviceName(H.layouts[id])
+end
+local function deviceMenu(b,operation)
+    local items,active={},{}
+    local list=H.activeDevices()
+    for _,id in ipairs(list) do active[id]=true end
+    local function add(id)
+        if active[id] and (operation=="add" or (operation=="replace" and id~=H.db.layout)) then return end
+        local layout=H.layouts[id]
+        items[#items+1]={deviceLabel(id),function() pickDevice(id,operation) end,
+            id==H.db.layout,help=layout.mouse and mouseHelp or deviceChoices[layout.compact and "tartarus" or id]}
+    end
+    if not operation and #list>1 then
+        for _,id in ipairs(list) do add(id) end
+    else
+        for _,id in ipairs(H.layoutOrder) do add(id) end
+        if operation or H.current().mouse then
+            for _,id in ipairs(H.mouseOrder) do add(id) end
+        end
+    end
+    menu(b,items,#items>8 and 2 or 1)
+end
+local function manageDevices(b)
+    local layout=H.current()
+    local id=H.db.layout
+    local g=H.db.views[id]
+    local items={}
+    local function toggle(label,field,help)
+        items[#items+1]={label,function()
+            g[field]=not g[field]
+            if field=="extras" and not g.extras and E.id:match("^MX") then E.id=layout.keys[1].id end
+            selected(E.id)
+            saved(true)
+        end,g[field],help=help}
+    end
+    if #H.activeDevices()<#H.layoutOrder+#H.mouseOrder then
+        items[#items+1]={L("Add device"),function() deviceMenu(b,"add") end,help=deviceHelp}
+    end
+    items[#items+1]={L("Change device"),function() deviceMenu(b,"replace") end,help=deviceHelp}
+    if layout.mouse then
+        toggle(L("Follow modifiers"),"follow",modifierHelp)
+        toggle(L("Mirror mouse"),"mirror",mouseHelp)
+        toggle(L("Wheel and extras"),"extras",L("Adds three wheel slots and two extra buttons. Use Bind input in Key mappings. Camera zoom stays unchanged unless you bind the wheel."))
+    elseif layout.refill then
+        toggle(L("Thumb follows modifiers"),"thumbFollow",modifierHelp)
+    end
+    if #H.activeDevices()>1 then
+        items[#items+1]={L("Remove device"),function() pickDevice(id,"remove") end,help=L("Remove the selected device from the HUD. Your bars and mappings are kept for later.")}
     end
     menu(b,items)
 end
@@ -243,7 +317,7 @@ local function startTransfer(kind)
     say(H.F("Select the destination key and layer, then choose {1}.",transferLabels[kind].apply)); refresh()
 end
 local function assignedCells(id,r)
-    if H.layouts[H.db.layout].byID[id].fixedThumb then return {{id,r and r[1] and 1}} end
+    if H.fixedInput(H.layouts[H.db.layout].byID[id]) then return {{id,r and r[1] and 1}} end
     local cells={{id}}
     if r then
         local hasBase=r[1]
@@ -260,7 +334,7 @@ local function clearGroup(kind,stance)
     E.confirm=nil
     local layout,inputs,records=H.current()
     local cells={}
-    local device=layout.refill and layout or H.familyLayouts[layout.family]
+    local device=(layout.refill or layout.mouse) and layout or H.familyLayouts[layout.bank or layout.family]
     if kind=="layer" then
         for _,key in ipairs(device.keys) do
             local r=key.fixedThumb==H.layouts[H.db.layout].byID[E.id].fixedThumb and records[key.id]
@@ -348,7 +422,7 @@ local function more(b)
         end
     end
     local layout=H.current()
-    if layout.family=="keyboard" then
+    if layout.family~="tartarus" then
         items[#items+1]={L("Clear input binding"),function()
             local _,msg=H.commitAssignments(assignedCells(E.id,record),function() return H.map(E.id,nil) end)
             say(msg); refresh()
@@ -368,7 +442,7 @@ local function cancelCapture()
 end
 H.cancelCapture=cancelCapture
 local function capture()
-    if H.current().family~="keyboard" then return end
+    if H.current().family=="tartarus" then return end
     if InCombatLockdown() then say(L("Capture an input after combat.")); return end
     closePopup()
     E.proposal=nil
@@ -393,12 +467,12 @@ local function makeCapture()
     local c=CreateFrame("Frame",nil,E.body); E.capture=c
     c:SetAllPoints(); c:SetFrameLevel(E.body:GetFrameLevel()+55); c:EnableMouse(true); c:EnableMouseWheel(true)
     ui.rect(c,0,0,W,HEIGHT,"scrim")
-    local card=ui.box(c,170,150,380,172,"deep")
-    E.captureTitle=ui.text(card,18,18,344,37,21,"accent","","CENTER")
-    E.captureHint=ui.text(card,18,60,344,40,13,"ink","","CENTER")
+    local card=ui.dialog(c,402,172)
+    E.captureTitle=ui.heading(card,18,4,366,39,""); E.captureTitle:SetJustifyH("CENTER")
+    E.captureHint=ui.text(card,18,58,366,52,13,"ink","","CENTER")
     ui.button(card,16,121,98,32,L("Cancel"),cancelCapture,"quiet",L("Close input capture and keep the previous physical input. The proposed key takes effect only after you choose Use this input."))
     E.retry=ui.button(card,121,121,108,32,L("Try again"),capture,nil,L("Discard the proposed signal and listen for another key, wheel direction or extra mouse button for this same control."))
-    E.confirmInput=ui.button(card,236,121,128,32,L("Use this input"),function()
+    E.confirmInput=ui.button(card,236,121,150,32,L("Use this input"),function()
         local ok,why=H.map(E.id,E.proposal)
         if ok then
             local after=E.afterCapture
@@ -437,7 +511,7 @@ local function keyHelp(key)
     end
     local status=H.keyIndicatorText(key)
     if status then detail=status.."\n\n"..detail end
-    return (key.key.fixedThumb and L("Thumb (all layers)") or H.layerName(key.displayLayer,key.displayStance)).." / "..display.."\n"..(key.key.pair and H.keypadInputLabel(key.key) or key.input or L("Input unbound")).."\n\n"..detail
+    return (H.fixedInput(key.key) and (key.key.mouse and L("All layers") or L("Thumb (all layers)")) or H.layerName(key.displayLayer,key.displayStance)).." / "..display.."\n"..(key.key.pair and H.keypadInputLabel(key.key) or key.input or L("Input unbound")).."\n\n"..detail
 end
 local bareMappingTitleHeight=20
 local function makeMappingTitle(deck)
@@ -460,27 +534,27 @@ local function placeMappingTitle(art,title,name)
 end
 
 local function updateCanvas(layout,inputs,records,stance)
-    local wide=layout==H.layouts.ansi
-    local width,height=wide and 704 or 408,wide and 217 or 295
+    local wide=layout.artID=="ansi"
+    local width,height=wide and 680 or 400,wide and 199 or 322
     anchor(E.canvas,E.controls,0,0,width,height)
     E.canvasArt:SetSize(width,height)
-    local deviceHeight=H.deviceHeight(layout)
-    local fingerLayer=E.fingerLayer or E.layer
+    local fingerLayer=layout.mouse and H.fixedInput(layout.keys[1]) and 1 or E.fingerLayer or E.layer
     local group=H.viewSettings(H.db.layout)
     local barIndex=H.barIndexForLayer(group,fingerLayer)
     local bar=group.widgets[barIndex]
     local fingerStance=E.fingerLayer and fingerLayer==1 and (E.stance or H.currentStance()) or stance
-    local label=H.layerName(fingerLayer,fingerStance)
+    local label=layout.mouse and not group.follow and L("All layers") or H.layerName(fingerLayer,fingerStance)
     if barIndex and #group.widgets>1 then
         local owner=H.widgetName(barIndex)
         label=fingerLayer==1 and fingerStance==0 and owner or (label.." ("..owner..")")
     end
-    local side=H.wrapSide()
-    local wrapped=H.db.barArtwork=="wrapped"
+    local mode,side=H.presentation(H.db.layout,bar,fingerLayer)
+    local wrapped=mode=="wrapped"
+    local deviceHeight=H.deviceHeight(layout,nil,mode)
     local previewWidth=(wrapped and side~="left") and layout.wrapWidth or layout.width
     local headroom=wrapped and H.wrapperHeaderHeight or 0
     local bareHead=wrapped and 0 or bareMappingTitleHeight
-    local units=math.min((width-22)/(previewWidth+(layout.family=="tartarus" and H.hasChocolateArtwork() and 2*H.samplerCuff or 0)),(height-18-bareHead)/(deviceHeight+headroom))
+    local units=math.min((width-22)/(previewWidth+((layout.family=="tartarus" or layout.mouse) and H.hasChocolateArtwork(mode) and 2*H.samplerCuff or 0)),(height-18-bareHead)/(deviceHeight+headroom))
     E.deck:ClearAllPoints(); E.deck:SetPoint("CENTER",E.canvas,"CENTER",0,-(headroom*units+bareHead)/2)
     E.deck:SetSize(previewWidth*units,deviceHeight*units)
     local keypad=layout.family=="tartarus"
@@ -491,7 +565,7 @@ local function updateCanvas(layout,inputs,records,stance)
     if keypad then
         E.thumbDeck:SetPoint("TOPLEFT",E.deck,"TOPLEFT",layout.refill.width*units,0)
         E.thumbDeck:SetSize(layout.thumbBar.width*units,deviceHeight*units)
-        ui.showDeviceLayer(E.thumbDeck,0)
+        ui.showDeviceLayer(E.thumbDeck,group.thumbFollow and fingerLayer or 0)
         H.deviceArt(E.thumbDeck,E.thumbArt,layout.thumbBar,units,H.viewSettings(H.db.layout).thumb)
         E.art.thumbNeighbor,E.thumbArt.refillNeighbor=E.thumbArt,E.art
         H.setBarJoins(E.art,false,true); H.setBarJoins(E.thumbArt,true,false)
@@ -525,8 +599,8 @@ local function updateCanvas(layout,inputs,records,stance)
         end
         E.keys[i]=b
         local page,form=H.mappingPage(k.id,fingerLayer,fingerStance)
-        b.input=inputs[k.id]; b.displayLayer=page; b.baked=H.hasChocolateArtwork()
-        H.placeTile(b,deck,k,units,page)
+        b.input=inputs[k.id]; b.displayLayer=page
+        H.placeTile(b,deck,k,units,page,deck==E.thumbDeck and E.thumbArt.artworkMode or E.art.artworkMode)
         local r=records[k.id]
         b.displayStance=form
         b.displayAction=H.displayCellAction(r,page,form)
@@ -537,29 +611,38 @@ local function updateCanvas(layout,inputs,records,stance)
     for i=keypad and #layout.thumbBar.keys+1 or 1,#E.thumbKeys do E.thumbKeys[i]:Hide() end
     for i=fingerCount+1,#E.fingerKeys do E.fingerKeys[i]:Hide() end
     for i=#layout.keys+1,#E.keys do E.keys[i]=nil end
+    -- Keep the full keyboard legible. The inspector moves underneath it,
+    -- while shorter devices use the height for a larger interactive preview.
     if wide then
-        anchor(E.inspector,E.controls,0,225,704,110)
-        anchor(E.keyTitle,E.inspector,12,4,180,28)
-        anchor(E.drop,E.inspector,12,38,284,54)
-        anchor(E.choose,E.inspector,308,49,182,32)
-        anchor(E.mapping,E.inspector,502,49,186,32)
-        anchor(E.more,E.inspector,555,4,128,26)
-        E.inputInfo:Hide()
+        anchor(E.inspector,E.controls,0,211,680,111)
+        anchor(E.keyTitle,E.inspector,16,6,182,28)
+        anchor(E.more,E.inspector,211,7,92,26)
+        anchor(E.drop,E.inspector,16,39,287,59)
+        anchor(E.choose,E.inspector,316,50,171,35)
+        anchor(E.inputInfo,E.inspector,500,20,164,22)
+        anchor(E.mapping,E.inspector,500,50,164,35)
     else
-        anchor(E.inspector,E.controls,420,0,284,239)
-        anchor(E.keyTitle,E.inspector,14,10,176,31)
-        anchor(E.more,E.inspector,190,12,82,25)
-        anchor(E.drop,E.inspector,14,53,256,54)
-        anchor(E.choose,E.inspector,14,116,256,32)
-        E.inputInfo:Show(); anchor(E.inputInfo,E.inspector,14,163,255,19)
-        anchor(E.mapping,E.inspector,14,185,256,32)
+        anchor(E.inspector,E.controls,414,0,266,322)
+        anchor(E.keyTitle,E.inspector,16,13,141,32)
+        anchor(E.more,E.inspector,164,15,86,28)
+        anchor(E.drop,E.inspector,16,58,234,76)
+        anchor(E.choose,E.inspector,16,147,234,35)
+        anchor(E.inputInfo,E.inspector,16,210,234,21)
+        anchor(E.mapping,E.inspector,16,239,234,34)
     end
+    E.inputLabel:SetWidth(E.inputInfo:GetWidth())
+    local size=wide and 34 or 40
+    local dx=24+size
+    local room=E.drop:GetWidth()-dx-10
+    anchor(E.dropIcon,E.drop,12,(E.drop:GetHeight()-size)/2,size,size)
+    anchor(E.dropName,E.drop,dx,wide and 6 or 8,room,wide and 23 or 30)
+    anchor(E.dropHint,E.drop,dx,wide and 29 or 39,room,wide and 23 or 29)
 end
 
 local function toggleRow(parent,y,title,fn,help)
     local width=parent:GetWidth()-32
     local button=ui.button(parent,16,y,width,30,"",fn,"quiet")
-    ui.text(button,0,0,width-48,30,14,"ink",title)
+    ui.fitLine(ui.text(button,0,0,width-48,30,14,"ink",title),14)
     return ui.help(button,title,help)
 end
 local function slider(f,y,title,min,max,step,get,set,help,preview)
@@ -570,9 +653,16 @@ local function slider(f,y,title,min,max,step,get,set,help,preview)
     s:SetPoint("TOPLEFT",16,-y-25); s:SetSize(width,17); s:SetOrientation("HORIZONTAL")
     s:SetMinMaxValues(min,max); s:SetValueStep(step); s:SetObeyStepOnDrag(true)
     ui.rect(s,0,7,width,2,"line"):SetAlpha(.65)
-    local thumb=s:CreateTexture(nil,"ARTWORK"); thumb:SetSize(12,15); ui.paint(thumb,"SetColorTexture","accent"); s:SetThumbTexture(thumb)
-    s:SetScript("OnValueChanged",function(_,v)
+    local fill=ui.rect(s,0,7,1,2,"accent","BORDER")
+    local thumb=s:CreateTexture(nil,"ARTWORK")
+    thumb:SetSize(14,17); thumb:SetTexture(ui.media.."StudioGold.blp"); s:SetThumbTexture(thumb)
+    local function paint(v)
+        local progress=math.max(0,math.min(1,(v-min)/(max-min)))
+        fill:SetWidth(7+(width-14)*progress)
         value:SetText(("%d%%"):format(math.floor(v*100+.5)))
+    end
+    s:SetScript("OnValueChanged",function(_,v)
+        paint(v)
         if not E.syncSliders and s:IsEnabled() then set(v) end
     end)
     if preview then
@@ -590,7 +680,7 @@ local function slider(f,y,title,min,max,step,get,set,help,preview)
         end
         E.syncSliders=true
         local v=get()
-        s:SetValue(v); value:SetText(("%d%%"):format(math.floor(v*100+.5)))
+        s:SetValue(v); paint(v)
         E.syncSliders=false
     end
 end
@@ -604,7 +694,7 @@ local function scopeMenu(button)
 end
 local cueLabels={
     matte={L("Matte finish"),L("Soften the color and shine of inactive chocolate, wrapper paper and individual keycaps. Spell icons, cooldown numbers and combat indicators keep their colors. Bars regain their finish while a wrapper peels.")},
-    foil={L("Foil tab"),L("Point out the active bar with a folded silver tab. It hooks over the top wrapper even with the title hidden. On a bare bar it sits beside the visible title or points at the first key when the title is hidden. Hold or release a modifier to slide it along a snapped row. On separate bars it moves immediately. It also works with artwork off.")},
+    foil={L("Foil tab"),L("Point out the active bar with a folded foil tab. It hooks over the top wrapper even with the title hidden. On a bare bar it sits beside the visible title or points at the first key when the title is hidden. Hold or release a modifier to slide it along a snapped row. On separate bars it moves immediately. It also works with artwork off.")},
     print={L("Printed mark"),L("Print a solid diamond and underline beside the active layer name. Other visible bars have a hollow diamond. The shape works with every flavor and on bare title bars.")},
     glow={L("Animated bar glow"),L("A soft halo in the bar's flavor color follows the active key rows, with its upper edge just above the first row. Its brightness varies subtly. The halo slides between snapped bars as focus changes. It also works with minimal artwork. Enable Bar outline as well for a crisp border around the keys.")},
     outline={L("Bar outline"),L("Trace the active key rows in the bar's flavor color. The top edge runs just above the first playable row, below the wrapper and title. In a snapped group the outline slides to the active segment and fits its edges. It also works with titles hidden or artwork turned off.")},
@@ -620,25 +710,19 @@ local arrangeChoices={
     {"abilities",L("Abilities only"),L("Bar positions and sizes are locked. Use WoW Edit Mode to change them.")},
 }
 local appearanceChoices={
-    {"left",L("Left wrapped"),L("The default for every device. Keep the printed wrapper on the left end of each bar or snapped row.")},
-    {"right",L("Right wrapped"),L("Keep the printed wrapper on the right end of each bar or snapped row, on every device.")},
+    {"left",L("Left wrapped"),L("Keep the printed wrapper on the left end of each bar or snapped row.")},
+    {"right",L("Right wrapped"),L("Keep the printed wrapper on the right end of each bar or snapped row.")},
     {"both",L("Both ends wrapped"),L("Keep paper on both outer ends of each bar or snapped row, joined by thin folds. The center peels open to reveal the keys.")},
     {"unwrapped",L("Unwrapped"),L("Keep the chocolate bar and its themed keycaps. The wrapper and foil roll come away.")},
     {"keycaps",L("Keycaps only"),L("Show each flavor's molded keycaps on a transparent bar. The chocolate between the caps breaks away with the wrapper.")},
     {"outlined",L("Outlined slots"),L("Trace the flavor's key shape around every slot. Empty slots stay transparent and keep their keybinding label.")},
     {"actions",L("Actions only"),L("Show mapped abilities and shortcuts on a transparent bar. Empty keys appear while arranging or carrying an ability.")},
 }
--- Read and write the existing saved artwork and orientation together so older layouts keep their look.
 local function selectedArtwork()
-    if H.db.barArtwork=="wrapped" then return H.wrapSide() end
-    return H.db.barArtwork
+    return H.artworkValue()
 end
 local function selectArtwork(choice)
-    if choice=="left" or choice=="right" or choice=="both" then
-        H.db.barArtwork,H.db.wrapSide="wrapped",choice
-    else
-        H.db.barArtwork,H.db.wrapSide=choice,nil
-    end
+    H.setArtwork(nil,nil,choice)
 end
 local titleBarChoices={
     {"always",L("Always show"),L("Keep the layer title and the flavor, settings and Arrange buttons visible on each bar or snapped group.")},
@@ -646,14 +730,15 @@ local titleBarChoices={
     {"hidden",L("Hide always"),L("Hide titles during play. Type /chocolatebars arrange to show them while editing.")},
 }
 local function modeRow(parent,y,label,choices,get,set,help)
-    local title=ui.text(parent,16,y,166,30,14,"ink",label)
-    local button=ui.button(parent,190,y,parent:GetWidth()-206,30,"",function(self)
+    local title=ui.text(parent,16,y,178,30,14,"ink",label)
+    local button=ui.button(parent,202,y,parent:GetWidth()-218,30,"",function(self)
         local rows={}
         for _,choice in ipairs(choices) do
             rows[#rows+1]={choice[2],function() set(choice[1]); saved(true) end,get()==choice[1],help=choice[3]}
         end
         menu(self,rows)
     end,"dropdown",help)
+    ui.fitLine(title,14)
     ui.helpLabel(title,button)
     function button:RefreshLabel()
         local value=get()
@@ -666,26 +751,25 @@ end
 local function buildGlobal()
     E.globalPages={}; E.sectionButtons={}
     local sections={
-        {"appearance",L("Appearance"),L("Choose the default flavor, artwork, title visibility and opacity for all bars.")},
+        {"appearance",L("Appearance"),L("Choose the default flavor and artwork for your bars, adjust visibility and activity cues, and set animation and sound preferences.")},
         {"cues",L("Layer activity"),L("Choose how active and inactive layers look when you have multiple bars.")},
         {"actions",L("Action bars"),L("Control ChocolateBars, Blizzard action bars and spell rank upgrades.")},
         {"effects",L("Animation and sound"),L("Adjust wrapper peels, sounds and their volumes.")},
     }
     for i,section in ipairs(sections) do
         local id,title=section[1],section[2]
-        local button=ui.button(E.global,4,4+(i-1)*37,sidebarWidth,32,title,function()
+        local button=ui.button(E.global,16,66+(i-1)*37,sidebarWidth,32,title,function()
             closePopup(); E.globalSection=id; refresh()
         end,"section",section[3])
         E.sectionButtons[id]=button
-        local page=CreateFrame("Frame",nil,E.global); anchor(page,E.global,282,0,422,366)
+        local page=CreateFrame("Frame",nil,E.global); anchor(page,E.global,244,0,474,400)
         E.globalPages[id]=page
-        ui.text(page,16,2,detailWidth,31,19,"ink",title)
+        ui.heading(page,16,2,detailWidth,31,title)
         ui.rect(page,16,40,detailWidth,1,"line"):SetAlpha(.32)
     end
-    ui.rect(E.global,273,2,1,359,"line"):SetAlpha(.30)
-    E.globalStyle=CreateFrame("Frame",nil,E.global); anchor(E.globalStyle,E.global,4,157,sidebarWidth,204)
+    E.globalStyle=CreateFrame("Frame",nil,E.global); anchor(E.globalStyle,E.global,16,222,sidebarWidth,166)
     local art,effects,general,cues=E.globalPages.appearance,E.globalPages.effects,E.globalPages.actions,E.globalPages.cues
-    E.patchNotes=ui.button(E.body,556,HEIGHT-36,152,30,L("Patch notes"),function() H.openReleaseNotes() end,"quiet",
+    E.patchNotes=ui.button(E.body,578,466,126,26,L("Patch notes"),function() H.openReleaseNotes() end,"quiet",
         L("Read the latest ChocolateBars update, browse earlier releases and choose whether major or minor updates open at login."))
     E.enabled=toggleRow(general,55,L("ChocolateBars HUD"),function() H.db.enabled=not H.db.enabled; saved(true) end,
         L("Enable ChocolateBars and its input overrides. Turning it off restores Blizzard bar visibility and keeps your saved mappings."))
@@ -701,7 +785,7 @@ local function buildGlobal()
         H.db.autoUpgradeRanks=not H.db.autoUpgradeRanks; saved(true)
     end,L("Use the highest rank you have learned on every ChocolateBars spell key. Turn this off to use the rank you originally mapped, such as a cheaper heal. If WoW replaces that rank entirely, the key always uses the highest learned rank. Applies across characters, layers and stances."))
     E.bg=modeRow(art,102,L("Bar artwork"),appearanceChoices,selectedArtwork,selectArtwork,
-        L("Choose the finished look for every bar and layer. The chocolate bar styles show the full bar with your choice of wrapper. Minimal styles keep individual keycaps, outlined slots, or just mapped actions."))
+        L("Devices inherit this artwork unless you choose a different style on a device, bar or layer."))
     E.bg.field="artwork"
     E.bg.menuGroups={L("Chocolate bar"),L("Minimal styles"),rows=4}
     E.keyboardLayout,E.keyboardLayoutTitle=modeRow(art,258,L("Keyboard layout"),
@@ -745,10 +829,10 @@ local function buildGlobal()
     E.soundsToggle=toggleRow(effects,100,L("Play bar sounds"),function()
         H.setBarSounds(not H.db.soundEffects); refresh()
     end,L("Play the paper tear and the chocolate break and snap sounds through WoW's Sound Effects channel. Turning this off remembers both volume levels."))
-    E.tearSlider=slider(effects,161,L("Wrapper tear volume"),0,1,.05,H.tearSliderValue,
+    E.tearSlider=slider(effects,161,L("Tear and unbox volume"),0,1,.05,H.tearSliderValue,
         function(v) H.setBarVolume("tear",v) end,
-        L("Set how loud the paper sounds as a wrapper begins to peel. The default is 50%. The lower half of the slider gives you finer control over quiet tears. Release the slider to listen. Zero silences the tear. Enable wrapper peels and bar sounds to use this control."),
-        function() H.playBarSound("tear") end)
+        L("Release to hear a box open for a mouse or a paper tear for a keyboard or keypad. Zero silences both."),
+        function() H.playBarSound(H.current().mouse and "unbox" or "tear") end)
     E.breakSlider=slider(effects,231,L("Break and snap volume"),0,1,.05,function() return H.db.breakVolume end,
         function(v) H.setBarVolume("fracture",v) end,
         L("Set the volume for snapping bars together, breaking them apart, and snapping the spare chocolate off an unwrapped bar. Release the slider to hear the break. Zero silences both sounds. Enable bar sounds to use this control."),
@@ -758,6 +842,7 @@ end
 local pageSize=4
 local function selectedWidget()
     local group=H.viewSettings(H.db.layout)
+    if H.current().mouse and not group.follow then E.widgetIndex=1; E.styleLayer=nil end
     E.widgetIndex=math.min(math.max(E.widgetIndex or 1,1),#group.widgets)
     return group.widgets[E.widgetIndex],group
 end
@@ -768,42 +853,87 @@ local function chooseBar(index,layer,page)
     closePopup(); say(""); refresh()
 end
 local function styleContext()
+    local id=H.db.layout
+    if E.page=="device" then return nil,nil,id end
+    if E.page=="thumb" then
+        local g=H.db.views[id]
+        if not g.thumbFollow then E.styleLayer=nil end
+        return g.thumb,E.styleLayer
+    end
     if E.tab=="global" then return nil,nil end
     local w,g=selectedWidget()
     if E.styleLayer and not H.ownsLayer(g,w,E.styleLayer) then E.styleLayer=nil end
     return w,E.styleLayer
 end
+local function artworkName(choice)
+    for _,entry in ipairs(appearanceChoices) do if entry[1]==choice then return entry[2] end end
+end
+-- Always offer the immediate parent, even when its current value comes
+-- from higher up the tree. A matching explicit choice stays pinned.
+local function styleInfo(art)
+    local bar,layer,id=styleContext()
+    local read=art and H.artworkValue or H.flavorValue
+    local name=art and artworkName or ui.flavorName
+    local current,source=read(bar,layer,id)
+    local scope=layer and "layer" or bar and "bar" or id and "device" or "defaults"
+    local info={value=current,name=name(current),scope=scope,pinned=source==scope}
+    if scope=="defaults" then
+        info.status=L("Global default")
+        info.help=art and E.bg.helpText or L("Choose the shared flavor for every bar and layer that inherits it.")
+        return info
+    end
+    local device=deviceLabel(H.db.layout)
+    local widget=E.page=="thumb" and L("Thumb bar") or H.widgetName(E.widgetIndex)
+    info.parent=layer and widget or bar and device or L("Global")
+    local inherited=read(layer and bar or nil,nil,bar and H.db.layout or nil)
+    info.detail=name(inherited)
+    info.heading=layer and L("Override for this layer") or bar and L("Override for this bar") or L("Override for this device")
+    if info.pinned then
+        info.status=layer and L("Overridden on this layer") or bar and L("Overridden on this bar") or L("Overridden on this device")
+    else
+        info.status=id and L("Inherited from Global") or H.F("Inherited from {1}{2}",info.parent,"")
+    end
+    local owner=source=="defaults" and L("Global") or source=="device" and device or source=="bar" and widget or H.F("{1} layer",H.layers[layer].name)
+    info.help=H.F("{1} comes from {2}. Select Inherit from {3} to follow changes there. Choosing a specific value keeps it here, even if it matches the parent today.",info.name,owner,info.parent)
+    return info
+end
 local function styleMenu(button)
-    local bar,layer=styleContext()
-    local current,source=H.flavorValue(bar,layer)
-    local scope=layer and "layer" or bar and "bar" or "defaults"
+    local art=button.field=="artwork"
+    local info=styleInfo(art)
+    local bar,layer,id=styleContext()
     local rows={}
     local function add(label,value,chosen,help,palette)
-        rows[#rows+1]={label,function() H.setFlavor(bar,layer,value); refresh() end,
-            chosen,help=help,palette=palette}
+        local function pick()
+            if art then H.setArtwork(bar,layer,value,id); saved(true)
+            else H.setFlavor(bar,layer,value,id); refresh() end
+        end
+        rows[#rows+1]={label,pick,chosen,help=help,palette=palette}
     end
-    if bar then
-        local parentBar
-        if layer then parentBar=bar end
-        local inherited,parentSource=H.flavorValue(parentBar,nil)
-        local parent=layer and H.widgetName(E.widgetIndex) or L("Global")
-        add(H.F("Inherit from {1}",parent),nil,source~=scope,H.F("Follow {1} automatically, including future changes.",parent),
-            ui.flavorPalette(inherited))
-        rows[1].detail=ui.flavorName(inherited)..(layer and parentSource=="defaults" and L(" (Global)") or "")
+    if info.parent then
+        local parent=info.parent
+        local palette
+        if not art then palette=ui.flavorPalette(H.flavorValue(layer and bar or nil,nil,bar and H.db.layout or nil)) end
+        add(H.F("Inherit from {1}",parent),nil,not info.pinned,H.F("Follow {1} automatically, including future changes.",parent),palette)
+        rows[1].detail=info.detail
     end
-    for _,choice in ipairs(ui.flavorChoices) do
-        local palette=ui.themes[choice.id]
-        if current==choice.id then palette=ui.flavorPalette(current) end
-        add(choice.name,choice.id,source==scope and current==choice.id,choice.description,palette)
+    if art then
+        for _,entry in ipairs(appearanceChoices) do
+            add(entry[2],entry[1],info.pinned and info.value==entry[1],entry[3])
+        end
+    else
+        for _,choice in ipairs(ui.flavorChoices) do
+            local palette=info.value==choice.id and ui.flavorPalette(info.value) or ui.themes[choice.id]
+            add(choice.name,choice.id,info.pinned and info.value==choice.id,choice.description,palette)
+        end
     end
-    menu(button,rows,#rows>10 and 2 or 1,bar and (layer and L("Override for this layer") or L("Override for this bar")))
+    menu(button,rows,#rows>10 and 2 or 1,info.heading)
 end
 local function styleTargetMenu(button)
     local w,g=selectedWidget()
     local rows={{L("Whole bar"),function() chooseBar(E.widgetIndex) end,not E.styleLayer,
         help=L("Choose the flavor for this bar and every layer that inherits it.")}}
     for n,l in ipairs(H.layers) do
-        if H.ownsLayer(g,w,n) then
+        if (not H.current().mouse or g.follow) and H.ownsLayer(g,w,n) then
             rows[#rows+1]={H.F("{1} layer",l.name),function() chooseBar(E.widgetIndex,n) end,E.styleLayer==n,
                 help=H.F("Choose a flavor for {1}. Its override follows the layer when you move it.",l.name)}
         end
@@ -840,9 +970,12 @@ local function previewTitles(over)
     H.setBarTitleVisible(E.previewThumb,shown)
 end
 local function buildStyle(d)
-    E.stylePane=CreateFrame("Frame",nil,d); anchor(E.stylePane,d,0,65,438,301)
+    E.stylePane=CreateFrame("Frame",nil,d); anchor(E.stylePane,d,0,78,470,318)
     local pane=E.stylePane
-    E.previewBox=ui.box(pane,14,0,410,104,"panel")
+    E.previewBox=ui.box(pane,14,0,442,104,"panel")
+    local stage=ui.image(E.previewBox,"StudioStage.blp",0,0,442,104,"BORDER")
+    stage:ClearAllPoints(); stage:SetAllPoints(E.previewBox)
+    ui.smoothTexture(stage)
     E.previewBox:SetClipsChildren(true); E.previewBox:SetMouseMotionEnabled(true)
     E.previewBox:SetScript("OnEnter",function() previewTitles(true) end)
     E.previewBox:SetScript("OnLeave",function() previewTitles(false) end)
@@ -878,25 +1011,34 @@ local function buildStyle(d)
     E.styleHost=ui.button(pane,94,145,330,25,"",function(button) ownerMenu(button) end,"dropdown",
         L("Move this layer to another bar on this device. Its spells and flavor override travel with it. An inherited flavor comes from the destination bar. Base always belongs to the Base bar."))
     ui.helpLabel(E.hostLabel,E.styleHost)
-    local row=CreateFrame("Frame",nil,pane)
-    local title=ui.text(row,0,0,80,36,14,"ink",L("Flavor"))
-    row.title=title
-    row.choice=ui.button(row,80,0,330,36,"",styleMenu,"dropdown")
-    row.choice.field="theme"
-    row.choice.caption:ClearAllPoints(); row.choice.caption:SetPoint("TOPLEFT",9,-1)
-    row.choice.caption:SetSize(289,19); row.choice.caption:SetJustifyH("LEFT")
-    row.source=ui.text(row.choice,9,19,289,16,12,"muted")
-    ui.help(row.choice,L("Flavor"),function()
-        local bar,layer=styleContext()
-        local value,source=H.flavorValue(bar,layer)
-        if not bar then return L("Choose the shared flavor for every bar and layer that inherits it.") end
-        local parent=layer and H.widgetName(E.widgetIndex) or L("Global")
-        local owner=source=="defaults" and "Global" or source=="bar" and H.widgetName(E.widgetIndex) or H.F("{1} layer",H.layers[layer].name)
-        return H.F("{1} comes from {2}. Select Inherit from {3} to follow changes there. Choosing a specific value keeps it here, even if it matches the parent today.",ui.flavorName(value), owner, parent)
-    end)
-    ui.helpLabel(title,row.choice)
-    E.flavorRow=row
+    local function styleField(title,field)
+        local row=CreateFrame("Frame",nil,pane)
+        row.title=ui.text(row,0,0,122,36,14,"ink",title)
+        row.choice=ui.button(row,122,0,320,36,"",styleMenu,"dropdown")
+        row.choice.field=field
+        row.choice.caption:ClearAllPoints(); row.choice.caption:SetPoint("TOPLEFT",9,-1)
+        row.choice.caption:SetSize(279,19); row.choice.caption:SetJustifyH("LEFT")
+        row.source=ui.text(row.choice,9,19,279,16,12,"muted")
+        ui.help(row.choice,title,function() return styleInfo(field=="artwork").help end)
+        ui.helpLabel(row.title,row.choice)
+        return row
+    end
+    E.flavorRow=styleField(L("Flavor"),"theme")
+    E.artworkRow=styleField(L("Bar artwork"),"artwork")
 end
+local function paintKeys(inputs,records,keys,parent,pool,keyLayer,keyStance,mode)
+    for i,k in ipairs(keys) do
+        local b=pool[i]
+        if not b then b=H.makeTile(parent,false); b:EnableMouse(false); pool[i]=b end
+        local r=records[k.id]
+        b.input=inputs[k.id]; b.displayLayer=keyLayer; b.displayStance=keyStance
+        H.placeTile(b,parent,k,36,keyLayer,mode)
+        b.displayAction=H.displayCellAction(r,keyLayer,keyStance); H.paintAction(b,b.displayAction)
+        H.styleTile(b,b.displayAction,H.cellMovement(r,keyLayer,keyStance),false,false,H.cellBinding(r,keyLayer),r and r.canReplaceMove)
+    end
+    for i=#keys+1,#pool do pool[i]:Hide() end
+end
+
 local function refreshStyle(layout,inputs,records,appearanceEdit)
     local bar,layer=styleContext()
     local attached=false
@@ -909,27 +1051,33 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
             end
         end
     end
-    local wrapped=H.db.barArtwork=="wrapped"
+    local artInfo=styleInfo(true)
+    local flavorInfo=styleInfo(false)
+    local wrapped=H.presentation(nil,bar,layer)=="wrapped"
     local row=E.flavorRow
-    local value,source=H.flavorValue(bar,layer)
+    E.artworkRow:SetShown(bar~=nil)
     local rowParent=bar and E.stylePane or E.globalPages.appearance
     if row:GetParent()~=rowParent then row:SetParent(rowParent) end
     if bar then
-        local extra=layer and 58 or 86
-        anchor(E.previewBox,E.stylePane,14,0,410,104+extra)
-        anchor(E.targetLabel,E.stylePane,14,112+extra,80,27)
-        anchor(E.styleTarget,E.stylePane,94,112+extra,330,27)
-        anchor(E.hostLabel,E.stylePane,14,145+extra,80,25)
-        anchor(E.styleHost,E.stylePane,94,145+extra,330,25)
-        anchor(row,E.stylePane,14,(layer and 179 or 150)+extra,410,36)
-        anchor(row.title,row,0,0,80,36); row.title:SetText(L("Flavor"))
-        anchor(row.choice,row,80,0,330,36)
-        anchor(row.choice.caption,row.choice,9,1,289,19)
+        local extra=layer and 55 or 84
+        anchor(E.previewBox,E.stylePane,14,0,442,104+extra)
+        anchor(E.targetLabel,E.stylePane,14,112+extra,122,27)
+        anchor(E.styleTarget,E.stylePane,136,112+extra,320,27)
+        anchor(E.hostLabel,E.stylePane,14,145+extra,122,25)
+        anchor(E.styleHost,E.stylePane,136,145+extra,320,25)
+        local y=(layer and 179 or 150)+extra
+        anchor(row,E.stylePane,14,y,442,36)
+        anchor(row.title,row,0,0,122,36); row.title:SetText(L("Flavor"))
+        anchor(row.choice,row,122,0,320,36)
+        anchor(row.choice.caption,row.choice,9,1,279,19)
+        anchor(E.artworkRow,E.stylePane,14,y+40,442,36)
+        E.artworkRow.choice:Label(artInfo.name)
+        E.artworkRow.source:SetText(artInfo.status)
     else
-        anchor(row,rowParent,16,55,390,30)
-        anchor(row.title,row,0,0,166,30); row.title:SetText(L("Default flavor"))
-        anchor(row.choice,row,174,0,216,30)
-        anchor(row.choice.caption,row.choice,9,0,177,30)
+        anchor(row,rowParent,16,55,detailWidth,30)
+        anchor(row.title,row,0,0,178,30); row.title:SetText(L("Default flavor"))
+        anchor(row.choice,row,186,0,256,30)
+        anchor(row.choice.caption,row.choice,9,0,217,30)
         anchor(E.previewBox,E.stylePane,0,0,E.globalStyle:GetWidth(),E.globalStyle:GetHeight())
     end
     ui.paint(E.previewBox,"SetBackdropBorderColor",bar and "line" or "deep")
@@ -939,17 +1087,11 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
     E.styleTarget:Label(layer and H.F("{1} layer",H.layers[layer].name) or L("Whole bar"))
     E.hostLabel:SetShown(layer~=nil); E.styleHost:SetShown(layer~=nil)
     E.styleHost:Label(H.widgetName(E.widgetIndex)); E.styleHost:SetEnabled(layer~=1)
-    row.choice:Label(ui.flavorName(value))
-    local status=L("Global default")
-    if layer and source~="layer" then
-        status=H.F("Inherited from {1}{2}",H.widgetName(E.widgetIndex), (source=="defaults" and L(" (Global)") or ""))
-    elseif bar and source=="defaults" then
-        status=L("Inherited from Global")
-    elseif bar then
-        status=source=="layer" and L("Overridden on this layer") or L("Overridden on this bar")
-    end
-    row.source:SetText(status)
+    row.choice:Label(flavorInfo.name)
+    row.source:SetText(flavorInfo.status)
     local deck,art=E.previewDeck,E.previewArt
+    art.previewDefaults=not bar
+    E.previewThumb.previewDefaults=not bar
     if art.settings~=bar or art.previewLayer~=layer or art.layout~=layout then H.clearWrapperPeel(art) end
     art.settings,art.previewLayer=bar,layer
     -- The preview can replay the full wrapper even when automatic peels are off.
@@ -958,9 +1100,12 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
     local head=wrapped and headroom or 0
     if H.db.titleBars=="hidden" and head==0 then headroom=0 end
     if attached then w=w+layout.thumbBar.width*36 end
-    local cuffWidth=layout.family=="tartarus" and 2*H.samplerCuff*36 or 0
+    local cuffWidth=(layout.family=="tartarus" or layout.mouse) and 2*H.samplerCuff*36 or 0
     local gutter=E.previewReplay:GetWidth()+4
     local scale=math.min((E.previewBox:GetWidth()-gutter-12)/(w+cuffWidth),(E.previewBox:GetHeight()-8)/(headroom+h))
+    if layout.mouse then
+        scale=math.min(scale,(E.previewBox:GetWidth()-gutter-12)/(12.12*36),(E.previewBox:GetHeight()-8)/((layout.extras and 9.5 or 8.1)*36))
+    end
     deck:SetSize(w,h); deck:SetScale(scale)
     deck:ClearAllPoints(); deck:SetPoint("CENTER",E.previewBox,"CENTER",-gutter/(2*scale),-headroom/2)
     E.previewReplay:SetFrameLevel(E.previewThumbDeck:GetFrameLevel()+14)
@@ -988,20 +1133,8 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
     anchor(E.previewCaption,deck,inset,-head+3,180,20)
     local printWidth=(E.previewArt.wrappedRight and layout.wrapWidth or (layout.seam or 0)+(layout.dockPitch or layout.width))*36
     H.fitWrapperTitle(E.previewCaption,H.layerName(shown,stance),printWidth-inset-(E.previewArt.tornRight and 36 or 8),head>0)
-    local function paintKeys(keys,parent,pool,keyLayer,keyStance)
-        for i,k in ipairs(keys) do
-            local b=pool[i]
-            if not b then b=H.makeTile(parent,false); b:EnableMouse(false); pool[i]=b end
-            local r=records[k.id]
-            b.input=inputs[k.id]; b.baked=H.hasChocolateArtwork(); b.displayLayer=keyLayer; b.displayStance=keyStance
-            H.placeTile(b,parent,k,36,keyLayer)
-            b.displayAction=H.displayCellAction(r,keyLayer,keyStance); H.paintAction(b,b.displayAction)
-            H.styleTile(b,b.displayAction,H.cellMovement(r,keyLayer,keyStance),false,false,H.cellBinding(r,keyLayer),r and r.canReplaceMove)
-        end
-        for i=#keys+1,#pool do pool[i]:Hide() end
-    end
-    paintKeys(layout.keys,deck,E.previewKeys,shown,stance)
-    if attached then paintKeys(layout.thumbBar.keys,thumbDeck,E.previewThumbKeys,1,0) end
+    paintKeys(inputs,records,layout.keys,deck,E.previewKeys,shown,stance,art.artworkMode)
+    if attached then paintKeys(inputs,records,layout.thumbBar.keys,thumbDeck,E.previewThumbKeys,H.db.views[H.db.layout].thumbFollow and shown or 1,0,E.previewThumb.artworkMode) end
     previewTitles(E.previewBox:IsMouseOver())
     H.refreshWrapperPeel(art,appearanceEdit)
 end
@@ -1017,10 +1150,10 @@ local function showProGuide()
     closePopup()
     if not E.proGuide then
         E.proGuide=guideOverlay()
-        local card=ui.box(E.proGuide,63,80,594,304,"deep"); card:EnableMouse(true)
+        local card=ui.dialog(E.proGuide,594,304)
         local model=H.layouts.tartarusV2Pro
-        ui.text(card,16,10,562,30,19,"accent",H.F("{1} setup",model.name))
-        ui.text(card,16,46,562,44,14,"ink",L("In Synapse 4, start with the default keymap. Change only these controls, in the order shown."))
+        ui.heading(card,16,8,562,30,H.F("{1} setup",model.name))
+        ui.text(card,16,49,562,43,14,"ink",L("In Synapse 4, start with the default keymap. Change only these controls, in the order shown."))
         local function line(i,label,inputs)
             local y=94+(i-1)*39
             ui.rect(card,16,y,562,1,"line")
@@ -1049,9 +1182,9 @@ local function showProfileGuide()
     if not E.profileGuide then
         local overlay=guideOverlay()
         E.profileGuide=overlay
-        local card=ui.box(overlay,63,119,594,222,"deep"); card:EnableMouse(true)
-        E.profileTitle=ui.text(card,16,8,562,30,19,"accent")
-        ui.text(card,16,42,562,42,14,"ink",L("Press Ctrl+C and paste the link into your browser. In Razer Synapse 4, open your keypad, choose Import from the profile menu, then select ChocolateBars."))
+        local card=ui.dialog(overlay,594,222)
+        E.profileTitle=ui.heading(card,16,8,562,30,"")
+        ui.text(card,16,50,562,41,14,"ink",L("Press Ctrl+C and paste the link into your browser. In Razer Synapse 4, open your keypad, choose Import from the profile menu, then select ChocolateBars."))
         local field=ui.box(card,16,94,562,30,"surface")
         local link=CreateFrame("EditBox",nil,field); E.profileLink=link
         link:SetAutoFocus(false); link:SetFontObject(GameFontHighlight)
@@ -1071,6 +1204,7 @@ local function showProfileGuide()
     local file="ChocolateBars-Tartarus-"..model..".synapse4"
     E.profileTitle:SetText(H.F("{1} setup",H.tartarusModels[model]))
     E.profilePath:SetText("Interface/AddOns/chocolatebars/profiles/"..file)
+    ui.fitLine(E.profileTitle,18,true)
     E.profileLink.url="https://github.com/AlexAllocated/chocolatebars/raw/refs/heads/main/profiles/"..file
     E.profileLink:SetText(E.profileLink.url)
     E.profileGuide:Show(); E.profileLink:SetFocus(); E.profileLink:HighlightText()
@@ -1078,57 +1212,56 @@ end
 
 local function buildWidgets()
     local f=E.widgets
-    local list=ui.box(f,0,0,256,366,"deep")
-    local d=ui.box(f,266,0,438,366,"deep"); E.widgetDetails=d
-    ui.text(list,12,10,120,28,16,"accent",L("Your bars"))
-    ui.rect(list,12,44,232,1,"line")
-    E.widgetAdd=ui.button(list,148,12,96,25,L("Add bar"),function()
+    local list=CreateFrame("Frame",nil,f); anchor(list,f,4,62,232,337)
+    local d=CreateFrame("Frame",nil,f); E.widgetDetails=d; anchor(d,f,246,0,470,400)
+    ui.text(list,12,3,99,27,14,"accent",L("Your bars"))
+    E.widgetAdd=ui.button(list,116,3,104,27,L("Add bar"),function()
         H.addWidget(H.db.layout); local message=H.changed()
         chooseBar(#H.viewSettings(H.db.layout).widgets,nil,"layout"); say(message)
     end,"quiet",L("Add a bar for this device. Choose the layers it should display, then place it in Edit Mode."))
     E.widgetRows={}
     for i=1,pageSize do
-        local row=ui.button(list,12,52+(i-1)*46,232,42,"",function(self) chooseBar(self.index) end,"quiet")
-        row.caption:ClearAllPoints(); row.caption:SetPoint("TOPLEFT",8,-1); row.caption:SetSize(216,19); row.caption:SetJustifyH("LEFT")
-        row.summary=ui.text(row,8,20,216,19,12,"muted"); E.widgetRows[i]=row
+        local row=ui.button(list,12,39+(i-1)*45,208,42,"",function(self) chooseBar(self.index) end,"quiet")
+        row.caption:ClearAllPoints(); row.caption:SetPoint("TOPLEFT",8,-1); row.caption:SetSize(192,19); row.caption:SetJustifyH("LEFT")
+        row.summary=ui.text(row,8,20,192,19,12,"muted"); row.summary:SetWordWrap(false); E.widgetRows[i]=row
     end
-    E.widgetPrev=ui.button(list,12,321,109,27,L("Previous"),function()
+    E.widgetPrev=ui.button(list,12,296,100,27,L("Previous"),function()
         chooseBar(math.max(1,E.widgetIndex-pageSize))
     end,nil,L("Show the previous group of bars on this device."))
-    E.widgetNext=ui.button(list,135,321,109,27,L("Next"),function()
+    E.widgetNext=ui.button(list,120,296,100,27,L("Next"),function()
         local _,g=selectedWidget(); chooseBar(math.min(#g.widgets,E.widgetIndex+pageSize))
     end,nil,L("Show the next group of bars on this device."))
     local modes={{"attached",L("Attached right")},{"detached",L("Detached")},{"hidden",L("Hidden")}}
-    E.thumbMode=ui.button(list,12,280,232,25,L("Thumb bar"),function(button)
+    E.thumbMode=ui.button(list,12,224,208,28,L("Thumb bar"),function(button)
         local choices={}
         for _,entry in ipairs(modes) do
             choices[#choices+1]={entry[2],function() say(H.setThumbMode(entry[1])); refresh() end,entry[1]==H.thumbMode()}
         end
         menu(button,choices)
-    end,"dropdown",L("The thumb bar keeps the same controls across layers and stances. Attach it on the right, move it separately or hide it without disabling its inputs. Position is saved per Edit Mode profile."))
-    E.wheelToggle=ui.button(list,12,307,232,25,L("Show keypad wheel"),function()
+    end,"dropdown",L("Attach the thumb bar on the right, move it separately or hide it without disabling its inputs. Position is saved per Edit Mode profile. Choose modifier behavior in Devices."))
+    E.wheelToggle=ui.button(list,12,258,208,28,"",function()
         local group=H.viewSettings(H.db.layout)
         group.wheel=group.wheel==false
         saved(true)
     end,"quiet",L("Hide the wheel to narrow the bar and free F6, F7 and F8. Show it again to restore your wheel mappings."))
-    ui.text(E.wheelToggle,6,0,176,25,14,"ink",L("Show keypad wheel"))
+    ui.text(E.wheelToggle,8,0,152,28,13,"ink",L("Show keypad wheel"))
     E.thumbModeLabels={}
     for _,entry in ipairs(modes) do E.thumbModeLabels[entry[1]]=entry[2] end
-    E.widgetTitle=ui.text(d,14,4,250,28,18,"accent")
-    E.styleScope=ui.text(d,260,7,163,22,12,"muted","","RIGHT")
-    E.stylePage=ui.button(d,14,34,151,25,L("Appearance"),function() chooseBar(E.widgetIndex,E.styleLayer) end,"quiet",
+    E.widgetTitle=ui.heading(d,14,2,238,31,"")
+    E.styleScope=ui.text(d,254,6,202,22,12,"muted","","RIGHT")
+    E.stylePage=ui.button(d,14,37,218,30,L("Appearance"),function() chooseBar(E.widgetIndex,E.styleLayer) end,"tab",
         L("Preview this bar and change its appearance or customize a layer."))
-    E.layoutPage=ui.button(d,171,34,212,25,L("Layers & placement"),function() chooseBar(E.widgetIndex,nil,"layout") end,"quiet",
+    E.layoutPage=ui.button(d,238,37,218,30,L("Layers & placement"),function() chooseBar(E.widgetIndex,nil,"layout") end,"tab",
         L("Assign layers, select the resting layer, adjust size and opacity, or move the bar in Edit Mode."))
     buildStyle(d)
-    local layout=CreateFrame("Frame",nil,d); E.layoutPane=layout; anchor(layout,d,0,65,438,301)
+    local layout=CreateFrame("Frame",nil,d); E.layoutPane=layout; anchor(layout,d,0,78,470,318)
     E.widgetLayerLabel=ui.text(layout,14,0,290,21,14,"ink",L("Layers on this bar"))
-    E.widgetRemove=ui.button(layout,325,0,99,22,L("Remove bar"),function()
+    E.widgetRemove=ui.button(layout,332,0,124,23,L("Remove bar"),function()
         local _,g=selectedWidget(); H.removeWidget(g,E.widgetIndex); local message=H.changed(); chooseBar(1); say(message)
     end,"quiet",L("Remove this display and return its layers to the Base bar. Their assignments and layer styles are preserved."))
     E.widgetLayers={}
     for n,layer in ipairs(H.layers) do
-        local b=ui.button(layout,14+((n-1)%2)*207,27+math.floor((n-1)/2)*23,202,21,layer.name,function()
+        local b=ui.button(layout,14+((n-1)%2)*224,28+math.floor((n-1)/2)*26,218,24,layer.name,function()
             local w,g=selectedWidget()
             if H.toggleWidgetLayer(g,w,n) then saved(true) end
         end,"quiet",function()
@@ -1137,13 +1270,13 @@ local function buildWidgets()
             if w==g.widgets[1] then return H.F("Layers without another bar appear here. Select {1} to return it to the Base bar.",layer.name) end
             return H.F("Select {1} to display it here. Deselect it to return it to the Base bar.",layer.name)
         end)
-        b.check=b:CreateTexture(nil,"ARTWORK"); b.check:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
-        b.check:SetSize(17,17); b.check:SetPoint("LEFT",6,0)
+        b.check=b:CreateTexture(nil,"ARTWORK"); b.check:SetTexture(ui.media.."StudioTick.blp")
+        b.check:SetSize(13,13); b.check:SetPoint("LEFT",8,0)
         b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",28,0); b.caption:SetPoint("BOTTOMRIGHT",-4,0); b.caption:SetJustifyH("LEFT")
         E.widgetLayers[n]=b
     end
-    local label=ui.text(layout,14,124,139,25,14,"ink",L("Resting layer"))
-    E.widgetHome=ui.button(layout,159,124,265,25,"",function(button)
+    local label=ui.text(layout,14,139,157,27,14,"ink",L("Resting layer"))
+    E.widgetHome=ui.button(layout,180,139,276,27,"",function(button)
         local w,g=selectedWidget()
         local items={}
         for n,l in ipairs(H.layers) do
@@ -1153,17 +1286,17 @@ local function buildWidgets()
         menu(button,items)
     end,"dropdown",L("Choose the layer shown while another bar owns the active modifier combination. Mouse clicks and drops use the layer shown."))
     ui.helpLabel(label,E.widgetHome)
-    E.viewSliders=CreateFrame("Frame",nil,layout); anchor(E.viewSliders,layout,0,153,345,93)
+    E.viewSliders=CreateFrame("Frame",nil,layout); anchor(E.viewSliders,layout,0,177,470,95)
     E.widgetSliders={slider(E.viewSliders,0,L("Bar size"),H.minViewScale,H.maxViewScale,H.viewScaleStep,
         function() local w=selectedWidget(); return H.viewScale(w) end,
         function(v) local w=selectedWidget(); H.setViewScale(w,v) end,
         L("Scale the bar, its icons, key labels and cooldowns in the active Edit Mode profile. Snapped bars resize together.")),
-        slider(E.viewSliders,45,L("Bar opacity"),.3,1,.05,function() local w=selectedWidget(); return w.opacity end,
+        slider(E.viewSliders,49,L("Bar opacity"),.3,1,.05,function() local w=selectedWidget(); return w.opacity end,
         function(v) local w=selectedWidget(); w.opacity=v; H.applyAppearance() end,
         L("Set this bar's opacity on every layer. Global HUD opacity and inactive fading in Global can dim it further. Wrapper peels briefly bring every bar to full opacity."))}
-    E.widgetMove=ui.button(layout,14,258,200,29,L("Move in Edit Mode"),function() local w=selectedWidget(); H.openEditMode(w) end,"primary",
+    E.widgetMove=ui.button(layout,14,280,218,30,L("Move in Edit Mode"),function() local w=selectedWidget(); H.openEditMode(w) end,"primary",
         L("Open the current Edit Mode profile and select this bar. Drag to move it or snap it to another bar. Size and position are saved with the profile."))
-    ui.button(layout,221,258,203,29,L("Reset bar positions"),function() H.resetEditPositions(); saved(true) end,nil,
+    ui.button(layout,238,280,218,30,L("Reset bar positions"),function() H.resetEditPositions(); saved(true) end,nil,
         L("Return every bar on this device to its default position in the active Edit Mode profile. Sizes and key mappings are preserved."))
 end
 
@@ -1172,30 +1305,28 @@ local function refreshWidgets(layout,inputs,records,appearanceEdit)
     local start=math.floor((E.widgetIndex-1)/pageSize)*pageSize
     local keypad=layout.family=="tartarus"
     local wheel=H.layouts[H.db.layout].compact~=nil
+    local fixed=layout.mouse and not g.follow
+    E.widgetAdd:SetEnabled(not fixed and #g.widgets<#H.layers)
     E.thumbMode:SetShown(keypad); E.wheelToggle:SetShown(wheel)
     if wheel then ui.toggle(E.wheelToggle,g.wheel~=false,true) end
-    local navY=wheel and 335 or 321
-    anchor(E.widgetPrev,E.widgetPrev:GetParent(),12,navY,109,27)
-    anchor(E.widgetNext,E.widgetNext:GetParent(),135,navY,109,27)
-    if keypad then E.thumbMode:Label(H.F("Thumb bar / {1}",E.thumbModeLabels[H.thumbMode()])) end
     for i,row in ipairs(E.widgetRows) do
         local index=start+i
-        local item=g.widgets[index]
+        local item=(not fixed or index==1) and g.widgets[index]
         row:SetShown(item~=nil)
         if item then
             row.index=index; row:Label(H.widgetName(index)); row:Tone(index==E.widgetIndex)
             local brief,help=H.widgetLayers(g,item)
-            row.summary:SetText(brief); ui.help(row,H.widgetName(index),help)
+            row.summary:SetText(fixed and L("All layers") or brief); ui.help(row,H.widgetName(index),fixed and modifierHelp or help)
         end
     end
-    E.widgetPrev:SetShown(start>0); E.widgetNext:SetShown(start+pageSize<#g.widgets)
-    E.widgetTitle:SetText(H.widgetName(E.widgetIndex))
+    E.widgetPrev:SetShown(start>0); E.widgetNext:SetShown(not fixed and start+pageSize<#g.widgets)
+    E.widgetTitle:SetText(H.widgetName(E.widgetIndex)); ui.fitLine(E.widgetTitle,18,true)
     styleContext()
-    E.styleScope:SetText(E.styleLayer and L("Layer across devices") or L("This device"))
+    E.styleScope:SetText(H.deviceName(layout)); ui.fitLine(E.styleScope,12)
     local manage=E.barPage=="layout"
     E.stylePage:Tone(not manage); E.layoutPage:Tone(manage)
     if E.stylePane:GetParent()~=E.widgetDetails then E.stylePane:SetParent(E.widgetDetails) end
-    anchor(E.stylePane,E.widgetDetails,0,65,438,301)
+    anchor(E.stylePane,E.widgetDetails,0,78,470,318)
     E.stylePane:SetShown(not manage); E.layoutPane:SetShown(manage)
     if not manage then refreshStyle(layout,inputs,records,appearanceEdit); return end
     local base=w==g.widgets[1]
@@ -1203,7 +1334,7 @@ local function refreshWidgets(layout,inputs,records,appearanceEdit)
     E.widgetLayerLabel:SetText(base and L("Base and unassigned layers") or L("Layers on this bar"))
     for n,b in ipairs(E.widgetLayers) do
         local owned=H.ownsLayer(g,w,n)
-        b:Tone(owned); b:SetEnabled(n~=1 and (not base or not owned)); b.check:SetShown(owned)
+        b:Tone(owned); b:SetEnabled(not fixed and n~=1 and (not base or not owned)); b.check:SetShown(owned)
     end
     local home=H.widgetHome(g,w)
     E.widgetMove:SetEnabled(home~=nil and H.db.enabled)
@@ -1215,59 +1346,84 @@ end
 local function build(panel)
     local root=CreateFrame("Frame",nil,panel); E.body=root; E.frame=panel
     root:SetPoint("TOP",panel,"TOP",0,-4); root:SetSize(W,HEIGHT)
-    ui.rect(root,0,0,W,HEIGHT,"panel")
-    ui.image(root,"Panel",0,0,W,HEIGHT,"BORDER"):SetAlpha(.08)
-    ui.paint(ui.image(root,"Mark",12,5,34,34),"SetVertexColor","accent")
-    ui.text(root,55,4,325,36,23,"ink","ChocolateBars")
-    E.profileHint=ui.text(root,382,8,176,27,13,"muted",L("Requires Synapse 4"),"RIGHT")
-    E.getProfile=ui.button(root,568,8,142,27,"",showProfileGuide,"quiet",function()
+    ui.image(root,"StudioCabinet.blp",0,0,W,HEIGHT,"BACKGROUND")
+    -- Each page owns only its contents. Navigation, device context and
+    -- feedback are anchored once and never reparented when switching tabs.
+    ui.image(root,"StudioHead.blp",4,4,W-8,45,"BORDER")
+    E.rail=ui.image(root,"StudioRail.blp",4,49,236,411,"BORDER")
+    E.paper=ui.image(root,"StudioPanel.blp",240,49,476,411,"BORDER")
+    E.divider=ui.rect(root,16,115,sidebarWidth,1,"line")
+    E.divider:SetAlpha(.35)
+    ui.rect(root,12,460,W-24,1,"line"):SetAlpha(.45)
+    E.home=H.settingsBrand(root)
+    ui.help(E.home,L("Back"),deviceHelp)
+    E.home:SetScript("OnClick",function()
+        local origin=E.mappingOrigin
+        E.mappingOrigin=nil; E.transfer=nil; E.confirm=nil
+        if origin and origin.layout==H.db.layout then
+            E.studio.go(origin.page,origin.index,origin.layer)
+        else
+            E.studio.go("device")
+        end
+    end)
+    E.devices=ui.button(root,194,76,30,30,"",manageDevices,"quiet")
+    ui.image(E.devices,"StudioControls.blp",7,7,16,16)
+    ui.help(E.devices,L("Devices"),deviceHelp)
+    E.profileHint=ui.text(root,262,465,158,28,12,"muted",L("Requires Synapse 4"),"RIGHT")
+    E.getProfile=ui.button(root,430,466,138,26,"",showProfileGuide,"quiet",function()
         return H.db.layout=="tartarusV2Pro" and proHelp or L("Tartarus requires its ChocolateBars input profile in Razer Synapse 4. Open the guide to copy the model's download link or find the file included with the addon.")
     end)
 
-    local rowY,rowHeight=45,32
-    -- The device field spans the sidebar. The tabs span the detail heading below it.
-    local tabX,tabGap=306,6
-    local tabWidth=(detailWidth-2*tabGap)/3
-    E.device=ui.button(root,12,rowY,sidebarWidth,rowHeight,"",deviceMenu,"dropdown")
-    E.device.caption:ClearAllPoints()
-    E.device.caption:SetPoint("TOPLEFT",15,0); E.device.caption:SetPoint("BOTTOMRIGHT",-28,0)
-    E.device.caption:SetJustifyH("LEFT"); E.device.caption:SetWordWrap(false)
+    E.device=ui.button(root,16,76,172,30,"",function(b) deviceMenu(b) end,"dropdown")
     ui.help(E.device,L("Input device"),deviceHelp)
-    E.globalTab=ui.button(root,tabX,rowY,tabWidth,rowHeight,L("Global"),function() selectTab("global") end,"tab",L("Choose the default flavor and artwork for your bars, adjust visibility and activity cues, and set animation and sound preferences."))
-    E.widgetTab=ui.button(root,tabX+tabWidth+tabGap,rowY,tabWidth,rowHeight,L("Bars"),function() selectTab("bars") end,"tab",L("Preview individual bars, assign their layers and arrange them for the selected device."))
-    E.controlTab=ui.button(root,tabX+2*(tabWidth+tabGap),rowY,tabWidth,rowHeight,L("Key mappings"),function() selectTab("controls") end,"tab",L("Select a key, layer and stance to assign spells or WoW bindings. Choose how this character shares assignments across specs and loadouts."))
-    ui.rect(root,8,pageTop-9,704,1,"line")
+    E.globalTab=ui.button(root,235,6,100,42,L("Global"),function() selectTab("global") end,"tab",L("Choose the default flavor and artwork for your bars, adjust visibility and activity cues, and set animation and sound preferences."))
+    E.deviceTab=ui.button(root,337,6,111,42,L("Devices"),function() selectTab("devices") end,"tab",deviceHelp)
+    E.widgetTab=ui.button(root,450,6,98,42,L("Bars"),function() selectTab("bars") end,"tab",L("Preview individual bars, assign their layers and arrange them for the selected device."))
+    E.controlTab=ui.button(root,550,6,154,42,L("Key mappings"),function()
+        if E.page=="thumb" or E.page=="device" then E.studio.openMappings()
+        else selectTab("controls") end
+    end,"tab",L("Select a key, layer and stance to assign spells or WoW bindings. Choose how this character shares assignments across specs and loadouts."))
     local selectors=CreateFrame("Frame",nil,root); E.controlSelectors=selectors
-    anchor(selectors,root,0,pageTop,720,30)
-    local scopeLabel=ui.text(selectors,10,0,65,28,13,"muted",L("Mappings"))
-    E.scope=ui.button(selectors,80,0,217,30,"",scopeMenu,"dropdown")
+    anchor(selectors,root,0,pageTop,W,52)
+    E.deviceLabel=ui.text(root,16,pageTop,172,18,12,"accent",L("Input device"))
+    ui.helpLabel(E.deviceLabel,E.device)
+    E.scopeLabel=ui.text(selectors,240,0,164,18,12,"accent",L("Mapping scope"))
+    E.scope=ui.button(selectors,240,20,164,30,"",scopeMenu,"dropdown")
     ui.help(E.scope,L("Mapping scope"),function()
         local id=H.char.mappingScope or "shared"
         return H.F("{1} is selected. {2} Physical input bindings are shared account-wide.",H.scopeNames[id], scopeHelp[id])
     end)
-    ui.helpLabel(scopeLabel,E.scope)
-    local layerLabel=ui.text(selectors,320,0,48,28,13,"muted",L("Layer"))
-    E.layerChoice=ui.button(selectors,372,0,180,30,"",layerMenu,"dropdown")
+    ui.helpLabel(E.scopeLabel,E.scope)
+    E.layerLabel=ui.text(selectors,416,0,128,18,12,"accent",L("Layer"))
+    E.layerChoice=ui.button(selectors,416,20,128,30,"",layerMenu,"dropdown")
     ui.help(E.layerChoice,L("Layer"),L("Choose the modifier combination to edit. Base uses the unmodified input. For example, assigning Shift+F changes what F does while Shift is held."))
-    ui.helpLabel(layerLabel,E.layerChoice)
-    E.stanceChoice=ui.button(selectors,559,0,149,30,"",stanceMenu,"dropdown")
+    ui.helpLabel(E.layerLabel,E.layerChoice)
+    E.stanceLabel=ui.text(selectors,556,0,148,18,12,"accent",L("Stance"))
+    E.stanceChoice=ui.button(selectors,556,20,148,30,"",stanceMenu,"dropdown")
     ui.help(E.stanceChoice,L("Stance"),L("Choose the Base assignments to edit for this character. Follow the current form, edit Default Base, or select a learned stance. Modifier layers use the same assignments in every stance."))
-    E.assigned=ui.text(selectors,559,0,149,30,12,"muted","","RIGHT")
-    E.controls=CreateFrame("Frame",nil,root); anchor(E.controls,root,8,pageTop+41,704,336)
-    E.widgets=CreateFrame("Frame",nil,root); anchor(E.widgets,root,8,pageTop,704,366)
-    E.global=CreateFrame("Frame",nil,root); anchor(E.global,root,8,pageTop,704,366)
-    E.canvas=ui.box(E.controls,0,0,408,295,"deep")
+    ui.helpLabel(E.stanceLabel,E.stanceChoice)
+    E.assigned=ui.text(root,16,465,212,28,12,"accent")
+    E.controls=CreateFrame("Frame",nil,root); anchor(E.controls,root,20,124,680,322)
+    E.widgets=CreateFrame("Frame",nil,root); anchor(E.widgets,root,0,pageTop,W,404)
+    E.global=CreateFrame("Frame",nil,root); anchor(E.global,root,0,pageTop,W,404)
+    E.canvas=ui.box(E.controls,0,0,400,322,"deep")
     H.registerDragSurface(E.canvas)
-    E.canvasArt=ui.image(E.canvas,"Panel",0,0,408,295,"BACKGROUND"); E.canvasArt:SetAlpha(.10)
+    E.canvasArt=ui.image(E.canvas,"StudioStage.blp",0,0,400,322,"BACKGROUND")
+    ui.smoothTexture(E.canvasArt)
     E.fingerKeys,E.thumbKeys={},{}
     E.thumbDeck=CreateFrame("Frame",nil,E.canvas); ui.registerDevice(E.thumbDeck); E.thumbArt=H.makeDeviceArt(E.thumbDeck)
     E.deck=CreateFrame("Frame",nil,E.canvas); ui.registerDevice(E.deck); E.art=H.makeDeviceArt(E.deck)
     E.mappingTitle=makeMappingTitle(E.deck)
     E.mappingThumbTitle=makeMappingTitle(E.thumbDeck)
-    E.inspector=ui.box(E.controls,420,0,284,295,"deep")
-    E.keyTitle=ui.text(E.inspector,14,10,175,31,20,"accent")
+    E.inspector=ui.box(E.controls,414,0,266,322,"deep")
+    local paper=ui.image(E.inspector,"StudioRail.blp",0,0,266,322,"BACKGROUND")
+    paper:ClearAllPoints(); paper:SetAllPoints(E.inspector); paper:SetAlpha(.90)
+    ui.smoothTexture(paper)
+    E.keyTitle=ui.text(E.inspector,14,10,175,31,17,"accent")
     E.more=ui.button(E.inspector,190,12,82,25,L("Options"),more,"quiet",L("Manage the selected key. Available actions depend on its assignment and stance. Open this menu to copy, move, swap, remove, reset or choose its temporary vehicle slot."))
     E.drop=CreateFrame("Button",nil,E.inspector,"BackdropTemplate"); ui.surfaceFrame(E.drop,"surface")
+    local field=ui.image(E.drop,"StudioField.blp",0,0,234,76,"BORDER")
+    field:ClearAllPoints(); field:SetAllPoints(E.drop); field:SetAlpha(.64)
     H.registerDragTarget(E.drop,E.drop)
     H.registerDragSurface(E.drop)
     E.drop:SetScript("OnReceiveDrag",function(self)
@@ -1310,27 +1466,88 @@ local function build(panel)
     ui.help(E.inputInfo,L("Physical input"),function()
         return H.current().refill and L("The ChocolateBars Synapse profile sends this input to WoW. Your regular keyboard and equivalent keypad inputs share the same bindings.") or inputHelp
     end)
-    E.status=ui.text(root,12,HEIGHT-31,696,28,12,"muted")
+    E.message=CreateFrame("Frame",nil,root)
+    anchor(E.message,root,16,465,552,28)
+    E.status=ui.text(E.message,0,0,552,28,12,"muted")
+    E.status:SetWordWrap(true)
+    E.message:SetMouseMotionEnabled(true)
+    ui.help(E.message,"ChocolateBars",function() return E.notice~="" and E.notice or nil end)
     buildGlobal(); buildWidgets(); makeCapture()
+    E.studio=H.buildStudio(root,{
+        menu=menu,close=closePopup,tab=selectTab,saved=saved,paintKeys=paintKeys,
+        artworks=appearanceChoices,styleMenu=styleMenu,styleInfo=styleInfo,
+        deviceMenu=deviceMenu,name=deviceLabel,
+        modifierHelp=modifierHelp,mouseHelp=mouseHelp,deviceHelp=deviceHelp,
+        extraHelp=L("Adds three wheel slots and two extra buttons. Use Bind input in Key mappings. Camera zoom stays unchanged unless you bind the wheel."),
+        keyboards={{"QWERTY","QWERTY"},{"AZERTY","AZERTY"},{"QWERTZ","QWERTZ"},{"Dvorak","Dvorak"},{"Colemak","Colemak"}},
+    })
     E.ready=true
 end
 local function resizePanel(_,width,height)
     if not E.ready then return end
     E.body:SetScale(math.min(1.18,math.max(.1,(width-8)/W),math.max(.1,(height-8)/HEIGHT)))
 end
+
+local function refreshShell(layout)
+    local mapping=E.tab=="controls"
+    E.home.arrow:SetShown(E.page~="device")
+    E.home:SetEnabled(E.page~="device")
+    E.globalTab:Tone(E.tab=="global")
+    E.deviceTab:Tone(E.tab=="devices")
+    E.widgetTab:Tone(E.tab=="bars")
+    E.controlTab:Tone(mapping)
+    E.rail:SetShown(not mapping)
+    E.divider:SetShown(not mapping)
+    if E.widePaper~=mapping then
+        E.widePaper=mapping
+        anchor(E.paper,E.body,mapping and 4 or 240,49,mapping and W-8 or W-244,411)
+    end
+    local keypad=layout.family=="tartarus"
+    E.profileHint:SetShown(keypad)
+    E.getProfile:SetShown(keypad)
+    if keypad then
+        local model=H.db.tartarusModel
+        E.getProfile:Label(layout.model and L("Setup guide") or model and H.F("Get {1} profile",model) or L("Choose model"))
+    end
+    E.assigned:SetShown(mapping and E.notice=="")
+    E.message:SetWidth(keypad and 239 or 552)
+    E.status:SetWidth(E.message:GetWidth())
+    E.status:SetText(E.notice)
+    ui.fitLine(E.deviceLabel,12)
+    ui.fitLine(E.profileHint,12)
+end
+
 refresh=function(appearanceEdit)
     if not E.ready or not E.panel:IsShown() then return end
     if E.tab=="controls" or E.tab=="bars" and E.barPage=="layout" then H.clearWrapperPeel(E.previewArt) end
-    local layout,inputs,records=H.current()
+    local layout,inputs,records=H.current(nil,not E.page and E.tab=="global" and H.db.barArtwork or nil)
+    -- A mouse with every live layer pinned to a minimal style has a
+    -- compact hit area. Its parent can still preview a full box.
+    if layout.mini and (E.page=="device" or not E.page and E.tab=="bars" and E.barPage=="style") then
+        local bar,layer=styleContext()
+        layout=H.current(nil,H.presentation(H.db.layout,bar,layer))
+    end
     local k=layout.byID[E.id] or layout.keys[1]; E.id=k.id
     E.controlSelectors:SetShown(E.tab=="controls"); E.controls:SetShown(E.tab=="controls"); E.global:SetShown(E.tab=="global"); E.widgets:SetShown(E.tab=="bars")
-    E.controlTab:Tone(E.tab=="controls"); E.globalTab:Tone(E.tab=="global"); E.widgetTab:Tone(E.tab=="bars")
-    E.device:Label(H.deviceName(layout)); E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"]); E.layerChoice:Label(k.fixedThumb and L("Thumb (all layers)") or H.layers[E.layer].name); E.layerChoice:SetEnabled(not k.fixedThumb)
+    refreshShell(layout)
+    E.device:Label(H.deviceName(layout))
+    ui.help(E.device,L("Input device"),layout.mouse and mouseHelp or deviceHelp)
+    if H.fixedInput(k) then E.layer=1 end
+    E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"])
+    E.layerChoice:Label(H.fixedInput(k) and (k.mouse and L("All layers") or L("Thumb (all layers)")) or H.layers[E.layer].name); E.layerChoice:SetEnabled(not H.fixedInput(k))
     inputs=H.effectiveInputs(layout,inputs,records)
     local resolved=H.resolveRecords(layout,inputs,records)
+    if E.page then
+        H.clearWrapperPeel(E.previewArt)
+        E.studio.root:Show()
+        E.studio.draw(layout,inputs,resolved,appearanceEdit)
+        ui.refreshHelp()
+        return
+    end
+    E.studio.root:Hide()
     local stance=H.editorStance()
-    local chooseStance=E.tab=="controls" and not k.fixedThumb and E.layer==1 and #H.stances>0
-    E.stanceChoice:SetShown(chooseStance); E.assigned:SetShown(not chooseStance)
+    local chooseStance=E.tab=="controls" and not H.fixedInput(k) and not k.fixedThumb and E.layer==1 and #H.stances>0
+    E.stanceChoice:SetShown(chooseStance); E.stanceLabel:SetShown(chooseStance)
     E.stanceChoice:Label(H.stanceNames[stance] or L("Default Base"))
     local used=0
     for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and (H.cellMovement(r,E.layer,stance) or H.cellAction(r,E.layer,stance) or H.cellBinding(r,E.layer)) then used=used+1 end end
@@ -1347,15 +1564,19 @@ refresh=function(appearanceEdit)
         local replaceMove=r and r.canReplaceMove
         local reserved=k.pair or modifier or (move and not replaceMove)
         E.assignmentBlock=k.pair and H.diagonalHelp or reservedHelp(modifier,move,k.fixedThumb,replaceMove)
-        E.keyTitle:SetText(ui.controlName(k,layout.family))
+        local name=ui.controlName(k,layout.family)
+        E.keyTitle:SetText(name==k.label and H.F("Key {1}",name) or name)
         E.choose:SetEnabled(not reserved); E.drop:SetEnabled(not reserved)
+        ui.fitLine(E.keyTitle,17,true)
         E.dropName:SetText(a and H.actionLabel(a) or move and move[2] or binding and GetBindingName(binding) or modifier and L("Modifier") or k.pair and L("Thumbstick diagonal") or L("Drop an ability"))
-        local hint=k.fixedThumb and L("Shared by all layers and stances") or a and H.layers[E.layer].name or L("From your bar or spellbook")
+        local hint=H.fixedInput(k) and L("Shared by all layers and stances") or a and H.layers[E.layer].name or L("From your bar or spellbook")
         if stance~=0 then
             local variant=r and r.stances and r.stances[stance]
             hint=variant==false and L("Empty in this stance") or variant and L("Stance override") or L("Uses default Base")
         end
+        ui.fitLine(E.dropName,14)
         E.dropHint:SetText(k.pair and L("Both arrow directions together") or move and (replaceMove and L("Drop to replace movement") or L("Movement protected")) or (a and a.kind=="native") and L("Linked to WoW action bar") or binding and L("Drop to replace shortcut") or modifier and L("All modifier layers") or hint)
+        ui.fitLine(E.dropHint,11)
         if move and move.direction then
             E.dropIcon:SetTexture(ui.media.."Directions"); ui.setDirection(E.dropIcon,move.direction,"secondary")
         elseif binding and not a then H.showBindingIcon(E.dropIcon,binding,"secondary")
@@ -1399,15 +1620,6 @@ refresh=function(appearanceEdit)
         E.tearSlider(H.db.soundEffects and H.db.wrapperAnimations)
         E.breakSlider(H.db.soundEffects)
     end
-    local keypadSetup=layout.family=="tartarus"
-    E.profileHint:SetShown(keypadSetup); E.getProfile:SetShown(keypadSetup)
-    E.patchNotes:SetShown(E.tab=="global")
-    E.status:SetWidth(E.tab=="global" and 528 or 696)
-    if keypadSetup then
-        local model=H.db.tartarusModel
-        E.getProfile:Label(layout.model and L("Setup guide") or model and (H.F("Get {1} profile",model)) or L("Choose model"))
-    end
-    E.status:SetText(E.notice~="" and E.notice or (E.tab=="controls" and L("Drag an ability to move it, or select a key to choose its mapping.") or ""))
     ui.refreshHelp()
 end
 H.refreshEditor=refresh
@@ -1435,13 +1647,14 @@ local function openEditor(id,layer,bar,globalSettings)
         return
     end
     if id or layer then E.stance=nil end
-    if id then closePopup(); selected(id); E.tab="controls" end
+    if id then closePopup(); E.page=nil; E.mappingOrigin=nil; selected(id); E.tab="controls" end
     if globalSettings or (needsOpen and not id and not layer and not bar) then
-        E.tab="global"
+        E.page="device"; E.widgetIndex=1; E.styleLayer=nil; E.mappingOrigin=nil
+        E.tab="devices"
         E.globalSection="appearance"
         closePopup()
     elseif bar then
-        E.tab="bars"; E.barPage="style"; E.styleLayer=layer
+        E.page=nil; E.tab="bars"; E.barPage="style"; E.styleLayer=layer; E.mappingOrigin=nil
         E.widgetIndex=1
         local group=H.viewSettings(H.db.layout)
         local owner=H.barForLayer(group,layer)

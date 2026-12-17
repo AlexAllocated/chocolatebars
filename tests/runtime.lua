@@ -126,7 +126,11 @@ function methods:SetShadowOffset(x,y) self.shadowX,self.shadowY=x,y end
 function methods:SetFont(file,size,outline) self.fontFile=file; self.fontSize=size; self.outline=outline end
 function methods:GetFont() return self.fontFile,self.fontSize,self.outline end
 function methods:SetAllPoints(target) self.allPoints=target or self.parent end
-function methods:SetVertexColor(...) self.tint={...} end
+function methods:SetVertexColor(...) self.tint={...}; self.gradient=nil end
+function CreateColor(r,g,b,a) return {r=r,g=g,b=b,a=a} end
+function methods:SetGradient(axis,left,right)
+    self.gradient={axis=axis,left=left,right=right}
+end
 function methods:SetDesaturated(value) self.desaturated=value; self.desaturation=value and 1 or 0 end
 function methods:SetDesaturation(value) self.desaturation=value; self.desaturated=value>0 end
 function methods:SetAtlas(atlas) self.tex=atlas end
@@ -426,8 +430,12 @@ end
 function env.widgetLayout(H,separate,all)
     local shown={true,true}
     if all then for n=1,8 do shown[n]=true end end
+    local previous=H.db.views[H.db.layout]
     H.db.views[H.db.layout]={shown=shown}
     H.migrateWidgets(H.db,H.db.layout,separate)
+    local g=H.db.views[H.db.layout]
+    g.flavors,g.layerArtwork=previous.flavors,previous.layerArtwork
+    H.indexDevice(H.db.layout)
 end
 function env.legacyWidgetID(view)
     local id=view.settings.id

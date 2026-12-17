@@ -191,8 +191,9 @@ def pad_ends(bare, sleeve, extra):
     return joined,right
 
 
-def bake():
+def bake(only=None):
     flavors, layouts = catalog()
+    if only is not None:flavors={only:flavors[only]}
     inks = wrapper_inks()
     for flavor,plain in flavors.items():
         w,h,_,_ = layouts["left"]

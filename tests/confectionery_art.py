@@ -1,0 +1,159 @@
+"""Verify actual runtime carton assets across every device and flavor."""
+from pathlib import Path
+import re
+import subprocess
+from PIL import Image
+
+root = Path(__file__).resolve().parents[1]
+media = root / "Media"
+recipes = re.findall(r'artwork="(\w+)"', (root / "Palettes.lua").read_text())
+assert len(set(recipes)) == 24
+plates = ["2", "3", "4", "6", "hex", "ring", "9", "12"]
+checked = set()
+
+
+def inspect(name):
+    path = media / (name + ".blp")
+    with Image.open(path) as image:
+        assert image.mode == "RGBA", name
+        alpha = image.getchannel("A")
+        assert alpha.getbbox(), name
+        if name.endswith("BoxRail"):
+            assert alpha.getextrema()==(255,255) and image.size==(512,64)
+        else:
+            assert alpha.getextrema()[0] < 20, name
+        if name.endswith("SamplerThumbHeader"):
+            # The inner ends of both folded tips must reveal the tablet.
+            assert alpha.getpixel((92,122))<10 and alpha.getpixel((900,122))<10,name
+        if name.endswith("Jacket"):
+            assert image.size==(1024,512)
+            assert alpha.crop((0,256,512,512)).getextrema()==(255,255)
+            # The mouse rail tips expose mirrored ragged edges. Measure
+            # the changing extent of the paper through the cut.
+            for x in (512,768):
+                top=alpha.crop((x,269,x+256,270))
+                foot=alpha.crop((x,363,x+256,364))
+                assert top.getpixel((8,0))==(0 if x==512 else 255)
+                assert top.getpixel((248,0))==(255 if x==512 else 0)
+                assert sum(foot.histogram()[128:])>sum(top.histogram()[128:])+65,name
+                offset=640 if x==512 else 832
+                tip=alpha.crop((x,256,x+256,384))
+                scrap=alpha.crop((offset,384,offset+192,512)).resize(tip.size)
+                assert scrap.getextrema()==(0,255)
+                assert all(max(a,b)>192 for a,b in zip(tip.tobytes(),scrap.tobytes())),name
+            for i in range(4):
+                strip=alpha.crop((256*i,0,256*i+256,256))
+                assert strip.getextrema()==(0,255)
+                # Color all the way down the crimp, even opposite the
+                # short bottom rows of the right-hand keyboard.
+                assert strip.getpixel((240 if i else 16,249))==255, name
+        if name=="PeanutButterTabletCrown":
+            # The extra row must include the two decorative corner caps.
+            for center in (1.2,12.2):
+                x=round((center-.47)*1024/13.14)
+                assert min(image.getpixel((x,55))[:3])>125,(name,center)
+        if "Tablet" in name and name!="TabletWall":
+            assert sum(alpha.histogram()[192:]) > image.width * image.height * .21, name
+        if name.endswith("Cuff"):
+            # Even at its deepest inward curve, the printed cardboard has
+            # to extend over the tray. Scale by the actual in-game width.
+            for y in range(30,225):
+                row=alpha.crop((0,y,image.width,y+1)).point(lambda a:255 if a>240 else 0)
+                assert row.getbbox()[2]/image.width*1.30 > .98,name
+        if name.startswith(("CookiesCreamMouse","CookiesCreamTablet")):
+            # Count chips on unobstructed cream in the compressed textures.
+            # Avoid counting the keyboard legends and the mouse's ear.
+            if "Mouse" in name:
+                area=image.crop((219,33,325,49))
+            elif name.endswith("Crown"):
+                area=image.crop((30,168+52,986,168+83))
+            else:
+                edge=alpha.point(lambda a:255 if a>190 else 0).getbbox()[3]
+                area=image.crop((int(image.width*.27),edge-18,int(image.width*.76),edge-4))
+            tones=area.getchannel("G").histogram(mask=area.getchannel("A").point(lambda a:255 if a>244 else 0))
+            dark=sum(tones[:105])
+            assert .02*sum(tones)<dark<.35*sum(tones),(name,dark,sum(tones))
+        if name.startswith(("MintChocolateMouse","MintChocolateTablet")):
+            data=image.resize((256,128)).convert("RGB").tobytes()
+            mint=sum(g>r+15 and g>b+6 and g>100 for r,g,b in zip(data[::3],data[1::3],data[2::3]))
+            assert mint>4000,(name,mint)
+            if "Tablet" in name and not name.endswith("Crown"):
+                # Verify the front cut through the compressed texture.
+                edge=alpha.point(lambda a:255 if a>180 else 0).getbbox()[3]
+                def green(y):
+                    return image.getpixel((image.width//2,edge-y))[1]
+                assert green(10)>max(green(19),green(3))+45,name
+        if name.startswith(("SmoresMouse","SmoresTablet")):
+            # The baked cracker stays golden through BC3 compression. The
+            # chocolate-only cast has far fewer toasted pixels on every mold.
+            data=image.resize((256,128)).convert("RGB").tobytes()
+            warm=sum(142<r<247 and 80<g<198 and r>g*1.26 and 25<b<118 and g>b*1.42
+                     for r,g,b in zip(data[::3],data[1::3],data[2::3]))
+            minimum=1800 if "Mouse" in name else 11000 if name.endswith("Crown") else 4200
+            assert warm>minimum,(name,warm)
+        if name.startswith(("PeppermintBarkMouse","PeppermintBarkTablet")):
+            # The cast (including space between keys) is an ivory pour over
+            # cocoa with a candy-red seam. Check the compressed art.
+            data=image.resize((256,128)).convert("RGB").tobytes()
+            rgb=list(zip(data[::3],data[1::3],data[2::3]))
+            assert sum(g>126 and r<g*1.36 and b>110 for r,g,b in rgb)>7600,name
+            # The upper shoulder has no exposed cut face.
+            if not name.endswith("Crown"):
+                assert sum(r>160 and r>g*2 and b<115 for r,g,b in rgb)>170,name
+        if name.endswith("Box"):
+            # Clear window over the chocolate, solid printed top and bottom.
+            assert alpha.getpixel((256, 270)) < 140, name
+            assert alpha.getpixel((256, 72)) > 180, name
+        checked.add(name)
+
+
+def check_bands():
+    # Sample the actual molded buttons under the HUD's hit targets, including
+    # the rings, which have no simple grid relationship to their numbers.
+    layout = subprocess.check_output(
+        ["lua5.1", "scripts/confectionery/mouse_layout.lua"], cwd=root, text=True
+    )
+    seen = set()
+    for line in layout.splitlines():
+        plate, number, x, y, _, _, band = line.split()
+        seen.add(plate)
+        with Image.open(media / f"NeapolitanMouse{plate}.blp") as im:
+            col = round((float(x) + 4.6) * im.width / 9.6)
+            row = round((2.4 - float(y)) * im.height / 4.8)
+            r, g, b, a = im.getpixel((col, row))
+            actual = "Cocoa" if g < 120 else "Strawberry" if b >= g - 5 else "Vanilla"
+            assert a > 220 and actual == band, (plate, number, actual, band)
+    assert seen == set(plates)
+
+    # Each row should retain its flavor on the outer bevel and in the groove.
+    with Image.open(media / "NeapolitanTabletAnsi.blp") as im:
+        for row, offset in enumerate((0, .5, .75, 1.25)):
+            y = round((1.42 + row) * im.height / 5.605)
+            for x in (.21, 1.1775):
+                r, g, b, a = im.getpixel((round((x + offset) * im.width / 13.14), y))
+                assert a > 220
+                if row == 0:
+                    assert r > g + 25 and b >= g - 12
+                elif row < 3:
+                    assert g > 120 and g > b + 8
+                else:
+                    assert g < 115 and r > g
+
+
+check_bands()
+for flavor in recipes:
+    inspect(flavor + "Box")
+    inspect(flavor + "BoxRail")
+    inspect(flavor + "Jacket")
+    inspect(flavor + "TabletCrown")
+    inspect(flavor + "SamplerThumbHeader")
+    inspect(flavor + "Cuff")
+    inspect(flavor + "GiltPrint")
+    inspect(flavor + "GiltEnd")
+    for plate in plates:
+        inspect(flavor + "Mouse" + plate)
+    for model in ("Ansi", "Left", "Right", "Tartarus", "TartarusV2Pro"):
+        inspect(flavor + "Tablet" + model)
+for name in ["MouseTray", "TabletWall", "GiltBand"]:
+    inspect(name)
+print(f"Decoded {len(checked)} mouse, box, key and chocolate edge textures across 24 flavors.")

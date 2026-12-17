@@ -188,7 +188,7 @@ class Sheet:
         if self.b=='J':right=join+self.pitch
         return left,right
 
-    def pose(self,t,raster):
+    def pose(self,t,raster,scale=2):
         u,v=self.u,self.v
         pull=1-u if self.b=='W' and self.a!='W' and 'J' not in (self.a,self.b) else u
         # Shared joins advance together on both sides of the seam.
@@ -211,13 +211,18 @@ class Sheet:
         lift=13/72*np.sin(pi*p)**1.6
         z=np.where(freed>0,radius-r*c+lift*smooth(spin/2.6)+flap*np.sin(bend),0)
         y=np.where(freed>0,contact-r*s-flap*np.cos(bend),self.flat_y)
-        y+=.236*smooth((p-.865)/.135)*smooth(freed/.18)
+        # Land the whole coil on one axis. Leaving the contact edge pinned
+        # after the sheet releases produces a hook at both ends of the roll.
+        landed=smooth((p-.865)/.135)
+        y+=.236*landed
         a,b=self.edges(contact)
-        settle=smooth((p-.77)/.22)*smooth(spin/1.7)
+        settle=smooth((p-.77)/.22)*np.maximum(landed,smooth(spin/1.7))
         a=a+(self.roll_x[0]+(0 if self.a=="J" else .075)-a)*settle
         b=b+(self.roll_x[1]-(0 if self.b=="J" else .075)-b)*settle
         x=np.where(freed>0,a+(b-a)*u,self.flat_x)
-        tilt=-.38 if pull[0,0]==1 else .38
+        # The camera always sees the right end of the roll. Pull direction
+        # changes the timing of the tear, never the projection of the coil.
+        tilt=-.38
         # A joined edge is shared with the following bar. Constrain its projection.
         projection=tilt*z
         if self.a=='J':projection*=smooth(u/.06)
@@ -231,7 +236,7 @@ class Sheet:
         metal=np.interp(band,[0,.08,.22,.31,.4,.56,.78,.92,1],[.41,.70,1.07,1.23,1.06,.89,.65,.4,.66])
         glint=18*np.exp(-((band-.31)/.047)**2)
         light=np.minimum(1,.75+.25*c+.14*slope)*(1-.52*smooth(spin/2.7))
-        sw,sh=self.cw*2,self.ch*2
+        sw,sh=self.cw*scale,self.ch*scale
         unit_x=sw/self.width;unit_y=sh/(self.h+HEIGHT_PAD-TOP)
         points=np.ascontiguousarray(np.stack((x*unit_x,(y-TOP)*unit_y,z,u,v,light,metal,glint),axis=-1),dtype='float32')
         buf=np.zeros((sh,sw,3),dtype='uint8')
@@ -240,21 +245,25 @@ class Sheet:
         mask=Image.fromarray(buf[:,:,0])
         gray=buf[:,:,1].astype(float)
         foil=Image.fromarray(np.clip(np.stack((gray-3,gray+1,gray+3,buf[:,:,2]),axis=-1),0,255).astype('uint8'))
-        for side,col in ((self.a,0),(self.b,-1)):
-            if side!='W':continue
-            hit=np.flatnonzero(freed[:,col]>0)[::-1]
-            if len(hit)<3 or spin[hit[-1],col]<.50:continue
-            xy=[tuple(q) for q in points[hit,col,:2]];angle=spin[hit,col]
-            pen=ImageDraw.Draw(foil);outer=[q for q,s in zip(xy,angle) if s<2*pi]
-            if len(outer)>2 and angle[-1]>2:pen.polygon(outer,fill=(57,60,64,255))
-            pen.line(xy,fill=(65,68,73,255),width=3)
-            pen.line(xy,fill=(220,226,228,255),width=1)
+        if self.b!='J':
+            hit=np.flatnonzero(freed[:,-1]>0)[::-1]
+            if len(hit)>=3 and spin[hit[-1],-1]>=.50:
+                # Inner turns beyond the visible lip are occluded. Drawing
+                # every winding fills the dark core with a bright smudge.
+                hit=hit[spin[hit,-1]<3.8*pi]
+                xy=[tuple(q) for q in points[hit,-1,:2]]
+                angle=spin[hit,-1]
+                pen=ImageDraw.Draw(foil)
+                outer=[q for q,s in zip(xy,angle) if s<2*pi]
+                if len(outer)>2 and angle[-1]>2:pen.polygon(outer,fill=(57,60,64,255))
+                pen.line(xy,fill=(65,68,73,255),width=round(1.35*scale))
+                pen.line(xy,fill=(220,226,228,255),width=round(.52*scale))
         if t>=.94:mask=Image.new('L',mask.size)
         return mask,foil
 
 def rest(sheet,foil,path):
     # The permanent three-slice texture is cut from the last mesh pose, including
-    # its spiral ends. The animation and resting HUD sample the same bake.
+    # the visible right-hand spiral. The animation and resting HUD sample the same bake.
     sw,sh=foil.size
     x0,x1=sheet.roll_x
     bbox=foil.getchannel('A').getbbox()
@@ -271,13 +280,13 @@ def rest(sheet,foil,path):
             part=crop.crop((a,0,b,crop.height)).resize((d-c,64),L)
             for y in (0,64):atlas.paste(part,(c,y))
     atlas.save(path)
-    return bbox
 
 def bake(sheet,name,raster):
     size=(sheet.cw*COLUMNS,sheet.ch*ROWS)
     masks=Image.new('RGBA',size,(255,255,255,0)); foils=Image.new('RGBA',size)
     final=sheet.pose(1,raster)[1]
-    box=rest(sheet,final,MEDIA/('PeelRest'+name+'.tga'))
+    rest(sheet,sheet.pose(1,raster,scale=8)[1],MEDIA/('PeelRest'+name+'.tga'))
+    box=final.getchannel('A').getbbox()
     sw,sh=final.size
     target=(sheet.roll_x[0]*sw/sheet.width,(sheet.h-.16-TOP)*sh/(sheet.h+HEIGHT_PAD-TOP),
             sheet.roll_x[1]*sw/sheet.width,(sheet.h+.42-TOP)*sh/(sheet.h+HEIGHT_PAD-TOP))
@@ -300,13 +309,17 @@ def bake(sheet,name,raster):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--prints-only',action='store_true',help='Rebuild the wrapper stock, illustrated editions and their placement on the existing tear shapes.')
+    subset=parser.add_mutually_exclusive_group()
+    subset.add_argument('--rolls-only',action='store_true',help='Rebuild the projected foil, masks, resting rolls and matching paper geometry.')
+    subset.add_argument('--prints-only',action='store_true',help='Rebuild the wrapper stock, illustrated editions and their placement on the existing tear shapes.')
     args=parser.parse_args()
-    names=flavors();_,layouts=catalog()
-    generate_prints(names,MEDIA,blp)
-    for device in ('ansi','left','right'):
-        for flavor in names:stock(flavor,device,layouts[device])
-    bake_sampler()
+    _,layouts=catalog()
+    if not args.rolls_only:
+        names=flavors()
+        generate_prints(names,MEDIA,blp)
+        for device in ('ansi','left','right'):
+            for flavor in names:stock(flavor,device,layouts[device])
+        bake_sampler()
     if args.prints_only:
         generate_paper_geometry()
         return

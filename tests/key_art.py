@@ -1,5 +1,6 @@
 """Check the rendered chocolate, wrapper and lettering at the HUD’s native key size."""
 import math
+import re
 import subprocess
 import sys
 from statistics import median
@@ -272,7 +273,56 @@ def check_neapolitan_color(image,center,band,label):
     else:
         assert g<145 and r>=b, f"{label} lost its cocoa band"
 
-def check_wrapper_stamps(flavors,dimensions,inks,wrap_widths):
+def cuff_print_areas():
+    # Read the artwork rectangles from the actual HUD, including the narrower
+    # keypad stock and the right-hand keyboard's asymmetric final step.
+    probe = """
+local env=dofile("tests/runtime.lua")
+local H={}
+for path in io.lines("chocolatebars.toc") do
+    if path:match("%.lua$") then assert(loadfile(path))("chocolatebars",H) end
+end
+HandCasterDB={layout="left",wrapperAnimations=false}
+env.event("ADDON_LOADED","chocolatebars")
+env.event("PLAYER_LOGIN")
+local function coordinates(mark,panel)
+    local u1,u2,v1,v2=unpack(panel.texCoord)
+    local du,dv=(u2-u1)/panel:GetWidth(),(v2-v1)/panel:GetHeight()
+    local x=u1+(mark.point[4]-panel.point[4])*du
+    local y=v1+(panel.point[5]-mark.point[5])*dv
+    return table.concat({x,y,x+mark:GetWidth()*du,y+mark:GetHeight()*dv},",")
+end
+for _,id in ipairs({"ansi","left","right","tartarus","tartarusV2Pro"}) do
+    H.changeDevice(id,"replace")
+    for _,side in ipairs({"left","right"}) do
+        H.db.barArtwork="wrapped"
+        H.db.wrapSide=side
+        assert(H.apply())
+        local east=side=="right"
+        for v in pairs(H.editMode.handles) do
+            local stamp=east and v.rightStamp or v.leftStamp
+            if v.root:IsShown() and stamp:IsShown() then
+                local stock=east and v.endRight or (v.layout.rows and v.shell or v.cutLeft)
+                local foil=v.sculpture[east and "crimpRight" or "crimpLeft"]
+                print(id,side,v.layout.rows and "Jacket" or "SamplerThumbEnd",
+                      stamp:GetWidth()/v.units,coordinates(stamp,stock),coordinates(stamp,foil))
+            end
+        end
+    end
+end
+"""
+    rows=subprocess.check_output(["lua5.1","-"],input=probe,text=True,cwd=ROOT).splitlines()
+    assert len(rows)==10,rows
+    return [row.split() for row in rows]
+
+
+def material_sample(stock,uv,pixels):
+    box=tuple(float(n)*size for n,size in zip(uv.split(","),stock.size*2))
+    return stock.transform((pixels,pixels),Image.Transform.EXTENT,box,Image.Resampling.BILINEAR)
+
+
+def check_wrapper_stamps(flavors,inks):
+    areas=cuff_print_areas()
     silhouettes=set()
     for flavor,_ in flavors:
         with Image.open(ROOT/"Media"/(flavor+"WrapperStamp.tga")) as im:
@@ -298,32 +348,29 @@ def check_wrapper_stamps(flavors,dimensions,inks,wrap_widths):
         colors=stamp.getcolors(stamp.width*stamp.height)
         solid=[rgb[:3] for count,rgb in colors if count>=40 and rgb[3]==255]
         assert len(solid)>=5 and sum(max(rgb)-min(rgb)>=50 for rgb in solid)>=3,(flavor,"missing color plates")
-        for layout in ("ansi","left","right"):
-            w,h=dimensions[layout]
-            file=layouts[layout]
-            cx,cy,side=.62,h-.621,1.1
-            pixels=round(side*36)
-            with Image.open(ROOT/"Media"/(flavor+file+".tga")) as body:
-                box=tuple(round(n*f) for n,f in zip((cx-side/2,cy-side/2,cx+side/2,cy+side/2),(body.width/w,body.height/h)*2))
-                paper=body.convert("RGBA").crop(box).resize((pixels,pixels),Image.Resampling.LANCZOS)
-            papers=[paper]
-            width=wrap_widths[layout]
-            with Image.open(ROOT/"Media"/(flavor+file+"Ends.tga")) as atlas:
-                cw,ch=atlas.width//2,atlas.height//2
-                cx,cy=width-.62,.621
-                box=(round(cw*(cx-side/2-w/2)/(width-w/2)),ch+round(ch*(cy-side/2)/h),
-                     round(cw*(cx+side/2-w/2)/(width-w/2)),ch+round(ch*(cy+side/2)/h))
-                papers.append(atlas.crop(box).resize((pixels,pixels),Image.Resampling.LANCZOS))
+        sheets={}
+        for kind in ("Jacket","SamplerThumbEnd","GiltEnd"):
+            with Image.open(ROOT/"Media"/(flavor+kind+".blp")) as sheet:
+                sheets[kind]=sheet.convert("RGBA")
+        for layout,end,stock,size,uv,trim in areas:
+            pixels=round(float(size)*36)
+            paper=material_sample(sheets[stock],uv,pixels)
+            foil=material_sample(sheets["GiltEnd"],trim,pixels)
+            # Keep the entire logo square clear, including alternate localizations.
+            assert paper.getchannel("A").getextrema()[0]>=245,(flavor,layout,end,"tear")
+            assert foil.getchannel("A").getextrema()[1]<110,(flavor,layout,end,"crimp")
+            # Peppermint has diagonal stripes across the full print surface.
+            if flavor!="PeppermintBark":
+                assert max(hi-lo for lo,hi in paper.getextrema()[:3])<40,(flavor,layout,end,"fold")
             imprint=stamp.resize(paper.size,Image.Resampling.LANCZOS)
-            for paper in papers:
-                printed=Image.alpha_composite(paper,imprint)
-                # The light trap, dark outline and colored fills work together.
-                # Count visible high-contrast ink on both light and dark cuffs.
-                contrast=[ratio(luminance(printed.getpixel((x,y))[:3]),luminance(paper.getpixel((x,y))[:3]))
-                          for y in range(pixels) for x in range(pixels) if imprint.getpixel((x,y))[3]>=200]
-                assert sum(c>=3 for c in contrast)>=len(contrast)*.18,(flavor,layout,"logo contrast")
-                assert not ImageChops.subtract(imprint.getchannel("A"),paper.getchannel("A")).point(
-                    lambda a:255 if a>45 else 0).getbbox(),(flavor,layout,"logo outside wrapper")
+            printed=Image.alpha_composite(paper,imprint)
+            # The light trap, dark outline and colored fills work together.
+            # Count visible high-contrast ink on both light and dark cuffs.
+            contrast=[ratio(luminance(printed.getpixel((x,y))[:3]),luminance(paper.getpixel((x,y))[:3]))
+                      for y in range(pixels) for x in range(pixels) if imprint.getpixel((x,y))[3]>=200]
+            assert sum(c>=3 for c in contrast)>=len(contrast)*.18,(flavor,layout,"logo contrast")
+            assert not ImageChops.subtract(imprint.getchannel("A"),paper.getchannel("A")).point(
+                lambda a:255 if a>45 else 0).getbbox(),(flavor,layout,"logo outside wrapper")
 
 
 def check_keyboard_wrapper(flavors,dimensions,keys):
@@ -390,7 +437,6 @@ def check_peppermint_header(wrap_widths,keys):
     first=keys["ansi"][0]
     seam=first[2]-.0325
     columns=wrap_widths["ansi"]-2*seam
-    stagger=min(k[2] for k in keys["ansi"] if k[3]==max(row[3] for row in keys["ansi"]))-first[2]
     with Image.open(ROOT/"Media/PeppermintBarkWrapperHeaderEnds.tga") as atlas:
         def chroma(x,y):
             r,g,_,_=atlas.getpixel((x,y))
@@ -408,14 +454,19 @@ def check_peppermint_header(wrap_widths,keys):
         aligned=sum(red(x,28)==red(x-11,61) for x in range(155,390))
         assert aligned>205, "peppermint stripe direction"
         for device,(flap_x,flap_y) in {"ansi":(896,0),"left":(0,256),"right":(896,256)}.items():
-            end=wrap_widths[device]-2*seam-stagger
+            end=12 if device=="ansi" else 5
             x=round(96+800*end/columns)-1
             matches=sum(red(x,y)==red(flap_x,flap_y+y) for y in range(12,76))
             assert matches>=50, f"broken peppermint stripe at {device} cuff"
 
 
 def check_wrapper_headers(inks,columns):
+    foils = {f:bytes.fromhex(tint) for f,tint in re.findall(r'artwork="(\w+)", foil="([a-f0-9]{6})"',(ROOT/"Palettes.lua").read_text())}
     for flavor, ink in inks.items():
+        foil=foils[flavor]
+        def matches_metal(pixel):
+            light=max(pixel[:3])/max(foil)
+            return .63 < light < .96 and all(abs(c-light*f)<9 for c,f in zip(pixel,foil))
         with Image.open(ROOT/"Media"/(flavor+"WrapperHeaderEnds.tga")) as image:
             assert image.size==(1024,512)
             for col in range(columns):
@@ -427,8 +478,13 @@ def check_wrapper_headers(inks,columns):
                         pixel=image.getpixel((x+dx,y))
                         assert pixel[3]==255 and ratio(luminance(ink),luminance(pixel[:3]))>=6, (flavor,"paper ink")
                 strip=[image.getpixel((x,y)) for y in range(75,126)]
-                assert any(min(p[:3])>145 and max(p[:3])-min(p[:3])<=15 for p in strip), (flavor,"foil")
-                assert strip[-1][3]>230 and strip[-1][:3]!=image.getpixel((x,45))[:3], (flavor,"molded square")
+                assert any(matches_metal(p) for p in strip), (flavor,"foil")
+                assert strip[-1][3]==0, (flavor,"paper must reveal molded shoulder")
+                with Image.open(ROOT/"Media"/(flavor+"TabletCrown.blp")) as crown:
+                    # Keyboard interior slices use the five central cells.
+                    kx=round(1024*(.6475+3+(col%5)+.5-.47)/13.14)
+                    ky=round(168*(125/128)/2.0675)
+                    assert crown.getpixel((kx,ky))[3]>235, (flavor,"missing cast cell")
             # The open edge uncovers the top of the outer square. The rising
             # foil meets the original paper field one key farther in.
             for end,direction in ((0,1),(5,-1),(12,-1)):
@@ -438,7 +494,7 @@ def check_wrapper_headers(inks,columns):
                         assert image.getpixel((x,paper_y))==image.getpixel((x,256+paper_y)), (flavor,"torn paper field")
                     if bare_y is not None:
                         plain=image.getpixel((x,256+bare_y))
-                        assert plain[3]>240 and plain!=image.getpixel((x,bare_y)), (flavor,"exposed molded square")
+                        assert plain[3]==0 and image.getpixel((x,bare_y))[3]==255, (flavor,"clear view of exposed shoulder")
             # The right-hand lock is printed over the added chocolate columns.
             for x in (832,849,867,886):
                 for y in (28,48,62):
@@ -645,7 +701,7 @@ def check():
     check_wrapper_headers(wrapper_inks,round(wrap_widths["ansi"]-2*(keys["ansi"][0][2]-.0325)))
     check_docking(wrappers,dimensions,keys,wrap_widths)
     check_keyboard_wrapper(wrappers,dimensions,keys)
-    check_wrapper_stamps(wrappers,dimensions,wrapper_inks,wrap_widths)
+    check_wrapper_stamps(wrappers,wrapper_inks)
     check_foil_roll()
     check_action_masks()
     check_feedback_ink(wrappers)

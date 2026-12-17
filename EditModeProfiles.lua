@@ -70,10 +70,19 @@ function P.group()
     if account~=H.db or character~=H.char then P.refresh() end
     return current or waiting
 end
+-- Before Blizzard supplies a layout, a read can return shared defaults.
+-- Automatic positioning should never write through those fallback values.
+function P.isWaiting()
+    return waiting~=nil
+end
+local function placementPrefix(layoutID)
+    local view=H.db.views[layoutID]
+    return (view and view.placementID or layoutID)..":"
+end
 function P.placement(settings,write)
     local group=P.group()
     if not group then return settings end
-    local key=H.db.layout..":"..settings.id
+    local key=placementPrefix(H.deviceOf(settings))..settings.id
     local p=group[key]
     if group==waiting then
         if not p and not write then return settings end
@@ -89,7 +98,7 @@ function P.placement(settings,write)
 end
 
 function P.removeBar(layoutID,id)
-    local prefix=layoutID..":"
+    local prefix=placementPrefix(layoutID)
     local function detach(group)
         group[prefix..id]=nil
         for key,p in pairs(group) do

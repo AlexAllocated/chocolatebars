@@ -31,8 +31,8 @@ local function checkBottomCenter(v)
     check(v,.5,(45+v.root:GetHeight()/2)/UIParent:GetHeight(),1)
 end
 local function set(v,x,y,scale)
-    H.saveViewPosition(v,x*UIParent:GetWidth(),y*UIParent:GetHeight())
     H.setViewScale(v.settings,scale)
+    H.saveViewPosition(v,x*UIParent:GetWidth(),y*UIParent:GetHeight())
 end
 local dynamic=view()
 assert(H.db.locked==nil and not dynamic.header.scripts.OnDragStart and not dynamic.header.scripts.OnDragStop)

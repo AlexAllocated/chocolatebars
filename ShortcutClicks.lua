@@ -179,7 +179,7 @@ local function shortcut(b)
     return b.displayBinding or (b.displayMove and b.displayMove[1])
 end
 local function useKey(b,combat)
-    local token=H.live.inputs[b.key.id]
+    local token=(b.widget and b.widget.deviceLive or H.live).inputs[b.key.id]
     if not token then return L("This shortcut cannot be clicked.") end
     local text=GetBindingText(token,1)
     if not text or text=="" then text=token end

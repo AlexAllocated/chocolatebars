@@ -156,15 +156,17 @@ function H.openDB(account, character)
     account.mode,account.tartarusWheel=nil,nil
     account.version,character.version=2,1
     H.db, H.char = account, character
+    H.initDevices(account)
     H.scopedAssignments,H.scopeKey=nil,nil
     H.selectTheme(account.theme,true)
     return account,character
 end
-function H.hasChocolateArtwork()
-    return H.db.barArtwork=="wrapped" or H.db.barArtwork=="unwrapped"
+function H.hasChocolateArtwork(mode)
+    mode=mode or H.presentation(H.db.layout)
+    return mode=="wrapped" or mode=="unwrapped"
 end
 function H.defaultPosition(slot)
-    -- A free Base bar follows the bottom edge until the player places it.
+    -- A free Base bar follows the bottom edge until it is moved or resized.
     -- Numbered slots keep their staggered positions, including legacy fixed bars.
     if not slot then return .5,"BOTTOM" end
     return slot%2==1 and .29 or .71, .2+.19*(math.floor((slot-1)/2)%4)
@@ -210,6 +212,7 @@ function H.addWidget(layoutID)
     while occupied[slot] do slot=slot+1 end
     local widget=makeWidget("widget"..id,slot)
     group.widgets[#group.widgets+1]=widget
+    H.indexDevice(layoutID)
     return widget
 end
 function H.ownsLayer(group,w,n)
@@ -220,14 +223,73 @@ function H.widgetHome(group,w)
     if w.home and H.ownsLayer(group,w,w.home) then return w.home end
     for n=2,#H.layers do if H.ownsLayer(group,w,n) then return n end end
 end
-function H.flavorValue(bar,layer)
-    local value=layer and H.db.layerThemes[layer]
-    if value then return value,"layer" end
-    if bar and bar.theme then return bar.theme,"bar" end
-    return H.db.theme,"defaults"
+-- Both style controls share the same inheritance path. A normal layer
+-- belongs to its device, so its overrides go with it when it changes bars.
+-- The thumb bar has independent layers and never steals a finger override.
+local wrappedChoices={left=true,right=true,both=true}
+local function validArtwork(value)
+    return wrappedChoices[value] or value=="unwrapped" or value=="keycaps" or value=="outlined" or value=="actions"
+end
+function H.validateStyles(group,legacy)
+    local function clean(owner,layers)
+        if not validArtwork(owner.artwork) then owner.artwork=nil end
+        if not H.ui.isFlavorChoice(owner.theme) then owner.theme=nil end
+        if not layers then return end
+        local art=tableAt(owner,"layerArtwork")
+        local flavors=tableAt(owner,"flavors")
+        for n,value in pairs(art) do if not H.layers[n] or not validArtwork(value) then art[n]=nil end end
+        for n,value in pairs(flavors) do if not H.layers[n] or not H.ui.isFlavorChoice(value) then flavors[n]=nil end end
+    end
+    if not group.flavors then group.flavors=CopyTable(legacy) end
+    clean(group,true)
+    for _,w in ipairs(group.widgets) do clean(w) end
+    if group.thumb then clean(group.thumb,true) end
+end
+local function styleValue(bar,layer,id,field,layers,default)
+    if bar or layer then id=id or H.deviceOf(bar) end
+    local g=id and H.db.views[id]
+    if g and layer and layer~=0 then
+        local owner=bar==g.thumb and bar or g
+        local value=owner[layers] and owner[layers][layer]
+        if value then return value,"layer" end
+    end
+    if bar and bar[field] then return bar[field],"bar" end
+    if g and g[field] then return g[field],"device" end
+    return default,"defaults"
+end
+function H.flavorValue(bar,layer,id)
+    return styleValue(bar,layer,id,"theme","flavors",H.db.theme)
+end
+function H.artworkValue(bar,layer,id)
+    local mode=H.db.barArtwork
+    return styleValue(bar,layer,id,"artwork","layerArtwork",mode=="wrapped" and H.wrapSide() or mode)
 end
 function H.wrapSide()
     return H.db.wrapSide or "left"
+end
+function H.presentation(id,bar,layer)
+    local choice=H.artworkValue(bar,layer,id)
+    if wrappedChoices[choice] then return "wrapped",choice end
+    return choice,"left"
+end
+function H.writeStyle(bar,layer,id,field,layers,value)
+    local g=H.db.views[id or H.deviceOf(bar)]
+    if layer then
+        local owner=bar==g.thumb and bar or g
+        tableAt(owner,layers)[layer]=value
+    else
+        (bar or g)[field]=value
+    end
+end
+function H.setArtwork(bar,layer,choice,id)
+    if choice and not validArtwork(choice) then return end
+    if bar or layer or id then
+        H.writeStyle(bar,layer,id,"artwork","layerArtwork",choice)
+    elseif wrappedChoices[choice] then
+        H.db.barArtwork,H.db.wrapSide="wrapped",choice
+    elseif choice then
+        H.db.barArtwork,H.db.wrapSide=choice,nil
+    end
 end
 function H.barIndexForLayer(group,layer)
     for index,bar in ipairs(group.widgets) do
@@ -273,10 +335,36 @@ end
 function H.resetPositions()
     for _,w in ipairs(H.viewSettings(H.db.layout).widgets) do w.x,w.y=H.defaultPosition(w.slot) end
 end
-function H.current()
+-- Secure mouse buttons cannot move on modifier changes. Keep one footprint
+-- for all reachable layers, shrinking it only when every layer is minimal.
+function H.artworkFootprint(id)
+    local group=H.db.views[id]
+    local fixed=H.layouts[id].mouse and not group.follow
+    local mode="actions"
+    local function include(bar,n)
+        local value=H.presentation(id,bar,n)
+        if value=="wrapped" or value=="unwrapped" and mode~="wrapped" then mode=value end
+    end
+    for n=1,fixed and 1 or #H.layers do
+        include(H.barForLayer(group,n),n)
+        if group.thumb and H.thumbMode(id)~="hidden" then
+            include(group.thumb,group.thumbFollow and n or 0)
+        end
+        if mode=="wrapped" then break end
+    end
+    return mode
+end
+function H.current(id,footprint)
     if not H.layouts[H.db.layout] then H.db.layout=H.layoutOrder[1] end
-    local layout = H.layouts[H.db.layout]
-    if layout.compact and H.viewSettings(H.db.layout).wheel==false then layout=layout.compact end
+    id=id or H.db.layout
+    local layout = H.layouts[id]
+    local group=H.viewSettings(id)
+    if layout.compact and group.wheel==false then layout=layout.compact end
+    if layout.mouse then
+        if group.mirror then layout=layout.reverse end
+        if not H.hasChocolateArtwork(footprint or H.artworkFootprint(id)) then layout=layout.minimal end
+        if group.extras then layout=layout.expanded end
+    end
     local bank=layout.bank or layout.family
     return layout,H.db.inputs[bank],tableAt(H.scopedAssignments or H.char.assignments,bank)
 end
@@ -296,7 +384,8 @@ function H.forEachSavedAction(visit)
 end
 function H.mappingPage(id,layer,stance)
     local key=H.layouts[H.db.layout].byID[id]
-    if key and key.fixedThumb then return 1,0 end
+    if H.fixedInput(key) then return 1,0 end
+    if key and key.fixedThumb then return layer,0 end
     return layer,stance
 end
 function H.record(id)
@@ -343,7 +432,7 @@ end
 -- Include saved keys that are only visible in another arrangement.
 local function inputOwner(inputs, token, except)
     for id, input in pairs(inputs) do
-        if id~=except and input==token and H.keyboardKeyIDs[id] then return id end
+        if id~=except and input==token and (H.keyboardKeyIDs[id] or id:match("^MX?%d+$")) then return id end
     end
 end
 local function conflictMessage(token, owner)
@@ -396,6 +485,12 @@ function H.canAssign(layout, inputs, records, id, layer)
     end
     if H.modKeys[token] then return nil,L("This control is reserved for modifiers.") end
     layer=H.mappingPage(id,layer)
+    local claimLayer=layer
+    -- A fixed control consumes every chord, including a Shift-only assignment
+    -- on another device when its Base key is empty.
+    if H.fixedInput(key) then claimLayer=nil end
+    local owner=H.otherClaim(layout,token,claimLayer)
+    if owner then return nil,conflictMessage(token,owner) end
     local move=layer==1 and H.baseMovement(records[id],token)
     if move and not H.canReplaceMovement(layout.byID[id],records[id]) then
         return nil,H.F("{1} is protected on {2}.",H.moves[move][2], H.layers[layer].name)
@@ -416,6 +511,8 @@ function H.map(id,input)
         local mod = H.modKeys[input]
         if mod and (H.hasActions(H.record(id)) or H.record(id).move) then return nil,L("Clear assignments before choosing a modifier input.") end
         if not mod then
+            local conflict=H.otherClaim(layout,input)
+            if conflict then return nil,conflictMessage(input,conflict) end
             local effective = H.effectiveInputs(layout, inputs, records)
             local owner = inputOwner(effective, input, id)
             if owner then
@@ -515,15 +612,15 @@ function H.bindingPlan(layout,inputs,records)
             local native=r.native
             local hasActions=H.hasActions(r)
             for n,layer in ipairs(H.layers) do
-                local page=k.fixedThumb and 1 or n
+                local page=r.fixedThumb and 1 or n
                 local move=page==1 and (r.move or (not r[1] and not r.hasStanceAction and r.utility)) or nil
                 local nativeCommand=native and native[n]
-                if k.fixedThumb and not move and not r[1] then move=native and native[1] end
+                if r.fixedThumb and not move and not r[1] then move=native and native[1] end
                 -- Leave empty movement chords to WoW. Ordinary ability keys
                 -- still consume their empty layers so Base casts cannot leak through.
                 local bindAbility=(hasActions or r.hasStanceAction) and not move and (r[page] or (page==1 and r.hasStanceAction) or (not r.move and not r.inheritedMove and not nativeCommand))
                 if (move and move~=nativeCommand) or bindAbility or (r.emptyMovement and (page==1 or not nativeCommand)) then
-                    plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[page],inheritedMove=page==1 and r.inheritedMove or nil,temporaryKey=k.fixedThumb and token or nil,temporarySlot=r.temporarySlots and r.temporarySlots[page],stances=page==1 and r.stances or nil}
+                    plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[page],inheritedMove=page==1 and r.inheritedMove or nil,temporaryKey=r.fixedThumb and token or nil,temporarySlot=r.temporarySlots and r.temporarySlots[page],stances=page==1 and r.stances or nil}
                 end
             end
         end

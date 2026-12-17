@@ -27,6 +27,18 @@ local function leave(b)
     b.scripts.OnLeave(b)
     assert(not GameTooltip:IsShown())
 end
+-- A missing or blank caption should never discard the help or pass nil to WoW.
+do
+    local icon=CreateFrame("Button",nil,UIParent)
+    local body="Open the selected bar in settings."
+    H.ui.help(icon,nil,body)
+    assert(hover(icon)==body and GameTooltip.text=="ChocolateBars")
+    leave(icon)
+    icon.caption=icon:CreateFontString(nil,"OVERLAY")
+    icon.caption:SetText("")
+    assert(hover(icon)==body and GameTooltip.text=="ChocolateBars")
+    leave(icon)
+end
 -- The tooltip must describe the assigned rank even if both ranks display the
 -- same override icon, or the spellbook search returns a higher-rank slot.
 do
@@ -146,7 +158,7 @@ click(E.enabled); assert(not E.nativeBars:IsEnabled()); hover(E.nativeBars)
 click(E.enabled); click(E.controlTab); menu(E.scope)
 local label
 for _,f in ipairs(env.all) do
-    if f:GetParent()==E.scope:GetParent() and f.text=="Mappings" then label=f end
+    if f:GetParent()==E.scope:GetParent() and f.text=="Mapping scope" then label=f end
 end
 assert(label and label.mouseMotion and hover(label,E.scope):find("Shared is selected",1,true))
 leave(label)

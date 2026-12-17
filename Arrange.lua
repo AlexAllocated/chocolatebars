@@ -341,6 +341,7 @@ end
 
 function H.startAbilityDrag(tile)
     if drag or InCombatLockdown() or GetCursorInfo() or not tile.key then return end
+    if tile.widget then H.focusDevice(tile.widget.layoutID) end
     local _,_,records=H.current()
     local from={layout=H.db.layout,records=records,id=tile.key.id,layer=tile.displayLayer,stance=tile.displayStance or 0,action=tile.displayAction}
     if not from.action then
@@ -365,6 +366,10 @@ function H.dropAbilityOn(tile,releaseLayer)
     H.cancelAbilityDrag()
     if (from.cursor or cursor) and not H.sameCursorPayload(from.cursor,cursor) then return true end
     if not tile or not tile:IsVisible() then return true end
+    if tile.widget and from.layout~=tile.widget.layoutID then
+        H.feedback(L("Choose a key on the same device."),false)
+        return true
+    end
     local shortcut=from.action.kind=="binding"
     if not shortcut and not currentSource(from) then return true end
     local layout=H.current()

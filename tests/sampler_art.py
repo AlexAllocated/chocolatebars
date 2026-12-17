@@ -8,7 +8,7 @@ root = Path(__file__).resolve().parents[1]
 media = root / "Media"
 sys.path.insert(0, str(root / "scripts"))
 from bar_edges import catalog
-from tartarus_sampler import sampler_geometry, sampler_cocoa, fold_profile, px
+from tartarus_sampler import sampler_geometry, fold_profile, px
 
 flavors, layouts = catalog(legacy=False)
 w, h, _, _ = layouts["tartarus"]
@@ -40,17 +40,31 @@ for flavor, bare in flavors.items():
     # On an already open end, the exposed tip meets the opening in the body.
     assert seal.getpixel((96,243))[3]<32 and seal.getpixel((125,243))[3]>220
     assert seal.getpixel((400,243))[3]<32 and seal.getpixel((348,243))[3]>220
-    smooth = texture(media / (flavor+"SamplerThumbHeader.blp"),(1024,256),(255,255))
-    cocoa=sampler_cocoa(bare)
-    for y in (117,125):
-        band=smooth.crop((97,y,300,y+1)).convert("RGB")
-        for (low,high),channel in zip(band.getextrema(),cocoa):
-            assert high-low<=3 and max(abs(low-channel),abs(high-channel))<=8,(flavor,"thumb mold",y)
-    thumb = texture(media / (flavor+"SamplerThumbEnd.blp"),(256,512))
-    # The thumb has the identical right-hand wrapper over a flat extension.
-    right_end=ends.crop((256,0,512,512))
-    assert thumb.getpixel((248,55)) == right_end.getpixel((248,55))
-    assert ImageChops.difference(thumb.convert("RGB"),right_end.convert("RGB")).getbbox()
+    smooth = texture(media / (flavor+"SamplerThumbHeader.blp"),(1024,256))
+    thumb = texture(media / (flavor+"SamplerThumbEnd.blp"),(256,512),(255,255))
+    # The printed band exposes the continuous casting all the way to
+    # the thumb. Test the shoulder above its first button on both models.
+    crown=texture(media / (flavor+"TabletCrown.blp"),(1024,512))
+    assert smooth.getpixel((180,125))[3]<16
+    for index,(width,x) in enumerate(((9.825,7.42),(11.805,7.83)),1):
+        sx=round(1024*(x+.03)/width)
+        sy=index*168+round(168*.95/2.0675)
+        rgba=crown.getpixel((sx,sy))
+        assert min(rgba[:3])>10 and rgba[3]==255,(flavor,"thumb mold",index,rgba)
+        # The divider continues up into the exposed stock above the keys.
+        groove=6.548 if index==1 else 7.058
+        cx=round(1024*(groove+.03)/width)
+        cy=168*index+72
+        tone=lambda x: sum(crown.getpixel((x,cy))[:3])
+        assert min(map(tone,range(cx-5,cx+5)))+8<tone(cx+10),(flavor,"thumb groove",index)
+    for offset in (0,256):
+        assert min(thumb.getpixel((126,offset+12))[:3])>12
+        # Sample below the engraved diamonds on the Pro's side extension.
+        face=thumb.getpixel((129,offset+232))
+        # The thinner graham face continues through row 246. Sample its
+        # actual lower wall where it meets the foil roll.
+        wall=thumb.getpixel((129,offset+(252 if flavor=="Smores" else 246)))
+        assert sum(face[:3])>sum(wall[:3])>30,(flavor,offset,"missing thumb wall")
     # Sample the playable mold and its continuation at the join. A gutter
     # between rows must have the same color on both sides (up to BC3 error).
     up=texture(media/(flavor+"Sampler.blp"),(1024,512))
@@ -81,8 +95,6 @@ for flavor, bare in flavors.items():
     for side,row in ((0,441),(1,66)):
         assert alpha.crop((256*side,512+row,256*(side+1),513+row)).getextrema()==(0,0)
     assert ends.getpixel((220,512+40))[3]>220 and ends.getpixel((290,512+472))[3]>220
-    assert not ImageChops.difference(thumb.crop((0,42,256,95)).convert("RGB"),
-                                     right_end.crop((0,42,256,95)).convert("RGB")).getbbox()
     for suffix in ("", "Down"):
         texture(media / (flavor + "SamplerWafer" + suffix + ".blp"), (128,128))
     for prefix in (flavor, bare):

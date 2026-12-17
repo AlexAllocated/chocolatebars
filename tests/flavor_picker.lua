@@ -35,6 +35,7 @@ for _,p in ipairs(ui.themeOrder) do assert(entries[p.id]) end
 H.setFlavor(second,nil,"mint")
 H.selectLayerTheme(2,"espresso")
 H.openGlobalSettings()
+H.editor.globalTab.scripts.OnClick(H.editor.globalTab)
 local field=H.editor.flavorRow.choice
 field.scripts.OnClick(field)
 local randomRow=H.editor.menuRows[1]
@@ -62,7 +63,7 @@ H.selectLayerTheme(2,"random"); H.selectTheme("random")
 local db=CopyTable(H.db)
 assert(H.openDB(db,CopyTable(H.char)) and H.apply())
 local nextFlavor=ui.palette
-assert(db.theme=="random" and db.layerThemes[2]=="random" and db.lastRandomFlavor==nextFlavor.id and nextFlavor~=first)
+assert(db.theme=="random" and db.views.left.flavors[2]=="random" and db.lastRandomFlavor==nextFlavor.id and nextFlavor~=first)
 group=H.viewSettings("left"); base,shift=view(group.widgets[1]),view(group.widgets[2])
 assert(ui.paletteFor(base.deck)==nextFlavor and ui.paletteFor(shift.deck)==nextFlavor)
 local p=H.viewPosition(shift); p.dockTo,p.dockSide=base.settings.id,1; H.positionBars()
@@ -71,7 +72,7 @@ open(shift); entries.white.pick()
 assert(H.db.theme=="white" and ui.paletteFor(shift.deck)==nextFlavor)
 H.db.layout="tartarus"; assert(H.apply())
 local pad=H.viewSettings("tartarus")
-local thumb=view(pad.thumb); assert(not thumb.flavorButton:IsVisible())
+local thumb=view(pad.thumb); assert(thumb.flavorButton:IsVisible() and not view(pad.widgets[1]).flavorButton:IsVisible())
 H.setThumbMode("detached"); thumb=view(pad.thumb); assert(thumb.flavorButton:IsVisible())
 for _,wrapped in ipairs({true,false}) do
     env.setArtwork(H,wrapped and "wrapped" or "unwrapped")

@@ -1,0 +1,317 @@
+"""Flavor-specific geometry and materials for the projected tablet, in Blender."""
+import ast
+from pathlib import Path
+
+
+def dies():
+    # Use the same cutting dies as the masks for spells and status indicators.
+    source=Path(__file__).resolve().parents[1]/"render_hardware.py"
+    syntax=ast.parse(source.read_text())
+    keep={"rounded","ivory_outline","cup_outline","orange_segment","cherry_heart","tablet_outline","layered_outline"}
+    ns=dict(math=math,flavor=recipe)
+    for node in syntax.body:
+        if isinstance(node,ast.FunctionDef) and node.name in keep:
+            exec(compile(ast.Module(body=[node],type_ignores=[]),str(source),"exec"),ns)
+        if isinstance(node,ast.Assign) and getattr(node.targets[0],"id",None) in ("recipes","layer_colors"):
+            ns[node.targets[0].id]=ast.literal_eval(node.value)
+    return ns
+
+
+def glaze(rgb,gain):
+    return tuple(min(1,x*gain) for x in rgb)
+
+
+dieset=dies()
+baseColor,topColor,_,finish=dieset["recipes"][recipe]
+accents={"ChocolateOrange":(.93,.227,.016),"ChocolateCherry":(.74,.009,.028),
+         "MintChocolate":(.11,.58,.31),"WhiteChocolate":(.98,.788,.48),"PeanutButter":(.71,.356,.057)}
+waferColor,creamColor=dieset["layer_colors"].get(recipe,(baseColor,accents.get(recipe,topColor)))
+gloss=max(.285,min(.414,finish*.75))
+groove=mat("Tempered base",glaze(baseColor,1.31),gloss+.08,0,.17)
+sole=mat("Channel",glaze(baseColor,.53),.44)
+wall=mat("Bite",glaze(waferColor,1.25),gloss,0,.19)
+lid=mat("Lustre",glaze(topColor,1.62),gloss-.045,0,.14)
+line=mat("Emboss",glaze(topColor,.88),gloss)
+facet=mat("Face",glaze(topColor,1.22),gloss+.055,0,.16)
+truffle=mat("Praline",glaze(topColor,1.08),gloss)
+filling=mat("Filling",creamColor,.31,0,.18)
+vanilla=mat("Vanilla",(.88,.69,.47),.37)
+chips=[mat("Candy",v,.325) for v in ((.66,.025,.03),(.006,.32,.52),(.79,.46,.035),(.07,.5,.29))]
+
+
+def creme_de_menthe(surface, lower, upper, face):
+    # Section the same pour through the bevels, side pieces and mouse body.
+    # Dark buttons form the top layer over an exposed mint bed. A narrow
+    # chocolate rim separates that bed from the filling on the cut edge.
+    nodes=surface.node_tree.nodes
+    link=surface.node_tree.links.new
+    axis=nodes.new("ShaderNodeSeparateXYZ")
+    link(nodes.new("ShaderNodeTexCoord").outputs["Object"],axis.inputs[0])
+    cocoa=(.054,.022,.016,1)
+    color=nodes.new("ShaderNodeRGB").outputs[0]
+    color.default_value=cocoa
+    for z,tint in ((lower,(.27,.65,.365,1)),(upper,cocoa),(face,(.155,.445,.246,1))):
+        above=nodes.new("ShaderNodeMath")
+        above.operation="GREATER_THAN"
+        link(axis.outputs["Z"],above.inputs[0])
+        above.inputs[1].default_value=z
+        layer=nodes.new("ShaderNodeMixRGB")
+        link(above.outputs[0],layer.inputs[0])
+        link(color,layer.inputs[1])
+        layer.inputs[2].default_value=tint
+        color=layer.outputs[0]
+    link(color,nodes["Principled BSDF"].inputs["Base Color"])
+
+
+def cookies_and_cream(surface):
+    # Slice a single volume of crushed biscuits through the cream. Object
+    # coordinates keep the chips in place on the bevels and breakaway pieces.
+    nodes=surface.node_tree.nodes
+    link=surface.node_tree.links.new
+    xyz=nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    scale=nodes.new("ShaderNodeVectorMath")
+    scale.operation="MULTIPLY"
+    # The shallow camera foreshortens pieces on the front wall.
+    scale.inputs[1].default_value=(1,1,.62)
+    link(xyz,scale.inputs[0])
+    def noise(frequency):
+        n=nodes.new("ShaderNodeTexNoise")
+        n.inputs["Scale"].default_value=frequency
+        n.inputs["Detail"].default_value=2
+        link(scale.outputs[0],n.inputs["Vector"])
+        return n.outputs
+    warp=nodes.new("ShaderNodeVectorMath")
+    warp.operation="MULTIPLY_ADD"
+    link(noise(5)["Color"],warp.inputs[0])
+    warp.inputs[1].default_value=(.26,.20,.24)
+    link(scale.outputs[0],warp.inputs[2])
+    chunks=nodes.new("ShaderNodeTexVoronoi")
+    chunks.inputs["Scale"].default_value=2.03
+    link(warp.outputs[0],chunks.inputs["Vector"])
+    # Scattered crumbs around the broken pieces. The soft cocoa halo
+    # makes deeper pieces show through the white chocolate.
+    crumbs=nodes.new("ShaderNodeMath")
+    crumbs.operation="MULTIPLY"
+    link(noise(8)["Fac"],crumbs.inputs[0])
+    crumbs.inputs[1].default_value=1.105
+    blend=nodes.new("ShaderNodeMath")
+    blend.operation="MINIMUM"
+    link(chunks.outputs["Distance"],blend.inputs[0])
+    link(crumbs.outputs[0],blend.inputs[1])
+    tint=nodes.new("ShaderNodeValToRGB")
+    stops=tint.color_ramp.elements
+    stops[0].position=.128
+    stops[0].color=(.012,.005,.004,1)
+    stops[1].position=.43
+    stops[1].color=(.59,.51,.425,1)
+    stops.new(.25).color=(.028,.012,.008,1)
+    stops.new(.294).color=(.113,.074,.063,1)
+    stops.new(.36).color=(.396,.326,.281,1)
+    link(blend.outputs[0],tint.inputs[0])
+    link(tint.outputs[0],nodes["Principled BSDF"].inputs["Base Color"])
+
+
+def graham_cracker(surface):
+    # Work in key pitches so the grain and docking holes keep their size
+    # across the different tablet molds, torn edges and curved mouse body.
+    nodes=surface.node_tree.nodes
+    link=surface.node_tree.links.new
+    bs=nodes["Principled BSDF"]
+    bs.inputs["Coat Weight"].default_value=0
+    bs.inputs["Roughness"].default_value=.73
+    xyz=nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    def grain(scale):
+        noise=nodes.new("ShaderNodeTexNoise")
+        noise.inputs["Scale"].default_value=scale
+        noise.inputs["Detail"].default_value=2
+        link(xyz,noise.inputs["Vector"])
+        return noise.outputs["Fac"]
+    def mix(fraction,a,b):
+        m=nodes.new("ShaderNodeMixRGB")
+        link(fraction,m.inputs[0])
+        for i,v in enumerate((a,b),1):
+            if isinstance(v,tuple):m.inputs[i].default_value=(*v,1)
+            else:link(v,m.inputs[i])
+        return m.outputs[0]
+    def ramp(source,points):
+        curve=nodes.new("ShaderNodeValToRGB")
+        stops=curve.color_ramp.elements
+        stops.remove(stops[1])
+        for i,(pos,rgb) in enumerate(points):
+            stop=stops.new(pos) if i else stops[0]
+            stop.position=pos
+            stop.color=(*rgb,1)
+        link(source,curve.inputs[0])
+        return curve.outputs[0]
+    def math_node(op,a,b):
+        node=nodes.new("ShaderNodeMath")
+        node.operation=op
+        link(a,node.inputs[0])
+        if isinstance(b,float):node.inputs[1].default_value=b
+        else:link(b,node.inputs[1])
+        return node.outputs[0]
+    def grey(value):
+        return (value,)*3
+    crumb=grain(14)
+    crust=ramp(crumb,[(.29,(.125,.048,.008)),(.44,(.365,.181,.026)),
+                      (.56,(.585,.319,.073)),(.72,(.83,.532,.224))])
+    toast=grain(2.25)
+    # Score long fingers across the biscuit and a central break across
+    # them. Carry each crease down the front and side faces so it
+    # stays readable even where the keys hide nearly all of the top surface.
+    axis=nodes.new("ShaderNodeSeparateXYZ")
+    link(xyz,axis.inputs[0])
+    x,y,z=axis.outputs
+    dx=math_node("PINGPONG",x,.75)
+    dy=math_node("PINGPONG",y,2.25)
+    crease=math_node("MINIMUM",dx,dy)
+    def perforations(across,along):
+        segment=math_node("PINGPONG",math_node("ADD",along,z),1/6)
+        return math_node("MAXIMUM",across,math_node("MULTIPLY",segment,.39))
+    slits=math_node("MINIMUM",perforations(dx,y),perforations(dy,x))
+    score=ramp(crease,[(.012,grey(.46)),(.036,grey(.56)),(.055,grey(.90)),(.084,grey(.69))])
+    cuts=ramp(slits,[(.024,grey(.025)),(.04,grey(1))])
+    # Two larger holes flank each finger, with a smaller hole between
+    # rows. The light lip surrounds a dark, pressed-in crumb.
+    def pin(x,y):
+        return math_node("ADD",math_node("MULTIPLY",x,x),math_node("MULTIPLY",y,y))
+    row=math_node("PINGPONG",y,.34)
+    large=pin(math_node("SUBTRACT",dx,.375),math_node("SUBTRACT",row,.34))
+    small=pin(math_node("SUBTRACT",dx,.75),row)
+    distance=math_node("MINIMUM",large,math_node("MULTIPLY",small,2.4))
+    relief=ramp(distance,[(.001,grey(.035)),(.003,grey(.35)),(.005,grey(.92)),(.009,grey(.69))])
+    normal=nodes.new("ShaderNodeSeparateXYZ")
+    link(nodes.new("ShaderNodeNewGeometry").outputs["Normal"],normal.inputs[0])
+    top=ramp(normal.outputs["Z"],[(.63,(0,)*3),(.9,(1,)*3)])
+    holes=mix(top,grey(.69),relief)
+    height=mix(ramp(crease,[(.045,grey(0)),(.09,grey(1))]),score,holes)
+    height=math_node("MINIMUM",height,cuts)
+    biscuit=mix(height,(.046,.012,.002),mix(toast,(.515,.255,.045),crust))
+    link(biscuit,bs.inputs["Base Color"])
+    bump=nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value=.74
+    bump.inputs["Distance"].default_value=.055
+    link(mix(math_node("MULTIPLY",crumb,.59),height,crumb),bump.inputs["Height"])
+    link(bump.outputs["Normal"],bs.inputs["Normal"])
+
+
+def peppermint_bark(surface,depth,ribbon):
+    # A single material across the whole casting keeps the confection in
+    # register on bevels, torn stock, the keypad and the mouse's curved back.
+    nodes=surface.node_tree.nodes
+    link=surface.node_tree.links.new
+    xyz=nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    axis=nodes.new("ShaderNodeSeparateXYZ")
+    link(xyz,axis.inputs[0])
+    def above(z):
+        test=nodes.new("ShaderNodeMath")
+        test.operation="GREATER_THAN"
+        link(axis.outputs["Z"],test.inputs[0])
+        test.inputs[1].default_value=z
+        return test.outputs[0]
+    fruit=(.68,.004,.024,1)
+    coating=(.665,.47,.402,1)
+    layers=nodes.new("ShaderNodeMixRGB")
+    link(above(depth),layers.inputs[0])
+    layers.inputs[1].default_value=(.042,.013,.017,1)
+    layers.inputs[2].default_value=fruit
+    # Broken sugar flecks, embedded in the upper pour only.
+    flecks=nodes.new("ShaderNodeTexVoronoi")
+    flecks.distance="MANHATTAN"
+    flecks.inputs["Scale"].default_value=2.45
+    warp=nodes.new("ShaderNodeTexNoise")
+    warp.inputs["Scale"].default_value=2.9
+    warp.inputs["Detail"].default_value=1
+    link(xyz,warp.inputs["Vector"])
+    irregular=nodes.new("ShaderNodeVectorMath")
+    irregular.operation="MULTIPLY_ADD"
+    link(warp.outputs["Color"],irregular.inputs[0])
+    irregular.inputs[1].default_value=(.24,.19,.09)
+    link(xyz,irregular.inputs[2])
+    link(irregular.outputs[0],flecks.inputs["Vector"])
+    candy=nodes.new("ShaderNodeValToRGB")
+    ramp=candy.color_ramp
+    ramp.elements[0].position=.156
+    ramp.elements[0].color=fruit
+    ramp.elements[1].position=.30
+    ramp.elements[1].color=coating
+    ramp.elements.new(.205).color=(.96,.763,.674,1)
+    link(flecks.outputs["Distance"],candy.inputs[0])
+    bark=nodes.new("ShaderNodeMixRGB")
+    link(above(depth+ribbon),bark.inputs[0])
+    link(layers.outputs[0],bark.inputs[1])
+    link(candy.outputs[0],bark.inputs[2])
+    link(bark.outputs[0],nodes["Principled BSDF"].inputs["Base Color"])
+
+
+def pour_bands(surface,upper,lower):
+    nodes=surface.node_tree.nodes
+    link=surface.node_tree.links.new
+    axis=nodes.new("ShaderNodeSeparateXYZ")
+    link(nodes.new("ShaderNodeTexCoord").outputs["Object"],axis.inputs[0])
+    coord=nodes.new("ShaderNodeMapRange")
+    coord.inputs["From Min"].default_value=-5
+    coord.inputs["From Max"].default_value=5
+    link(axis.outputs["Y"],coord.inputs["Value"])
+    tint=nodes.new("ShaderNodeValToRGB")
+    tint.color_ramp.interpolation="CONSTANT"
+    stops=tint.color_ramp.elements
+    stops[0].color=(*glaze(baseColor,1.31),1)
+    stops[1].position=.5+upper/10
+    stops[1].color=(*glaze(strawberry,.76),1)
+    stops.new(.5+lower/10).color=(*glaze(vanillaColor,.77),1)
+    link(coord.outputs[0],tint.inputs[0])
+    link(tint.outputs[0],nodes["Principled BSDF"].inputs["Base Color"])
+
+
+def ice_cream(name,color):
+    return [mat(name+" "+label,glaze(color,m),rough,0,.16)
+            for label,m,rough in (("base",.52,.44),("slope",.75,.37),("lip",1.10,.31),
+                                  ("stamp",.71,.365),("face",1,.37))]
+
+strawberry=(.69,.235,.307)
+vanillaColor=(.83,.658,.442)
+if recipe=="Neapolitan":
+    pours={"Strawberry":ice_cream("Strawberry",strawberry),"Vanilla":ice_cream("Vanilla",vanillaColor)}
+
+
+def flavored_cap(x,y,w,h,name,cut,scale,standard,band):
+    materials=[groove,wall,lid,line,facet,filling]
+    if recipe=="Neapolitan":
+        if band is None:
+            row=round(y-offY-.15)
+            band="Strawberry" if row==0 else "Vanilla" if row in (1,2) else "Cocoa"
+        materials=pours.get(band,materials)
+    def ring_path(d):
+        if cut or recipe in ("Caramel","DarkChocolate"):
+            return standard(d)
+        q=d*scale
+        bounds=(x+w*q,y+h*q,w*(1-2*q),h*(1-2*q))
+        if recipe=="ChocolateCherry":return dieset["cherry_heart"](*bounds)
+        if recipe=="ChocolateOrange":return dieset["orange_segment"](*bounds)
+        if recipe=="WhiteChocolate":return dieset["ivory_outline"](*bounds)
+        if recipe=="PeanutButter":return dieset["cup_outline"](*bounds,.63,.072*max(0,1-q/.14))
+        if recipe=="MintChocolate":return dieset["cup_outline"](*bounds,.63,0)
+        return dieset["layered_outline"](x,y,w,h,q)
+    # A wafer, its filling, a glossy shoulder and a second small step into the stamp.
+    strata=[(.007,-.02,0),(.002,.06,1),(.012,.101,1),(.025,.148,1),(.04,.177,5),
+            (.056,.216,5),(.061,.229,1),(.078,.266,1),(.097,.296,2),(.111,.308,2),
+            (.129,.318,2),(.135,.312,3),(.144,.308,3),(.153,.314,4),(.17,.317,4)]
+    if recipe in ('Caramel','DarkChocolate','Neapolitan'): strata=[(d,z,i if i!=5 else 1) for d,z,i in strata]
+    if recipe=="Brownie":strata=[(d,z,5 if .077<d<.109 else 1 if i==5 else i) for d,z,i in strata]
+    loft("Confection "+name,[(ring_path(d),z*scale,i) for d,z,i in strata],materials)
+    # Garnishes stay in the outer gutter, out of the icon and numeral fields.
+    if not cut and recipe in ("BirthdayCake","CookiesCream","PeppermintBark","Pretzel","Macadamia","Coconut"):
+        import random
+        rng=random.Random(int(10000*x+300*y))
+        for i in range(5 if recipe!="CookiesCream" else 3):
+            t=.23+i*.125+rng.random()*.07
+            s=.156+rng.random()*.045
+            if i%2:s=1-s
+            if recipe in ("Macadamia","Coconut") and i>2:continue
+            a=rng.random()*pi
+            r=.021+rng.random()*.009
+            chip=(chips[i%4] if recipe=="BirthdayCake" else chips[0] if recipe=="PeppermintBark" else
+                  filling if recipe=="CookiesCream" else wall if recipe=="Macadamia" else vanilla)
+            ball("Garnish",pt(x+w*t,y+h*s,.318*scale),(r,r*.54,.007),chip,a)
+

@@ -28,7 +28,7 @@ assert(not view(side) and not E.widgetMove:IsEnabled() and not E.widgetLayers[1]
 click(E.widgetLayers[2]); click(E.widgetLayers[3])
 assert(side.home==2 and E.widgetMove:IsEnabled() and g.owners[2]==side.id and g.owners[3]==side.id)
 assert(E.widgetRows[1].summary:GetText()=="Base, Alt + 4 more")
-assert(E.widgetLayers[2].check.tex=="Interface\\Buttons\\UI-CheckBox-Check")
+assert(E.widgetLayers[2].check.tex==H.ui.media.."StudioTick.blp")
 for n=1,8 do
     mods(n)
     local sideActive=n==2 or n==3
@@ -49,9 +49,9 @@ assert(H.record("F")[2].id==812 and H.record("F")[1].id==811)
 click(E.widgetHome); click(E.menuRows[2])
 assert(view(side).displayLayer==3 and side.home==3)
 H.selectLayerTheme(3,"ruby")
-assert(view(side).shell.tex==H.ui.media.."RubyTypingKeysLeft")
+assert(view(side).shell.tex==H.ui.media.."RubyJacket.blp")
 local widgetID=side.id
-H.saveViewPosition(view(side),360,270); H.setViewScale(side,1.25)
+H.setViewScale(side,1.25); H.saveViewPosition(view(side),360,270)
 click(E.widgetAdd); local third=g.widgets[3]
 click(E.widgetLayers[3])
 assert(side.home==2 and g.owners[3]==third.id and view(side).displayLayer==2)

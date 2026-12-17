@@ -1,5 +1,5 @@
 local _,H=...
-local activeView,activeLayer,thumbView
+local tracked,activeLayer={}
 local observer=CreateFrame("Frame",nil,UIParent)
 observer:Hide()
 
@@ -57,7 +57,7 @@ local function releaseMouse(surface,button)
     if clicked[button]~=surface then return end
     clicked[button]=nil
     refreshPress(surface.pressTile)
-    observer:SetShown(activeView~=nil or next(clicked)~=nil)
+    observer:SetShown(next(tracked)~=nil or next(clicked)~=nil)
 end
 
 local function pressMouse(surface,button)
@@ -92,7 +92,7 @@ local function sampleView(view,typing,now)
         local down=not typing and (now<tile.wheelUntil or isDown(tile.pressInput)) or false
         if not typing and tile.pressInput==nil and tile.key.pair then
             local pair=tile.key.pair
-            down=down or (isDown(H.live.inputs[pair[1]]) and isDown(H.live.inputs[pair[2]]))
+            down=down or (isDown((view.deviceLive or H.live).inputs[pair[1]]) and isDown((view.deviceLive or H.live).inputs[pair[2]]))
         end
         showInput(tile,down)
     end
@@ -103,10 +103,9 @@ local function sample()
     for button,surface in pairs(clicked) do
         if not IsMouseButtonDown(button) or not surface:IsVisible() then releaseMouse(surface,button) end
     end
-    if not activeView then return end
+    if not next(tracked) then return end
     local typing,now=GetCurrentKeyBoardFocus(),GetTime()
-    sampleView(activeView,typing,now)
-    if thumbView then sampleView(thumbView,typing,now) end
+    for v in pairs(tracked) do sampleView(v,typing,now) end
 end
 
 local elapsed=0
@@ -118,38 +117,26 @@ observer:SetScript("OnUpdate",function(_,dt)
     end
 end)
 
-function H.trackPressedView(view,layer,thumb)
-    if thumbView~=thumb then
-        if thumbView then
-            for _,tile in ipairs(thumbView.tiles) do tile.wheelUntil=0; showInput(tile,false) end
-        end
-        thumbView=thumb
-    end
-    if activeView~=view or activeLayer~=layer then
-        if activeView then
-            for _,tile in ipairs(activeView.tiles) do
+-- The selection in Settings can be disabled. Watch all active surfaces
+-- equally, and keep a held press intact through unrelated HUD refreshes.
+function H.trackPressedViews(views,layer)
+    for v,previous in pairs(tracked) do
+        if views[v]~=previous then
+            for _,tile in ipairs(v.tiles) do
                 tile.wheelUntil=0
                 showInput(tile,false)
             end
         end
-        activeView,activeLayer=view,layer
-        observer:SetShown(view~=nil or next(clicked)~=nil)
     end
-    if view then sample() end
+    tracked,activeLayer=views,layer
+    observer:SetShown(next(tracked)~=nil or next(clicked)~=nil)
+    if next(tracked) then sample() end
 end
 
 -- Scrolling has no held state. Pulse the exact wheel cell when WoW
 -- dispatches its existing ChocolateBars binding.
-function H.flashWheelKey(id,layer)
-    if not activeView or layer~=activeLayer or GetCurrentKeyBoardFocus() then return end
-    local key=H.live.layout.byID[id]
-    local view=key and key.fixedThumb and thumbView or activeView
-    for i=1,#(view.layout or H.live.layout).keys do
-        local tile=view.tiles[i]
-        if tile.key.id==id then
-            tile.wheelUntil=GetTime()+.12
-            showInput(tile,true)
-            return
-        end
-    end
+function H.flashWheelKey(id,layer,device)
+    if not next(tracked) or layer~=activeLayer or GetCurrentKeyBoardFocus() then return end
+    local tile=H.hudAnchor(id,layer,device)
+    if tile and tile.key then tile.wheelUntil=GetTime()+.12; showInput(tile,true) end
 end

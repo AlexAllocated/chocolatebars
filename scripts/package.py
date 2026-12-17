@@ -9,6 +9,12 @@ version = next(line.split(": ", 1)[1] for line in lines if line.startswith("## V
 # The sampler BLPs include their playable keys and thumb cup. Keep the intermediate
 # Blender keypad renders out of the installable ZIP.
 def runtime_tga(path):
+    # Only peppermint needs the separate stripe phases of the old stocks.
+    # Other wraps take their paper and molded side cuffs from one jacket.
+    if "PeelStock" in path.stem and not path.stem.startswith("PeppermintBark"):
+        return False
+    if path.stem.startswith("Unwrap") and path.stem.endswith("Mask"):
+        return False
     return "Tartarus" not in path.stem and not path.stem.endswith(("PadKey", "PadKeyDown", "Roller", "RollerDown"))
 
 files = [toc, *(root / line for line in lines if line and not line.startswith("#")),

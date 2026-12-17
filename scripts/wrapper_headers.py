@@ -65,7 +65,7 @@ def header_cycles(u,count):
     return 8*min(u,5)/5+11*max(0,u-5)/(count-5)
 
 
-def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff_starts=None, stagger=0, sealed=False, flat=None):
+def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff_starts=None, stagger=0, sealed=False, flat=None, metal=None, open_cuff=False):
     pitch_x, pitch_y = PEPPERMINT_FREQUENCY
     # Take the whole number row including its molded gutter. The new row has
     # no legends. Only its bottom bevels peek out from under the silver lining.
@@ -108,7 +108,11 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff
         blend = min(1,min(abs(u-edge) for edge in ends)/.18)
         edge = round(H*(.73+blend*tear+(1-blend)*(.045+knots[0])+.26*cuff))
         foil = round(H*(.033 + .027*(1+sin(2*pi*phase*15))/2))
-        if x<LEFT:
+        if x<LEFT and open_cuff and not sealed:
+            # Leave the underside clear over the cast shoulder. The foil
+            # meets the vertical side cut without a rectangular backing.
+            edge=round(H*(.73+.045+knots[0]+.27*cuff+.013*sin(27*cuff)))
+        elif x<LEFT:
             draw.line((x,0,x,H-1),fill=shade(paper,.94))
             # The continuation is paper down to the colored end, behind the tear.
             edge=round(edge+(H-edge)*cuff)
@@ -129,7 +133,8 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff
                 # Alternating light and shadow planes keep the foil legible at HUD size.
                 glint=sin(x*.089+dy*.41)+.65*cos(x*.24-dy*.51)
                 value=round(202+24*glint) if dy<foil else 126
-                draw.point((x,edge+dy),fill=(max(0,value-8),value,min(255,value+5),255))
+                tone=tuple(round(c*value/255) for c in metal) if metal else (max(0,value-8),value,min(255,value+5))
+                draw.point((x,edge+dy),fill=(*tone,255))
         if pattern:
             column=strip.crop((x,0,x+1,H))
             if x<LEFT:
@@ -146,11 +151,13 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff
                     inner=outer-pitch_x*(seam+stagger)
                     shift=(pitch_x*seam+header_cycles(start,count)-inner+.5)%1-.5
                     right_phase=outer-pitch_x*right_x+frac*shift
-                    right=pattern(column.copy(),right_phase,edge,foil,True,paper)
+                    right=pattern(column.copy(),right_phase,edge,foil,not open_cuff,paper)
                     right_cuffs[device].paste(right,(LEFT-1-x,0))
             else:
                 phase=pitch_x*seam+header_cycles(u,count)
-            strip.paste(pattern(column,phase,edge,foil,x<LEFT,paper),(x,0))
+            # On open cuffs the area past the foil is transparent. Printing
+            # a stripe there would turn zero-alpha black into an opaque wedge.
+            strip.paste(pattern(column,phase,edge,foil,x<LEFT and not open_cuff,paper),(x,0))
         # Only the terminal cells of a five- or twelve-key run sample this
         # version. Copy the existing foil lip onto the rising paper edge.
         distance = min(u, abs(5-u), abs(count-u))

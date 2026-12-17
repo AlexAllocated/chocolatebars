@@ -218,6 +218,7 @@ do
     -- Decorative end pieces extend outside the control grid. Snaps meet at its fixed pitch.
     H.samplerCuff=.98
     H.samplerInset={.14,.11}
+    H.samplerLeftJoin=.215 -- Inside the free bevel, before the first playable cap.
     -- Depth of the colored sleeve, measured inward from its outer edge.
     -- The final decorative square is under the broad fold. Keep the foil
     -- inside even the thumb bar's .075-unit gutter at its deepest point.
