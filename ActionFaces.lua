@@ -6,6 +6,7 @@ H.actionFaces={
     DarkChocolate={texture="ActionFaceChocolate", span=0.61000, x=0, y=0, glyphScale=1.00000, glyphY=0.00000},
     WhiteChocolate={texture="ActionFaceWhiteChocolate", span=0.72000, x=0, y=0, glyphScale=0.98438, glyphY=-0.02344},
     PeanutButter={texture="ActionFacePeanutButter", span=0.71000, x=0, y=0, glyphScale=0.98438, glyphY=0.00781},
+    PeanutCups={texture="ActionFacePeanutCups", span=0.71000, x=0, y=0, glyphScale=0.85938, glyphY=0.00781},
     CookiesCream={texture="ActionFaceCookiesCream", span=0.78000, x=0, y=0, glyphScale=1.00000, glyphY=0.00000},
     MintChocolate={texture="ActionFaceMintChocolate", span=0.68600, x=-0.08949, y=0.08949, glyphScale=1.00000, glyphY=0.00000},
     ChocolateOrange={texture="ActionFaceChocolateOrange", span=0.66248, x=0, y=0, glyphScale=0.84375, glyphY=0.06250},

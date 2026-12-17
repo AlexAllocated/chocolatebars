@@ -24,7 +24,8 @@ for i, (x,y,kw,kh) in enumerate(wheel):
 def texture(path, size, alpha=(0,255)):
     with Image.open(path) as src:
         assert src.format == "BLP" and src.size == size, path
-        assert src.getchannel("A").getextrema() == alpha, path
+        if alpha is not None:
+            assert src.getchannel("A").getextrema() == alpha, path
         return src.convert("RGBA")
 
 
@@ -61,9 +62,13 @@ for flavor, bare in flavors.items():
         assert min(thumb.getpixel((126,offset+12))[:3])>12
         # Sample below the engraved diamonds on the Pro's side extension.
         face=thumb.getpixel((129,offset+232))
-        # The thinner graham face continues through row 246. Sample its
-        # actual lower wall where it meets the foil roll.
-        wall=thumb.getpixel((129,offset+(252 if flavor=="Smores" else 246)))
+        # Thin bases continue through row 246. The carton has a printed
+        # fold before its cut edge, the cracker has a deeper lower wall.
+        wall_y={"Smores":252,"PeanutCups":254}.get(flavor,246)
+        wall=thumb.getpixel((129,offset+wall_y))
+        if flavor=="PeanutCups":
+            fold=[thumb.getpixel((129,offset+i)) for i in range(246,251)]
+            assert any(r>g+80 and g>b+30 and a==255 for r,g,b,a in fold),(flavor,offset,"missing orange fold")
         assert sum(face[:3])>sum(wall[:3])>30,(flavor,offset,"missing thumb wall")
     # Sample the playable mold and its continuation at the join. A gutter
     # between rows must have the same color on both sides (up to BC3 error).
@@ -121,7 +126,13 @@ for flavor in flavors:
     body = texture(media / (stem+".blp"),(1024,512))
     down = texture(media / (stem+"Down.blp"),(1024,512))
     backing = texture(media / (stem+"Backing.blp"),(512,256))
-    texture(media / (stem+"Ends.blp"),(256,512))
+    # The card tray has a softer cut than molded chocolate. Only the
+    # antialiased outer edges may let the background show through.
+    ends = texture(media / (stem+"Ends.blp"),(256,512),alpha=None).getchannel("A")
+    assert ends.crop((0,4,256,508)).getextrema()==(255,255), (flavor,"sleeve gap")
+    for row in (0,511):
+        lo,hi=ends.crop((0,row,256,row+1)).getextrema()
+        assert lo<128 and hi==255, (flavor,row,"sleeve cut")
     for key,(x,y,kw,kh) in keys.items():
         box = (round(x*1024/w),round(y*512/h),round((x+kw)*1024/w),round((y+kh)*512/h))
         a,b=body.crop(box),down.crop(box)

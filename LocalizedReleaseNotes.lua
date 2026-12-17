@@ -910,4 +910,127 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.9.0"] = {
+["enUS"] = {
+["version"] = "1.9.0",
+["welcome"] = "Put your keyboard, Tartarus and mouse on screen together. Each device remembers its own bars and positions.",
+["sections"] = {{
+["title"] = "Playing with multiple devices",
+["items"] = {"Open **Devices** and choose **Add device** to put a mouse or keypad beside your keyboard.", "Pick one of eight mouse layouts, including Naga and Basilisk. Give your side buttons distinct inputs in your mouse software so they can cast different spells from the keyboard.", "Your mouse and Tartarus thumb bar can each keep the same actions across layers or switch with Shift, Ctrl and Alt."},
+}, {
+["title"] = "Chocolate and wrappers",
+["items"] = {"Choose a flavor and wrapper for all devices. Override either setting for a device, a bar or a single layer.", "Unwrap a 3D chocolate bar or open a box to reveal your chocolate mouse. Try **Peanut Butter Cups**, our 25th flavor, alongside **Peanut Butter Chocolate**."},
+}},
+},
+["deDE"] = {
+["version"] = "1.9.0",
+["welcome"] = "Zeige Tastatur, Tartarus und Maus gleichzeitig an. Jedes Gerät merkt sich seine Leisten und deren Positionen.",
+["sections"] = {{
+["title"] = "Mit mehreren Geräten spielen",
+["items"] = {"Wähle unter **Geräte** die Option **Gerät hinzufügen**, um neben deiner Tastatur eine Maus oder ein Keypad anzuzeigen.", "Es gibt acht Mauslayouts, darunter Naga und Basilisk. Weise den Seitentasten in der Maussoftware eigene Eingaben zu, damit du damit andere Zauber wirken kannst als mit der Tastatur.", "Für die Maus und die Daumenleiste des Tartarus kannst du getrennt festlegen, ob die Aktionen gleich bleiben oder mit Umschalt, Strg und Alt wechseln."},
+}, {
+["title"] = "Schokolade und Verpackung",
+["items"] = {"Wähle eine Sorte und eine Verpackung für alle Geräte. Beides lässt sich einzeln für ein Gerät, eine Leiste oder eine Ebene ändern.", "Packe eine Tafel Schokolade in 3D aus oder öffne die Schachtel mit deiner Schokoladenmaus. Neben **Erdnussbutter-Schokolade** gibt es jetzt auch unsere 25. Sorte **Erdnussbutter-Cups**."},
+}},
+},
+["frFR"] = {
+["version"] = "1.9.0",
+["welcome"] = "Affichez votre clavier, votre Tartarus et votre souris en même temps. Chaque appareil conserve ses barres et leur position.",
+["sections"] = {{
+["title"] = "Jouer avec plusieurs appareils",
+["items"] = {"Dans **Appareils**, choisissez **Ajouter un appareil** pour afficher une souris ou un pavé de jeu à côté de votre clavier.", "Choisissez parmi huit configurations de souris, dont la Naga et la Basilisk. Dans le logiciel de votre souris, attribuez aux boutons latéraux des touches distinctes de celles du clavier pour lancer des sorts différents.", "Pour la souris et la barre de pouce du Tartarus, choisissez séparément si les actions restent les mêmes ou changent avec Maj, Ctrl et Alt."},
+}, {
+["title"] = "Chocolat et emballages",
+["items"] = {"Choisissez une saveur et un emballage pour tous vos appareils. Vous pouvez modifier chacun de ces réglages par appareil, par barre ou par couche.", "Déballez une tablette en 3D ou ouvrez le coffret de votre souris en chocolat. Aux côtés du **Chocolat au beurre de cacahuète**, découvrez notre 25e saveur, les **Coupelles au beurre de cacahuète**."},
+}},
+},
+["esES"] = {
+["version"] = "1.9.0",
+["welcome"] = "Muestra el teclado, el Tartarus y el ratón a la vez. Cada dispositivo conserva sus barras y sus posiciones.",
+["sections"] = {{
+["title"] = "Jugar con varios dispositivos",
+["items"] = {"En **Dispositivos**, elige **Añadir dispositivo** para colocar un ratón o un teclado auxiliar junto al teclado.", "Elige entre ocho diseños de ratón, incluidos Naga y Basilisk. En el programa del ratón, asigna a los botones laterales teclas distintas de las que usas en el teclado para lanzar otros hechizos.", "Tanto para el ratón como para la barra del pulgar del Tartarus, puedes elegir por separado si las acciones se mantienen o cambian con Mayús, Ctrl y Alt."},
+}, {
+["title"] = "Chocolate y envoltorios",
+["items"] = {"Elige un sabor y un envoltorio para todos los dispositivos. Puedes cambiar cada ajuste por dispositivo, barra o capa.", "Desenvuelve una tableta en 3D o abre la caja de tu ratón de chocolate. Junto al **Chocolate con crema de cacahuete**, prueba nuestro sabor número 25, **Tartaletas de crema de cacahuete**."},
+}},
+},
+["esMX"] = {
+["version"] = "1.9.0",
+["welcome"] = "Muestra el teclado, el Tartarus y el mouse al mismo tiempo. Cada dispositivo conserva sus barras y sus posiciones.",
+["sections"] = {{
+["title"] = "Juega con varios dispositivos",
+["items"] = {"En **Dispositivos**, elige **Agregar dispositivo** para colocar un mouse o un teclado auxiliar junto a tu teclado.", "Elige entre ocho diseños de mouse, incluidos Naga y Basilisk. En el software del mouse, asigna a los botones laterales teclas distintas de las que usas en el teclado para lanzar otros hechizos.", "Para el mouse y la barra del pulgar del Tartarus, puedes elegir por separado si las acciones se mantienen o cambian con Mayús, Ctrl y Alt."},
+}, {
+["title"] = "Chocolate y envolturas",
+["items"] = {"Elige un sabor y una envoltura para todos los dispositivos. Puedes cambiar cada ajuste por dispositivo, barra o capa.", "Desenvuelve una barra en 3D o abre la caja de tu mouse de chocolate. Además del **Chocolate con crema de cacahuate**, prueba nuestro sabor número 25, **Copitas de crema de cacahuate**."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.9.0",
+["welcome"] = "Exiba o teclado, o Tartarus e o mouse ao mesmo tempo. Cada dispositivo guarda suas próprias barras e posições.",
+["sections"] = {{
+["title"] = "Jogue com vários dispositivos",
+["items"] = {"Em **Dispositivos**, escolha **Adicionar dispositivo** para colocar um mouse ou teclado auxiliar ao lado do teclado.", "Escolha entre oito layouts de mouse, incluindo Naga e Basilisk. No software do mouse, atribua aos botões laterais teclas diferentes das que você usa no teclado para lançar outros feitiços.", "Você pode definir separadamente se as ações do mouse e da barra do polegar do Tartarus ficam fixas ou mudam com Shift, Ctrl e Alt."},
+}, {
+["title"] = "Chocolate e embalagens",
+["items"] = {"Escolha um sabor e uma embalagem para todos os dispositivos. Você pode mudar cada opção por dispositivo, barra ou camada.", "Desembrulhe uma barra em 3D ou abra a caixa do seu mouse de chocolate. Além do **Chocolate com pasta de amendoim**, experimente nosso 25º sabor, **Copinhos de pasta de amendoim**."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.9.0",
+["welcome"] = "Выведите на экран клавиатуру, Tartarus и мышь одновременно. Для каждого устройства сохраняются свои панели и их расположение.",
+["sections"] = {{
+["title"] = "Игра с несколькими устройствами",
+["items"] = {"В разделе **Устройства** выберите **Добавить устройство**, чтобы разместить рядом с клавиатурой мышь или игровую мини-клавиатуру.", "Доступно восемь раскладок мыши, в том числе Naga и Basilisk. Чтобы использовать другие заклинания, назначьте боковым кнопкам в программе для мыши клавиши, которые вы не используете на клавиатуре.", "Для мыши и панели большого пальца Tartarus можно по отдельности выбрать, будут ли действия постоянными или будут меняться при нажатии Shift, Ctrl и Alt."},
+}, {
+["title"] = "Шоколад и обёртки",
+["items"] = {"Выберите вкус и обёртку для всех устройств. Оба параметра можно менять независимо для каждого устройства, панели или слоя.", "Разверните объёмную плитку или откройте коробку с шоколадной мышью. В дополнение к сорту **Шоколад с арахисовой пастой** появился 25-й вкус — **Корзиночки с арахисовой пастой**."},
+}},
+},
+["itIT"] = {
+["version"] = "1.9.0",
+["welcome"] = "Mostra la tastiera, il Tartarus e il mouse contemporaneamente. Ogni dispositivo conserva le proprie barre e le relative posizioni.",
+["sections"] = {{
+["title"] = "Giocare con più dispositivi",
+["items"] = {"In **Dispositivi**, scegli **Aggiungi dispositivo** per affiancare un mouse o un tastierino alla tastiera.", "Scegli tra otto configurazioni per il mouse, tra cui Naga e Basilisk. Nel software del mouse assegna ai pulsanti laterali tasti diversi da quelli che usi sulla tastiera per lanciare altri incantesimi.", "Per il mouse e la barra del pollice del Tartarus puoi decidere separatamente se mantenere le stesse azioni o cambiarle con Maiusc, Ctrl e Alt."},
+}, {
+["title"] = "Cioccolato e confezioni",
+["items"] = {"Scegli un gusto e un incarto per tutti i dispositivi. Puoi cambiare ciascuna opzione per un dispositivo, una barra o un livello.", "Scarta una tavoletta in 3D o apri la scatola del tuo topolino di cioccolato. Accanto al **Cioccolato al burro d’arachidi** trovi il nostro 25° gusto, **Cestini al burro d’arachidi**."},
+}},
+},
+["koKR"] = {
+["version"] = "1.9.0",
+["welcome"] = "키보드와 Tartarus, 마우스를 한 화면에 표시하세요. 장치마다 행동 단축바와 위치가 따로 저장됩니다.",
+["sections"] = {{
+["title"] = "여러 장치로 플레이하기",
+["items"] = {"**장치**에서 **장치 추가**를 선택하면 키보드 옆에 마우스나 키패드를 표시할 수 있습니다.", "Naga와 Basilisk를 비롯한 마우스 배치 8종 중 하나를 선택하세요. 마우스 소프트웨어에서 측면 버튼에 키보드에서 쓰지 않는 키를 지정하면 서로 다른 주문을 시전할 수 있습니다.", "마우스와 Tartarus 엄지손가락 바 각각에 대해 같은 행동을 유지할지, Shift, Ctrl, Alt에 따라 행동을 바꿀지 선택할 수 있습니다."},
+}, {
+["title"] = "초콜릿과 포장지",
+["items"] = {"모든 장치에 적용할 맛과 포장지를 선택하세요. 장치별, 바별, 레이어별로 두 설정을 각각 바꿀 수 있습니다.", "입체 초콜릿의 포장지를 벗기거나 상자를 열어 초콜릿 쥐를 만나 보세요. **땅콩버터 초콜릿**과 함께 25번째 맛인 **피넛버터 컵**도 즐겨 보세요."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.9.0",
+["welcome"] = "同时显示键盘、Tartarus 和鼠标。每台设备都会单独保存动作条及其位置。",
+["sections"] = {{
+["title"] = "使用多台设备",
+["items"] = {"在**设备**中选择**添加设备**，即可在键盘旁显示鼠标或单手键盘。", "提供 Naga 和 Basilisk 等八种鼠标布局。在鼠标软件中为侧键分配键盘上未使用的按键，就能施放不同的法术。", "鼠标和 Tartarus 拇指动作条可分别设置为始终使用同一组动作，或随 Shift、Ctrl 和 Alt 切换。"},
+}, {
+["title"] = "巧克力和包装",
+["items"] = {"为所有设备选择口味和包装，也可以为单个设备、动作条或层分别更改这两项设置。", "撕开立体巧克力的包装，或打开盒子看看你的巧克力小鼠。除了**花生酱巧克力**，还有第 25 种口味**花生酱巧克力杯**等你品尝。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.9.0",
+["welcome"] = "同時顯示鍵盤、Tartarus 和滑鼠。每個裝置都會分別儲存快捷列和位置。",
+["sections"] = {{
+["title"] = "使用多個裝置",
+["items"] = {"在**裝置**中選擇**新增裝置**，即可在鍵盤旁顯示滑鼠或單手鍵盤。", "提供 Naga 和 Basilisk 等八種滑鼠配置。在滑鼠軟體中為側鍵指定鍵盤上未使用的按鍵，就能施放不同的法術。", "滑鼠和 Tartarus 拇指快捷列可以分別設定為固定使用同一組動作，或隨 Shift、Ctrl 和 Alt 切換。"},
+}, {
+["title"] = "巧克力與包裝",
+["items"] = {"為所有裝置選擇口味和包裝，也可以為單一裝置、快捷列或圖層分別變更這兩項設定。", "撕開立體巧克力的包裝，或打開盒子看看你的巧克力小老鼠。除了**花生醬巧克力**，還有第 25 種口味**花生醬巧克力杯**等你品嚐。"},
+}},
+},
+},
 }

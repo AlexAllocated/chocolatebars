@@ -41,6 +41,7 @@ local function checkView(v,id,name,wrapped)
     local paper=wrapped and H.hasChocolateArtwork()
     assert(v.rollBody:IsShown()==paper)
     assert(v.leftStamp:IsShown()==(paper and v.wrappedLeft))
+    assert(v.rightStamp:IsShown()==(paper and v.wrappedRight))
     if paper then
         color(v.title.shadowColor,p.wrapperShadow)
     else

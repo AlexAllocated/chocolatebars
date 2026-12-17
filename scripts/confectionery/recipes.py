@@ -24,7 +24,7 @@ def glaze(rgb,gain):
 dieset=dies()
 baseColor,topColor,_,finish=dieset["recipes"][recipe]
 accents={"ChocolateOrange":(.93,.227,.016),"ChocolateCherry":(.74,.009,.028),
-         "MintChocolate":(.11,.58,.31),"WhiteChocolate":(.98,.788,.48),"PeanutButter":(.71,.356,.057)}
+         "MintChocolate":(.11,.58,.31),"WhiteChocolate":(.98,.788,.48),"PeanutButter":(.71,.356,.057),"PeanutCups":(.71,.356,.057)}
 waferColor,creamColor=dieset["layer_colors"].get(recipe,(baseColor,accents.get(recipe,topColor)))
 gloss=max(.285,min(.414,finish*.75))
 groove=mat("Tempered base",glaze(baseColor,1.31),gloss+.08,0,.17)
@@ -275,7 +275,93 @@ if recipe=="Neapolitan":
     pours={"Strawberry":ice_cream("Strawberry",strawberry),"Vanilla":ice_cream("Vanilla",vanillaColor)}
 
 
+if recipe=="PeanutCups":
+    # Matte stock, black glassine and satin milk chocolate have very different
+    # responses to the same strip lights. Share the die with the mouse mold.
+    def paper(name,color):
+        p=mat(name,color,.62,0,.36)
+        shader=p.node_tree.nodes['Principled BSDF'].inputs
+        shader['Coat Weight'].default_value=0
+        shader['Specular IOR Level'].default_value=.19
+        return p
+    groove=paper("Ivory folding carton",(.72,.55,.348))
+    crease=paper("Uncoated cut edge",(.405,.218,.092))
+    stripe=paper("Burnt orange ink",(.63,.109,.008))
+    brass=paper("Black glassine",(.004,.0026,.0021))
+    edgeLight=paper("Pleat edges",(.023,.014,.010))
+    wall=mat("Milk chocolate flutes",(.115,.031,.009),.36,0,.13)
+    lid=mat("Soft rolled lip",(.178,.050,.015),.32)
+    facet=mat("Set milk chocolate",(.065,.016,.005),.433,0,.09)
+    facet.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value=.24
+    truffle=facet
+
+
+def peanut_cup(x,y,w,h,cut,standard):
+    # Lay the pleats out by distance, so they also wrap around the two
+    # clipped keypad keys and the long thumb buttons without bunching up.
+    short=min(w,h)
+    folds=round(25*(w+h)/(2*short))
+    count=4*folds
+    if cut:
+        path=standard(.008)
+    else:
+        # A circle on square keys. Stretch only the middle on longer molds.
+        path=[]
+        for i in range(96):
+            a=(i+.5)*math.pi/48
+            c,s=math.cos(a),math.sin(a)
+            path.append((x+w/2+.49*(c*short+math.copysign(w-short,c)),
+                         y+h/2+.49*(s*short+math.copysign(h-short,s))))
+    lengths=[0]
+    for a,b_ in zip(path,path[1:]+path[:1]):
+        lengths.append(lengths[-1]+math.dist(a,b_))
+    j=0
+    points=[]
+    for i in range(count):
+        distance=lengths[-1]*i/count
+        while lengths[j+1]<distance:j+=1
+        t=(distance-lengths[j])/(lengths[j+1]-lengths[j])
+        u,v=path[j];u2,v2=path[(j+1)%len(path)]
+        points.append((u+t*(u2-u),v+t*(v2-v)))
+    normals=[]
+    for i,(u,v) in enumerate(points):
+        a,b_=points[i-1];c,d=points[(i+1)%count]
+        length=math.hypot(c-a,d-b_)
+        normals.append(((d-b_)/length,(a-c)/length))
+    levels=[]
+    pressed=globals().get("style") in ("pressed","push")
+    # Inset from the rim, pleat amplitude, elevation, material index.
+    # The black liner folds back inside itself, leaving a deep shadow
+    # between its paper edge and the fine ribs on the chocolate shoulder.
+    for inset,pleat,z,shade in [
+            (.090,.012,-.012,0),(.080,.021,.036,0),(.032,.026,.183,0),
+            (.022,.024,.228,0),(.023,.024,.243,1),(.033,.021,.241,1),
+            (.046,.016,.195,0),(.057,.011,.169,0),(.069,.012,.224,2),
+            (.065,.011,.267,2),(.070,.010,.294,2),(.077,.006,.315,3),
+            (.084,.003,.326,3),(.093,.001,.330,3),(.101,0,.328,2),
+            (.114,0,.318,4),(.127,0,.315,4),(.156,0,.315,4)]:
+        # Compress the cup inside its stationary liner on the downstroke.
+        # The pleated paper opens a little to reveal the peanut butter.
+        if pressed and shade>=2:
+            z-=.085
+            if shade==3:shade=5
+        contour=[]
+        for i,((u,v),(nx,ny)) in enumerate(zip(points,normals)):
+            depth=short*(inset+pleat*(1,0,-1,0)[i%4])
+            if cut:
+                # On a narrow clipped corner, intersecting normals would
+                # invert the top face. Taper the die about its center.
+                nx,ny=(u-x-w/2)*2/w,(v-y-h/2)*2/h
+            if pressed and shade>=2:
+                depth+=.030*short
+                v+=.068*short
+            contour.append((u-nx*depth,v-ny*depth))
+        levels.append((contour,z,shade))
+    return loft("Buttercup in pleated paper",levels,[brass,edgeLight,wall,lid,facet,filling])
+
+
 def flavored_cap(x,y,w,h,name,cut,scale,standard,band):
+    if recipe=='PeanutCups':return peanut_cup(x,y,w,h,cut,standard)
     materials=[groove,wall,lid,line,facet,filling]
     if recipe=="Neapolitan":
         if band is None:

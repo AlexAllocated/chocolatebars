@@ -138,6 +138,27 @@ def check_offcuts(device, layout, themes):
         for name, bare in themes.items():
             with Image.open(media/(bare+NAMES[device.lower()]+'.tga')) as im:
                 silhouette=im.getchannel('A')
+            if name=="PeanutCups":
+                # The paperboard stays whole as the staggered jacket lifts
+                # away. Check the shipped jacket at each key and at the
+                # free edge of the card, independently of the old mask.
+                column=0 if side=="Left" else {"Ansi":1,"Left":2,"Right":3}[device]
+                jacket_span=3.65 if column==3 else 2.75
+                start=width-jacket_span if column else 0
+                with Image.open(media/(name+"Jacket.blp")) as jacket:
+                    alpha=jacket.getchannel("A").crop((256*column,0,256*(column+1),256))
+                for y in sorted({k[1] for k in keys}):
+                    row=[k for k in keys if k[1]==y]
+                    x=max(k[0]+k[2] for k in row) if column else min(k[0] for k in row)
+                    for offset in (.20,.50,.80):
+                        iy=round((y+offset)*255/(height+.38))
+                        edge=alpha.crop((0,iy,256,iy+1)).point(lambda a:255 if a>=128 else 0).getbbox()
+                        cut=start+edge[0 if column else 2]*jacket_span/256
+                        assert abs(cut-x)<.085,(device,side,y,"cuff overlaps cup")
+                        sy=int((y+offset)/height*silhouette.height)
+                        card=silhouette.crop((0,sy,silhouette.width,sy+1)).point(lambda a:255 if a>=128 else 0).getbbox()
+                        assert card[0]*body/silhouette.width<cut<card[2]*body/silhouette.width
+                continue
             for y in sorted({k[1]+k[3]/2 for k in keys}):
                 iy=int(y/height*silhouette.height)
                 extent=silhouette.crop((0,iy,silhouette.width,iy+1)).point(lambda a: 255 if a>=128 else 0).getbbox()

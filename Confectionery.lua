@@ -33,6 +33,11 @@ local projections={
 local function projection(d)
     return projections[d.hardware=="SamplerV2Pro" and "tartarusV2Pro" or d.artID]
 end
+-- The folded card projects a little past the flat keyboard layout.
+-- The header, torn corner and foil all end at that projected edge.
+function H.paperboardEdges(layout)
+    return layout.seam-.05,layout.width+.04
+end
 -- Keep the same edge light down the entire stepped silhouette. A single
 -- feather across the key faces preserves the bevels and shadows from the cast.
 local function edgeLight(t,light)
@@ -76,9 +81,15 @@ local function project(v,p)
             a=seam+1
             slice(x0,y,a,floor,nil,nil,nil,nil,true)
         end
+        -- A tray's folded lip ends at the widest row. Use the same
+        -- endpoints on every segment so the light runs through the joins.
+        local margin=.45
+        if p.paperboard then
+            edge,finish,margin=d.width,H.layouts.ansi.width,.25
+        end
         if not right then
             b=edge-1
-            slice(b,y,edge+.45,floor,finish-1,finish+.45,nil,nil,true)
+            slice(b,y,edge+margin,floor,finish-1,finish+margin,nil,nil,true)
         end
         local lo=seam-v.wallBefore*d.dockPitch
         local hi=edge+v.wallAfter*d.dockPitch
@@ -151,8 +162,11 @@ local function project(v,p)
                 local x,r=seam,across
                 -- Keep the device-specific stagger at the exposed ends.
                 if not left then
-                    x=seam+1
-                    slice(x0,y,x,bottom)
+                    -- Keep the continuous paper and its baked shadows from
+                    -- the free edge through the last molded cup on this row.
+                    x=p.paperboard and edge or seam+1
+                    local over=v.joinRight and x>=across-.001 and bleed or 0
+                    slice(x0,y,x+over,bottom)
                 end
                 if v.wrappedRight then
                     r=edge
@@ -271,11 +285,11 @@ function H.printEdges(v,p,frame)
     -- wrapper the live keys and the uncovered wall share a single chip.
     local bottom=frame and .12 or 1.1675
     local fraction=(bottom+.9)/2.0675
-    local function shoulder(name,x,source,w)
+    local function shoulder(name,x,source,w,sourceWidth)
         if w<=0 then return end
         local t=decoration(name,v.deck,x,-.90,w,bottom+.90,p.artwork.."TabletCrown",false,0)
         local tx=(source-x0)/width
-        t:SetTexCoord(math.max(0,tx),math.min(1,tx+w/width),(168*row+.5)/512,(168*row+.5+167*fraction)/512)
+        t:SetTexCoord(math.max(0,tx),math.min(1,tx+(sourceWidth or w)/width),(168*row+.5)/512,(168*row+.5+167*fraction)/512)
     end
     if sampler then
         local offset,skip=d.atlasOffset or 0,d.atlasSkip or 0
@@ -314,7 +328,19 @@ function H.printEdges(v,p,frame)
             -- Continue the falloff across the crown and first playable row.
             local cols=math.min(4,math.floor(b-a))
             b=b-cols
-            shoulder("rightCorner",b,d.seam+12-cols,cols+.43)
+            local full=H.layouts.ansi
+            local corner=full.seam+full.dockPitch
+            if p.paperboard and not v.joinRight then
+                -- Extend only the unprinted card beside the outside cup.
+                -- The left hand needs more of it than the full keyboard.
+                local start,source=b+cols+.12,corner+.12
+                shoulder("rightCorner",b,corner-cols,cols+.12)
+                local _,right=H.paperboardEdges(d)
+                local _,sourceRight=H.paperboardEdges(full)
+                shoulder("trayCorner",start,source,right-start,sourceRight-source)
+            else
+                shoulder("rightCorner",b,corner-cols,cols+.43)
+            end
         end
         local bleed=.55/(u*math.max(.1,v.deck:GetEffectiveScale()))
         for x=0,b-a-.001,5 do

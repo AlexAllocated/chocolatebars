@@ -149,7 +149,7 @@ end"""
     return list(zip(*(map(float,line.split()) for line in lines)))
 
 
-def sampler_ends(flavor, stock, cocoa, cuff, insets, height, keys, finger_width, *, rows=4, name="Sampler"):
+def sampler_ends(flavor, stock, cocoa, cuff, insets, height, keys, finger_width, *, rows=4, name="Sampler", stock_edges=None):
     """Upper atlas cells are permanent cuffs; lower cells complete the closed paper along the same tear."""
     w,h=px(cuff),px(height)
     face=read(flavor+"Keycap.tga")
@@ -160,7 +160,10 @@ def sampler_ends(flavor, stock, cocoa, cuff, insets, height, keys, finger_width,
         # the join, and put the extra cap exactly one key pitch away.
         inset=insets[int(right)]
         mold=Image.new("RGBA",(px(cuff+inset),h))
-        pack_body(mold,-1 if right else 0,cuff+inset+(0 if right else 1),height,cocoa)
+        if stock_edges:
+            mold.paste(stock_edges[int(right)].resize(mold.size,LANCZOS))
+        else:
+            pack_body(mold,-1 if right else 0,cuff+inset+(0 if right else 1),height,cocoa)
         if right: thumb_end=mold.copy()
         first=keys["K1"]
         last=keys.get("WU") or keys["K6"]
@@ -258,8 +261,8 @@ def bake_flavor(flavor, bare, layout, finger_width, cuff, insets, keys):
     bake_paper(flavor,stock,cocoa,cuff,insets,height,keys,finger_width)
 
 
-def bake_paper(flavor,stock,cocoa,cuff,insets,height,keys,finger_width):
-    sampler_ends(flavor,stock,cocoa,cuff,insets,height,keys,finger_width)
+def bake_paper(flavor,stock,cocoa,cuff,insets,height,keys,finger_width,*,stock_edges=None):
+    sampler_ends(flavor,stock,cocoa,cuff,insets,height,keys,finger_width,stock_edges=stock_edges)
     # The single-refill lid carries its compact illustration. Snapped refills
     # sample adjacent sections of a continuous sheet and draw one full print.
     for joined in (False,True):

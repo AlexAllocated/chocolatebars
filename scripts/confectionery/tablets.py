@@ -15,6 +15,24 @@ def tablet_texture(src,dims):
     image.putalpha(alpha)
     return image
 
+def loose_cups(flavor,directory,pose):
+    # Use isolated casts for Keycaps only, mouse presses and optional
+    # buttons. A crop of the attached cups would carry paper in the corners.
+    for style,suffix in (("loose",""),("push","Down")):
+        with Image.open(directory/("tartarusV2Pro-"+style+".png")) as image:
+            sx,sy=image.width/pose["w"],image.height/pose["h"]
+            for name,keycap in (("2","Keycap"),("23","SamplerV2ProShoulderKeycap"),("27","SamplerV2ProSlopeKeycap")):
+                k=next(key for key in pose["keys"] if key["name"]==name)
+                x,y=k["x"],k["y"]
+                box=(x*sx,y*sy,(x+k["w"])*sx,(y+k["h"])*sy)
+                dims=(128 if name=="2" else 256,128)
+                cap=image.convert("RGBA").transform(dims,Image.Transform.EXTENT,box,Image.Resampling.BICUBIC)
+                if name=="2":
+                    cap.save(out/(flavor+keycap+suffix+".tga"))
+                    blp(out/(flavor+"SamplerWafer"+suffix+".blp"),cap)
+                else:blp(out/(flavor+keycap+suffix+".blp"),cap)
+
+
 def fracture_plates(flavor,directory):
     # Minimalist layouts shed their backing along masks in deck coordinates.
     # Bake the same projections into those existing slots, with and without
@@ -42,6 +60,22 @@ def fracture_plates(flavor,directory):
         board.putalpha(full.resize(CELL,Image.Resampling.LANCZOS).getchannel("A"))
         if keyboard:full.save(out/filename)
         else:blp(out/filename,full)
+        if flavor=="PeanutCups":
+            # The HUD samples just the pressed rectangle. Keep the tray and
+            # remaining key shapes registered to the deck through the press.
+            down=deck("pressed",full.size)
+            if keyboard:
+                from art import feather_cells
+                feather_cells(down,(w,h,[(None,*key) for key in keys]))
+                down.save(out/(bare[flavor]+NAMES[device]+"Down.tga"))
+                down.save(out/(flavor+NAMES[device]+"Down.tga"))
+            elif pro:
+                blp(out/(flavor+"SamplerV2ProDown.blp"),down)
+                loose_cups(flavor,directory,pose)
+            else:
+                blp(out/(flavor+"Sampler.blp"),full)
+                for prefix in (flavor,bare[flavor]):
+                    blp(out/(prefix+"SamplerDown.blp"),down)
         if pro:blp(out/(flavor+"SamplerV2ProBacking.blp"),board)
         else:atlas.paste(board,(i%2*CELL[0],i//2*CELL[1]))
     blp(out/(flavor+"BreakBacking.blp"),atlas)
@@ -64,9 +98,12 @@ for flavor in sys.argv[1:] or recipes:
             subprocess.run([baker,'-b','-t','12','--factory-startup','--python-exit-code','1','-P',str(here/'morsels.py'),'--','ansi-bare','milk','512','18'],cwd=stage,check=True,env={**os.environ,'TABLET_RECIPE':flavor},stdout=log,stderr=log)
     molds=('ansi','left','right','tartarus','tartarusV2Pro')
     poses=['ansi-wrapped','tartarus-wrapped','tartarusV2Pro-wrapped','tartarus-stock','tartarusV2Pro-stock']
-    match_backing=flavor in ("Smores","CookiesCream","MintChocolate")
+    match_backing=flavor in ("Smores","CookiesCream","MintChocolate","PeanutCups")
     if match_backing:
         poses.extend(device+"-"+style for device in molds for style in ("intact","backing"))
+    if flavor=="PeanutCups":
+        poses.extend(device+"-pressed" for device in molds)
+        poses.extend(("tartarusV2Pro-loose","tartarusV2Pro-push"))
     for shape in (*molds,*poses):
         name=shape+'-bare' if shape in molds else shape
         image=directory/(name+'.png')

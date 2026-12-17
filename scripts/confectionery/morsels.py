@@ -9,7 +9,8 @@ rng=random.Random(recipe)
 def piece(x,y,z,tilt,scale):
     pivot=link(b.data.objects.new("Tasting piece",None))
     prior=set(s.objects)
-    flat("Chocolate underside",rect(center[0]-.494,center[1]-.494,.988,.988),-.197,.015,.049,groove)
+    if recipe!="PeanutCups":
+        flat("Chocolate underside",rect(center[0]-.494,center[1]-.494,.988,.988),-.197,.015,.049,groove)
     cap(center[0]-.4675,center[1]-.4675,.935,.935)
     for obj in s.objects:
         if obj not in prior:obj.parent=pivot

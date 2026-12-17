@@ -855,7 +855,7 @@ for _,device in ipairs({"left","right","ansi"}) do
     assert(p.geometry==device:gsub("^%l",string.upper).."WW" and p.removing)
     assert(s.shell:IsShown() and s.endRight:IsShown() and s.headerPaper:IsShown())
     assert(s.shell.mask==s.leftMask and s.endRight.mask==s.rightMask)
-    assert(s.leftStamp:IsShown()==(device~="right") and s.rightStamp:IsShown()==(device=="right"))
+    assert(s.leftStamp:IsShown() and s.rightStamp:IsShown() and s.leftStamp.tex==s.rightStamp.tex)
     assert(base.captionStock==s and base.header:GetFrameLevel()>p.frame:GetFrameLevel())
     -- Test readiness on a fresh run, before it has presented a loaded frame.
     H.setFlavor(nil,nil,"espresso")
@@ -953,6 +953,16 @@ for _,device in ipairs(H.layoutOrder) do
         end
         assert(kept:IsVisible() and cap.deck:IsVisible() and cap.headerSealed)
         assert(cap.shell:IsVisible()==(side=="right") and cap.endRight:IsVisible()==(side=="left"))
+        local mark=cap[cap.breakEnd.."Stamp"]
+        local copy=assert(p.stamps[mark])
+        local stay=keep[side.."Stamp"]
+        local fixed=assert((side=="left" and first or last).peeling.stamps[stay])
+        assert(copy:IsVisible() and copy.allPoints==mark and copy.tex==mark.tex and mark:GetAlpha()==0)
+        assert(fixed:IsVisible() and fixed.allPoints==stay and fixed.tex==stay.tex and stay:GetAlpha()==0)
+        assert(mark.point[2]==cap.deck and not cap[side.."Stamp"]:IsShown())
+        copy.loading=true;update(tick,.1,5)
+        assert(p.index==0 and not p.run.ready)
+        copy.loading=false
         assert(cap.headerPaper:IsVisible() and cap.deck.point[4]==0 and cap.deck.point[2]==loose.deck)
         local tip=side=="left" and cap.rightFlap or cap.leftFlap
         tip.loading=true;update(tick,.1,16)
@@ -964,6 +974,8 @@ for _,device in ipairs(H.layoutOrder) do
         assert(p.landed and p.run.fractured and p.index==47 and not p.foil:IsShown())
         assert(tip:IsVisible() and not cap.headerPaper:IsShown() and not cap.headerSealed)
         assert(cap.deck:GetAlpha()>0 and cap.deck:GetAlpha()<1 and cap.deck.point[5]==0)
+        assert(not copy:IsShown() and mark:IsVisible() and mark:GetAlpha()==1)
+        assert(stay:IsVisible() and stay:GetAlpha()>0)
         assert(cap.deck.point[4]*(side=="left" and 1 or -1)>0)
         assert(kept:IsVisible() and loose.rollBody:GetAlpha()==1 and keep.rollBody:GetAlpha()==1)
         assert(loose.headerPaper.point[4]==header and loose.tiles[1]==key and key:IsVisible())
@@ -975,6 +987,7 @@ for _,device in ipairs(H.layoutOrder) do
         assert(owner.peeling.ends[1]==cap and cap.deck:GetAlpha()==1 and cap.deck.point[4]==0)
         env.combat=true;env.event("PLAYER_REGEN_DISABLED")
         assert(not cap.deck:IsVisible() and not owner.peeling and kept:IsVisible())
+        assert(not copy:IsShown() and not mark:IsVisible() and stay:GetAlpha()>0)
     end
 end
 
@@ -1169,7 +1182,12 @@ for _,wrapped in ipairs({true,false}) do
     assert(p.geometry=="SamplerWJ" and (wrapped and row[1].cutLeft or p.stock.shell):IsShown())
     assert(not row[count].peeling.wings[2]:IsShown() and not thumb.cutLeft:IsShown())
     if wrapped then assert(thumb.endRight.tex:match("SamplerThumbEnd%.blp$")) else assert(not thumb.endRight:IsVisible()) end
-    if wrapped then assert(thumb.endRight:IsShown() and row[1].leftStamp:IsShown() and not thumb.rightStamp:IsShown()) end
+    if wrapped then
+        assert(thumb.endRight:IsShown() and row[1].leftStamp:IsShown() and thumb.rightStamp:IsShown())
+        assert(p.stamps[row[1].leftStamp]:IsVisible() and row[count].peeling.stamps[thumb.rightStamp]:IsVisible())
+    else
+        assert(p.stock.leftStamp:IsVisible() and row[count].peeling.stock.rightStamp:IsVisible())
+    end
     p.samplerPrint.ink.loading=true
     update(tick,.1,13);assert(p.index==0 and #env.sounds==0)
     p.samplerPrint.ink.loading=false
@@ -1238,7 +1256,7 @@ for _,ends in ipairs({{"Right wrapped","OW"},{"Both ends wrapped","WW"},{"Left w
         if left and right then assert(not p.ends[1])
         else assert(p.ends[1].breakEnd==(left and "right" or "left")) end
         assert(v.cutLeft:IsShown()==left and v.endRight:IsShown()==right)
-        assert(v.leftStamp:IsShown()==left and v.rightStamp:IsShown()==(right and not left))
+        assert(v.leftStamp:IsShown()==left and v.rightStamp:IsShown()==right)
         assert(v.leftStamp:GetWidth()/v.units>=.70 and v.rightStamp:GetWidth()==v.leftStamp:GetWidth())
         -- The full logo box fits between the stock's outer edge and the foil,
         -- even where the broad end reaches into the empty gutter.
@@ -1281,6 +1299,12 @@ do
         local v=view(H,entry[1])
         local p=assert(v.peeling)
         local path,cell=H.brandPrint("Chocolate",entry[2])
+        local count=0
+        for _,copy in pairs(p.stamps) do
+            assert(copy:IsVisible() and copy.tex==H.ui.media..H.brandStamp("Chocolate"))
+            count=count+1
+        end
+        assert(count==2,"both ends of a localized package need a logo")
         assert(p.lid.tex==H.ui.media.."ChocolateSamplerStock.blp")
         assert(p.samplerPrint.ink.tex==path and p.inkUV==cell and p.visibleInk:IsShown())
         update(tick,.1)
@@ -1298,6 +1322,10 @@ do
     H.positionBars();H.refreshHUD(true);tick=enter(env)
     local p=assert(base.peeling)
     assert(p.groupLast==shift and p.inkUV~=H.brandCells.Half)
+    local logo=H.ui.media..H.brandStamp("Chocolate")
+    assert(p.stamps[base.leftStamp].tex==logo and not p.stamps[base.rightStamp])
+    local endMark=shift.wrappedRight and shift.rightStamp or shift.peeling.ends[1].rightStamp
+    assert(shift.peeling.stamps[endMark].tex==logo and not shift.peeling.stamps[shift.leftStamp])
     assert(p.inkUV==shift.peeling.inkUV and p.inkPath==shift.peeling.inkPath)
     for _,v in ipairs({base,shift}) do
         local b=v.peeling

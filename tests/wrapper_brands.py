@@ -9,7 +9,7 @@ root=Path(__file__).resolve().parents[1]
 catalog=json.loads((root/"scripts/art/localized-brands.json").read_text())
 flavors={p.stem for p in (root/"scripts/art/covers").glob("*.svg")}
 locales={p.stem for p in (root/"Locales").glob("*.lua")}
-assert len(flavors)==24 and set(catalog)==locales
+assert len(flavors)==25 and set(catalog)==locales
 signs=json.loads((root/"scripts/art/localized-scene-signs.json").read_text())
 assert set(signs)==locales
 for localized in signs.values():

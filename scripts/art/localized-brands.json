@@ -13,6 +13,10 @@
       "tagline": "À porter sur les dents."
     },
     "PeanutButter": {
+      "name": "Cacahuètes !",
+      "tagline": "Le troupeau contre-attaque !"
+    },
+    "PeanutCups": {
       "name": "Soucoupes au beurre",
       "tagline": "À Mulgore, même les vaches décollent."
     },
@@ -111,6 +115,10 @@
       "tagline": "Ein Hauch von Weiß auf den Zähnen."
     },
     "PeanutButter": {
+      "name": "Erdnüsse!",
+      "tagline": "Die Herde schlägt zurück!"
+    },
+    "PeanutCups": {
       "name": "Erdnuss-UFO",
       "tagline": "In Mulgore fliegen heute die Kühe."
     },
@@ -209,6 +217,10 @@
       "tagline": "Un perfume para llevar en los dientes."
     },
     "PeanutButter": {
+      "name": "¡Cacahuetes!",
+      "tagline": "¡La manada contraataca!"
+    },
+    "PeanutCups": {
       "name": "Platillo de cacahuete",
       "tagline": "Hoy vuelan las vacas de Mulgore."
     },
@@ -307,6 +319,10 @@
       "tagline": "Perfume para estrenar en los dientes."
     },
     "PeanutButter": {
+      "name": "¡Cacahuates!",
+      "tagline": "¡La manada contraataca!"
+    },
+    "PeanutCups": {
       "name": "Ovni de cacahuate",
       "tagline": "En Mulgore ya hasta las vacas vuelan."
     },
@@ -405,6 +421,10 @@
       "tagline": "Il profumo si porta sui denti."
     },
     "PeanutButter": {
+      "name": "Arachidi!",
+      "tagline": "La mandria contrattacca!"
+    },
+    "PeanutCups": {
       "name": "Dischi al burro",
       "tagline": "Oggi a Mulgore volano le mucche."
     },
@@ -503,6 +523,10 @@
       "tagline": "Uma fragrância para usar nos dentes."
     },
     "PeanutButter": {
+      "name": "Amendoins!",
+      "tagline": "A manada contra-ataca!"
+    },
+    "PeanutCups": {
       "name": "Disco de amendoim",
       "tagline": "Em Mulgore, até as vacas levantam voo."
     },
@@ -601,6 +625,10 @@
       "tagline": "Эти духи носят на зубах."
     },
     "PeanutButter": {
+      "name": "Арахис!",
+      "tagline": "Стадо наносит ответный удар!"
+    },
+    "PeanutCups": {
       "name": "Орехолёт",
       "tagline": "Сегодня в Мулгоре летают даже коровы."
     },
@@ -699,6 +727,10 @@
       "tagline": "이 향수는 치아에 바르세요."
     },
     "PeanutButter": {
+      "name": "땅콩의 역습!",
+      "tagline": "소 떼의 반격이 시작된다!"
+    },
+    "PeanutCups": {
       "name": "땅콩 비행접시",
       "tagline": "오늘 멀고어에서는 소도 날아요."
     },
@@ -797,6 +829,10 @@
       "tagline": "这款香水，喷在牙上。"
     },
     "PeanutButter": {
+      "name": "花生复仇记！",
+      "tagline": "牛群反击了！"
+    },
+    "PeanutCups": {
       "name": "花生飞碟",
       "tagline": "今天，莫高雷的牛也上天了。"
     },
@@ -895,6 +931,10 @@
       "tagline": "這瓶香水，噴在牙上。"
     },
     "PeanutButter": {
+      "name": "花生復仇記！",
+      "tagline": "牛群反擊了！"
+    },
+    "PeanutCups": {
       "name": "花生小飛碟",
       "tagline": "今天莫高雷的牛也飛上天了。"
     },

@@ -42,6 +42,14 @@ local count=0
 for _,id in ipairs(H.layoutOrder) do
     H.changeDevice(id,"replace")
     local g=H.db.views[id]
+    if H.layouts[id].rows then
+        env.setArtwork(H,"unwrapped")
+        H.selectTheme("peanutbuttercups")
+        local solo=view(g.widgets[1])
+        local x=solo.header.point[4]/solo.units
+        assert(math.abs(x-solo.layout.seam+.05)<.0001)
+        assert(math.abs(x+solo.header:GetWidth()/solo.units-solo.layout.width-.04)<.0001)
+    end
     for i=2,4 do
         local w=H.addWidget(id);H.toggleWidgetLayer(g,w,i)
         local p=H.editProfiles.placement(w,true)
@@ -60,6 +68,37 @@ for _,id in ipairs(H.layoutOrder) do
                     local v=view(i==5 and g.thumb or g.widgets[i])
                     local a,b,first,last=bottom(v,p.artwork)
                     if v.layout.rows then
+                        if mode=="unwrapped" then
+                            local l=v.layout
+                            local headerEnd=(v.header.point[4]+v.header:GetWidth())/v.units
+                            local start=l.seam-(v.joinLeft and 0 or p.paperboard and .05 or .12)
+                            assert(math.abs(v.header.point[4]/v.units-start)<.0001)
+                            local target=l.seam+l.dockPitch
+                            if not v.joinRight then target=p.paperboard and l.width+.04 or target+.12 end
+                            assert(math.abs(headerEnd-target)<.0001,id.." "..p.id.." title end")
+                            if not v.joinRight then assert(math.abs(v.arrange.point[4]/v.units-target+.43)<.0001) end
+                        end
+                        if p.paperboard then
+                            -- Exposed card reaches the full keyboard width. Only
+                            -- joins use the offset of the bottom row.
+                            local l=v.layout
+                            local start,finish=H.foilSpan(v,false)
+                            local seam=l.seam+l.bottomStagger
+                            if v.joinLeft then
+                                assert(start==seam)
+                            elseif not v.wrappedLeft then
+                                assert(a/v.units<l.seam and start<=l.seam)
+                            end
+                            if v.joinRight then
+                                assert(finish==seam+l.dockPitch)
+                            elseif not v.wrappedRight then
+                                assert(b/v.units>l.width and finish>=l.width)
+                                if v.wrapped then
+                                    local corner=v.sculpture.trayCorner
+                                    assert(corner:IsShown() and corner.point[4]+corner:GetWidth()>=l.width*v.units)
+                                end
+                            end
+                        end
                         local wash=v.sculpture.edgeLight
                         local visible=wash and wash:IsShown() or false
                         assert(visible==(i==4 and (style=="left" or style=="unwrapped")),id.." edge lighting")
@@ -109,6 +148,26 @@ for _,id in ipairs(H.layoutOrder) do
             end
         end
     end
+end
+-- Temporary paperboard also needs to mesh at the joint when it peels
+-- away from the keycaps. The outer edge stays straight on all four rows.
+for _,id in ipairs({"ansi","left","right"}) do
+    H.changeDevice(id,"replace")
+    local g=H.db.views[id]
+    H.selectTheme("peanutbuttercups")
+    env.setArtwork(H,"keycaps")
+    local first,second=view(g.widgets[1]),view(g.widgets[2])
+    H.replayWrapperPeels(first,{first})
+    local a,b=assert(first.peeling.backing),assert(second.peeling.backing)
+    assert(a.used==8 and b.used==8)
+    for i,row in ipairs(first.layout.rows) do
+        local left,right=a.parts[i*2-1],b.parts[i*2-1]
+        local edge=(left.x+left.intact:GetWidth())/first.units
+        assert(left.x==0 and math.abs(edge-right.x/second.units-first.layout.dockPitch)<.0001)
+        assert(edge>=row.last.x+row.last.w and right.x/second.units<=row.first.x)
+        assert(left.intact.point[5]==left.y and left.mask.texCoord[3]==left.intact.texCoord[3])
+    end
+    H.finishWrapperPeels()
 end
 print(count.." snapped HUD cases checked across all tablet flavors, three scales and six devices.")
 

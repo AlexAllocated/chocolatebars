@@ -15,6 +15,7 @@ recipes={
     "DarkChocolate": ((.023,.009,.006),(.031,.012,.008),(.125,.025,.080),.32),
     "WhiteChocolate": ((.31,.190,.090),(.86,.735,.53),(.055,.215,.161),.58),
     "PeanutButter": ((.092,.032,.013),(.57,.282,.092),(.47,.11,.027),.57),
+    "PeanutCups": ((.092,.032,.013),(.57,.282,.092),(.47,.11,.027),.57),
     "CookiesCream": ((.235,.195,.166),(.49,.435,.372),(.045,.153,.276),.63),
     "MintChocolate": ((.048,.024,.019),(.035,.016,.012),(.014,.14,.085),.52),
     "ChocolateOrange": ((.092,.039,.019),(.076,.027,.014),(.58,.132,.014),.50),
@@ -195,12 +196,14 @@ def ivory_outline(x,y,w,h):
             (x+w-short,y+h),(x+short,y+h),(x,y+h-short),(x,y+short)]
 
 def cup_outline(x,y,w,h,exponent,flutes):
-    # A rounded square fills the key cell. Flutes taper away before the flat top.
+    # Match the number of folds on the glassine liner of the round cups.
     points=[]
-    for i in range(96):
-        angle=2*math.pi*i/96
+    folds=25 if flavor=='PeanutCups' else 16
+    steps=100 if flavor=='PeanutCups' else 96
+    for i in range(steps):
+        angle=2*math.pi*i/steps
         c,s=math.cos(angle),math.sin(angle)
-        radius=1-flutes*(1-math.cos(16*angle))/2
+        radius=1-flutes*(1-math.cos(folds*angle))/2
         px=math.copysign(abs(c)**exponent,c)
         py=math.copysign(abs(s)**exponent,s)
         points.append((x+w/2*(1+radius*px),y+h/2*(1+radius*py)))
@@ -389,7 +392,7 @@ def molded_key(x,y,w,h,face,edge,filling):
     elif flavor=="WhiteChocolate":
         profile=[(.005,.28,edge,0),(.026,.34,edge,0),(.083,.515,edge,0),
                  (.113,.558,face,0),(.14,.568,face,0)]
-    elif flavor=="PeanutButter":
+    elif flavor in ("PeanutButter","PeanutCups"):
         profile=[(.025,.28,edge,.065),(0,.38,edge,.085),(.046,.49,edge,.085),
                  (.096,.545,edge,.048),(.126,.545,edge,0),(.145,.55,face,0)]
     elif flavor=="MintChocolate":
@@ -419,7 +422,7 @@ def molded_key(x,y,w,h,face,edge,filling):
         elif flavor=="ChocolateCherry":
             outline=cherry_heart(*bounds)
         else:
-            outline=cup_outline(*bounds,.63,flutes)
+            outline=cup_outline(*bounds,1 if flavor=="PeanutCups" else .63,flutes)
         rings.append((outline,z))
     obj=solid("Molded confection",rings,face,.009)
     indices={face:0}
@@ -573,7 +576,7 @@ def palm_imprint(surface,detail,cy=7.03,scale=1):
             petal=[(0,-.14),(-.21,-.40),(-.12,-.74),(0,-.87),(.19,-.57),(.15,-.31)]
             stroke([(x*math.cos(angle)-y*math.sin(angle),x*math.sin(angle)+y*math.cos(angle)) for x,y in petal],True)
         disk(cx,cy,.155,z,.028,detail)
-    elif flavor=="PeanutButter":
+    elif flavor in ("PeanutButter","PeanutCups"):
         stroke([(-.85,.36),(-.80,.02),(-.48,-.16),(-.21,-.22),(.08,-.52),
                 (.51,-.65),(.85,-.42),(.84,-.05),(.49,.16),(.16,.23),
                 (-.12,.53),(-.52,.65)],True)
@@ -667,6 +670,7 @@ def build(name,w,h,keys):
     def actuator(obj,depth=.21,travel=.065):
         strokes.append((obj,depth,travel))
     slab,face,wrapper_color,roughness=recipes[flavor]
+    if flavor=='PeanutCups':face=(.073,.019,.006)
     # Preserve the original milk recipe while giving the other flavors an
     # equally close tonal match between the slab and its molded controls.
     well_rgb=(.073,.024,.012) if flavor=="Chocolate" else tuple(v*.89 for v in slab)
@@ -704,6 +708,8 @@ def build(name,w,h,keys):
         edge=material("Golden ivory bevel",(.52,.337,.16),0,.53)
     elif flavor=="PeanutButter":
         edge=material("Fluted chocolate cup",(.063,.020,.008),0,.46)
+    elif flavor=="PeanutCups":
+        edge=material("Glassine liner",(.006,.004,.003),0,.58)
     elif flavor=="MintChocolate":
         edge=material("Dark chocolate shell",(.048,.023,.018),0,.52)
         filling=material("Peppermint fondant",(.205,.53,.32),0,.60)
@@ -753,7 +759,7 @@ def build(name,w,h,keys):
                 disk(3.03+ox,7.02+oy,.044,.549,.007,edge,8)
             for x,y,r in [(3.51,6.89,.085),(3.70,7.10,.051),(3.55,7.24,.046)]:
                 disk(x,y,r,.523,.012,filling,5)
-        elif not wrapped and (flavor in layer_profiles or flavor in ("WhiteChocolate","PeanutButter","MintChocolate","ChocolateOrange","ChocolateCherry")):
+        elif not wrapped and (flavor in layer_profiles or flavor in ("WhiteChocolate","PeanutButter","PeanutCups","MintChocolate","ChocolateOrange","ChocolateCherry")):
             palm_imprint(mods,edge)
         elif wrapped and flavor=="Wafer":
             palm_imprint(paper,brass,cy=7.68,scale=.83)

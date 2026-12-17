@@ -403,13 +403,16 @@ def check_keyboard_wrapper(flavors,dimensions,keys):
             difference=ImageChops.difference(wrapped.convert("RGB"),chocolate.convert("RGB"))
             bare_alpha=chocolate.getchannel("A")
             for y,x in first_by_row.items():
-                # The bare slab starts just outside the first usable key in each row.
-                # Probe across the row height so even a partial decorative square fails.
+                # Chocolate follows the stagger. A folded card spans every row.
+                start=first_key if flavor=="PeanutCups" else x
                 for dy in (.20,.50,.80):
                     scan=round(36*(y+dy))
-                    empty=bare_alpha.crop((0,scan,round(36*(x-.24)),scan+1))
+                    empty=bare_alpha.crop((0,scan,round(36*(start-.24)),scan+1))
                     assert empty.getextrema()[1]<=5, f"{flavor}/{layout} extra bare chocolate on row {y}"
-                    assert bare_alpha.getpixel((round(36*(x-.09)),scan))>=250, f"{flavor}/{layout} missing bare key rim"
+                    assert bare_alpha.getpixel((round(36*(start-.09)),scan))>=250, f"{flavor}/{layout} missing bare key rim"
+                    if flavor=="PeanutCups":
+                        full=bare_alpha.crop((round(36*(start-.09)),scan,round(36*(width-.11)),scan+1))
+                        assert full.getextrema()[0]>=250, (layout,y,"missing paperboard")
                 px,py=round(36*(x-.43)),round(36*(y+.63))
                 patch=(px-1,py-1,px+2,py+2)
                 assert wrapped.getchannel("A").crop(patch).getextrema()[0]>=250, f"{flavor}/{layout} detached wrapper"
@@ -657,7 +660,7 @@ def check():
         else:
             bare, role, *color = rest
             flavors.setdefault((name, bare), {})[role] = luminance(tuple(round(float(c)*255) for c in color))
-    assert {"WhiteChocolate","CookiesCream","PeanutButter","MintChocolate","ChocolateOrange","ChocolateCherry",
+    assert {"WhiteChocolate","CookiesCream","PeanutButter","PeanutCups","MintChocolate","ChocolateOrange","ChocolateCherry",
             "Smores","Honeycomb","Ruby","Pistachio","Wafer","BirthdayCake","RedVelvet","Ube","Pretzel","Neapolitan","Espresso","PeppermintBark","Coconut","Brownie","Macadamia"} <= {name for name,_ in flavors}
     for (flavor, bare), inks in flavors.items():
         base_inks = {role: ink for role, ink in inks.items() if not role.startswith("light")}

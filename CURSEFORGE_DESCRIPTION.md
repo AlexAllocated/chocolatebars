@@ -71,13 +71,13 @@ ChocolateBars hides Blizzard action bars 1–8 by default. Under **Global → Ac
 
 ## Pick your flavor
 
-Want to pick a flavor at a glance? Here are all 24 on my character’s HUD, from Milk Chocolate in its wrapper to Espresso Truffle with just the slot outlines. Click the image for a closer look.
+Want to pick a flavor at a glance? Here are 24 flavors on my character’s HUD, from Milk Chocolate in its wrapper to Espresso Truffle with just the slot outlines. Click the image for a closer look.
 
-[![All 24 ChocolateBars flavors photographed in game, with examples of left, right and double wrappers, bare chocolate, keycaps, outlined slots, and actions only](https://media.forgecdn.net/attachments/2399/611/all-24-chocolatebars-flavors-in-game-jpg.jpg)](https://media.forgecdn.net/attachments/2399/611/all-24-chocolatebars-flavors-in-game-jpg.jpg)
+[![24 ChocolateBars flavors photographed in game, with examples of left, right and double wrappers, bare chocolate, keycaps, outlined slots, and actions only](https://media.forgecdn.net/attachments/2399/611/all-24-chocolatebars-flavors-in-game-jpg.jpg)](https://media.forgecdn.net/attachments/2399/611/all-24-chocolatebars-flavors-in-game-jpg.jpg)
 
 Milk Chocolate with a left wrapper is the default. Click the **candy beside the gear** to try another flavor, or choose **Random on load** for a surprise. Give Shift its own flavor if you'd like to recognize it at a glance. Bars inherit the global flavor, and layers inherit their bar’s flavor until you choose a different one. Here’s how each flavor looks with the left wrapper on, from a full keyboard to a Tartarus with its thumb bar.
 
-[![All 24 flavors shown left-wrapped on the full keyboard, left-hand keyboard and Tartarus with thumb bar](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-left-wrapped.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-left-wrapped.gif)
+[![24 flavors shown left-wrapped on the full keyboard, left-hand keyboard and Tartarus with thumb bar](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-left-wrapped.webp)](https://raw.githubusercontent.com/AlexAllocated/chocolatebars/ad769770e0a7d6a918bcf205b6d19501637e5d75/docs/gallery/three-device-left-wrapped.gif)
 
 Under **Global → Appearance**, choose **Left wrapped**, **Right wrapped**, **Both ends wrapped**, or **Unwrapped**. For a lighter HUD, **Keycaps only** leaves the molded pieces, **Outlined slots** keeps each flavor's shape and key labels even on empty slots, and **Actions only** hides idle empty keys. You can adjust opacity globally or per bar and show titles always, on hover, or only while arranging. [Compare the wrapper ends.](https://media.forgecdn.net/attachments/2380/930/19-chocolatebars-110-left-right-and-both-wrapper.png) [See unwrapped bars and individual keycaps.](https://media.forgecdn.net/attachments/2376/977/20-cb-unwrapped-and-individual-keycaps-png.png)
 

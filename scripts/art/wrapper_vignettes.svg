@@ -15,6 +15,16 @@
     <g data-side="b"><path class="spot" d="M63 15c0 0-23 26-23 39a22 22 0 0 0 44 0c0-15-21-39-21-39z"/><path d="M48 56q0 9 10 12m32-41 4 1m-59 9-6 4m68 15h8"/></g>
   </g>
   <g id="PeanutButter">
+    <g data-side="a" transform="rotate(-22 60 42)">
+      <path class="spot" d="m28 31 55-2 27 14-27 12-55-1z"/>
+      <path d="M92 33v16M32 28 22 12h16l20 16m10 14-31 29H25l15-29zM19 34 4 35l11 7L2 49l18 1"/>
+    </g>
+    <g data-side="b" transform="rotate(20 60 42)">
+      <path class="spot" d="M40 22C4 14 0 76 42 62Q52 58 64 63C108 79 111 11 70 21Q55 26 40 22Z"/>
+      <path d="M28 28l-6 20m25-15-6 17m25-18-5 22m25-27-6 29M21 39q40 7 70 0"/>
+    </g>
+  </g>
+  <g id="PeanutCups">
     <g data-side="a"><path d="m50 44-19 33 56-4-19-31M15 80l18-4m52-1 18 3"/><path class="spot" d="M22 37q3-9 21-12 3-17 18-17t19 15q16 3 20 8l-4 7-34 11-31-3z"/><path d="M26 36q30 8 68-7M43 25q17 7 37-2m-21 36 6-4 4 5-3 5-6 2z"/></g>
     <g data-side="b"><path class="spot" d="m13 47 15-12 31 4 11 8-10 5-3 14-10 6-9-10-4-9-16 2zM75 38l11-9 20 4 4 7-7 4-4 16-9 3-7-16z"/><path d="m58 48 23-9m-22 15q13 0 23-9m-17 2 1 6m6-9 2 5"/></g>
   </g>

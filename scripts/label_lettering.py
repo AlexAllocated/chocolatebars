@@ -23,6 +23,7 @@ DESIGNS = {
     "DarkChocolate": ("P052-Bold.otf", True, .022),
     "WhiteChocolate": ("Z003-MediumItalic.otf", False, .020),
     "PeanutButter": ("IBMPlexSansCondensed-BoldItalic.ttf", True, .018),
+    "PeanutCups": ("IBMPlexSansCondensed-BoldItalic.ttf", True, .018),
     "CookiesCream": ("URWBookman-Demi.otf", False, .049),
     "Caramel": ("URWBookman-DemiItalic.otf", False, .072),
     "MintChocolate": ("IBMPlexSansCondensed-Bold.ttf", True, .025),

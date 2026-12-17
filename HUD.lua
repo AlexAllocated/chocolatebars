@@ -647,7 +647,8 @@ local function setPrintOpacity(v,alpha)
     -- Fading the ink more gently keeps inactive names readable through patterned paper.
     local ink=(v.captionStock or v.paperHeader) and math.sqrt(math.max(0,math.min(1,alpha))) or alpha
     v.header:SetAlpha(ink); v.arrange:SetAlpha(ink); v.settingsButton:SetAlpha(ink); v.flavorButton:SetAlpha(ink)
-    local stamps=v.peeling and v.peeling.stamps
+    local peel=v.peeling or v.refillNeighbor and v.refillNeighbor.peeling
+    local stamps=peel and peel.stamps
     local left=stamps and stamps[v.leftStamp] or v.leftStamp
     local right=stamps and stamps[v.rightStamp] or v.rightStamp
     left:SetAlpha(ink); right:SetAlpha(ink)
@@ -724,7 +725,11 @@ local function styleCaption(v)
     local left=keyboard and (v.joinLeft and seam or appearance.wrappedLeft and on and .021 or seam-.12) or .18
     local right=keyboard and (v.joinRight and seam+l.dockPitch or
         on and appearance.wrappedRight and l.wrapWidth-.021 or seam+l.dockPitch+.12) or l.width-.06
-    if not keyboard and on then
+    if keyboard and not on and v.artworkMode=="unwrapped" and ui.paletteFor(v.deck).paperboard then
+        local start,finish=H.paperboardEdges(l)
+        if not v.joinLeft then left=start end
+        if not v.joinRight then right=finish end
+    elseif not keyboard and on then
         left=appearance.wrappedLeft and -H.samplerCuff or 0
         right=l.width+(appearance.wrappedRight and H.samplerCuff or 0)
     end
@@ -1044,6 +1049,13 @@ function H.foilSpan(art,continuousOnly)
     local joinedRight=art.joinRight and (not continuousOnly or not art.tornRight)
     local start=joinedLeft and seam or seam-(art.wrappedLeft and .23 or .12)
     local finish=joinedRight and seam+layout.dockPitch or last.x+last.w+(art.wrappedRight and .2625 or .17)
+    -- The peel atlas lands at the staggered bottom row. Ease the loose
+    -- roll to the full width of a paperboard tray on exposed ends only.
+    if not continuousOnly and ui.paletteFor(art.deck).paperboard then
+        local a,b=H.paperboardEdges(layout)
+        if not art.joinLeft and not art.wrappedLeft then start=a end
+        if not art.joinRight and not art.wrappedRight then finish=b end
+    end
     return start,finish
 end
 
@@ -1067,6 +1079,9 @@ local function placeFoilRoll(art)
         local path=media.."PeelRest"..geometry
         art.rollLeft:SetTexture(path); art.rollBody:SetTexture(path); art.rollRight:SetTexture(path)
     end
+    -- The short right-hand coil has a folded sliver inside the body
+    -- cell. Stretch the solid foil only, so it meets its left neighbor.
+    art.rollBody:SetTexCoord(geometry=="RightJO" and 88/512 or .125,.875,0,.5)
     local start,finish=H.foilSpan(art,false)
     local y,cap=H.moldHeight(l)-rollOverlap,.50
     region(art.rollLeft,art.deck,start,y,cap,rollHeight,art.units)
@@ -1081,16 +1096,15 @@ local function placeFoilRoll(art)
     region(art.rollRight,art.deck,finish-cap,y,cap,rollHeight,art.units)
 end
 
-local function showWrapperStamps(art,left,right)
-    local sameFlavor=left.wrappedLeft and right.wrappedRight
-        and ui.paletteFor(left.deck)==ui.paletteFor(right.deck)
-    -- A continuous wrapper prints each exposed flavor once. When the two
-    -- ends match, keep the mark on the keyboard's usual wrapping side.
-    local preferRight=art.layoutID=="right"
-    art.leftStamp:SetShown(art.showArtwork and art.wrappedLeft
-        and not (sameFlavor and preferRight))
-    art.rightStamp:SetShown(art.showArtwork and art.wrappedRight
-        and not (sameFlavor and not preferRight))
+-- Each outer cuff owns its print, even when both ends have the same
+-- flavor. Internal snaps have neither a cuff nor a logo.
+local function showWrapperStamps(art,palette)
+    local stamp=media..H.brandStamp(palette.artwork)
+    art.stampPath=stamp
+    art.leftStamp:SetTexture(stamp)
+    art.rightStamp:SetTexture(stamp)
+    art.leftStamp:SetShown(art.wrappedLeft)
+    art.rightStamp:SetShown(art.wrappedRight)
 end
 
 -- The four top cells of each jacket are keyed to the physical end of
@@ -1195,20 +1209,29 @@ end
 local function placeBarOutline(v)
     local frame,unitSize=v.barOutline,v.units
     local strokes=frame.strokes
+    local withGlow=H.live.barGlow
     local count=0
-    local function edge(x1,y1,x2,y2)
+    local function edge(x1,y1,x2,y2,nx,ny)
         if x1==x2 and y1==y2 then return end
         count=count+1
         local stroke=strokes[count]
         if not stroke then
             stroke={shadow=frame:CreateTexture(nil,"BORDER"),ink=frame:CreateTexture(nil,"ARTWORK")}
             ui.paint(stroke.shadow,"SetColorTexture","rail")
-            ui.paint(stroke.ink,"SetColorTexture","hudAccent")
+            ui.paint(stroke.ink,"SetColorTexture","foilColor")
             strokes[count]=stroke
         end
         local x,y=math.min(x1,x2)*unitSize,math.min(y1,y2)*unitSize
         local w,h=math.abs(x2-x1)*unitSize,math.abs(y2-y1)*unitSize
-        region(stroke.shadow,frame,x-1.75,y-1.75,w+3.5,h+3.5,1)
+        -- Stop the shadow under the foil on the glowing side, including
+        -- the ends of each step. The inward edge still separates it from keys.
+        if withGlow then
+            local left=nx>0 and 1.75 or .85
+            local top=ny>0 and 1.75 or .85
+            region(stroke.shadow,frame,x-left,y-top,w+(nx==0 and 1.7 or 2.6),h+(ny==0 and 1.7 or 2.6),1)
+        else
+            region(stroke.shadow,frame,x-1.75,y-1.75,w+3.5,h+3.5,1)
+        end
         region(stroke.ink,frame,x-.85,y-.85,w+1.7,h+1.7,1)
         stroke.shadow:Show(); stroke.ink:Show()
     end
@@ -1216,6 +1239,7 @@ local function placeBarOutline(v)
     for i=count+1,#strokes do
         strokes[i].shadow:Hide(); strokes[i].ink:Hide()
     end
+    frame.withGlow=withGlow
     frame.dirty=false
 end
 
@@ -1232,7 +1256,7 @@ local function placeBarGlow(v)
         if not light then
             light=frame:CreateTexture(nil,"ARTWORK")
             light:SetTexture(media.."BarGlow")
-            ui.paint(light,"SetVertexColor","hudAccent")
+            ui.paint(light,"SetVertexColor","foilColor")
             frame.lights[count]=light
         end
         local u1,u2=near,nx==0 and strip or far
@@ -1398,9 +1422,8 @@ function H.paintBarEnds(art,palette)
         art.endPath=name
         art.cutLeft:SetTexture(name); art.endRight:SetTexture(name)
         art.topHem:SetTexture(name); art.bottomHem:SetTexture(name)
-        local stamp=ui.media..H.brandStamp(palette.artwork)
-        art.leftStamp:SetTexture(stamp); art.rightStamp:SetTexture(stamp)
     end
+    showWrapperStamps(art,palette)
 
     if sampler then
         local complete=H.layouts[art.layoutID]
@@ -1418,14 +1441,12 @@ function H.paintBarEnds(art,palette)
             hem:SetShown(art.showArtwork and art.wrappedLeft and art.wrappedRight)
         end
         placeHems(art)
-        showWrapperStamps(art,art,art)
         return
     end
     -- The projected mold already contains each inner seam and exposed
     -- outer edge. Only the free wrapped ends need pieces of the jacket.
     art.cutLeft:Hide();art.rightShell:Hide()
     keyboardCuffs(art,art.shell,art.endRight,palette)
-    showWrapperStamps(art,art,art)
     local both=art.showArtwork and art.wrappedLeft and art.wrappedRight
     art.topHem:SetShown(both); art.bottomHem:SetShown(both)
 end
@@ -1442,7 +1463,8 @@ function H.preparePeelEnd(v,peel,side)
         cap={deck=deck,textures={},showArtwork=true,wrapped=true}
         v.peelRegions[key]=cap
         for _,name in ipairs({"shell","endRight","headerPaper","leftFlap","rightFlap","leftStamp","rightStamp"}) do
-            local t=deck:CreateTexture(nil,"BACKGROUND",nil,1)
+            local stamp=name=="leftStamp" or name=="rightStamp"
+            local t=deck:CreateTexture(nil,stamp and "OVERLAY" or "BACKGROUND",nil,1)
             ui.smoothTexture(t)
             cap[name]=t
             cap.textures[#cap.textures+1]=t
@@ -1462,6 +1484,7 @@ function H.preparePeelEnd(v,peel,side)
     local flat=d.family=="tartarus"
     if flat then samplerCuffs(cap,cap.shell,cap.endRight,palette)
     else keyboardCuffs(cap,cap.shell,cap.endRight,palette) end
+    showWrapperStamps(cap,palette)
     placeWrapperHeader(cap,palette,true)
     -- Fill the one column where the resting header curls away. Reveal
     -- that tear again as soon as the end breaks free.
@@ -1554,14 +1577,7 @@ function H.prepareUnwrapStock(v,peel)
     placeHems(stock)
     placeWrapperHeader(stock,palette,true)
     H.printEdges(stock,palette,frame)
-    local first,last=v,v
-    while first.leftBar do first=first.leftBar end
-    while last.rightBar do last=last.rightBar end
-    local same=ui.paletteFor(first.deck)==ui.paletteFor(last.deck)
-    stock.leftStamp:SetTexture(media..H.brandStamp(palette.artwork))
-    stock.rightStamp:SetTexture(media..H.brandStamp(palette.artwork))
-    stock.leftStamp:SetShown(stock.wrappedLeft and (not same or v.layoutID~="right"))
-    stock.rightStamp:SetShown(stock.wrappedRight and (not same or v.layoutID=="right"))
+    showWrapperStamps(stock,palette)
     peel.stock=stock
     if stock.titleGroup then
         stock.titleGroup:SetFrameLevel(frame:GetFrameLevel()); stock.titleGroup:SetShown(v.titleGroup:IsShown())
@@ -1654,7 +1670,6 @@ function H.updateJoinedWrapper(v)
     while neighbor and neighbor.wrapped do
         right=neighbor; neighbor=right.rightBar or right.thumbNeighbor
     end
-    showWrapperStamps(v,left,right)
     local hem=v.showArtwork and v.wrapped and left.wrappedLeft and right.wrappedRight
     v.topHem:SetShown(hem); v.bottomHem:SetShown(hem)
     if v.paperHeader then
@@ -1897,7 +1912,7 @@ local function paintBarFocus(v,layer,captionChanged)
     end
     local showCue=v.multipleBars and active and not hudPeeling
     local outline=showCue and H.live.barOutline
-    if outline and v.barOutline.dirty then placeBarOutline(v) end
+    if outline and (v.barOutline.dirty or v.barOutline.withGlow~=H.live.barGlow) then placeBarOutline(v) end
     v.barOutline:SetShown(not not outline)
     if showCue and H.live.barGlow then
         v.barGlow=v.barGlow or makeBarGlow(v.deck)

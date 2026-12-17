@@ -13,16 +13,17 @@ local function view(settings)
     for v in pairs(H.editMode.handles) do if v.root:IsShown() and v.settings==settings then return v end end
 end
 local base,shift=view(group.widgets[1]),view(second)
-local entries={}
+local entries,order={},{}
 MenuConstants={VerticalGridDirection=1}
 MenuUtil={CreateContextMenu=function(owner,build)
     assert(owner:IsVisible())
-    entries={}
+    entries,order={},{}
     build(owner,{
         SetGridMode=function(_,direction,columns) assert(direction==1 and columns==2) end,
         CreateTitle=function(_,text) assert(text=="Shared flavor") end,
         CreateRadio=function(_,label,selected,select,choice)
             assert(not entries[choice.id] and label:find(choice.name,1,true))
+            order[#order+1]=choice.id
             entries[choice.id]={selected=function() return selected(choice) end,pick=function() select(choice) end}
             return {SetTooltip=function(_,tip) assert(type(tip)=="function") end}
         end,
@@ -31,7 +32,12 @@ end}
 local function open(bar) bar.flavorButton.scripts.OnClick(bar.flavorButton) end
 open(shift)
 assert(entries.chocolate.selected() and not entries.random.selected() and not H.db.lastRandomFlavor)
-for _,p in ipairs(ui.themeOrder) do assert(entries[p.id]) end
+for i,choice in ipairs(ui.flavorChoices) do assert(order[i]==choice.id) end
+for i,id in ipairs(order) do
+    if id=="peanutbuttercups" then assert(order[i+1]=="peanutbutter") end
+end
+assert(entries.peanutbuttercups and entries.peanutbutter)
+assert(ui.themes.peanutbutter.artwork=="PeanutButter" and ui.themes.peanutbuttercups.artwork=="PeanutCups")
 H.setFlavor(second,nil,"mint")
 H.selectLayerTheme(2,"espresso")
 H.openGlobalSettings()

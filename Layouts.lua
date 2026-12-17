@@ -183,7 +183,7 @@ do
     -- Their backing and the plain chocolate cuts share the same perimeter.
     H.v2ProMolds={
         Chocolate="plain",DarkChocolate="plain",Caramel="plain",
-        ChocolateCherry="inlay",ChocolateOrange="inlay",PeanutButter="inlay",
+        ChocolateCherry="inlay",ChocolateOrange="inlay",PeanutButter="inlay",PeanutCups="inlay",
         Pistachio="inlay",Pretzel="inlay",Macadamia="inlay",Espresso="inlay",
         Coconut="inlay",BirthdayCake="inlay",PeppermintBark="inlay",
         Honeycomb="inlay",Ube="inlay",Brownie="inlay",

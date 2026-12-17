@@ -32,10 +32,14 @@ local presets = {
         swatches={"d8d4cd","5c9486"}, cues={"b7f9d9","fff1b0"},
         colors={"1c2924","304037","607b69","fff4d8","d3d8c4","f5dda6","a6ddbc"},
         print={"2e2118","332316","19372c"}, description=L("Ivory tiles with one hand-cut corner, golden bevels and cocoa lettering. The wrapper is green.")},
+    {id="peanutbuttercups", name=L("Peanut Butter Cups"), artwork="PeanutCups", foil="ffda78", paperboard=true, lettering="punch", plainPrint=true,
+        swatches={"e2caaa","c37047"}, cues={"fff0b2","ffab62"},
+        colors={"281a14","40271c","8b5d38","fff5d9","ecd3b9","ffc063","a7e3cf"},
+        print={"fff5d9","fff6df","fff9eb"}, description=L("Smooth peanut butter centers in fluted chocolate cups, with an orange wrapper.")},
     {id="peanutbutter", name=L("Peanut Butter Chocolate"), artwork="PeanutButter", foil="ffda78", lettering="punch", plainPrint=true,
         swatches={"cfad8b","c37047"}, cues={"ffdd9b","ffb895"},
         colors={"2c2017","493222","87623e","fff1d6","dfc5a4","ffbe78","f1dc94"},
-        print={"281710","301d0f","332011"}, description=L("Smooth peanut butter centers in fluted chocolate cups, with an orange wrapper.")},
+        print={"281710","301d0f","332011"}, description=L("Peanut butter squares on a milk chocolate bar, wrapped in an orange space adventure.")},
     {id="cookiescream", name=L("Cookies & Cream"), artwork="CookiesCream", foil="c8e8ff", lettering="punch", plainPrint=true,
         swatches={"c0bab3","5485a5"}, cues={"b3e8ff","ffddb4"},
         colors={"1d222a","303845","58697c","f5f1e9","c5cfd9","adcff2","ead6b8"},
@@ -122,6 +126,7 @@ for _, row in ipairs(presets) do
     local p = {name=row.name, id=row.id, artwork=row.artwork, bare=row.bare or row.artwork.."Bare",
         description=row.description, lettering=row.lettering, plainPrint=row.plainPrint or false, white={1,1,1}, hardware={1,1,1}}
     p.foilColor=rgb(row.foil)
+    p.paperboard=row.paperboard
     p.chocolateColor, p.wrapperColor = rgb(row.swatches[1]), rgb(row.swatches[2])
     for i, role in ipairs(roles) do p[role] = rgb(row.colors[i]) end
     -- The two bright inks are chosen for each confection's filling and wrapper.

@@ -117,6 +117,15 @@ def box_tips(jacket,flavor,stock):
         scrap=torn(Image.new("RGBA",sheet.size),sheet,cut,right,flavor,card=True)
         jacket.paste(scrap.resize((192,128),LP),(640+192*right,384))
 
+def carton_edges(keypad,width,split,insets):
+    # Carry the light on each edge of the card out to its own paper tear.
+    ends=[]
+    for edge in (insets[0],split-insets[1]):
+        col=round(edge*keypad.width/width)
+        ends.append(keypad.crop((col,0,col+1,keypad.height)))
+    return ends
+
+
 def crown(flavor,stock):
     w,h,wrap,keys=layouts['ansi']
     seam=keys[0][0]-.0325
@@ -138,14 +147,24 @@ def crown(flavor,stock):
         blp(out/(flavor+suffix+'.blp'),pair)
     if flavor!='PeppermintBark':
         cocoa=sampler_cocoa(flavors[flavor])
-        if flavor in ("Smores","CookiesCream","MintChocolate"):
+        stock_edges=None
+        if flavor in ("Smores","CookiesCream","MintChocolate","PeanutCups"):
             # These breakaway keyboards carry a patterned base. Match the
             # return behind the paper wing to the legacy wrapped keypad.
             with Image.open(out/(flavor+"Sampler.blp")) as keypad:
                 x=insets[0]/9.16
                 y=(finger_keys["K1"][1]+1-.035)/4.63
                 cocoa=keypad.getpixel((round(x*keypad.width),round(y*keypad.height)))[:3]
-        bake_paper(flavor,stock,cocoa,cuff,insets,4.63,finger_keys,finger)
+                if flavor=="PeanutCups":
+                    stock_edges=carton_edges(keypad,9.16,finger,insets)
+        if stock_edges:
+            from tartarus_v2_pro import geometry
+            from tartarus_sampler import sampler_ends
+            width,pro_height,split,wing,padding,pro_keys,_,_=geometry()
+            with Image.open(out/(flavor+"SamplerV2Pro.blp")) as pro:
+                sampler_ends(flavor,stock,cocoa,wing,padding,pro_height,pro_keys,split,rows=5,
+                             name="SamplerV2Pro",stock_edges=carton_edges(pro,width,split,padding))
+        bake_paper(flavor,stock,cocoa,cuff,insets,4.63,finger_keys,finger,stock_edges=stock_edges)
     # Only the two horizontal keyboard rows change. The legacy art generator
     # still owns the lower, sloped keypad cells in this source atlas.
     path=out/(flavor+'WrapperHeaderEnds.tga')

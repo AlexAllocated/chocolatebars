@@ -23,7 +23,8 @@
     "Carat": "Carat",
     "Chocolate": "Chocolat",
     "MACADAMIA COOKIE": "Biscuit macadamia",
-    "WHITE CHOCOLATE": "Chocolat blanc"
+    "WHITE CHOCOLATE": "Chocolat blanc",
+    "REVENGE OF THE": "La revanche des"
   },
   "deDE": {
     "SODA": "Brause",
@@ -49,7 +50,8 @@
     "Carat": "Karat",
     "Chocolate": "Schokolade",
     "MACADAMIA COOKIE": "Macadamia-Keks",
-    "WHITE CHOCOLATE": "Weiße Schokolade"
+    "WHITE CHOCOLATE": "Weiße Schokolade",
+    "REVENGE OF THE": "Die Rache der"
   },
   "esES": {
     "SODA": "Gaseosa",
@@ -75,7 +77,8 @@
     "Carat": "Quilate",
     "Chocolate": "Chocolate",
     "MACADAMIA COOKIE": "Galleta de macadamia",
-    "WHITE CHOCOLATE": "Chocolate blanco"
+    "WHITE CHOCOLATE": "Chocolate blanco",
+    "REVENGE OF THE": "La venganza de los"
   },
   "esMX": {
     "SODA": "Refresco",
@@ -101,7 +104,8 @@
     "Carat": "Quilate",
     "Chocolate": "Chocolate",
     "MACADAMIA COOKIE": "Galleta de macadamia",
-    "WHITE CHOCOLATE": "Chocolate blanco"
+    "WHITE CHOCOLATE": "Chocolate blanco",
+    "REVENGE OF THE": "La venganza de los"
   },
   "itIT": {
     "SODA": "Gassosa",
@@ -127,7 +131,8 @@
     "Carat": "Carati",
     "Chocolate": "Cioccolato",
     "MACADAMIA COOKIE": "Biscotto alla macadamia",
-    "WHITE CHOCOLATE": "Cioccolato bianco"
+    "WHITE CHOCOLATE": "Cioccolato bianco",
+    "REVENGE OF THE": "La rivincita delle"
   },
   "ptBR": {
     "SODA": "Refri",
@@ -153,7 +158,8 @@
     "Carat": "Quilate",
     "Chocolate": "Chocolate",
     "MACADAMIA COOKIE": "Biscoito de macadâmia",
-    "WHITE CHOCOLATE": "Chocolate branco"
+    "WHITE CHOCOLATE": "Chocolate branco",
+    "REVENGE OF THE": "A vingança dos"
   },
   "ruRU": {
     "SODA": "Газировка",
@@ -179,7 +185,8 @@
     "Carat": "Карат",
     "Chocolate": "Шоколад",
     "MACADAMIA COOKIE": "Печенье с макадамией",
-    "WHITE CHOCOLATE": "Белый шоколад"
+    "WHITE CHOCOLATE": "Белый шоколад",
+    "REVENGE OF THE": "Ответный удар"
   },
   "koKR": {
     "SODA": "탄산음료",
@@ -205,7 +212,8 @@
     "Carat": "캐럿",
     "Chocolate": "초콜릿",
     "MACADAMIA COOKIE": "마카다미아 쿠키",
-    "WHITE CHOCOLATE": "화이트 초콜릿"
+    "WHITE CHOCOLATE": "화이트 초콜릿",
+    "REVENGE OF THE": "우주 대작전"
   },
   "zhCN": {
     "SODA": "汽水",
@@ -231,7 +239,8 @@
     "Carat": "克拉",
     "Chocolate": "巧克力",
     "MACADAMIA COOKIE": "夏威夷果曲奇",
-    "WHITE CHOCOLATE": "白巧克力"
+    "WHITE CHOCOLATE": "白巧克力",
+    "REVENGE OF THE": "太空大作战"
   },
   "zhTW": {
     "SODA": "汽水",
@@ -257,6 +266,7 @@
     "Carat": "克拉",
     "Chocolate": "巧克力",
     "MACADAMIA COOKIE": "夏威夷果餅乾",
-    "WHITE CHOCOLATE": "白巧克力"
+    "WHITE CHOCOLATE": "白巧克力",
+    "REVENGE OF THE": "太空大作戰"
   }
 }

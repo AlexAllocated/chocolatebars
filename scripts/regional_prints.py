@@ -13,7 +13,7 @@ HREF = "{http://www.w3.org/1999/xlink}href"
 ART = Path(__file__).parent / "art/localized-labels"
 CUTS = {
     "Chocolate":"brandword", "DarkChocolate":"word", "WhiteChocolate":"bonbon",
-    "PeanutButter":"display", "CookiesCream":"word", "Caramel":"brand",
+    "PeanutButter":"display", "PeanutCups":"display", "CookiesCream":"word", "Caramel":"brand",
     "MintChocolate":"cold snap", "ChocolateOrange":"script out", "ChocolateCherry":"script",
     "Smores":"buff", "Honeycomb":"buzz", "Ruby":"gem", "Pistachio":"brand", "Wafer":"stack",
     "RedVelvet":"letters", "Ube":"script", "Espresso":"head", "PeppermintBark":"script",
@@ -31,6 +31,7 @@ HEADER_SPLITS = {
 }
 # A few short original inscriptions deliberately sit in unusually roomy signs.
 SIGN_WIDTHS = {"BROWNIE":204, "S’MORES":169, "NEAPOLITAN":180, "RED VELVET":205,
+    "REVENGE OF THE":313, "PEANUT BUTTER CHOCOLATE":284,
     "RUBY CHOCOLATE":254, "CARAMEL CHOCOLATE":222, "BIRTHDAY CAKE":164,
     "ESPRESSO TRUFFLE":218, "Bench vise sold separately.":357, "Chocolate or nut?":181,
     "MILK CHOCOLATE":275, "MINT CHOCOLATE":310, "PISTACHIO PRALINE":298,
@@ -272,7 +273,7 @@ def native_source(original, locale, flavor, ingredient, brand, signs):
     # Place these straplines in the open paper margins, away from characters
     # and permanent sleeves. Existing speech bubbles and signs own their copy.
     margins = {
-        "PeanutButter": (573,318,298,"#ffefd1","#6e443d"),
+        "PeanutCups": (573,318,298,"#ffefd1","#6e443d"),
         "ChocolateOrange": (218,309,283,"#fff0c9","#355647"),
         "ChocolateCherry": (220,317,259,"#fff1d5","#913c4b"),
         "Honeycomb": (217,303,270,"#443a2c","#f8daa0"),

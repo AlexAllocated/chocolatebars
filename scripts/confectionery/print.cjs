@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../..'), build=path.resolve(root,'.local/cast
 const src=path.resolve(process.env.STUDIO||path.resolve(root,'.local/milk-studio'))
 const read=p=>fs.readFileSync(p,'utf8')
 const palettes=[...read(path.join(root,'Palettes.lua')).matchAll(/artwork="(\w+)", foil="([a-f0-9]{6})"[^\n]*\n\s*swatches=\{"\w+","(\w+)"/g)].map(x=>[x[1],x[3],x[2]])
-if(palettes.length!==24)throw Error('Check flavor table')
+if(palettes.length!==25)throw Error('Check flavor table')
 const image=p=>'data:image/png;base64,'+fs.readFileSync(path.resolve(src,'bakes',p+'.png')).toString('base64')
 const art=read(path.join(root,'scripts/art/covers/Chocolate.svg'))
 const fonts=Object.fromEntries(['Fraunces','Barlow','Bricolage'].map(name=>[name,'data:font/ttf;base64,'+fs.readFileSync(path.resolve(process.env.FONTS||path.join(root,'.local/tv-spot-v2/fonts'),name+'.ttf')).toString('base64')]))

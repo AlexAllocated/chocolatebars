@@ -7,7 +7,7 @@ from PIL import Image
 root = Path(__file__).resolve().parents[1]
 media = root / "Media"
 recipes = re.findall(r'artwork="(\w+)"', (root / "Palettes.lua").read_text())
-assert len(set(recipes)) == 24
+assert len(set(recipes)) == 25
 plates = ["2", "3", "4", "6", "hex", "ring", "9", "12"]
 checked = set()
 
@@ -48,10 +48,24 @@ def inspect(name):
                 # short bottom rows of the right-hand keyboard.
                 assert strip.getpixel((240 if i else 16,249))==255, name
         if name=="PeanutButterTabletCrown":
-            # The extra row must include the two decorative corner caps.
             for center in (1.2,12.2):
                 x=round((center-.47)*1024/13.14)
                 assert min(image.getpixel((x,55))[:3])>125,(name,center)
+        if name in ("PeanutCupsTabletAnsi","PeanutCupsTabletLeft","PeanutCupsTabletRight"):
+            # The turned lip and the tray share the same outer edges.
+            # Allow two texture pixels for the projecting fold and bevel.
+            solid=alpha.point(lambda a:255 if a>=128 else 0)
+            spans=[solid.crop((0,y,image.width,y+1)).getbbox()[::2] for y in range(108,493)]
+            for side in zip(*spans):
+                assert max(side)-min(side)<=2,(name,"stepped sleeve")
+        if name=="PeanutCupsTabletCrown":
+            # The extra row must include the two decorative corner caps.
+            for center in (1.2,12.2):
+                x=round((center-.47)*1024/13.14)
+                r,g,b,a=image.getpixel((x,55))
+                assert r>g+30 and g>b and b<70 and a==255,(name,center,"cup")
+                assert min(image.getpixel((x+40,55))[:3])>120,(name,center,"carton")
+                assert min(sum(image.getpixel((x+i,55))[:3]) for i in range(26,37))<95,(name,center,"liner")
         if "Tablet" in name and name!="TabletWall":
             assert sum(alpha.histogram()[192:]) > image.width * image.height * .21, name
         if name.endswith("Cuff"):
@@ -156,4 +170,4 @@ for flavor in recipes:
         inspect(flavor + "Tablet" + model)
 for name in ["MouseTray", "TabletWall", "GiltBand"]:
     inspect(name)
-print(f"Decoded {len(checked)} mouse, box, key and chocolate edge textures across 24 flavors.")
+print(f"Decoded {len(checked)} mouse, box, key and chocolate edge textures across {len(recipes)} flavors.")

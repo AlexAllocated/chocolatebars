@@ -33,7 +33,10 @@ for _,v in ipairs(vis) do
  for _,b in ipairs(v.tiles) do if b:IsShown() then
   local k=b.key
   local wt=b.wheelTitle and b.wheelTitle:IsShown() and b.wheelTitle:GetText() or ""
-  print("key",k.id,k.label,xo+(k.x+k.w/2)*v.units-b.cutOffset,(k.y+k.h/2)*v.units,k.w*v.units,k.h*v.units,vec(b.legend.textColor),b.dir or "-",b.symbol:GetText() or "", wt,k.row or 0)
+  -- A movement key has a small corner label and a separately tinted
+  -- direction icon. Use the displayed glyph for the center of the proof.
+  local direction=b.directionGlyph and b.arrow:IsShown()
+  print("key",k.id,k.label,xo+(k.x+k.w/2)*v.units-b.cutOffset,(k.y+k.h/2)*v.units,k.w*v.units,k.h*v.units,vec(direction and b.arrow.tint or b.legend.textColor),direction and vec(uv(b.arrow)) or "-",b.symbol:GetText() or "", wt,k.row or 0)
  end end
  for _,n in ipairs({"header","title","arrange","settingsButton","flavorButton"}) do
   local t=v[n]

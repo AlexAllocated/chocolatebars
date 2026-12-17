@@ -4,6 +4,14 @@ Updated December 16, 2026. Checked items describe work present in the developmen
 
 ## Mouse au Chocolat, molded chocolate and multiple devices · local build
 
+- [x] Print the flavor logo on the lower left and upper right of fully wrapped keyboards and Tartarus bars. Keep both visible during the peel and carry each mark away with its own departing end.
+- [x] Keep the inner dark edge of the active bar outline when glow is enabled. Restore both dark edges when glow is off.
+- [x] Give Peanut Butter Cups straight exposed paperboard edges across all three keyboards. Keep the stagger inside snapped joints and extend the folded lip and foil roll to the free ends. Align the unwrapped title and controls to the right edge of the card. Checked with offline renders. In-game verification pending.
+- [x] Render movement arrows in proofs using the actual HUD icon and tint. Check the dark arrows on Peanut Butter Chocolate and the cream arrows on Peanut Butter Cups.
+- [x] Match the active bar outline and glow to the foil tab and roll. Check color changes on snapped layers across all 25 flavors, including bars with the wrapper hidden.
+- [x] List Peanut Butter Cups immediately before Peanut Butter Chocolate. Give Cups the original Invasion of the Buttercups! wrapper, fluted chocolate keys in black paper liners and a folded card tray. Preserve the original Peanut Butter Chocolate keys and saved selections with a new Revenge of the Peanuts! wrapper. Localize both wrappers and their logos.
+- [x] Repeat the offline review after adding the 25th flavor and dual wrapper logos. Verified 57 Lua suites, both exported client templates, artwork checks and 10 translation catalogs. Matched all 2,752 files in the private ZIP to the checkout and ran 625 appearance edits across 14 layouts using the unpacked addon, including both peanut butter flavors.
+- [ ] Confirm the two peanut butter flavors and foil colors in WoW. Publication remains paused.
 - [x] Rebuild Mint Chocolate with a green base and a mint layer between two dark edges, inspired by Andes Crème de Menthe. Check all tablet molds, thumb bars, eight mouse plates and breakaway pieces offline.
 - [x] Check that Global, Device, Bar and Layer appearance edits animate both the preview and the affected HUD during Arrange. Include thumb bar overrides, pinned styles, manual replay and compact mouse layouts.
 - [x] Cover the chocolate overlap at the top of each Unwrapped snap with paper. Check all three joints at five scales and all three title settings.
@@ -380,7 +388,8 @@ Each full cover was reviewed individually. All 24 also have compact and wide com
 | Milk Chocolate | MOO! | Mooquake, Thunder Bluff Creamery |
 | Dark Chocolate | HEX | Count Cacao |
 | White Chocolate | BLANC | Eau de Bonbon |
-| Peanut Butter Chocolate | CUPS! | Invasion of the Buttercups! |
+| Peanut Butter Cups | CUPS! | Invasion of the Buttercups! |
+| Peanut Butter Chocolate | NUTS! | Revenge of the Peanuts! |
 | Cookies & Cream | DUNK! | Dunkshire |
 | Caramel Chocolate | YOINK! | Soulbound |
 | Mint Chocolate | BRR! | Cold Snap |

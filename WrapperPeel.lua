@@ -83,7 +83,9 @@ local function prepareBacking(v,p)
     local cell=backingCells[v.moldID or v.layoutID]
     backing.owner,backing.flavor,backing.split,backing.units=p,palette.artwork,false,u
     local used=0
-    local function section(x,width,atlasX)
+    local function section(x,width,atlasX,y,bottom)
+        y,bottom=y or 0,bottom or layout.height
+        local topUV,bottomUV=y/layout.height,bottom/layout.height
         local l,r=atlasX/fullWidth,(atlasX+width)/fullWidth
         for side=1,2 do
             used=used+1
@@ -103,27 +105,40 @@ local function prepareBacking(v,p)
                 end
                 backing.parts[used]=part
             end
-            part.x,part.l,part.r=x*u,l,r
+            part.x,part.y,part.l,part.r=x*u,-y*u,l,r
             local face,mask=part.face,part.mask
             face:SetTexture(path)
-            if keepCaps and not layout.hardware then face:SetTexCoord(cell[1]+l*.5,cell[1]+r*.5,cell[2],cell[2]+.5)
-            else face:SetTexCoord(l,r,0,1) end
+            if keepCaps and not layout.hardware then
+                face:SetTexCoord(cell[1]+l*.5,cell[1]+r*.5,cell[2]+topUV*.5,cell[2]+bottomUV*.5)
+            else face:SetTexCoord(l,r,topUV,bottomUV) end
             mask:SetTexture(maskPath..(side==1 and "Top" or "Bottom"),"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
-            mask:SetTexCoord(l,r,0,1)
+            mask:SetTexCoord(l,r,topUV,bottomUV)
             if part.intact then
                 part.intact:SetTexture(moldPath)
-                part.intact:SetTexCoord(l,r,0,1)
-                part.intact:SetSize(width*u,layout.height*u)
-                part.intact:SetPoint("TOPLEFT",v.deck,"TOPLEFT",part.x,0)
+                part.intact:SetTexCoord(l,r,topUV,bottomUV)
+                part.intact:SetSize(width*u,(bottom-y)*u)
+                part.intact:SetPoint("TOPLEFT",v.deck,"TOPLEFT",part.x,part.y)
                 part.intact:Show()
             end
-            face:SetSize(width*u,layout.height*u)
-            face:SetPoint("TOPLEFT",v.deck,"TOPLEFT",part.x,0)
+            face:SetSize(width*u,(bottom-y)*u)
+            face:SetPoint("TOPLEFT",v.deck,"TOPLEFT",part.x,part.y)
             face:SetAlpha(0)
             face:Show()
         end
     end
-    if layout.atlasCut then
+    if palette.paperboard and layout.rows and (v.joinLeft or v.joinRight) then
+        -- Clip the temporary tray at the same joint on both neighbors.
+        -- Short rows may have empty card rather than a full pitch of cups.
+        local top=0
+        for i,row in ipairs(layout.rows) do
+            local seam=math.min(row.first.x-.0325,layout.width-layout.dockPitch-.12)
+            local left=v.joinLeft and seam or 0
+            local right=v.joinRight and seam+layout.dockPitch or layout.width
+            local bottom=i==#layout.rows and layout.height or row.first.y+.9675
+            section(left,right-left,left,top,bottom)
+            top=bottom
+        end
+    elseif layout.atlasCut then
         section(0,layout.atlasCut,0)
         section(layout.atlasCut,layout.width-layout.atlasCut,layout.atlasCut+layout.atlasSkip)
     else
@@ -142,7 +157,7 @@ local function moveBacking(backing,p,split,travel,alpha)
         if part.intact and not backing.split then part.intact:Hide() end
         local dx=(top and -1 or 1)*u*(split*.12+travel*1.7)
         local dy=u*((top and .08 or -.16)*split-(top and .85 or 1.4)*travel)
-        part.face:SetPoint("TOPLEFT",backing.deck,"TOPLEFT",part.x+dx,dy)
+        part.face:SetPoint("TOPLEFT",backing.deck,"TOPLEFT",part.x+dx,part.y+dy)
         part.face:SetAlpha(alpha)
     end
     backing.split=true
@@ -201,6 +216,15 @@ local function clearStock(v,stock)
     if stock.caption then stock.caption:Hide() end
 end
 
+local function returnStamps(peel)
+    for original,copy in pairs(peel.stamps) do
+        peel.stamps[original]=nil
+        original:SetAlpha(copy:GetAlpha())
+        copy:Hide()
+        copy:SetTexture(nil)
+    end
+end
+
 local function finish(v)
     local peel=v.peeling
     if not peel then return end
@@ -229,11 +253,7 @@ local function finish(v)
     end
     clearStock(v,peel.stock)
     clearStock(peel.thumbNeighbor,peel.thumbStock)
-    for original,copy in pairs(peel.stamps) do
-        original:SetAlpha(copy:GetAlpha())
-        copy:Hide()
-        copy:SetTexture(nil)
-    end
+    returnStamps(peel)
     peel.foil:SetTexture(nil)
     for _,strip in ipairs(peel.strips) do
         strip:Hide()
@@ -713,6 +733,7 @@ end
 local function loaded(v)
     local p=v.peeling
     if not backingReady(p.backing,p) or not backingReady(p.thumbBacking,p) then return false end
+    for _,copy in pairs(p.stamps) do if not copy:IsObjectLoaded() then return false end end
     if not sealReady(v) or not stockReady(p.stock) or not stockReady(p.thumbStock) then return false end
     for _,cap in ipairs(p.ends) do if not stockReady(cap) then return false end end
     if p.lid then
@@ -740,6 +761,11 @@ end
 
 local function withdraw(v,elapsed)
     local p=v.peeling
+    if not p.withdrawing then
+        -- Hand each print back to its cuff before the pieces move and fade.
+        p.withdrawing=true
+        returnStamps(p)
+    end
     local split=math.min(elapsed/.14,1)
     split=1-(1-split)^3
     local gap=split*.26*v.units
@@ -830,34 +856,32 @@ local function createRegions(v)
     local foil=frame:CreateTexture(nil,"OVERLAY")
     foil:SetAllPoints(frame)
     smoothTexture(foil)
-    local copies={}
-    for _,original in ipairs({v.leftStamp,v.rightStamp}) do
-        local copy=frame:CreateTexture(nil,"OVERLAY",nil,1)
-        copy:SetAllPoints(original)
-        copy:Hide()
-        copies[original]=copy
-    end
-    return {frame=frame,clip=clip,strips={},foil=foil,copies=copies}
+    return {frame=frame,clip=clip,strips={},foil=foil,copies={}}
 end
 
--- A neighbor changing flavor can expose or suppress the shared end stamp
--- midway through this bar's peel. Keep the stationary printed cuff in sync.
-local function syncStamps(v)
+-- Lift the two outer prints above the closed sheet and sampler wings.
+-- A temporary cuff can own either print, including the attached thumb's.
+-- Fully removable stock already draws its own stamps in the overlay.
+local function liftStamps(v)
     local p=v.peeling
-    for original,copy in pairs(v.peelRegions.copies) do
-        if original:IsShown() and not p.stamps[original] then
-            p.stamps[original]=copy
-            copy:SetTexture(media..H.brandStamp(p.flavor))
-            copy:SetAlpha(original:GetAlpha())
-            original:SetAlpha(0)
-            copy:Show()
-        elseif not original:IsShown() and p.stamps[original] then
-            p.stamps[original]=nil
-            original:SetAlpha(copy:GetAlpha())
-            copy:Hide()
-            copy:SetTexture(nil)
-        end
+    local function lift(art,side)
+        local original=art[side.."Stamp"]
+        if not original:IsShown() then return end
+        local pool=v.peelRegions.copies
+        local copy=pool[side] or p.frame:CreateTexture(nil,"OVERLAY",nil,1)
+        pool[side]=copy
+        p.stamps[original]=copy
+        copy:ClearAllPoints()
+        copy:SetAllPoints(original)
+        copy:SetTexture(art.stampPath)
+        copy:SetAlpha(original:GetAlpha())
+        original:SetAlpha(0)
+        copy:Show()
     end
+    lift(v,"left")
+    lift(p.thumbNeighbor or v,"right")
+    p.thumbStampPath=p.thumbNeighbor and p.thumbNeighbor.stampPath
+    for _,cap in ipairs(p.ends) do lift(cap,cap.breakEnd) end
 end
 
 local function prepareFinish(v,p,r)
@@ -973,7 +997,7 @@ local function begin(v,geometry,run,appearanceEdit)
             v.peeling.fitOffset=(actualLeft-scale*originalLeft)*v.units
         end
     end
-    syncStamps(v)
+    liftStamps(v)
     run.printsDirty=true
     run.views[v]=true
     runs[run]=true
@@ -1102,7 +1126,13 @@ function H.refreshWrapperPeel(v,appearanceEdit)
     if v.peeling then
         local p=v.peeling
         if valid(v) then
-            syncStamps(v)
+            -- An attached thumb can change flavor independently of its sheet.
+            local thumb=p.thumbNeighbor
+            local mark=thumb and p.stamps[thumb.rightStamp]
+            if mark and thumb.stampPath~=p.thumbStampPath then
+                p.thumbStampPath=thumb.stampPath
+                mark:SetTexture(thumb.stampPath)
+            end
             if p.sheetThumb and p.thumbFlavor~=H.ui.paletteFor(p.sheetThumb.deck).artwork then p.run.printsDirty=true end
         else finish(v) end
     end

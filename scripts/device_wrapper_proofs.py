@@ -97,8 +97,8 @@ def board(rows,locale,sealed):
         for key,label,sx,sy,sw,sh,tint,arrow,symbol,wtitle,row in rows['key']:
             x,y,w,h=map(float,(sx,sy,sw,sh));ink=color(tint)
             if arrow!='-':
-                i=int(arrow);u=i%4/4;v=(i//4)/2;n=9.8
-                arrowpic=image('Directions',f'{u},{u+.25},{v},{v+.5}',position(n,n),ink)
+                n=9.8
+                arrowpic=image('Directions',arrow,position(n,n),ink)
                 out.alpha_composite(arrowpic,xy(x-n/2,y-n/2))
             elif key in ['WU','WC','WD']:
                 word(x,y,symbol,10.5,ink)

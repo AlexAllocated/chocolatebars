@@ -53,7 +53,20 @@
     <path fill="#efb63a" d="m26 20 6-4 7 5-2 7-7 1-5-5Z"/>
     <path d="m30 23 2-3 3 2" fill="none" stroke="#fff4ae"/><path fill="#be82bf" stroke="none" d="m5 7 2-4 2 4 4 1-4 2-2 4-1-4-4-2Z"/>
   </g>
-  <g id="PeanutButter" data-name="CUPS!" data-letter="lemon" stroke="#522036">
+  <g id="PeanutButter" data-name="NUTS!" data-letter="lemon" stroke="#401630">
+    <title>A peanut-fueled rocket circles Thunder Bluff</title>
+    <g transform="rotate(-25 33 21)" stroke-linejoin="round">
+      <path fill="#f65a2c" d="M22 16 1 15l7 5-8 6 22-3z"/>
+      <path fill="#ffde64" d="M23 17 6 18l7 2-4 3 14-2z"/>
+      <path fill="#d74b48" d="M39 18 23 5H11l9 17-9 12h13l15-9Z"/>
+      <path fill="#72d7db" d="M22 18Q30-7 43 15Z"/>
+      <path fill="#ffb444" d="M19 14Q48 10 61 20 44 30 19 26Z"/>
+      <path fill="#824235" d="M19 13h26l3 5-28 1zm0 9h26l-2 5-24-1z"/>
+      <path fill="#ff6948" d="m48 14 14 6-15 6z"/>
+      <path fill="#fece66" d="M42 19 29 33h-8l7-13z"/>
+    </g>
+  </g>
+  <g id="PeanutCups" data-name="CUPS!" data-letter="lemon" stroke="#522036">
     <title>Cups! ? a bitten peanut butter cup in a comic-book burst</title>
     <path fill="#ffbf31" d="M5 33 12 24 4 17l13 2-1-12 10 9 5-14 4 13 14-11-3 13 14-2-7 12 6 7-19 1Z"/>
     <path fill="#824235" d="m11 21 7 15q14 7 30-2l4-13-12-4-24 1Z"/>

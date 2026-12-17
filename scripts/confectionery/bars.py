@@ -27,13 +27,14 @@ rawW=round(extent,3)
 # fixed for shared wrappers and snaps by trading wall height for top face.
 recipe=os.environ.get("TABLET_RECIPE","Chocolate")
 standard_depth=.825
-thick={"Smores":.27}.get(recipe,standard_depth)
+thick={"Smores":.27,"PeanutCups":.095}.get(recipe,standard_depth)
 capZ=.331
 tiltX=.206
 tiltY=.385
 # The minimalist break masks fit the flat deck exactly, without projected
 # side walls. Keep the cap legends legible as the cover rolls past.
-flat_pose=style in ("intact","backing")
+loose=style in ("loose","push")
+flat_pose=loose or style in ("intact","backing","pressed")
 if flat_pose:
     tiltX=tiltY=0
 rightGap=.285
@@ -130,7 +131,16 @@ for row in range(rows):
     if pad:right=rawW+offX-.15
     bounds.append([round(left,4),round(right,4)])
 apron=(standard_depth-thick)*tiltY
+if recipe=="PeanutCups" and not pad and not flat_pose:
+    # The square edge of the card projects slightly farther than the bevel
+    # on a chocolate slab. Tuck it inside the sealed keyboard's bottom fold.
+    apron-=.025
 def edge(which):
+    if recipe=="PeanutCups" and not pad:
+        # A folded tray spans the widest keys, even beside the short rows.
+        # Only internal snap joints are staggered, by the HUD at draw time.
+        x=surfaceW-bleed if which else bleed
+        return [(x,offY-(1.045 if crown else .004)),(x,surfaceH-bleed+apron)]
     a=[]
     for i,pair in enumerate(bounds):
         x=pair[which]+(.15 if which else -.15)
@@ -155,8 +165,22 @@ if recipe=="Smores" and not flat_pose:
     while x>left_edge[-1][0]+.17:
         poly.extend(((x+.098,y),(x,y-.073),(x-.098,y)))
         x-=pitch
+front_corner=poly[-1]
 poly.extend(reversed(left_edge))
-flat('Scored tablet',poly,-thick,0,min(.108,thick*.165),groove)
+if recipe=="PeanutCups":
+    # The carton folds up along the lower edge, keeping the same projected
+    # footprint as a deep chocolate bar even through a snapped joint.
+    flat('Paperboard tray',poly,-thick,0,.013,groove)
+    if not flat_pose:
+        start=left_edge[-1][0]
+        finish,fold=front_corner
+        span=finish-start
+        flat('Fold shadow',rect(start,fold-.203,span,.028),0,.008,.003,crease)
+        flat('Turned paper edge',rect(start,fold-.172,span,.172),-.013,.078,.023,groove)
+        flat('Carton pinstripe',rect(start,fold-.125,span,.037),.077,.080,.001,stripe)
+    cocoa=crease
+else:
+    flat('Scored tablet',poly,-thick,0,min(.108,thick*.165),groove)
 if pro:
     # Embossed corner flourishes around the thumb rosette.
     for sy in [1,-1]:
@@ -173,9 +197,14 @@ if classic or pro:
     # Score the entire thumb joint before wrapping, right up into the
     # unprinted stock. Its exposed length is determined by the paper tear.
     shoulder=.97 if crown else 0
-    flat('Thumb groove',rect(divider-.029,offY+.08-shoulder,.058,height-.16+shoulder+apron),.001,.018,.007,bitter)
+    flat('Thumb groove',rect(divider-.029,offY+.08-shoulder,.058,height-.16+shoulder+apron),.001,.018,.007,crease if recipe=='PeanutCups' else bitter)
     if classic:
-        flat('Wheel recess',rect(offX+5.145,offY+.085,1.216,height-.138),.001,.039,.018,sole)
+        if recipe=="PeanutCups":
+            # A score in the card separates the three wheel cups. Keep the
+            # right gutter unprinted where the sleeve meets the thumb bar.
+            flat('Wheel fold',rect(offX+5.135,offY+.085,.026,height-.138),.001,.016,.005,crease)
+        else:
+            flat('Wheel recess',rect(offX+5.145,offY+.085,1.216,height-.138),.001,.039,.018,sole)
     dirs=[t for t in keys if t['thumb'] and t['name'] in ['N','E','S','W']]
     cx=sum(k['x']+k['w']/2 for k in dirs)/4;cy=sum(k['y']+k['h']/2 for k in dirs)/4
     cup(cx,cy,1.255 if classic else 1.418)
@@ -200,12 +229,16 @@ if classic and style!="backing":
     sx=offX+4.618;sy=offY+3.618
     pts=[(.15,-.24),(-.19,.027),(-.047,.035),(-.147,.226),(.19,-.046),(.04,-.052)]
     flat('Lightning signature',[(sx+x,sy+y) for x,y in pts][::-1],.313,.331,.005,line)
+if loose:
+    for obj in s.objects:obj.hide_render=True
 for t in keys:
+    if loose and t["name"] not in ("2","23","27"):continue
     x,y,w,h=t['x'],t['y'],t['w'],t['h'];label=t['name']
     segment=t['thumb'] and label in ['N','NE','E','SE','S','SW','W','NW','31']
     cut='shoulder' if pro and label=='23' else 'slope' if pro and label=='27' else ''
     if not segment and style!="backing":
-        cap(x,y,w,h,label,cut,.23 if t['thumb'] else .126, min(1,h/.86))
+        radius=.31 if cut and recipe=='PeanutCups' else .23 if t['thumb'] else .126
+        cap(x,y,w,h,label,cut,radius,min(1,h/.86))
     if segment:
         if label!='31':
             theta=['N','NE','E','SE','S','SW','W','NW'].index(label)*pi/4

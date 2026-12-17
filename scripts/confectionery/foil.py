@@ -2,7 +2,7 @@
 from cast import root,out,recipes,blp,foils
 from PIL import Image,ImageDraw,ImageColor
 from math import pi,sin,cos
-import random
+import random,sys
 
 # Secondary ink, embossed motif, number of rays. Motifs repeat at a
 # different pitch on each side of the illustration to avoid a tiled look.
@@ -10,7 +10,8 @@ dies={
     "Chocolate":("8c0b24","spark",26),
     "DarkChocolate":("3c174b","moon",17),
     "WhiteChocolate":("47ad99","petal",32),
-    "PeanutButter":("c85818","orbit",15),
+    "PeanutCups":("c85818","orbit",15),
+    "PeanutButter":("9b361e","spark",11),
     "CookiesCream":("6691b8","dots",25),
     "Caramel":("b75612","drops",16),
     "MintChocolate":("006344","leaf",19),
@@ -64,6 +65,7 @@ def sign(d,x,y,r,shape,fill):
         d.polygon(pts(8 if shape=="spark" else 10,lambda j:.22 if j%2 else 1),fill)
 
 for flavor,(dye,shape,n) in dies.items():
+    if sys.argv[1:] and flavor not in sys.argv[1:]:continue
     foil=bytes(foils[flavor]).hex()
     rng=random.Random(flavor)
     # The center of the stamp stays clear for the localized illustration.

@@ -63,6 +63,7 @@ local function check(v,active,peeling)
     local alpha=(cues.fade and not active and not peeling) and H.db.inactive or 1
     assert(v.activeCaption==active and v.matte==matte)
     assert(v.barOutline:IsShown()==(cues.outline and active and not peeling))
+    local foil=H.ui.paletteFor(v.deck).foilColor
     local glow=cues.glow and active and not peeling
     assert((v.barGlow and v.barGlow:IsShown() or false)==glow)
     if v.barGlow then assert(v.barGlow.animationGroup:IsPlaying()==glow) end
@@ -76,16 +77,31 @@ local function check(v,active,peeling)
         for _,light in ipairs(v.barGlow.lights) do
             if light:IsShown() then
                 assert(light:GetWidth()>0 and light:GetHeight()>0 and light.tex:match("BarGlow$"))
-                for i=1,3 do assert(light.tint[i]==H.ui.paletteFor(v.deck).hudAccent[i]) end
+                for i=1,3 do assert(light.tint[i]==foil[i]) end
             end
         end
     end
     if v.barOutline:IsShown() then
-        local accent=H.ui.paletteFor(v.deck).hudAccent
         for _,stroke in ipairs(v.barOutline.strokes) do
             if stroke.ink:IsShown() then
-                for i=1,3 do assert(stroke.ink.color[i]==accent[i]) end
-                assert(stroke.shadow:GetWidth()>stroke.ink:GetWidth())
+                for i=1,3 do assert(stroke.ink.color[i]==foil[i]) end
+                local ink,shadow=stroke.ink,stroke.shadow
+                local left=ink.point[4]-shadow.point[4]
+                local top=shadow.point[5]-ink.point[5]
+                local right=shadow:GetWidth()-ink:GetWidth()-left
+                local bottom=shadow:GetHeight()-ink:GetHeight()-top
+                local function near(a,b) return math.abs(a-b)<.0001 end
+                if glow then
+                    -- Only the inward edge may extend past the ink. Check
+                    -- the top, left and right explicitly, then all steps.
+                    assert(near(left+right+top+bottom,.9))
+                    if stroke==v.barOutline.strokes[1] then assert(near(bottom,.9))
+                    elseif stroke==v.barOutline.strokes[2] then assert(near(right,.9))
+                    elseif stroke==v.barOutline.strokes[3] then assert(near(left,.9)) end
+                    assert(near(left,.9) or near(right,.9) or near(top,.9) or near(bottom,.9))
+                else
+                    assert(near(left,.9) and near(right,.9) and near(top,.9) and near(bottom,.9))
+                end
             end
         end
     end
@@ -94,6 +110,9 @@ local function check(v,active,peeling)
         assert(v[name].desaturation==(matte and H.db.matteIntensity or 0) and v[name]:GetAlpha()==alpha)
     end
     assert(v.foilTab:IsShown()==(cues.foil and active and not peeling))
+    if v.foilTab:IsShown() then
+        for i=1,3 do assert(v.foilTab.tint[i]==foil[i]) end
+    end
     assert(v.printMark:IsShown()==(cues.print and not peeling) and v.underline:IsShown()==(cues.print and active and not peeling))
     if not cues.foil and not cues.print then
         for _,region in ipairs(env.all) do
@@ -145,6 +164,16 @@ for _,wrapped in ipairs({true,false}) do
 end
 -- All cues enabled. Exercise loose caps and a flavor change while a bar is idle.
 click(E.sectionButtons.appearance); click(E.bg); click(E.menuRows[5]); assert(not H.hasChocolateArtwork())
+-- Repaint the same pooled outline and glow while switching between
+-- differently flavored, snapped layers. Loose keys have no visible roll.
+hold(1)
+for _,p in ipairs(H.ui.themeOrder) do
+    H.selectLayerTheme(2,p.id)
+    assert(H.ui.paletteFor(shift.deck)==p)
+    check(shift,true,false)
+    hold(0); check(base,true,false)
+    hold(1); check(shift,true,false)
+end
 hold(0); H.selectLayerTheme(2,"espresso")
 check(base,true,false); check(shift,false,false)
 local cap=shift.tiles[1].cap

@@ -50,8 +50,8 @@ E.widgetRows[2].scripts.OnClick(E.widgetRows[2]); E.globalTab.scripts.OnClick();
 E.menuRows[3].scripts.OnClick(E.menuRows[3]); E.widgetTab.scripts.OnClick()
 assert(H.db.wrapSide=="both" and side.wrappedLeft and side.wrappedRight and side.topHem:IsShown() and side.bottomHem:IsShown())
 assert(not side.tornLeft and not side.tornRight and side.rollLeft:IsShown() and side.rollRight:IsShown())
-assert(side.leftStamp:IsShown() and not side.rightStamp:IsShown())
-assert(E.previewArt.leftStamp:IsShown() and not E.previewArt.rightStamp:IsShown())
+assert(side.leftStamp:IsShown() and side.rightStamp:IsShown())
+assert(E.previewArt.leftStamp:IsShown() and E.previewArt.rightStamp:IsShown())
 -- Title dragging also works before Blizzard's Edit Mode selection handles exist.
 H.setArranging(true)
 local function titleDrag(v,x,y)
@@ -187,9 +187,12 @@ assert(side.dockParent==base and not H.viewPosition(side).dockTo)
 assert(base.wrappedLeft and not base.wrappedRight and side.wrappedRight and not side.wrappedLeft)
 assert(base.topHem:IsShown() and side.bottomHem:IsShown() and not side.cutLeft:IsShown())
 assert(base.leftStamp:IsShown() and not base.rightStamp:IsShown())
-assert(not side.rightStamp:IsShown() and not side.leftStamp:IsShown())
+assert(side.rightStamp:IsShown() and not side.leftStamp:IsShown())
+assert(base.leftStamp.tex==side.rightStamp.tex)
 H.selectLayerTheme(2,"mint"); assert(base.leftStamp:IsShown() and side.rightStamp:IsShown())
-H.selectLayerTheme(2,nil); assert(base.leftStamp:IsShown() and not side.rightStamp:IsShown())
+assert(base.leftStamp.tex~=side.rightStamp.tex)
+H.selectLayerTheme(2,nil); assert(base.leftStamp:IsShown() and side.rightStamp:IsShown())
+assert(base.leftStamp.tex==side.rightStamp.tex)
 assert(base.rollBody:IsShown() and side.rollBody:IsShown())
 assert(not base.tornRight and not side.tornLeft)
 assert(not base.rollRight:IsShown() and not side.rollLeft:IsShown())
@@ -290,8 +293,7 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
     H.saveViewPosition(a,530,410)
     if id~="tartarus" then
         H.db.wrapSide="both"; assert(H.apply())
-        local preferRight=id=="right"
-        assert(a.leftStamp:IsShown()==not preferRight and a.rightStamp:IsShown()==preferRight)
+        assert(a.leftStamp:IsShown() and a.rightStamp:IsShown())
         for _,stamp in ipairs({a.leftStamp,a.rightStamp}) do
             local x,y=stamp.point[4]/a.units,-stamp.point[5]/a.units
             local w,h=stamp:GetWidth()/a.units,stamp:GetHeight()/a.units
@@ -310,7 +312,8 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
         -- the row pitch stays the same and pulling away restores the chocolate.
         drag(b,a.barX+36*(a.layout.wrapWidth-.042),a.barY); release(b)
         assert(b.dockParent==a and not a.wrappedRight)
-        assert(a.leftStamp:IsShown()==not preferRight and b.rightStamp:IsShown()==preferRight)
+        assert(a.leftStamp:IsShown() and b.rightStamp:IsShown())
+        assert(not a.rightStamp:IsShown() and not b.leftStamp:IsShown())
         close(b.barX-a.barX,36*a.layout.dockPitch)
         if id=="right" then
             -- Both hems meet the same straight edge on the outer bar of the group.
@@ -321,8 +324,8 @@ for _,id in ipairs({"right","ansi","tartarus"}) do
         end
         drag(b,b.barX+36,b.barY); release(b)
         assert(not b.dockParent and a.wrappedRight)
-        assert(a.leftStamp:IsShown()==not preferRight and a.rightStamp:IsShown()==preferRight)
-        assert(b.leftStamp:IsShown()==not preferRight and b.rightStamp:IsShown()==preferRight)
+        assert(a.leftStamp:IsShown() and a.rightStamp:IsShown())
+        assert(b.leftStamp:IsShown() and b.rightStamp:IsShown())
         close(a.rightFlap.point[4]+a.rightFlap:GetWidth(),(a.layout.wrapWidth-.021)*36)
         close(a.arrange.point[4]+a.arrange:GetWidth()/2,a.rightFlap.point[4]+a.rightFlap:GetWidth()-2)
         assert(#a.layout.keys==#a.tiles or not a.tiles[#a.layout.keys+1]:IsShown())
