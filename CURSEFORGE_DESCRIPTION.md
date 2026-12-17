@@ -1,5 +1,9 @@
 <iframe src="https://www.youtube.com/embed/NxFY6QkeDSg" width="100%" style="display: block; width: 100%; aspect-ratio: 1.333333; border: 0;" allowfullscreen="allowfullscreen"></iframe>
 
+[Deutsch](https://youtu.be/yRWJdGfNfbI) · [Español (España)](https://youtu.be/Fuf--NwV3vg) · [Español (Latinoamérica)](https://youtu.be/LrXh_bIjkpE) · [Français](https://youtu.be/EKmx-b_kntE) · [Italiano](https://youtu.be/iA2Io26IOqY)
+
+[Português (Brasil)](https://youtu.be/50qCDW00dr0) · [Русский](https://youtu.be/wv75rWBXkeQ) · [한국어](https://youtu.be/8-BOF6YJ2xY) · [简体中文](https://youtu.be/m_hOi_LasTo) · [繁體中文](https://youtu.be/Vv-MdgmlvWI)
+
 **See a spell and know where to reach.** ChocolateBars arranges your World of Warcraft action bars like the keys under your fingers. Drop a heal onto **F** and press F to cast it. Hold **Shift**, drop an interrupt onto F, and now you have both spells on the same key.
 
 **New in 1.9.0** — Put your keyboard, Tartarus and mouse on screen together. Each device has its own bars, layers, positions and artwork. Choose from eight mouse layouts and 25 flavors, including Peanut Butter Cups.

@@ -8,7 +8,9 @@ Updated December 16, 2026. Checked items describe work present in the developmen
 - [x] Submitted the same ZIP for [Retail and Forever on CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10370122). The site acknowledged the upload. Sent the [Discord changelog](https://discord.com/channels/1582112123973009568/1582112452852584682/1582944638980063338) in eleven languages.
 - [x] Captured [ten new layouts in WoW Forever](gallery/1.9.0/) at 3472 × 2266, including separate and snapped bars, a three-device setup, a wheel-free keypad, both peanut butter flavors and a minimal HUD.
 - [x] Replaced the old CurseForge gallery and updated the description. Include all 14 device layouts, 25 flavors, 11 wrapper languages, five keyboard layouts, wrapper styles and current gameplay screenshots.
-- [ ] Review the new commercial before publishing it or shipping it in QuestTogether. Preserve the existing promo viewing history and opt-out.
+- [x] Published the [approved English commercial](https://youtu.be/NxFY6QkeDSg) and ten regional editions on ChevCast. Each edition uses the same gameplay brief and its own script, voice track and timed captions. Verified public playback availability, captions and the CurseForge link for all eleven editions while signed out.
+- [x] Shipped the eleven editions in [QuestTogether 10.10.1](https://github.com/AlexAllocated/QuestTogether/releases/tag/v10.10.1). Verified the media, captions and existing promo identity in all three packages. Viewing history and the opt-out carry over. The new cuts have not been checked in a live WoW client.
+- [x] Updated the [public CurseForge description](https://www.curseforge.com/wow/addons/chocolatebars). Verified one English player and two rows of five language links, including separate Spanish regions and Chinese scripts. The remaining description is unchanged.
 
 ## Mouse au Chocolat, molded chocolate and multiple devices · version 1.9.0
 
