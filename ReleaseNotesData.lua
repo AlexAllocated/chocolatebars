@@ -1,6 +1,13 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.9.0", entries={
+        "Open **Devices** and choose **Add device** to put a mouse or keypad beside your keyboard.",
+        "Pick one of eight mouse layouts, including Naga and Basilisk. Give your side buttons distinct inputs in your mouse software so they can cast different spells from the keyboard.",
+        "Your mouse and Tartarus thumb bar can each keep the same actions across layers or switch with Shift, Ctrl and Alt.",
+        "Choose a flavor and wrapper for all devices. Override either setting for a device, a bar or a single layer.",
+        "Unwrap a 3D chocolate bar or open a box to reveal your chocolate mouse. Try **Peanut Butter Cups**, our 25th flavor, alongside **Peanut Butter Chocolate**.",
+    }},
     {version="1.8.0", entries={
         "Drag a companion from the Pet Journal or a saved transmog outfit onto a key. **Collections** also includes random pets, favorite mounts and the flight style switch where available.",
         "Map a combat pet spell or command by dragging it onto a key. The key keeps its assignment when you rearrange the pet bar. Middle-click a spell marked **A** to toggle autocast.",

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.0
 
 - Open **Devices** and choose **Add device** to put a mouse or keypad beside your keyboard.
 - Pick one of eight mouse layouts, including Naga and Basilisk. Give your side buttons distinct inputs in your mouse software so they can cast different spells from the keyboard.
