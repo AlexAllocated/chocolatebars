@@ -60,9 +60,9 @@ Open the **Arrange padlock** to move abilities. Drop a spell on a mapped key and
 
 Drag empty space inside the gold border to move a group. Drag a title to join or separate bars, or pull any corner to resize. Gold guides help you center a group or align it with another. To keep your layout fixed while moving spells, choose **Global → Action bars → Arrange mode → Abilities only**. Blizzard Edit Mode remembers each profile’s positions, sizes and snapped groups.
 
-Here are four layouts captured in WoW Forever at Honor’s Stand. Open the [full screenshot of all three devices](https://media.forgecdn.net/attachments/2420/558/game-devices-jpg.jpg) to see how much room they take up in play.
+Here are four layouts captured in WoW Forever at Honor’s Stand. Open the [full screenshot of all three devices](https://media.forgecdn.net/attachments/2420/926/game-devices-jpg.jpg) to see how much room they take up in play.
 
-[![Four layouts in the Barrens showing three devices together, four snapped layers, separate bars and outlined slots](https://media.forgecdn.net/attachments/2420/556/gameplay-jpg.jpg)](https://media.forgecdn.net/attachments/2420/556/gameplay-jpg.jpg)
+[![Four layouts in the Barrens showing three devices together, four snapped layers, separate bars and outlined slots](https://media.forgecdn.net/attachments/2420/925/gameplay-jpg.jpg)](https://media.forgecdn.net/attachments/2420/925/gameplay-jpg.jpg)
 
 ## Same key, different form
 

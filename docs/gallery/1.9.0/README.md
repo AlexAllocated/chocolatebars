@@ -1,6 +1,6 @@
 # ChocolateBars 1.9.0
 
-[Compare four layouts up close](gameplay.jpg) or open any screenshot below at 3472 × 2266. We captured these in WoW Forever at Honor’s Stand in the Barrens, with the character in Bear Form.
+[Compare four layouts up close](gameplay.jpg) or open any screenshot below at 3472 × 2266. We captured all ten layouts in WoW Forever with HDR off, using the Pharah Edit Mode profile. The druid is in Bear Form at Honor’s Stand in the Barrens.
 
 [![Keyboard, Tartarus and an MMO mouse together](game-devices.jpg)](game-devices.jpg)
 
