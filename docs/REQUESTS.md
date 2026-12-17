@@ -2,7 +2,15 @@
 
 Updated December 16, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Mouse au Chocolat, molded chocolate and multiple devices · local build
+## ChocolateBars 1.9.0 delivery
+
+- [x] Published [1.9.0 on GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.9.0). Checked all 2,752 files and matched the downloaded ZIP to the build for commit `267f26c` by SHA-256.
+- [x] Submitted the same ZIP for [Retail and Forever on CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10370122). The site acknowledged the upload. Sent the [Discord changelog](https://discord.com/channels/1582112123973009568/1582112452852584682/1582944638980063338) in eleven languages.
+- [x] Captured [ten new layouts in WoW Forever](gallery/1.9.0/) at 3472 × 2266, including separate and snapped bars, a three-device setup, a wheel-free keypad, both peanut butter flavors and a minimal HUD.
+- [x] Replaced the old CurseForge gallery and updated the description. Include all 14 device layouts, 25 flavors, 11 wrapper languages, five keyboard layouts, wrapper styles and current gameplay screenshots.
+- [ ] Review the new commercial before publishing it or shipping it in QuestTogether. Preserve the existing promo viewing history and opt-out.
+
+## Mouse au Chocolat, molded chocolate and multiple devices · version 1.9.0
 
 - [x] Print the flavor logo on the lower left and upper right of fully wrapped keyboards and Tartarus bars. Keep both visible during the peel and carry each mark away with its own departing end.
 - [x] Keep the inner dark edge of the active bar outline when glow is enabled. Restore both dark edges when glow is off.
@@ -11,13 +19,13 @@ Updated December 16, 2026. Checked items describe work present in the developmen
 - [x] Match the active bar outline and glow to the foil tab and roll. Check color changes on snapped layers across all 25 flavors, including bars with the wrapper hidden.
 - [x] List Peanut Butter Cups immediately before Peanut Butter Chocolate. Give Cups the original Invasion of the Buttercups! wrapper, fluted chocolate keys in black paper liners and a folded card tray. Preserve the original Peanut Butter Chocolate keys and saved selections with a new Revenge of the Peanuts! wrapper. Localize both wrappers and their logos.
 - [x] Repeat the offline review after adding the 25th flavor and dual wrapper logos. Verified 57 Lua suites, both exported client templates, artwork checks and 10 translation catalogs. Matched all 2,752 files in the private ZIP to the checkout and ran 625 appearance edits across 14 layouts using the unpacked addon, including both peanut butter flavors.
-- [ ] Confirm the two peanut butter flavors and foil colors in WoW. Publication remains paused.
+- [x] Seen in game on Forever. Captured [Peanut Butter Cups](gallery/1.9.0/game-cups.jpg) and [Peanut Butter Chocolate](gallery/1.9.0/game-revenge.jpg) with both ends wrapped.
 - [x] Rebuild Mint Chocolate with a green base and a mint layer between two dark edges, inspired by Andes Crème de Menthe. Check all tablet molds, thumb bars, eight mouse plates and breakaway pieces offline.
 - [x] Check that Global, Device, Bar and Layer appearance edits animate both the preview and the affected HUD during Arrange. Include thumb bar overrides, pinned styles, manual replay and compact mouse layouts.
 - [x] Cover the chocolate overlap at the top of each Unwrapped snap with paper. Check all three joints at five scales and all three title settings.
 - [x] Keep key highlights working on other active devices while the selected device is disabled.
 - [x] Review the local candidate from a separate checkout of the working files. Passed 57 Lua suites, syntax checks, 164 dispatch scenarios per exported client template, 10 translated catalogs and the full artwork checks. Verified 2,657 files in the private ZIP and repeated 513 appearance edits across 14 device layouts from the unpacked addon. Live testing remains separate.
-- [ ] Confirm the new mint base, closed Unwrapped header and Arrange animation changes in game. Publishing and the gallery refresh are on hold.
+- [ ] Verify the closed Unwrapped header and Arrange animation changes in game. [Mint Chocolate](gallery/1.9.0/game-mint.jpg) was seen in Forever.
 - [x] Add dark cookie pieces and fine crumbs throughout the Cookies & Cream base using Hershey's Cookies ’n’ Creme as a reference. Keep the key faces legible, the chunk size consistent on snapped bars and the same recipe on thumb bars, mouse shells and breakaway pieces. Reviewed offline. In-game confirmation pending.
 - [x] Fit the small flavor logos between the crimp, printed trim and torn edge on keyboards, keypads and mouse boxes. Keep them on the same paper during the peel and box opening. Move the lid seal clear of the window. Review left and right wrappers for all 24 flavors, including the striped edge on Peppermint Bark. Checked offline. In-game confirmation pending.
 - [x] Give S'mores a toasted graham cracker base with staggered pinholes, perforated break lines and a notched front edge. Set slab thickness per flavor so the cracker is about a third as thick as the other bars. Check the pattern on snapped keyboards, keypads, thumb bars, mice and breakaway pieces. Checked offline. In-game confirmation pending.
@@ -59,10 +67,10 @@ Updated December 16, 2026. Checked items describe work present in the developmen
 - [x] Match the keyboard rules for theme changes while Arrange is unlocked. Support a fresh unboxing when a second flavor is selected during the first opening. Test interruption, replay and cleanup.
 - [x] Extend the folded mouse cuffs and backing underneath the tray edge. Use matching torn cardboard on the departing and retained sides of the rail.
 - [x] Recast Peppermint Bark on all five tablet molds, keypad extensions, upper shoulders and eight mouse layouts. Use ivory with red candy chips, a peppermint stripe and a bittersweet base.
-- [ ] Confirm the new box sequence, Peppermint Bark, cuff coverage and snapped keyboard lighting in the live client. These changes are local and unpublished.
+- [ ] Verify the moving box lid and cuffs in the live client. The [Peppermint Bark keypad](gallery/1.9.0/game-pro.jpg) and snapped keyboard layouts were seen in Forever.
 - [ ] Verify physical mouse signals and packaging on Retail and Forever, including with a keyboard and keypad both active. Test the release of mouse buttons, protected movement, mixed-flavor snaps and combat transitions.
 - [ ] Provide tested model-specific Synapse imports. The mouse presets currently describe signals to set up manually. Keep ordinary clicks and camera controls available.
-- [ ] Verify the final look, timing and volume in game before any public release.
+- [ ] Verify animation timing and sound volume in both live clients.
 
 ## ChocolateBars 1.8.0 delivery
 

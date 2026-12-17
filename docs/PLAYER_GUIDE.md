@@ -22,7 +22,7 @@ The circular arrow in the lower-right corner of the settings preview replays the
 | Make a row, or a row plus a spare bar | Open the padlock and drag the title strip or an empty area to either free end of a neighbor. The touching ends unwrap and the group shares a gear and padlock. If there is just one gear on screen, it opens Global. With multiple groups, each gear opens its own bar settings. Add more bars at the ends, or leave some free. Drag empty space on any bar, including an attached thumb bar, to move the whole row. Pull an attached bar away by its title to restore its wrapper and independent size. Snapping and breaking have different pitches in game. |
 | Set up a different screen for raiding | In Blizzard **Edit Mode**, drag anywhere on the bar. Use the size controls to scale from 50% to 150% in 5% steps. Ctrl-drag snaps to the global grid. Alt-drag allows free placement near another bar. Undo restores the previous placement. Reset positions separates the bars in the current profile. Switching profiles restores the placement, scale and joins saved in each. |
 
-See the [keyboard halves](gallery/Left%20and%20right%20keyboards.jpg), [single, spread-out, snapped and mixed layouts](gallery/One%20bar%20and%20multi-bar%20layouts.gif), [left-hand snap](gallery/Snap%20left-hand%20bars%20together.gif), [right-hand break](gallery/Break%20right-hand%20bars%20apart.gif), [modifier highlights](gallery/Switch%20and%20highlight%20modifier%20layers.gif) and [Edit Mode profile switch](gallery/Edit%20Mode%20placement%20and%20scale.gif).
+Compare the [three keyboard sizes](gallery/1.9.0/keyboard-layouts.jpg), [five key layouts](gallery/1.9.0/key-layouts.jpg), [Tartarus models](gallery/1.9.0/tartarus-layouts.jpg) and [eight mouse layouts](gallery/1.9.0/mouse-layouts.jpg). See [all three device families together in WoW Forever](gallery/1.9.0/game-devices.jpg).
 
 ## Choose what a key does
 
@@ -49,7 +49,7 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 
 **Finding your spells.** Hover a spell or flyout in the spellbook to see its matching keys light up on visible bars. Mappings on other layers still count as assigned. A new placement lights briefly on the destination key.
 
-[See examples of what fits on a key.](gallery/What%20to%20put%20on%20a%20key.gif)
+[See a full keyboard with spells and WoW shortcuts in Bear Form.](gallery/1.9.0/game-full.jpg)
 
 ## Move, swap and clear assignments
 
@@ -59,11 +59,9 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 - **Edit without dragging.** The Settings diagram accepts drops too. **Options** provides copy, move, swap, remove and reset operations. Choose the source and destination there if a drag is inconvenient.
 - **Restore a native command.** Assigning an ability clears the WoW shortcut on that exact key and modifier. Clearing the ability leaves the key empty. Choose the command again in WoW Keybindings or the ChocolateBars picker when you want it back.
 
-[Watch F, V and the cursor during a replacement.](gallery/Place%20and%20rearrange%20spells.gif)
-
 ## Change abilities with your character
 
-- **Stances and forms.** Default Base supplies each form's starting assignments. Enter Bear Form and drop an ability on F, or select Bear Form under **Key mappings**. Dropping over an inherited spell creates the override and puts the previous spell on your cursor. Click another Bear Form key to place it there, or right-click off the bar to discard it. Cat Form can still inherit Default Base. **Remove stance override** restores the current Base spell. **Leave empty in this stance** gives that form an empty key. Changing Default Base updates every form that inherits that key. A form with its own ability or an explicit empty key keeps that override. Modified keys keep their assignments as you change forms. [Compare Base, Bear and Cat when the default spell changes](gallery/How%20stance%20keys%20inherit%20from%20Base.gif) or [watch the HUD switch between forms](gallery/Use%20form-specific%20keys.gif).
+- **Stances and forms.** Default Base supplies each form's starting assignments. Enter Bear Form and drop an ability on F, or select Bear Form under **Key mappings**. Dropping over an inherited spell creates the override and puts the previous spell on your cursor. Click another Bear Form key to place it there, or right-click off the bar to discard it. Cat Form can still inherit Default Base. **Remove stance override** restores the current Base spell. **Leave empty in this stance** gives that form an empty key. Changing Default Base updates every form that inherits that key. A form with its own ability or an explicit empty key keeps that override. Modified keys keep their assignments as you change forms. [See Bear Form, Shift, Ctrl and Alt on four separate bars.](gallery/1.9.0/game-separate.jpg)
 - **Specializations and talents.** Under **Key mappings → Mappings**, choose **Shared** to use one set on the character, **Per specialization** to give each spec its own, or **Per talent loadout** for build-specific keys. Each new specialization starts from shared mappings, and a new talent loadout starts from its specialization. **Follow WoW loadouts** honors WoW's setting for talent loadouts that share their action bars. The available options depend on the client and character.
 - **Keep your hands in the same place.** A healer and a tank can put different abilities on the same physical F. To change where the bars sit, switch Edit Mode profiles. To change what F does, switch mapping scope, layer or stance.
 
@@ -80,7 +78,7 @@ Hover a key to learn its indicators as you play. For example, a slashed circle m
 | Casts, channels and ground targeting | Look for **Cast**, **Ch** or **Emp** and the progress indicator where the client supplies timing. An **X** marks an interruption or failure. **+** means the spell is waiting for you to place its target on the ground. |
 | Hold-to-cast, empowered spells and Assisted Combat | Supported held casts use native press and release behavior. ChocolateBars can reuse a matching fixed secondary slot or fill an empty one. If those slots are full, the tooltip explains the direct-cast fallback. On clients with Assisted Combat, the suggestion follows Blizzard's highlight setting and the assistant key shows the recommended spell. |
 
-[See the illustrated combat cues.](gallery/Combat%20feedback%20on%20the%20keys.gif)
+Hover a key to read its current status. [See the icons on a snapped keyboard.](gallery/1.9.0/game-cups.jpg)
 
 ## Play alongside Blizzard's UI
 
@@ -113,10 +111,10 @@ Set the default flavor and wrapper in **Global → Appearance**. Each device inh
 
 With **Unwrapped** selected, the full wrapper peels open, the extra chocolate breaks off, and the pieces fade as they pull away. The top strip lifts, the cuffs slide to either side, and the foil roll drops. Your keys stay under your fingers. Turn off **Global → Animation and sound → Animate wrapper peels** to skip the reveal. **Wrapper tear volume** starts at 50% and gives finer adjustments at quiet levels. **Break and snap volume** controls the chocolate separately.
 
-Compare [left, right and both wrapper ends](gallery/Left%20right%20and%20both%20wrapper%20ends.png) or [unwrapped bars and individual keycaps](gallery/Unwrapped%20and%20individual%20keycaps.png) side by side. For animated examples, see [four wrapper styles on one keyboard](gallery/Four%20wrapper%20styles.gif), [appearance overrides across eight layers](gallery/Eight%20layers%20and%20appearance%20overrides.gif), and [all 24 flavors](gallery/ChocolateBars%20flavor%20collection.gif).
+Compare [all four wrapper styles](gallery/1.9.0/wraps.jpg), [outlined keys](gallery/1.9.0/game-outline.jpg) and [the two peanut butter flavors](gallery/1.9.0/peanut-butter.jpg). Browse [all 25 flavors](gallery/1.9.0/flavors.jpg) or watch the tour on a [full keyboard](gallery/ChocolateBars%20flavor%20collection.gif) or a [left-hand bar](gallery/1.9.0/flavor-tour.gif). The [wrapper language](gallery/1.9.0/languages.jpg) follows your WoW client.
 
 ## Check a setup that feels wrong
 
 Open the gear to inspect the bar and layer in question. Hover a control for its tooltip. **/chocolatebars status** shows the device and override count. **/chocolatebars debug** opens a searchable log, and **/chocolatebars diag** prepares a report you can copy. Use **Run Tests** for the built-in checks or attach the report when you [open an issue](https://github.com/AlexAllocated/chocolatebars/issues).
 
-The gallery uses rendered keyboards with sample mappings. [See Peppermint Bark up close](gallery/In-game%20keyboard%20detail.jpg) for a look at spell icons, movement arrows, and WoW shortcuts.
+[Explore the screenshot gallery](gallery/1.9.0/) for ten full-resolution examples taken in WoW Forever.
