@@ -1,6 +1,12 @@
 # ChocolateBars request checklist
 
-Updated December 16, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 17, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Regional commercials · December 17, 2026
+
+- [x] Published the [reviewed German cut](https://youtu.be/5jRxme457jU) and the other nine revised dubs with localized thumbnails and timed captions. Verified all ten public videos while signed out, then checked the ten links and the [English player](https://youtu.be/NxFY6QkeDSg) on the [CurseForge page](https://www.curseforge.com/wow/addons/chocolatebars).
+- [x] Deleted the two superseded sets of non-English commercials. Compared the channel's video IDs before and after to verify that only those 20 uploads were removed. Both English uploads remain.
+- [x] Shipped the revised dubs in [QuestTogether 10.10.3](https://github.com/AlexAllocated/QuestTogether/releases/tag/v10.10.3) with the existing viewing history and opt-out setting. Verified the media in all three release archives and ran offline playback tests. Live playback in WoW remains unverified for this patch.
 
 ## ChocolateBars 1.9.0 delivery
 

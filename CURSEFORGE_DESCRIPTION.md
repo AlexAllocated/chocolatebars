@@ -1,8 +1,8 @@
 <iframe src="https://www.youtube.com/embed/NxFY6QkeDSg" width="100%" style="display: block; width: 100%; aspect-ratio: 1.333333; border: 0;" allowfullscreen="allowfullscreen"></iframe>
 
-[Deutsch](https://youtu.be/yRWJdGfNfbI) · [Español (España)](https://youtu.be/Fuf--NwV3vg) · [Español (Latinoamérica)](https://youtu.be/LrXh_bIjkpE) · [Français](https://youtu.be/EKmx-b_kntE) · [Italiano](https://youtu.be/iA2Io26IOqY)
+[Deutsch](https://youtu.be/5jRxme457jU) · [Español (España)](https://youtu.be/F8kSS2B86hA) · [Español (Latinoamérica)](https://youtu.be/E7CCvFaQMfc) · [Français](https://youtu.be/8DAmwctGF0I) · [Italiano](https://youtu.be/XPGECy_3Kr0)
 
-[Português (Brasil)](https://youtu.be/50qCDW00dr0) · [Русский](https://youtu.be/wv75rWBXkeQ) · [한국어](https://youtu.be/8-BOF6YJ2xY) · [简体中文](https://youtu.be/m_hOi_LasTo) · [繁體中文](https://youtu.be/Vv-MdgmlvWI)
+[Português (Brasil)](https://youtu.be/TNkJan-8xdQ) · [Русский](https://youtu.be/2E5I1NgWfRw) · [한국어](https://youtu.be/vNwjEMZkbPM) · [简体中文](https://youtu.be/gGz7zn9jReY) · [繁體中文](https://youtu.be/qZ_xbjWBl48)
 
 **See a spell and know where to reach.** ChocolateBars arranges your World of Warcraft action bars like the keys under your fingers. Drop a heal onto **F** and press F to cast it. Hold **Shift**, drop an interrupt onto F, and now you have both spells on the same key.
 
