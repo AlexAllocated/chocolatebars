@@ -8,7 +8,7 @@ ChocolateBars uses QuestTogether's local deployment worker. A detached user serv
 
 The launcher uses authenticated GitHub CLI, the CurseForge upload token already configured for QuestTogether (or `CURSEFORGE_API_TOKEN`), and the shared Bumblebee release bot. Supply `DISCORD_BOT_TOKEN` when the workstation's Honeycomb configuration is unavailable. Install Python 3.14 or newer, libdeflate0, Pillow, Lua 5.1 and systemd user services in the Ubuntu build environment. The archive checksum and CurseForge game version IDs are verified before announcement.
 
-After changing the wrapper headers or keyboard ends, run `python3 scripts/runtime_art.py` and commit the regenerated header sheets. Packaging compares shared textures byte for byte, checks hem coverage and reads back the entire ZIP with Python’s standard decoder.
+After changing the wrapper headers or keyboard ends, run `python3 scripts/runtime_art.py`. Rebuild the compact textures after changing keyboard artwork, trim or English prints with `python3 scripts/compact_art.py` in the [artwork build environment](../scripts/confectionery/README.md). This step reads the original MOOQUAKE renders produced by print.cjs. Commit the updated sources and the generated sheets in Media/Compact. The release checks compare all 225 English print regions and the keyboard textures against their originals. Packaging reads back the entire ZIP with Python’s standard decoder.
 
 Keep the illustrated project copy in CURSEFORGE_DESCRIPTION.md. The published gallery sources are in docs/gallery, outside the addon ZIP. The individual full-keyboard flavor frames are in docs/gallery/flavors so players can open any flavor at full resolution.
 

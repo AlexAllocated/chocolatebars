@@ -2,6 +2,7 @@ local addon,H=...
 local L=H.L
 local ui=H.ui
 ui.media="Interface\\AddOns\\"..addon.."\\Media\\"
+ui.compactMedia=ui.media.."Compact\\"
 -- Adjacent pieces share subpixel coordinates. Rounding the two textures
 -- separately can expose the background at fractional UI or bar scales.
 function ui.smoothTexture(texture)

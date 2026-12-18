@@ -20,8 +20,8 @@ local function exercise(locale)
         assert(H.brandStamp(name)==stamp)
         for edition,cell in pairs(H.brandCells) do
             local path,uv=H.brandPrint(name,edition)
-            assert(path==H.ui.media..(native and (folder..name..".blp") or (name.."Cover"..edition..".blp")))
-            assert(uv==(native and cell or nil))
+            assert(path==(native and H.ui.media..folder..name..".blp" or H.ui.compactMedia..name.."Cover.blp"))
+            assert(uv==cell)
         end
     end
     env.movementBindings.MOVEFORWARD={"Z","UP"}

@@ -1,0 +1,145 @@
+{
+  "enUS": {
+    "version": "1.9.2",
+    "welcome": "All 25 flavors still fit in one box, and the box just got a lot smaller.",
+    "sections": [
+      {
+        "title": "Smaller download and install",
+        "items": [
+          "Compared with 1.9.1, ChocolateBars is about 42% smaller to download and takes up 38% less disk space.",
+          "We compressed the keyboard animations and wrapper artwork. All 25 flavors, 14 device layouts and 11 languages are still included in one download."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.9.2",
+    "welcome": "Die Schachtel ist jetzt deutlich kleiner. Alle 25 Sorten sind noch drin.",
+    "sections": [
+      {
+        "title": "Weniger Platzbedarf",
+        "items": [
+          "Im Vergleich zu 1.9.1 ist der Download rund 42 % kleiner. Nach der Installation belegt ChocolateBars etwa 38 % weniger Speicherplatz.",
+          "Wir haben die Grafiken für die Tastaturanimationen und die Verpackungen komprimiert. Alle 25 Sorten, 14 Gerätelayouts und 11 Sprachen sind weiterhin im Download enthalten."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.9.2",
+    "welcome": "La boîte a bien rétréci, mais elle contient toujours les 25 saveurs.",
+    "sections": [
+      {
+        "title": "Un téléchargement et une installation plus légers",
+        "items": [
+          "Par rapport à la version 1.9.1, le téléchargement est environ 42 % plus léger et ChocolateBars occupe 38 % d’espace disque en moins.",
+          "Nous avons compressé les images des animations du clavier et des emballages. Les 25 saveurs, les 14 configurations de périphériques et les 11 langues sont toujours incluses dans un seul téléchargement."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.9.2",
+    "welcome": "La caja es mucho más pequeña y siguen cabiendo los 25 sabores.",
+    "sections": [
+      {
+        "title": "Menos espacio en disco",
+        "items": [
+          "Con respecto a la versión 1.9.1, la descarga pesa alrededor de un 42 % menos y ChocolateBars ocupa un 38 % menos en disco.",
+          "Hemos comprimido las imágenes de las animaciones del teclado y de los envoltorios. Una sola descarga sigue incluyendo los 25 sabores, las 14 distribuciones de dispositivos y los 11 idiomas."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.9.2",
+    "welcome": "Redujimos el tamaño de la caja y conservamos los 25 sabores.",
+    "sections": [
+      {
+        "title": "Una descarga más ligera",
+        "items": [
+          "En comparación con la versión 1.9.1, la descarga pesa aproximadamente un 42 % menos y ChocolateBars ocupa un 38 % menos de espacio en disco.",
+          "Comprimimos las imágenes de las animaciones del teclado y de las envolturas. Los 25 sabores, las 14 configuraciones de dispositivos y los 11 idiomas siguen incluidos en una sola descarga."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.9.2",
+    "welcome": "A caixa encolheu e os 25 sabores continuam lá dentro.",
+    "sections": [
+      {
+        "title": "Download e instalação mais leves",
+        "items": [
+          "Em relação à versão 1.9.1, o download ficou cerca de 42% menor e o ChocolateBars ocupa 38% menos espaço em disco.",
+          "Comprimimos as imagens das animações do teclado e das embalagens. Os 25 sabores, os 14 layouts de dispositivos e os 11 idiomas continuam no mesmo pacote."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.9.2",
+    "welcome": "Коробка стала заметно меньше, а внутри по-прежнему все 25 вкусов.",
+    "sections": [
+      {
+        "title": "Меньше места на диске",
+        "items": [
+          "По сравнению с версией 1.9.1 размер архива уменьшился примерно на 42%, а после установки ChocolateBars занимает на 38% меньше места на диске.",
+          "Мы сжали изображения для анимаций клавиатуры и обёрток. В одном архиве по-прежнему есть все 25 вкусов, 14 раскладок для разных устройств и 11 языков."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.9.2",
+    "welcome": "La scatola è molto più piccola, ma ci stanno ancora tutti e 25 i gusti.",
+    "sections": [
+      {
+        "title": "Download e installazione più leggeri",
+        "items": [
+          "Rispetto alla versione 1.9.1, il download pesa circa il 42% in meno e ChocolateBars occupa il 38% di spazio in meno su disco.",
+          "Abbiamo compresso le immagini delle animazioni della tastiera e degli incarti. Un solo download include ancora tutti e 25 i gusti, i 14 layout per i dispositivi e le 11 lingue."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.9.2",
+    "welcome": "상자는 훨씬 작아졌지만 25가지 맛은 그대로 담았습니다.",
+    "sections": [
+      {
+        "title": "다운로드 및 설치 용량 감소",
+        "items": [
+          "1.9.1 버전에 비해 다운로드 용량은 약 42%, 설치 후 차지하는 디스크 공간은 약 38% 줄었습니다.",
+          "키보드 애니메이션과 포장지에 쓰이는 이미지를 압축했습니다. 한 번만 다운로드하면 25가지 맛과 14가지 기기 레이아웃, 11개 언어를 모두 사용할 수 있습니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.9.2",
+    "welcome": "盒子小了不少，25 种口味一个也没少。",
+    "sections": [
+      {
+        "title": "下载和安装占用的空间更少了",
+        "items": [
+          "与 1.9.1 版相比，ChocolateBars 的下载大小减少了约 42%，安装后占用的磁盘空间减少了约 38%。",
+          "我们压缩了键盘动画和包装纸的图像。所有 25 种口味、14 种设备布局和 11 种语言仍然只需下载一次。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.9.2",
+    "welcome": "盒子變小了，25 種口味一樣都沒少。",
+    "sections": [
+      {
+        "title": "下載檔案更小，也更省空間",
+        "items": [
+          "與 1.9.1 版相比，ChocolateBars 的下載檔案縮小了約 42%，安裝後占用的磁碟空間也減少了約 38%。",
+          "我們壓縮了鍵盤動畫和包裝紙的圖檔。只要下載一次，就能使用全部 25 種口味、14 種裝置配置和 11 種語言。"
+        ]
+      }
+    ]
+  }
+}

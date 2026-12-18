@@ -25,5 +25,5 @@ end
 
 function H.brandPrint(flavor, edition)
     if directory then return H.ui.media..directory..flavor..".blp", assert(H.brandCells[edition]) end
-    return H.ui.media..flavor.."Cover"..edition..".blp"
+    return H.ui.compactMedia..flavor.."Cover.blp", assert(H.brandCells[edition])
 end

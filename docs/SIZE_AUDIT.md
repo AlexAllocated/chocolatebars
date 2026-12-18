@@ -69,7 +69,7 @@ Local input SHA-256 is cbb6acc92dd36676ee1b6ecd39b19d93fb6960e933842ca0015e72743
 
 ## Smaller texture trials after 1.9.1
 
-These are alternative estimates. **1.9.1 ships the lossless artwork.** The trials used a private copy of the 2,451-file package. Each estimate replaces only the measured entries, with the same ZIP compression and the remaining files unchanged. No language or flavor pack is required.
+These were alternative estimates before the 1.9.2 trial. **1.9.1 ships the lossless artwork.** The trials used a private copy of the 2,451-file package. Each estimate replaces only the measured entries, with the same ZIP compression and the remaining files unchanged. No language or flavor pack is required.
 
 | Trial | Download (MB) | Unpacked (MB) |
 |---|---:|---:|
@@ -83,4 +83,10 @@ These are alternative estimates. **1.9.1 ships the lossless artwork.** The trial
 
 The strongest first trial is full-resolution keyboard BC3. The existing production encoder reduced 147 pressed keyboard sheets and 75 break animation sheets from 95.90 MB to 16.48 MB compressed. Check fine edges, pressed keys and moving break pieces at large scales, especially in high contrast flavors. Use explicit BLP paths and test upgrades on clients with old TGA files present before adopting the format.
 
-The trim trial extended colors into transparent margins before encoding. Its benefit is mostly installed space. Examine the thin foil lines and torn edges before changing those sheets. The English trial used the nine existing regional print rectangles on one 1024-square sheet per flavor. Finer lettering softened visibly in the browser comparison. A final bake would start from original artwork. These are offline measurements, with no client tests or runtime changes for the lossy trials.
+The trim trial extended colors into transparent margins before encoding. Its benefit is mostly installed space. Examine the thin foil lines and torn edges before changing those sheets. The English trial used the nine existing regional print rectangles on one 1024-square sheet per flavor. Finer lettering softened visibly in the browser comparison. A final bake would start from original artwork. Those measurements were made offline before the in-game trial.
+
+## 1.9.2 implementation
+
+The full trial measured 148.7 MB downloaded and 700.2 MB installed. The game reads 297 files under Media/Compact in place of 497 former package entries. All 222 keyboard sheets and 50 trim sheets retain their pixel dimensions. Twenty-five 1024-square English print sheets hold 225 designs. The other ten languages retain the same original artwork. The release package excludes offline sources.
+
+The eight larger English MOOQUAKE layouts use the original 3D campaign renders. Its thumb label and the other flavors use the illustrated SVG sources. Each layout is sampled with a four-pixel gutter. Tests compare every decoded print, keyboard sheet and trim against its corresponding pre-compression reference.

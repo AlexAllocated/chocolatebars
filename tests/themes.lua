@@ -111,8 +111,8 @@ for i,palette in ipairs(ui.themeOrder) do
             assert(view.header.alpha==view.leftStamp.alpha and view.header.alpha==view.settingsButton.alpha)
             assert(view.shell.alpha==alpha)
             if wrapped then assert(view.shell.tex==art.."Jacket.blp") else assert(not view.shell:IsVisible()) end
-            local pressed=palette.artwork=="PeanutCups" and ui.media..palette.artwork or art
-            assert(tile(view,"F").pressedCap.tex==pressed.."TypingKeysFullDown")
+            local pressed=ui.compactMedia..((wrapped or palette.artwork=="PeanutCups") and palette.artwork or palette.bare)
+            assert(tile(view,"F").pressedCap.tex==pressed.."TypingKeysFullDown.blp")
             sameColor(view.shell.tint,palette.hardware)
             assert(not view.shell.desaturated)
             sameColor(tile(view,"F").pressedCap.tint,palette.hardware)
@@ -134,7 +134,7 @@ for i,palette in ipairs(ui.themeOrder) do
                     sameColor(button.seal.tint,palette.wrapperInk)
                     sameColor(button.sealHighlight.tint,palette.wrapperInk)
                 end
-                assert(view.title.outline=="" and view.headerPaper.tex==ui.media..palette.artwork..(view.layout.family=="tartarus" and "SamplerThumbHeader.blp" or "WrapperHeaderEnds"))
+                assert(view.title.outline=="" and view.headerPaper.tex==(view.layout.family=="tartarus" and ui.media..palette.artwork.."SamplerThumbHeader.blp" or ui.compactMedia..palette.artwork.."WrapperHeaderEnds.blp"))
             end
         end
         assert(held.depressed and held.pressedCap:IsShown() and env.overrides.F.target==binding and not H.pending)
@@ -243,8 +243,9 @@ for _,palette in ipairs(ui.themeOrder) do
                 assert(not views[1].shell:IsVisible() and not E.art.shell:IsVisible())
             end
             assert(not views[1].wrappedRight and views[1].wrappedLeft==wrapped)
-            local pressed=(layout=="tartarus" or palette.artwork=="PeanutCups") and ui.media..palette.artwork or prefix
-            assert(views[1].tiles[1].pressedCap.tex==pressed..name.."Down"..ext)
+            local pressed=layout=="tartarus" and ui.media..palette.artwork
+                or ui.compactMedia..((wrapped or palette.artwork=="PeanutCups") and palette.artwork or palette.bare)
+            assert(views[1].tiles[1].pressedCap.tex==pressed..name.."Down.blp")
         end
         local saved=CopyTable(H.db)
         H.selectTheme("chocolate")

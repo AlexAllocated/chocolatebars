@@ -75,7 +75,7 @@ local function prepareBacking(v,p)
     local maskPath=media.."Break"..(layout.hardware or sampler and "Sampler" or "Keyboard")
     local keepCaps=v.artworkMode=="keycaps"
     local mold=H.deviceArtFiles[v.moldID or v.layoutID]
-    local moldPath=media..H.ui.bareMold(palette,mold)..mold..(sampler and ".blp" or "")
+    local moldPath=(sampler and media or H.ui.compactMedia)..H.ui.bareMold(palette,mold)..mold..".blp"
     local path=keepCaps and (media..palette.artwork.."BreakBacking.blp") or moldPath
     if layout.hardware then
         moldPath=media..palette.artwork..layout.hardware..".blp"
@@ -360,7 +360,7 @@ local function drawPaper(peel,index)
     local width,height=peel.frame:GetWidth(),peel.frame:GetHeight()
     -- The English plates have individual transparent margins. Localized plates
     -- are composed edge to edge inside the common printable rectangle.
-    local inkBox=peel.inkBox or (not peel.inkUV and shape.flavorInk and shape.flavorInk[peel.flavor]) or shape.ink
+    local inkBox=peel.inkBox or (not H.localizedBrands and shape.flavorInk and shape.flavorInk[peel.flavor]) or shape.ink
     -- Clear the folded gold band without cropping the label or tagline.
     if inkBox[4]>.802 then
         if peel.fitSource~=inkBox then

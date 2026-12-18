@@ -14,6 +14,11 @@ local function login(config,alreadyLoggedIn)
     return env,H
 end
 
+local function usesPrint(H,peel,edition,flavor)
+    return peel.inkUV==assert(H.brandCells[edition])
+        and peel.inkPath==H.ui.compactMedia..(flavor or peel.flavor).."Cover.blp"
+end
+
 local function view(H,settings)
     for v in pairs(H.editMode.handles) do if v.settings==settings and v.root:IsShown() then return v end end
 end
@@ -116,7 +121,7 @@ b.strips[1].loading=true
 update(tick,.1,22)
 assert(a.index==0 and b.index==0, "both snapped bars must wait for the last atlas")
 b.strips[1].loading=false
-assert(b.visibleInk.tex:match("ChocolateCoverFull.blp$") and b.visibleInk:IsVisible())
+assert(usesPrint(H,b,"Full","Chocolate") and b.visibleInk.tex==b.inkPath and b.visibleInk:IsVisible())
 b.visibleInk.loading=true
 update(tick,.10,3)
 assert(a.index==0 and b.index==0 and #env.sounds==0,"wait for the illustrated cover before moving or playing audio")
@@ -134,7 +139,8 @@ for i=1,a.used do
     if piece:IsShown() then
         local u1,u2,v1,v2=unpack(piece.texCoord)
         assert(u1>=0 and u1<u2 and u2<=1 and v1>=0 and v1<v2 and v2<=1)
-        local x=box[1]+u1*(box[3]-box[1])
+        local u=(u1-a.inkUV[1])/(a.inkUV[2]-a.inkUV[1])
+        local x=box[1]+u*(box[3]-box[1])
         assert(math.abs(piece.point[4]-x*a.frame:GetWidth())<.00001)
     end
 end
@@ -219,7 +225,7 @@ local function checkBacking(v,p,thumb)
                 and palette.artwork~="CookiesCream" and palette.artwork~="Smores" then
                 mold=palette.artwork.."Sampler"
             end
-            assert(intact.tex:find(mold,1,true))
+            assert(intact.tex==(v.layout.family=="tartarus" and H.ui.media or H.ui.compactMedia)..mold..".blp")
             assert(intact.texCoord[1]==part.l and intact.texCoord[2]==part.r)
             assert(intact.point[4]==part.x and intact.point[5]==0)
         end
@@ -454,8 +460,8 @@ end
 local function deviceReveal(id,edition)
     local hud=assert(view(H,H.viewSettings(id).widgets[1]).peeling)
     local settings=assert(E.previewArt.peeling)
-    assert(hud.inkPath:match("PeppermintBarkCover"..edition.."%.blp$"))
-    assert(settings.inkPath==hud.inkPath and settings.run==hud.run and hud.index==0 and settings.index==0)
+    assert(usesPrint(H,hud,edition,"PeppermintBark"))
+    assert(settings.inkPath==hud.inkPath and settings.inkUV==hud.inkUV and settings.run==hud.run and hud.index==0 and settings.index==0)
     return hud
 end
 chooseDevice("right");local rightPeel=deviceReveal("right","Right")
@@ -475,7 +481,7 @@ env.combat=false;env.event("PLAYER_REGEN_ENABLED");deviceReveal("tartarus","Full
 H.setThumbMode("detached");chooseDevice("left");chooseDevice("tartarus")
 local tartarus=H.viewSettings("tartarus")
 assert(view(H,tartarus.widgets[1]).peeling.lid.tex:match("SamplerLid%.blp$"))
-assert(view(H,tartarus.thumb).peeling.inkPath:match("CoverThumb%.blp$"))
+assert(usesPrint(H,view(H,tartarus.thumb).peeling,"Thumb"))
 chooseStyle("artwork","Unwrapped");chooseDevice("right")
 assert(H.presentation("tartarus")=="unwrapped")
 chooseStyle("artwork","Unwrapped")
@@ -536,7 +542,7 @@ for _,device in ipairs({"left","right","ansi"}) do
             assert(p.frame:GetFrameLevel()>row[i-1].peeling.frame:GetFrameLevel())
             assert(v.peelRegions.clip:GetFrameLevel()>row[i-1].peelRegions.clip:GetFrameLevel())
         end
-        assert(p.inkPath:match("PeanutButterCoverPanorama%.blp$") and p.printPath==H.ui.media.."PeanutButterJacket.blp")
+        assert(usesPrint(H,p,"Panorama","PeanutButter") and p.printPath==H.ui.media.."PeanutButterJacket.blp")
         assert(p.alpha==1 and p.inkBox[2]==cover.inkBox[2] and p.inkBox[4]==cover.inkBox[4])
         for _,edge in ipairs({1,3}) do
             assert(math.abs(p.inkBox[edge]+(i-1)*pitch-cover.inkBox[edge])<1e-8)
@@ -547,7 +553,7 @@ for _,device in ipairs({"left","right","ansi"}) do
         for n=1,p.used do
             local strip=p.strips[n]
             if strip.ink:IsShown() then
-                local u=strip.ink.texCoord[1]
+                local u=(strip.ink.texCoord[1]-p.inkUV[1])/(p.inkUV[2]-p.inkUV[1])
                 assert(math.abs(p.inkBox[1]+u*(p.inkBox[3]-p.inkBox[1])-strip.ink.point[4]/p.frame:GetWidth())<1e-8)
             end
         end
@@ -566,8 +572,8 @@ for _,device in ipairs({"left","right","ansi"}) do
     local neighbor=row[1].peeling
     H.setFlavor(row[4].settings,nil,"dark")
     assert(row[1].peeling==neighbor and neighbor.groupLast==row[3] and not row[4].peeling.groupFirst)
-    local suffix="Cover"..({ansi="Full",left="Half",right="Right"})[device]..".blp"
-    assert(row[4].peeling.inkPath:sub(-#suffix)==suffix)
+    local edition=({ansi="Full",left="Half",right="Right"})[device]
+    assert(usesPrint(H,row[4].peeling,edition))
     for i,v in ipairs(row) do
         local p=v.peeling
         if i<4 then assert(p.groupFirst==row[1] and p.inkOffset==(i-1)*pitch) end
@@ -582,7 +588,7 @@ for _,device in ipairs({"left","right","ansi"}) do
         H.selectTheme("ube")
         local v=row[2]
         local p=assert(v.peeling)
-        assert(p.inkPath:match("UbeCoverPanorama%.blp$") and not v.peelRegions.clip.clipsChildren
+        assert(usesPrint(H,p,"Panorama","Ube") and not v.peelRegions.clip.clipsChildren
             and v.headerPaper:IsVisible() and not v.header:IsVisible())
         local function paperOver(key)
             local x=(key.x+key.w/2)*v.units
@@ -745,8 +751,8 @@ for _,device in ipairs({"left","right","ansi","tartarus"}) do
         end
     end
     expectSheet(1,2); expectSheet(3,3); expectSheet(4,4)
-    assert(not row[1].peeling.inkPath:find("Panorama",1,true))
-    if device=="ansi" then assert(row[1].peeling.inkPath:match("CoverBanner%.blp$") or row[1].peeling.inkPath:match("CoverWide%.blp$")) end
+    assert(row[1].peeling.inkUV~=H.brandCells.Panorama)
+    if device=="ansi" then assert(usesPrint(H,row[1].peeling,"Banner") or usesPrint(H,row[1].peeling,"Wide")) end
     assert(row[1].peeling.flavor==row[4].peeling.flavor and row[1].peeling.flavor~=row[3].peeling.flavor)
     update(tick,.1,19)
     local original=row[1].peeling
@@ -774,13 +780,13 @@ for _,device in ipairs({"left","right","ansi","tartarus"}) do
     expectSheet(1,3); expectSheet(4,4)
     -- Restoring the last flavor joins the whole row again.
     H.setFlavor(row[4].settings,nil,nil); expectSheet(1,4)
-    assert(row[1].peeling.inkPath:match("CoverPanorama%.blp$"))
+    assert(usesPrint(H,row[1].peeling,"Panorama"))
     if device=="tartarus" then
         local owner=row[1].peeling
         H.setFlavor(group.thumb,nil,"white")
-        assert(row[1].peeling==owner and owner.samplerPrint.ink.tex:match("CoverBanner%.blp$"))
+        assert(row[1].peeling==owner and usesPrint(H,owner,"Banner") and owner.samplerPrint.ink.tex==owner.inkPath)
         H.setFlavor(group.thumb,nil,nil)
-        assert(row[1].peeling==owner and owner.samplerPrint.ink.tex:match("CoverPanorama%.blp$"))
+        assert(row[1].peeling==owner and usesPrint(H,owner,"Panorama") and owner.samplerPrint.ink.tex==owner.inkPath)
     end
     update(tick,.1,40)
     for _,v in ipairs(row) do assert(not v.peeling) end
@@ -833,10 +839,10 @@ H.setWrapperAnimations(false);barAlpha(bare,.4,.25);barAlpha(shift,.275,1)
 for _,device in ipairs({"ansi","left","right"}) do
     env,H=login({layout=device})
     base=view(H,H.viewSettings(device).widgets[1]);tick=enter(env)
-    local suffix="Cover"..({ansi="Full",left="Half",right="Right"})[device]..".blp"
+    local edition=({ansi="Full",left="Half",right="Right"})[device]
     for _,palette in ipairs(H.ui.themeOrder) do
         H.setFlavor(nil,nil,palette.id)
-        assert(base.peeling.visibleInk.tex:sub(-#(palette.artwork..suffix))==palette.artwork..suffix)
+        assert(usesPrint(H,base.peeling,edition,palette.artwork) and base.peeling.visibleInk.tex==base.peeling.inkPath)
         update(tick,.1,17)
         assert(base.peeling.index>0)
     end
@@ -1041,7 +1047,7 @@ for _,wrapped in ipairs({true,false}) do
     base=view(H,H.viewSettings("tartarus").widgets[1])
     local p=assert(base.peeling)
     assert(p.geometry=="SamplerWJ" and p.lid.tex:match("ChocolateSamplerStock%.blp$"))
-    assert(p.lid:GetHeight()==H.moldHeight(H.refill)*base.units and p.samplerPrint.ink.tex:match("CoverFull%.blp$") and p.frame:GetWidth()==(base.layout.width+H.thumbBar.width)*base.units and not view(H,H.viewSettings("tartarus").thumb).peeling)
+    assert(p.lid:GetHeight()==H.moldHeight(H.refill)*base.units and usesPrint(H,p,"Full") and p.samplerPrint.ink.tex==p.inkPath and p.frame:GetWidth()==(base.layout.width+H.thumbBar.width)*base.units and not view(H,H.viewSettings("tartarus").thumb).peeling)
     p.lid.loading=true;update(tick,.1,10);assert(p.index==0)
     p.lid.loading=false;update(tick,.1,20)
     assert(p.index>0 and p.lid:GetHeight()<H.moldHeight(H.refill)*base.units and p.foil:IsShown())
@@ -1064,14 +1070,14 @@ for _,wrapped in ipairs({true,false}) do
     base=view(H,group.widgets[1])
     local thumb=view(H,group.thumb)
     local p=assert(thumb.peeling)
-    assert(p.samplerPrint.ink.tex:match("CoverThumb%.blp$") and p.visibleInk:IsShown())
+    assert(usesPrint(H,p,"Thumb") and p.samplerPrint.ink.tex==p.inkPath and p.visibleInk:IsShown())
     assert(p.frame:GetWidth()==H.thumbBar.width*thumb.units and not p.sheetThumb)
     local box=p.inkBox
     local aspect=(box[3]-box[1])*p.frame:GetWidth()/((box[4]-box[2])*p.frame:GetHeight())
     assert(math.abs(aspect-.6)<1e-6)
     -- Milk uses the separate embossed Refill print over unprinted stock.
     assert(base.peeling.lid.tex:match("ChocolateSamplerStock%.blp$"))
-    assert(base.peeling.visibleInk.tex:match("ChocolateCoverRefill%.blp$") and base.peeling.visibleInk:IsShown())
+    assert(usesPrint(H,base.peeling,"Refill","Chocolate") and base.peeling.visibleInk.tex==base.peeling.inkPath and base.peeling.visibleInk:IsShown())
     update(tick,.1,20); assert(p.index>0)
     if not wrapped then
         while not p.run.fractured do update(tick,.03) end
@@ -1080,7 +1086,7 @@ for _,wrapped in ipairs({true,false}) do
     end
     H.setThumbMode("attached"); update(tick,.05)
     assert(not thumb.peeling and not p.frame:IsShown())
-    H.selectTheme("espresso"); assert(base.peeling.inkPath:match("EspressoCoverFull%.blp$"))
+    H.selectTheme("espresso"); assert(usesPrint(H,base.peeling,"Full","Espresso"))
     H.setThumbMode("hidden"); update(tick,.05)
     assert(not thumb.root:IsShown() and not thumb.peeling and not thumb.coveredRefill)
 end
@@ -1108,7 +1114,7 @@ for _,wrapped in ipairs({true,false}) do
         assert(math.abs(p.frame:GetWidth()-width)<.001)
         assert(p.lid:IsShown() and p.removing==(not wrapped))
         if mode=="detached" then
-            assert(p.inkPath:match("CoverRefill%.blp$") and p.visibleInk:IsShown())
+            assert(usesPrint(H,p,"Refill") and p.visibleInk:IsShown())
             local box=p.inkBox
             assert(math.abs((box[3]-box[1])*width/((box[4]-box[2])*p.frame:GetHeight())-1.5)<.001)
         end
@@ -1147,7 +1153,7 @@ for _,wrapped in ipairs({true,false}) do
         coverAboveKeys(row[1],thumb.tiles)
         for _,member in ipairs(row) do coverAboveKeys(row[1],member.tiles) end
         assert(owner.lid.tex:match("SamplerStock%.blp$") and owner.lid:IsShown() and not owner.lid.mask)
-        assert(owner.samplerPrint.ink.tex:match("CoverPanorama%.blp$") and owner.samplerPrint.ink:IsShown())
+        assert(usesPrint(H,owner,"Panorama") and owner.samplerPrint.ink.tex==owner.inkPath and owner.samplerPrint.ink:IsShown())
         assert(owner.lid:GetWidth()>count*H.refill.width*row[1].units)
         assert(thumb.rollBody:GetAlpha()==0)
         for i,v in ipairs(row) do

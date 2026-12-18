@@ -33,7 +33,8 @@ SIZES = {"Full": (812,296), "Panorama": (1224,296), "Wide": (1224,296),
 @lru_cache(maxsize=None)
 def game_data(locale):
     code = '''local H={};GetLocale=function() return arg[1] end
-loadfile("Localization.lua")("",H);loadfile("Locales/"..arg[1]..".lua")("",H)
+loadfile("Localization.lua")("",H)
+if arg[1]~="enUS" then assert(loadfile("Locales/"..arg[1]..".lua"))("",H) end
 loadfile("Palettes.lua")("",H);loadfile("WrapperBrands.lua")("",H)
 for _,p in ipairs(H.ui.themeOrder) do print("flavor",p.artwork,p.name,p.lettering) end
 for k,v in pairs(H.brandCells) do print("cell",k,v[1]*1024,v[3]*1024,v[2]*1024,v[4]*1024) end'''
@@ -45,7 +46,9 @@ for k,v in pairs(H.brandCells) do print("cell",k,v[1]*1024,v[3]*1024,v[2]*1024,v
             cells[key]=tuple(map(int,values))
         else:
             flavors[key]=values
-    assert set(cells)==set(SIZES) and set(flavors)==set(BRANDS[locale])==set(compact.DESIGNS)
+    assert set(cells)==set(SIZES) and set(flavors)==set(compact.DESIGNS)
+    if locale != "enUS":
+        assert set(flavors)==set(BRANDS[locale])
     return flavors,cells
 
 

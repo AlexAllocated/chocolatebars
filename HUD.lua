@@ -898,7 +898,8 @@ local function placeWrapperHeader(art,palette,continuous)
     end
     -- All Tartarus sections share the flat casting, including the wheel.
     local flat=l.family=="tartarus"
-    local path=ui.media..palette.artwork..(flat and "SamplerThumbHeader.blp" or "WrapperHeaderEnds")
+    local path=flat and ui.media..palette.artwork.."SamplerThumbHeader.blp"
+        or ui.compactMedia..palette.artwork.."WrapperHeaderEnds.blp"
     if art.headerPath~=path then
         art.headerPath=path
         for _,part in ipairs({art.headerPaper,art.leftFlap,art.rightFlap}) do part:SetTexture(path) end
@@ -1008,7 +1009,7 @@ end
 local hemRow={left=192,right=400}
 local function hemTexture(layout,flavor)
     if layout.family=="tartarus" then return media..flavor.."SamplerEnds.blp" end
-    return media..flavor..(hemRow[layout.artID] and "WrapperHeaderEnds" or "TypingKeysFullEnds")
+    return ui.compactMedia..flavor..(hemRow[layout.artID] and "WrapperHeaderEnds.blp" or "TypingKeysFullEnds.blp")
 end
 local function placeHems(art)
     if art.layout.mouse then return end

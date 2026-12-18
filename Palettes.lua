@@ -278,6 +278,9 @@ end
 
 local function hardwarePath(palette,wrapped,source)
     local prefix=(source.loose or wrapped) and palette.artwork or ui.bareMold(palette,source.name)
+    if source.name:match("^TypingKeys") then
+        return ui.compactMedia..prefix..source.name..".blp"
+    end
     local band=source.loose and palette.bandedKeys and source.band
     local extension=source.name:match("^Sampler") and ".blp" or ""
     return ui.media..prefix..(band or "")..source.name..extension

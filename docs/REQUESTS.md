@@ -2,6 +2,13 @@
 
 Updated December 17, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Compact artwork and release 1.9.2 · December 17, 2026
+
+- [x] Keep all 25 flavors, 14 device layouts and 11 languages together. Encode keyboard press and break textures and the wrapper trim in BC3. Pack the nine English wrapper layouts into one sheet per flavor.
+- [x] Seen in game on Forever. The player approved the smaller artwork trial. After that check, restored the newer MOOQUAKE artwork on eight English layouts and retained its original thumb label. Checked the corrected sheet offline.
+- [x] Verified 57 Lua suites in the extracted package and both client templates. Checked 26,950 configurations, 375 header and trim regions and 225 English prints. The corrected private build is 148.7 MB downloaded and 700.2 MB unpacked.
+- [ ] Publish 1.9.2 and verify the package and localized announcements.
+
 ## Package size and release 1.9.1 · December 17, 2026
 
 - [x] Measured the [all-flavor package options](SIZE_AUDIT.md) against 1.9.0. The 1.9.1 download is 254.4 MB and expands to 1,122.8 MB. All 25 flavors and 11 language editions are present.

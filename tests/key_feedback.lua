@@ -42,7 +42,7 @@ local flame={kind="spell",id=810}
 assert(not next(env.overrides))
 local f=tile("F",1)
 local anchor,width,height=f.point,f:GetWidth(),f:GetHeight()
-assert(f.pressedCap.tex==H.ui.media.."ChocolateTypingKeysFullDown")
+assert(f.pressedCap.tex==H.ui.compactMedia.."ChocolateTypingKeysFullDown.blp")
 local uv,k=f.pressedCap.texCoord,f.key
 assert(uv[1]==k.x/H.live.layout.width and uv[4]==(k.y+k.h)/H.live.layout.height)
 
@@ -129,7 +129,7 @@ for _,layout in ipairs(H.layoutOrder) do
     device(layout)
     local b=tile(H.live.layout.keys[1].id,1)
     local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="Sampler",tartarusPro="Sampler",tartarusV2Pro="SamplerV2Pro"}
-    assert(b.pressedCap.tex==H.ui.media.."Chocolate"..art[layout].."Down"..(H.layouts[layout].thumbBar and ".blp" or ""))
+    assert(b.pressedCap.tex==(H.layouts[layout].thumbBar and H.ui.media or H.ui.compactMedia).."Chocolate"..art[layout].."Down.blp")
     assert(not lit(b.key.id,1))
 end
 local function mouse(surface,button,down)

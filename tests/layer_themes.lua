@@ -55,7 +55,7 @@ local function checkView(v,id,name,wrapped)
     assert(v.settingsButton.sealStock:IsShown()==paper and v.settingsButton.sealStock.tex==ui.media..p.artwork.."WrapperLabel")
     color(v.settingsButton.icon.tint,paper and p.wrapperInk or p.hudInk)
     if paper then
-        assert(v.headerPaper.tex==ui.media..p.artwork..(v.layout.family=="tartarus" and "SamplerThumbHeader.blp" or "WrapperHeaderEnds"))
+        assert(v.headerPaper.tex==(v.layout.family=="tartarus" and ui.media..p.artwork.."SamplerThumbHeader.blp" or ui.compactMedia..p.artwork.."WrapperHeaderEnds.blp"))
         color(v.title.textColor,p.wrapperInk)
     end
     local b=v.tiles[1]
@@ -64,7 +64,7 @@ local function checkView(v,id,name,wrapped)
     local pressed=p.artwork..cap.."Down"
     if b.baked then
         pressed=v.layout.family=="tartarus" and p.artwork.."SamplerDown.blp"
-            or (p.artwork=="PeanutCups" and p.artwork or prefix)..name.."Down"
+            or "Compact\\"..(p.artwork=="PeanutCups" and p.artwork or prefix)..name.."Down.blp"
     end
     assert(b.pressedCap.tex==ui.media..pressed)
     assert(b.iconShape==(b.depressed and H.actionFaces[p.artwork.."Down"] or H.actionFaces[p.artwork]))

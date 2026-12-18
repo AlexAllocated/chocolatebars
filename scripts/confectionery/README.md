@@ -28,6 +28,7 @@ python3 scripts/confectionery/tablets.py
 python3 scripts/confectionery/foil.py
 python3 scripts/confectionery/jackets.py
 python3 scripts/runtime_art.py
+python3 scripts/compact_art.py
 python3 scripts/peel_paper.py
 python3 scripts/confectionery/stationery.py
 python3 scripts/unbox_sound.py
@@ -41,6 +42,7 @@ lua5.1 tests/cartons.lua
 lua5.1 tests/devices.lua
 python3 tests/confectionery_art.py
 python3 tests/peel_art.py
+python3 tests/compact_art.py
 ```
 
 The mouse build reads control centers and Neapolitan color bands from `Devices.lua` through `mouse_layout.lua`. Both the tablet and mouse builds use the same key geometry in `caps.py` and material definitions in `recipes.py`. The mouse build caches PNGs in `.local/cast` and checks hashes of the plate data and rendering sources before reuse. A single artwork name after cast.py limits a material test to one flavor, for example `python3 scripts/confectionery/cast.py Chocolate`. Keep the render pitch at 150 for press.py. The first pass uses the existing cover dimensions as its packing targets.

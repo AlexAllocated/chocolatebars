@@ -65,8 +65,15 @@ def runtime_bytes(path):
     return bytes(output)
 
 
-def source_only():
-    """Use the runtime palette resolver to validate every shared mold."""
+def art_manifest():
+    """Return the offline sources to omit and the exact compact texture inputs."""
+    compact = {}
+    editions = ("Full", "Half", "Right", "Refill", "Kit", "Thumb", "Wide", "Banner", "Panorama")
+
+    def replace(name, inputs):
+        compact[MEDIA / "Compact" / (name + ".blp")] = [MEDIA / item for item in inputs]
+        omitted.update(inputs)
+
     omitted = {"ChocolateSamplerLid.blp", "CurrentSpellBorder.tga", "KeyRim.tga",
                "Keycap.tga", "KeycapDown.tga", "Panel.tga", "SamplerTearLeft.blp",
                "SamplerTearRight.blp", "SamplerTearLeftRight.blp"}
@@ -100,7 +107,14 @@ def source_only():
                 if original.read_bytes() != shared.read_bytes():
                     raise ValueError(f"Shared art differs: {original} and {shared}. Update ui.bareMold.")
                 omitted.add(original.name)
-    return omitted
+        replace(flavor + "Cover", [flavor + "Cover" + k + ".blp" for k in editions])
+        for sheet in (HEADER, FULL):
+            replace(flavor + Path(sheet).stem, [flavor + sheet])
+        for shape, pressed in zip(KEYBOARDS, resolved[2:], strict=True):
+            base = "TypingKeys" + shape
+            for stem in {bare + base, flavor + base + "Down", pressed + base + "Down"}:
+                replace(stem, [stem + ".tga"])
+    return omitted, compact
 
 
 if __name__ == "__main__":

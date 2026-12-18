@@ -1,9 +1,10 @@
 """Build and verify the installable zip from the runtime TOC."""
+import argparse
 from pathlib import Path
 from zipfile import ZipFile
 
 from release_zip import write_zip
-from runtime_art import runtime_bytes, source_only
+from runtime_art import art_manifest
 
 root = Path(__file__).resolve().parents[1]
 toc = root / "chocolatebars.toc"
@@ -27,21 +28,24 @@ files = [toc, *(root / line for line in lines if line and not line.startswith("#
          root / "profiles/ChocolateBars-Tartarus-V2.synapse4", root / "profiles/ChocolateBars-Tartarus-Pro.synapse4",
          root / "profiles/README.md", root / "Libs/libchev/LICENSE", root / "Libs/libchev/manifest.json",
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
-dest = root / "dist" / f"ChocolateBars-{version}.zip"
-dest.parent.mkdir(exist_ok=True)
-omitted = source_only()
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--output-dir", type=Path, default=root / "dist")
+dest = parser.parse_args().output_dir / f"ChocolateBars-{version}.zip"
+dest.parent.mkdir(exist_ok=True, parents=True)
+omitted, compact = art_manifest()
+files.extend(sorted(compact))
 entries = [((Path(toc.stem) / path.relative_to(root)).as_posix(), path)
            for path in files if path.parent != root / "Media" or path.name not in omitted]
 names = [name for name, path in entries]
 if len(set(names)) != len(names):
     raise ValueError("Duplicate paths in release package")
 temporary = dest.with_suffix(".zip.tmp")
-write_zip(temporary, entries, runtime_bytes)
+write_zip(temporary, entries, Path.read_bytes)
 with ZipFile(temporary) as archive:
     if archive.namelist() != names:
         raise ValueError("Release manifest mismatch")
     for name, path in entries:
-        if archive.read(name) != runtime_bytes(path):
+        if archive.read(name) != path.read_bytes():
             raise ValueError(f"Release file differs on readback: {name}")
     installed = sum(entry.file_size for entry in archive.infolist())
 temporary.replace(dest)
