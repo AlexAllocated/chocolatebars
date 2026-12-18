@@ -1,14 +1,16 @@
-<iframe src="https://www.youtube.com/embed/NxFY6QkeDSg" width="100%" style="display: block; width: 100%; aspect-ratio: 1.333333; border: 0;" allowfullscreen="allowfullscreen"></iframe>
+<iframe src="https://www.youtube.com/embed/mE8-JkOOmGM" width="100%" style="display: block; width: 100%; aspect-ratio: 1.333333; border: 0;" allowfullscreen="allowfullscreen"></iframe>
 
-[Deutsch](https://youtu.be/5jRxme457jU) · [Español (España)](https://youtu.be/F8kSS2B86hA) · [Español (Latinoamérica)](https://youtu.be/E7CCvFaQMfc) · [Français](https://youtu.be/8DAmwctGF0I) · [Italiano](https://youtu.be/XPGECy_3Kr0)
+[Deutsch](https://youtu.be/uFai1xqVO4w) · [Español (España)](https://youtu.be/wACyAvFj5hY) · [Español (Latinoamérica)](https://youtu.be/zGfcmcQ5TnI) · [Français](https://youtu.be/X18rAnqICOY) · [Italiano](https://youtu.be/5uSq3mua5v0)
 
-[Português (Brasil)](https://youtu.be/TNkJan-8xdQ) · [Русский](https://youtu.be/2E5I1NgWfRw) · [한국어](https://youtu.be/vNwjEMZkbPM) · [简体中文](https://youtu.be/gGz7zn9jReY) · [繁體中文](https://youtu.be/qZ_xbjWBl48)
+[Português (Brasil)](https://youtu.be/pM9yD41fx2E) · [Русский](https://youtu.be/ockZ74w72HE) · [한국어](https://youtu.be/ikduJ5EJXvU) · [简体中文](https://youtu.be/xTftvRGcjkU) · [繁體中文](https://youtu.be/MrR7dn4Zib0)
 
 **See a spell and know where to reach.** ChocolateBars arranges your World of Warcraft action bars like the keys under your fingers. Drop a heal onto **F** and press F to cast it. Hold **Shift**, drop an interrupt onto F, and now you have both spells on the same key.
 
-**New in 1.9.0** — Put your keyboard, Tartarus and mouse on screen together. Each device has its own bars, layers, positions and artwork. Choose from eight mouse layouts and 25 flavors, including Peanut Butter Cups.
+**New in 1.9.3** — Each half now has 20 keys, and the full keyboard combines them into four rows of ten. Snap two full bars together and all four rows line up.
 
-[![Milk Chocolate keyboard, Pistachio Praline Tartarus V2 Pro and Peanut Butter Cups mouse](https://media.forgecdn.net/attachments/2420/504/chocolatebars-jpg.jpg)](https://media.forgecdn.net/attachments/2420/504/chocolatebars-jpg.jpg)
+Use a keyboard, Tartarus and mouse together. Each device remembers its own bars, layers, positions and artwork. Choose from eight mouse layouts and 25 flavors, including Peanut Butter Cups.
+
+[![Milk Chocolate keyboard, Pistachio Praline Tartarus V2 Pro and Peanut Butter Cups mouse](https://media.forgecdn.net/attachments/2427/784/chocolatebars-jpg.jpg)](https://media.forgecdn.net/attachments/2427/784/chocolatebars-jpg.jpg)
 
 My wife Nikki and I used to arrange our Blizzard bars like the left half of a keyboard. We'd bind every slot to the key it looked like, then build the whole thing again for Shift. I loved being able to glance at a spell and know where to reach. I made ChocolateBars so we could keep playing that way and move a spell just by dragging it. The name was Nikki's idea. We were watching *Holiday Baking Championship* on the couch while I worked on the addon, and she pointed out that the little keyboard looked like a chocolate bar. She was right.
 
@@ -24,9 +26,11 @@ If **1** already activates a spell on your Blizzard bar, that spell shows up on 
 
 In **Devices**, select your keyboard and open **Keyboard layout**. Choose QWERTY, French AZERTY, German QWERTZ, US Dvorak or Colemak. The full keyboard has four rows of ten keys. Each half has four rows of five. On QWERTY, the right hand includes semicolon, comma, period and slash. The full keyboard and both halves share assignments. If you put Rejuvenation on Z, it follows Z when you switch layouts.
 
-[![Full, left-hand and right-hand keyboards with a snapped pair of Milk Chocolate bars](https://media.forgecdn.net/attachments/2420/508/keyboard-layouts-jpg.jpg)](https://media.forgecdn.net/attachments/2420/508/keyboard-layouts-jpg.jpg)
+[![Full, left-hand and right-hand keyboards with a snapped pair of Milk Chocolate bars](https://media.forgecdn.net/attachments/2427/786/keyboard-layouts-jpg.jpg)](https://media.forgecdn.net/attachments/2427/786/keyboard-layouts-jpg.jpg)
 
-Compare the [five keyboard layouts](https://media.forgecdn.net/attachments/2420/593/key-layouts-jpg.jpg) side by side. Your settings, key tooltips and [wrapper artwork](https://media.forgecdn.net/attachments/2420/592/languages-jpg.jpg) follow your WoW language independently of the keyboard layout. ChocolateBars supports English, French, German, Italian, Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean, Simplified Chinese and Traditional Chinese.
+**Upgrading from an older version?** QWERTY no longer shows minus, equals, the square brackets or apostrophe. Assignments on those keys stay saved and inactive. To use one of those inputs, choose a visible key in **Key mappings**, select **Bind input** or **Rebind**, then place the action there.
+
+Compare the [five keyboard layouts](https://media.forgecdn.net/attachments/2427/791/key-layouts-jpg.jpg) side by side. Your settings, key tooltips and [wrapper artwork](https://media.forgecdn.net/attachments/2427/790/languages-jpg.jpg) follow your WoW language independently of the keyboard layout. ChocolateBars supports English, French, German, Italian, Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean, Simplified Chinese and Traditional Chinese.
 
 ## Add a mouse
 
@@ -60,9 +64,9 @@ Open the **Arrange padlock** to move abilities. Drop a spell on a mapped key and
 
 Drag empty space inside the gold border to move a group. Drag a title to join or separate bars, or pull any corner to resize. Gold guides help you center a group or align it with another. To keep your layout fixed while moving spells, choose **Global → Action bars → Arrange mode → Abilities only**. Blizzard Edit Mode remembers each profile’s positions, sizes and snapped groups.
 
-Here are four layouts captured in WoW Forever at Honor’s Stand. Open the [full screenshot of all three devices](https://media.forgecdn.net/attachments/2420/926/game-devices-jpg.jpg) to see how much room they take up in play.
+Here are four layouts captured in Thunder Bluff in WoW Forever. Open the [full screenshot of all three devices](https://media.forgecdn.net/attachments/2427/789/game-devices-jpg.jpg) to see how much room they take up in play.
 
-[![Four layouts in the Barrens showing three devices together, four snapped layers, separate bars and outlined slots](https://media.forgecdn.net/attachments/2420/925/gameplay-jpg.jpg)](https://media.forgecdn.net/attachments/2420/925/gameplay-jpg.jpg)
+[![Three devices together, a 40-key keyboard, two separate halves and two full keyboards snapped together in Thunder Bluff](https://media.forgecdn.net/attachments/2427/788/gameplay-jpg.jpg)](https://media.forgecdn.net/attachments/2427/788/gameplay-jpg.jpg)
 
 ## Same key, different form
 
@@ -87,7 +91,7 @@ Milk Chocolate with a left wrapper is the starting flavor. Click the **candy bes
 
 **Peanut Butter Cups** turns every key into a fluted cup on a paperboard sleeve. In **Peanut Butter Chocolate**, the peanuts strike back with a slab of milk chocolate and square peanut butter centers.
 
-[![Invasion of the Buttercups and Revenge of the Peanuts with the wrappers closed and peeled back](https://media.forgecdn.net/attachments/2420/509/peanut-butter-jpg.jpg)](https://media.forgecdn.net/attachments/2420/509/peanut-butter-jpg.jpg)
+[![Invasion of the Buttercups and Revenge of the Peanuts with the wrappers closed and peeled back](https://media.forgecdn.net/attachments/2427/787/peanut-butter-jpg.jpg)](https://media.forgecdn.net/attachments/2427/787/peanut-butter-jpg.jpg)
 
 Choose **Default flavor** and **Bar artwork** under **Global → Appearance**. Each device inherits those defaults, each bar inherits from its device, and each layer inherits from its bar. Change either setting wherever you like. Try Mint Chocolate on just the Shift layer of a Milk Chocolate bar.
 

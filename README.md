@@ -4,7 +4,7 @@ ChocolateBars replaces WoW’s action bars with on-screen layouts for your keybo
 
 The full keyboard has four rows of ten keys, exactly the two [half keyboards](docs/gallery/keyboard-layouts.jpg) side by side. Each hand shows four rows of five. On QWERTY the right hand includes semicolon, comma, period and slash. All three views share assignments for the keys they display.
 
-[![A keyboard, Tartarus V2 Pro and 12-button mouse in WoW Forever](docs/gallery/1.9.0/game-devices.jpg)](docs/gallery/1.9.0/)
+[![A keyboard, Tartarus V2 Pro and 12-button mouse in WoW Forever](docs/gallery/1.9.3/game-devices.jpg)](docs/gallery/1.9.3/)
 
 [Explore the illustrated player guide](docs/PLAYER_GUIDE.md) for bar layouts, mapping ideas, forms, Edit Mode profiles and combat feedback.
 

@@ -22,7 +22,7 @@ The circular arrow in the lower-right corner of the settings preview replays the
 | Make a row, or a row plus a spare bar | Open the padlock and drag the title strip or an empty area to either free end of a neighbor. The touching ends unwrap and the group shares a gear and padlock. If there is just one gear on screen, it opens Global. With multiple groups, each gear opens its own bar settings. Add more bars at the ends, or leave some free. Drag empty space on any bar, including an attached thumb bar, to move the whole row. Pull an attached bar away by its title to restore its wrapper and independent size. Snapping and breaking have different pitches in game. |
 | Set up a different screen for raiding | In Blizzard **Edit Mode**, drag anywhere on the bar. Use the size controls to scale from 50% to 150% in 5% steps. Ctrl-drag snaps to the global grid. Alt-drag allows free placement near another bar. Undo restores the previous placement. Reset positions separates the bars in the current profile. Switching profiles restores the placement, scale and joins saved in each. |
 
-Compare the [three keyboard sizes](gallery/1.9.0/keyboard-layouts.jpg), [five key layouts](gallery/1.9.0/key-layouts.jpg), [Tartarus models](gallery/1.9.0/tartarus-layouts.jpg) and [eight mouse layouts](gallery/1.9.0/mouse-layouts.jpg). See [all three device families together in WoW Forever](gallery/1.9.0/game-devices.jpg).
+Compare the [three keyboard sizes](gallery/1.9.3/keyboard-layouts.jpg), [five key layouts](gallery/1.9.3/key-layouts.jpg), [Tartarus models](gallery/1.9.0/tartarus-layouts.jpg) and [eight mouse layouts](gallery/1.9.0/mouse-layouts.jpg). See [all three device families together in WoW Forever](gallery/1.9.3/game-devices.jpg).
 
 ## Choose what a key does
 
@@ -49,7 +49,7 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 
 **Finding your spells.** Hover a spell or flyout in the spellbook to see its matching keys light up on visible bars. Mappings on other layers still count as assigned. A new placement lights briefly on the destination key.
 
-[See a full keyboard with spells and WoW shortcuts in Bear Form.](gallery/1.9.0/game-full.jpg)
+[See a full keyboard with spells and WoW shortcuts in Cat Form.](gallery/1.9.3/game-full.jpg)
 
 ## Move, swap and clear assignments
 
@@ -111,10 +111,10 @@ Set the default flavor and wrapper in **Global → Appearance**. Each device inh
 
 With **Unwrapped** selected, the full wrapper peels open, the extra chocolate breaks off, and the pieces fade as they pull away. The top strip lifts, the cuffs slide to either side, and the foil roll drops. Your keys stay under your fingers. Turn off **Global → Animation and sound → Animate wrapper peels** to skip the reveal. **Wrapper tear volume** starts at 50% and gives finer adjustments at quiet levels. **Break and snap volume** controls the chocolate separately.
 
-Compare [all four wrapper styles](gallery/1.9.0/wraps.jpg), [outlined keys](gallery/1.9.0/game-outline.jpg) and [the two peanut butter flavors](gallery/1.9.0/peanut-butter.jpg). Browse [all 25 flavors](gallery/1.9.0/flavors.jpg) or watch the tour on a [full keyboard](gallery/ChocolateBars%20flavor%20collection.gif) or a [left-hand bar](gallery/1.9.0/flavor-tour.gif). The [wrapper language](gallery/1.9.0/languages.jpg) follows your WoW client.
+Compare [all four wrapper styles](gallery/1.9.0/wraps.jpg), [outlined keys](gallery/1.9.0/game-outline.jpg) and [the two peanut butter flavors](gallery/1.9.3/peanut-butter.jpg). Browse [all 25 flavors](gallery/1.9.0/flavors.jpg) or watch the tour on a [full keyboard](gallery/ChocolateBars%20flavor%20collection.gif) or a [left-hand bar](gallery/1.9.0/flavor-tour.gif). The [wrapper language](gallery/1.9.3/languages.jpg) follows your WoW client.
 
 ## Check a setup that feels wrong
 
 Open the gear to inspect the bar and layer in question. Hover a control for its tooltip. **/chocolatebars status** shows the device and override count. **/chocolatebars debug** opens a searchable log, and **/chocolatebars diag** prepares a report you can copy. Use **Run Tests** for the built-in checks or attach the report when you [open an issue](https://github.com/AlexAllocated/chocolatebars/issues).
 
-[Explore the screenshot gallery](gallery/1.9.0/) for ten full-resolution examples taken in WoW Forever.
+[Explore the screenshot gallery](gallery/1.9.3/) for eleven full-resolution examples taken in WoW Forever.
