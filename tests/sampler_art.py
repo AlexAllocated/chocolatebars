@@ -29,6 +29,10 @@ def texture(path, size, alpha=(0,255)):
         return src.convert("RGBA")
 
 
+# The shared header samples the tear at the five-column seam.
+_, _, wrap, caps = layouts["ansi"]
+column_px = 800 / (wrap - 2 * (caps[0][0] - .0325))
+tear = round(96 + 5 * column_px)
 distinct_lids = set()
 for flavor, bare in flavors.items():
     lid = texture(media / (flavor + "SamplerLid.blp"), (512,512),(255,255))
@@ -40,7 +44,7 @@ for flavor, bare in flavors.items():
     assert seal.crop((0,69,1024,128)).getchannel("A").getextrema()==(255,255)
     # On an already open end, the exposed tip meets the opening in the body.
     assert seal.getpixel((96,243))[3]<32 and seal.getpixel((125,243))[3]>220
-    assert seal.getpixel((400,243))[3]<32 and seal.getpixel((348,243))[3]>220
+    assert seal.getpixel((tear,243))[3]<32 and seal.getpixel((tear-round(.9*column_px),243))[3]>220
     smooth = texture(media / (flavor+"SamplerThumbHeader.blp"),(1024,256))
     thumb = texture(media / (flavor+"SamplerThumbEnd.blp"),(256,512),(255,255))
     # The printed band exposes the continuous casting all the way to

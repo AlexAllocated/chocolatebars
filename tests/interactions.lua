@@ -306,14 +306,17 @@ H.openEditor("L",1); H.openMappingPicker(); press(H.editor.mappingRows[1])
 assert(env.overrides.L.target.attrs["*spell1"]==H.editor.mappingRows[1].option.id)
 assert(H.map("G",nil)); assert(H.put("F",1,nil)); assert(H.apply()); assert(not env.overrides.F)
 H.db.layout="tartarus"; assert(H.put("K1",1,{kind="spell",id=810})); assert(H.apply()); assert(env.overrides["1"].target.attrs["*spell1"]==810)
--- Punctuation drops bind each physical key. Hidden full-only inputs are
--- released on the halves and restored with their original modifier mappings.
+-- Punctuation follows visible keys. Old assignments remain stored without
+-- taking over the native binding for a key outside the new layout.
 env.movementBindings.OPENCHATSLASH={"/"}
 env.movementBindings.ACTIONBUTTON11={"-"}
-assert(H.openDB({layout="ansi"},{})); env.mods=0; env.event("UPDATE_BINDINGS"); assert(H.apply())
+local prior={assignments={keyboard={["-"]={{kind="spell",id=810}}}}}
+assert(H.openDB({layout="ansi",inputs={keyboard={["-"]="-"}}},prior))
+env.mods=0; env.event("UPDATE_BINDINGS"); assert(H.apply())
+assert(H.char.assignments.keyboard["-"][1].id==810 and not H.live.records["-"])
 assert(GetBindingAction("/",false)=="OPENCHATSLASH" and not env.overrides["/"])
 assert(GetBindingAction("-",false)=="ACTIONBUTTON11" and not env.overrides["-"])
-local symbols="-=[];',./"
+local symbols=";,./"
 for id in symbols:gmatch(".") do
     env.cursor={"spell",1,0,810}; env.event("CURSOR_CHANGED")
     press(tile(id,1).dropTarget,"OnReceiveDrag")
@@ -323,12 +326,16 @@ for id in symbols:gmatch(".") do
     assert(env.overrides[chord].target.attrs["*spell1"]==812)
     local token,layer=H.splitChord(chord); assert(token==id and layer==2)
 end
-assert(GetBindingAction("/",false)=="" and GetBindingAction("-",false)=="")
+assert(GetBindingAction("/",false)=="" and GetBindingAction("-",false)=="ACTIONBUTTON11")
 for _,id in ipairs({"left","right","ansi"}) do
     H.db.layout=id; assert(H.apply())
     for key in symbols:gmatch(".") do
-        assert((env.overrides[key]~=nil)==(id=="ansi"))
-        assert((env.overrides["SHIFT-"..key]~=nil)==(id=="ansi"))
+        local visible=id=="ansi" or id=="right"
+        assert((env.overrides[key]~=nil)==visible)
+        assert((env.overrides["SHIFT-"..key]~=nil)==visible)
+        if visible then
+            assert(tile(key,1) and H.record(key)[1].id==810 and H.record(key)[2].id==812)
+        end
     end
 end
 print("Passed spellbook drop-to-bind, input restoration and conflicts, Blizzard action-bar moves, Settings, Edit Mode and combat interruption.")

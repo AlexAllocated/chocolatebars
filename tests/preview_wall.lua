@@ -16,7 +16,7 @@ local function check(tab,v)
     local d,u=v.layout,v.units
     local context=tab.caption:GetText().." "..d.artID.." "..H.db.wrapSide
     assert(v.wrappedLeft==(H.db.wrapSide~="right") and v.wrappedRight==(H.db.wrapSide~="left"),context)
-    assert(d.artID==H.db.layout and v.rollBody:IsVisible(),context.." foil")
+    assert(v.layoutID==H.db.layout and v.rollBody:IsVisible(),context.." foil")
     local row=d.rows[#d.rows]
     local lip=-v.rollBody.point[5]/u
     assert(lip>row.first.y+1)

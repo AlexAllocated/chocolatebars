@@ -10,7 +10,7 @@ local function countKeys(t) local n=0; for _ in pairs(t) do n=n+1 end; return n 
 
 eq(H.ui.media,"Interface\\AddOns\\chocolatebars\\Media\\")
 
-for id,expected in pairs({ansi=45,tartarus=32,left=20,right=16}) do
+for id,expected in pairs({ansi=40,tartarus=32,left=20,right=20}) do
     local layout=H.layouts[id]
     eq(#layout.keys,expected); eq(countKeys(layout.byID),expected)
     for i,k in ipairs(layout.keys) do
@@ -22,7 +22,7 @@ for id,expected in pairs({ansi=45,tartarus=32,left=20,right=16}) do
     end
 end
 local offsets={0,.5,.75,1.25}
-for row,letters in ipairs({"1234567890","QWERTYUIOP","ASDFGHJKL","ZXCVBNM"}) do
+for row,letters in ipairs({"1234567890","QWERTYUIOP","ASDFGHJKL;","ZXCVBNM,./"}) do
     for col=1,#letters do
         local id=letters:sub(col,col)
         local whole=assert(H.layouts.ansi.byID[id])
@@ -36,15 +36,30 @@ for row,letters in ipairs({"1234567890","QWERTYUIOP","ASDFGHJKL","ZXCVBNM"}) do
         check(math.abs(hand.byID[id].x-((col-1)%5+offsets[row]+leftMargin))<.001)
     end
 end
-for row,entry in ipairs({{"0","-="},{"P","[]"},{"L",";'"},{"M",",./"}}) do
-    local last=H.layouts.ansi.byID[entry[1]]
-    for i=1,#entry[2] do
-        local id=entry[2]:sub(i,i)
-        local k=assert(H.layouts.ansi.byID[id])
-        eq(k.y,last.y); check(math.abs(k.x-(last.x+i))<.001); eq(k.label,id)
-        eq(H.layouts.left.byID[id],nil); eq(H.layouts.right.byID[id],nil)
+for id in ("-=[]'"):gmatch(".") do
+    for _,device in ipairs({"ansi","left","right"}) do eq(H.layouts[device].byID[id],nil) end
+end
+-- Both hands match the physical mold in every preset, including rows
+-- with multibyte legends. Compare actual key IDs rather than UTF-8 bytes.
+for _,preset in ipairs({"QWERTY","QWERTZ","AZERTY","Dvorak","Colemak"}) do
+    eq(H.useKeyboardLayout(preset),preset)
+    local left,right=H.layouts.left,H.layouts.right
+    eq(#H.layouts.ansi.keys,40); eq(H.layouts.ansi.dockPitch,10)
+    eq(#left.keys,20); eq(#right.keys,20)
+    eq(left.artID,right.artID); eq(left.wrapWidth,right.wrapWidth)
+    for i=1,20 do
+        local a,b=left.keys[i],right.keys[i]
+        local row=math.ceil(i/5)
+        eq(a.row,row); eq(b.row,row)
+        check(math.abs(a.x-b.x)<.00001); eq(a.y,b.y)
+        local whole=H.layouts.ansi
+        local first=whole.rows[row].first
+        check(math.abs(whole.byID[a.id].x-first.x-(i-1)%5)<.00001)
+        check(math.abs(whole.byID[b.id].x-whole.byID[a.id].x-5)<.00001)
+        eq(left.byID[b.id],nil)
     end
 end
+H.useKeyboardLayout("QWERTY")
 for _,diag in ipairs({"PADNW","PADNE","PADSE","PADSW"}) do
     local k=H.layouts.tartarus.byID[diag]
     for _,cardinal in ipairs(k.pair) do check(H.layouts.tartarus.byID[cardinal]) end

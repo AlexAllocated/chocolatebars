@@ -61,7 +61,7 @@ for _,id in ipairs({"ansi","left","right"}) do
     for bar in pairs(H.editMode.handles) do
         if bar.root:IsShown() then
             local uv=bar.rightFlap.texCoord
-            assert(bar.rightFlap:IsShown() and uv[1]==(id=="left" and 0 or 896/1024))
+            assert(bar.rightFlap:IsShown() and uv[1]==(id=="ansi" and 896/1024 or 0))
             assert(uv[3]==(id=="ansi" and 0 or .5))
         end
     end

@@ -33,5 +33,5 @@ def bake(device, layout, plain):
 
 if __name__=='__main__':
     flavors,layouts=catalog()
-    for device in ('ansi','left','right'):
+    for device in ('ansi','left'):
         bake(device,layouts[device],flavors['Chocolate'])

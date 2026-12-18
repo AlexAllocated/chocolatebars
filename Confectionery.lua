@@ -24,9 +24,8 @@ end
 -- secure grid. Draw the *whole* temper, including the visible wall below it.
 -- The texture has a transparent margin for light spill and the cast edge.
 local projections={
-    ansi={"Ansi",13.14,5.605,.47,-.75},
+    ansi={"Ansi",11.89,5.605,.47,-.75},
     left={"Left",6.89,5.605,.47,-.75},
-    right={"Right",6.14,5.605,.47,-.75},
     tartarus={"Tartarus",9.825,5.815,-.03,-.83},
     tartarusV2Pro={"TartarusV2Pro",11.805,6.605,-.03,-.79},
 }

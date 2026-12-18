@@ -1,0 +1,145 @@
+{
+  "enUS": {
+    "version": "1.9.3",
+    "welcome": "Both halves now add up to the full keyboard.",
+    "sections": [
+      {
+        "title": "Matching keyboard layouts",
+        "items": [
+          "Each hand has four rows of five keys. On QWERTY, the right hand gains semicolon, comma, period and slash.",
+          "Full bars snap together after ten keys per row. On QWERTY, the five extra keys are gone. Their assignments stay saved and inactive."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.9.3",
+    "welcome": "Beide Hälften ergeben jetzt genau die ganze Tastatur.",
+    "sections": [
+      {
+        "title": "Passende Tastaturhälften",
+        "items": [
+          "Jede Hälfte hat vier Reihen mit je fünf Tasten. Bei QWERTY kommen rechts Semikolon, Komma, Punkt und Schrägstrich hinzu.",
+          "Ganze Tastaturen schließen nach zehn Tasten pro Reihe aneinander an. Die Belegungen der fünf entfallenen Tasten bleiben gespeichert und sind in dieser Ansicht inaktiv."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.9.3",
+    "welcome": "Les deux moitiés du clavier correspondent désormais au clavier complet.",
+    "sections": [
+      {
+        "title": "Disposition des touches",
+        "items": [
+          "Chaque moitié comporte quatre rangées de cinq touches. En QWERTY, le point-virgule, la virgule, le point et la barre oblique rejoignent la partie droite.",
+          "Les claviers complets s’emboîtent après la dixième touche de chaque rangée. Les affectations des cinq touches retirées sont conservées mais restent inactives."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.9.3",
+    "welcome": "Las dos mitades ya forman el teclado completo.",
+    "sections": [
+      {
+        "title": "Distribución del teclado",
+        "items": [
+          "Cada mitad tiene cuatro filas de cinco teclas. En QWERTY se añaden a la derecha el punto y coma, la coma, el punto y la barra.",
+          "Los teclados completos encajan tras la décima tecla de cada fila. Las asignaciones de las cinco teclas que se han quitado se conservan, pero quedan inactivas."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.9.3",
+    "welcome": "Ahora las dos mitades coinciden con el teclado completo.",
+    "sections": [
+      {
+        "title": "Teclas de cada lado",
+        "items": [
+          "Cada lado tiene cuatro filas de cinco teclas. En QWERTY agregamos el punto y coma, la coma, el punto y la diagonal al lado derecho.",
+          "Al unir dos teclados completos, cada fila se conecta al terminar la décima tecla. Las acciones de las cinco teclas que quitamos quedan guardadas e inactivas."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.9.3",
+    "welcome": "Agora as duas metades formam o teclado completo.",
+    "sections": [
+      {
+        "title": "Distribuição das teclas",
+        "items": [
+          "Cada lado tem quatro fileiras de cinco teclas. No QWERTY, o lado direito ganhou ponto e vírgula, vírgula, ponto e barra.",
+          "Os teclados completos se encaixam após a décima tecla de cada fileira. As atribuições das cinco teclas removidas ficam salvas, mas inativas."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.9.3",
+    "welcome": "Теперь две половины в точности составляют полную клавиатуру.",
+    "sections": [
+      {
+        "title": "Расположение клавиш",
+        "items": [
+          "На каждой половине четыре ряда по пять клавиш. В раскладке QWERTY справа добавлены точка с запятой, запятая, точка и косая черта.",
+          "Полные клавиатуры стыкуются после десятой клавиши каждого ряда. Назначения пяти убранных клавиш сохранены, но не действуют."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.9.3",
+    "welcome": "Le due metà ora formano esattamente la tastiera intera.",
+    "sections": [
+      {
+        "title": "Disposizione dei tasti",
+        "items": [
+          "Ogni metà ha quattro file da cinque tasti. Con il layout QWERTY, a destra trovi anche punto e virgola, virgola, punto e barra.",
+          "Le tastiere intere si agganciano dopo il decimo tasto di ogni fila. Le assegnazioni dei cinque tasti rimossi restano salvate ma inattive."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.9.3",
+    "welcome": "이제 양손 키보드를 합치면 전체 키보드와 키 구성이 같아집니다.",
+    "sections": [
+      {
+        "title": "키보드 배열",
+        "items": [
+          "왼손과 오른손 키보드 모두 한 줄에 5개씩 총 4줄입니다. QWERTY 오른손 키보드에 세미콜론, 쉼표, 마침표, 슬래시를 추가했습니다.",
+          "전체 키보드를 나란히 붙이면 각 줄의 열 번째 키에서 이어집니다. 빠진 키 5개에 지정한 동작은 저장된 채로 비활성화됩니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.9.3",
+    "welcome": "现在左右半边键盘合起来，正好就是完整键盘。",
+    "sections": [
+      {
+        "title": "键盘布局",
+        "items": [
+          "左右两边各有四排，每排五个键。QWERTY 布局的右半边新增了分号、逗号、句号和斜杠键。",
+          "拼接完整键盘时，每排的第十个键后面就接上下一块键盘。移除的五个键仍会保留原来的分配，但不会触发动作。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.9.3",
+    "welcome": "現在左右兩半合起來，按鍵排列就和完整鍵盤一樣了。",
+    "sections": [
+      {
+        "title": "鍵盤配置",
+        "items": [
+          "左右兩邊各有四排，每排五個按鍵。QWERTY 配置的右半邊新增了分號、逗號、句點和斜線鍵。",
+          "並排吸附完整鍵盤時，每排都從第十個按鍵後方銜接。移除的五個按鍵仍保留原有設定，但不會觸發動作。"
+        ]
+      }
+    ]
+  }
+}

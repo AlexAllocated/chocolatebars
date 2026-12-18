@@ -17,9 +17,9 @@ from peel_backing import bake as bake_peel_backing
 
 root=Path(__file__).resolve().parents[1]
 assets={"tartarus":("TartarusV2",(1024,1024)),"ansi":("TypingKeysFull",(1024,512)),
-        "left":("TypingKeysLeft",(1024,512)),"right":("TypingKeysRight",(1024,512)),
+        "left":("TypingKeysLeft",(1024,512)),
         "ansiDown":("TypingKeysFullDown",(1024,512)),"leftDown":("TypingKeysLeftDown",(512,256)),
-        "rightDown":("TypingKeysRightDown",(512,256)),"tartarusDown":("TartarusV2Down",(512,512))}
+        "tartarusDown":("TartarusV2Down",(512,512))}
 
 def feather_cells(image,layout):
     # Only the moving part of each cell should replace the board. Feather

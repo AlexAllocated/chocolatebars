@@ -129,7 +129,7 @@ assert(H.changeDevice("mouse12","replace"));pads();check(mouse,1963,350)
 for _,art in ipairs({"left","right","both","unwrapped","actions","left"}) do
     H.setArtwork(nil,nil,art);pads();check(mouse,1963,350)
 end
--- The right-hand keyboard changes width for a non-QWERTY arrangement.
+-- The two hand views keep the same footprint across keyboard layouts.
 assert(H.changeDevice("right","add") and H.apply())
 local hand=H.db.views.right.widgets[1]
 place(hand,2640,928)

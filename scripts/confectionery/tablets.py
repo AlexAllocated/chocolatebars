@@ -38,13 +38,13 @@ def fracture_plates(flavor,directory):
     # Bake the same projections into those existing slots, with and without
     # the keys. The two views must match until the instant the slab splits.
     from bar_edges import bake,catalog,NAMES
-    from peel_backing import DEVICES,CELL
+    from peel_backing import BACKING_CELLS,CELL
     bare,layouts=catalog(legacy=False)
     atlas=Image.new("RGBA",(2*CELL[0],2*CELL[1]))
-    for i,device in enumerate((*DEVICES,"tartarusV2Pro")):
+    for device in (*BACKING_CELLS,"tartarusV2Pro"):
         w,h,_,keys=layouts[device]
         pro=device=="tartarusV2Pro"
-        keyboard=device in ("ansi","left","right")
+        keyboard=device in ("ansi","left")
         filename=(flavor+"SamplerV2Pro.blp" if pro else
                   bare[flavor]+(NAMES[device]+".tga" if keyboard else "Sampler.blp"))
         pose=json.loads((directory/(device+"-bare.json")).read_text())
@@ -77,7 +77,9 @@ def fracture_plates(flavor,directory):
                 for prefix in (flavor,bare[flavor]):
                     blp(out/(prefix+"SamplerDown.blp"),down)
         if pro:blp(out/(flavor+"SamplerV2ProBacking.blp"),board)
-        else:atlas.paste(board,(i%2*CELL[0],i//2*CELL[1]))
+        else:
+            i=BACKING_CELLS[device]
+            atlas.paste(board,(i%2*CELL[0],i//2*CELL[1]))
     blp(out/(flavor+"BreakBacking.blp"),atlas)
     # The matching end sheets also sample the bare keyboards.
     bake(flavor)
@@ -96,7 +98,7 @@ for flavor in sys.argv[1:] or recipes:
     if not (directory/'sample.png').exists():
         with (stage/'sample.log').open('w') as log:
             subprocess.run([baker,'-b','-t','12','--factory-startup','--python-exit-code','1','-P',str(here/'morsels.py'),'--','ansi-bare','milk','512','18'],cwd=stage,check=True,env={**os.environ,'TABLET_RECIPE':flavor},stdout=log,stderr=log)
-    molds=('ansi','left','right','tartarus','tartarusV2Pro')
+    molds=('ansi','left','tartarus','tartarusV2Pro')
     poses=['ansi-wrapped','tartarus-wrapped','tartarusV2Pro-wrapped','tartarus-stock','tartarusV2Pro-stock']
     match_backing=flavor in ("Smores","CookiesCream","MintChocolate","PeanutCups")
     if match_backing:
@@ -107,12 +109,14 @@ for flavor in sys.argv[1:] or recipes:
     for shape in (*molds,*poses):
         name=shape+'-bare' if shape in molds else shape
         image=directory/(name+'.png')
-        if not image.exists():
+        pose=directory/(name+'.json')
+        if (not image.exists() or not pose.exists() or
+                (name.startswith('ansi-') and len(json.loads(pose.read_text())['keys'])!=40)):
             with (stage/(shape+'.log')).open('w') as log:
                 subprocess.run([baker,'-b','-t','12','--factory-startup','--python-exit-code','1','-P',str(here/'bars.py'),'--',name,'milk','130','19'],cwd=stage,check=True,env={**os.environ,'TABLET_RECIPE':flavor},stdout=log,stderr=log)
         if shape in poses:continue
         src=Image.open(image).convert('RGBA')
-        dims=(512 if shape in ('left','right') else 1024,512)
+        dims=(512 if shape=='left' else 1024,512)
         blp(out/(flavor+'Tablet'+shape[0].upper()+shape[1:]+'.blp'),tablet_texture(src,dims))
     if match_backing:fracture_plates(flavor,directory)
     print(flavor,flush=True)

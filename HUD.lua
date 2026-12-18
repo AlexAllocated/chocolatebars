@@ -958,8 +958,7 @@ local function placeWrapperHeader(art,palette,continuous)
         elseif art.wrappedRight then
             region(art.rightFlap,art.deck,x+columns,top,outerRight-x-columns,1,u)
             if keyboard and palette.id=="peppermintbark" and art.layoutID~="ansi" then
-                local leftHand=art.moldID=="left"
-                headerUV(art,art.rightFlap,leftHand and 0 or 896/1024,leftHand and origin or 1,.5,.75,flat)
+                headerUV(art,art.rightFlap,0,origin,.5,.75,flat)
             else
                 headerUV(art,art.rightFlap,896/1024,1,0,.25,flat)
             end
@@ -1006,7 +1005,7 @@ end
 -- Rows in the keyboard header atlas, packed by scripts/runtime_art.py.
 -- Each half keyboard needs just the two printed strips, with filter padding.
 -- Keep the full keyboard's original sampling area, including its faint edge.
-local hemRow={left=192,right=400}
+local hemRow={left=192}
 local function hemTexture(layout,flavor)
     if layout.family=="tartarus" then return media..flavor.."SamplerEnds.blp" end
     return ui.compactMedia..flavor..(hemRow[layout.artID] and "WrapperHeaderEnds.blp" or "TypingKeysFullEnds.blp")
@@ -1132,7 +1131,7 @@ end
 local function keyboardCuffs(art,left,right,palette)
     local d,u=art.layout,art.units
     local path=media..palette.artwork.."Jacket.blp"
-    local cell=({ansi=1,left=2,right=3})[d.artID]
+    local cell=d.artID=="ansi" and 1 or 2
     local height=H.moldHeight(d)
     -- The print sits below the last step of the tear, above the foil rule
     -- at 90.2% of the face. The opposite fold narrows sooner on ANSI.
@@ -1143,7 +1142,7 @@ local function keyboardCuffs(art,left,right,palette)
     for i,t in ipairs({left,right}) do
         local side=i==2
         local column=side and cell or 0
-        local span=side and d.artID=="right" and 3.65 or 2.75
+        local span=2.75
         t:SetTexture(path)
         t:SetTexCoord((column*256+.5)/1024,((column+1)*256-.5)/1024,0,255.5/512)
         region(t,side and art.rightAnchor or art.leftAnchor or art.deck,

@@ -18,7 +18,7 @@ finger,cuff,insets,finger_keys=sampler_geometry()
 # Reach past the external bevel. The first key starts at the next groove.
 left_inset=.215
 height=4.335
-widths={'ansi':12,'left':5,'right':5}
+widths={d:sum(k[1]==layouts[d][3][0][1] for k in layouts[d][3]) for d in ('ansi','left')}
 
 def rgba(a):
     return Image.fromarray(np.clip(a,0,255).astype('uint8')).convert('RGBA')
@@ -75,7 +75,7 @@ def camera(flavor):
     return Image.open(root/'.local/tablets'/flavor/'bakes/ansi-bare.png').convert('RGBA')
 
 def sample(mold,x,y,w,h,size):
-    def uv(a,b):return (a-.47)*mold.width/13.14,(b+.75)*mold.height/5.605
+    def uv(a,b):return (a-.47)*mold.width/11.89,(b+.75)*mold.height/5.605
     return mold.transform(size,Image.Transform.EXTENT,(*uv(x,y),*uv(x+w,y+h)),Image.Resampling.BICUBIC)
 
 def shoulder_atlas(flavor):
@@ -136,11 +136,11 @@ def crown(flavor,stock):
     colors=load(flavor,NAMES['left'],(px(layouts['left'][0]),px(height)))
     if flavor!='PeppermintBark':
         colors.paste(stock.getpixel((0,0)),(0,0,*colors.size))
-    normal,torn,tips=headers.keyboard_header(body,colors,seam,.2,12,wrap-2*seam,
-        {5,12,*cuts.values()},inks[flavor],cuff_starts=cuts if flavor=='PeppermintBark' else None,stagger=1.25,metal=foils[flavor])
+    normal,torn,tips=headers.keyboard_header(body,colors,seam,.2,widths["ansi"],wrap-2*seam,
+        set(cuts.values()),inks[flavor],cuff_starts=cuts if flavor=='PeppermintBark' else None,stagger=1.25,metal=foils[flavor])
     for suffix,options in [('SamplerHeaderSeal',dict(sealed=True)),('SamplerThumbHeader',dict(open_cuff=True))]:
-        a,b,_=headers.keyboard_header(body,colors,seam,.2,12,wrap-2*seam,
-            {5,12,*cuts.values()},inks[flavor],stagger=1.25,metal=foils[flavor],
+        a,b,_=headers.keyboard_header(body,colors,seam,.2,widths["ansi"],wrap-2*seam,
+            set(cuts.values()),inks[flavor],stagger=1.25,metal=foils[flavor],
             cuff_starts=cuts if flavor=='PeppermintBark' else None,**options)
         pair=Image.new('RGBA',(1024,256))
         for i,r in enumerate((a,b)):pair.paste(headers.keyboard_atlas(r,None),(0,128*i))
@@ -174,7 +174,6 @@ def crown(flavor,stock):
         atlas.paste(row,(0,256*i))
     if tips:
         atlas.paste(tips['left'],(0,256))
-        atlas.paste(tips['right'].resize((128,128),LP),(896,256))
     atlas.save(path)
 
 def torn(mold,field,lip,right,flavor,card=False):
@@ -202,8 +201,7 @@ def end(mold,shoulder,stock,flavor,model=None):
     right=model is not None
     d=model or 'ansi'
     w,h,outer,keys=layouts[d]
-    # The last row of the QWERTY right hand contains just N and M.
-    size=3.65 if model=='right' else 2.75
+    size=2.75
     depth=[]
     body=h+.38
     W,H=512,920
@@ -312,7 +310,7 @@ for f in sys.argv[1:] or flavors:
     crown(f,stock)
     shoulder=Image.open(root/'.local/tablets'/f/'bakes/ansi-wrapped.png').convert('RGBA')
     jacket=Image.new('RGBA',(1024,512))
-    for i,key in enumerate((None,'ansi','left','right')):
+    for i,key in enumerate((None,'ansi','left')):
         jacket.paste(end(mold,shoulder,stock,f,key),(256*i,0))
     jacket.paste(keyboard_print(stock),(0,256))
     box_tips(jacket,f,stock)

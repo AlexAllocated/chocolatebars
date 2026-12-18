@@ -1,7 +1,7 @@
 local _, H = ...
 local L=H.L or function(source) return source end -- Offline artwork tools load this file directly.
 H.layouts = {}
-H.deviceArtFiles = {ansi="TypingKeysFull", left="TypingKeysLeft", right="TypingKeysRight", tartarus="Sampler"}
+H.deviceArtFiles = {ansi="TypingKeysFull", left="TypingKeysLeft", tartarus="Sampler"}
 H.layoutOrder = {"ansi", "left", "right", "tartarus", "tartarusPro", "tartarusV2Pro"}
 H.tartarusModels = {V2="Tartarus V2", Pro="Tartarus Pro"}
 function H.deviceName(layout)
@@ -20,25 +20,27 @@ end
 -- IDs are the WoW input names. Switching arrangements moves the same
 -- logical key and its mappings to a different place on the keyboard.
 local arrangements = {
-    QWERTY={"1234567890-=", "QWERTYUIOP[]", "ASDFGHJKL;'", "ZXCVBNM,./"},
-    AZERTY={"1234567890)=", "AZERTYUIOP^$", "QSDFGHJKLMÙ", "WXCVBN,;:!"},
-    QWERTZ={"1234567890ß´", "QWERTZUIOPÜ+", "ASDFGHJKLÖÄ", "YXCVBNM,.-"},
-    Dvorak={"1234567890[]", "',.PYFGCRL/=", "AOEUIDHTNS-", ";QJKXBMWVZ"},
-    Colemak={"1234567890-=", "QWFPGJLUY;[]", "ARSTDHNEIO'", "ZXCVBKM,./"},
+    QWERTY={"1234567890", "QWERTYUIOP", "ASDFGHJKL;", "ZXCVBNM,./"},
+    AZERTY={"1234567890", "AZERTYUIOP", "QSDFGHJKLM", "WXCVBN,;:!"},
+    QWERTZ={"1234567890", "QWERTZUIOP", "ASDFGHJKLÖ", "YXCVBNM,.-"},
+    Dvorak={"1234567890", "',.PYFGCRL", "AOEUIDHTNS", ";QJKXBMWVZ"},
+    Colemak={"1234567890", "QWFPGJLUY;", "ARSTDHNEIO", "ZXCVBKM,./"},
 }
 local offsets={0,.5,.75,1.25}
-local qwertyHandEnd={10,10,9,7}
-local function keyboardLayout(rowsByKey,name,side,paddingColumns,wideRight)
+-- Each hand takes five columns of the same logical rows. They use one
+-- physical mold and keep independent device IDs, prints and arrangements.
+local function keyboardLayout(rowsByKey,name,side)
+    local first=side=="right" and 6 or 1
+    local pitch=side and 5 or 10
     local keys, rows, minX, maxX = {}, {}, math.huge, 0
     local padding = 0.2
     local sleeveWidth = 0.48
     for row, line in ipairs(rowsByKey) do
         local bounds={}; rows[row]=bounds
         local col=0
-        local lastColumn=wideRight and 10 or qwertyHandEnd[row]
         for label in line:gmatch("[^\128-\191][\128-\191]*") do
             col=col+1
-            if not side or (side=="left" and col<=5) or (side=="right" and col>5 and col<=lastColumn) then
+            if col>=first and col<first+pitch then
                 local x = offsets[row] + col - 1
                 local k = key(keys, label, label, x, padding + row - 1, 1, 1, {row=row})
                 bounds.first,bounds.last=bounds.first or k,k
@@ -49,20 +51,17 @@ local function keyboardLayout(rowsByKey,name,side,paddingColumns,wideRight)
     for _, k in ipairs(keys) do k.x = k.x - minX + padding + sleeveWidth end
     local seam=keys[1].x-gap/2 -- Halfway through the gutter between neighboring caps.
     local stagger=offsets[#offsets]
-    local pitch=side and 5 or 12
-    -- The full layout uses the right margin for punctuation. Both hands leave
-    -- enough chocolate beyond their staggered keys for the opposite foil edge.
-    return {name=name, artID=wideRight and "left" or side or "ansi", family="keyboard", keys=keys, rows=rows,
-        seam=seam,bottomStagger=stagger,dockPitch=pitch,wrapWidth=pitch+2*seam+paddingColumns,
+    -- The final row extends past the first by the same amount on every view.
+    return {name=name, artID=side and "left" or "ansi", family="keyboard", keys=keys, rows=rows,
+        seam=seam,bottomStagger=stagger,dockPitch=pitch,wrapWidth=pitch+2*seam+stagger,
         width=maxX-minX+2*padding+sleeveWidth, height=#offsets-gap+2*padding}
 end
 local keyboardLayouts={}
 for preset,rows in pairs(arrangements) do
-    local wideRight=preset~="QWERTY"
     keyboardLayouts[preset]={
-        ansi=keyboardLayout(rows,preset=="QWERTY" and L("Full ANSI keyboard") or L("Full keyboard"),nil,1),
-        left=keyboardLayout(rows,L("Left-hand keyboard"),"left",1.25),
-        right=keyboardLayout(rows,L("Right-hand keyboard"),"right",wideRight and 1.25 or 1.10,wideRight),
+        ansi=keyboardLayout(rows,preset=="QWERTY" and L("Full ANSI keyboard") or L("Full keyboard")),
+        left=keyboardLayout(rows,L("Left-hand keyboard"),"left"),
+        right=keyboardLayout(rows,L("Right-hand keyboard"),"right"),
     }
 end
 function H.useKeyboardLayout(preset)

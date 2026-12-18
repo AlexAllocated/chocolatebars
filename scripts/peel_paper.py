@@ -141,9 +141,15 @@ def generate():
     ]
     largest = 0
     layouts = catalog()[1]
-    art = {device: foreground_footprints(edition) for device, edition in (("Ansi","Full"),("Left","Half"),("Right","Right"))}
+    # Fit both hand-specific illustrations inside one shared tear silhouette.
+    common, half = foreground_footprints("Half")
+    other, right = foreground_footprints("Right")
+    assert half.keys() == right.keys()
+    art = {"Ansi": foreground_footprints("Full"),
+           "Left": (ImageChops.lighter(common, other),
+                    {f: ImageChops.lighter(half[f], right[f]) for f in half})}
     joined = {}
-    for device, left, right in product(("Ansi", "Left", "Right"), "WOJ", "WOJ"):
+    for device, left, right in product(art, "WOJ", "WOJ"):
         shape = device + left + right
         with Image.open(ROOT / "Media" / ("PeelMask" + shape + ".blp")) as mask:
             alpha = mask.getchannel("A")
@@ -177,7 +183,7 @@ def generate():
         lines.append("    },")
     lines.append("}")
     (ROOT / "PeelPaper.lua").write_text("\n".join(lines) + "\n")
-    print(f"Generated paper geometry for 27 wrapper shapes, up to {largest} regions per frame.")
+    print(f"Generated paper geometry for {len(art)*9} wrapper shapes, up to {largest} regions per frame.")
 
 
 if __name__ == "__main__":

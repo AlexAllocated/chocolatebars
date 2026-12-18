@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Each hand has four rows of five keys. On QWERTY, the right hand gains semicolon, comma, period and slash.
+- Full bars snap together after ten keys per row. On QWERTY, the five extra keys are gone. Their assignments stay saved and inactive.
+
 ## 1.9.2
 
 - Compared with 1.9.1, ChocolateBars is about 42% smaller to download and takes up 38% less disk space.

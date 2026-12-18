@@ -2,6 +2,13 @@
 
 Updated December 17, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Matching keyboard layouts · December 17, 2026
+
+- [x] Give both hands four rows of five controls. Use their exact union on the full keyboard in every preset, with a ten-key snap interval. On QWERTY the right hand gains semicolon, comma, period and slash. The old five outer keys on the full layout retain their saved assignments without taking over the corresponding WoW inputs.
+- [x] Rebuild the full mold, pressed keys, outer edges, wrappers and peel across all 25 flavors. Share the half-keyboard mold while retaining the distinct cover illustrations and saved arrangements. Remove 113 obsolete textures from the package.
+- [x] Check all 57 Lua suites, both exported secure templates, and 26,950 configurations across 11 locales with no missing media. Refresh the [keyboard comparison](gallery/keyboard-layouts.jpg).
+- [ ] Verify in the WoW client after reload. Check the four punctuation keys, adjacent full keyboards and the Key mappings preview.
+
 ## Compact artwork and release 1.9.2 · December 17, 2026
 
 - [x] Keep all 25 flavors, 14 device layouts and 11 languages together. Encode keyboard press and break textures and the wrapper trim in BC3. Pack the nine English wrapper layouts into one sheet per flavor.
@@ -367,7 +374,7 @@ The client checks are in [Testing ChocolateBars](TESTING.md). The release proced
 ## Keyboard bars, settings and layout
 
 - [x] Replace normal Blizzard action bars with keyboard-shaped action bars, using original device art. Start fresh with the full keyboard at bottom center, 100% bar scale, Milk Chocolate and a left wrapper. Personal keybindings and the old HUD screenshot are references, not installation presets.
-- [x] Offer full, left-hand and right-hand keyboards. Show letters and digits on the halves. The full layout also includes minus, equals, both brackets, semicolon, apostrophe, comma, period and slash. Decorative squares stay unbindable.
+- [x] Offer full, left-hand and right-hand keyboards. Show 20 keys per hand. The full QWERTY layout also includes minus, equals, both brackets and apostrophe. Decorative squares stay unbindable.
 - [x] Support Base and all seven exact Shift, Ctrl and Alt combinations. Configure one bar or several, all using the same keyboard. Base always belongs to the first bar, which also gets unassigned layers. Other bars can have independent groups and resting layers.
 - [x] Put the editor in Blizzard’s AddOns settings. Separate General, shared defaults, bar/layer appearance and key mappings. Keep wrap state and wrap ends together. Show where each dropdown value comes from and whether it is inherited or overridden. Add explanatory tooltips to controls, disabled choices and options.
 - [x] Move and scale bars in Blizzard Edit Mode. Save placements and scale per Edit Mode profile and keyboard. Support title-strip dragging in Arrange, normal Edit Mode placement, Ctrl-drag to the global grid and restoration after a profile change.
@@ -477,7 +484,7 @@ Each full cover was reviewed individually. All 24 also have compact and wide com
 ## Earlier decisions and one-time requests
 
 - [x] The ChocolateBar naming and Arcana discussion led to the plural **ChocolateBars**. The project summary, CurseForge description, minimalist project logo and in-game icon use the plural branding.
-- [x] The final keyboard layout supersedes the proposed right-half punctuation/backslash expansion. The later full-keyboard request added the nine punctuation keys listed above.
+- [x] The full keyboard added nine punctuation keys. As of December 17 the right hand includes four of them. Backslash is still excluded.
 - [x] Base-only movement protection supersedes protecting every modifier and adding a per-layer exception. Populated native action slots supersede hiding all action-bar bindings.
 - [x] User-facing **bar** supersedes **widget** and **slab**. The Base bar plus configurable groups supersedes the earlier one-device/all-separate switch.
 - [x] Flavor-only themes supersede Classic, Gruvbox and the initial non-chocolate palette set. A wrapper setting supersedes separate wrapped/unwrapped themes. Milk Chocolate supersedes the generic Chocolate default.

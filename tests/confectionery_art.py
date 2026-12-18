@@ -41,17 +41,16 @@ def inspect(name):
                 scrap=alpha.crop((offset,384,offset+192,512)).resize(tip.size)
                 assert scrap.getextrema()==(0,255)
                 assert all(max(a,b)>192 for a,b in zip(tip.tobytes(),scrap.tobytes())),name
-            for i in range(4):
+            for i in range(3):
                 strip=alpha.crop((256*i,0,256*i+256,256))
                 assert strip.getextrema()==(0,255)
-                # Color all the way down the crimp, even opposite the
-                # short bottom rows of the right-hand keyboard.
+                # Check the common start, full end and shared hand end.
                 assert strip.getpixel((240 if i else 16,249))==255, name
         if name=="PeanutButterTabletCrown":
-            for center in (1.2,12.2):
-                x=round((center-.47)*1024/13.14)
+            for center in (1.2,10.2):
+                x=round((center-.47)*1024/11.89)
                 assert min(image.getpixel((x,55))[:3])>125,(name,center)
-        if name in ("PeanutCupsTabletAnsi","PeanutCupsTabletLeft","PeanutCupsTabletRight"):
+        if name in ("PeanutCupsTabletAnsi","PeanutCupsTabletLeft"):
             # The turned lip and the tray share the same outer edges.
             # Allow two texture pixels for the projecting fold and bevel.
             solid=alpha.point(lambda a:255 if a>=128 else 0)
@@ -60,8 +59,8 @@ def inspect(name):
                 assert max(side)-min(side)<=2,(name,"stepped sleeve")
         if name=="PeanutCupsTabletCrown":
             # The extra row must include the two decorative corner caps.
-            for center in (1.2,12.2):
-                x=round((center-.47)*1024/13.14)
+            for center in (1.2,10.2):
+                x=round((center-.47)*1024/11.89)
                 r,g,b,a=image.getpixel((x,55))
                 assert r>g+30 and g>b and b<70 and a==255,(name,center,"cup")
                 assert min(image.getpixel((x+40,55))[:3])>120,(name,center,"carton")
@@ -144,7 +143,7 @@ def check_bands():
         for row, offset in enumerate((0, .5, .75, 1.25)):
             y = round((1.42 + row) * im.height / 5.605)
             for x in (.21, 1.1775):
-                r, g, b, a = im.getpixel((round((x + offset) * im.width / 13.14), y))
+                r, g, b, a = im.getpixel((round((x + offset) * im.width / 11.89), y))
                 assert a > 220
                 if row == 0:
                     assert r > g + 25 and b >= g - 12
@@ -166,7 +165,7 @@ for flavor in recipes:
     inspect(flavor + "GiltEnd")
     for plate in plates:
         inspect(flavor + "Mouse" + plate)
-    for model in ("Ansi", "Left", "Right", "Tartarus", "TartarusV2Pro"):
+    for model in ("Ansi", "Left", "Tartarus", "TartarusV2Pro"):
         inspect(flavor + "Tablet" + model)
 for name in ["MouseTray", "TabletWall", "GiltBand"]:
     inspect(name)

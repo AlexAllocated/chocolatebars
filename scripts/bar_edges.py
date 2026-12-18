@@ -11,7 +11,7 @@ MEDIA = ROOT / "Media"
 SCALE = 80
 CELL = (512, 256)
 NAMES = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft",
-         "right": "TypingKeysRight", "tartarus": "TartarusV2"}
+         "tartarus": "TartarusV2"}
 
 
 def catalog(legacy=True):

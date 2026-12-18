@@ -9,8 +9,8 @@ from tartarus_sampler import (
 )
 
 CELL = (512, 256)
-# These four quarters are sampled in WrapperPeel.lua.
-DEVICES = ("ansi", "left", "right", "tartarus")
+# Both hands sample the same quadrant. Preserve the sampler's existing UVs.
+BACKING_CELLS = {"ansi": 0, "left": 1, "tartarus": 3}
 
 
 def bare_keyboard(source, layout):
@@ -95,7 +95,7 @@ def bake():
     fracture_masks("Sampler", layouts["tartarus"], finger_width, keys)
     for flavor, bare in flavors.items():
         atlas = Image.new("RGBA", (2*CELL[0], 2*CELL[1]))
-        for i, device in enumerate(DEVICES):
+        for device, i in BACKING_CELLS.items():
             layout = layouts[device]
             if device == "tartarus":
                 plate = bare_sampler(flavor, bare, layout, finger_width, keys).resize(CELL, LANCZOS)

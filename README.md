@@ -2,7 +2,7 @@
 
 ChocolateBars replaces WoW’s action bars with on-screen layouts for your keyboard, Tartarus keypad and mouse. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
 
-The full ANSI keyboard shows A–Z, 0–9, and nine punctuation keys including minus, equals, both square brackets, semicolon, apostrophe, comma, period, and slash. The left and right halves show their letters and digits. All three views share assignments for the keys they display.
+The full keyboard has four rows of ten keys, exactly the two [half keyboards](docs/gallery/keyboard-layouts.jpg) side by side. Each hand shows four rows of five. On QWERTY the right hand includes semicolon, comma, period and slash. All three views share assignments for the keys they display.
 
 [![A keyboard, Tartarus V2 Pro and 12-button mouse in WoW Forever](docs/gallery/1.9.0/game-devices.jpg)](docs/gallery/1.9.0/)
 

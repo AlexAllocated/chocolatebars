@@ -1,10 +1,21 @@
 # Inputs and layers
 
-Open **Devices**, select your keyboard in the sidebar and choose **Keyboard layout**. QWERTY is the default. The AZERTY preset follows the French letter arrangement and QWERTZ follows the German arrangement. US Dvorak and standard Colemak are also available. All five show the number row and work with the full keyboard and both halves. An ability assigned to Y stays on Y when you change layouts, including on modifier layers and in stances. The regional right halves include punctuation alongside the letters.
+Open **Devices**, select your keyboard in the sidebar and choose **Keyboard layout**. QWERTY is the default. The AZERTY preset follows the French letter arrangement and QWERTZ follows the German arrangement. US Dvorak and standard Colemak are also available. All five show the number row and work with the full keyboard and both halves. An ability assigned to Y stays on Y when you change layouts, including on modifier layers and in stances. Both hands have four rows of five keys in every layout.
+
+The full keyboard combines both halves. Each row snaps to the next bar after the tenth key.
+
+| QWERTY row | Left hand | Right hand |
+| --- | --- | --- |
+| Numbers | 1 2 3 4 5 | 6 7 8 9 0 |
+| Top | Q W E R T | Y U I O P |
+| Home | A S D F G | H J K L ; |
+| Bottom | Z X C V B | N M , . / |
+
+**Upgrading from an older keyboard**. QWERTY no longer shows minus, equals, the two brackets or apostrophe. Assignments for hidden keys stay saved and inactive. To keep using one of those inputs, select a visible key and use **Bind input**, then assign the action there.
 
 The layout is shared across characters and independent of the WoW interface language. For a regional punctuation key that sends a different input than the printed legend, select the key in **Key mappings → Bind input** and press it once. Tartarus follows its model’s Synapse profile.
 
-Dropping an ability on an unconfigured keyboard key binds its letter or number for the current character. A saved ability from an earlier build uses the same default after reload. Capture an input to customize the key, or choose **Clear input binding** to use its abilities by mouse only. If another ChocolateBars control already owns that input, rebind or clear it before assigning the ability.
+Dropping an ability on an unconfigured keyboard key binds its letter, number or punctuation key for the current character. A saved ability from an earlier build uses the same default after reload. Capture an input to customize the key, or choose **Clear input binding** to use its abilities by mouse only. If another ChocolateBars control already owns that input, rebind or clear it before assigning the ability.
 
 The exact held combination selects Base, Shift, Ctrl, Ctrl+Shift, Alt, Alt+Shift, Alt+Ctrl or Alt+Ctrl+Shift. A mouse button configured by the device software to emit Shift participates exactly as a keyboard Shift event does. A captured modifier-only input is a layer indicator. Primary mouse clicks are reserved for interacting with WoW. The wheel and extra mouse buttons can be captured explicitly.
 

@@ -211,7 +211,7 @@ if classic or pro:
 if crown and not pad:
     # Every column continues under the paper, including the last one
     # revealed when the tear rises away from the end of the bar.
-    for i in range(12):
+    for i in range(sum(t["y"]==keys[0]["y"] for t in keys)):
         cap(bounds[0][0]+i,offY-.85,.935,.935,band="Strawberry")
 if L or R:
     for i,(a,bx) in enumerate(bounds):

@@ -618,9 +618,9 @@ def scene(name,w,h):
     sc.world.node_tree.nodes["Background"].inputs[1].default_value=.32
     cam=bpy.data.cameras.new("Plan"); obj=bpy.data.objects.new("Plan",cam); sc.collection.objects.link(obj)
     obj.location=(w/2,-h/2,20); obj.rotation_euler=(0,0,0); cam.type="ORTHO"; cam.ortho_scale=max(w,h); sc.camera=obj
-    long=1500 if name=="ansi" else (1100 if name=="right" else 850)
+    long=1500 if name=="ansi" else 850
     sc.render.resolution_x=round(long*w/max(w,h)); sc.render.resolution_y=round(long*h/max(w,h)); sc.render.resolution_percentage=100
-    # Keep the established keyboard studio lighting as the camera widens for punctuation.
+    # Keep the established keyboard studio lighting across keyboard widths.
     light_span=11.315 if name=="ansi" else w
     target=(light_span/2,-h/2,0); area("Softbox",(light_span*.24,2,7),850,8,(1,.9,.76),target)
     area("Edge",(light_span+.7,-h*.55,4.5),550,6,(.59,.78,1),target)
@@ -632,7 +632,7 @@ def scene(name,w,h):
     return sc
 
 def keyboard_perimeter(keys, margin):
-    # Trace the outside of the four staggered rows, including the shorter bottom row.
+    # Trace the outside of the four staggered rows, including the staggered bottom row.
     rows={}
     for _,x,y,kw,kh in keys:
         rows.setdefault(y,[]).append((x,x+kw,y+kh))
@@ -906,6 +906,6 @@ if args[3:]==["key-faces"]:
     (OUT/"faces.json").write_text(json.dumps(forms))
     (OUT/"outlines.json").write_text(json.dumps(outlines,separators=(",",":")))
 else:
-    devices=layouts
+    devices={key:value for key,value in layouts.items() if key!="right"}
     for name in (args[3:] or devices):
         build(name,*devices[name])

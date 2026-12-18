@@ -230,7 +230,7 @@ for _,palette in ipairs(ui.themeOrder) do
     for _,wrapped in ipairs({false,true}) do
         H.db.barArtwork=wrapped and "wrapped" or "unwrapped"; H.selectTheme(palette.id)
         local prefix=ui.media..(wrapped and palette.artwork or palette.bare)
-        for layout,name in pairs({ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="Sampler"}) do
+        for layout,name in pairs({ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysLeft",tartarus="Sampler"}) do
             H.db.layout=layout
             assert(H.apply()); H.refreshEditor()
             local hasBare=palette.artwork=="MintChocolate" or palette.artwork=="CookiesCream" or palette.artwork=="Smores"

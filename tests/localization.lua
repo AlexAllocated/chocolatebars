@@ -70,7 +70,7 @@ local function exercise(locale)
     choose(E.keyboardLayout,"AZERTY")
     local french=H.layouts.ansi
     assert(french.byID.A.row==2 and french.byID.Q.row==3 and french.byID.W.row==4)
-    assert(french.byID["Ù"] and H.layouts.right.byID.M.row==3)
+    assert(not french.byID["Ù"] and H.layouts.right.byID.M.row==3)
     assert(french.byID.Y and H.layouts.left.byID.Z and H.live.layout==french)
     assert(not H.canAssign(french,H.db.inputs.keyboard,H.char.assignments.keyboard,"Z",1))
     assert(H.char.assignments.keyboard.Y[2].id==812 and env.overrides["SHIFT-Y"])
@@ -87,7 +87,7 @@ local function exercise(locale)
     env.event("PLAYER_REGEN_ENABLED")
     local german=H.live.layout
     assert(german==H.layouts.ansi and german.byID.Y.row==4 and german.byID.Z.row==2)
-    assert(german.byID["Ö"] and german.byID["ß"] and H.layouts.left.byID.Y)
+    assert(german.byID["Ö"] and not german.byID["ß"] and H.layouts.left.byID.Y)
     for _,device in ipairs({H.layouts.left,H.layouts.right}) do
         for _,k in ipairs(device.keys) do
             assert(german.byID[k.id].row==k.row)
@@ -95,8 +95,8 @@ local function exercise(locale)
         end
     end
     for _,preset in ipairs({
-        {"Dvorak", {"1234567890[]", "',.PYFGCRL/=", "AOEUIDHTNS-", ";QJKXBMWVZ"}},
-        {"Colemak", {"1234567890-=", "QWFPGJLUY;[]", "ARSTDHNEIO'", "ZXCVBKM,./"}},
+        {"Dvorak", {"1234567890", "',.PYFGCRL", "AOEUIDHTNS", ";QJKXBMWVZ"}},
+        {"Colemak", {"1234567890", "QWFPGJLUY;", "ARSTDHNEIO", "ZXCVBKM,./"}},
     }) do
         local name,rows=preset[1],preset[2]
         choose(E.keyboardLayout,name)

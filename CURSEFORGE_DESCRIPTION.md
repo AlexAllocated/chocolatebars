@@ -22,7 +22,7 @@ If **1** already activates a spell on your Blizzard bar, that spell shows up on 
 
 ## Pick a keyboard layout
 
-In **Devices**, select your keyboard and open **Keyboard layout**. Choose QWERTY, French AZERTY, German QWERTZ, US Dvorak or Colemak. The full keyboard and both halves share assignments. If you put Rejuvenation on Z, it follows Z when you switch layouts.
+In **Devices**, select your keyboard and open **Keyboard layout**. Choose QWERTY, French AZERTY, German QWERTZ, US Dvorak or Colemak. The full keyboard has four rows of ten keys. Each half has four rows of five. On QWERTY, the right hand includes semicolon, comma, period and slash. The full keyboard and both halves share assignments. If you put Rejuvenation on Z, it follows Z when you switch layouts.
 
 [![Full, left-hand and right-hand keyboards with a snapped pair of Milk Chocolate bars](https://media.forgecdn.net/attachments/2420/508/keyboard-layouts-jpg.jpg)](https://media.forgecdn.net/attachments/2420/508/keyboard-layouts-jpg.jpg)
 

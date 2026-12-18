@@ -1,6 +1,6 @@
 local _,H=...
 local media=H.ui.media
-local layouts={ansi="Ansi",left="Left",right="Right",tartarus="Sampler"}
+local layouts={ansi="Ansi",left="Left",tartarus="Sampler"}
 local coverEdition={ansi="Full",left="Half",right="Right",tartarus="Refill"}
 local runs={}
 local hudPeels=0
@@ -64,7 +64,7 @@ local smoothTexture=H.ui.smoothTexture
 
 -- The wrapper draws above the buttons. Its chocolate backing draws directly
 -- on the deck below them, so casting, legends and cooldowns never travel.
-local backingCells={ansi={0,0},left={.5,0},right={0,.5},tartarus={.5,.5}}
+local backingCells={ansi={0,0},left={.5,0},tartarus={.5,.5}}
 
 local function prepareBacking(v,p)
     local backing=v.breakBacking or {deck=v.deck,parts={}}
@@ -605,7 +605,7 @@ local function setPrint(v,first,last,offset,box,edition,level,count)
     -- Staggered decks overlap by a texel. Keep their paper in physical order
     -- even at a change of flavor or when a neighbor starts a different peel.
     setSheetLevel(v,level)
-    local path,uv=H.brandPrint(p.flavor,edition or coverEdition[v.moldID or v.layoutID])
+    local path,uv=H.brandPrint(p.flavor,edition or coverEdition[v.layoutID] or coverEdition[v.moldID])
     if p.groupFirst==first and p.groupLast==last and p.inkOffset==offset and p.sheetCount==count and p.inkPath==path and p.inkUV==uv then return end
     p.sheetCount=count
     p.paperSpan=1+(count-1)*v.layout.dockPitch/v.layout.wrapWidth
@@ -980,7 +980,7 @@ local function begin(v,geometry,run,appearanceEdit)
     foil:SetVertexColor(unpack(palette.foilColor))
     if sampler then for _,cap in ipairs(r.caps) do cap:SetVertexColor(unpack(palette.foilColor)) end end
     foil:Show()
-    local inkPath,inkUV=H.brandPrint(flavor,coverEdition[v.moldID or v.layoutID])
+    local inkPath,inkUV=H.brandPrint(flavor,coverEdition[v.layoutID] or coverEdition[v.moldID])
     v.peeling={run=run,frame=frame,stamps={},strips=r.strips,used=0,printPath=printPath,foil=foil,
         edges=sampler and r.edges,edgeMasks=sampler and r.edgeMasks,wings=sampler and r.wings,caps=sampler and r.caps,
         lid=sampler and r.lid or nil,samplerPrint=sampler and r.samplerPrint or nil,

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
 from runtime_art import runtime_bytes
 from wrapper_outline import PEPPERMINT_FREQUENCY, keyboard_lip, keyboard_paper_edge
-layouts = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft", "right": "TypingKeysRight", "tartarus": "TartarusV2"}
+layouts = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft", "right": "TypingKeysLeft", "tartarus": "TartarusV2"}
 source = """
 local H={}
 assert(loadfile("Layouts.lua"))("chocolatebars",H)
@@ -277,7 +277,7 @@ def check_neapolitan_color(image,center,band,label):
 
 def cuff_print_areas():
     # Read the artwork rectangles from the actual HUD, including the narrower
-    # keypad stock and the right-hand keyboard's asymmetric final step.
+    # keypad stock and the shared hand keyboard's staggered edge.
     probe = """
 local env=dofile("tests/runtime.lua")
 local H={}
@@ -458,8 +458,8 @@ def check_peppermint_header(wrap_widths,keys):
         # A stripe slopes left as it descends across the paper.
         aligned=sum(red(x,28)==red(x-11,61) for x in range(155,390))
         assert aligned>205, "peppermint stripe direction"
-        for device,(flap_x,flap_y) in {"ansi":(896,0),"left":(0,256),"right":(896,256)}.items():
-            end=12 if device=="ansi" else 5
+        for device,(flap_x,flap_y) in {"ansi":(896,0),"left":(0,256),"right":(0,256)}.items():
+            end=10 if device=="ansi" else 5
             x=round(96+800*end/columns)-1
             matches=sum(red(x,y)==red(flap_x,flap_y+y) for y in range(12,76))
             assert matches>=50, f"broken peppermint stripe at {device} cuff"
@@ -474,7 +474,7 @@ def check_wrapper_headers(inks,columns):
             return .63 < light < .96 and all(abs(c-light*f)<9 for c,f in zip(pixel,foil))
         with Image.open(ROOT/"Media"/(flavor+"WrapperHeaderEnds.tga")) as image:
             assert image.size==(1024,512)
-            for col in range(columns):
+            for col in range(int(columns)):
                 x=round(96+800*(col+.5)/columns)
                 # The title and lock are printed in the upper field. The
                 # lower strip must expose a foil lip and actual chocolate.
@@ -487,12 +487,12 @@ def check_wrapper_headers(inks,columns):
                 assert strip[-1][3]==0, (flavor,"paper must reveal molded shoulder")
                 with Image.open(ROOT/"Media"/(flavor+"TabletCrown.blp")) as crown:
                     # Keyboard interior slices use the five central cells.
-                    kx=round(1024*(.6475+3+(col%5)+.5-.47)/13.14)
+                    kx=round(1024*(.6475+3+(col%5)+.5-.47)/11.89)
                     ky=round(168*(125/128)/2.0675)
                     assert crown.getpixel((kx,ky))[3]>235, (flavor,"missing cast cell")
             # The open edge uncovers the top of the outer square. The rising
             # foil meets the original paper field one key farther in.
-            for end,direction in ((0,1),(5,-1),(12,-1)):
+            for end,direction in ((0,1),(5,-1),(10,-1)):
                 for distance,paper_y,bare_y in ((.12,None,8),(.52,25,70),(.9,60,None)):
                     x=round(96+800*(end+direction*distance)/columns)
                     if paper_y is not None:
@@ -549,7 +549,7 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
             check_join_coverage(alpha,split,wrap_width,height,pitch,flavor,device)
             with Image.open(ROOT/"Media"/(flavor+name+".tga")) as wrapped:
                 original=wrapped.convert("RGB")
-                if device=="left":
+                if device in ("left","right"):
                     native=wrapped.resize((round(width*80),round(height*80)),Image.Resampling.LANCZOS)
                     shell=Image.new("RGBA",(round(wrap_width*80),native.height))
                     shell.paste(native.transpose(Image.Transpose.ROTATE_180),(shell.width-native.width,0))
@@ -580,7 +580,7 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
                             deltas[c].append(upper[c]-lower[c])
                 gradients.append([median(channel) for channel in deltas])
             assert min(gradients[1])>0 and max(abs(a-b) for a,b in zip(*gradients))<5,(flavor,device,"right paper gradient",gradients)
-            if device=="left":
+            if device in ("left","right"):
                 # Exclude only the printed paper and its antialiased boundary
                 # from the half-turn comparison of foil and broken chocolate.
                 top=keys[device][0][3]-.179
@@ -589,6 +589,19 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
                 line=[(round(cw*(wrap_width-x-.07-split)/(wrap_width-split)),round(ch*(1-y/height))) for x,y in hem]
                 nonpaper=Image.new("L",(cw,ch))
                 ImageDraw.Draw(nonpaper).polygon([(0,0),(0,ch),(line[0][0],ch),*line,(line[-1][0],0)],fill=255)
+
+            if device in ("left","right"):
+                # Both halves use the third cuff on the shipped 3D jacket.
+                # Check every outer key against the actual overlay, including
+                # the semicolon and slash. Ignore only subpixel alpha noise.
+                with Image.open(ROOT/"Media"/(flavor+"Jacket.blp")) as jacket:
+                    cuff=jacket.getchannel("A").crop((512,0,768,256))
+                for _,_,x,y,w,h in keys[device]:
+                    edge=math.ceil((x+w-wrap_width+2.75)*256/2.75)
+                    if edge>0:
+                        top=round(y*255/(height+.38))
+                        bottom=round((y+h)*255/(height+.38))
+                        assert cuff.crop((0,top,edge,bottom+1)).getextrema()[1]<16, (flavor,device,"cuff overlaps key",x,y)
 
             row_positions=sorted({k[3] for k in keys[device]})
             for index,y in enumerate(row_positions):
@@ -599,19 +612,10 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
                 assert sample(0,start-.06,mid)<20 and sample(0,start+.06,mid)>230, (flavor,device,"left join")
                 assert sample(1,end-.06,mid)>230 and sample(1,end+.06,mid)<20, (flavor,device,"right join")
                 actual=start+len(row)
-                if device=="right":
-                    # Compare the entire outer playable cap to the bare artwork.
-                    # Resampling the adjacent gutter can change its rim by a few RGB levels.
-                    _,_,x,y0,w,h=max(row,key=lambda k:k[2])
-                    box=(math.ceil(cw*(max(split,x)-split)/(wrap_width-split)), math.ceil(ch*y0/height),
-                         math.floor(cw*(x+w-split)/(wrap_width-split)), math.floor(ch*(y0+h)/height))
-                    shown=exterior.crop((box[0],ch+box[1],box[2],ch+box[3]))
-                    delta=ImageChops.difference(shown,native_keys.crop(box)).getextrema()
-                    assert max(high for _,high in delta)<=4,(flavor,"wrapper overlaps playable cap",y)
                 # The last playable key still uses its original mold. Past it,
                 # visible full decorative cells repeat the actual flavor artwork.
                 assert sample(2,wrap_width-.12,mid)>240, (flavor,device,"short wrapper row")
-                if device=="left":
+                if device in ("left","right"):
                     # Compare the entire decorative strip with the opposite sleeve, including
                     # the exposed bevels near the last key. Skip the resampled row boundaries.
                     x0=int(cw*(actual+.10-split)/(wrap_width-split))
@@ -654,7 +658,7 @@ def check_release_hems():
             with Image.open(path) as header:
                 for top in (0, 248):
                     check_region(header, packed, (0, top, 1024, top + (136 if top == 0 else 144)), top)
-            for hand, y in (("Left", 192), ("Right", 400)):
+            for hand, y in (("Left", 192),):
                 with Image.open(path.with_name(flavor + "TypingKeys" + hand + "Ends.tga")) as source:
                     check_region(source, packed, (504, 252, 1024, 276), y)
                     check_region(source, packed, (504, 492, 1024, 512), y + 24)
@@ -725,7 +729,7 @@ def check():
                     check_neapolitan_color(image,(18,19 if pressed else 17),band,name)
                 check_face(image, (18,19 if pressed else 17), (36,36), light_band_inks if basename in ("StrawberryKeycap","VanillaKeycap") else base_inks, name)
     check_peppermint_header(wrap_widths,keys)
-    check_wrapper_headers(wrapper_inks,round(wrap_widths["ansi"]-2*(keys["ansi"][0][2]-.0325)))
+    check_wrapper_headers(wrapper_inks,(wrap_widths["ansi"]-2*(keys["ansi"][0][2]-.0325)))
     check_docking(wrappers,dimensions,keys,wrap_widths)
     check_keyboard_wrapper(wrappers,dimensions,keys)
     check_wrapper_stamps(wrappers,wrapper_inks)

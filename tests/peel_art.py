@@ -39,7 +39,7 @@ while header:=stream.readline():
     assert int(count)==48
     frames=[stream.read(4*stream.read(1)[0]) for _ in range(int(count))]
     geometry[name]=(int(width),int(height),frames)
-assert len(geometry)==27
+assert len(geometry)==18
 
 placements_dump = """
 local H={}; assert(loadfile("PeelPaper.lua"))("chocolatebars",H)
@@ -92,7 +92,7 @@ def check_paper(flavor, device, layout, closed):
     differences = {}
     def compare(name, a, b):
         differences.setdefault(name,[]).extend(abs(x-y) for x,y in zip(a,b))
-    pitch = 12 if device=='Ansi' else 5
+    pitch = 10 if device=='Ansi' else 5
     for row in range(0,closed.height,2):
         v = (row+.5)/closed.height
         y = v*(height+1.37)-.90
@@ -142,8 +142,8 @@ def check_offcuts(device, layout, themes):
                 # The paperboard stays whole as the staggered jacket lifts
                 # away. Check the shipped jacket at each key and at the
                 # free edge of the card, independently of the old mask.
-                column=0 if side=="Left" else {"Ansi":1,"Left":2,"Right":3}[device]
-                jacket_span=3.65 if column==3 else 2.75
+                column=0 if side=="Left" else {"Ansi":1,"Left":2}[device]
+                jacket_span=2.75
                 start=width-jacket_span if column else 0
                 with Image.open(media/(name+"Jacket.blp")) as jacket:
                     alpha=jacket.getchannel("A").crop((256*column,0,256*(column+1),256))
@@ -186,7 +186,7 @@ for device, (width, height, _, keys) in devices.items():
 for flavor,bare in bare_flavors.items():
     with Image.open(media/(flavor+"BreakBacking.blp")) as backing:
         assert backing.size==(1024,512)
-        for i, device in enumerate(("ansi","left","right","tartarus")):
+        for i, device in ((0,"ansi"),(1,"left"),(3,"tartarus")):
             width,height,_,keys=devices[device]
             x0,y0=(i%2)*512,(i//2)*256
             plate=backing.crop((x0,y0,x0+512,y0+256)).convert("RGBA")
@@ -225,7 +225,7 @@ for flavor,bare in bare_flavors.items():
                     assert max(abs(value-sum(pair)/2) for value,pair in zip(mid,neighbors))<25,(flavor,device,x,y,mid,neighbors)
 
 bare_themes, layouts = catalog()
-for device in ('Ansi','Left','Right'):
+for device in ('Ansi','Left'):
     check_offcuts(device,layouts[device.lower()],bare_themes)
     with Image.open(media/('PeelMask'+device+'WW.blp')) as closed_atlas:
         closed = cell(closed_atlas.getchannel('A'),0).point(lambda v: 255 if v>=128 else 0)
@@ -243,11 +243,12 @@ for device in ('Ansi','Left','Right'):
             for flavor in flavors:
                 box=placements[shape,"shared" if "J" in (a,b) else flavor]
                 l,t,r,bot=(round(x*s) for x,s in zip(box,(width,height,width,height)))
-                stamp=ink_cores[flavor,{"Ansi":"Full","Left":"Half","Right":"Right"}[device]].resize((r-l,bot-t),Image.Resampling.BOX)
-                printed=Image.new("L",closed.size)
-                printed.paste(stamp,(l,t))
-                outside=ImageChops.subtract(printed,closed)
-                assert sum(outside.histogram()[128:])<=2,(shape,flavor,"clipped foreground")
+                for edition in (("Full",) if device=="Ansi" else ("Half","Right")):
+                    stamp=ink_cores[flavor,edition].resize((r-l,bot-t),Image.Resampling.BOX)
+                    printed=Image.new("L",closed.size)
+                    printed.paste(stamp,(l,t))
+                    outside=ImageChops.subtract(printed,closed)
+                    assert sum(outside.histogram()[128:])<=2,(shape,flavor,edition,"clipped foreground")
             for i,rectangles in enumerate(poses):
                 target=cell(paper,i).point(lambda v: 255 if v>=128 else 0)
                 target=fit_crimps(target,closed,a+b,layouts[device.lower()][2])
@@ -288,4 +289,4 @@ for device in ('Ansi','Left','Right'):
                 colors=[finished.getpixel((x,y)) for x in range(start,start+64)]
                 values=[r for r,g,blue,opacity in colors if opacity>=240]
                 assert values and (max(values)-min(values)>90)==(side=='right'),(shape,side)
-print(f'Verified {len(seen)} illustrated covers, {3 * len(flavors)} wrapper stocks and all 1,296 direct paper poses, foil sequences and resting spirals.')
+print(f'Verified {len(seen)} illustrated covers, {2 * len(flavors)} wrapper stocks and all {len(geometry)*48} direct paper poses, foil sequences and resting spirals.')

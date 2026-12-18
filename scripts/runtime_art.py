@@ -9,8 +9,8 @@ HEADER = "WrapperHeaderEnds.tga"
 FULL = "TypingKeysFullEnds.tga"
 # Match HUD.placeHems. Four pixels on either side of each sixteen-pixel strip
 # protect filtered samples. The full keyboard also needs its original edge.
-HEM_ROWS = {"Left": 192, "Right": 400}
-KEYBOARDS = ("Full", "Left", "Right")
+HEM_ROWS = {"Left": 192}
+KEYBOARDS = ("Full", "Left")
 
 
 def read_sheet(path):
@@ -80,7 +80,12 @@ def art_manifest():
     for shape in KEYBOARDS:
         omitted.update((f"TypingKeys{shape}.tga", f"TypingKeys{shape}Down.tga"))
     for path in MEDIA.iterdir():
-        if re.fullmatch(r"PeelFoil(Ansi|Left|Right)([JW]O|O[JWO])\.blp|ActionFace[A-Za-z]+Border\.tga", path.name):
+        # The original 16-key renders remain offline. Both 20-key hands use
+        # the same mold, but the independent Right cover stays in every atlas.
+        if path.name.endswith(("TabletRight.blp", "PeelStockRight.tga", "TypingKeysRight.tga",
+                              "TypingKeysRightDown.tga", "TypingKeysRightEnds.tga")) or path.stem.startswith(("PeelFoilRight", "PeelRestRight")):
+            omitted.add(path.name)
+        if re.fullmatch(r"PeelFoil(Ansi|Left)([JW]O|O[JWO])\.blp|ActionFace[A-Za-z]+Border\.tga", path.name):
             omitted.add(path.name)
 
     catalog = subprocess.check_output(["lua5.1", "-e", """
@@ -88,8 +93,7 @@ def art_manifest():
         assert(loadfile("Palettes.lua"))("", h)
         for _, p in ipairs(h.ui.themeOrder) do
             print(p.artwork, p.bare, h.ui.bareMold(p, "Sampler"), h.ui.bareMold(p, "SamplerDown"),
-                  h.ui.bareMold(p, "TypingKeysFullDown"), h.ui.bareMold(p, "TypingKeysLeftDown"),
-                  h.ui.bareMold(p, "TypingKeysRightDown"))
+                  h.ui.bareMold(p, "TypingKeysFullDown"), h.ui.bareMold(p, "TypingKeysLeftDown"))
         end
     """], cwd=ROOT, text=True)
     molds = ["Sampler.blp", "SamplerDown.blp", *(f"TypingKeys{k}Down.tga" for k in KEYBOARDS)]

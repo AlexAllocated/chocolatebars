@@ -49,7 +49,7 @@ def stock(flavor, device, layout):
     xx, yy = np.meshgrid((np.arange(w)+.5)/w, (np.arange(h)+.5)/h)
     x, y = xx*width, TOP+yy*(height+HEIGHT_PAD-TOP)
     seam = keys[0][0]-.0325
-    pitch = 12 if device == 'ansi' else 5
+    pitch = 10 if device == 'ansi' else 5
     row = np.clip(y/height, .012, .988)
     left = np.asarray(Image.open(MEDIA/(flavor+NAMES[device]+'.tga')).convert('RGB'))
     right = np.asarray(Image.open(MEDIA/(flavor+NAMES[device]+'Ends.tga')).convert('RGB'))
@@ -150,7 +150,7 @@ class Sheet:
     def __init__(self,layout,device,left,right):
         _,self.h,self.width,keys=layout
         self.a,self.b=left,right
-        self.pitch=12 if device=='ansi' else 5
+        self.pitch=10 if device=='ansi' else 5
         self.seam=keys[0][0]-.0325
         self.last=keys[-1][0]+keys[-1][2]
         self.bottom=self.h-.02
@@ -317,7 +317,7 @@ def main():
     if not args.rolls_only:
         names=flavors()
         generate_prints(names,MEDIA,blp)
-        for device in ('ansi','left','right'):
+        for device in ('ansi','left'):
             for flavor in names:stock(flavor,device,layouts[device])
         bake_sampler()
     if args.prints_only:
@@ -330,7 +330,7 @@ def main():
         ptr=ctypes.c_void_p
         raster.argtypes=[ptr,ptr,ctypes.c_int,ctypes.c_int,ptr,ctypes.c_int,ctypes.c_int,ctypes.c_int,ctypes.c_int,ctypes.c_float]
         raster.restype=None
-        for device in ('ansi','left','right'):
+        for device in ('ansi','left'):
             for a,b in product('WOJ',repeat=2):
                 sheet=Sheet(layouts[device],device,a,b)
                 bake(sheet,device.capitalize()+a+b,raster)

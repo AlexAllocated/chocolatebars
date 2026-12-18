@@ -87,6 +87,15 @@ assert(lit("P",1) and not lit("Q",1) and lit("T",1) and not env.overrides.T)
 device("left"); assert(not lit("Q",1) and lit("T",1))
 device("right"); assert(lit("P",1))
 wipe(env.downKeys); tick(); assert(not lit("P",1))
+-- The four added controls depress exactly their own cap on the shared mold.
+for id in (";,./"):gmatch(".") do
+    local b=tile(id,1)
+    local uv,k=b.pressedCap.texCoord,b.key
+    assert(uv[1]==k.x/H.live.layout.width and uv[4]==(k.y+k.h)/H.live.layout.height)
+    env.downKeys[id]=true; tick()
+    for _,other in ipairs(H.live.layout.keys) do assert(lit(other.id,1)==(id==other.id)) end
+    env.downKeys[id]=nil; tick(); assert(not lit(id,1))
+end
 device("ansi"); env.widgetLayout(H,true); assert(H.apply())
 env.downKeys.F=true; tick(); assert(lit("F",1) and not lit("F",2))
 modifiers(1); assert(not lit("F",1) and lit("F",2))
@@ -128,7 +137,7 @@ H.db.barArtwork="wrapped"
 for _,layout in ipairs(H.layoutOrder) do
     device(layout)
     local b=tile(H.live.layout.keys[1].id,1)
-    local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="Sampler",tartarusPro="Sampler",tartarusV2Pro="SamplerV2Pro"}
+    local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysLeft",tartarus="Sampler",tartarusPro="Sampler",tartarusV2Pro="SamplerV2Pro"}
     assert(b.pressedCap.tex==(H.layouts[layout].thumbBar and H.ui.media or H.ui.compactMedia).."Chocolate"..art[layout].."Down.blp")
     assert(not lit(b.key.id,1))
 end

@@ -26,7 +26,7 @@ local function bottom(v,flavor)
                 if v.layout.rows and (v.joinLeft or v.joinRight) then
                     assert(t.tex:match("TabletAnsi%.blp$"),"mixed lighting on a snapped front wall")
                     if flavor=="Smores" or flavor=="CookiesCream" then
-                        local pitch=(uv[2]-uv[1])*13.14*v.units/t:GetWidth()
+                        local pitch=(uv[2]-uv[1])*11.89*v.units/t:GetWidth()
                         assert(math.abs(pitch-1)<.08,flavor.." stretched front edge")
                     end
                 end
@@ -110,7 +110,7 @@ for _,id in ipairs(H.layoutOrder) do
                             for _,row in ipairs(v.layout.rows) do
                                 assert(x>=row.first.x and x+width<=row.last.x+row.last.w+.001)
                             end
-                            assert(wash.tex==H.ui.media..p.artwork.."Tablet"..(id=="ansi" and "Ansi" or id=="left" and "Left" or "Right")..".blp")
+                            assert(wash.tex==H.ui.media..p.artwork.."Tablet"..(id=="ansi" and "Ansi" or "Left")..".blp")
                         end
                     end
                     if previousUV and v.layout.rows then

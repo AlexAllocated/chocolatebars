@@ -234,7 +234,7 @@ def bake(sampler_only=False):
     columns=wrap_width-2*seam
     stagger=max(min(x for x,ky,_,_ in keys if ky==y) for y in {k[1] for k in keys})-keys[0][0]
     ends={5,count}
-    cuff_starts={device:layouts[device][2]-2*seam-stagger for device in ("ansi","left","right")}
+    cuff_starts={device:layouts[device][2]-2*seam-stagger for device in ("ansi","left")}
     ends.update(cuff_starts.values())
     for flavor,bare in flavors.items():
         body=load(bare,NAMES["ansi"],(px(w),px(h)))
@@ -262,9 +262,8 @@ def bake(sampler_only=False):
             atlas.paste(pad_header(strip,pad),(0,(2*i+1)*H))
         if right_cuffs:
             # Open keyboard tips sample only the middle of row three. Its two
-            # spare end slots hold the stripe phase for each half keyboard's cuff.
+            # first spare slot holds the stripe phase for both half keyboards.
             atlas.paste(right_cuffs["left"],(0,2*H))
-            atlas.paste(right_cuffs["right"].resize((W-END,H),RESAMPLE),(END,2*H))
         atlas.save(MEDIA/(flavor+"WrapperHeaderEnds.tga"))
     if sampler_only: return
     # The upper roll shows spiral faces. The lower roll shows the curved sheet alone.
