@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.9.2", entries={
+        "Compared with 1.9.1, ChocolateBars is about 42% smaller to download and takes up 38% less disk space.",
+        "We compressed the keyboard animations and wrapper artwork. All 25 flavors, 14 device layouts and 11 languages are still included in one download.",
+    }},
     {version="1.9.1", entries={
         "Compared with 1.9.0, the download is 34% smaller and the addon takes up 23% less disk space. All 25 flavors and 11 languages are included.",
         "When you drag an action, its original key looks empty. Press Escape to put it back.",

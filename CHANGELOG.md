@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.2
 
 - Compared with 1.9.1, ChocolateBars is about 42% smaller to download and takes up 38% less disk space.
 - We compressed the keyboard animations and wrapper artwork. All 25 flavors, 14 device layouts and 11 languages are still included in one download.
