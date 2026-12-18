@@ -383,6 +383,15 @@ function H.refreshKeyFonts()
 end
 
 local function tintCaps(b)
+    if b.matteAmount then
+        local palette=ui.paletteFor(b.cap)
+        local color=b.displayMove and palette.moveCap or palette.hardware
+        local light=1-(1-palette.matteHardware[1])*b.matteAmount
+        b.cap:SetVertexColor(color[1]*light,color[2]*light,color[3]*light)
+        if b.baked then color=palette.hardware end
+        b.pressedCap:SetVertexColor(color[1]*light,color[2]*light,color[3]*light)
+        return
+    end
     local matte=b.widget and b.widget.matte
     local material=matte and "matteHardware" or "hardware"
     local capTint=b.displayMove and (matte and "matteMoveCap" or "moveCap") or material
@@ -645,17 +654,6 @@ function H.fitWrapperTitle(title,name,room,wrapped)
         title:SetWidth(math.min(math.ceil(title:GetStringWidth()),available))
     end
 end
-local function setPrintOpacity(v,alpha)
-    v.captionOpacity=alpha
-    -- Fading the ink more gently keeps inactive names readable through patterned paper.
-    local ink=(v.captionStock or v.paperHeader) and math.sqrt(math.max(0,math.min(1,alpha))) or alpha
-    v.header:SetAlpha(ink); v.arrange:SetAlpha(ink); v.settingsButton:SetAlpha(ink); v.flavorButton:SetAlpha(ink)
-    local peel=v.peeling or v.refillNeighbor and v.refillNeighbor.peeling
-    local stamps=peel and peel.stamps
-    local left=stamps and stamps[v.leftStamp] or v.leftStamp
-    local right=stamps and stamps[v.rightStamp] or v.rightStamp
-    left:SetAlpha(ink); right:SetAlpha(ink)
-end
 local function placeFoilTab(v,x,y)
     v.foilTab:SetPoint("TOPLEFT",v.foilStop,"TOPLEFT",x,y)
 end
@@ -793,7 +791,6 @@ local function styleCaption(v)
     end
     if v.captionMode~=on or v.compactTools~=compact or v.toolWidth~=buttonWidth or v.gearGap~=gearGap then
         v.captionMode,v.compactTools,v.toolWidth,v.gearGap=on,compact,buttonWidth,gearGap
-        setPrintOpacity(v,v.captionOpacity or 1)
         header:ClearAllPoints(); lock:ClearAllPoints()
         v.rail:SetShown(not on)
         gear:SetPoint("RIGHT",lock,"LEFT",-gearGap,0)
@@ -1318,6 +1315,10 @@ end
 -- and the perimeter in deck space so each corner meets its own wrapper or seam.
 local focusSlides={}
 local focusSlideDuration=.20
+local slideFinish
+local function movingFinish()
+    return H.live.inactive<1 or H.live.matte and H.live.matteIntensity>0
+end
 
 local function anchorOffset(from,to)
     local ax,ay,bx,by=from:GetLeft(),from:GetTop(),to:GetLeft(),to:GetTop()
@@ -1333,6 +1334,7 @@ end
 
 local function finishFocusSlide(s)
     if s.from then
+        if s.movingFinish then slideFinish(s,false) end
         local v=s.owner
         v.foilStop:SetScript("OnUpdate",nil)
         placeFoilTab(v,0,0)
@@ -1354,6 +1356,7 @@ local function placeFocusSlide(s,remaining)
         for i=#s.bands,#dest+1,-1 do s.bands[i]=nil end
         v.travelBands=s.bands
         repaintPerimeter(v)
+        if movingFinish() then slideFinish(s,true) end
     end
 end
 
@@ -1374,11 +1377,15 @@ local function focusBarIndicators(target)
     local id=target.layoutID
     if not focusSlides[id] then focusSlides[id]={x=0,y=0,startBands={},bands={}} end
     local s=focusSlides[id]
-    local perimeter=H.live and (H.live.barOutline or H.live.barGlow)
+    local finish=movingFinish()
+    local perimeter=H.live.barOutline or H.live.barGlow or finish
     if hudPeeling or not (target and target.multipleBars and (H.live.foil or perimeter)) then target=nil end
     local old=s.owner
     if s.from and s.from.dockRoot~=old.dockRoot then finishFocusSlide(s) end
-    if target==old then return end
+    if target==old then
+        if s.from and s.perimeter and (finish or s.movingFinish) then slideFinish(s,finish) end
+        return
+    end
     local x,y,slidePerimeter
     if old and target and old.root:IsVisible() and target.root:IsVisible() and old.dockRoot and old.dockRoot==target.dockRoot then
         x,y=anchorOffset(old.foilStop,target.foilStop)
@@ -1934,7 +1941,7 @@ local function setMatteTexture(texture,strength)
 end
 local function setMatte(v,matte)
     local strength=matte and H.live.matteIntensity or 0
-    if v.matte==matte and v.matteStrength==strength then return end
+    if v.matte==matte and v.matteStrength==strength then return false end
     v.matte,v.matteStrength=matte,strength
     for _,name in ipairs(matteRegions) do
         local texture=v[name]
@@ -1942,25 +1949,98 @@ local function setMatte(v,matte)
         ui.tintHardware(texture,matte and "matteHardware" or "hardware")
     end
     for _,b in ipairs(v.tiles) do
+        b.matteAmount=nil
         setMatteTexture(b.cap,strength); setMatteTexture(b.pressedCap,strength)
         tintCaps(b)
     end
+    return true
 end
+-- Fade only the key face and its press state. The face owns the icon,
+-- labels, cooldowns and combat feedback. The cast and paper keep their
+-- normal opacity, including during a slide across a continuous wrapper.
+local function setKeyOpacity(b,alpha)
+    b.face:SetAlpha(alpha)
+    b.pressedCap:SetAlpha(alpha)
+    if b.wheelTitle then b.wheelTitle:SetAlpha(alpha) end
+end
+
+local function uniformFinish(v,inactive,refresh)
+    if setMatte(v,inactive and H.live.matte) or refresh then
+        for _,name in ipairs(matteRegions) do v[name]:SetAlpha(1) end
+        H.sculptureAlpha(v,1)
+    end
+    local alpha=inactive and H.live.inactive or 1
+    if refresh or v.keyOpacity~=alpha then
+        v.keyOpacity=alpha
+        for _,b in ipairs(v.tiles) do setKeyOpacity(b,alpha) end
+    end
+end
+
 local function paintViewOpacity(v,active)
     local inactive=v.deviceLive.multipleBars==true and not active and not hudPeeling
-    setMatte(v,inactive and H.live.matte)
-    local alpha=inactive and H.live.inactive or 1
     local rootAlpha=hudPeeling and 1 or H.db.hudOpacity*v.barOpacity
     if v.root:GetAlpha()~=rootAlpha then v.root:SetAlpha(rootAlpha) end
-    if v.captionOpacity~=alpha then setPrintOpacity(v,alpha) end
-    v.headerPaper:SetAlpha(alpha); v.leftFlap:SetAlpha(alpha); v.rightFlap:SetAlpha(alpha)
-    v.shell:SetAlpha(alpha)
-    v.rightShell:SetAlpha(alpha); v.cutLeft:SetAlpha(alpha); v.endRight:SetAlpha(alpha)
-    v.topHem:SetAlpha(alpha); v.bottomHem:SetAlpha(alpha)
-    H.setFoilOpacity(v,alpha)
-    H.sculptureAlpha(v,alpha)
-    for _,b in ipairs(v.tiles) do
-        b.face:SetAlpha(alpha); b.pressedCap:SetAlpha(alpha)
+    H.setFoilOpacity(v,1)
+    uniformFinish(v,inactive,true)
+end
+
+-- The contour is expressed in the destination deck's coordinate system.
+-- Use each key's covered width so wide keys and staggered rows cross the
+-- same edge as the outline. No protected buttons or bindings move.
+local function slidingFinish(v,offset)
+    local bands=perimeterBands(v)
+    local matte=H.live.matte and H.live.matteIntensity>0
+    if matte then
+        v.matte=nil
+        H.slideMatteArt(v,matteRegions,bands,offset)
+    else
+        H.clearMatteArt(v)
+    end
+    v.keyOpacity=nil
+    for i,k in ipairs(v.layout.keys) do
+        local b=v.tiles[i]
+        local j=v.layout.rows and 4*(k.row-1)+1 or 1
+        local overlap=math.min(k.x+k.w,bands[j+1]+offset)-math.max(k.x,bands[j]+offset)
+        local coverage=math.max(0,math.min(1,overlap/k.w))
+        if H.live.inactive<1 then
+            setKeyOpacity(b,H.live.inactive+(1-H.live.inactive)*coverage)
+        end
+        if matte then
+            b.matteAmount=1-coverage
+            local strength=b.matteAmount*H.live.matteIntensity
+            setMatteTexture(b.cap,strength)
+            setMatteTexture(b.pressedCap,strength)
+            tintCaps(b)
+        end
+    end
+end
+
+slideFinish=function(s,moving)
+    s.movingFinish=moving
+    local owner=s.owner
+    local position=moving and s.bands[1]-perimeterBands(owner)[1]
+    for _,v in ipairs(views) do
+        local offset
+        if moving and v.layoutID==owner.layoutID and not v.isThumb
+            and v.dockRoot==owner.dockRoot and v.root:IsShown() then
+            local dx=anchorOffset(owner.deck,v.deck)
+            if dx then offset=position+dx/v.units end
+        end
+        if offset then
+            v.finishSlide=s
+            local distance=math.abs(offset)
+            if distance>.0001 and distance<v.layout.dockPitch-.0001 then
+                slidingFinish(v,offset)
+            else
+                -- The active area may be a whole bar away on a long jump.
+                H.clearMatteArt(v)
+                uniformFinish(v,distance>.0001)
+            end
+        elseif v.finishSlide==s then
+            v.finishSlide=nil
+            H.clearMatteArt(v)
+            paintViewOpacity(v,v.activeCaption)
+        end
     end
 end
 
@@ -1982,16 +2062,23 @@ local function paintBarFocus(v,layer,captionChanged)
         v.barGlow:Hide()
     end
     paintViewOpacity(v,active)
-    return active
+end
+
+-- Reapply traveling finishes after every member has refreshed its own art.
+local function syncFocusIndicators()
+    for _,v in ipairs(views) do
+        if v.root:IsShown() and v.activeCaption and not v.isThumb then focusBarIndicators(v) end
+    end
 end
 
 local function refreshBarFocus(forceCaption)
     local layer=H.layerNow()
     for _,v in ipairs(views) do
         if v.root:IsShown() and v.displayLayer then
-            if paintBarFocus(v,layer,forceCaption) and not v.isThumb then focusBarIndicators(v) end
+            paintBarFocus(v,layer,forceCaption)
         end
     end
+    syncFocusIndicators()
 end
 
 function H.setHUDOpacity(value)
@@ -2028,7 +2115,7 @@ function H.refreshHUD(force)
             local multiple=not v.isThumb and v.deviceLive.multipleBars
             local captionChanged=restyle or v.layerLabel~=label or v.multipleBars~=multiple
             v.layerLabel,v.multipleBars=label,multiple
-            if paintBarFocus(v,active,captionChanged) and not v.isThumb then focusBarIndicators(v) end
+            paintBarFocus(v,active,captionChanged)
             for i=1,#v.layout.keys do
                 local b=v.tiles[i]
                 if restyle then
@@ -2046,6 +2133,7 @@ function H.refreshHUD(force)
     end
     H.updateWrapHems()
     H.refreshHUDPeels()
+    syncFocusIndicators()
     H.trackPressedViews(pressed,active)
     if force then H.refreshKeyTooltip() end
 end

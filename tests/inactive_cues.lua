@@ -42,7 +42,7 @@ local slider,matteSlider,hudSlider
 for _,region in ipairs(env.all) do
     if region.kind=="Slider" and region.helpTitle=="Global HUD opacity" then hudSlider=region end
     if region.kind=="Slider" and region.helpTitle=="Matte intensity" then matteSlider=region end
-    if region.kind=="Slider" and region.helpTitle=="Inactive bar opacity" then slider=region end
+    if region.kind=="Slider" and region.helpTitle=="Inactive key opacity" then slider=region end
 end
 assert(hudSlider and hudSlider:IsEnabled() and hudSlider.value==1)
 hudSlider:SetValue(.5)
@@ -107,8 +107,10 @@ local function check(v,active,peeling)
     end
     assert(v.root:GetAlpha()==(peeling and 1 or H.db.hudOpacity*v.settings.opacity))
     for _,name in ipairs({"shell","cutLeft","endRight","headerPaper","leftFlap","rightFlap"}) do
-        assert(v[name].desaturation==(matte and H.db.matteIntensity or 0) and v[name]:GetAlpha()==alpha)
+        assert(v[name].desaturation==(matte and H.db.matteIntensity or 0) and v[name]:GetAlpha()==1)
     end
+    assert(v.header:GetAlpha()==1 and v.leftStamp:GetAlpha()==1 and v.rollBody:GetAlpha()==1)
+    for _,t in pairs(v.sculpture or {}) do assert(t:GetAlpha()==1) end
     assert(v.foilTab:IsShown()==(cues.foil and active and not peeling))
     if v.foilTab:IsShown() then
         for i=1,3 do assert(v.foilTab.tint[i]==foil[i]) end

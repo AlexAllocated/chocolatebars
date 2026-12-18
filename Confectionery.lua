@@ -414,20 +414,118 @@ function H.paintConfection(v,p)
     mouse:SetTexCoord(d.mirror and 1 or 0,d.mirror and 0 or 1,0,1)
     rect(mouse,root,0,0,d.width,4.8,u)
 end
+-- Use the same lighting on the stationary casting and the pieces on either
+-- side of a traveling matte edge. Preserve the falloff across a split bevel.
+local function tintPart(v,id,t,strength,x0,x1)
+    if not id then
+        local p=ui.paletteFor(v.deck)
+        t:SetVertexColor(unpack(strength>0 and p.matteHardware or p.hardware))
+        if t.SetDesaturation then t:SetDesaturation(strength)
+        else t:SetDesaturated(strength>=.5) end
+        return
+    end
+    local light=1-strength*.34
+    if id=="edgeLight" then
+        if x0 then
+            t:SetGradient("HORIZONTAL",CreateColor(light,light,light,x0),CreateColor(light,light,light,x1))
+        else edgeLight(t,light) end
+    elseif id=="liner" or id=="filigree" then
+        local color=ui.paletteFor(v.deck).foilColor
+        t:SetVertexColor(color[1]*light,color[2]*light,color[3]*light)
+    elseif id=="wafer" then
+        t:SetVertexColor(unpack(ui.paletteFor(v.deck).chocolateColor))
+    else t:SetVertexColor(light,light,light) end
+    if t.SetDesaturation then t:SetDesaturation(strength) end
+end
 function H.sculptureAlpha(v,alpha)
     if not v.sculpture then return end
     for id,t in pairs(v.sculpture) do
         t:SetAlpha(alpha)
-        local light=1-(v.matte and H.live.matteIntensity*.34 or 0)
-        if id=="edgeLight" then edgeLight(t,light)
-        elseif id=="liner" or id=="filigree" then
-            local color=ui.paletteFor(v.deck).foilColor
-            t:SetVertexColor(color[1]*light,color[2]*light,color[3]*light)
-        elseif id~="wafer" then t:SetVertexColor(light,light,light) end
-        if t.SetDesaturation then t:SetDesaturation(v.matte and H.live.matteIntensity or 0) end
+        tintPart(v,id,t,v.matteStrength or 0)
     end
 end
 
+-- A molded tablet can contain an entire keyboard in a single texture.
+-- Crop the original UVs at the moving contour, including mirrored art.
+-- Reuse the same background regions on subsequent frames and slides.
+local function segment(v,t,id,x,y,w,h,x0,y0,x1,y1,matte)
+    if x1<=x0 or y1<=y0 then return end
+    local pool=v.mattePieces
+    local n=pool.used+1
+    pool.used=n
+    local layer,level=t:GetDrawLayer()
+    local piece=pool[n]
+    if not piece then
+        piece=skin(v.deck,layer,level)
+        pool[n]=piece
+    else piece:SetDrawLayer(layer,level) end
+    if id=="carton" then
+        backing(piece,ui.paletteFor(v.deck))
+        piece.source=nil
+    else
+        local l,top,_,bottom,r=t:GetTexCoord()
+        local source=t:GetTexture()
+        if piece.source~=source then
+            piece:SetTexture(source)
+            piece.source=source
+        end
+        piece:SetTexCoord(l+(r-l)*x0,l+(r-l)*x1,top+(bottom-top)*y0,top+(bottom-top)*y1)
+    end
+    tintPart(v,id,piece,matte and H.live.matteIntensity or 0,x0,x1)
+    piece:SetAlpha(1)
+    rect(piece,v.deck,x+x0*w,y+y0*h,(x1-x0)*w,(y1-y0)*h,1)
+end
+
+local function splitSurface(v,t,id,bands,offset)
+    if not t:IsShown() then return end
+    local _,_,_,x,y=t:GetPoint(1)
+    if not x then return end
+    local w,h=t:GetWidth(),t:GetHeight()
+    if w<=0 or h<=0 then return end
+    y=-y
+    local right=offset>0
+    local y0=0
+    for i=1,#bands,4 do
+        -- The top row owns the wrapper and the bottom row owns the wall.
+        local y1=i+3==#bands and 1 or math.min(1,(bands[i+3]*v.units-y)/h)
+        if y1>y0 then
+            local edge=bands[right and i or i+1]+offset
+            local fraction=math.max(0,math.min(1,(edge*v.units-x)/w))
+            -- Already sliced by the mold and entirely on one side of the
+            -- edge? Keep the original region, including its layer ordering.
+            if y0==0 and y1==1 and (fraction==0 or fraction==1) then
+                local matte=(fraction==1)==right
+                tintPart(v,id,t,matte and H.live.matteIntensity or 0)
+                t:SetAlpha(1)
+                return
+            end
+            t:SetAlpha(0)
+            segment(v,t,id,x,y,w,h,0,y0,fraction,y1,right)
+            segment(v,t,id,x,y,w,h,fraction,y0,1,y1,not right)
+            if y1==1 then break end
+            y0=y1
+        end
+    end
+end
+
+function H.slideMatteArt(v,regions,bands,offset)
+    local pool=v.mattePieces or {}
+    v.mattePieces=pool
+    local previous=pool.used or 0
+    pool.used=0
+    if v.sculpture then
+        for id,t in pairs(v.sculpture) do splitSurface(v,t,id,bands,offset) end
+    end
+    for _,name in ipairs(regions) do splitSurface(v,v[name],nil,bands,offset) end
+    for i=pool.used+1,previous do pool[i]:Hide() end
+end
+
+function H.clearMatteArt(v)
+    local pool=v.mattePieces
+    if not pool then return end
+    for i=1,pool.used do pool[i]:Hide() end
+    pool.used=0
+end
 
 -- Snapped boxes share one clock and lift together. UVs cut away the interior
 -- walls so each piece of the lid can be printed with its own flavor.

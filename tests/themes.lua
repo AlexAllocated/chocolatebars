@@ -107,9 +107,9 @@ for i,palette in ipairs(ui.themeOrder) do
                 assert(button.sealStock:IsShown()==wrapped and button.sealStock.tex==labelArt)
             end
             local alpha=view.activeCaption and 1 or H.live.inactive
-            assert(view.header.alpha==(wrapped and math.sqrt(alpha) or alpha))
-            assert(view.header.alpha==view.leftStamp.alpha and view.header.alpha==view.settingsButton.alpha)
-            assert(view.shell.alpha==alpha)
+            assert(view.header:GetAlpha()==1 and tile(view,"F").face:GetAlpha()==alpha)
+            assert(view.leftStamp:GetAlpha()==1 and view.settingsButton:GetAlpha()==1)
+            assert(view.shell:GetAlpha()==1)
             if wrapped then assert(view.shell.tex==art.."Jacket.blp") else assert(not view.shell:IsVisible()) end
             local pressed=ui.compactMedia..((wrapped or palette.artwork=="PeanutCups") and palette.artwork or palette.bare)
             assert(tile(view,"F").pressedCap.tex==pressed.."TypingKeysFullDown.blp")

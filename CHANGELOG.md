@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- **Matte finish** and **Opacity fade** now slide with the active layer. Use either effect on its own or pair them with the outline and glow.
+- **Opacity fade** now dims only the keys. The title, wrapper, foil and chocolate base stay at their usual opacity. Adjust **Inactive key opacity** under **Global** in **Layer activity**.
+
 ## 1.9.3
 
 - Each hand has four rows of five keys. On QWERTY, the right hand gains semicolon, comma, period and slash.

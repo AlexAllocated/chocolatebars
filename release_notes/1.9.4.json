@@ -1,0 +1,145 @@
+{
+  "enUS": {
+    "version": "1.9.4",
+    "welcome": "Hold Shift and watch the color glide across your snapped bars.",
+    "sections": [
+      {
+        "title": "Layer activity",
+        "items": [
+          "**Matte finish** and **Opacity fade** now slide with the active layer. Use either effect on its own or pair them with the outline and glow.",
+          "**Opacity fade** now dims only the keys. The title, wrapper, foil and chocolate base stay at their usual opacity. Adjust **Inactive key opacity** under **Global** in **Layer activity**."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.9.4",
+    "welcome": "Halte die Umschalttaste gedrückt und sieh zu, wie die Farbe über die verbundenen Leisten gleitet.",
+    "sections": [
+      {
+        "title": "Ebenenanzeige",
+        "items": [
+          "**Matte Oberfläche** und **Deckkraft-Fade** folgen jetzt der aktiven Ebene. Du kannst die Effekte einzeln nutzen oder mit Umrandung und Leuchten kombinieren.",
+          "Der **Deckkraft-Fade** blendet nur noch die Tasten ab. Titel, Verpackung, Folie und Schokoladenboden behalten ihre Deckkraft. Unter **Ebenenanzeige** kannst du die **Deckkraft inaktiver Tasten** einstellen."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.9.4",
+    "welcome": "Maintenez Maj enfoncée pour voir la couleur glisser d’une barre à l’autre.",
+    "sections": [
+      {
+        "title": "Couche active",
+        "items": [
+          "Sur les barres emboîtées, la **Finition mate** et le **Fondu d’opacité** suivent désormais la couche active. Utilisez chaque effet seul ou associez-les au contour et à la lueur.",
+          "Le fondu atténue uniquement les touches. Le titre, l’emballage, la feuille d’alu et la base en chocolat gardent leur opacité habituelle. Réglez l’**Opacité des touches inactives** dans **Couche active**."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.9.4",
+    "welcome": "Mantén pulsada Mayús y verás cómo el color se desliza entre las barras unidas.",
+    "sections": [
+      {
+        "title": "Actividad de las capas",
+        "items": [
+          "El **Acabado mate** y el **Desvanecimiento de opacidad** se desplazan con la capa activa. Puedes usarlos por separado o combinarlos con el contorno y el resplandor.",
+          "Ahora solo se atenúan las teclas. El título, el envoltorio, el papel de aluminio y la base de chocolate conservan su opacidad. Ajusta la **Opacidad de teclas inactivas** en **Actividad de las capas**."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.9.4",
+    "welcome": "Mantén presionada la tecla Mayús y verás cómo el color pasa de una barra a otra.",
+    "sections": [
+      {
+        "title": "Actividad de las capas",
+        "items": [
+          "Al unir las barras, el **Acabado mate** y el **Desvanecimiento de opacidad** se mueven con la capa activa. Usa cada efecto por separado o combínalos con el contorno y el brillo.",
+          "Ahora solo se atenúan las teclas. El título, la envoltura, el papel aluminio y la base de chocolate conservan su opacidad. En **Actividad de las capas** puedes ajustar la **Opacidad de teclas inactivas**."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.9.4",
+    "welcome": "Segure Shift e veja a cor deslizar pelas barras encaixadas.",
+    "sections": [
+      {
+        "title": "Atividade das camadas",
+        "items": [
+          "O **Acabamento fosco** e o **Desvanecimento da opacidade** agora acompanham a camada ativa. Use cada efeito separadamente ou combine os dois com o contorno e o brilho.",
+          "Agora só as teclas ficam esmaecidas. O título, a embalagem, o papel-alumínio e a base de chocolate mantêm a opacidade normal. Ajuste a **Opacidade das teclas inativas** em **Atividade das camadas**."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.9.4",
+    "welcome": "Удерживайте Shift и посмотрите, как цвет плавно переходит с одной состыкованной панели на другую.",
+    "sections": [
+      {
+        "title": "Активный слой",
+        "items": [
+          "Эффекты **Матовая поверхность** и **Непрозрачность** теперь плавно перемещаются вслед за активным слоем. Включайте их по отдельности или сочетайте с контуром и свечением.",
+          "Теперь полупрозрачными становятся только клавиши. Заголовок, обёртка, фольга и шоколадная основа сохраняют обычную непрозрачность. В разделе **Активный слой** появился ползунок **Непрозрачность неактивных клавиш**."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.9.4",
+    "welcome": "Tieni premuto Maiusc e guarda il colore scorrere da una barra all’altra.",
+    "sections": [
+      {
+        "title": "Attività dei livelli",
+        "items": [
+          "Sulle barre agganciate, la **Finitura opaca** e la **Sfumatura di opacità** ora seguono il livello attivo. Puoi usare ciascun effetto da solo o combinarli con il contorno e il bagliore.",
+          "Ora si attenuano solo i tasti. Il titolo, l’involucro, la stagnola e la base di cioccolato mantengono la loro opacità. Puoi regolare l’**Opacità dei tasti inattivi** in **Attività dei livelli**."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.9.4",
+    "welcome": "Shift 키를 길게 누르면 이어 붙인 바를 따라 색이 부드럽게 이동합니다.",
+    "sections": [
+      {
+        "title": "활성 레이어",
+        "items": [
+          "이제 **무광 마감**과 **불투명도 페이드**가 활성 레이어를 따라 이동합니다. 두 효과를 따로 쓰거나 테두리와 빛 효과를 함께 켤 수 있습니다.",
+          "이제 비활성 키만 흐려집니다. 제목, 포장지, 은박지, 초콜릿 바탕의 불투명도는 그대로 유지됩니다. **활성 레이어**에서 **비활성 키 불투명도**를 조절하세요."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.9.4",
+    "welcome": "按住 Shift，看看色彩如何在拼接的动作条之间平滑移动。",
+    "sections": [
+      {
+        "title": "活动层提示",
+        "items": [
+          "现在，**哑光效果**和**不透明度淡入淡出**会随当前激活层一起移动。两种效果可以单独开启，也可以搭配轮廓和辉光使用。",
+          "现在只有非激活按键会淡化，标题、包装纸、锡纸和巧克力底板的不透明度保持不变。你可以在**活动层提示**中调整**非激活按键不透明度**。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.9.4",
+    "welcome": "按住 Shift，看看色彩如何在拼接的快捷列之間平滑移動。",
+    "sections": [
+      {
+        "title": "活動層提示",
+        "items": [
+          "現在，**啞光效果**和**不透明度淡入淡出**會跟著目前啟用的圖層移動。兩種效果都能單獨開啟，也能搭配外框和光暈使用。",
+          "現在只會淡化未啟用的按鍵。標題、包裝紙、鋁箔和巧克力底板的不透明度維持不變。你可以在**活動層提示**中調整**未啟用按鍵的不透明度**。"
+        ]
+      }
+    ]
+  }
+}

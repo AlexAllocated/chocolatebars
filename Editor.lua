@@ -696,7 +696,7 @@ local cueLabels={
     print={L("Printed mark"),L("Print a solid diamond and underline beside the active layer name. Other visible bars have a hollow diamond. The shape works with every flavor and on bare title bars.")},
     glow={L("Animated bar glow"),L("A soft glow in the active bar's foil color surrounds its keys and pulses gently. It slides between snapped bars and works even with artwork off. Enable Bar outline for a crisp edge too.")},
     outline={L("Bar outline"),L("Outline the active keys in the bar's foil color. The line sits below the title and wrapper and slides between snapped bars. It stays visible even with titles and artwork off.")},
-    fade={L("Opacity fade"),L("Set inactive bars to the opacity chosen below. This combines with Global HUD opacity and each bar's own opacity. Fading resumes after the last HUD peel. Switching it off remembers the slider value.")},
+    fade={L("Opacity fade"),L("Fade the keys on inactive bars. On snapped bars, the fade slides with the active layer. The title, wrapper and chocolate base keep their usual opacity.")},
 }
 local nativeBarChoices={
     {"show",L("Show all bars"),L("Use the action bars enabled in WoW's settings.")},
@@ -798,7 +798,7 @@ local function buildGlobal()
         function(mode) H.db.titleBars=mode end,
         L("Choose when to show titles and buttons. Wrapped bars keep their paper. Arrange always shows titles."))
     E.hudOpacitySlider=slider(art,202,L("Global HUD opacity"),0,1,.01,function() return H.db.hudOpacity end,H.setHUDOpacity,
-        L("Adjust all ChocolateBars on this account. At 50%, a bar set to 80% appears at 40%, and inactive fading can dim it further. At 0%, bars still respond to clicks and keybindings. Wrapper peels briefly show the bars at full opacity."))
+        L("Adjust all bars on this account. At 50%, a bar set to 80% appears at 40%. At 0%, clicks and keybindings still work. Bars briefly return to full opacity as they unwrap."))
     E.inactiveCues={}
     local cueY=51
     for _,id in ipairs(H.inactiveCueOrder) do
@@ -809,9 +809,9 @@ local function buildGlobal()
         end,H.F("{1} Applies when two or more HUD bars are visible.",option[2]))
         cueY=cueY+34
         if id=="fade" then
-            E.inactiveSlider=slider(cues,cueY,L("Inactive bar opacity"),.2,1,.05,function() return H.db.inactive end,
+            E.inactiveSlider=slider(cues,cueY,L("Inactive key opacity"),.2,1,.05,function() return H.db.inactive end,
                 function(v) H.db.inactive=v; H.refreshInactiveCues() end,
-                L("Choose how visible inactive bars are with Opacity fade enabled. At 100% they keep their usual opacity. Wrapper labels fade more gently so layer names stay readable."))
+                L("At 100%, inactive keys stay as visible as active keys. Lower the value to fade their icons, labels and cooldowns. Your setting is saved when you turn fading off."))
             cueY=cueY+56
         elseif id=="matte" then
             E.matteSlider=slider(cues,cueY,L("Matte intensity"),0,1,.01,function() return H.db.matteIntensity end,
@@ -1290,7 +1290,7 @@ local function buildWidgets()
         L("Scale the bar, its icons, key labels and cooldowns in the active Edit Mode profile. Snapped bars resize together.")),
         slider(E.viewSliders,49,L("Bar opacity"),.3,1,.05,function() local w=selectedWidget(); return w.opacity end,
         function(v) local w=selectedWidget(); w.opacity=v; H.applyAppearance() end,
-        L("Set this bar's opacity on every layer. Global HUD opacity and inactive fading in Global can dim it further. Wrapper peels briefly bring every bar to full opacity."))}
+        L("Adjust this bar on every layer. Global HUD opacity also applies. Inactive keys can fade further. Unwrapping briefly restores full opacity."))}
     E.widgetMove=ui.button(layout,14,280,218,30,L("Move in Edit Mode"),function() local w=selectedWidget(); H.openEditMode(w) end,"primary",
         L("Open the current Edit Mode profile and select this bar. Drag to move it or snap it to another bar. Size and position are saved with the profile."))
     ui.button(layout,238,280,218,30,L("Reset bar positions"),function() H.resetEditPositions(); saved(true) end,nil,

@@ -74,6 +74,16 @@ function methods:GetScale() return self.scale end
 function methods:SetScale(v) writable(self); self.scale=v end
 function methods:SetPoint(...) writable(self); self.point={...}; self.points=self.points or {}; self.points[#self.points+1]=self.point end
 function methods:ClearAllPoints() writable(self); self.points={}; self.allPoints=nil end
+function methods:GetPoint() if self.point then return unpack(self.point) end end
+function methods:GetTexture() return self.tex end
+function methods:GetDrawLayer() return self.drawLayer,self.subLevel or self.sublevel or 0 end
+function methods:GetTexCoord()
+    local uv=self.texCoord
+    if not uv then return 0,0,0,1,1,0,1,1 end
+    if #uv==8 then return unpack(uv) end
+    local l,r,t,b=unpack(uv)
+    return l,t,l,b,r,t,r,b
+end
 function methods:GetWidth() return self.width end
 function methods:GetHeight() return self.height end
 function methods:GetName() return self.name end

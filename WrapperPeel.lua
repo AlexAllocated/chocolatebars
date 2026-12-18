@@ -190,7 +190,7 @@ local function releaseThumb(p)
     local thumb=p.sheetThumb
     if thumb and thumb.coveredRefill==p then
         thumb.coveredRefill=nil
-        H.setFoilOpacity(thumb,thumb.captionOpacity or 1)
+        H.setFoilOpacity(thumb,1)
     end
     p.sheetThumb=nil
 end
@@ -263,7 +263,7 @@ local function finish(v)
         strip.ink:SetTexture(nil)
         strip.gilt:Hide(); strip.gilt:SetTexture(nil)
     end
-    H.setFoilOpacity(v,v.captionOpacity or 1)
+    H.setFoilOpacity(v,1)
     if not v.isSettingsPreview then
         hudPeels=hudPeels-1
         if hudPeels==0 and not pending then H.setHUDPeeling(false) end
@@ -550,7 +550,7 @@ local function samplerSheet(first,last,count,level)
     if owner.sheetThumb and owner.sheetThumb~=thumb then releaseThumb(owner) end
     owner.sheetThumb=thumb
     owner.thumbFlavor=thumb and H.ui.paletteFor(thumb.deck).artwork
-    if thumb then thumb.coveredRefill=owner; H.setFoilOpacity(thumb,thumb.captionOpacity or 1) end
+    if thumb then thumb.coveredRefill=owner; H.setFoilOpacity(thumb,1) end
     setSheetLevel(first,level)
     owner.frame:SetSize(width*first.units,H.moldHeight(first.layout)*first.units)
     owner.firstEdge,owner.lastEdge=left,right
@@ -617,7 +617,7 @@ local function setPrint(v,first,last,offset,box,edition,level,count)
     end
     p.bounds=nil
     drawPaper(p,p.index)
-    H.setFoilOpacity(v,v.captionOpacity or 1)
+    H.setFoilOpacity(v,1)
 end
 
 local function keyboardSheet(first,last,count,level)
@@ -788,8 +788,8 @@ local function withdraw(v,elapsed)
         p.landed=true
         p.foil:Hide()
         if p.caps then for _,tip in ipairs(p.caps) do tip:Hide() end end
-        H.setFoilOpacity(v,v.captionOpacity or 1)
-        if p.sheetThumb then H.setFoilOpacity(p.sheetThumb,p.sheetThumb.captionOpacity or 1) end
+        H.setFoilOpacity(v,1)
+        if p.sheetThumb then H.setFoilOpacity(p.sheetThumb,1) end
     end
     if p.thumbStock then withdrawStock(p.thumbNeighbor,p.thumbStock,p.thumbFrame,0,outward,down,alpha) end
     moveBacking(p.backing,p,split,travel,alpha)
@@ -1009,7 +1009,7 @@ local function begin(v,geometry,run,appearanceEdit)
         hudPeels=hudPeels+1
         H.setHUDPeeling(true)
     end
-    H.setFoilOpacity(v,v.captionOpacity or 1)
+    H.setFoilOpacity(v,1)
 end
 
 function H.setPeelLoadingScreen(active)

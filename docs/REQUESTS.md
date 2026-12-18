@@ -2,6 +2,13 @@
 
 Updated December 17, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Sliding layer cues · December 17, 2026
+
+- [x] Slide **Matte finish** across snapped bars on the same path and timing as the outline and glow. Keep icons and cooldowns in color. The user confirmed the matte slide looks good in game.
+- [x] Limit **Opacity fade** to keys, including icons, labels, cooldowns and press feedback. Keep the wrapper, title, foil and molded base at their normal opacity. Slide the effect independently or with matte. Update **Inactive key opacity** and help text in all 11 languages.
+- [x] Check the traveling edges across staggered keyboard rows, keypad and mouse layouts, mid-slide reversals, multi-bar jumps, cue changes, peel interruptions and simulated combat offline.
+- [ ] Check the key opacity slide in game.
+
 ## Peanut butter gallery update · December 17, 2026
 
 - [x] Show both peanut butter flavors sealed on the left and left-wrapped on the right. Fix the interrupted gold edges on the double feature and 11-language comparison. The gallery renderer now positions each temporary seal relative to its parent once, below the crimp. Checked the draw order for 25 flavors across 11 languages. Replaced both gallery images and verified the saved CurseForge description. No addon changes.

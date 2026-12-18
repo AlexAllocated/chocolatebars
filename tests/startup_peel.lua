@@ -151,7 +151,7 @@ assert(base.peeling.strips[1].alpha==1 and base.leftStamp:GetAlpha()==0)
 update(tick,.1,20)
 assert(not base.peeling and not shift.peeling and not frame:IsShown())
 assert(strip.ink.tex==nil and not strip.ink:IsShown() and strip.tex==nil and a.foil.tex==nil and not tick.scripts.OnUpdate)
-assert(base.rollBody.tex:match("PeelRestLeftWJ$") and shift.rollBody.alpha==1 and base.leftStamp:GetAlpha()==math.sqrt(H.live.inactive))
+assert(base.rollBody.tex:match("PeelRestLeftWJ$") and shift.rollBody.alpha==1 and base.leftStamp:GetAlpha()==1)
 env.event("PLAYER_LEAVING_WORLD"); env.event("PLAYER_ENTERING_WORLD")
 assert(not base.peeling and not shift.peeling and not tick.scripts.OnUpdate)
 
@@ -577,7 +577,7 @@ for _,device in ipairs({"left","right","ansi"}) do
     for i,v in ipairs(row) do
         local p=v.peeling
         if i<4 then assert(p.groupFirst==row[1] and p.inkOffset==(i-1)*pitch) end
-        assert(p.alpha==v.captionOpacity)
+        assert(p.alpha==1)
         for k=1,4 do assert(H.peelPaper[p.geometry].ink[k]==H.peelPaper[neighbor.geometry].ink[k]) end
     end
     env.setWrapEnds(H,"left")
@@ -805,11 +805,11 @@ base,shift=view(H,group.widgets[1]),view(H,second)
 local bare=view(H,third)
 local function barAlpha(v,root,layer)
     assert(v.root:GetAlpha()==root)
-    assert(v.shell:GetAlpha()==layer and v.headerPaper:GetAlpha()==layer and v.tiles[1].face:GetAlpha()==layer)
-    assert(v.header:GetAlpha()==(v.paperHeader and math.sqrt(layer) or layer))
+    assert(v.shell:GetAlpha()==1 and v.headerPaper:GetAlpha()==1 and v.tiles[1].face:GetAlpha()==layer)
+    assert(v.header:GetAlpha()==1)
     if v.peeling then
         for _,copy in pairs(v.peeling.stamps) do assert(copy:GetAlpha()==v.header:GetAlpha()) end
-        assert(v.peeling.alpha==layer)
+        assert(v.peeling.alpha==1)
     end
 end
 barAlpha(base,.45,1);barAlpha(shift,.65,.25);barAlpha(bare,.8,.25)
