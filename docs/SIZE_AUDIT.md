@@ -66,3 +66,21 @@ Evaluate smaller runtime sheets before considering separate downloads. A languag
 - The remaining live check is a side-by-side WoW comparison at fractional scales, especially snapped keyboards, half-keyboard trims, the three distinct keypad bodies, and the transition from a closed wrapper to each finish. The audit did not change live settings.
 
 Local input SHA-256 is cbb6acc92dd36676ee1b6ecd39b19d93fb6960e933842ca0015e72743b6b6613. The private candidate SHA-256 is 299937f43f7c3d58de25a369c2e4688498740c021448b42eda79aa379d655e63.
+
+## Smaller texture trials after 1.9.1
+
+These are alternative estimates. **1.9.1 ships the lossless artwork.** The trials used a private copy of the 2,451-file package. Each estimate replaces only the measured entries, with the same ZIP compression and the remaining files unchanged. No language or flavor pack is required.
+
+| Trial | Download (MB) | Unpacked (MB) |
+|---|---:|---:|
+| 1.9.1 | 254.4 | 1,122.8 |
+| Limit keyboard press and break colors to 7 bits per channel, retaining exact alpha | 221.9 | 1,122.8 |
+| Limit the same colors to 6 bits per channel, retaining exact alpha | 198.5 | 1,122.8 |
+| Encode the same 222 textures at full resolution in BLP2 BC3 | 175.0 | 887.2 |
+| Keyboard BC3 plus the 50 header and trim textures in BC3 | 173.3 | 808.6 |
+| Keyboard BC3 plus compact English wrappers, retaining original trim | 151.0 | 778.8 |
+| Keyboard BC3, compressed trim and compact English wrappers | 149.3 | 700.2 |
+
+The strongest first trial is full-resolution keyboard BC3. The existing production encoder reduced 147 pressed keyboard sheets and 75 break animation sheets from 95.90 MB to 16.48 MB compressed. Check fine edges, pressed keys and moving break pieces at large scales, especially in high contrast flavors. Use explicit BLP paths and test upgrades on clients with old TGA files present before adopting the format.
+
+The trim trial extended colors into transparent margins before encoding. Its benefit is mostly installed space. Examine the thin foil lines and torn edges before changing those sheets. The English trial used the nine existing regional print rectangles on one 1024-square sheet per flavor. Finer lettering softened visibly in the browser comparison. A final bake would start from original artwork. These are offline measurements, with no client tests or runtime changes for the lossy trials.

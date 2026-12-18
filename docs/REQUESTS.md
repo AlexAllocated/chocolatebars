@@ -4,10 +4,10 @@ Updated December 17, 2026. Checked items describe work present in the developmen
 
 ## Package size and release 1.9.1 · December 17, 2026
 
-- [x] Measured the [all-flavor package options](SIZE_AUDIT.md) against 1.9.0. The private release build is 254.4 MB downloaded and 1,122.8 MB unpacked. All 25 flavors and 11 language editions are present.
+- [x] Measured the [all-flavor package options](SIZE_AUDIT.md) against 1.9.0. The 1.9.1 download is 254.4 MB and expands to 1,122.8 MB. All 25 flavors and 11 language editions are present.
 - [x] Integrated the lossless build rules with full keyboard edge filtering preserved. Verified all 2,388 media entries byte for byte against the audited candidate and exercised the extracted addon across 26,950 configurations offline.
 - [ ] Live follow-up during normal play. Compare wrapper edges and animations in WoW at fractional scales.
-- [x] Keep one download for this release. Evaluate further size reductions before optional language or flavor packs.
+- [x] Kept one download. Measured [further compression options](SIZE_AUDIT.md#smaller-texture-trials-after-191) on a private copy, including full-resolution BC3 keyboard art. Those trials are separate from the release.
 
 ## Drag and press feedback · December 17, 2026
 
@@ -16,7 +16,7 @@ Updated December 17, 2026. Checked items describe work present in the developmen
 - [x] Clip the pressed artwork to each flavor’s key shape so the surrounding chocolate and the Peanut Butter Cups paperboard stay still.
 - [x] Verified 57 Lua suites, both exported secure button templates, the artwork checks and the 2,705-file private package. Checked all 55 native cursor paths and removed 47 obsolete cursor images. Exercised 5,825 key presses across 14 device layouts and 25 flavors offline. Checked range feedback after canceling a drag across layers.
 - [x] Seen in game in WoW Forever. The player confirmed that a single native shortcut cursor works. WoW’s icons can differ from the symbols on the keys. Removed the temporary test panel.
-- [ ] Publish the drag and press fixes with the package optimizations in 1.9.1.
+- [x] Published the drag, key press and lossless package changes in [1.9.1 on GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.9.1) and [CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10400279) for Retail and Forever. Verified all 11 localized Discord announcements.
 
 ## Regional commercials · December 17, 2026
 
