@@ -7,6 +7,7 @@ Updated December 17, 2026. Checked items describe work present in the developmen
 - [x] Slide **Matte finish** across snapped bars on the same path and timing as the outline and glow. Keep icons and cooldowns in color. The user confirmed the matte slide looks good in game.
 - [x] Limit **Opacity fade** to keys, including icons, labels, cooldowns and press feedback. Keep the wrapper, title, foil and molded base at their normal opacity. Slide the effect independently or with matte. Update **Inactive key opacity** and help text in all 11 languages.
 - [x] Check the traveling edges across staggered keyboard rows, keypad and mouse layouts, mid-slide reversals, multi-bar jumps, cue changes, peel interruptions and simulated combat offline.
+- [x] Published [ChocolateBars 1.9.4](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.9.4) for Retail and Forever. All 58 Lua suites and both exported client templates passed against the extracted addon. The [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10403579) and GitHub asset digest matched the tested ZIP with 2,138 files. Verified the Discord announcements in all 11 languages.
 - [ ] Check the key opacity slide in game.
 
 ## Peanut butter gallery update · December 17, 2026
