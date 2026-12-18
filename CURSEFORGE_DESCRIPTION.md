@@ -30,7 +30,7 @@ In **Devices**, select your keyboard and open **Keyboard layout**. Choose QWERTY
 
 **Upgrading from an older version?** QWERTY no longer shows minus, equals, the square brackets or apostrophe. Assignments on those keys stay saved and inactive. To use one of those inputs, choose a visible key in **Key mappings**, select **Bind input** or **Rebind**, then place the action there.
 
-Compare the [five keyboard layouts](https://media.forgecdn.net/attachments/2427/791/key-layouts-jpg.jpg) side by side. Your settings, key tooltips and [wrapper artwork](https://media.forgecdn.net/attachments/2427/790/languages-jpg.jpg) follow your WoW language independently of the keyboard layout. ChocolateBars supports English, French, German, Italian, Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean, Simplified Chinese and Traditional Chinese.
+Compare the [five keyboard layouts](https://media.forgecdn.net/attachments/2427/791/key-layouts-jpg.jpg) side by side. Your settings, key tooltips and [wrapper artwork](https://media.forgecdn.net/attachments/2427/905/languages-jpg.jpg) follow your WoW language independently of the keyboard layout. ChocolateBars supports English, French, German, Italian, Spanish (Spain and Latin America), Brazilian Portuguese, Russian, Korean, Simplified Chinese and Traditional Chinese.
 
 ## Add a mouse
 
@@ -91,7 +91,7 @@ Milk Chocolate with a left wrapper is the starting flavor. Click the **candy bes
 
 **Peanut Butter Cups** turns every key into a fluted cup on a paperboard sleeve. In **Peanut Butter Chocolate**, the peanuts strike back with a slab of milk chocolate and square peanut butter centers.
 
-[![Invasion of the Buttercups and Revenge of the Peanuts with the wrappers closed and peeled back](https://media.forgecdn.net/attachments/2427/787/peanut-butter-jpg.jpg)](https://media.forgecdn.net/attachments/2427/787/peanut-butter-jpg.jpg)
+[![Invasion of the Buttercups and Revenge of the Peanuts with the wrappers closed and peeled back](https://media.forgecdn.net/attachments/2427/903/peanut-butter-jpg.jpg)](https://media.forgecdn.net/attachments/2427/903/peanut-butter-jpg.jpg)
 
 Choose **Default flavor** and **Bar artwork** under **Global → Appearance**. Each device inherits those defaults, each bar inherits from its device, and each layer inherits from its bar. Change either setting wherever you like. Try Mint Chocolate on just the Shift layer of a Milk Chocolate bar.
 

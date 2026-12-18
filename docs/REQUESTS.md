@@ -2,6 +2,10 @@
 
 Updated December 17, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Peanut butter gallery update · December 17, 2026
+
+- [x] Show both peanut butter flavors sealed on the left and left-wrapped on the right. Fix the interrupted gold edges on the double feature and 11-language comparison. The gallery renderer now positions each temporary seal relative to its parent once, below the crimp. Checked the draw order for 25 flavors across 11 languages. Replaced both gallery images and verified the saved CurseForge description. No addon changes.
+
 ## Matching keyboard layouts · December 17, 2026
 
 - [x] Give both hands four rows of five controls. Use their exact union on the full keyboard in every preset, with a ten-key snap interval. On QWERTY the right hand gains semicolon, comma, period and slash. The old five outer keys on the full layout retain their saved assignments without taking over the corresponding WoW inputs.
