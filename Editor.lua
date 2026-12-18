@@ -603,9 +603,7 @@ local function updateCanvas(layout,inputs,records,stance)
         H.placeTile(b,deck,k,units,page,deck==E.thumbDeck and E.thumbArt.artworkMode or E.art.artworkMode)
         local r=records[k.id]
         b.displayStance=form
-        b.displayAction=H.displayCellAction(r,page,form)
-        H.paintAction(b,b.displayAction)
-        H.styleTile(b,b.displayAction,H.cellMovement(r,page,form),k.id==E.id,false,H.cellBinding(r,page),r and r.canReplaceMove)
+        H.paintCell(b,r,H.displayCellAction(r,page,form),k.id==E.id,false,true)
     end
     local fingerCount=keypad and #layout.refill.keys or #layout.keys
     for i=keypad and #layout.thumbBar.keys+1 or 1,#E.thumbKeys do E.thumbKeys[i]:Hide() end
@@ -1033,8 +1031,7 @@ local function paintKeys(inputs,records,keys,parent,pool,keyLayer,keyStance,mode
         local r=records[k.id]
         b.input=inputs[k.id]; b.displayLayer=keyLayer; b.displayStance=keyStance
         H.placeTile(b,parent,k,36,keyLayer,mode)
-        b.displayAction=H.displayCellAction(r,keyLayer,keyStance); H.paintAction(b,b.displayAction)
-        H.styleTile(b,b.displayAction,H.cellMovement(r,keyLayer,keyStance),false,false,H.cellBinding(r,keyLayer),r and r.canReplaceMove)
+        H.paintCell(b,r,H.displayCellAction(r,keyLayer,keyStance),false,false,true)
     end
     for i=#keys+1,#pool do pool[i]:Hide() end
 end

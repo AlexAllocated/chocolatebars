@@ -74,7 +74,8 @@ local function prepareBacking(v,p)
     local fullWidth=sampler and layout.atlasWidth or layout.width
     local maskPath=media.."Break"..(layout.hardware or sampler and "Sampler" or "Keyboard")
     local keepCaps=v.artworkMode=="keycaps"
-    local moldPath=media..palette.bare..H.deviceArtFiles[v.moldID or v.layoutID]..(sampler and ".blp" or "")
+    local mold=H.deviceArtFiles[v.moldID or v.layoutID]
+    local moldPath=media..H.ui.bareMold(palette,mold)..mold..(sampler and ".blp" or "")
     local path=keepCaps and (media..palette.artwork.."BreakBacking.blp") or moldPath
     if layout.hardware then
         moldPath=media..palette.artwork..layout.hardware..".blp"

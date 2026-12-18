@@ -46,6 +46,18 @@ assert(f.pressedCap.tex==H.ui.media.."ChocolateTypingKeysFullDown")
 local uv,k=f.pressedCap.texCoord,f.key
 assert(uv[1]==k.x/H.live.layout.width and uv[4]==(k.y+k.h)/H.live.layout.height)
 
+-- The artwork under a pressed key must survive even with the deck baked in.
+-- Change flavor during a hold to catch stale masks on the pooled button.
+env.downKeys.F=true; tick()
+for _,p in ipairs(H.ui.themeOrder) do
+    H.selectTheme(p.id)
+    assert(lit("F",1) and not f.cap.mask)
+    local mask=assert(f.pressedCap.mask,p.artwork)
+    assert(mask.allPoints==f.pressedCap and mask.tex==H.ui.media..p.artwork.."SlotMaskDown",p.artwork)
+end
+H.selectTheme("chocolate")
+env.downKeys.F=nil; tick()
+
 -- Every printed key, including unassigned F and native movement W, can light
 -- independently without creating assignments or claiming any keys.
 for _,key in ipairs(H.layouts.ansi.keys) do env.downKeys[key.id]=true end
@@ -269,7 +281,7 @@ local e=H.editor.keys[1]
 mouse(e,"LeftButton",true); H.refreshEditor(); tick()
 assert(e.depressed and e.pressedCap:IsShown() and e.face:GetScale()==.92)
 assert(e.pressedCap.tex==H.ui.media.."ChocolateSamplerDown.blp")
-assert(not e.cap.mask and not e.pressedCap.mask)
+assert(not e.cap.mask and e.pressedCap.mask.tex==H.ui.media.."ChocolateSlotMaskDown")
 env.downKeys.LeftButton=false; tick()
 assert(not e.depressed and not e.pressedCap:IsShown() and e.face:GetScale()==1)
 print("Passed physical and mouse press feedback, concurrent holds, inactive layers, off-key releases, combat, arrange targets, artwork, editor selection and device reuse.")

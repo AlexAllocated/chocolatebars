@@ -97,10 +97,11 @@ function H.hasDropPayload()
 end
 local function endCarry(keepCursor)
     if not drag then return end
-    local cursor=drag.cursor
+    local cursor,source=drag.cursor,drag.id
     drag=nil
     catcher:Hide()
     if missingIcon then missingIcon:Hide() end
+    if source then H.setCarriedCell(nil) end
     for _,target in pairs(nativeTargets) do target:Hide() end
     if not keepCursor and H.sameCursorPayload(cursor,H.cursorPayload()) then ClearCursor() end
     H.resetArrangeTimeout()
@@ -226,6 +227,7 @@ local function trackCarry(from)
     if from.cursor then showNativeTargets()
     elseif from.action.kind=="binding" then from.shortcutCursor=H.bindingCursorTexture(from.action.id)
     else showMissingIcon(from.action) end
+    if from.id then H.setCarriedCell(from) end
     H.refreshDropTargets()
     H.refreshKeyTooltip()
 end

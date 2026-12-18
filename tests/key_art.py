@@ -1,4 +1,5 @@
 """Check the rendered chocolate, wrapper and lettering at the HUD’s native key size."""
+from io import BytesIO
 import math
 import re
 import subprocess
@@ -9,6 +10,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps, ImageStat
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/"scripts"))
+from runtime_art import runtime_bytes
 from wrapper_outline import PEPPERMINT_FREQUENCY, keyboard_lip, keyboard_paper_edge
 layouts = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft", "right": "TypingKeysRight", "tartarus": "TartarusV2"}
 source = """
@@ -640,7 +642,29 @@ def check_docking(flavors, dimensions, keys, wrap_widths):
                 for u in (.24,.47,.60):
                     assert max(alpha.getpixel((cw+int(cw*u),ch+j)) for j in edge)>120, (flavor,device,"hem")
 
+def check_release_hems():
+    """Compare the packed sheets to the offline originals in decoded RGBA."""
+    def check_region(original, packed, box, y):
+        x, top, right, bottom = box
+        assert original.crop(box).tobytes() == packed.crop((x, y, right, y + bottom - top)).tobytes(), (flavor, box, y)
+
+    for path in (ROOT / "Media").glob("*WrapperHeaderEnds.tga"):
+        flavor = path.name.removesuffix("WrapperHeaderEnds.tga")
+        with Image.open(BytesIO(runtime_bytes(path))) as packed:
+            with Image.open(path) as header:
+                for top in (0, 248):
+                    check_region(header, packed, (0, top, 1024, top + (136 if top == 0 else 144)), top)
+            for hand, y in (("Left", 192), ("Right", 400)):
+                with Image.open(path.with_name(flavor + "TypingKeys" + hand + "Ends.tga")) as source:
+                    check_region(source, packed, (504, 252, 1024, 276), y)
+                    check_region(source, packed, (504, 492, 1024, 512), y + 24)
+        full = path.with_name(flavor + "TypingKeysFullEnds.tga")
+        with Image.open(full) as source, Image.open(BytesIO(runtime_bytes(full))) as packed:
+            check_region(source, packed, (504, 248, 1024, 512), 248)
+
+
 def check():
+    check_release_hems()
     dimensions, keys, flavors = {}, {}, {}
     wrap_widths = {}
     wrappers = []

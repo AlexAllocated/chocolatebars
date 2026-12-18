@@ -6,7 +6,9 @@ ChocolateBars uses QuestTogether's local deployment worker. A detached user serv
 2. Run `python3 scripts/deploy.py --bump patch` to prepare, tag and launch the release. For an already-prepared version and tag, run `python3 scripts/deploy.py --tag v1.0.0`. Set `--channel beta` or `--channel alpha` when preparing a prerelease.
 3. Use `python3 scripts/deploy.py --status` to inspect the job and log. After a recoverable failure, use `--resume` to continue the same tag. If an upload has an uncertain outcome, check the project's Files tab before retrying. The CurseForge file ID confirms submission. Its moderation status is visible in Authors.
 
-The launcher uses authenticated GitHub CLI, the CurseForge upload token already configured for QuestTogether (or `CURSEFORGE_API_TOKEN`), and the shared Bumblebee release bot. Supply `DISCORD_BOT_TOKEN` when the workstation's Honeycomb configuration is unavailable. Install Python 3, Pillow, Lua 5.1 and systemd user services in the Ubuntu build environment. The archive checksum and CurseForge game version IDs are verified before announcement.
+The launcher uses authenticated GitHub CLI, the CurseForge upload token already configured for QuestTogether (or `CURSEFORGE_API_TOKEN`), and the shared Bumblebee release bot. Supply `DISCORD_BOT_TOKEN` when the workstation's Honeycomb configuration is unavailable. Install Python 3.14 or newer, libdeflate0, Pillow, Lua 5.1 and systemd user services in the Ubuntu build environment. The archive checksum and CurseForge game version IDs are verified before announcement.
+
+After changing the wrapper headers or keyboard ends, run `python3 scripts/runtime_art.py` and commit the regenerated header sheets. Packaging compares shared textures byte for byte, checks hem coverage and reads back the entire ZIP with Python’s standard decoder.
 
 Keep the illustrated project copy in CURSEFORGE_DESCRIPTION.md. The published gallery sources are in docs/gallery, outside the addon ZIP. The individual full-keyboard flavor frames are in docs/gallery/flavors so players can open any flavor at full resolution.
 

@@ -1,0 +1,222 @@
+{
+  "enUS": {
+    "version": "1.9.1",
+    "welcome": "All 25 flavors still come in one box. This update also makes it easier to see which action you're moving.",
+    "sections": [
+      {
+        "title": "Smaller download",
+        "items": [
+          "Compared with 1.9.0, the download is 34% smaller and the addon takes up 23% less disk space. All 25 flavors and 11 languages are included."
+        ]
+      },
+      {
+        "title": "Moving actions and pressing keys",
+        "items": [
+          "When you drag an action, its original key looks empty. Press Escape to put it back.",
+          "When you drag a shortcut, a WoW icon replaces the pointer. The icon can differ from the symbol on the key.",
+          "Pressing a key now lights up only the keycap, so even the paper tray under Peanut Butter Cups stays still."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.9.1",
+    "welcome": "Alle 25 Sorten sind weiter dabei. Beim Verschieben siehst du jetzt sofort, von welcher Taste die Aktion stammt.",
+    "sections": [
+      {
+        "title": "Kleinerer Download",
+        "items": [
+          "Im Vergleich zu 1.9.0 ist der Download 34 % kleiner. Das Addon belegt 23 % weniger Speicherplatz und enthält weiterhin alle 25 Sorten und 11 Sprachen."
+        ]
+      },
+      {
+        "title": "Aktionen verschieben und Tasten drücken",
+        "items": [
+          "Solange du eine Aktion ziehst, sieht die ursprüngliche Taste leer aus. Mit Esc legst du die Aktion wieder zurück.",
+          "Wenn du eine Tastenzuweisung ziehst, ersetzt ein WoW-Symbol den Mauszeiger. Es kann vom Symbol auf der Taste abweichen.",
+          "Beim Drücken leuchtet nur noch die Taste selbst auf. Auch bei den Erdnussbutter-Cups bleibt die Pappunterlage unverändert."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.9.1",
+    "welcome": "Les 25 saveurs tiennent toujours dans la même boîte. Vous repérez aussi plus facilement la touche d’où vient une action.",
+    "sections": [
+      {
+        "title": "Un téléchargement plus léger",
+        "items": [
+          "Par rapport à la version 1.9.0, le téléchargement est 34 % plus léger et l’addon occupe 23 % d’espace disque en moins. Les 25 saveurs et les 11 langues sont toujours incluses."
+        ]
+      },
+      {
+        "title": "Déplacement des actions et affichage des touches",
+        "items": [
+          "Quand vous déplacez une action, sa touche d’origine apparaît vide. Appuyez sur Échap pour la remettre en place.",
+          "Quand vous faites glisser un raccourci, une icône de WoW remplace le pointeur. Elle peut différer du symbole affiché sur la touche.",
+          "Seule la touche enfoncée s’illumine. Le support en carton des coupelles au beurre de cacahuète reste intact."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.9.1",
+    "welcome": "Los 25 sabores siguen en la misma caja. Ahora es más fácil ver de qué tecla has sacado una acción.",
+    "sections": [
+      {
+        "title": "Una descarga más ligera",
+        "items": [
+          "En comparación con la versión 1.9.0, la descarga pesa un 34 % menos y el addon ocupa un 23 % menos en disco. Se incluyen los 25 sabores y los 11 idiomas."
+        ]
+      },
+      {
+        "title": "Al mover acciones y pulsar teclas",
+        "items": [
+          "Mientras arrastras una acción, la tecla de origen se ve vacía. Pulsa Esc para devolver la acción a su sitio.",
+          "Al arrastrar un atajo, el puntero se convierte en un icono de WoW que puede ser distinto del símbolo de la tecla.",
+          "Ahora solo se ilumina la tecla que pulsas. La bandeja de cartón de las tartaletas de crema de cacahuete se queda como estaba."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.9.1",
+    "welcome": "La caja sigue trayendo los 25 sabores. También es más fácil identificar de qué tecla estás moviendo una acción.",
+    "sections": [
+      {
+        "title": "Menos espacio en disco",
+        "items": [
+          "La descarga pesa un 34 % menos que la de la versión 1.9.0. El addon ocupa un 23 % menos de espacio y conserva los 25 sabores y los 11 idiomas."
+        ]
+      },
+      {
+        "title": "Al mover acciones y presionar teclas",
+        "items": [
+          "Cuando arrastras una acción, la tecla de donde la tomaste se ve vacía. Presiona Esc para regresarla a su lugar.",
+          "Al arrastrar un atajo, el puntero cambia a un ícono de WoW. Puede verse diferente al símbolo de la tecla.",
+          "Ahora solo se ilumina la tecla que presionas. El cartón debajo de las copitas de crema de cacahuate se queda igual."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.9.1",
+    "welcome": "A caixa continua com os 25 sabores. Agora também ficou mais fácil ver de qual tecla você tirou uma ação.",
+    "sections": [
+      {
+        "title": "Download menor",
+        "items": [
+          "Em relação à versão 1.9.0, o download ficou 34% menor e o addon ocupa 23% menos espaço em disco. Os 25 sabores e os 11 idiomas continuam incluídos."
+        ]
+      },
+      {
+        "title": "Ao mover ações e apertar teclas",
+        "items": [
+          "Enquanto você arrasta uma ação, a tecla de origem aparece vazia. Aperte Esc para devolver a ação ao lugar.",
+          "Ao arrastar um atalho, o ponteiro vira um ícone do WoW. Ele pode ser diferente do símbolo na tecla.",
+          "Agora só a tecla que você aperta se ilumina. A bandeja de papelão dos copinhos de pasta de amendoim fica como estava."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.9.1",
+    "welcome": "Все 25 вкусов по-прежнему в одной коробке. Теперь при перетаскивании легче заметить, с какой клавиши вы взяли действие.",
+    "sections": [
+      {
+        "title": "Размер аддона",
+        "items": [
+          "По сравнению с версией 1.9.0 архив стал на 34% меньше, а сам аддон занимает на 23% меньше места на диске. Все 25 вкусов и 11 языков остались в комплекте."
+        ]
+      },
+      {
+        "title": "Перетаскивание действий и нажатия клавиш",
+        "items": [
+          "Пока вы перетаскиваете действие, исходная клавиша выглядит пустой. Нажмите Esc, чтобы вернуть действие на место.",
+          "При перетаскивании назначения клавиши вместо указателя мыши появляется значок из WoW. Он может отличаться от символа на самой клавише.",
+          "Теперь при нажатии подсвечивается только сама клавиша. Картонная подложка под корзиночками с арахисовой пастой больше не подсвечивается."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.9.1",
+    "welcome": "La confezione contiene ancora tutti e 25 i gusti. Ora è più facile vedere da quale tasto stai spostando un’azione.",
+    "sections": [
+      {
+        "title": "Download più leggero",
+        "items": [
+          "Rispetto alla versione 1.9.0, il download è più leggero del 34% e l’addon occupa il 23% di spazio in meno su disco. Sono inclusi tutti e 25 i gusti e tutte e 11 le lingue."
+        ]
+      },
+      {
+        "title": "Spostamento delle azioni e pressione dei tasti",
+        "items": [
+          "Quando trascini un’azione, il tasto di partenza appare vuoto. Premi Esc per rimetterla al suo posto.",
+          "Quando trascini una scorciatoia, il puntatore diventa un’icona di WoW. Può essere diversa dal simbolo sul tasto.",
+          "Ora si illumina solo il tasto che premi. Anche il cartoncino sotto i cestini al burro d’arachidi resta invariato."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.9.1",
+    "welcome": "25가지 맛을 여전히 한 상자에 담았습니다. 이제 행동을 옮길 때 어느 키에서 가져왔는지 한눈에 알 수 있습니다.",
+    "sections": [
+      {
+        "title": "더 작아진 파일 크기",
+        "items": [
+          "1.9.0 버전에 비해 다운로드 용량은 34%, 설치 용량은 23% 줄었습니다. 25가지 맛과 11개 언어는 모두 그대로 제공됩니다."
+        ]
+      },
+      {
+        "title": "행동 옮기기와 키 입력",
+        "items": [
+          "행동을 끌어서 옮기는 동안에는 원래 키가 비어 보입니다. Esc 키를 누르면 행동이 제자리로 돌아갑니다.",
+          "단축키를 끌면 마우스 포인터가 WoW 아이콘으로 바뀝니다. 키에 표시된 기호와는 다를 수 있습니다.",
+          "이제 누른 키의 키캡만 밝아집니다. 피넛버터 컵 아래의 종이 받침은 그대로 유지됩니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.9.1",
+    "welcome": "25 种口味依旧装在同一个盒子里。现在拖动动作时，一眼就能看出它原来在哪个键上。",
+    "sections": [
+      {
+        "title": "安装包变小了",
+        "items": [
+          "与 1.9.0 版相比，下载大小减少了 34%，安装后占用的磁盘空间减少了 23%。25 种口味和 11 种语言全部保留。"
+        ]
+      },
+      {
+        "title": "拖动动作和按键反馈",
+        "items": [
+          "拖动动作时，原来的按键会显示为空。按 Esc 键即可将动作放回原处。",
+          "拖动快捷键时，鼠标指针会变成游戏内的图标。图标可能与按键上的符号不同。",
+          "现在按下按键时，只有键帽会亮起。花生酱巧克力杯下面的纸托也不会跟着亮了。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.9.1",
+    "welcome": "25 種口味依然全都裝在同一盒。現在拖曳動作時，一眼就能看出動作原本放在哪個按鍵上。",
+    "sections": [
+      {
+        "title": "下載檔案變小了",
+        "items": [
+          "與 1.9.0 版相比，下載檔案縮小了 34%，安裝後占用的磁碟空間也減少了 23%。25 種口味和 11 種語言全都保留了。"
+        ]
+      },
+      {
+        "title": "拖曳動作與按鍵回饋",
+        "items": [
+          "拖曳動作時，原來的按鍵會顯示為空白。按下 Esc 鍵就能將動作放回原位。",
+          "拖曳快捷鍵時，滑鼠游標會變成遊戲內的圖示，可能和按鍵上的符號不同。",
+          "現在按下按鍵時，只有鍵帽會亮起。花生醬巧克力杯底下的紙托也不會跟著發亮了。"
+        ]
+      }
+    ]
+  }
+}

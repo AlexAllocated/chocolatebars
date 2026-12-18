@@ -266,8 +266,18 @@ function ui.tintHardware(texture,role)
     ui.paint(texture,"SetVertexColor",role)
 end
 
+-- The packager compares both source files before omitting a duplicate.
+local distinctSampler={CookiesCream=true,MintChocolate=true,Smores=true}
+function ui.bareMold(palette,name)
+    if name=="SamplerDown" or (name=="Sampler" and not distinctSampler[palette.artwork])
+        or (palette.artwork=="PeanutCups" and name:match("^TypingKeys%a+Down$")) then
+        return palette.artwork
+    end
+    return palette.bare
+end
+
 local function hardwarePath(palette,wrapped,source)
-    local prefix=(source.loose or wrapped) and palette.artwork or palette.bare
+    local prefix=(source.loose or wrapped) and palette.artwork or ui.bareMold(palette,source.name)
     local band=source.loose and palette.bandedKeys and source.band
     local extension=source.name:match("^Sampler") and ".blp" or ""
     return ui.media..prefix..(band or "")..source.name..extension

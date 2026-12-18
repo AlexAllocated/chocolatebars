@@ -111,7 +111,8 @@ for i,palette in ipairs(ui.themeOrder) do
             assert(view.header.alpha==view.leftStamp.alpha and view.header.alpha==view.settingsButton.alpha)
             assert(view.shell.alpha==alpha)
             if wrapped then assert(view.shell.tex==art.."Jacket.blp") else assert(not view.shell:IsVisible()) end
-            assert(tile(view,"F").pressedCap.tex==art.."TypingKeysFullDown")
+            local pressed=palette.artwork=="PeanutCups" and ui.media..palette.artwork or art
+            assert(tile(view,"F").pressedCap.tex==pressed.."TypingKeysFullDown")
             sameColor(view.shell.tint,palette.hardware)
             assert(not view.shell.desaturated)
             sameColor(tile(view,"F").pressedCap.tint,palette.hardware)
@@ -232,7 +233,8 @@ for _,palette in ipairs(ui.themeOrder) do
         for layout,name in pairs({ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysRight",tartarus="Sampler"}) do
             H.db.layout=layout
             assert(H.apply()); H.refreshEditor()
-            local body=prefix
+            local hasBare=palette.artwork=="MintChocolate" or palette.artwork=="CookiesCream" or palette.artwork=="Smores"
+            local body=layout=="tartarus" and not hasBare and ui.media..palette.artwork or prefix
             local ext=layout=="tartarus" and ".blp" or ""
             if layout=="tartarus" or wrapped then
                 local skin=layout=="tartarus" and body..name..ext or body.."Jacket.blp"
@@ -241,7 +243,8 @@ for _,palette in ipairs(ui.themeOrder) do
                 assert(not views[1].shell:IsVisible() and not E.art.shell:IsVisible())
             end
             assert(not views[1].wrappedRight and views[1].wrappedLeft==wrapped)
-            assert(views[1].tiles[1].pressedCap.tex==body..name.."Down"..ext)
+            local pressed=(layout=="tartarus" or palette.artwork=="PeanutCups") and ui.media..palette.artwork or prefix
+            assert(views[1].tiles[1].pressedCap.tex==pressed..name.."Down"..ext)
         end
         local saved=CopyTable(H.db)
         H.selectTheme("chocolate")

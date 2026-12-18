@@ -62,8 +62,7 @@ function H.isActionBarSlotOrPage(command)
     return numberedBarCommands[command:match("^([A-Z]+)%d+$")] or command:match("^MULTIACTIONBAR%d+BUTTON%d+$")~=nil
 end
 
--- A cursor needs a complete texture. Use the same glyph selection for
--- the HUD atlas and the individually baked, centered drag cursors.
+-- Keep shortcut families consistent on the HUD and while dragging.
 local function bindingCell(command)
     local cell=cells[command]
     if not cell then
@@ -75,12 +74,35 @@ local function bindingCell(command)
     return cell
 end
 
+-- Hardware cursors can draw Blizzard textures but turn addon images into
+-- black squares. Give each HUD glyph a native icon with the same meaning.
+local cursorArt={
+    shortcut="INV_Misc_Key_01", run="Ability_Rogue_Sprint", stop="Spell_Nature_TimeStop",
+    walk="INV_Boots_02", follow="Ability_Tracking", sheath="INV_Sword_04", hide="Ability_Stealth",
+    bag="INV_Misc_Bag_08", map="INV_Misc_Map_01", compass="INV_Misc_Spyglass_01",
+    quest=[[Cursor\Quest]], book="INV_Misc_Book_09", talents="Spell_Holy_MagicalSentry",
+    character="INV_Helmet_03", flag="INV_Banner_01", coins="INV_Misc_Coin_01",
+    tools="INV_Hammer_04", group="INV_Misc_GroupLooking", chat=[[WorldMap\ChatBubble_64]],
+    reply="INV_Letter_15", target=[[Cursor\Crosshairs]], friendly="Spell_Holy_SealOfProtection",
+    focus="Ability_Hunter_SniperShot", hand=[[Cursor\Interact]], attack=[[Cursor\Attack]],
+    paw="Ability_Hunter_BeastCall", plates="INV_Misc_Note_01", camera="INV_Misc_Spyglass_02",
+    zoomIn=[[Minimap\UI-Minimap-ZoomInButton-Up]], zoomOut=[[Minimap\UI-Minimap-ZoomOutButton-Up]],
+    view="Ability_Hunter_EagleEye", gear="INV_Misc_Gear_01", reload="Ability_Vehicle_ReloadAmmo",
+    audio=[[Common\VoiceChat-Speaker]], music="INV_Misc_Drum_01", mic=[[Common\VoiceChat-On]],
+    trophy="INV_Holiday_Beerfest_BeerfestTrophy", collection="INV_Misc_Toy_07",
+    mount="Ability_Mount_RidingHorse", exit=[[Vehicles\UI-Vehicles-Button-Exit-Up]],
+    house=[[Cursor\Innkeeper]], bar="INV_Misc_Punchcards_Prismatic", lock=[[Cursor\PickLock]],
+    direction0=[[Buttons\Arrow-Up-Up]], direction2=[[Buttons\UI-SpellbookIcon-NextPage-Up]],
+    direction4=[[Buttons\Arrow-Down-Up]], direction6=[[Buttons\UI-SpellbookIcon-PrevPage-Up]],
+}
 function H.bindingCursorTexture(command)
     local marker=command:match("^RAIDTARGET([1-8])$")
     if marker then return [[Interface\TargetingFrame\UI-RaidTargetingIcon_]]..marker..".crosshair" end
     local move=H.moves[command]
     local name=move and move.direction and ("direction"..move.direction) or H.bindingGlyphs[bindingCell(command)+1][1]
-    return H.ui.media.."Cursors\\"..name..".crosshair"
+    local icon=cursorArt[name]
+    if not icon:find("\\",1,true) then icon="Icons\\"..icon end
+    return "Interface\\"..icon..".crosshair"
 end
 
 function H.showBindingIcon(texture,command,role)

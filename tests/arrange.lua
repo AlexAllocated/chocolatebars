@@ -175,6 +175,7 @@ press(button,"OnLeave"); assert(not GameTooltip:IsShown())
 assert(key("F").dropTarget:IsVisible() and key("G").dropTarget:IsVisible())
 assert(key("F").dropTarget.dragButton=="LeftButton" and key("G").dropTarget.dragButton=="LeftButton")
 start("F"); assert(env.cursor[1]=="spell" and env.cursor[4]==810 and assigned("F")==flame)
+assert(not key("F").displayAction and not key("F").icon.tex and not key("F").cornerLegend)
 assert(key("G").dropTarget:IsVisible())
 release("F","G"); assert(not env.cursor and key("G").dropTarget:IsVisible())
 assert(not assigned("F") and assigned("G")==flame and key("G").displayAction==flame)
@@ -183,6 +184,7 @@ assert(not env.overrides.F and env.overrides.G.target.attrs["*spell1"]==810)
 -- Pin the source on mouse-down and resolve the release layer independently.
 start("G"); held(2); release("G","J")
 assert(not assigned("G") and assigned("J",2)==flame and H.displacedAbility(H.cursorPayload())==ice)
+assert(key("J").displayAction==flame and key("J").icon.tex)
 -- Click a third key, keep the chain through an identical explicit mapping,
 -- then finish on an empty key. No placement backfills the original source.
 held(1); dropOn("W"); assert(env.cursor[4]==ice.id)
@@ -195,7 +197,9 @@ start("J"); release("J","W"); assert(assigned("J")==flame and not assigned("W"))
 start("J"); release("J",nil); assert(assigned("J")==flame and env.cursor[4]==flame.id)
 view().root.mouseOver=true; rightClick(); view().root.mouseOver=false
 assert(H.isDraggingAbility() and assigned("J")==flame)
+assert(not key("J").displayAction and not key("J").icon.tex)
 escape(); assert(not env.cursor and assigned("J")==flame)
+assert(key("J").displayAction==flame and key("J").icon.tex)
 start("J"); env.mouseFoci={SettingsPanel,key("H").dropTarget}
 press(key("J").dropTarget,"OnDragStop"); assert(assigned("J")==flame and not assigned("H")); escape()
 start("W"); release("W","H"); assert(not assigned("H"))
@@ -206,9 +210,14 @@ start("W"); release("W","H"); assert(not assigned("H"))
 assert(H.assignAbility("V",1,{kind="macro",id="Heal"}))
 assert(H.assignAbility("V",2,{kind="item",id=117}))
 held(2); start("V"); assert(env.cursor[1]=="item" and env.cursor[2]==117)
-release("V",nil); held(1); rightClick()
+release("V",nil)
+assert(not key("V").displayAction and not key("V").icon.tex and key("V").count:GetText()=="")
+held(1); assert(key("V").displayAction.id=="Heal")
+held(2); assert(not key("V").displayAction and not key("V").icon.tex)
+held(1); rightClick()
 assert(not assigned("V",2) and assigned("V").id=="Heal" and not env.cursor)
 start("V"); assert(env.cursor[1]=="macro" and env.cursor[2]==1)
+assert(not key("V").displayAction and not key("V").icon.tex and key("V").actionText:GetText()=="")
 release("V",nil); press(key("X").dropTarget)
 assert(not assigned("V") and assigned("X").id=="Heal" and not env.cursor)
 start("X"); rightClick(); release("X","H"); rightClick()
@@ -285,9 +294,11 @@ press(editorKey("B")); assert(assigned("B",2).id=="Missing" and not H.hasDropPay
 -- A failed commit restores both occupied keys without handing out a copy.
 assert(H.assignAbility("G",2,ice)); H.refreshEditor()
 press(editorKey("G"),"OnDragStart"); assert(env.cursor[4]==ice.id)
+assert(not editorKey("G").displayAction and not editorKey("G").icon.tex)
 H.apply=function() H.apply=apply; return nil,"Rebuild failed." end
 press(editorKey("L"),"OnReceiveDrag")
 assert(assigned("G",2).id==ice.id and assigned("L",2).id==flame.id and not H.isDraggingAbility() and not env.cursor)
+assert(editorKey("G").displayAction.id==ice.id and editorKey("G").icon.tex)
 
 -- Both native drop events can fire for one release. The second must leave
 -- the replaced spell on the cursor, and Escape discards only that spell.
@@ -303,6 +314,7 @@ escape(); assert(not assigned("G",2) and assigned("L",2).id==ice.id and not env.
 -- A macro that has since disappeared is still removable.
 assert(H.assignAbility("L",2,{kind="macro",id="Missing"})); H.refreshEditor()
 press(editorKey("L"),"OnDragStart"); assert(not env.cursor and H.isDraggingAbility())
+assert(not editorKey("L").displayAction and not editorKey("L").icon.tex)
 rightClick(); assert(not assigned("L",2) and not H.isDraggingAbility())
 press(view(1).arrange); start("H",1); H.db.layout="tartarus"; assert(H.apply())
 assert(not H.arranging and H.char.assignments.keyboard.H[1].id==810 and not H.record("K1")[1])

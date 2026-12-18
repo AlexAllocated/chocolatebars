@@ -89,11 +89,15 @@ drop(2)
 assert(env.slots[62].id==810 and not env.cursor)
 
 -- A changed ChocolateBars source and a declined mirrored move stay intact.
-start("G"); assert(H.assignAbility("G",1,potion)); drop(2)
+start("G"); assert(H.assignAbility("G",1,potion))
+assert(hud("G"):GetParent().displayItemID==potion.id)
+drop(2)
 assert(saved("G").id==potion.id and env.slots[62].id==810); escape()
 env.slots[61]=ice; env.event("ACTIONBAR_SLOT_CHANGED",61)
-start("1"); drop(1)
-assert(env.slots[61]==ice and not env.cursor)
+start("1")
+assert(not hud("1"):GetParent().displayAction and not hud("1"):GetParent().icon.tex and env.slots[61]==ice)
+drop(1)
+assert(env.slots[61]==ice and not env.cursor and hud("1"):GetParent().nativeSlot==61)
 start("1"); reject=true; drop(2); reject=false
 assert(env.slots[61]==ice and env.slots[62].id==810 and not env.cursor)
 start("1"); drop(2)

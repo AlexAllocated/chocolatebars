@@ -2,6 +2,22 @@
 
 Updated December 17, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Package size and release 1.9.1 · December 17, 2026
+
+- [x] Measured the [all-flavor package options](SIZE_AUDIT.md) against 1.9.0. The private release build is 254.4 MB downloaded and 1,122.8 MB unpacked. All 25 flavors and 11 language editions are present.
+- [x] Integrated the lossless build rules with full keyboard edge filtering preserved. Verified all 2,388 media entries byte for byte against the audited candidate and exercised the extracted addon across 26,950 configurations offline.
+- [ ] Live follow-up during normal play. Compare wrapper edges and animations in WoW at fractional scales.
+- [x] Keep one download for this release. Evaluate further size reductions before optional language or flavor packs.
+
+## Drag and press feedback · December 17, 2026
+
+- [x] Replace the pointer with a shortcut icon centered on the drop point in Arrange and Key mappings. Keep WoW’s own drag cursors for abilities and items.
+- [x] Show the source key as empty during any drag from ChocolateBars. Restore it on cancellation or a failed move and keep the new action visible while carrying a displaced one.
+- [x] Clip the pressed artwork to each flavor’s key shape so the surrounding chocolate and the Peanut Butter Cups paperboard stay still.
+- [x] Verified 57 Lua suites, both exported secure button templates, the artwork checks and the 2,705-file private package. Checked all 55 native cursor paths and removed 47 obsolete cursor images. Exercised 5,825 key presses across 14 device layouts and 25 flavors offline. Checked range feedback after canceling a drag across layers.
+- [x] Seen in game in WoW Forever. The player confirmed that a single native shortcut cursor works. WoW’s icons can differ from the symbols on the keys. Removed the temporary test panel.
+- [ ] Publish the drag and press fixes with the package optimizations in 1.9.1.
+
 ## Regional commercials · December 17, 2026
 
 - [x] Published the [reviewed German cut](https://youtu.be/5jRxme457jU) and the other nine revised dubs with localized thumbnails and timed captions. Verified all ten public videos while signed out, then checked the ten links and the [English player](https://youtu.be/NxFY6QkeDSg) on the [CurseForge page](https://www.curseforge.com/wow/addons/chocolatebars).

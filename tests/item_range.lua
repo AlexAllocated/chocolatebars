@@ -33,7 +33,21 @@ local function checkTint(expected)
     assert(plain.icon.tint[2]==1)
 end
 checkTint(1) -- No target or no usable range result.
+-- Returning to the source layer mid-drag rebuilds the list of range checks.
+-- Canceling must put the item back into that list immediately.
+C_Item.PickupItem=function(id) env.cursor={"item",id} end
+H.setArranging(true)
+H.startAbilityDrag(item)
+assert(not item.displayAction and env.cursor[2]==71)
+env.mods=1; env.event("MODIFIER_STATE_CHANGED")
+env.mods=0; env.event("MODIFIER_STATE_CHANGED")
+assert(not item.displayItemID)
+H.cancelAbilityDrag()
+assert(item.displayItemID==71)
+range=false; H.refreshRange(); checkTint(H.ui.paletteFor(item).farTint[2])
+range=true; H.refreshRange(); checkTint(1)
 range=false; env.event("PLAYER_TARGET_CHANGED"); checkTint(H.ui.paletteFor(item).farTint[2])
+H.setArranging(false)
 env.combat=true
 range=true; for _,tick in ipairs(env.timers) do tick() end; checkTint(1)
 range=secretRange; H.refreshRange()

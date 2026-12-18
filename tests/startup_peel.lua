@@ -215,6 +215,10 @@ local function checkBacking(v,p,thumb)
             local palette=H.ui.paletteFor(v.deck)
             local mold=v.layout.hardware and palette.artwork..v.layout.hardware
                 or palette.bare..H.deviceArtFiles[v.moldID or v.layoutID]
+            if not v.layout.hardware and v.layout.family=="tartarus" and palette.artwork~="MintChocolate"
+                and palette.artwork~="CookiesCream" and palette.artwork~="Smores" then
+                mold=palette.artwork.."Sampler"
+            end
             assert(intact.tex:find(mold,1,true))
             assert(intact.texCoord[1]==part.l and intact.texCoord[2]==part.r)
             assert(intact.point[4]==part.x and intact.point[5]==0)

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Compared with 1.9.0, the download is 34% smaller and the addon takes up 23% less disk space. All 25 flavors and 11 languages are included.
+- When you drag an action, its original key looks empty. Press Escape to put it back.
+- When you drag a shortcut, a WoW icon replaces the pointer. The icon can differ from the symbol on the key.
+- Pressing a key now lights up only the keycap, so even the paper tray under Peanut Butter Cups stays still.
+
 ## 1.9.0
 
 - Open **Devices** and choose **Add device** to put a mouse or keypad beside your keyboard.

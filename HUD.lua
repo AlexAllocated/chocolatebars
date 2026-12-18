@@ -151,7 +151,7 @@ local function placeSlotRim(b)
     end
 end
 
-local function clipLooseCap(texture,mask,path)
+local function clipCap(texture,mask,path)
     if path then
         if not mask then
             mask=texture:GetParent():CreateMaskTexture()
@@ -174,12 +174,15 @@ local function fitActionFace(b)
     local cut=b.key.cut
     local mold=cut and (H.v2ProMolds[flavor] and "Chocolate" or flavor).."SamplerV2Pro"..cut or flavor
     local ext=cut and ".blp" or ""
+    -- The pressed atlas includes the deck and shadows around every key.
+    -- Leave the baked tablet (especially the paper cup tray) visible there.
     local looseFlavor=b.looseCaps and mold or nil
-    if looseFlavor~=b.capMaskFlavor then
-        local path=looseFlavor and media..looseFlavor.."SlotMask"
-        b.capMask=clipLooseCap(b.cap,b.capMask,path and path..ext)
-        b.pressedCapMask=clipLooseCap(b.pressedCap,b.pressedCapMask,path and path.."Down"..ext)
-        b.capMaskFlavor=looseFlavor
+    local pressedFlavor=not outlined and mold or nil
+    if looseFlavor~=b.capMaskFlavor or pressedFlavor~=b.pressedMaskFlavor then
+        local path=media..mold.."SlotMask"
+        b.capMask=clipCap(b.cap,b.capMask,looseFlavor and path..ext)
+        b.pressedCapMask=clipCap(b.pressedCap,b.pressedCapMask,pressedFlavor and path.."Down"..ext)
+        b.capMaskFlavor,b.pressedMaskFlavor=looseFlavor,pressedFlavor
     end
     if b.rimFlavor~=mold or b.rimPressed~=b.depressed then
         local v=b.depressed and .5 or 0
@@ -999,6 +1002,14 @@ function H.setSamplerHeaderSeal(art,depth,flavor)
     end
 end
 
+-- Rows in the keyboard header atlas, packed by scripts/runtime_art.py.
+-- Each half keyboard needs just the two printed strips, with filter padding.
+-- Keep the full keyboard's original sampling area, including its faint edge.
+local hemRow={left=192,right=400}
+local function hemTexture(layout,flavor)
+    if layout.family=="tartarus" then return media..flavor.."SamplerEnds.blp" end
+    return media..flavor..(hemRow[layout.artID] and "WrapperHeaderEnds" or "TypingKeysFullEnds")
+end
 local function placeHems(art)
     if art.layout.mouse then return end
     local l=art.layout
@@ -1024,8 +1035,16 @@ local function placeHems(art)
             region(tex,anchor,start,bottom and height-.065 or 0,finish-start,.065,art.units)
             tex:SetTexCoord(0,1,bottom and .98 or 0,bottom and 1 or .02)
         else
-            region(tex,anchor,start,bottom and height/2 or 0,finish-start,height/2,art.units)
-            tex:SetTexCoord(u1,u2,bottom and .75 or .5,bottom and 1 or .75)
+            local atlas=hemRow[l.artID]
+            if atlas then
+                local y=atlas+(bottom and 28 or 4)
+                local span=height*(16/256)
+                region(tex,anchor,start,bottom and height-span or 0,finish-start,span,art.units)
+                tex:SetTexCoord(u1,u2,y/512,(y+16)/512)
+            else
+                region(tex,anchor,start,bottom and height/2 or 0,finish-start,height/2,art.units)
+                tex:SetTexCoord(u1,u2,bottom and .75 or .5,bottom and 1 or .75)
+            end
         end
     end
 end
@@ -1417,7 +1436,7 @@ function H.paintBarEnds(art,palette)
         return
     end
     local sampler=art.layout.family=="tartarus"
-    local name=ui.media..palette.artwork..artFiles[art.moldID or art.layoutID].."Ends"..(sampler and ".blp" or "")
+    local name=hemTexture(art.layout,palette.artwork)
     if art.endPath~=name then
         art.endPath=name
         art.cutLeft:SetTexture(name); art.endRight:SetTexture(name)
@@ -1558,7 +1577,6 @@ function H.prepareUnwrapStock(v,peel)
         anchor:SetPoint("TOPLEFT",v.deck,"TOPLEFT",0,0)
     end
     stock.bottomAnchor:SetPoint("TOPLEFT",frame,"TOPLEFT",0,peel.lid and 0 or -H.wrapperHeaderHeight*u)
-    local path=media..palette.artwork..artFiles[l.artID or v.layoutID]
     if peel.lid then
         local white="Interface\\Buttons\\WHITE8X8"
         stock.leftMask:SetTexture(white); stock.rightMask:SetTexture(white)
@@ -1572,7 +1590,8 @@ function H.prepareUnwrapStock(v,peel)
         stock.leftMask:SetTexture("Interface\\Buttons\\WHITE8X8")
         stock.rightMask:SetTexture("Interface\\Buttons\\WHITE8X8")
         keyboardCuffs(stock,stock.shell,stock.endRight,palette)
-        for _,hem in ipairs({stock.topHem,stock.bottomHem}) do hem:SetTexture(path.."Ends"); hem:Show() end
+        local path=hemTexture(l,palette.artwork)
+        for _,hem in ipairs({stock.topHem,stock.bottomHem}) do hem:SetTexture(path); hem:Show() end
     end
     placeHems(stock)
     placeWrapperHeader(stock,palette,true)
@@ -1850,6 +1869,49 @@ function H.markPlacement(id,layer,stance)
         if b.justPlaced==mark then b.justPlaced=nil; showDiscovery(b) end
     end)
 end
+-- Leave assignments and live bindings untouched until the drop commits.
+-- HUD buttons and settings previews can show the same cell, and can be
+-- recycled for another layer or device while the mouse is still down.
+local carriedCell
+local function matchesCell(b,cell)
+    return cell and b.cellDevice==cell.layout and b.key.id==cell.id
+        and b.displayLayer==cell.layer and (b.displayStance or 0)==cell.stance
+end
+
+local function drawCell(b,force)
+    local action,record=b.cellAction,b.cellRecord
+    local move=H.cellMovement(record,b.displayLayer,b.displayStance)
+    local binding=H.cellBinding(record,b.displayLayer)
+    if matchesCell(b,carriedCell) then
+        -- An external edit can replace the source during a drag. Show the
+        -- replacement while the usual drop checks reject the stale move.
+        local held=carriedCell.action
+        if (not action and held.kind=="binding" and (binding or move)==held.id)
+            or (action and action.kind=="native" and action.id==carriedCell.slot)
+            or H.sameMapping(action,held) then
+            action,move,binding=nil,nil,nil
+        end
+    end
+    if action~=b.displayAction or (force and action) or not b.widget then H.paintAction(b,action) end
+    b.displayAction=action
+    if b.widget then showDiscovery(b) end
+    H.styleTile(b,action,move,b.cellSelected,b.cellLit,binding,record and record.canReplaceMove)
+end
+
+function H.setCarriedCell(cell)
+    local changed=cell or carriedCell
+    carriedCell=cell
+    for _,b in ipairs(allTiles) do
+        if matchesCell(b,changed) then drawCell(b,true) end
+    end
+end
+
+function H.paintCell(b,record,action,selected,lit,force)
+    b.cellDevice=b.widget and b.widget.layoutID or H.db.layout
+    b.cellAction,b.cellRecord,b.cellSelected,b.cellLit=action,record,selected,lit
+    drawCell(b,force)
+end
+
 local function paintTile(b,layer,stance,force)
     local id=b.key.id
     local input,r=b.widget.deviceLive.inputs[id],b.widget.deviceLive.records[id]
@@ -1859,13 +1921,11 @@ local function paintTile(b,layer,stance,force)
         local native=GetActionButtonForID(temporary)
         a=native and native.action and {kind="native",id=native.action} or nil
     end
-    if a~=b.displayAction or (force and a) then H.paintAction(b,a) end
-    b.displayLayer,b.displayAction,b.displayStance=layer,a,stance
-    showDiscovery(b)
+    b.displayLayer,b.displayStance=layer,stance
     local mod=H.modKeys[input or ""] or (not input and b.key.role)
     local mask=(b.key.fixedThumb and H.layerNow() or layer)-1
     local on=mod=="SHIFT" and mask%2==1 or mod=="CTRL" and math.floor(mask/2)%2==1 or mod=="ALT" and mask>=4
-    H.styleTile(b,a,H.cellMovement(r,layer,stance),false,on,H.cellBinding(r,layer),r and r.canReplaceMove)
+    H.paintCell(b,r,a,false,on,force)
 end
 local matteRegions={"shell","rightShell","cutLeft","endRight","headerPaper","leftFlap","rightFlap","topHem","bottomHem"}
 local function setMatteTexture(texture,strength)
@@ -1976,7 +2036,11 @@ function H.refreshHUD(force)
                     H.setKeyDepressed(b,b.depressed)
                 end
                 if restyle or force or b.displayLayer~=layer or b.displayStance~=stance or v.isThumb and H.modKeys[v.deviceLive.inputs[b.key.id]] then paintTile(b,layer,stance,force) end
-                if b.nativeSlot or b.displaySpellID or b.displayItemID or b.petActionID then rangeTiles[#rangeTiles+1]=b end
+                -- Returning to this layer during a drag must keep the source
+                -- eligible for range updates as soon as Escape restores it.
+                if b.nativeSlot or b.displaySpellID or b.displayItemID or b.petActionID or (b.cellAction and not b.displayAction) then
+                    rangeTiles[#rangeTiles+1]=b
+                end
             end
         end
     end

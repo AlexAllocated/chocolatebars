@@ -1,6 +1,9 @@
 """Build and verify the installable zip from the runtime TOC."""
 from pathlib import Path
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZipFile
+
+from release_zip import write_zip
+from runtime_art import runtime_bytes, source_only
 
 root = Path(__file__).resolve().parents[1]
 toc = root / "chocolatebars.toc"
@@ -19,7 +22,6 @@ def runtime_tga(path):
 
 files = [toc, *(root / line for line in lines if line and not line.startswith("#")),
          *sorted(p for p in (root / "Media").glob("*.tga") if runtime_tga(p)), *sorted(p for p in (root / "Media").glob("*.blp") if not p.stem.startswith("PeelMask")), *sorted((root / "Media").glob("*.ogg")), root / "README.md", root / "LICENSE",
-         *sorted((root / "Media/Cursors").glob("*.tga")),
          *sorted((root / "Media/Brands").glob("*/*.blp")),
          *sorted((root / "Media/Fonts").glob("*.ttf")), *sorted((root / "Media/Fonts").glob("*-LICENSE.txt")),
          root / "profiles/ChocolateBars-Tartarus-V2.synapse4", root / "profiles/ChocolateBars-Tartarus-Pro.synapse4",
@@ -27,16 +29,20 @@ files = [toc, *(root / line for line in lines if line and not line.startswith("#
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
 dest = root / "dist" / f"ChocolateBars-{version}.zip"
 dest.parent.mkdir(exist_ok=True)
-with ZipFile(dest, "w", ZIP_DEFLATED) as archive:
-    for path in files:
-        name = (Path(toc.stem) / path.relative_to(root)).as_posix()
-        entry = ZipInfo(name, (1980, 1, 1, 0, 0, 0))
-        entry.external_attr = 0o100644 << 16
-        archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
-with ZipFile(dest) as archive:
-    assert not archive.testzip()
-    assert len(archive.namelist()) == len(files)
-    for path in files:
-        name = (Path(toc.stem) / path.relative_to(root)).as_posix()
-        assert archive.read(name) == path.read_bytes()
-print(f"{dest} ({len(files)} verified files)")
+omitted = source_only()
+entries = [((Path(toc.stem) / path.relative_to(root)).as_posix(), path)
+           for path in files if path.parent != root / "Media" or path.name not in omitted]
+names = [name for name, path in entries]
+if len(set(names)) != len(names):
+    raise ValueError("Duplicate paths in release package")
+temporary = dest.with_suffix(".zip.tmp")
+write_zip(temporary, entries, runtime_bytes)
+with ZipFile(temporary) as archive:
+    if archive.namelist() != names:
+        raise ValueError("Release manifest mismatch")
+    for name, path in entries:
+        if archive.read(name) != runtime_bytes(path):
+            raise ValueError(f"Release file differs on readback: {name}")
+    installed = sum(entry.file_size for entry in archive.infolist())
+temporary.replace(dest)
+print(f"{dest} ({len(entries)} verified files, {dest.stat().st_size} bytes, {installed} unpacked)")

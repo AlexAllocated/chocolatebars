@@ -102,6 +102,7 @@ for _,mode in ipairs({"wrapped","unwrapped","keycaps","outlined","actions"}) do
     H.setKeyDepressed(b,true)
     if b.baked then
         assert(b.pressedCap.tex:match("ChocolateCherrySamplerV2ProDown%.blp$"))
+        assert(b.pressedCap.mask.tex:match("SlopeSlotMaskDown%.blp$"))
     elseif b.looseCaps then
         assert(b.pressedCap.tex:match("SlopeKeycapDown%.blp$") and b.pressedCapMask.tex:match("SlopeSlotMaskDown%.blp$"))
     elseif mode=="outlined" then

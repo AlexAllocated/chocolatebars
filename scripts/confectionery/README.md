@@ -27,6 +27,7 @@ python3 scripts/confectionery/press.py
 python3 scripts/confectionery/tablets.py
 python3 scripts/confectionery/foil.py
 python3 scripts/confectionery/jackets.py
+python3 scripts/runtime_art.py
 python3 scripts/peel_paper.py
 python3 scripts/confectionery/stationery.py
 python3 scripts/unbox_sound.py
