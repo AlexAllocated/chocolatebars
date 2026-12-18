@@ -7,7 +7,7 @@ Updated December 17, 2026. Checked items describe work present in the developmen
 - [x] Keep all 25 flavors, 14 device layouts and 11 languages together. Encode keyboard press and break textures and the wrapper trim in BC3. Pack the nine English wrapper layouts into one sheet per flavor.
 - [x] Seen in game on Forever. The player approved the smaller artwork trial. After that check, restored the newer MOOQUAKE artwork on eight English layouts and retained its original thumb label. Checked the corrected sheet offline.
 - [x] Verified 57 Lua suites in the extracted package and both client templates. Checked 26,950 configurations, 375 header and trim regions and 225 English prints. The corrected private build is 148.7 MB downloaded and 700.2 MB unpacked.
-- [ ] Publish 1.9.2 and verify the package and localized announcements.
+- [x] Published [1.9.2 on GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.9.2) and [CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10400544) for Retail and Forever. The GitHub asset digest and downloaded CurseForge ZIP match the tested package. Verified all 11 Discord announcements.
 
 ## Package size and release 1.9.1 · December 17, 2026
 
