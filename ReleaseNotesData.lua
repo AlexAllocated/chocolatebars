@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.9.4", entries={
+        "**Matte finish** and **Opacity fade** now slide with the active layer. Use either effect on its own or pair them with the outline and glow.",
+        "**Opacity fade** now dims only the keys. The title, wrapper, foil and chocolate base stay at their usual opacity. Adjust **Inactive key opacity** under **Global** in **Layer activity**.",
+    }},
     {version="1.9.3", entries={
         "Each hand has four rows of five keys. On QWERTY, the right hand gains semicolon, comma, period and slash.",
         "Full bars snap together after ten keys per row. On QWERTY, the five extra keys are gone. Their assignments stay saved and inactive.",
