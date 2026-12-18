@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.3
 
 - Each hand has four rows of five keys. On QWERTY, the right hand gains semicolon, comma, period and slash.
 - Full bars snap together after ten keys per row. On QWERTY, the five extra keys are gone. Their assignments stay saved and inactive.

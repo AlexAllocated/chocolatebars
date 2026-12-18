@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.9.3", entries={
+        "Each hand has four rows of five keys. On QWERTY, the right hand gains semicolon, comma, period and slash.",
+        "Full bars snap together after ten keys per row. On QWERTY, the five extra keys are gone. Their assignments stay saved and inactive.",
+    }},
     {version="1.9.2", entries={
         "Compared with 1.9.1, ChocolateBars is about 42% smaller to download and takes up 38% less disk space.",
         "We compressed the keyboard animations and wrapper artwork. All 25 flavors, 14 device layouts and 11 languages are still included in one download.",
