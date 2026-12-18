@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.1
 
 - Compared with 1.9.0, the download is 34% smaller and the addon takes up 23% less disk space. All 25 flavors and 11 languages are included.
 - When you drag an action, its original key looks empty. Press Escape to put it back.
