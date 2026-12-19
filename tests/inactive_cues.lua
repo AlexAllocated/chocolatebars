@@ -18,7 +18,7 @@ local function checkSingle(v,layer)
     assert(not v.barGlow or not v.barGlow:IsShown())
     assert(not v.foilTab:IsShown() and not v.printMark:IsShown() and not v.underline:IsShown())
     assert(not v.matte and v.shell:GetAlpha()==1 and v.tiles[1].face:GetAlpha()==1)
-    assert(v.root:GetAlpha()==H.db.hudOpacity*v.settings.opacity)
+    assert(env.screenAlpha(v.root)==H.db.hudOpacity*v.settings.opacity)
     if not v.paperHeader then
         for i,channel in ipairs(H.ui.paletteFor(v.title).hudInk) do assert(v.title.textColor[i]==channel) end
     end
@@ -47,8 +47,10 @@ end
 assert(hudSlider and hudSlider:IsEnabled() and hudSlider.value==1)
 hudSlider:SetValue(.5)
 assert(H.db.hudOpacity==.5 and base.settings.opacity==.8 and second.opacity==.9)
-assert(base.root:GetAlpha()==.4 and shift.root:GetAlpha()==.45)
-assert(math.abs(shift.tiles[1].face:GetEffectiveAlpha()-.45*.35)<.00001)
+assert(env.screenAlpha(base.root)==.4 and env.screenAlpha(shift.root)==.45)
+assert(base.root:GetAlpha()==.8 and shift.root:GetAlpha()==.9)
+assert(math.abs(shift.tiles[1].face:GetEffectiveAlpha()-.9*.35)<.00001)
+assert(math.abs(env.screenAlpha(shift.tiles[1].face)-.45*.35)<.00001)
 assert(matteSlider and not matteSlider:IsEnabled() and matteSlider.value==.67)
 assert(slider and slider:IsEnabled() and slider.value==.35)
 -- Every slider sits between its own toggle and the next cue.
@@ -105,7 +107,7 @@ local function check(v,active,peeling)
             end
         end
     end
-    assert(v.root:GetAlpha()==(peeling and 1 or H.db.hudOpacity*v.settings.opacity))
+    assert(env.screenAlpha(v.root)==H.db.hudOpacity*(peeling and 1 or v.settings.opacity))
     for _,name in ipairs({"shell","cutLeft","endRight","headerPaper","leftFlap","rightFlap"}) do
         assert(v[name].desaturation==(matte and H.db.matteIntensity or 0) and v[name]:GetAlpha()==1)
     end
@@ -227,7 +229,7 @@ for mods=0,7 do
 end
 hold(0)
 hudSlider:SetValue(0); checkSingle(base,1)
-assert(base.root:IsShown() and base.root:GetAlpha()==0 and env.overrides.F.target)
+assert(base.root:IsShown() and env.screenAlpha(base.root)==0 and env.overrides.F.target)
 hudSlider:SetValue(.65)
 local plainX=base.title.point[4]
 click(E.inactiveCues.foil); click(E.inactiveCues.print)

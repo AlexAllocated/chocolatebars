@@ -258,13 +258,18 @@ for _,mode in ipairs({"keycaps","outlined","actions"}) do
     local bare=mode~="keycaps" and mode or nil
     env,H=login({layout="left",artwork=false,bareKeyStyle=bare,wrapped=wrapped,hudOpacity=.65,layerThemes={[2]="mint"}})
     base=view(H,H.viewSettings("left").widgets[1])
+    assert(env.screenAlpha(base.root)==.65)
     env.event("PLAYER_ENTERING_WORLD",false,true)
+    assert(env.screenAlpha(base.root)==.65)
     tick=assert(driver(env),mode.." should unwrap on login")
-    repeat update(tick,.05) until base.peeling
+    repeat
+        update(tick,.05)
+        assert(env.screenAlpha(base.root)==.65)
+    until base.peeling
     local p=assert(base.peeling)
     assert(p.removing and p.geometry=="LeftWW")
     assert((p.stock or base).headerPaper:IsVisible())
-    assert(base.tiles[1].bareKeyStyle==bare and base.root:GetAlpha()==1)
+    assert(base.tiles[1].bareKeyStyle==bare and env.screenAlpha(p.frame)==.65)
     local board=checkBacking(base,p)
     local tile=base.tiles[1]
     local buttonPoint,facePoint=tile.point,tile.face.point
@@ -274,6 +279,7 @@ for _,mode in ipairs({"keycaps","outlined","actions"}) do
     for _,phase in ipairs({1,12,24,36,46}) do
         while p.index<phase do update(tick,.02) end
         assert(p.index<47 and not board.split and #env.sounds==1)
+        assert(env.screenAlpha(base.root)==.65 and env.screenAlpha(p.frame)==.65)
         assert(checkBacking(base,p)==board)
     end
     while not p.run.fractured do update(tick,.05) end
@@ -284,7 +290,7 @@ for _,mode in ipairs({"keycaps","outlined","actions"}) do
     assert(p.run.fractured and #env.sounds==2 and not base.peeling and not p.frame:IsVisible())
     assert(not base.shell:IsVisible() and not base.headerPaper:IsVisible() and not base.rollBody:IsVisible())
     assert(not base.cutLeft:IsVisible() and not base.endRight:IsVisible() and not base.leftStamp:IsVisible())
-    assert(base.root:GetAlpha()==.65 and H.db.barArtwork==mode)
+    assert(env.screenAlpha(base.root)==.65 and H.db.barArtwork==mode)
     local empty=H.hudAnchor("X",1)
     assert(not empty.hasKeyContent and empty.cap:IsVisible()==(mode=="keycaps"))
     assert((empty.slotRim and empty.slotRim:IsVisible() or false)==(mode=="outlined"))
@@ -293,7 +299,7 @@ for _,mode in ipairs({"keycaps","outlined","actions"}) do
     assert(checkBacking(base,base.peeling)==board)
     H.setWrapperAnimations(false)
     checkGone(board)
-    assert(not base.peeling and not driver(env) and base.root:GetAlpha()==.65)
+    assert(not base.peeling and not driver(env) and env.screenAlpha(base.root)==.65)
   end
 end
 for _,config in ipairs({{artwork=false,wrapperAnimations=false},{enabled=false},{wrapperAnimations=false}}) do
@@ -421,7 +427,7 @@ for _,row in ipairs(E.menuRows) do if row:IsVisible() and row.caption:GetText()=
 assert(E.styleLayer==2)
 base.settings.opacity=.55;H.applyAppearance()
 chooseStyle("theme","Espresso Truffle")
-assert(base.root:GetAlpha()==.55,"a settings-only peel leaves HUD opacity alone")
+assert(env.screenAlpha(base.root)==.55,"a settings-only peel leaves HUD opacity alone")
 assert(preview.peeling.flavor=="Espresso" and not base.peeling,"an inactive layer should animate only in its preview")
 assert(E.previewReplay:IsVisible())
 click(E.previewReplay); assert(preview.peeling.flavor=="Espresso" and preview.peeling.index==0)
@@ -429,7 +435,7 @@ assert(base.peeling.run==preview.peeling.run and base.peeling.flavor=="Chocolate
 click(E.layoutPage); assert(not E.previewReplay:IsVisible() and not preview.peeling)
 click(E.stylePage); click(E.previewReplay); assert(preview.peeling)
 E.panel:Hide();assert(not preview.peeling and base.peeling)
-update(tick,.1,45); assert(not base.peeling and base.root:GetAlpha()==.55)
+update(tick,.1,45); assert(not base.peeling and env.screenAlpha(base.root)==.55)
 -- Replaying while the login reveal settles must not enroll a HUD frame twice.
 env,H=login({layout="left"})
 base=view(H,H.viewSettings("left").widgets[1])
@@ -439,7 +445,7 @@ H.openEditor(); E=H.editor; click(E.globalTab); click(E.previewReplay)
 do
     local run=base.peeling.run
     update(tick,.05,8); assert(base.peeling.run==run and E.previewArt.peeling.run==run)
-    update(tick,.1,42); assert(not base.peeling and not driver(env) and base.root:GetAlpha()==.65)
+    update(tick,.1,42); assert(not base.peeling and not driver(env) and env.screenAlpha(base.root)==.65)
 end
 -- A hidden HUD stays hidden while the settings preview still plays.
 click(E.globalTab); click(E.sectionButtons.actions); click(E.enabled)
@@ -793,8 +799,8 @@ for _,device in ipairs({"left","right","ansi","tartarus"}) do
     if device=="tartarus" then assert(not view(H,group.thumb).coveredRefill) end
 end
 
--- A detached bar stays bright while *any* HUD cover peels. Restore
--- the live slider values and the modifier held at completion or cancellation.
+-- All bars, including detached ones, keep global opacity during any HUD
+-- peel. Restore per-bar opacity and the current modifier when it ends.
 env,H=login({layout="left",inactive=.25,inactiveCues={fade=true}})
 group=H.viewSettings("left")
 second=H.addWidget("left");assert(H.toggleWidgetLayer(group,second,2))
@@ -804,7 +810,7 @@ assert(H.apply())
 base,shift=view(H,group.widgets[1]),view(H,second)
 local bare=view(H,third)
 local function barAlpha(v,root,layer)
-    assert(v.root:GetAlpha()==root)
+    assert(env.screenAlpha(v.root)==root)
     assert(v.shell:GetAlpha()==1 and v.headerPaper:GetAlpha()==1 and v.tiles[1].face:GetAlpha()==layer)
     assert(v.header:GetAlpha()==1)
     if v.peeling then
@@ -832,7 +838,7 @@ barAlpha(base,.45,.25);barAlpha(shift,.55,1);barAlpha(bare,.8,.25)
 assert(not shift.peeling)
 env.combat=false;env.event("PLAYER_REGEN_ENABLED")
 H.setFlavor(second,nil,"dark");barAlpha(bare,1,1)
-H.setHUDOpacity(.5);barAlpha(bare,1,1);barAlpha(shift,1,1)
+H.setHUDOpacity(.5);barAlpha(bare,.5,1);barAlpha(shift,.5,1)
 H.setWrapperAnimations(false);barAlpha(bare,.4,.25);barAlpha(shift,.275,1)
 
 -- Select every shipping print through the real theme and layout entry points.
@@ -1159,7 +1165,7 @@ for _,wrapped in ipairs({true,false}) do
         for i,v in ipairs(row) do
             local p=assert(v.peeling)
             assert(p.groupFirst==row[1] and p.groupLast==row[count] and p.sheetCount==count and p.sheetLeader==row[1])
-            assert(p.run==owner.run and not v.matte and v.root:GetAlpha()==1 and not v.foilTab:IsShown() and not v.printMark:IsShown() and not v.underline:IsShown())
+            assert(p.run==owner.run and not v.matte and env.screenAlpha(v.root)==1 and not v.foilTab:IsShown() and not v.printMark:IsShown() and not v.underline:IsShown())
             if i>1 then
                 assert(not p.lid:IsShown() and not p.samplerPrint.ink:IsShown() and not p.foil:IsShown())
                 assert(not p.caps[1]:IsShown() and not p.caps[2]:IsShown())

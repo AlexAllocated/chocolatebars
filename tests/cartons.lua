@@ -26,14 +26,17 @@ local function tools(v)
 end
 assert(main.wrappedRight)
 tools(main)
+assert(env.screenAlpha(main.root)==.51)
 env.event("PLAYER_ENTERING_WORLD",false,true)
+assert(env.screenAlpha(main.root)==.51)
 tick(paper,8)
 assert(H.hasCartons() and not main.peeling and main.carton.frame:IsVisible())
-assert(main.root:GetAlpha()==1)
+assert(env.screenAlpha(main.root)==.51)
 local lid=main.carton
 local top,left=lid.frame.point[5],lid.frame.point[4]
 local closed=lid.cover:GetHeight()
 local function checkHinge()
+    assert(env.screenAlpha(lid.frame)==.51)
     local h=(lid.cover:IsShown() and lid.cover or lid.inside):GetHeight()
     local y=-lid.seal.point[5]
     assert(y>h*692/816 and y+lid.seal:GetHeight()<h*789/816)
@@ -56,7 +59,7 @@ checkHinge()
 assert(lid.inside:IsShown() and not lid.cover:IsShown())
 assert(#env.sounds==1 and env.sounds[1].path:match("Unbox%-Cardboard02%-V25%.ogg$"))
 tick(carton,15)
-assert(not H.hasCartons() and not main.carton.frame:IsShown() and main.root:GetAlpha()==.51)
+assert(not H.hasCartons() and not main.carton.frame:IsShown() and env.screenAlpha(main.root)==.51)
 group.follow=true
 local child=H.addWidget("mouse12")
 H.toggleWidgetLayer(group,child,2)

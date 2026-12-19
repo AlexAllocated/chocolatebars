@@ -158,7 +158,21 @@ function methods:SetValue(v) self.value=v; if self.scripts.OnValueChanged then s
 function methods:GetLeft() return self.left end
 function methods:GetTop() return self.top end
 function methods:GetBottom() return 70 end
-function methods:GetEffectiveAlpha() return (self.alpha or 1)*(self.parent and self.parent:GetEffectiveAlpha() or 1) end
+function methods:SetFlattensRenderLayers(on)
+    assert(on or not self.frameBuffer)
+    self.flatten=on
+end
+function methods:SetIsFrameBuffer(on)
+    assert(not on or self.flatten)
+    self.frameBuffer=on
+end
+function methods:GetEffectiveAlpha()
+    return self:GetAlpha()*(self.parent and not self.parent.frameBuffer and self.parent:GetEffectiveAlpha() or 1)
+end
+-- Include the final composite, which is separate from inherited alpha.
+function env.screenAlpha(region)
+    return region:GetAlpha()*(region.parent and env.screenAlpha(region.parent) or 1)
+end
 function methods:SetHideCountdownNumbers(hide) self.hideCountdownNumbers=hide end
 function methods:GetEffectiveScale() return self.scale*(self.parent and self.parent:GetEffectiveScale() or 1) end
 function CreateFont(name) return frame("Font",name) end

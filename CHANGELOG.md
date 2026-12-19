@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Lowering **Global HUD opacity** now fades the whole bar together. Decorative keys stay hidden beneath the wrapper, even where bars snap together.
+- Your saved opacity applies from the first frame, including while wrappers peel and mouse boxes open. Layer indicators appear once the animation finishes.
+
 ## 1.9.4
 
 - **Matte finish** and **Opacity fade** now slide with the active layer. Use either effect on its own or pair them with the outline and glow.

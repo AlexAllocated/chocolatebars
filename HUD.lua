@@ -1761,10 +1761,32 @@ local function openFlavorMenu(button)
     end)
 end
 
+-- Fade the finished HUD once. Individual texture alpha would expose the
+-- chocolate under the paper. Snapped bars share an image because their
+-- wrapper edges overlap and the active highlight crosses between decks.
+local hudCanvas=CreateFrame("Frame",nil,UIParent)
+hudCanvas:SetAllPoints(UIParent)
+hudCanvas:SetFrameStrata("MEDIUM")
+hudCanvas:EnableMouse(false)
+local compositing=false
+local function syncHUDOpacity()
+    local visible=views[1] and views[1].root:IsShown()
+    -- The saved global fade also covers the first closed wrapper and the entire reveal.
+    local alpha=visible and H.db.hudOpacity or 1
+    local fade=alpha>0 and alpha<1
+    if fade~=compositing and hudCanvas.SetIsFrameBuffer and hudCanvas.SetFlattensRenderLayers then
+        -- WoW requires flattened layers for the lifetime of a framebuffer.
+        if fade then hudCanvas:SetFlattensRenderLayers(true) end
+        hudCanvas:SetIsFrameBuffer(fade)
+        if not fade then hudCanvas:SetFlattensRenderLayers(false) end
+        compositing=fade
+    end
+    hudCanvas:SetAlpha(alpha)
+end
+
 local function makeView()
-    local root = CreateFrame("Frame",nil,UIParent)
+    local root = CreateFrame("Frame",nil,hudCanvas)
     root:SetClampedToScreen(true)
-    root:SetFrameStrata("MEDIUM")
     ui.registerDevice(root)
     H.registerDragSurface(root)
     local v = {root=root, tiles={}}
@@ -1978,7 +2000,7 @@ end
 
 local function paintViewOpacity(v,active)
     local inactive=v.deviceLive.multipleBars==true and not active and not hudPeeling
-    local rootAlpha=hudPeeling and 1 or H.db.hudOpacity*v.barOpacity
+    local rootAlpha=hudPeeling and 1 or v.barOpacity
     if v.root:GetAlpha()~=rootAlpha then v.root:SetAlpha(rootAlpha) end
     H.setFoilOpacity(v,1)
     uniformFinish(v,inactive,true)
@@ -2083,7 +2105,7 @@ end
 
 function H.setHUDOpacity(value)
     H.db.hudOpacity=value
-    if H.live then refreshBarFocus() end
+    syncHUDOpacity()
 end
 
 function H.setHUDPeeling(playing)
@@ -2277,6 +2299,7 @@ function H.hideHUD()
     H.trackPressedViews({})
     wipe(rangeTiles)
     for _,v in ipairs(views) do v.root:Hide() end
+    syncHUDOpacity()
 end
 -- Snapped decks share a baseline for the chosen artwork and title style.
 local function hudHeadroom(device)
@@ -2313,6 +2336,7 @@ function H.layoutHUD()
         end
     end
     for i=used+1,#views do H.releaseEditView(views[i]); views[i].root:Hide() end
+    syncHUDOpacity()
     -- A bar added while unlocked needs its drag surface before positioning.
     H.updateArrangeButtons()
     H.positionBars(nil,centers)

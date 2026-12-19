@@ -1,6 +1,13 @@
 # ChocolateBars request checklist
 
-Updated December 17, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 18, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Global HUD opacity · December 18, 2026
+
+- [x] Draw the bars together before applying the global fade so the game shows through the finished HUD without revealing decorative keys under the wrapper. Preserve the individual bar settings, sliding inactive key fade and gold Arrange handles.
+- [x] Apply global opacity from the first frame of login and reload, including the closed wrapper, peel and mouse box reveal. Keep global slider changes immediate during playback. Individual bar opacity and layer indicators still resume after the reveal. Updated both opacity tooltips in all 11 languages.
+- [x] Checked four snapped, left-wrapped Peanut Butter Cups bars offline. All 59 Lua suites, syntax checks, both exported client templates and the private package passed. This change is local.
+- [ ] Reload WoW Forever at 50% global opacity and check for a steady fade from the first frame of the wrapper and mouse box animations. Compare the title strip, wrapper joins and spell icons with 100%, then hold Shift and check the moving highlight.
 
 ## Sliding layer cues · December 17, 2026
 
@@ -377,7 +384,7 @@ Updated December 17, 2026. Checked items describe work present in the developmen
 - [x] **Apply the wrapper feedback to all 24 flavors.** The full keyboard and both halves fit the lettering and figures inside the tear. Wide snapped rows spread the landscape, illustration and wordmark across the paper. The scenery fades into the flavor’s wrapper while the foreground stays crisp.
 - [x] **Match the closed cover to its side wrappers in every flavor.** The moving paper now takes its color from the actual left and right sleeves on that keyboard. Snapping bars keeps the paper and Peppermint stripes at their native scale beneath the single wide illustration.
 - [x] **Use one cover across a matching snapped row.** Two matching half keyboards can share the full illustration. Wider matching rows use its panoramic composition. A missing end cuff changes the tear without shrinking or raising the last printed label.
-- [x] **Keep every visible bar fully opaque until the last HUD peel ends.** This includes inactive layers, detached and unwrapped bars, titles, stamps and keys. On completion or interruption, the current modifier and saved bar opacities take effect. Changing only an inactive flavor in the settings preview leaves the HUD at its normal opacity.
+- [x] **Pause individual bar opacity and layer effects until the last HUD peel ends.** As of December 18, 2026, the global opacity setting applies throughout. This includes inactive layers, detached and unwrapped bars, titles, stamps and keys. On completion or interruption, the current modifier and saved bar opacities take effect. Changing only an inactive flavor in the settings preview leaves the HUD at its normal opacity.
 - [x] **Hold, peel and sound.** Keep the original peel speed, give the closed label an extra second on screen, and play a softer paper rip. Animate on a visible login or reload, flavor changes, out-of-combat modifier flavor switches, and wrapper changes. Animate the settings preview too. General has independent animation and sound switches, a tear volume default of 25%, and a separate break/join slider.
 - [x] **Build and check the result.** All 24 flavors have full, compact and panoramic print assets. Local previews show each flavor on a full keyboard, both halves and a four-bar row. The offline suite checked 72 covers and 1,296 paper poses. Packaging verified 882 files. Forever and Retail both resolve the modified modules and art through their installed addon links.
 - [x] **See the newest build in game.** On December 11 the author confirmed that the updated artwork and animation had been validated in game and looked great. The installer and automated suite also verified the same build for both client installations.

@@ -426,9 +426,11 @@ local function beginResize(first,grip)
 end
 
 local function newArrangeFrame(first)
-    local f=CreateFrame("Frame",nil,first.root,"BackdropTemplate")
+    -- Keep the gold handles and size readout outside the HUD's final fade.
+    local f=CreateFrame("Frame",nil,UIParent,"BackdropTemplate")
+    f:SetFrameStrata("MEDIUM")
     f:SetFrameLevel(first.root:GetFrameLevel()+20)
-    if f.SetIgnoreParentAlpha then f:SetIgnoreParentAlpha(true) end
+    first.root:HookScript("OnHide",function() f:Hide() end)
     f:EnableMouse(false)
     local white="Interface\\Buttons\\WHITE8X8"
     f:SetBackdrop({edgeFile=white,edgeSize=3})
@@ -499,7 +501,6 @@ function edit.refreshArrangeFrames()
             f.corners:SetShown(H.canArrangeBars())
             local left,top,right,bottom=groupBounds(v,true)
             local scale=v.barScale
-            f:SetScale(1/scale)
             -- Inset the border at the screen edge so all four corners stay reachable.
             local x,y=math.max(0,left-arrangeGap),math.min(UIParent:GetHeight(),top+arrangeGap)
             local rootLeft=v.barX-v.root:GetWidth()*scale/2

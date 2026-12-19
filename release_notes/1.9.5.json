@@ -1,0 +1,145 @@
+{
+  "enUS": {
+    "version": "1.9.5",
+    "welcome": "Let a little more Azeroth show through.",
+    "sections": [
+      {
+        "title": "Global HUD opacity",
+        "items": [
+          "Lowering **Global HUD opacity** now fades the whole bar together. Decorative keys stay hidden beneath the wrapper, even where bars snap together.",
+          "Your saved opacity applies from the first frame, including while wrappers peel and mouse boxes open. Layer indicators appear once the animation finishes."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.9.5",
+    "welcome": "Jetzt siehst du mehr von Azeroth durch deine Leisten.",
+    "sections": [
+      {
+        "title": "HUD-Deckkraft",
+        "items": [
+          "Wenn du die **HUD-Deckkraft** verringerst, wird die ganze Leiste gleichmäßig durchsichtig. Die Ziertasten bleiben unter der Verpackung verborgen, auch an den Übergängen zwischen verbundenen Leisten.",
+          "Deine Einstellung gilt schon beim Einloggen, während sich die Verpackungen und Mausschachteln öffnen. Die Ebenenanzeige erscheint nach dem Auspacken."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.9.5",
+    "welcome": "Laissez transparaître un peu plus d’Azeroth.",
+    "sections": [
+      {
+        "title": "Opacité globale de l’ATH",
+        "items": [
+          "Quand vous réduisez l’**Opacité globale de l’ATH**, toute la barre devient translucide de façon uniforme. Les touches décoratives restent cachées sous l’emballage, même à la jonction de deux barres.",
+          "L’opacité choisie s’applique dès la première image, y compris pendant le déballage des tablettes et l’ouverture des boîtes de souris. Les indicateurs de couche apparaissent à la fin de l’animation."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.9.5",
+    "welcome": "Deja que se vea un poco más de Azeroth.",
+    "sections": [
+      {
+        "title": "Opacidad global del HUD",
+        "items": [
+          "Al reducir la **Opacidad global del HUD**, toda la barra se vuelve más transparente por igual. Las teclas decorativas quedan ocultas bajo el envoltorio, incluso en las uniones entre barras.",
+          "La opacidad que elegiste se aplica desde el primer instante, mientras se desenvuelven las tabletas y se abren las cajas de los ratones. Los indicadores de capa aparecen al terminar la animación."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.9.5",
+    "welcome": "Disfruta un poco más del paisaje de Azeroth.",
+    "sections": [
+      {
+        "title": "Opacidad global del HUD",
+        "items": [
+          "Al bajar la **Opacidad global del HUD**, toda la barra se vuelve más transparente de manera uniforme. Las teclas decorativas ya no se ven a través de la envoltura, ni siquiera donde se unen las barras.",
+          "La opacidad que guardaste se aplica desde el inicio, incluso mientras se quitan las envolturas y se abren las cajas de los mouse. Los indicadores de capa aparecen al terminar la animación."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.9.5",
+    "welcome": "Deixe um pouco mais de Azeroth à vista.",
+    "sections": [
+      {
+        "title": "Opacidade global do HUD",
+        "items": [
+          "Ao reduzir a **Opacidade global do HUD**, a barra inteira fica mais transparente por igual. As teclas decorativas continuam escondidas sob a embalagem, até na junção entre as barras.",
+          "A opacidade que você escolheu já vale desde o primeiro instante, inclusive enquanto as embalagens e as caixas dos mouses se abrem. Os indicadores de camada aparecem no fim da animação."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.9.5",
+    "welcome": "Теперь за панелями видно больше Азерота.",
+    "sections": [
+      {
+        "title": "Общая непрозрачность",
+        "items": [
+          "Теперь параметр **Общая непрозрачность** равномерно меняет прозрачность всей панели. Декоративные клавиши больше не просвечивают сквозь обёртку даже на стыках панелей.",
+          "Выбранная непрозрачность действует с первого кадра, в том числе во время распаковки шоколадок и открытия коробок с мышами. Индикаторы слоёв появляются в конце анимации."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.9.5",
+    "welcome": "Lascia intravedere un po’ più di Azeroth.",
+    "sections": [
+      {
+        "title": "Opacità globale dell’HUD",
+        "items": [
+          "Quando riduci l’**Opacità globale dell’HUD**, l’intera barra diventa più trasparente in modo uniforme. I tasti decorativi restano nascosti sotto l’involucro, anche nei punti in cui le barre si uniscono.",
+          "L’opacità scelta si applica fin dal primo istante, anche mentre si scartano le tavolette e si aprono le scatole dei mouse. Gli indicatori di livello compaiono al termine dell’animazione."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.9.5",
+    "welcome": "액션 바 너머로 아제로스를 더 넓게 감상하세요.",
+    "sections": [
+      {
+        "title": "전체 HUD 불투명도",
+        "items": [
+          "**전체 HUD 불투명도**를 낮추면 바 전체가 고르게 투명해집니다. 바를 서로 붙인 부분에서도 포장지 아래의 장식용 키가 비쳐 보이지 않습니다.",
+          "저장한 불투명도는 첫 화면부터 적용됩니다. 포장지를 뜯거나 마우스 상자를 여는 동안에도 그대로 유지되며, 애니메이션이 끝나면 레이어 표시가 나타납니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.9.5",
+    "welcome": "透过动作条，多看一眼艾泽拉斯的风景。",
+    "sections": [
+      {
+        "title": "HUD 整体不透明度",
+        "items": [
+          "调低 **HUD 整体不透明度** 时，动作条会整体变透明。包装纸下的装饰按键不会再透出来，动作条的拼接处也一样。",
+          "保存的不透明度从第一帧起就会生效，撕开包装纸和打开鼠标盒时也会保持不变。动画结束后才会显示层指示器。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.9.5",
+    "welcome": "透過快捷列，欣賞更多艾澤拉斯的風景。",
+    "sections": [
+      {
+        "title": "HUD 整體不透明度",
+        "items": [
+          "調低 **HUD 整體不透明度** 時，整個快捷列會一起變透明。即使在快捷列的接合處，包裝紙下的裝飾按鍵也不會再透出來。",
+          "儲存的不透明度從第一幀就會生效，撕開包裝紙和打開滑鼠盒時也會維持不變。動畫結束後才會顯示圖層指示器。"
+        ]
+      }
+    ]
+  }
+}

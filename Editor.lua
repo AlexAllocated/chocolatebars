@@ -798,7 +798,7 @@ local function buildGlobal()
         function(mode) H.db.titleBars=mode end,
         L("Choose when to show titles and buttons. Wrapped bars keep their paper. Arrange always shows titles."))
     E.hudOpacitySlider=slider(art,202,L("Global HUD opacity"),0,1,.01,function() return H.db.hudOpacity end,H.setHUDOpacity,
-        L("Adjust all bars on this account. At 50%, a bar set to 80% appears at 40%. At 0%, clicks and keybindings still work. Bars briefly return to full opacity as they unwrap."))
+        L("Adjust all bars on this account. At 50%, a bar set to 80% appears at 40%. At 0%, clicks and keybindings still work. Global opacity applies from the first frame, even during unwrapping."))
     E.inactiveCues={}
     local cueY=51
     for _,id in ipairs(H.inactiveCueOrder) do
@@ -1290,7 +1290,7 @@ local function buildWidgets()
         L("Scale the bar, its icons, key labels and cooldowns in the active Edit Mode profile. Snapped bars resize together.")),
         slider(E.viewSliders,49,L("Bar opacity"),.3,1,.05,function() local w=selectedWidget(); return w.opacity end,
         function(v) local w=selectedWidget(); w.opacity=v; H.applyAppearance() end,
-        L("Adjust this bar on every layer. Global HUD opacity also applies. Inactive keys can fade further. Unwrapping briefly restores full opacity."))}
+        L("Adjust this bar on every layer. Global HUD opacity also applies. Inactive keys can fade further. This setting takes effect after unwrapping."))}
     E.widgetMove=ui.button(layout,14,280,218,30,L("Move in Edit Mode"),function() local w=selectedWidget(); H.openEditMode(w) end,"primary",
         L("Open the current Edit Mode profile and select this bar. Drag to move it or snap it to another bar. Size and position are saved with the profile."))
     ui.button(layout,238,280,218,30,L("Reset bar positions"),function() H.resetEditPositions(); saved(true) end,nil,
