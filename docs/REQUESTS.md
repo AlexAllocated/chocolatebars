@@ -6,6 +6,7 @@ Updated December 19, 2026. Checked items describe work present in the developmen
 
 - [x] Deepen Milk Chocolate and soften the orange tones across the molded keyboards, Tartarus and thumb bars, and all eight mouse layouts. Keep the glossy edges, red wrapper, gold foil and lettering.
 - [x] Compare the old and new bars with Caramel Chocolate and Dark Chocolate in offline renders. Check the brightness of the actual key faces in the keyboard and mouse textures. All 59 Lua suites, 164 dispatch scenarios per client and 503 texture checks passed. The private build differs from 1.9.6 only in 15 Milk Chocolate textures.
+- [x] Published [ChocolateBars 1.9.7](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.9.7) for Retail and Forever. Verified that the release uses the preview artwork. All 59 Lua suites and 164 dispatch scenarios per client passed against the extracted ZIP. The GitHub asset digest and the full [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10453787) matched the tested package. Verified the text and links of all 11 localized Discord announcements.
 - [ ] Check the new shade in WoW with the wrapper on and off.
 
 ## Favorite flavors · December 18, 2026
