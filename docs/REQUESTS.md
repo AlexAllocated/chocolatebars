@@ -6,7 +6,8 @@ Updated December 18, 2026. Checked items describe work present in the developmen
 
 - [x] Draw the bars together before applying the global fade so the game shows through the finished HUD without revealing decorative keys under the wrapper. Preserve the individual bar settings, sliding inactive key fade and gold Arrange handles.
 - [x] Apply global opacity from the first frame of login and reload, including the closed wrapper, peel and mouse box reveal. Keep global slider changes immediate during playback. Individual bar opacity and layer indicators still resume after the reveal. Updated both opacity tooltips in all 11 languages.
-- [x] Checked four snapped, left-wrapped Peanut Butter Cups bars offline. All 59 Lua suites, syntax checks, both exported client templates and the private package passed. This change is local.
+- [x] Checked four snapped, left-wrapped Peanut Butter Cups bars, startup peels and mouse unboxing offline. All 59 Lua suites passed on the extracted release, plus 164 dispatch checks per client using the exported Retail and Forever templates.
+- [x] Published [ChocolateBars 1.9.5](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.9.5) for Retail and Forever. The GitHub asset digest and the full [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10426143) matched the tested ZIP. Verified all 11 localized Discord announcements.
 - [ ] Reload WoW Forever at 50% global opacity and check for a steady fade from the first frame of the wrapper and mouse box animations. Compare the title strip, wrapper joins and spell icons with 100%, then hold Shift and check the moving highlight.
 
 ## Sliding layer cues · December 17, 2026
