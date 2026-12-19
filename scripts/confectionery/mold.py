@@ -46,7 +46,7 @@ def mat(name,color,rough=.36,metal=0,texture=.0):
 # The silk uses the accent from each flavor's printed carton. The highlight
 # thread stays in the same hue as the silk even under the warm studio lights.
 recipes={
-'milk':((.112,.029,.012),(.161,.048,.019)),
+'milk':((.087,.023,.011),(.112,.033,.016)),
 'berry':((.073,.021,.013),(.121,.034,.02)),
 'mint':((.049,.018,.012),(.078,.028,.019)),
 'cream':((.73,.443,.217),(.91,.66,.355)),

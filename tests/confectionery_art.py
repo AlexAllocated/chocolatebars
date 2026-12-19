@@ -1,5 +1,6 @@
 """Verify actual runtime carton assets across every device and flavor."""
 from pathlib import Path
+from statistics import median
 import re
 import subprocess
 from PIL import Image
@@ -120,23 +121,43 @@ def inspect(name):
         checked.add(name)
 
 
+def check_milk_tone(mold, centers):
+    # Measure the key faces, excluding the foil, shell and bright bevels.
+    # The previous milk and caramel faces differed by only 9–11 luma levels.
+    values = []
+    for flavor in ("DarkChocolate", "Chocolate", "Caramel"):
+        with Image.open(media / f"{flavor}{mold}.blp") as im:
+            luma = im.convert("L")
+            values.append(median(luma.getpixel((round(x * im.width), round(y * im.height)))
+                                 for x, y in centers))
+    dark, milk, caramel = values
+    assert milk - dark >= 14 and caramel - milk >= 14, (mold, values)
+
+
 def check_bands():
     # Sample the actual molded buttons under the HUD's hit targets, including
     # the rings, which have no simple grid relationship to their numbers.
     layout = subprocess.check_output(
         ["lua5.1", "scripts/confectionery/mouse_layout.lua"], cwd=root, text=True
     )
-    seen = set()
+    centers = {}
     for line in layout.splitlines():
         plate, number, x, y, _, _, band = line.split()
-        seen.add(plate)
+        u, v = (float(x) + 4.6) / 9.6, (2.4 - float(y)) / 4.8
+        centers.setdefault(plate, []).append((u, v))
         with Image.open(media / f"NeapolitanMouse{plate}.blp") as im:
-            col = round((float(x) + 4.6) * im.width / 9.6)
-            row = round((2.4 - float(y)) * im.height / 4.8)
+            col = round(u * im.width)
+            row = round(v * im.height)
             r, g, b, a = im.getpixel((col, row))
             actual = "Cocoa" if g < 120 else "Strawberry" if b >= g - 5 else "Vanilla"
             assert a > 220 and actual == band, (plate, number, actual, band)
-    assert seen == set(plates)
+    assert set(centers) == set(plates)
+    for plate, points in centers.items():
+        check_milk_tone("Mouse" + plate, points)
+    check_milk_tone("TabletAnsi", [
+        ((.6825 + offset + column) / 11.89, (1.42 + row) / 5.605)
+        for row, offset in enumerate((0, .5, .75, 1.25)) for column in range(1, 9)
+    ])
 
     # Each row should retain its flavor on the outer bevel and in the groove.
     with Image.open(media / "NeapolitanTabletAnsi.blp") as im:

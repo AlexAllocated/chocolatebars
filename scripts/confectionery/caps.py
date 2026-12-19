@@ -29,13 +29,13 @@ def loft(name,contours,materials):
     for face_ in o.data.polygons[-2:]:face_.use_smooth=False
     return o
 # Dark channels, soft beveled sides and a shallow raised lip around each top.
-sole=mat('Darkened chocolate edge',(.067,.015,.005),.40,0,.16)
-groove=mat('Poured grooves',(.092,.021,.007),.385,0,.20)
-wall=mat('Milk chocolate slope',(.138,.037,.014),.32,0,.24)
-lid=mat('Cocoa butter sheen',(.179,.054,.019),.328,0,.25)
-facet=mat('Cast face',(.133,.0385,.016),.37,0,.22)
-line=mat('Stamped edge',(.111,.028,.008),.36,0,.20)
-truffle=mat('Praline',(.114,.024,.006),.293,0,.19)
+sole=mat('Darkened chocolate edge',(.039,.010,.005),.40,0,.16)
+groove=mat('Poured grooves',(.054,.015,.007),.385,0,.20)
+wall=mat('Milk chocolate slope',(.083,.023,.011),.32,0,.24)
+lid=mat('Cocoa butter sheen',(.115,.037,.018),.328,0,.25)
+facet=mat('Cast face',(.080,.024,.012),.37,0,.22)
+line=mat('Stamped edge',(.065,.018,.008),.36,0,.20)
+truffle=mat('Praline',(.071,.017,.006),.293,0,.19)
 brass=mat('Burnished edge',(.72,.328,.060),.295,.82,.15)
 edgeLight=mat('Foil edge',(.95,.626,.187),.234,.78,.08)
 if recipe!="Chocolate":

@@ -1606,4 +1606,94 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.9.7"] = {
+["enUS"] = {
+["version"] = "1.9.7",
+["welcome"] = "A little more cocoa in every key.",
+["sections"] = {{
+["title"] = "Milk Chocolate",
+["items"] = {"The keys now have a deeper brown with the same glossy edges. That makes **Milk Chocolate** easier to tell apart from **Caramel Chocolate**, even with the wrapper off."},
+}},
+},
+["deDE"] = {
+["version"] = "1.9.7",
+["welcome"] = "Ein bisschen mehr Kakao für jede Taste.",
+["sections"] = {{
+["title"] = "Vollmilchschokolade",
+["items"] = {"Die Tasten haben jetzt einen kräftigeren Braunton. Die glänzenden Kanten bleiben erhalten. So kannst du **Vollmilchschokolade** und **Karamellschokolade** auch ohne Verpackung leichter auseinanderhalten."},
+}},
+},
+["frFR"] = {
+["version"] = "1.9.7",
+["welcome"] = "Un peu plus de cacao dans chaque touche.",
+["sections"] = {{
+["title"] = "Chocolat au lait",
+["items"] = {"Les touches sont d’un brun plus soutenu et gardent leurs bords brillants. Même sans emballage, on distingue plus facilement le **Chocolat au lait** du **Chocolat au caramel**."},
+}},
+},
+["esES"] = {
+["version"] = "1.9.7",
+["welcome"] = "Un poco más de cacao en cada tecla.",
+["sections"] = {{
+["title"] = "Chocolate con leche",
+["items"] = {"Las teclas tienen ahora un tono marrón más intenso y conservan el brillo de los bordes. Así es más fácil distinguir el **Chocolate con leche** del **Chocolate con caramelo**, incluso sin envoltorio."},
+}},
+},
+["esMX"] = {
+["version"] = "1.9.7",
+["welcome"] = "Un poco más de cacao en cada tecla.",
+["sections"] = {{
+["title"] = "Chocolate con leche",
+["items"] = {"Las teclas ahora tienen un tono café más oscuro y conservan el brillo en los bordes. Así puedes distinguir el **Chocolate con leche** del **Chocolate con caramelo** con más facilidad, incluso sin la envoltura."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.9.7",
+["welcome"] = "Um pouco mais de cacau em cada tecla.",
+["sections"] = {{
+["title"] = "Chocolate ao leite",
+["items"] = {"As teclas ganharam um tom de marrom mais escuro e mantiveram o brilho nas bordas. Agora fica mais fácil distinguir o **Chocolate ao leite** do **Chocolate com caramelo**, mesmo sem a embalagem."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.9.7",
+["welcome"] = "Чуть больше какао в каждой клавише.",
+["sections"] = {{
+["title"] = "Молочный шоколад",
+["items"] = {"Клавиши стали чуть темнее, а по краям по-прежнему блестят. Теперь вкусы «**Молочный шоколад**» и «**Шоколад с карамелью**» легче различить даже без обёртки."},
+}},
+},
+["itIT"] = {
+["version"] = "1.9.7",
+["welcome"] = "Un pizzico di cacao in più su ogni tasto.",
+["sections"] = {{
+["title"] = "Cioccolato al latte",
+["items"] = {"I tasti ora hanno un marrone più intenso e mantengono i bordi lucidi. È più facile distinguere il **Cioccolato al latte** dal **Cioccolato al caramello** anche senza incarto."},
+}},
+},
+["koKR"] = {
+["version"] = "1.9.7",
+["welcome"] = "키마다 카카오를 조금 더 넣었어요.",
+["sections"] = {{
+["title"] = "밀크 초콜릿",
+["items"] = {"키의 갈색은 한층 진해지고 가장자리의 광택은 그대로예요. 이제 포장지를 벗겨도 **밀크 초콜릿**과 **캐러멜 초콜릿**을 더 쉽게 구별할 수 있어요."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.9.7",
+["welcome"] = "每颗按键都多加了一点可可。",
+["sections"] = {{
+["title"] = "牛奶巧克力",
+["items"] = {"按键的棕色更深了，边缘依旧光亮。现在即使拆掉包装，也更容易分清**牛奶巧克力**和**焦糖巧克力**。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.9.7",
+["welcome"] = "每顆按鍵都多加了一點可可。",
+["sections"] = {{
+["title"] = "牛奶巧克力",
+["items"] = {"按鍵的棕色更深了，邊緣也保留了原有的光澤。現在就算拆掉包裝，也更容易分辨**牛奶巧克力**和**焦糖巧克力**。"},
+}},
+},
+},
 }

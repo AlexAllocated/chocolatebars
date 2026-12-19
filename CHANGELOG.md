@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The keys now have a deeper brown with the same glossy edges. That makes **Milk Chocolate** easier to tell apart from **Caramel Chocolate**, even with the wrapper off.
+
 ## 1.9.6
 
 - Click the heart beside a flavor in Settings or the candy menu on your bar. The menu stays open so you can pick several. All your characters share the list.

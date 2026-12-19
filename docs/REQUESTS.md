@@ -1,6 +1,12 @@
 # ChocolateBars request checklist
 
-Updated December 18, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 19, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Milk Chocolate · December 19, 2026
+
+- [x] Deepen Milk Chocolate and soften the orange tones across the molded keyboards, Tartarus and thumb bars, and all eight mouse layouts. Keep the glossy edges, red wrapper, gold foil and lettering.
+- [x] Compare the old and new bars with Caramel Chocolate and Dark Chocolate in offline renders. Check the brightness of the actual key faces in the keyboard and mouse textures. All 59 Lua suites, 164 dispatch scenarios per client and 503 texture checks passed. The private build differs from 1.9.6 only in 15 Milk Chocolate textures.
+- [ ] Check the new shade in WoW with the wrapper on and off.
 
 ## Favorite flavors · December 18, 2026
 
