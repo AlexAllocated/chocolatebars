@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.9.5", entries={
+        "Lowering **Global HUD opacity** now fades the whole bar together. Decorative keys stay hidden beneath the wrapper, even where bars snap together.",
+        "Your saved opacity applies from the first frame, including while wrappers peel and mouse boxes open. Layer indicators appear once the animation finishes.",
+    }},
     {version="1.9.4", entries={
         "**Matte finish** and **Opacity fade** now slide with the active layer. Use either effect on its own or pair them with the outline and glow.",
         "**Opacity fade** now dims only the keys. The title, wrapper, foil and chocolate base stay at their usual opacity. Adjust **Inactive key opacity** under **Global** in **Layer activity**.",
