@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.9.6", entries={
+        "Click the heart beside a flavor in Settings or the candy menu on your bar. The menu stays open so you can pick several. All your characters share the list.",
+        "**Random on load** is now **Random flavor**. Mark at least one favorite to see **Random favorite** right below it. Choose it to pick from your favorites whenever you log in or reload the UI.",
+    }},
     {version="1.9.5", entries={
         "Lowering **Global HUD opacity** now fades the whole bar together. Decorative keys stay hidden beneath the wrapper, even where bars snap together.",
         "Your saved opacity applies from the first frame, including while wrappers peel and mouse boxes open. Layer indicators appear once the animation finishes.",

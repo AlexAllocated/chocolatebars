@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.6
 
 - Click the heart beside a flavor in Settings or the candy menu on your bar. The menu stays open so you can pick several. All your characters share the list.
 - **Random on load** is now **Random flavor**. Mark at least one favorite to see **Random favorite** right below it. Choose it to pick from your favorites whenever you log in or reload the UI.
