@@ -1737,7 +1737,7 @@ local function titleButton(root,level,icon)
 end
 
 local function sharedFlavorSelected(choice)
-    return H.db.theme==choice.id
+    return H.sharedFlavor()==choice.id
 end
 local function chooseSharedFlavor(choice)
     H.selectTheme(choice.id)
@@ -1748,17 +1748,43 @@ local function flavorTooltip(tooltip,description)
     GameTooltip_SetTitle(tooltip,choice.name)
     GameTooltip_AddNormalLine(tooltip,choice.description)
 end
-local function openFlavorMenu(button)
-    flavorOwner=button
-    flavorMenu=MenuUtil.CreateContextMenu(button,function(_,menu)
-        menu:SetGridMode(MenuConstants.VerticalGridDirection,2)
-        menu:CreateTitle(L("Shared flavor"))
-        for _,choice in ipairs(ui.flavorChoices) do
-            local icon=choice.artwork and H.brandStamp(choice.artwork) or "FlavorCandy"
-            local label="|T"..media..icon..":18:18|t "..choice.name
-            menu:CreateRadio(label,sharedFlavorSelected,chooseSharedFlavor,choice):SetTooltip(flavorTooltip)
+local openFlavorMenu
+local function attachFavorite(row,description,menu)
+    local choice=description:GetData()
+    local heart=MenuTemplates.AttachBasicButton(row,24,22)
+    heart:SetPoint("RIGHT")
+    local update=ui.flavorHeart(heart,heart:AttachFontString())
+    MenuTemplates.SetUtilityButtonTooltipText(heart,update(choice))
+    MenuTemplates.SetUtilityButtonClickHandler(heart,function()
+        local count=#ui.flavorChoices
+        H.toggleFlavorFavorite(choice.id)
+        if count==#ui.flavorChoices then
+            menu:ReinitializeAll()
+        else
+            -- The first or last heart adds or removes a radio row.
+            openFlavorMenu(flavorOwner)
         end
     end)
+    return row.leftTexture1:GetWidth()+row.fontString:GetWidth()+34,22
+end
+local function buildFlavorMenu(_,menu)
+    menu:SetGridMode(MenuConstants.VerticalGridDirection,2)
+    menu:CreateTitle(L("Shared flavor"))
+    for _,choice in ipairs(ui.flavorChoices) do
+        local icon=choice.artwork and H.brandStamp(choice.artwork) or "FlavorCandy"
+        local label="|T"..media..icon..":18:18|t "..choice.name
+        local entry=menu:CreateRadio(label,sharedFlavorSelected,chooseSharedFlavor,choice)
+        entry:SetTooltip(flavorTooltip)
+        if ui.themes[choice.id] then entry:AddInitializer(attachFavorite) end
+    end
+end
+openFlavorMenu=function(button)
+    -- Anchor to the candy so rebuilding the list keeps it in place.
+    flavorOwner=button
+    local description=MenuUtil.CreateRootMenuDescription(MenuVariants.GetDefaultContextMenuMixin())
+    Menu.PopulateDescription(buildFlavorMenu,button,description)
+    local anchor=AnchorUtil.CreateAnchor("TOPRIGHT",button,"BOTTOMRIGHT",0,-2)
+    flavorMenu=Menu.GetManager():OpenMenu(button,description,anchor)
 end
 
 -- Fade the finished HUD once. Individual texture alpha would expose the
@@ -1825,7 +1851,7 @@ local function makeView()
     local candy=titleButton(group,toolLevel,"FlavorCandy")
     v.arrange,v.settingsButton,v.flavorButton=arrange,gear,candy
     ui.help(candy,L("Choose shared flavor"),function()
-        return H.F("The shared flavor is {1}. Change it for every bar and layer that inherits it, or pick Random on load.",ui.flavorName(H.db.theme))
+        return H.F("The shared flavor is {1}. Choose a flavor for all bars that inherit it. Click a heart to save a favorite.",ui.flavorName(H.sharedFlavor()))
     end)
     candy:SetScript("OnClick",openFlavorMenu)
     local function onlySettingsButton()

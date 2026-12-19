@@ -78,12 +78,12 @@ for i,palette in ipairs(ui.themeOrder) do
     local previousWrapper=H.db.barArtwork
     activeSnapshot=H.live; binding=env.overrides.F.target; env.combat=true
     click(flavor)
-    local index=i+1 -- Random on load precedes the fixed flavors.
+    local index=i+1 -- Random flavor precedes the fixed flavors.
     local row=E.menuRows[index]
     assert(row.caption:GetText()==palette.name)
     local rows=math.ceil((#flavors+1)/2)
-    assert(row.point[2]==(index<=rows and 4 or 256) and row.point[3]==-4-((index-1)%rows)*27)
-    assert(E.menuBox:GetHeight()==rows*27+8 and E.menuBox:GetWidth()==504)
+    assert(row.point[2]==(index<=rows and 4 or 284) and row.point[3]==-4-((index-1)%rows)*27)
+    assert(E.menuBox:GetHeight()==rows*27+8 and E.menuBox:GetWidth()==560)
     sameColor(row.swatches.chocolateColor.color,palette.chocolateColor)
     sameColor(row.swatches.wrapperColor.color,palette.wrapperColor)
     sameColor(row.swatches.accent.color,palette.accent)

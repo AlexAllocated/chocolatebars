@@ -2,6 +2,14 @@
 
 Updated December 18, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Favorite flavors · December 18, 2026
+
+- [x] Toggle a heart beside each flavor in Settings and the HUD candy menu. Keep the menu open and share the favorites list across characters and devices. Localize the labels and tooltips in all 11 languages.
+- [x] Rename Random on load to Random flavor. Show Random favorite directly below it while the list has favorites. Give each option its own shared pick per login or reload. Keep the displayed flavor if the last heart is removed.
+- [x] Offline checks passed for syntax, 59 Lua suites, all 10 translated catalogs and 164 dispatch scenarios per client. Verified the changed Lua files and heart font in the private ZIP and ran five focused suites against the extracted addon.
+- [ ] In WoW, check both menus after `/reload`, toggle several hearts, select Random favorite on a layer, and check that removing the last heart keeps its appearance.
+- [ ] Publish in a future release.
+
 ## Global HUD opacity · December 18, 2026
 
 - [x] Draw the bars together before applying the global fade so the game shows through the finished HUD without revealing decorative keys under the wrapper. Preserve the individual bar settings, sliding inactive key fade and gold Arrange handles.

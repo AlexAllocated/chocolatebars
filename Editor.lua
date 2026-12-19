@@ -99,21 +99,45 @@ local function selectTab(tab)
     closePopup(); E.page=tab=="devices" and "device" or nil; E.tab=tab; E.confirm=nil; E.transfer=nil; say(""); refresh()
 end
 
-local function themeSwatches(button,palette)
+local function themeSwatches(button,palette,inset)
     if palette and not button.swatches then
         button.swatches={}
         for i,role in ipairs({"chocolateColor","wrapperColor","accent"}) do
             local chip=button:CreateTexture(nil,"ARTWORK")
             chip:SetSize(11,12)
-            chip:SetPoint("RIGHT",-9-(3-i)*13,0)
+            chip.offset=-9-(3-i)*13
             button.swatches[role]=chip
         end
     end
     if not button.swatches then return end
     for role,chip in pairs(button.swatches) do
         chip:SetShown(palette~=nil)
-        if palette then chip:SetColorTexture(unpack(palette[role])) end
+        if palette then
+            chip:SetPoint("RIGHT",chip.offset-inset,0)
+            chip:SetColorTexture(unpack(palette[role]))
+        end
     end
+end
+
+local function favoriteControl(row,item)
+    local heart=row.heart
+    if not item.favorite then
+        if heart then heart:Hide() end
+        return 0
+    end
+    if not heart then
+        heart=CreateFrame("Button",nil,row)
+        row.heart=heart
+        heart:SetSize(26,26)
+        heart:SetPoint("RIGHT",-2,0)
+        heart.glyph=heart:CreateFontString(nil,"OVERLAY")
+        heart.update=ui.flavorHeart(heart,heart.glyph)
+    end
+    local tip=heart.update(item.palette)
+    heart:SetScript("OnClick",item.favorite)
+    ui.help(heart,tip,L("Favorites are shared across all characters and devices."))
+    heart:Show()
+    return 28
 end
 
 local function menu(button,items,columns,overrideHeading)
@@ -140,7 +164,7 @@ local function menu(button,items,columns,overrideHeading)
     -- coordinates before fitting multi-column and bottom-edge menus.
     local ratio=button:GetEffectiveScale()/host:GetEffectiveScale()
     local buttonWidth=button:GetWidth()*ratio
-    local width=button.field=="theme" and 252 or overrideHeading and math.max(218,buttonWidth) or 218
+    local width=button.field=="theme" and 280 or overrideHeading and math.max(218,buttonWidth) or 218
     local total=width*columns
     box:SetSize(total,h)
     local left,origin=button:GetLeft(),host:GetLeft()
@@ -202,9 +226,10 @@ local function menu(button,items,columns,overrideHeading)
             b.check:SetSize(13,13); b.check:SetPoint("LEFT",7,0)
         end
         if b.check then b.check:SetShown(checked and item[3] or false) end
+        local heartWidth=favoriteControl(b,item)
         local inset=checked and 25 or 6
         b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",inset,0)
-        b.caption:SetPoint("BOTTOMRIGHT",item.palette and -52 or -6,item.detail and 16 or 0)
+        b.caption:SetPoint("BOTTOMRIGHT",item.palette and -52-heartWidth or -6,item.detail and 16 or 0)
         b.caption:SetJustifyH("LEFT")
         b:Label(item[1])
         if item.detail then
@@ -214,7 +239,7 @@ local function menu(button,items,columns,overrideHeading)
             ui.fitLine(b.detail,12)
         end
         if b.detail then b.detail:SetShown(item.detail~=nil) end
-        themeSwatches(b,item.palette)
+        themeSwatches(b,item.palette,heartWidth)
     end
     for i=#items+1,#E.menuRows do E.menuRows[i]:Hide() end
     E.popup:Show(); ui.refreshHelp()
@@ -922,6 +947,12 @@ local function styleMenu(button)
         for _,choice in ipairs(ui.flavorChoices) do
             local palette=info.value==choice.id and ui.flavorPalette(info.value) or ui.themes[choice.id]
             add(choice.name,choice.id,info.pinned and info.value==choice.id,choice.description,palette)
+            if ui.themes[choice.id] then
+                rows[#rows].favorite=function()
+                    H.toggleFlavorFavorite(choice.id)
+                    styleMenu(button)
+                end
+            end
         end
     end
     menu(button,rows,#rows>10 and 2 or 1,info.heading)

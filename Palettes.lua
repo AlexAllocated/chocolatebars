@@ -189,23 +189,65 @@ end
 local defaultPalette = ui.themes.chocolate
 ui.palette = defaultPalette
 
-local randomChoice={id="random",name=L("Random on load"),description=L("Choose a different flavor when you log in or reload the UI. All bars and layers set to Random share that flavor until the next load.")}
+local randomChoice={id="random",name=L("Random flavor"),description=L("Pick from all flavors at login or reload. All bars and layers set to Random flavor share that pick.")}
+local favoriteChoice={id="randomFavorite",name=L("Random favorite"),description=L("Pick from your favorites at login or reload. All bars and layers set to Random favorite share that pick.")}
+local favorites={}
+local sessionFlavor,sessionFavorite
 ui.flavorChoices={randomChoice}
 for _,p in ipairs(ui.themeOrder) do ui.flavorChoices[#ui.flavorChoices+1]=p end
 
-function ui.isFlavorChoice(id)
-    return id==randomChoice.id or ui.themes[id]~=nil
+local function updateFavorites(saved)
+    wipe(favorites)
+    for _,p in ipairs(ui.themeOrder) do
+        if saved[p.id] then favorites[#favorites+1]=p end
+    end
+    if #favorites>0 and ui.flavorChoices[2]~=favoriteChoice then
+        table.insert(ui.flavorChoices,2,favoriteChoice)
+    elseif #favorites==0 and ui.flavorChoices[2]==favoriteChoice then
+        table.remove(ui.flavorChoices,2)
+    end
 end
 
-local sessionFlavor
+function H.loadFlavorFavorites(account)
+    local saved=type(account.favoriteFlavors)=="table" and account.favoriteFlavors or {}
+    for id,value in pairs(saved) do
+        if not ui.themes[id] or value~=true then saved[id]=nil end
+    end
+    account.favoriteFlavors=saved
+    updateFavorites(saved)
+    if #favorites==0 or account.favoriteOnLoad~=true then account.favoriteOnLoad=nil end
+    sessionFlavor,sessionFavorite=nil,nil
+end
+
+function ui.isFlavorChoice(id)
+    return id==randomChoice.id or (id==favoriteChoice.id and #favorites>0) or ui.themes[id]~=nil
+end
+
+-- Prefer a different flavor when possible. A previous draw outside this
+-- pool (for example, a removed favorite) must not exclude the last entry.
+local function draw(pool,previous)
+    local count=#pool
+    if count==1 then return pool[1] end
+    for i,p in ipairs(pool) do
+        if p==previous then
+            local index=math.random(count-1)
+            return pool[index<i and index or index+1]
+        end
+    end
+    return pool[math.random(count)]
+end
+
 function ui.flavorPalette(id)
+    if id==favoriteChoice.id and #favorites>0 then
+        if not sessionFavorite then
+            sessionFavorite=draw(favorites,ui.themes[H.db.lastRandomFavorite] or ui.palette)
+            H.db.lastRandomFavorite=sessionFavorite.id
+        end
+        return sessionFavorite
+    end
     if id~=randomChoice.id then return ui.themes[id] end
     if not sessionFlavor then
-        local previous=ui.themes[H.db.lastRandomFlavor] or ui.palette
-        local count=#ui.themeOrder
-        -- Draw uniformly from the remaining flavors without rerolling or seeding WoW's RNG.
-        sessionFlavor=ui.themeOrder[math.random(count>1 and count-1 or count)]
-        if sessionFlavor==previous then sessionFlavor=ui.themeOrder[count] end
+        sessionFlavor=draw(ui.themeOrder,ui.themes[H.db.lastRandomFlavor] or ui.palette)
         H.db.lastRandomFlavor=sessionFlavor.id
     end
     return sessionFlavor
@@ -213,8 +255,13 @@ end
 
 function ui.flavorName(id)
     local palette=ui.flavorPalette(id) or ui.palette
-    if id==randomChoice.id then return randomChoice.name.." ("..palette.name..")" end
+    local choice=id==randomChoice.id and randomChoice or id==favoriteChoice.id and favoriteChoice
+    if choice then return choice.name.." ("..palette.name..")" end
     return palette.name
+end
+
+function H.sharedFlavor()
+    return H.db.favoriteOnLoad and favoriteChoice.id or H.db.theme
 end
 
 -- Settings use the global palette. Each HUD root and the Controls diagram
@@ -373,11 +420,34 @@ local function refreshThemes()
     if changed and H.refreshKeyFonts then H.refreshKeyFonts() end
 end
 
-function H.selectTheme(id,newSession)
-    if newSession then sessionFlavor=nil end
-    H.db.theme=ui.isFlavorChoice(id) and id or defaultPalette.id
-    ui.palette=ui.flavorPalette(H.db.theme)
+function H.selectTheme(id)
+    if not ui.isFlavorChoice(id) then id=defaultPalette.id end
+    ui.palette=ui.flavorPalette(id)
+    -- QuestTogether reads the global theme directly. Give it the actual
+    -- flavor while retaining the favorite picker mode across reloads.
+    H.db.favoriteOnLoad=id==favoriteChoice.id or nil
+    H.db.theme=H.db.favoriteOnLoad and ui.palette.id or id
     refreshThemes()
+end
+
+function H.toggleFlavorFavorite(id)
+    if not ui.themes[id] then return end
+    H.resetArrangeTimeout()
+    local saved=H.db.favoriteFlavors
+    saved[id]=not saved[id] or nil
+    updateFavorites(saved)
+    if #favorites==0 then
+        -- Preserve the look of every explicit choice, including hidden layers.
+        H.pinFavoriteFlavors(favoriteChoice.id,id)
+        H.db.favoriteOnLoad=nil
+        sessionFavorite=nil
+        H.refreshEditor("style")
+    elseif sessionFavorite and not saved[sessionFavorite.id] then
+        sessionFavorite=nil
+        H.selectTheme(H.sharedFlavor())
+        H.refreshEditor("style")
+    end
+    return saved[id]==true
 end
 
 function H.setFlavor(bar,layer,value,id)

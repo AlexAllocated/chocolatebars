@@ -67,6 +67,13 @@ local function exercise(locale)
         assert(next(H.strings) and H.L("Keyboard layout")~="Keyboard layout")
     end
     assert(H.F("Bar {1}","42"):find("42",1,true))
+    local choices=H.ui.flavorChoices
+    assert(choices[1].name==H.L("Random flavor") and choices[2].id=="chocolate")
+    H.toggleFlavorFavorite("mint")
+    assert(choices[2].name==H.L("Random favorite") and choices[3].id=="chocolate")
+    assert(H.ui.flavorPalette("randomFavorite")==H.ui.themes.mint)
+    H.toggleFlavorFavorite("mint")
+    assert(choices[2].id=="chocolate")
     choose(E.keyboardLayout,"AZERTY")
     local french=H.layouts.ansi
     assert(french.byID.A.row==2 and french.byID.Q.row==3 and french.byID.W.row==4)

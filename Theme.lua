@@ -111,6 +111,34 @@ function ui.help(frame,title,body)
     frame.helpTitle,frame.helpText=title,body
     return frame
 end
+-- Both pickers use the bundled font so the two heart shapes are available
+-- in every client language, including in Blizzard's pooled menu rows.
+local heartFont
+function ui.flavorHeart(button,glyph)
+    if not heartFont then
+        heartFont=CreateFont("ChocolateBarsFavoriteHeart")
+        heartFont:SetFont(ui.media.."Fonts\\DejaVuSans-Bold.ttf",18,"")
+    end
+    local marked
+    glyph:SetFontObject(heartFont)
+    glyph:SetAllPoints(button)
+    glyph:SetJustifyH("CENTER")
+    glyph:SetJustifyV("MIDDLE")
+    local function paint(hover)
+        if marked then glyph:SetTextColor(1,hover and .63 or .34,hover and .70 or .46)
+        elseif hover then glyph:SetTextColor(1,.71,.75)
+        else glyph:SetTextColor(1,.89,.74,.82) end
+    end
+    button:SetScript("OnEnter",function() paint(true) end)
+    button:SetScript("OnLeave",function() paint(false) end)
+    return function(palette)
+        marked=H.db.favoriteFlavors[palette.id]
+        glyph:SetText(marked and "♥" or "♡")
+        paint(false)
+        return marked and H.F("Remove {1} from favorites",palette.name) or H.F("Add {1} to favorites",palette.name)
+    end
+end
+
 -- Hovering a setting's label or percentage shows the same help as its control.
 function ui.helpLabel(label,control)
     label:SetMouseMotionEnabled(true)

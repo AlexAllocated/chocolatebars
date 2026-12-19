@@ -85,7 +85,7 @@ ChocolateBars hides Blizzard action bars 1–8 by default. Under **Global → Ac
 
 ## Pick your flavor
 
-Milk Chocolate with a left wrapper is the starting flavor. Click the **candy beside the gear** to try a different one, or choose **Random on load** for a surprise. Watch the [25-flavor tour](https://media.forgecdn.net/attachments/2420/615/flavor-tour-gif.gif) or open the chart below to compare them side by side.
+Milk Chocolate with a left wrapper is the starting flavor. Click the **candy beside the gear** to try another flavor. Choose **Random flavor** for a surprise at login or reload, or click the hearts beside the ones you love to unlock **Random favorite**. Watch the [25-flavor tour](https://media.forgecdn.net/attachments/2420/615/flavor-tour-gif.gif) or open the chart below to compare them side by side.
 
 [![All 25 flavors on the same left-hand keyboard with a left wrapper](https://media.forgecdn.net/attachments/2420/506/flavors-jpg.jpg)](https://media.forgecdn.net/attachments/2420/506/flavors-jpg.jpg)
 

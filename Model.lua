@@ -116,6 +116,7 @@ function H.openDB(account, character)
     -- Finger and thumb assignments keep their physical IDs when upgrading a preview.
     -- Previous custom inputs no longer participate in binding discovery.
     wipe(account.inputs.tartarus)
+    H.loadFlavorFavorites(account)
     local layerThemes=tableAt(account,"layerThemes")
     for layer,id in pairs(layerThemes) do
         if not H.layers[layer] or not H.ui.isFlavorChoice(id) then layerThemes[layer]=nil end
@@ -158,7 +159,7 @@ function H.openDB(account, character)
     H.db, H.char = account, character
     H.initDevices(account)
     H.scopedAssignments,H.scopeKey=nil,nil
-    H.selectTheme(account.theme,true)
+    H.selectTheme(H.sharedFlavor())
     return account,character
 end
 function H.hasChocolateArtwork(mode)
@@ -258,7 +259,22 @@ local function styleValue(bar,layer,id,field,layers,default)
     return default,"defaults"
 end
 function H.flavorValue(bar,layer,id)
-    return styleValue(bar,layer,id,"theme","flavors",H.db.theme)
+    return styleValue(bar,layer,id,"theme","flavors",H.sharedFlavor())
+end
+function H.pinFavoriteFlavors(choice,id)
+    local function pin(owner)
+        if owner.theme==choice then owner.theme=id end
+        for layer,value in pairs(owner.flavors or {}) do
+            if value==choice then owner.flavors[layer]=id end
+        end
+    end
+    for device,g in pairs(H.db.views) do
+        if H.layouts[device] then
+            pin(g)
+            for _,bar in ipairs(g.widgets) do pin(bar) end
+            if g.thumb then pin(g.thumb) end
+        end
+    end
 end
 function H.artworkValue(bar,layer,id)
     local mode=H.db.barArtwork

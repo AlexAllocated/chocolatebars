@@ -1516,4 +1516,94 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.9.6"] = {
+["enUS"] = {
+["version"] = "1.9.6",
+["welcome"] = "Which flavors get a heart?",
+["sections"] = {{
+["title"] = "Favorite flavors",
+["items"] = {"Click the heart beside a flavor in Settings or the candy menu on your bar. The menu stays open so you can pick several. All your characters share the list.", "**Random on load** is now **Random flavor**. Mark at least one favorite to see **Random favorite** right below it. Choose it to pick from your favorites whenever you log in or reload the UI."},
+}},
+},
+["deDE"] = {
+["version"] = "1.9.6",
+["welcome"] = "Welche Sorten bekommen ein Herz?",
+["sections"] = {{
+["title"] = "Lieblingssorten",
+["items"] = {"Klicke in den Einstellungen oder im Bonbonmenü deiner Leiste auf das Herz neben einer Sorte. Das Menü bleibt offen, damit du gleich mehrere Sorten markieren kannst. Deine Favoriten gelten für alle Charaktere.", "Die Zufallsauswahl heißt jetzt **Zufällige Sorte**. Sobald du eine Sorte markierst, erscheint darunter **Zufälliger Favorit**. Damit wird bei jedem Einloggen oder Neuladen der Benutzeroberfläche eine deiner Lieblingssorten ausgewählt."},
+}},
+},
+["frFR"] = {
+["version"] = "1.9.6",
+["welcome"] = "Quels parfums vous font craquer ?",
+["sections"] = {{
+["title"] = "Parfums favoris",
+["items"] = {"Dans les paramètres ou le menu du bonbon sur votre barre, cliquez sur le cœur à côté d’un parfum. Le menu reste ouvert pour vous laisser en choisir plusieurs. Tous vos personnages partagent la même liste.", "Le choix au hasard s’appelle désormais **Parfum aléatoire**. Dès que vous ajoutez un favori, **Favori aléatoire** apparaît juste en dessous. Cette option pioche dans vos favoris à chaque connexion ou rechargement de l’interface."},
+}},
+},
+["esES"] = {
+["version"] = "1.9.6",
+["welcome"] = "¿Qué sabores te han robado el corazón?",
+["sections"] = {{
+["title"] = "Sabores favoritos",
+["items"] = {"Haz clic en el corazón junto a un sabor en los ajustes o en el menú del caramelo de la barra. El menú sigue abierto para que puedas marcar varios. Todos tus personajes comparten la lista.", "La opción para elegir al azar ahora se llama **Sabor aleatorio**. Al marcar tu primer favorito, verás **Favorito aleatorio** justo debajo. Elige esta opción para que se escoja uno de tus favoritos cada vez que inicies sesión o recargues la interfaz."},
+}},
+},
+["esMX"] = {
+["version"] = "1.9.6",
+["welcome"] = "¿Cuáles son tus sabores favoritos?",
+["sections"] = {{
+["title"] = "Sabores favoritos",
+["items"] = {"Haz clic en el corazón junto a cada sabor que te guste en la configuración o en el menú del dulce de tu barra. El menú se queda abierto para que marques varios. La lista se comparte entre todos tus personajes.", "La opción para elegir al azar ahora se llama **Sabor aleatorio**. En cuanto marques un sabor, verás **Favorito aleatorio** justo debajo. Con esta opción, cada vez que inicies sesión o recargues la interfaz te tocará uno de tus favoritos."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.9.6",
+["welcome"] = "Que sabores ganharam seu coração?",
+["sections"] = {{
+["title"] = "Sabores favoritos",
+["items"] = {"Nas configurações ou no menu da bala na barra, clique no coração ao lado de um sabor. O menu continua aberto para você marcar vários de uma vez. Todos os seus personagens compartilham a mesma lista.", "A opção de sorteio agora se chama **Sabor aleatório**. Assim que você marcar um favorito, **Favorito aleatório** vai aparecer logo abaixo. Escolha essa opção para sortear um dos seus favoritos sempre que entrar no jogo ou recarregar a interface."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.9.6",
+["welcome"] = "Какие вкусы вам по душе?",
+["sections"] = {{
+["title"] = "Любимые вкусы",
+["items"] = {"Нажмите на сердечко рядом со вкусом в настройках или в меню конфеты на панели. Меню останется открытым, так что можно отметить сразу несколько вкусов. Список общий для всех ваших персонажей.", "Теперь пункт случайного выбора называется **Случайный вкус**. Отметьте хотя бы один вкус, и под ним появится пункт **Случайный из избранного**. Выберите его, чтобы при каждом входе в игру или перезагрузке интерфейса получать один из любимых вкусов."},
+}},
+},
+["itIT"] = {
+["version"] = "1.9.6",
+["welcome"] = "Quali gusti ti hanno rubato il cuore?",
+["sections"] = {{
+["title"] = "Gusti preferiti",
+["items"] = {"Nelle impostazioni o nel menu della caramella sulla barra, clicca sul cuore accanto a un gusto. Il menu resta aperto per permetterti di selezionarne altri. Tutti i tuoi personaggi condividono lo stesso elenco.", "La scelta casuale ora si chiama **Gusto casuale**. Appena aggiungi un gusto ai preferiti, subito sotto compare **Preferito casuale**. Scegli questa opzione per sorteggiare uno dei tuoi gusti preferiti a ogni accesso o ricaricamento dell’interfaccia."},
+}},
+},
+["koKR"] = {
+["version"] = "1.9.6",
+["welcome"] = "어떤 맛에 하트를 주실 건가요?",
+["sections"] = {{
+["title"] = "즐겨찾는 맛",
+["items"] = {"설정이나 행동 단축바의 사탕 메뉴에서 좋아하는 맛 옆의 하트를 눌러 보세요. 메뉴가 닫히지 않아 여러 맛을 한 번에 고를 수 있어요. 즐겨찾기 목록은 모든 캐릭터가 공유합니다.", "무작위로 맛을 고르는 옵션의 이름이 **무작위 맛**으로 바뀌었습니다. 하트를 하나라도 누르면 바로 아래에 **즐겨찾는 맛 중 무작위**가 나타납니다. 이 옵션을 선택하면 로그인하거나 UI를 다시 불러올 때마다 즐겨찾는 맛 중 하나가 무작위로 선택됩니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.9.6",
+["welcome"] = "你最喜欢哪几种口味？",
+["sections"] = {{
+["title"] = "收藏口味",
+["items"] = {"在设置中或动作条的糖果菜单里，点击口味旁的爱心即可收藏。菜单会保持打开，方便你一次收藏多种口味。所有角色共用同一份收藏列表。", "随机选择口味的选项现已改名为**随机口味**。收藏至少一种口味后，下方就会出现**随机收藏口味**。选中它，每次登录或重载界面时都会从收藏中随机挑选一种口味。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.9.6",
+["welcome"] = "哪些口味讓你心動？",
+["sections"] = {{
+["title"] = "收藏口味",
+["items"] = {"在設定或快捷列的糖果選單中，點選口味旁的愛心就能收藏。選單會保持開啟，方便你一次收藏多種口味。所有角色共用同一份收藏清單。", "隨機挑選口味的選項已更名為**隨機口味**。只要收藏一種口味，下方就會出現**隨機挑選收藏口味**。選用後，每次登入或重新載入介面時，都會從收藏清單中隨機挑選一種口味。"},
+}},
+},
+},
 }

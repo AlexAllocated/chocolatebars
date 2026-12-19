@@ -58,8 +58,11 @@ assert(base.peeling==p and p.stock.headerPaper:IsVisible() and not base.peelRegi
 assert(base.root:GetHeight()==height)
 click(shift.settingsButton); assert(E.tab=="bars")
 local openMenu={}
-Menu={GetManager=function() return {GetOpenMenu=function() return openMenu end} end}
-MenuUtil={CreateContextMenu=function() return openMenu end}
+Menu={GetManager=function() return {GetOpenMenu=function() return openMenu end,OpenMenu=function() return openMenu end} end,
+    PopulateDescription=function() end}
+MenuUtil={CreateRootMenuDescription=function() return {} end}
+MenuVariants={GetDefaultContextMenuMixin=function() end}
+AnchorUtil={CreateAnchor=function() end}
 click(shift.flavorButton)
 base.hoverArea.mouseOver=false; tick()
 assert(shift.flavorButton:IsVisible(), "keep the menu owner visible while choosing a flavor")

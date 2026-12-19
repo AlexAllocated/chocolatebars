@@ -91,7 +91,11 @@ Hover a key to read its current status. [See the icons on a snapped keyboard.](g
 
 The **Flavor** dropdown shows the effective flavor and where it comes from. Choose **Inherit from** to follow future changes there. Choosing a named flavor keeps it on that bar or layer, even when its parent changes.
 
-Click the candy beside the settings gear to switch the shared flavor on the spot. Choose **Random on load** for a different flavor each time you log in or use `/reload`. Bars and layers set to Random share the same pick for that session. A bar pinned to Espresso, for example, stays Espresso when you change the shared flavor.
+Click the candy beside the settings gear to change the shared flavor. Click the heart beside a flavor here or in Settings to add or remove it from your favorites. The picker stays open so you can choose several. All your characters and devices share the list.
+
+**Random flavor** picks from all 25 flavors. Save at least one favorite and **Random favorite** appears right below it. Each option makes its own pick at login or `/reload`. Bars and layers using the same option share that pick. A bar pinned to Espresso stays Espresso.
+
+Remove the current pick from your favorites and ChocolateBars picks another favorite. Remove the last heart and anything set to **Random favorite** keeps that flavor as a fixed choice.
 
 Choose **Global → Appearance → Bar artwork** to change all bars that inherit the global style. **Left wrapped** is the default for every device. Choose **Right wrapped** to move the paper to the right, or **Both ends wrapped** to keep it on both sides. On a snapped row, the selected paper stays on the outside ends. **Unwrapped** keeps the chocolate and themed keys. **Keycaps only** leaves individual molded pieces on a transparent bar. **Outlined slots** traces the same flavor shape around spells and empty slots. Every slot keeps its keybinding label. **Actions only** shows mapped icons on a transparent bar. Empty slots reappear while you arrange or place an ability.
 
