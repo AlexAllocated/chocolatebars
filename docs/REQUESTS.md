@@ -8,7 +8,7 @@ Updated December 18, 2026. Checked items describe work present in the developmen
 - [x] Rename Random on load to Random flavor. Show Random favorite directly below it while the list has favorites. Give each option its own shared pick per login or reload. Keep the displayed flavor if the last heart is removed.
 - [x] Offline checks passed for syntax, 59 Lua suites, all 10 translated catalogs and 164 dispatch scenarios per client. Verified the changed Lua files and heart font in the private ZIP and ran five focused suites against the extracted addon.
 - [ ] In WoW, check both menus after `/reload`, toggle several hearts, select Random favorite on a layer, and check that removing the last heart keeps its appearance.
-- [ ] Publish in a future release.
+- [x] Published [ChocolateBars 1.9.6](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.9.6) for Retail and Forever. All 59 Lua suites and 164 dispatch scenarios per client passed against the extracted release. The GitHub asset digest and full [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10431114) matched the tested ZIP. Verified the text and links of all 11 localized Discord announcements.
 
 ## Global HUD opacity · December 18, 2026
 
