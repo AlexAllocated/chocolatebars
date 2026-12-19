@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.9.7
 
 - The keys now have a deeper brown with the same glossy edges. That makes **Milk Chocolate** easier to tell apart from **Caramel Chocolate**, even with the wrapper off.
 
