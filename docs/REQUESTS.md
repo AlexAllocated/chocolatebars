@@ -4,6 +4,7 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 
 ## Continuous glow beneath the keys · December 20, 2026
 
+- [x] Compared the uniform glow against the brighter rim and restored the brighter rim in the linked addon. The uniform experiment stays outside the package.
 - [x] Keep one 3.6-second pulse through modifier changes, reversals, jumps and unwraps. The glow follows the same brightness curve on every frame and the outline stays steady.
 - [x] Light the whole active casting beneath raised keys, including the tray and recesses on mouse plates. Center the static foil stroke in the glow, remove both black edges and keep the key shadows fixed while the light moves.
 - [x] Tested the pulse at the midpoint and minimum, during combat simulation and after a peel. Checked 64 cue combinations, mixed-flavor slides, all eight mouse plates in both directions, 25 cast faces, 59 Lua suites and 164 dispatch scenarios per client. Verified the private ZIP against the HUD, atlas and 84 masks.
