@@ -2,6 +2,12 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Bottom-row clearance · December 20, 2026
+
+- [x] Run the outline and glow along the start of the front wall on full, left and right keyboards. The inner stroke and reflected light clear the bottom bevels. Keep the original grid for flat styles.
+- [x] Compared the Mint render before and after. Verified snapped and separate perimeters, all 59 Lua suites, secure dispatch for both clients and private packaging.
+- [ ] Check the bottom row in game. Local and unpublished.
+
 ## Ability artwork on molded keys · December 20, 2026
 
 - [x] Fit the spell icon, binding glyph and cooldowns to the inner bevel of each of the 25 raised key shapes. Preserve the separate pressed and loose caps. Mirror asymmetric stencils on reversed mouse plates while keeping the icon upright.

@@ -1208,6 +1208,9 @@ local function perimeterBands(v)
             local gutter=(1-first.w)/2
             band(first.x-gutter,last.x+last.w+gutter,first.y-gutter,last.y+last.h+gutter)
         end
+        -- Follow the face of the casting past the bottom row's bevels.
+        -- The flat styles have no projected edge below their hit boxes.
+        if H.hasChocolateArtwork(v.artworkMode) then bands[count]=H.keyboardWallTop end
     else
         band(0,layout.width,0,layout.height)
     end
@@ -1370,7 +1373,8 @@ local function placeBarGlow(v)
         local w,h=math.abs(x2-x1),math.abs(y2-y1)
         halo(x,y,nx~=0 and spread or w,ny~=0 and spread or h,nx,ny)
         if palette then
-            local rim=ny<0 and .15 or .105
+            -- The keyboard's lower bevels leave only a narrow lip for reflected light.
+            local rim=ny<0 and .15 or (ny>0 and v.layout.rows) and .05 or .105
             rims=rims+1
             piece(glowTexture(frame,frame.rims,rims,"BarGlow"),x,y,nx~=0 and rim or w,ny~=0 and rim or h,-nx,-ny,ny<0 and .93 or .72)
         end

@@ -472,6 +472,19 @@ local function checkPerimeter(v)
                 local gutter=(1-first.w)/2
                 left,right=first.x-gutter,last.x+last.w+gutter
                 top,bottom=first.y-gutter,last.y+last.h+gutter
+                if i==#edges-1 and H.hasChocolateArtwork(v.artworkMode) then
+                    bottom=H.keyboardWallTop
+                    -- The camera in bars.py projects a full-height cap down
+                    -- by .331 * .385 pitches. Even the inner stroke must clear it.
+                    local foot=(last.y+last.h+.331*.385)*v.units
+                    local line=glow and v.barGlow.rims or v.barOutline.strokes
+                    local inner=0
+                    for _,piece in ipairs(line) do
+                        local t=glow and piece or piece.shadow
+                        if t:IsShown() and t:GetWidth()>v.units then inner=math.max(inner,-t.point[5]) end
+                    end
+                    assert(inner>=foot and inner<bottom*v.units,"Indicator clipped the bottom row")
+                end
             end
             if i==1 and v.artworkMode=="unwrapped" then
                 top=H.moldTop(v.layout,H.ui.paletteFor(v.deck))

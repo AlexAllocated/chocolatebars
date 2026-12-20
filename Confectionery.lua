@@ -23,6 +23,9 @@ end
 -- The orthographic Blender projection fixes the tops of the buttons to the
 -- secure grid. Draw the *whole* temper, including the visible wall below it.
 -- The texture has a transparent margin for light spill and the cast edge.
+-- The bottom row projects below its hit boxes. This is where the caps
+-- clear the continuous front wall, in deck units for all three keyboards.
+H.keyboardWallTop=4.32
 -- Zero-based texture rows where the exposed top bevel first becomes solid.
 -- The cracker and paperboard use shallower molds than the chocolate bars.
 local keyboardTop={default=88,Smores=86,PeanutCups=85}
@@ -143,7 +146,7 @@ local function project(v,p)
             slice(x0,0,x0+tw,floor)
         else
             local bleed=.55/(u*math.max(.1,root:GetEffectiveScale()))
-            local wall=(v.wallBefore or 0)+(v.wallAfter or 0)>0 and 4.32
+            local wall=(v.wallBefore or 0)+(v.wallAfter or 0)>0 and H.keyboardWallTop
             local endOfBlend
             if not right then
                 -- Keep the full casting from just inside the shortest row to
