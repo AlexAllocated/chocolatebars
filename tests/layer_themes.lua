@@ -67,7 +67,8 @@ local function checkView(v,id,name,wrapped)
             or "Compact\\"..(p.artwork=="PeanutCups" and p.artwork or prefix)..name.."Down.blp"
     end
     assert(b.pressedCap.tex==ui.media..pressed)
-    assert(b.iconShape==(b.depressed and H.actionFaces[p.artwork.."Down"] or H.actionFaces[p.artwork]))
+    assert(b.iconShape==(b.baked and not b.depressed and H.castFaces[p.artwork]
+            or b.depressed and H.actionFaces[p.artwork.."Down"] or H.actionFaces[p.artwork]))
     assert(b.currentSpellBorder.tex==ui.media..p.artwork.."KeyRims" and b.currentSpellBorder.allPoints==b)
     color(b.currentSpellBorder.tint,p.queueInk); color(b.keyRims[2].tint,p.procInk)
     color(b.assisted.tint,p.procInk); color(b.lowMark.tint,p.resourceInk); color(b.lockoutMark.tint,p.warningInk)

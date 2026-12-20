@@ -142,7 +142,8 @@ for i,palette in ipairs(ui.themeOrder) do
     -- Held keys can change flavor during combat. Check both states and the
     -- layers that would otherwise paint an opaque square over the bevel.
     for _,key in ipairs({held,tile(views[2],"F"),E.previewKeys[1]}) do
-        local shape=key.depressed and H.actionFaces[palette.artwork.."Down"] or H.actionFaces[palette.artwork]
+        local shape=key.baked and not key.depressed and H.castFaces[palette.artwork]
+            or key.depressed and H.actionFaces[palette.artwork.."Down"] or H.actionFaces[palette.artwork]
         local path=ui.media..shape.texture
         assert(key.iconShape==shape and key.icon:GetWidth()==key.keyExtent*shape.span)
         assert(key.icon.point[4]==shape.x*key.keyExtent and key.icon.point[5]==shape.y*key.keyExtent)

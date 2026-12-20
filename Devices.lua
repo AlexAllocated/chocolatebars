@@ -25,7 +25,7 @@ local function device(plate,mirror,minimal,extras)
         if kind=="2" then row=n end
         x=4.8+(x-.2)*(mirror and -1 or 1)-w/2
         y=2.4-y-h/2
-        local k={id="M"..n,label=tostring(n),x=x,y=y,w=w,h=h,mouse=true,row=row}
+        local k={id="M"..n,label=tostring(n),x=x,y=y,w=w,h=h,mouse=true,row=row,mirror=mirror}
         d.keys[#d.keys+1]=k
         d.byID[k.id]=k
         x0,y0=math.min(x0,x-.18),math.min(y0,y-.18)

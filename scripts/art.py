@@ -1,6 +1,7 @@
 """Bake the actual runtime artwork. BLENDER may point at a portable Linux executable."""
 import json
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -84,6 +85,65 @@ def binding_print_box(alpha,ink):
                 return side/size,.5-(top+side/2)/size
     raise ValueError("Key face has no clear binding area")
 
+def cast_face_metrics(flat):
+    """Fit existing spell stencils to the actual faces used by the 3D molds."""
+    source = root / "scripts" / "confectionery"
+    with tempfile.TemporaryDirectory(prefix="chocolatebars-stamps-") as folder:
+        output = Path(folder) / "stamps.json"
+        subprocess.run([os.environ.get("BLENDER", "blender"), "-b", "--factory-startup",
+                        "--python-exit-code", "1", "-P", str(source / "stamp.py"), "--",
+                        str(output), "milk", "1", "1"], cwd=source, check=True)
+        forms = json.loads(output.read_text())
+
+    # Mirrored side plates reverse the imprint, never the spell itself.
+    # WoW's cooldown swipes also use the texture path, so bake just the
+    # asymmetric stencils that cannot reuse their regular mask.
+    textures = dict(re.findall(r'(\w+)=\{texture="(\w+)"', flat))
+    mirrors = {}
+    lines = [
+        "-- The cast keys have different bevels from the flat press and loose caps.",
+        "local function cast(die,span,x,y,asymmetric)",
+        "    local stencil=H.actionFaces[die]",
+        "    local function face(texture,dx)",
+        "        return {texture=texture,span=span,x=dx,y=y,glyphScale=stencil.glyphScale,glyphY=stencil.glyphY}",
+        "    end",
+        "    local shape=face(stencil.texture,x)",
+        '    if asymmetric then shape.reverse=face(stencil.texture.."Mirror",-x) end',
+        "    return shape",
+        "end",
+        "H.castFaces={",
+    ]
+    for flavor, points in forms.items():
+        xs, ys = zip(*points)
+        span = max(max(xs)-min(xs), max(ys)-min(ys))
+        x = round((min(xs)+max(xs)-1)/2, 5) or 0
+        y = round((1-min(ys)-max(ys))/2, 5) or 0
+        # Both use cup_outline with the same exponent at the stamp. The
+        # older mint keycap has a square, diagonally offset top instead.
+        die = "PeanutButter" if flavor == "MintChocolate" else flavor
+        texture = textures[die]
+        with Image.open(root / "Media" / (texture + ".tga")) as mask:
+            mirror = mask.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+            delta = ImageChops.difference(mask.getchannel("A"), mirror.getchannel("A"))
+        # Ignore subpixel rounding on the two symmetric heart lobes.
+        area = sum(i*n for i, n in enumerate(delta.histogram())) / 255
+        if area > 4 or x:
+            mirrors[texture + "Mirror.tga"] = mirror
+        flag = ",true" if texture + "Mirror.tga" in mirrors else ""
+        lines.append(f'    {flavor}=cast("{die}",{span:.5f},{x:g},{y:g}{flag}),')
+    return "\n".join(lines + ["}", ""]), forms, mirrors
+
+
+def bake_cast_faces(flat=None):
+    path = root / "ActionFaces.lua"
+    if flat is None:
+        flat = path.read_text().split("-- The cast keys")[0]
+    cast, _, mirrors = cast_face_metrics(flat)
+    for filename, mask in mirrors.items():
+        mask.save(root / "Media" / filename)
+    path.write_text(flat + cast)
+
+
 def bake_action_faces():
     with tempfile.TemporaryDirectory(prefix="chocolatebars-faces-") as folder:
         subprocess.run([os.environ.get("BLENDER","blender"),"-b","--python-exit-code","1",
@@ -128,7 +188,7 @@ def bake_action_faces():
         glyph_scale,glyph_y=binding_print_box(alpha,ink)
         metrics.append(f'    {flavor}={{texture="{name}", span={span:.5f}, x={x:g}, y={y:g}, '
                        f'glyphScale={glyph_scale:.5f}, glyphY={glyph_y:.5f}}},')
-    (root/"ActionFaces.lua").write_text("\n".join(metrics+["}",""]))
+    bake_cast_faces("\n".join(metrics+["}",""]))
 
 def bake_devices(flavor,wrapped):
     prefix=flavor if wrapped else ("Unwrapped" if flavor=="Chocolate" else flavor+"Bare")

@@ -385,7 +385,7 @@ def flavored_cap(x,y,w,h,name,cut,scale,standard,band):
             (.129,.318,2),(.135,.312,3),(.144,.308,3),(.153,.314,4),(.17,.317,4)]
     if recipe in ('Caramel','DarkChocolate','Neapolitan'): strata=[(d,z,i if i!=5 else 1) for d,z,i in strata]
     if recipe=="Brownie":strata=[(d,z,5 if .077<d<.109 else 1 if i==5 else i) for d,z,i in strata]
-    loft("Confection "+name,[(ring_path(d),z*scale,i) for d,z,i in strata],materials)
+    mold=loft("Confection "+name,[(ring_path(d),z*scale,i) for d,z,i in strata],materials)
     # Garnishes stay in the outer gutter, out of the icon and numeral fields.
     if not cut and recipe in ("BirthdayCake","CookiesCream","PeppermintBark","Pretzel","Macadamia","Coconut"):
         import random
@@ -400,4 +400,5 @@ def flavored_cap(x,y,w,h,name,cut,scale,standard,band):
             chip=(chips[i%4] if recipe=="BirthdayCake" else chips[0] if recipe=="PeppermintBark" else
                   filling if recipe=="CookiesCream" else wall if recipe=="Macadamia" else vanilla)
             ball("Garnish",pt(x+w*t,y+h*s,.318*scale),(r,r*.54,.007),chip,a)
+    return mold
 

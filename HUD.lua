@@ -166,6 +166,20 @@ local function clipCap(texture,mask,path)
     return mask
 end
 
+-- Raised caps use the current casting. The loose keys, extra mouse
+-- buttons and pressed sprites still use their own flat artwork.
+local function actionFace(b,flavor)
+    if b.depressed then return H.actionFaces[flavor.."Down"] or H.actionFaces[flavor] end
+    if not b.baked or b.looseCaps then return H.actionFaces[flavor] end
+    -- The angled keypad keys have a broad, straight-sided stamp. The
+    -- thumb stick's eight wedges and central press have a fixed mold.
+    if b.key.cut or b.key.fixedThumb and (b.key.id:match("^PAD") or b.key.id=="K31") then
+        return H.castFaces.Chocolate
+    end
+    local shape=H.castFaces[flavor]
+    return b.key.mirror and shape.reverse or shape
+end
+
 local function fitActionFace(b)
     if not b.keyExtent then return end
     local palette=ui.paletteFor(b)
@@ -199,7 +213,7 @@ local function fitActionFace(b)
         b.discovery:SetTexCoord(.125,.25,v,v+.5)
         b.rimFlavor,b.rimPressed=mold,b.depressed
     end
-    local shape=b.depressed and H.actionFaces[flavor.."Down"] or H.actionFaces[flavor]
+    local shape=actionFace(b,flavor)
     local mask=outlined and mold.."SlotMask"..(b.depressed and "Down" or "")..ext or shape.texture
     local width=outlined and b.slotWidth or shape.span*b.keyExtent
     local height=outlined and b.slotHeight or width

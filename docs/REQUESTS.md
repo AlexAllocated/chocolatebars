@@ -2,6 +2,12 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Ability artwork on molded keys · December 20, 2026
+
+- [x] Fit the spell icon, binding glyph and cooldowns to the inner bevel of each of the 25 raised key shapes. Preserve the separate pressed and loose caps. Mirror asymmetric stencils on reversed mouse plates while keeping the icon upright.
+- [x] Measured all 25 shapes in Blender and checked the runtime masks against their contours. Verified the keyboard and mouse anchor selections, 59 Lua suites, 164 dispatch scenarios per client and a private ZIP.
+- [ ] Confirm the fit on Mint and a mirrored mouse in game. Local and unpublished.
+
 ## Titles during opening animations · December 20, 2026
 
 - [x] Keep titles and controls visible while the paper opens and during the breakaway. Apply the latest hover, hidden or Arrange preference when the animation finishes or is interrupted. Include the settings preview, snapped thumb bar and mouse carton. Keep the secure deck and keys in place.

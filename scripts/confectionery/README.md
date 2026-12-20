@@ -25,6 +25,8 @@ python3 scripts/confectionery/cast.py
 node scripts/confectionery/print.cjs
 python3 scripts/confectionery/press.py
 python3 scripts/confectionery/tablets.py
+PYTHONPATH=scripts python3 -c 'from art import bake_cast_faces; bake_cast_faces()'
+python3 tests/cast_faces.py
 python3 scripts/confectionery/foil.py
 python3 scripts/confectionery/jackets.py
 python3 scripts/runtime_art.py
@@ -55,3 +57,8 @@ S'mores, Cookies & Cream, Mint Chocolate and Peanut Butter Cups also use `-intac
 
 Rebuild the carton sound independently with `python3 scripts/unbox_sound.py`. It produces the master and gain variants without touching the recorded tear or the snap.
 
+
+
+### Key face measurements
+
+After changing a key mold, run the two cast face commands above with BLENDER set to the absolute path of the Blender executable. They read the geometry without rendering a new tablet. The raised key measurements and reversed mouse stencils come from the inner bevel. The loose keys and pressed poses keep the separate flat measurements in ActionFaces.lua.
