@@ -174,6 +174,23 @@ def check_bands():
                     assert g < 115 and r > g
 
 
+# The split print and the base share UVs. Each fold covers its outer
+# edge and leaves chocolate visible on the other side of the moving light.
+for name,width,cols,rows in (("JacketPaperMask",256,3,1),("SamplerPaperMask",128,2,2)):
+    inspect(name)
+    with Image.open(media/(name+".blp")) as image:
+        assert image.size == ((1024,512) if width==256 else (256,512))
+        for row in range(rows):
+            for col in range(cols):
+                alpha=image.getchannel("A").crop((col*width,row*256,(col+1)*width,(row+1)*256))
+                if col:
+                    alpha=alpha.transpose(Image.Transpose.ROTATE_180)
+                assert alpha.crop((0,0,2,256)).getextrema()==(255,255)
+                assert alpha.crop((width-2,0,width,256)).getextrema()[1]<64  # Antialiased foil lip.
+                top=sum(alpha.crop((0,22,width,23)).histogram()[128:])
+                foot=sum(alpha.crop((0,230,width,231)).histogram()[128:])
+                assert foot>top+width*.3, (name,row,col)
+
 check_bands()
 for flavor in recipes:
     inspect(flavor + "Box")

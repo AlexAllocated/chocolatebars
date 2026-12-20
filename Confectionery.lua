@@ -476,6 +476,13 @@ local function segment(v,t,id,x,y,w,h,x0,y0,x1,y1,matte)
         piece=skin(parent,layer,level)
         pool[n]=piece
     else piece:SetDrawLayer(layer,level) end
+    -- Keep the tear fixed to the full cuff when a matte edge splits it.
+    -- A pooled piece may belong to a different surface on the next frame.
+    if piece.cuffMask~=t.cuffMask then
+        if piece.cuffMask then piece:RemoveMaskTexture(piece.cuffMask) end
+        piece.cuffMask=t.cuffMask
+        if piece.cuffMask then piece:AddMaskTexture(piece.cuffMask) end
+    end
     if id=="carton" then
         backing(piece,ui.paletteFor(v.deck))
         piece.source=nil

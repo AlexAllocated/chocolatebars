@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- If you used the old manual layout, open **Devices**, select **Tartarus V2 Pro** and choose **Get V2 Pro profile**. Import it in Synapse 4. Your spells stay on the same numbered buttons. The bottom row now sends F6 through F9.
+- Synapse can skip four assignments without warning. In **Customize**, use Standard mode. Check the side buttons from top to bottom (28 = F10, 29 = F11, 30 = F12) and the stick press (31 = L). For each missing assignment, click the button, choose **Keyboard Function**, press the matching key and save. Check that the stick is set to **Rotated** with four-way arrow keys.
+- Click the cog or type **/chocolatebars** to open **Global**. The shortcut in Blizzard Settings closes that panel as it opens ChocolateBars. Press Escape to get back to the game.
+- Under **Layer activity**, each effect now has its controls alongside it. Adjust outline strength, glow intensity and pulse speed, or dim inactive keys to 10%. The glow runs under the keys and wrapper and keeps pulsing as you switch layers.
+- Ability icons fit the raised keys more closely. Hidden titles stay visible until the wrapper or box opens. Press a **S'mores** key to squeeze out the marshmallow.
+
 ## 1.9.7
 
 - The keys now have a deeper brown with the same glossy edges. That makes **Milk Chocolate** easier to tell apart from **Caramel Chocolate**, even with the wrapper off.

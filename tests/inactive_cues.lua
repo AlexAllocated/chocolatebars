@@ -111,7 +111,7 @@ local function check(v,active,peeling)
         end
     end
     assert(env.screenAlpha(v.root)==H.db.hudOpacity*(peeling and 1 or v.settings.opacity))
-    for _,name in ipairs({"shell","cutLeft","endRight","headerPaper","leftFlap","rightFlap"}) do
+    for _,name in ipairs({"shell","cutLeft","endRight","leftPaper","rightPaper","headerPaper","leftFlap","rightFlap"}) do
         assert(v[name].desaturation==(matte and H.db.matteIntensity or 0) and v[name]:GetAlpha()==1)
     end
     assert(v.header:GetAlpha()==1 and v.leftStamp:GetAlpha()==1 and v.rollBody:GetAlpha()==1)
@@ -537,6 +537,25 @@ print("Verified synchronized perimeter travel, wrapper transitions, modifier foc
 local function near(actual,expected) assert(math.abs(actual-expected)<.00001) end
 local function checkPerimeter(v)
     if v.foilStop.scripts.OnUpdate then advance(v,.2) end
+    -- Only paper may cover a passing light. The chocolate between each
+    -- jagged cut and the first playable key stays on the lower deck.
+    for i,face in ipairs({v.leftPaper,v.rightPaper}) do
+        local sampler=v.layout.family=="tartarus"
+        local source=i==2 and v.endRight or sampler and v.cutLeft or v.shell
+        local wrapped=(i==1 and v.wrappedLeft) or (i==2 and v.wrappedRight)
+        assert(face:IsShown()==(v.wrapped and not v.layout.mouse and wrapped or false))
+        if face:IsShown() then
+            assert(source:GetParent()==v.deck and face:GetParent()==v.paperPlane)
+            assert(face:GetTexture()==source:GetTexture() and face:GetNumMaskTextures()==1)
+            assert(face.mask.allPoints==face and face.mask.tex:match(sampler and "SamplerPaperMask%.blp$" or "JacketPaperMask%.blp$"))
+            local uv={source:GetTexCoord()}
+            for j,value in ipairs(uv) do
+                assert(({face:GetTexCoord()})[j]==value and ({face.mask:GetTexCoord()})[j]==value)
+            end
+            near(face.width,source.width); near(face.height,source.height)
+            near(face.point[4],source.point[4]); near(face.point[5],source.point[5])
+        end
+    end
     for _,glow in ipairs({false,true}) do
         local edges=screenEdges(v,glow)
         local frame=glow and v.barGlow or v.barOutline

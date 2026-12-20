@@ -2,6 +2,14 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## ChocolateBars 1.10.0 · December 20, 2026
+
+- [x] Prepare all pending changes since 1.9.7 and the eleven localized changelogs, including setup steps for existing Tartarus V2 Pro users.
+- [x] Draw both side tears over the glow and outline. Share the cuts with the jacket artwork so the exposed chocolate still lights up. Keep the masks in place while the matte effect slides.
+- [x] Check both edges in the offline HUD renderer and exercise hidden titles, attached and detached bars, all wrapper sides and moving matte masks in the Lua tests.
+- [ ] Confirm the side lighting on a physical V2 Pro layout in WoW.
+- [ ] Verify release publication, CurseForge submission and all eleven Discord announcements.
+
 ## Tartarus V2 Pro five-row profile · December 20, 2026
 
 - [x] Match the saved ChocolateBars keymap and actuation settings, including the final L assignment and Rotated orientation. The new finger rows are 1–6, QWERTY, ASDFGH, ZXCVB and F6–F9. Keep existing actions on the same numbered controls and leave V2 and Pro alone.

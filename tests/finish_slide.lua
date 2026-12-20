@@ -54,6 +54,26 @@ local function clean(v,amount)
     end
 end
 
+-- Move the matte cut through each outer sleeve, then reuse the pieces.
+-- The mask stays anchored to the whole sleeve, even on a partial segment.
+local function checkSleeve(v,face)
+    assert(face:IsShown())
+    local x=(face.point[4]+face.width*.5)/v.units
+    H.slideMatteArt(v,{face==v.leftPaper and "leftPaper" or "rightPaper"},{x-1,x,-2,10},0)
+    local pieces=0
+    for _,t in ipairs(v.paperPieces) do
+        if t:IsShown() and t.mask then
+            assert(t.mask==face.mask and t.mask.allPoints==face and t.tex==face.tex)
+            pieces=pieces+1
+        end
+    end
+    assert(pieces>=2)
+    H.slideMatteArt(v,{"headerPaper"},{x-1,x,-2,10},0)
+    for _,t in ipairs(v.paperPieces) do assert(not t:IsShown() or not t.mask) end
+    H.clearMatteArt(v)
+    face:SetAlpha(1)
+end
+
 -- Sample the actual composited hardware on both sides of the moving edge.
 -- Check that it travels through the baked art, not just the loose caps.
 local function sample(v,x,y,expected)
@@ -136,6 +156,10 @@ for _,id in ipairs({"left","right","ansi","tartarus","tartarusPro","tartarusV2Pr
     local n=#a.mattePieces
     advance(a,.2); hold(1); advance(b,.05)
     assert(#a.mattePieces==n)
+    if not a.layout.mouse then
+        checkSleeve(a,a.leftPaper)
+        checkSleeve(thumb or c,(thumb or c).rightPaper)
+    end
     H.hideHUD(); clean(a,.8); clean(b,0)
 end
 a,b=setup("right","keycaps")

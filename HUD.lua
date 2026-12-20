@@ -644,6 +644,18 @@ function H.makeDeviceArt(deck,hasTitle,paperPlane)
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,name:find("Hem") and -3 or -1)
         ui.smoothTexture(art[name])
     end
+    if paperPlane then
+        for _,name in ipairs({"leftPaper","rightPaper"}) do
+            local face=paper:CreateTexture(nil,"BACKGROUND",nil,-1)
+            local mask=paper:CreateMaskTexture()
+            ui.smoothTexture(face); ui.smoothTexture(mask)
+            mask:SetAllPoints(face)
+            face:AddMaskTexture(mask)
+            face.cuffMask=mask
+            face:Hide()
+            art[name]=face
+        end
+    end
     for _,name in ipairs({"headerPaper","leftFlap","rightFlap"}) do
         art[name]=paper:CreateTexture(nil,"BACKGROUND",nil,1)
     end
@@ -1709,8 +1721,24 @@ local function focusBarIndicators(target)
     end
 end
 
+-- Each side print includes the chocolate exposed by the tear. Leave that
+-- casting below the light and repeat only the paper and foil above it.
+local function paperEdge(face,source,maskPath)
+    if not face or not source:IsShown() then return end
+    local mask=face.cuffMask
+    face:ClearAllPoints()
+    face:SetPoint(source:GetPoint(1))
+    face:SetSize(source:GetWidth(),source:GetHeight())
+    face:SetTexture(source:GetTexture())
+    face:SetTexCoord(source:GetTexCoord())
+    mask:SetTexture(maskPath,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+    mask:SetTexCoord(source:GetTexCoord())
+    face:Show()
+end
+
 function H.paintBarEnds(art,palette)
     placeWrapperHeader(art,palette)
+    if art.paperPlane then art.leftPaper:Hide(); art.rightPaper:Hide() end
     -- A neighboring die can change under a stationary indicator.
     if art.barOutline then
         if art.leftBar and art.leftBar.barOutline then repaintPerimeter(art.leftBar) end
@@ -1750,6 +1778,8 @@ function H.paintBarEnds(art,palette)
         local complete=H.layouts[art.layoutID]
         local x,w=art.layout.atlasOffset,art.layout.width
         local left,right=samplerCuffs(art,art.cutLeft,art.endRight,palette)
+        paperEdge(art.leftPaper,art.cutLeft,media.."SamplerPaperMask.blp")
+        paperEdge(art.rightPaper,art.endRight,media.."SamplerPaperMask.blp")
         local split=art.layout.atlasCut or w/2
         local skip=art.layout.atlasSkip or 0
         region(art.shell,art.deck,left,0,split-left,art.layout.height,art.units)
@@ -1768,6 +1798,8 @@ function H.paintBarEnds(art,palette)
     -- outer edge. Only the free wrapped ends need pieces of the jacket.
     art.cutLeft:Hide();art.rightShell:Hide()
     keyboardCuffs(art,art.shell,art.endRight,palette)
+    paperEdge(art.leftPaper,art.shell,media.."JacketPaperMask.blp")
+    paperEdge(art.rightPaper,art.endRight,media.."JacketPaperMask.blp")
     local both=art.showArtwork and art.wrappedLeft and art.wrappedRight
     art.topHem:SetShown(both); art.bottomHem:SetShown(both)
 end
@@ -2115,7 +2147,7 @@ local function makeView()
     v.deck = deck
     v.hoverArea=CreateFrame("Frame",nil,root)
     v.hoverArea:EnableMouse(false)
-    -- The header is torn paper above the recessed light, independent of
+    -- Header and side tears sit above the recessed light, independent of
     -- the optional title text. The tear itself clips every passing light.
     local paper=CreateFrame("Frame",nil,deck)
     paper:SetAllPoints(deck); paper:EnableMouse(false)
@@ -2283,7 +2315,7 @@ local function paintTile(b,layer,stance,force)
     local on=mod=="SHIFT" and mask%2==1 or mod=="CTRL" and math.floor(mask/2)%2==1 or mod=="ALT" and mask>=4
     H.paintCell(b,r,a,false,on,force)
 end
-local matteRegions={"shell","rightShell","cutLeft","endRight","headerPaper","leftFlap","rightFlap","topHem","bottomHem"}
+local matteRegions={"shell","rightShell","cutLeft","endRight","leftPaper","rightPaper","headerPaper","leftFlap","rightFlap","topHem","bottomHem"}
 local function setMatteTexture(texture,strength)
     if texture.SetDesaturation then texture:SetDesaturation(strength)
     else texture:SetDesaturated(strength>=.5) end

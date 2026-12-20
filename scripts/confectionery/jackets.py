@@ -9,14 +9,13 @@ import sys
 import wrapper_headers as headers
 from bar_edges import catalog, load, NAMES, px
 from wrapper_stamps import wrapper_inks
-from tartarus_sampler import fold_profile, sampler_geometry, sampler_cocoa, bake_paper
+from tartarus_sampler import sampler_geometry, sampler_cocoa, bake_paper
+from cuff_masks import LEFT_INSET, keyboard_rows, keyboard_lip, keypad_lip, paper_cut, write_masks
 
 LP=Image.Resampling.LANCZOS
 flavors,layouts=catalog()
 inks=wrapper_inks()
 finger,cuff,insets,finger_keys=sampler_geometry()
-# Reach past the external bevel. The first key starts at the next groove.
-left_inset=.215
 height=4.335
 widths={d:sum(k[1]==layouts[d][3][0][1] for k in layouts[d][3]) for d in ('ansi','left')}
 
@@ -178,10 +177,7 @@ def crown(flavor,stock):
 
 def torn(mold,field,lip,right,flavor,card=False):
     w,h=mold.size
-    line=[(round(x),y) for y,x in enumerate(lip)]
-    outside=w if right else 0
-    mask=Image.new('L',(w,h))
-    ImageDraw.Draw(mask).polygon([(outside,0),*line,(outside,h)],255)
+    mask,line=paper_cut(w,h,lip,right)
     shadow=mask.filter(ImageFilter.GaussianBlur(w*.017)).point(lambda a:a*.73)
     mold.paste((33,8,3,255),(0,0,w,h),shadow)
     mold.paste(field,(0,0),mask)
@@ -202,15 +198,12 @@ def end(mold,shoulder,stock,flavor,model=None):
     d=model or 'ansi'
     w,h,outer,keys=layouts[d]
     size=2.75
-    depth=[]
     body=h+.38
     W,H=512,920
     sleeve=Image.new('RGBA',(W,H))
     # Continue each physical row beneath the cut, right down to the wall.
-    for i,y in enumerate((0,1.1675,2.1675,3.1675)):
-        first=.6475+[0,.5,.75,1.25][i]
-        last=first+sum(1 for _,ky,_,_ in keys if abs(ky-i-.2)<.01)
-        depth.append(outer-last if right else first)
+    for i,(first,last) in enumerate(keyboard_rows(keys)):
+        y=i+.1675 if i else 0
         start=last-outer+size if right else first
         x0=max(0,start-.022) if right else 0
         x1=size if right else start+.022
@@ -223,28 +216,7 @@ def end(mold,shoulder,stock,flavor,model=None):
             n=round(.295*H/body)
             cell.paste(sample(shoulder,first+4+x0-start,.30,x1-x0,.295,(b-a,n)),(0,0))
         sleeve.paste(cell,(a,top))
-    # Follow the last *playable* column. Leave a small bite of the
-    # neighboring impression, never a whole unassigned-looking key.
-    # Step away before an extending row and in after a receding one.
-    y=np.linspace(0,body,H)
-    cut=np.full_like(y,depth[0]-.23)
-    for i in range(1,len(depth)):
-        dy=y-(i+.1675)
-        delta=depth[i]-depth[i-1]
-        run=.24+.14*abs(delta)
-        t=np.clip(dy/run+(1 if delta<0 else 0),0,1)
-        cut+=delta*t*t*(3-2*t)
-    fibers=np.arange(0,body+.045,.045)
-    rng=np.random.default_rng(1482 if right else 517)
-    cut+=np.interp(y,fibers,rng.uniform(-.045,.045,len(fibers)))+.036*np.sin(y*12)
-    # At the corner, start underneath the header flap, then open out
-    # toward the first row. Otherwise the cut leaves a square step.
-    cut+=.205*np.clip((.49-y)/.39,0,1)
-    cut[y<.5]=np.minimum(cut[y<.5],depth[0]-.045)
-    for i,gap in enumerate(depth):
-        center=(y>=i+.66)&(y<i+.85)
-        assert np.all((gap-cut[center]>.09)&(gap-cut[center]<.40)),(d,i)
-    assert cut.max()<size-.02
+    lip=keyboard_lip(layouts,model,W,H)
     if flavor=='PeppermintBark':
         if right:
             field=Image.open(out/(flavor+NAMES[d]+'Ends.tga')).convert('RGBA')
@@ -254,7 +226,7 @@ def end(mold,shoulder,stock,flavor,model=None):
     else:
         span=stock.width*size/outer
         field=stock.resize((W,H),LP,box=(stock.width-span if right else 0,0,stock.width if right else span,stock.height))
-    return torn(sleeve,field,(size-cut if right else cut)*W/size,right,flavor).resize((256,256),LP)
+    return torn(sleeve,field,lip,right,flavor).resize((256,256),LP)
 
 def extension(flavor,pro,right,jacket):
     # Cast each side extension in place, with all finger and thumb controls
@@ -272,21 +244,18 @@ def extension(flavor,pro,right,jacket):
         # The uncut die supplies that narrow strip at the top of the refill.
         join=sample_side(0,.215,-.9,1.1675,(64,128))
         jacket.paste(join,(512+64*pro,384))
-        return sample_side(-cuff,left_inset,-.35,depth,(256,1024))
+        return sample_side(-cuff,LEFT_INSET,-.35,depth,(256,1024))
 
 def keypad(stock,flavor,right,flat,pro):
     # The entire Tartarus uses continuous unscored stock beneath the folds.
     w,h=flat.size
-    width=cuff+(insets[1] if right else left_inset)
+    width=cuff+(insets[1] if right else LEFT_INSET)
     base=flat.copy()
     # The camera catches one antialiased pixel of the lower edge. The
     # underside of the cuff extends through it, beneath the foil roll.
     base.paste(base.crop((0,h-14,w,h-13)).resize((w,12)),(0,h-12))
     base.putalpha(255)
-    height=5.67 if pro else 4.85
-    extra=round(h*.35/(height+.35))
-    depths=fold_profile(h-extra)[int(right)]
-    depth=np.pad(np.array(depths),(extra,0),mode="edge")*w/width
+    lip,extra=keypad_lip(width,pro,right,w,h)
     if flavor=='PeppermintBark':
         orig=Image.open(out/(flavor+'SamplerEnds.blp')).convert('RGBA')
         field=orig.crop((256 if right else 0,0,512 if right else 256,512)).resize((w,h),LP)
@@ -299,8 +268,9 @@ def keypad(stock,flavor,right,flat,pro):
     shoulder.paste(field,(0,extra))
     field=shoulder
     field.putalpha(255)
-    return torn(base,field,w-depth if right else depth,right,flavor).resize((128,256),LP)
+    return torn(base,field,lip,right,flavor).resize((128,256),LP)
 
+write_masks(out)
 for f in sys.argv[1:] or flavors:
     mold=camera(f)
     shade=Image.open(out/(f+'TypingKeysLeft.tga')).convert('RGB')
