@@ -1225,83 +1225,83 @@ local function perimeterBands(v)
     return bands
 end
 
-local function traceBarPerimeter(v,edge,corner)
-    local bands=v.travelBands or perimeterBands(v)
-    local previousLeft,previousRight,bottom
-    local function step(prev,next,y,side)
-        if prev==next then return end
-        local expands=(next-prev)*side>0
-        local direction=expands and -1 or 1
-        edge(prev,y,next,y,0,direction)
-        if corner then corner(expands and next or prev,y,side,direction) end
+-- Reuse the same regions while sliding and on mid-flight reversals.
+local function focusTexture(frame,pool,index,asset,layer,role)
+    local t=pool[index]
+    if not t then
+        t=frame:CreateTexture(nil,layer)
+        ui.smoothTexture(t)
+        t:SetTexture(media..asset)
+        ui.paint(t,"SetVertexColor",role)
+        pool[index]=t
     end
-    local function band(left,right,top,base)
-        if previousLeft then
-            step(previousLeft,left,top,-1); step(previousRight,right,top,1)
-        else
-            edge(left,top,right,top,0,-1)
-            if corner then corner(left,top,-1,-1); corner(right,top,1,-1) end
-        end
-        edge(left,top,left,base,-1,0); edge(right,top,right,base,1,0)
-        previousLeft,previousRight,bottom=left,right,base
-    end
-    for i=1,#bands,4 do
-        band(bands[i],bands[i+1],bands[i+2],bands[i+3])
-    end
-    edge(previousLeft,bottom,previousRight,bottom,0,1)
-    if corner then corner(previousLeft,bottom,-1,1); corner(previousRight,bottom,1,1) end
+    t:Show()
+    return t
 end
 
-local function placeBarOutline(v)
-    local frame,unitSize=v.barOutline,v.units
-    local strokes=frame.strokes
-    local withGlow=H.live.barGlow
+-- Each row joins the next with a pair of tangent arcs. Stretch only the
+-- straight part of a corner so both half- and quarter-key jogs stay round.
+-- All coordinates share one contour, including in-flight modifier slides.
+local function placeContour(v,frame,glowRow)
+    local bands=v.travelBands or perimeterBands(v)
     local count=0
-    local function edge(x1,y1,x2,y2,nx,ny)
-        if x1==x2 and y1==y2 then return end
+    local function draw(pool,index,layer,role,row,x,y,w,h,u1,u2,v1,v2)
+        local t=focusTexture(frame,pool,index,"BarGlow",layer,role)
+        region(t,frame,x,y,w,h,v.units)
+        t:SetTexCoord(u1/512,u2/512,(row*96+v1)/512,(row*96+v2)/512)
+    end
+    -- Columns are top, bottom, short step, long step. Use texel centers
+    -- within the padded cells. Rotate a left-hand turn to get the right.
+    local function tile(col,x,y,w,h,flipX,flipY,straight)
         count=count+1
-        local stroke=strokes[count]
-        if not stroke then
-            stroke={shadow=frame:CreateTexture(nil,"BORDER"),ink=frame:CreateTexture(nil,"ARTWORK")}
-            ui.paint(stroke.shadow,"SetColorTexture","rail")
-            ui.paint(stroke.ink,"SetColorTexture","foilColor")
-            strokes[count]=stroke
-        end
-        local x,y=math.min(x1,x2)*unitSize,math.min(y1,y2)*unitSize
-        local w,h=math.abs(x2-x1)*unitSize,math.abs(y2-y1)*unitSize
-        -- Stop the shadow under the foil on the glowing side, including
-        -- the ends of each step. The inward edge still separates it from keys.
-        if withGlow then
-            local left=nx>0 and 1.75 or .85
-            local top=ny>0 and 1.75 or .85
-            region(stroke.shadow,frame,x-left,y-top,w+(nx==0 and 1.7 or 2.6),h+(ny==0 and 1.7 or 2.6),1)
+        local u1=col*128+(straight=="across" and 125.5 or 1.5)
+        local u2=col*128+126.5
+        local v1=straight=="down" and 93.5 or 1.5
+        local v2=94.5
+        if flipX then u1,u2=u2,u1 end
+        if flipY then v1,v2=v2,v1 end
+        if glowRow then
+            draw(frame.lights,count,"ARTWORK","foilColor",glowRow,x,y,w,h,u1,u2,v1,v2)
         else
-            region(stroke.shadow,frame,x-1.75,y-1.75,w+3.5,h+3.5,1)
+            draw(frame.shadows,count,"BORDER","rail",H.live.barGlow and 2 or 1,x,y,w,h,u1,u2,v1,v2)
+            draw(frame.ink,count,"ARTWORK","foilColor",0,x,y,w,h,u1,u2,v1,v2)
         end
-        region(stroke.ink,frame,x-.85,y-.85,w+1.7,h+1.7,1)
-        stroke.shadow:Show(); stroke.ink:Show()
     end
-    traceBarPerimeter(v,edge)
-    for i=count+1,#strokes do
-        strokes[i].shadow:Hide(); strokes[i].ink:Hide()
+    local turn,spread=.40,.32
+    local size=turn+spread
+    local function endRow(col,left,right,y,bottom)
+        local top=y-(bottom and turn or spread)
+        tile(col,left+turn,top,right-left-2*turn,size,false,bottom,"across")
+        tile(col,left-spread,top,size,size,false,bottom)
+        tile(col,right-turn,top,size,size,true,bottom)
     end
-    frame.withGlow=withGlow
+    local function bend(x,nextX,y,right)
+        local step=nextX-x
+        tile(step<.375 and 2 or 3,x-spread,y-turn,step+2*spread,2*turn,right,right)
+    end
+    local n=#bands
+    endRow(0,bands[1],bands[2],bands[3],false)
+    for i=1,n,4 do
+        local left,right,top,base=bands[i],bands[i+1],bands[i+2],bands[i+3]
+        tile(0,left-spread,top+turn,size,base-top-2*turn,false,false,"down")
+        tile(0,right-turn,top+turn,size,base-top-2*turn,true,false,"down")
+        if i+4<=n then
+            bend(left,bands[i+4],base,false)
+            bend(right,bands[i+5],base,true)
+        end
+    end
+    endRow(1,bands[n-3],bands[n-2],bands[n],true)
+    local pool=glowRow and frame.lights or frame.ink
+    for i=count+1,#pool do
+        pool[i]:Hide()
+        if not glowRow then frame.shadows[i]:Hide() end
+    end
     frame.dirty=false
 end
 
--- Share a pulse and a foil tint across the cast, its rim and the air around
--- it. Reuse regions while sliding, including across a mid-flight reversal.
-local function glowTexture(frame,pool,index,asset)
-    local light=pool[index]
-    if not light then
-        light=frame:CreateTexture(nil,"ARTWORK")
-        ui.smoothTexture(light)
-        light:SetTexture(media..asset)
-        ui.paint(light,"SetVertexColor","foilColor")
-        pool[index]=light
-    end
-    light:Show()
-    return light
+local function placeBarOutline(v)
+    placeContour(v,v.barOutline)
+    v.barOutline.withGlow=H.live.barGlow
 end
 
 -- The bent reflection is measured up from the actual foot of the mold.
@@ -1311,7 +1311,7 @@ local function placeGlowReflections(v,palette)
     local count=0
     local function reflect(x,y,w,h,u1,u2,v1,v2,alpha)
         count=count+1
-        local t=glowTexture(frame,frame.reflections,count,"BarGlowRelief")
+        local t=focusTexture(frame,frame.reflections,count,"BarGlowRelief","ARTWORK","foilColor")
         region(t,frame,x,y,w,h,v.units)
         t:SetTexCoord(u1/128,u2/128,v1/128,v2/128)
         t:SetAlpha(alpha)
@@ -1347,51 +1347,17 @@ local function placeGlowReflections(v,palette)
     for i=count+1,#frame.reflections do frame.reflections[i]:Hide() end
 end
 
--- Mirrored quarter discs feather the air around the steps. On molded
--- devices a narrower return catches the inside of each raised edge.
 local function placeBarGlow(v)
-    local frame=v.barGlow
     local palette=not v.layout.mouse and H.hasChocolateArtwork(v.artworkMode) and ui.paletteFor(v.deck)
-    local count,rims=0,0
-    local near,strip,far=.5/32,1.5/32,31.5/32
-    local spread=.32
-    local function piece(light,x,y,w,h,nx,ny,alpha)
-        local u1,u2=near,nx==0 and strip or far
-        local v1,v2=near,ny==0 and strip or far
-        if nx<0 then u1,u2=u2,u1; x=x-w end
-        if ny<0 then v1,v2=v2,v1; y=y-h end
-        region(light,frame,x,y,w,h,v.units)
-        light:SetTexCoord(u1,u2,v1,v2)
-        light:SetAlpha(alpha)
-    end
-    local function halo(x,y,w,h,nx,ny)
-        count=count+1
-        piece(glowTexture(frame,frame.lights,count,"BarGlow"),x,y,w,h,nx,ny,palette and .84 or 1)
-    end
-    local function edge(x1,y1,x2,y2,nx,ny)
-        local x,y=math.min(x1,x2),math.min(y1,y2)
-        local w,h=math.abs(x2-x1),math.abs(y2-y1)
-        halo(x,y,nx~=0 and spread or w,ny~=0 and spread or h,nx,ny)
-        if palette then
-            -- The keyboard's lower bevels leave only a narrow lip for reflected light.
-            local rim=ny<0 and .15 or (ny>0 and v.layout.rows) and .05 or .105
-            rims=rims+1
-            piece(glowTexture(frame,frame.rims,rims,"BarGlow"),x,y,nx~=0 and rim or w,ny~=0 and rim or h,-nx,-ny,ny<0 and .93 or .72)
-        end
-    end
-    local function corner(x,y,nx,ny) halo(x,y,spread,spread,nx,ny) end
-    traceBarPerimeter(v,edge,corner)
-    for i=count+1,#frame.lights do frame.lights[i]:Hide() end
-    for i=rims+1,#frame.rims do frame.rims[i]:Hide() end
+    placeContour(v,v.barGlow,palette and 4 or 3)
     placeGlowReflections(v,palette)
-    frame.dirty=false
 end
 
 local function makeBarGlow(deck)
     local glow=CreateFrame("Frame",nil,deck)
     glow:SetAllPoints(deck); glow:EnableMouse(false)
     glow:SetFrameLevel(deck:GetFrameLevel()+7)
-    glow.lights,glow.rims,glow.reflections={},{},{}
+    glow.lights,glow.reflections={},{}
     glow.dirty=true; glow:Hide()
     local pulse=glow:CreateAnimationGroup()
     local brightAlpha,dimAlpha=1,.38
@@ -1927,7 +1893,7 @@ local function makeView()
     v.barOutline=CreateFrame("Frame",nil,deck)
     v.barOutline:SetAllPoints(deck); v.barOutline:EnableMouse(false)
     v.barOutline:SetFrameLevel(deck:GetFrameLevel()+8)
-    v.barOutline.strokes={}; v.barOutline:Hide()
+    v.barOutline.ink,v.barOutline.shadows={},{}; v.barOutline:Hide()
     v.foilStop=CreateFrame("Frame",nil,deck)
     v.foilStop:EnableMouse(false)
     v.foilStop:SetFrameLevel(deck:GetFrameLevel()+9); v.foilStop:SetSize(17,22)

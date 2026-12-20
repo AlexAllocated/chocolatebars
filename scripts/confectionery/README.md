@@ -26,7 +26,9 @@ node scripts/confectionery/print.cjs
 python3 scripts/confectionery/press.py
 python3 scripts/confectionery/tablets.py
 PYTHONPATH=scripts python3 -c 'from art import bake_cast_faces; bake_cast_faces()'
+PYTHONPATH=scripts python3 -c 'import indicator_art as a; a.bar_glow().save(a.MEDIA / "BarGlow.tga"); a.bar_glow_relief().save(a.MEDIA / "BarGlowRelief.tga")'
 python3 tests/cast_faces.py
+python3 tests/indicator_contours.py
 python3 scripts/confectionery/foil.py
 python3 scripts/confectionery/jackets.py
 python3 scripts/runtime_art.py

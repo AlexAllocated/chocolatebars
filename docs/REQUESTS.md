@@ -2,6 +2,12 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Rounded focus indicator · December 20, 2026
+
+- [x] Round all four corners and weave through the half-key and quarter-key offsets. Use the same curves for the foil outline, its shadow and the pulse, including during a rapid reversal. Retain the new lower clearance on all three keyboards.
+- [x] Verified the atlas, all 64 cue combinations, 59 Lua suites, 164 dispatch scenarios per client, 503 runtime textures and all 25 raised key faces. Verified the private ZIP against the local HUD and artwork. The running Forever install links to this checkout.
+- [ ] Check the rounded contour in WoW while alternating modifiers on snapped Mint bars. Local and unpublished.
+
 ## Bottom-row clearance · December 20, 2026
 
 - [x] Run the outline and glow along the start of the front wall on full, left and right keyboards. The inner stroke and reflected light clear the bottom bevels. Keep the original grid for flat styles.

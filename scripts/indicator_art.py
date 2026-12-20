@@ -95,17 +95,73 @@ def marks():
         return ink.resize((256,32), Image.Resampling.LANCZOS).convert("RGBA")
 
 
+def _row_bend(x, y, step):
+    """Signed distance to two tangent quarter circles between staggered rows."""
+    from math import hypot
+
+    if x > step / 2:
+        return -_row_bend(step - x, -y, step)
+    radius = min(.195, step / 2)
+    a, b = radius - x, y + radius
+    c, d = x - (step - radius), radius - y
+    # Closest of the two verticals, the short bridge and either arc.
+    distance = min(hypot(x, max(0, b)), hypot(step - x, max(0, -d)),
+                   hypot(max(0, a), y))
+    outside = x < 0 or y >= 0
+    if a >= 0 and b >= 0:
+        arc = hypot(a, b) - radius
+        distance = min(distance, abs(arc))
+        outside = outside or arc > 0
+    if c >= 0 and d >= 0:
+        distance = min(distance, abs(hypot(c, d) - radius))
+    return distance if outside else -distance
+
+
 def bar_glow():
-    # One soft quadrant. The perimeter renderer samples its axes for straight
-    # edges and mirrors the quadrant at outward-facing corners.
-    size = 32
-    tile = Image.new("RGBA", (size, size), "white")
-    for y in range(size):
-        for x in range(size):
-            radius = (max(x-1, 0)**2 + max(y-1, 0)**2)**.5 / (size-2)
-            alpha = max(0, 1-radius)**2 * (1 + radius*.5)
-            tile.putpixel((x, y), (255, 255, 255, round(255*alpha)))
-    return tile
+    """One contour for the foil, two shadow options and both glow styles."""
+    from math import hypot
+
+    def ramp(distance):
+        t = min(1, max(0, distance))
+        return (1 - t)**2 * (1 + t / 2)
+
+    def cover(distance):
+        # Soft coverage at the edge, in the HUD's 36-unit key pitch.
+        return min(1, max(0, .5 + distance / .65))
+
+    atlas = Image.new("RGBA", (512, 512), "white")
+    alpha = Image.new("L", atlas.size)
+    # Upper and lower corners, then the 1/4 and 1/2 key turns. The last
+    # scanline and column of a corner extend into straight runs in HUD.lua.
+    for column, step in enumerate((0, 0, .25, .5)):
+        for j in range(96):
+            for i in range(128):
+                u = min(1, max(0, (i-1)/125))
+                v = min(1, max(0, (j-1)/93))
+                x = u * (step + .64 if step else .72) - .32
+                if step:
+                    distance = _row_bend(x, (v - .5) * .8, step)
+                    rim, brightness = .105, .72
+                else:
+                    y = v * .72 - .32
+                    r = .19
+                    dx, dy = max(0, r - x), max(0, r - y)
+                    distance = hypot(dx, dy) - r
+                    # Fade the vertical rim into the wider top reflection
+                    # or the narrow clearance above the front wall.
+                    t = dy / (dx + dy) if dx + dy else 0
+                    rim = .105 + t * (.045 if column == 0 else -.055)
+                    brightness = .72 + t * (.21 if column == 0 else 0)
+                d = 36 * distance
+                foil = cover(.85 - abs(d))
+                rail = cover(1.75 - abs(d))
+                inner = rail * cover(-d)
+                halo = ramp(distance / .32) * cover(d)
+                cast = .84 * ramp(distance / .32) if d >= 0 else brightness * ramp(-distance / rim)
+                for row, value in enumerate((foil, rail, inner, halo, cast)):
+                    alpha.putpixel((column*128+i, row*96+j), round(255*value))
+    atlas.putalpha(alpha)
+    return atlas
 
 
 def bar_glow_relief():

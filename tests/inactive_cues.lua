@@ -84,25 +84,22 @@ local function check(v,active,peeling)
         end
     end
     if v.barOutline:IsShown() then
-        for _,stroke in ipairs(v.barOutline.strokes) do
-            if stroke.ink:IsShown() then
-                for i=1,3 do assert(stroke.ink.color[i]==foil[i]) end
-                local ink,shadow=stroke.ink,stroke.shadow
-                local left=ink.point[4]-shadow.point[4]
-                local top=shadow.point[5]-ink.point[5]
-                local right=shadow:GetWidth()-ink:GetWidth()-left
-                local bottom=shadow:GetHeight()-ink:GetHeight()-top
-                local function near(a,b) return math.abs(a-b)<.0001 end
+        for i,ink in ipairs(v.barOutline.ink) do
+            local shadow=v.barOutline.shadows[i]
+            assert(ink:IsShown()==shadow:IsShown())
+            if ink:IsShown() then
+                for c=1,3 do assert(ink.tint[c]==foil[c]) end
+                assert(ink:GetWidth()>0 and ink:GetHeight()>0 and ink.tex:match("BarGlow$"))
+                -- Rail and ink share the exact turn. The outer line goes
+                -- away only when the glow is shown alongside the outline.
+                local function follows(t,row)
+                    assert(t.tex==ink.tex and t:GetWidth()==ink:GetWidth() and t:GetHeight()==ink:GetHeight())
+                    assert(t.point[4]==ink.point[4] and t.point[5]==ink.point[5])
+                    for j=1,4 do assert(t.texCoord[j]==ink.texCoord[j]+(j>2 and row*96/512 or 0)) end
+                end
+                follows(shadow,glow and 2 or 1)
                 if glow then
-                    -- Only the inward edge may extend past the ink. Check
-                    -- the top, left and right explicitly, then all steps.
-                    assert(near(left+right+top+bottom,.9))
-                    if stroke==v.barOutline.strokes[1] then assert(near(bottom,.9))
-                    elseif stroke==v.barOutline.strokes[2] then assert(near(right,.9))
-                    elseif stroke==v.barOutline.strokes[3] then assert(near(left,.9)) end
-                    assert(near(left,.9) or near(right,.9) or near(top,.9) or near(bottom,.9))
-                else
-                    assert(near(left,.9) and near(right,.9) and near(top,.9) and near(bottom,.9))
+                    follows(v.barGlow.lights[i],H.hasChocolateArtwork(v.artworkMode) and not v.layout.mouse and 4 or 3)
                 end
             end
         end
@@ -331,21 +328,28 @@ local function screenEdges(v,glow)
     local function add(x,y,h)
         edges[#edges+1]={v.deck.left+x,v.deck.top-y,v.deck.top-y-h}
     end
-    if glow then
-        for _,light in ipairs(v.barGlow.lights) do
-            local uv=light.texCoord
-            if light:IsShown() and math.abs(uv[1]-uv[2])>.5 and math.abs(uv[3]-uv[4])<.05 then
-                add(light.point[4]+(uv[1]>uv[2] and light:GetWidth() or 0),-light.point[5],light:GetHeight())
-            end
-        end
-    else
-        for _,stroke in ipairs(v.barOutline.strokes) do
-            local ink=stroke.ink
-            if ink:IsShown() and ink:GetWidth()==1.7 and ink:GetHeight()>1.7 then
-                add(ink.point[4]+.85,-ink.point[5]+.85,ink:GetHeight()-1.7)
+    local parts=glow and v.barGlow.lights or v.barOutline.ink
+    local bends,ends=0,0
+    for _,t in ipairs(parts) do
+        if t:IsShown() then
+            local u1,u2,v1,v2=unpack(t.texCoord)
+            local col=math.floor(u1*4)
+            if math.abs(v1-v2)<.01 then
+                -- Extend the straight strip to the center of each turn.
+                local x=t.point[4]+(u1>u2 and .4 or .32)*v.units
+                add(x,-t.point[5]-.4*v.units,t:GetHeight()+.8*v.units)
+            elseif col>=2 then
+                bends=bends+1
+                local step=col==2 and .25 or .5
+                assert(math.abs(t:GetWidth()/v.units-step-.64)<.00001)
+                assert(math.abs(t:GetHeight()/v.units-.8)<.00001)
+                assert((u1>u2)==(v1>v2),"Turn must rotate on the opposite side")
+            elseif math.abs(u1-u2)>.01 then
+                ends=ends+1
             end
         end
     end
+    assert(ends==4 and bends==(v.layout.rows and 2*(#v.layout.rows-1) or 0))
     table.sort(edges,function(a,b) return a[2]>b[2] or (a[2]==b[2] and a[1]<b[1]) end)
     assert(#edges==2*(v.layout.rows and #v.layout.rows or 1))
     return edges
@@ -354,12 +358,10 @@ local function checkReflection(v,edges)
     local glow=v.barGlow
     local sculpted=H.hasChocolateArtwork(v.artworkMode) and not v.layout.mouse
     local foil=H.ui.paletteFor(v.deck).foilColor
-    for _,pieces in ipairs({glow.rims,glow.reflections}) do
-        for _,t in ipairs(pieces) do
-            if t:IsShown() then
-                assert(sculpted and t:GetWidth()>0 and t:GetHeight()>0)
-                for i=1,3 do assert(t.tint[i]==foil[i]) end
-            end
+    for _,t in ipairs(glow.reflections) do
+        if t:IsShown() then
+            assert(sculpted and t:GetWidth()>0 and t:GetHeight()>0)
+            for i=1,3 do assert(t.tint[i]==foil[i]) end
         end
     end
     if not sculpted then return end
@@ -477,19 +479,20 @@ local function checkPerimeter(v)
                     -- The camera in bars.py projects a full-height cap down
                     -- by .331 * .385 pitches. Even the inner stroke must clear it.
                     local foot=(last.y+last.h+.331*.385)*v.units
-                    local line=glow and v.barGlow.rims or v.barOutline.strokes
-                    local inner=0
-                    for _,piece in ipairs(line) do
-                        local t=glow and piece or piece.shadow
-                        if t:IsShown() and t:GetWidth()>v.units then inner=math.max(inner,-t.point[5]) end
+                    local pool=glow and v.barGlow.lights or v.barOutline.shadows
+                    local inner=glow and .05*v.units or 1.75
+                    local footLine
+                    for _,t in ipairs(pool) do
+                        if t:IsShown() and t:GetWidth()>v.units and t.texCoord[1]>.25 then footLine=t end
                     end
-                    assert(inner>=foot and inner<bottom*v.units,"Indicator clipped the bottom row")
+                    near(-footLine.point[5]+.4*v.units,bottom*v.units)
+                    assert(bottom*v.units-inner>=foot,"Indicator clipped the bottom row")
                 end
             end
             if i==1 and v.artworkMode=="unwrapped" then
                 top=H.moldTop(v.layout,H.ui.paletteFor(v.deck))
-                local edge=glow and v.barGlow.lights[1] or v.barOutline.strokes[1].ink
-                near(-edge.point[5]+edge:GetHeight()*(glow and 1 or .5),top*v.units)
+                local edge=glow and v.barGlow.lights[1] or v.barOutline.ink[1]
+                near(-edge.point[5]+.32*v.units,top*v.units)
             end
             near(edges[i][1],v.deck.left+left*v.units)
             near(edges[i+1][1],v.deck.left+right*v.units)
