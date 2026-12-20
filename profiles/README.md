@@ -2,32 +2,44 @@
 
 ## Tartarus V2 Pro
 
-[Download for Tartarus V2 Pro](https://github.com/AlexAllocated/chocolatebars/raw/refs/heads/main/profiles/ChocolateBars-Tartarus-V2-Pro.synapse4)
+Use this profile if ChocolateBars shows **Get V2 Pro profile**. If your addon still shows **Setup guide**, keep using the [earlier manual layout](https://github.com/AlexAllocated/chocolatebars/blob/3641e2aa7f517d154d3a0bfe3e65bc319b3e1591/profiles/README.md#tartarus-v2-pro) until you update. The finger keys changed.
 
-1. Open **Tartarus V2 Pro** in Razer Synapse 4. Choose **Import** from the profile menu and select `ChocolateBars-Tartarus-V2-Pro.synapse4`. A copy is included in `Interface/AddOns/chocolatebars/profiles`.
-2. Select **ChocolateBars** in Synapse. In WoW, open **Devices → Tartarus V2 Pro → Get V2 Pro profile** to see the assignments.
-3. **Check the three side buttons and the stick click after import.** Some Synapse 4 versions reset these controls. Under **Customize**, select each missing assignment, choose **Keyboard Function**, press the matching key below and save. The top side button should send **F10** even if it still shows Hypershift.
+[Download the Tartarus V2 Pro profile](https://github.com/AlexAllocated/chocolatebars/raw/refs/heads/main/profiles/ChocolateBars-Tartarus-V2-Pro.synapse4)
 
-For a manual setup, start with the [factory keymap](https://dl.razerzone.com/master-guides/RazerSynapse4/TARTARUSV2PRO-00000747-en.pdf) and make the following changes.
+1. Open **Tartarus V2 Pro** in Razer Synapse 4. In the profile menu, choose **Import** and select `ChocolateBars-Tartarus-V2-Pro.synapse4`. The addon also includes a copy in `Interface/AddOns/chocolatebars/profiles`.
+2. Select the imported **ChocolateBars** profile. Open **Customize** and select **Standard** mode.
 
-| Control | Send to WoW |
+### Check the four thumb buttons after import
+
+**Synapse can report a successful import and still skip all four of these assignments.** Compare the three side buttons and the joystick press with this table. If all four match, skip to the joystick settings.
+
+| Button | Where to click in Synapse | Keyboard key |
+| --- | --- | --- |
+| **28** | Top side button, even if it says Hypershift | **F10** |
+| **29** | Middle side button | **F11** |
+| **30** | Bottom side button | **F12** |
+| **31** | Center click of the joystick, pressed straight in | **L** (letter L) |
+
+**To fix a missing or incorrect assignment**
+
+1. In **Synapse → Tartarus V2 Pro → Customize**, check that **ChocolateBars** and **Standard** are still selected. For button 28, stay on Standard even if its current action is Hypershift.
+2. Click the affected button on the device picture. For 31, select the stick press, leaving the four directions alone.
+3. Choose **Keyboard Function** and press the key in the table on your keyboard. For example, to repair 28, press **F10**.
+4. Click **Save**. Repeat for each incorrect button, then reopen **Customize** and check all four. Importing again can undo the repair. Leave your WoW keybindings as they are.
+
+### Joystick settings and finger keys
+
+Check **Rotated** orientation and **4-way** digital mode. Up, right, down and left should send the matching arrow keys. Keep the arrow keys bound to movement in WoW if you use WASD for abilities.
+
+| Finger buttons | Keys sent from left to right |
 | --- | --- |
-| Wide keys 7, 13, 19, 24 | F6, F7, F8, F9 respectively |
-| Side buttons 28, 29, 30 from top to bottom | F10, F11, F12 respectively |
-| Thumbstick press 31 | L |
-| Thumbstick movement | Four-way digital mode with the matching arrow keys |
+| 1–6 | `1` `2` `3` `4` `5` `6` |
+| 7–12 | `Q` `W` `E` `R` `T` `Y` |
+| 13–18 | `A` `S` `D` `F` `G` `H` |
+| 19–23 | `Z` `X` `C` `V` `B` |
+| 24–27 | `F6` `F7` `F8` `F9` |
 
-Leave the other keys at their defaults. From top to bottom, the five rows should send the following inputs.
-
-~~~text
-`   1  2  3      4  5
-F6  Q  W  E      R  T
-F7  A  S  D      F  G
-F8  Z  X  C      V
-F9  B  I  Space
-~~~
-
-The side buttons will send ordinary key presses instead of switching profiles or keymaps. Hold modifiers on your keyboard or another device to change layers. WoW sees the same signals from both devices, so check the bindings for F6 through F12, L and Space before replacing them. Keep arrow keys bound to movement if you plan to put abilities on WASD. The thumb bar stays on one layer by default. Turn on **Devices → Thumb follows modifiers** for separate assignments. Key 20 is a finger key on this model.
+In WoW, choose **Devices → Tartarus V2 Pro**. Existing actions stay on their numbered buttons. WoW treats the matching keyboard and keypad signals as the same input. Hold modifiers on another device to change layers. The thumb bar stays on Base by default. Enable **Thumb follows modifiers** for separate thumb assignments.
 
 ## Tartarus V2 and Tartarus Pro
 

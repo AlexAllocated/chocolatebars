@@ -188,11 +188,11 @@ do
         Honeycomb="inlay",Ube="inlay",Brownie="inlay",
     }
     local rows={
-        {"`","1","2","3","4","5"},
-        {"F6","Q","W","E","R","T"},
-        {"F7","A","S","D","F","G"},
-        {"F8","Z","X","C","V"},
-        {"F9","B","I","SPACE"},
+        {"1","2","3","4","5","6"},
+        {"Q","W","E","R","T","Y"},
+        {"A","S","D","F","G","H"},
+        {"Z","X","C","V","B"},
+        {"F6","F7","F8","F9"},
     }
     local number=0
     for row,inputs in ipairs(rows) do

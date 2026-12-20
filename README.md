@@ -60,7 +60,9 @@ Lock the bars to use shortcuts by left-clicking. Hover to see whether the shortc
 
 ## Set up a Tartarus V2 Pro
 
-Select **Tartarus V2 Pro → Get V2 Pro profile**. Import the [V2 Pro profile](profiles/README.md#tartarus-v2-pro) into Synapse 4. Check the three side buttons from top to bottom (**F10**, **F11**, **F12**) and the thumbstick press (**L**). Synapse can reset these four assignments on import. By default the thumb bar stays the same as you change layers.
+Select **Tartarus V2 Pro → Get V2 Pro profile**. [Import the profile](profiles/README.md#tartarus-v2-pro) in Synapse 4 and check for **Rotated** orientation and **4-way** arrow keys.
+
+**Synapse can silently skip all four thumb buttons.** In **Customize → Standard**, check **28** (top) = **F10**, **29** (middle) = **F11**, **30** (bottom) = **F12** and **31** (stick press) = **L**. For each incorrect button, select **Keyboard Function**, press its key and click **Save**. [See the step-by-step repair guide](profiles/README.md#check-the-four-thumb-buttons-after-import).
 
 ## Set up a Tartarus V2 or Pro
 

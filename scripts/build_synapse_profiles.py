@@ -21,13 +21,13 @@ def compact(value, *, sorted_keys=False):
     return json.dumps(value, separators=(",", ":"), sort_keys=sorted_keys, ensure_ascii=False)
 
 
-def assignment(input_id, output_key, input_type, *, v2_pro=False):
+def keyboard_output(output_key):
     group = 1
     if output_key.endswith("_ARROW"):
         group = 4
     elif output_key.startswith("F") and output_key[1:].isdigit():
         group = 2
-    keyboard = {
+    return {
         "outputType": "keyboardGroup",
         "keyboardGroup": {
             "keyGroup": group,
@@ -35,16 +35,12 @@ def assignment(input_id, output_key, input_type, *, v2_pro=False):
             "modifiers": [],
         },
     }
+
+
+def assignment(input_id, output_key, input_type):
+    keyboard = keyboard_output(output_key)
     entry = {"inputType": input_type, "inputID": input_id, "isHyperShift": False}
-    if input_type == "AnalogInput" and v2_pro:
-        # The V2 Pro stores per-key thresholds in sensor units. The profile-wide
-        # value is in millimeters. Use the 1.2 mm default with no second action.
-        point = {"0": 19656, "1": 18018}
-        entry["mapping"] = [
-            {**keyboard, "actuationPoint": point},
-            {"outputType": "defaultGroup", "actuationPoint": point},
-        ]
-    elif input_type == "AnalogInput":
+    if input_type == "AnalogInput":
         # The original Pro stores two actuation stages, even for a single keystroke.
         # The second stage has no additional assignment.
         point = {"0": 105, "1": 105}
@@ -75,11 +71,29 @@ def original_mappings(model):
 
 
 def v2_pro_mappings():
-    # Only the four wide keys differ from the factory finger rows.
-    mappings = [
-        assignment("KEY_" + source, f"F{n}", "AnalogInput", v2_pro=True)
-        for n, source in enumerate(("TAB", "CAPS_LOCK", "LEFT_SHIFT", "LEFT_CTRL"), 6)
+    # Physical switch IDs in row order. Keep the saved sensor thresholds,
+    # including the four wide keys with an empty Hypershift assignment.
+    rows = [
+        ("TILDE 1 2 3 4 5", "1 2 3 4 5 6"),
+        ("TAB Q W E R T", "Q W E R T Y"),
+        ("CAPS_LOCK A S D F G", "A S D F G H"),
+        ("LEFT_SHIFT Z X C V", "Z X C V B"),
+        ("LEFT_CTRL B I SPACEBAR", "F6 F7 F8 F9"),
     ]
+    mappings = []
+    for inputs, outputs in rows:
+        for source, target in zip(inputs.split(), outputs.split(), strict=True):
+            wide = source in ("TAB", "CAPS_LOCK", "LEFT_SHIFT", "LEFT_CTRL")
+            point = {"0": 19656, "1": 18018} if wide else {"0": 32760, "1": 31122}
+            second = {"actuationPoint": {"0": 32760, "1": 31122}, "isDefault": False,
+                      "outputType": "defaultGroup", "isHyperShift": False}
+            first = {**keyboard_output(target), "actuationPoint": point}
+            entry = {"inputType": "AnalogInput", "inputID": "KEY_" + source,
+                     "isHyperShift": False, "mapping": [first, second]}
+            mappings.append(entry)
+            if wide:
+                empty = {**first, "keyboardGroup": {}}
+                mappings.append({**entry, "isHyperShift": True, "mapping": [empty, second]})
     # Physical order from the top of the thumb bar, then the stick click.
     # Some Synapse builds discard these four DKM inputs during import.
     mappings.extend([
@@ -116,7 +130,7 @@ def export(model):
         keymap["dpadMode"] = 1
         profile["actuationPoint"] = {"0": 105, "1": 105}
     elif model == "V2-Pro":
-        keymap.update(thumbstickOutput="right", thumbstickOrientation="normal")
+        keymap.update(thumbstickOutput="right", thumbstickOrientation="rotated")
         profile.update(
             actuationPoint={"0": 1.2, "1": 1.2}, pollingRate=1000,
             bottomDeadzone={"value": "medium"}, continuousRapidTrigger=False,

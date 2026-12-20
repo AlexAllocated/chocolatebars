@@ -2,6 +2,13 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Tartarus V2 Pro five-row profile · December 20, 2026
+
+- [x] Match the saved ChocolateBars keymap and actuation settings, including the final L assignment and Rotated orientation. The new finger rows are 1–6, QWERTY, ASDFGH, ZXCVB and F6–F9. Keep existing actions on the same numbered controls and leave V2 and Pro alone.
+- [x] Verify the file with the installed Synapse 4 decoder offline. The V2 Pro import filter drops the three side buttons and stick press even with a successful decode. Show separate repairs for 28 (F10), 29 (F11), 30 (F12) and 31 (L) in the download guide and all eleven in-game languages.
+- [x] **Published to GitHub** in 0115f94 and verified both the public download and setup guide byte for byte. The GitHub source passed 59 Lua suites and the local development version passed 61. Both passed 164 dispatch scenarios per client and private ZIP validation. The linked Retail and Forever copies match the public profile. No new CurseForge release.
+- [ ] Verify a fresh import on physical hardware and the resulting buttons in WoW. The existing Synapse profile was left in place.
+
 ## S'mores marshmallow · December 20, 2026
 
 - [x] Match the roll, torn foil, tab, glow and outline in warm marshmallow white.
@@ -74,12 +81,12 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 - [x] Checked the comparison renders offline. The activity tests cover reflection placement, layer changes, reversals, combat, wrapped ends and changes to minimalist modes.
 - [ ] Review the glow in WoW. The experiment is local and unpublished.
 
-## Tartarus V2 Pro Synapse 4 profile · December 19, 2026
+## Original Tartarus V2 Pro draft · superseded December 20, 2026
 
 - [x] Add a separate ChocolateBars import for the five-row Tartarus V2 Pro (product 747). Bundle the file, show **Get V2 Pro profile** in settings and retain the thumb bar assignments in the localized guide. Keep the original V2 and Pro files unchanged.
 - [x] Matched the 31 controls and four stick directions to the addon. Ran the installed Synapse decoder offline. It accepted all 12 assignments. The V2 Pro import filter kept the wide keys and arrow directions but removed the three side buttons and stick press. The guide shows how to restore these four mappings.
 - [x] Verified the localized guide, all 59 Lua suites, 164 dispatch scenarios per client and the private ZIP. The copy in Downloads matches the bundled profile.
-- [ ] Import on a physical V2 Pro and verify the signals in WoW. The active Synapse profile was left alone. The new file and guide are local and unpublished.
+- [x] Replaced this draft before publication with the five-row profile above.
 
 ## Unwrapped activity indicators · December 19, 2026
 

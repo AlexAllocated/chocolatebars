@@ -1222,23 +1222,30 @@ end
 
 local function v2ProChecks(card)
     local checks=CreateFrame("Frame",nil,card)
-    checks:SetPoint("TOPLEFT",16,-180); checks:SetSize(562,193)
-    ui.text(checks,0,0,562,48,14,"accent",L("Synapse can reset the thumb controls during import. Check these assignments and restore any that are missing."))
-    local function line(i,label,inputs)
-        local y=51+(i-1)*35
+    checks:SetPoint("TOPLEFT",16,-180); checks:SetSize(562,266)
+    ui.rect(checks,0,0,562,1,"line")
+    ui.fitLine(ui.text(checks,0,4,562,26,16,"accent",L("Synapse 4 can skip buttons 28–31 without warning.")),16)
+    local function step(n,y,height,body)
+        ui.text(checks,0,y,24,height,15,"accent",n,"CENTER")
+        ui.text(checks,31,y,531,height,14,"ink",body)
+    end
+    step("1",30,36,L("In Synapse, select ChocolateBars. Open Customize in Standard mode."))
+    step("2",66,52,L("For each missing assignment, click the control, choose Keyboard Function, press the key shown below and click Save."))
+    local function line(id,label)
+        local y=121+(id-28)*29
+        local input=H.layouts.tartarusV2Pro.byID["K"..id].profileInput
         ui.rect(checks,0,y,562,1,"line")
-        ui.fitLine(ui.text(checks,0,y+1,318,34,14,"ink",label),14)
-        ui.fitLine(ui.text(checks,322,y+1,240,34,14,"accent",inputs,"RIGHT"),14)
+        ui.text(checks,0,y+1,36,28,14,"accent",tostring(id),"CENTER")
+        ui.fitLine(ui.text(checks,45,y+1,449,28,14,"ink",label),14)
+        ui.text(checks,500,y+1,58,28,16,"accent",input,"CENTER")
     end
-    local function signals(ids)
-        local values={}
-        for i,id in ipairs(ids) do values[i]=H.layouts.tartarusV2Pro.byID["K"..id].profileInput end
-        return table.concat(values," / ")
-    end
-    line(1,L("Side buttons 28–30, top to bottom"),signals({28,29,30}))
-    line(2,L("Thumbstick press (31)"),signals({31}))
-    line(3,L("Thumbstick directions"),L("4-way, arrow keys"))
-    line(4,"7 / 13 / 19 / 24",signals({7,13,19,24}))
+    line(28,L("Top side button (may still show Hypershift)"))
+    line(29,L("Middle side button"))
+    line(30,L("Bottom side button"))
+    line(31,L("Press the stick straight down without tilting it"))
+    ui.rect(checks,0,237,562,1,"line")
+    ui.fitLine(ui.text(checks,0,239,202,27,14,"ink",L("Thumbstick directions")),14)
+    ui.fitLine(ui.text(checks,208,239,350,27,14,"accent",L("Rotated, 4-way, arrow keys"),"RIGHT"),14)
     return checks
 end
 
@@ -1278,7 +1285,7 @@ local function showProfileGuide()
     local v2Pro=model=="V2 Pro"
     if v2Pro and not E.profileChecks then E.profileChecks=v2ProChecks(E.profileCard) end
     if E.profileChecks then E.profileChecks:SetShown(v2Pro) end
-    E.profileCard:SetHeight(v2Pro and 417 or 222)
+    E.profileCard:SetHeight(v2Pro and 492 or 222)
     local file="ChocolateBars-Tartarus-"..model:gsub(" ","-")..".synapse4"
     E.profileTitle:SetText(H.F("{1} setup",H.deviceName(H.layouts[H.db.layout])))
     E.profilePath:SetText("Interface/AddOns/chocolatebars/profiles/"..file)

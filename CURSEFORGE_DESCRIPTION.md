@@ -48,7 +48,9 @@ Leave **Follow modifiers** off to keep one set of mouse actions while your keybo
 
 ## Set up a Razer Tartarus
 
-Every model remembers its own bar layout. The **Tartarus V2 Pro** has 27 finger keys and a thumb bar with three side buttons and a clickable stick. Choose **Get V2 Pro profile** to [set up Synapse 4](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles#tartarus-v2-pro). After importing, check that the side buttons send **F10**, **F11** and **F12** from top to bottom and the stick click sends **L**.
+Every model remembers its own bar layout. The **Tartarus V2 Pro** has 27 finger keys and a thumb bar with three side buttons and a clickable stick. Choose **Get V2 Pro profile** to [set up Synapse 4](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles#tartarus-v2-pro).
+
+**Synapse may skip buttons 28–31 without warning.** In **Customize → Standard**, check the side buttons from top to bottom (**28 = F10**, **29 = F11**, **30 = F12**) and the stick press (**31 = L**). Click each incorrect button, choose **Keyboard Function**, press the matching key and click **Save**. [See the repair steps](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles#check-the-four-thumb-buttons-after-import).
 
 Select **Tartarus V2** or **Tartarus Pro** in Settings and import the matching ChocolateBars profile into **Razer Synapse 4**. You get four rows of finger keys for abilities. The thumbstick sends arrow keys for movement, which frees up the keypad's **W** for a spell. The two thumb buttons send **B** and **L**, handy for bags and your quest log. [Get the V2 or Pro profile.](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles)
 

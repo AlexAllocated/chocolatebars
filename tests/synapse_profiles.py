@@ -20,6 +20,8 @@ for model, product in (("V2", 555), ("Pro", 580), ("V2-Pro", 747)):
     assert profile["directionMode"] == 1
     keymap, = profile["keymaps"]
     assert profile["activeKeymapId"] == keymap["guid"]
+    if model == "V2-Pro":
+        assert keymap["thumbstickOrientation"] == "rotated" and keymap["thumbstickOutput"] == "right"
     profiles[model] = keymap["mappings"]
 
 # Check the outputs against the actual addon, including the four direction inputs.
@@ -34,33 +36,38 @@ layout = subprocess.check_output(["lua5.1", "-"], cwd=root, text=True, input="""
     end
 """)
 expected = dict(line.split() for line in layout.splitlines())
-# Unchanged keys pass through the physical factory layout.
+# Factory switch IDs in physical order, independent of their reassigned keys.
 rows = "TILDE 1 2 3 4 5 TAB Q W E R T CAPS_LOCK A S D F G LEFT_SHIFT Z X C V LEFT_CTRL B I SPACEBAR"
 sources = {f"K{i}": "KEY_" + name for i, name in enumerate(rows.split(), 1)}
 sources.update(K28="KEY_FN", K29="DKM_KEYPAD_103", K30="DKM_KEYPAD_104", K31="KEY_ID_RIGHT_STICK_BTN",
                PADN="KEY_UP_ARROW", PADE="KEY_RIGHT_ARROW", PADS="KEY_DOWN_ARROW", PADW="KEY_LEFT_ARROW")
 assert sources.keys() == expected.keys()
-mapping = {m["inputID"]: m for m in profiles["V2-Pro"]}
-assert len(mapping) == len(profiles["V2-Pro"]) == 12
+wide = {sources[f"K{i}"] for i in (7, 13, 19, 24)}
+mapping = {m["inputID"]: m for m in profiles["V2-Pro"] if not m["isHyperShift"]}
+shifted = [m for m in profiles["V2-Pro"] if m["isHyperShift"]]
+assert len(profiles["V2-Pro"]) == len(sources) + len(wide)
+assert {m["inputID"] for m in shifted} == wide
+for entry in shifted:
+    first, second = entry["mapping"]
+    assert first["keyboardGroup"] == {} and second["outputType"] == "defaultGroup"
+assert len(set(expected.values())) == len(sources)
 for control, source in sources.items():
     key = expected[control]
-    target = {"SPACE": "SPACEBAR", chr(96): "TILDE"}.get(key, key)
+    target = key
     if control.startswith("PAD"):
         target += "_ARROW"
         kind, group = "KeyInput", 4
     elif control in ("K28", "K29", "K30", "K31"):
         kind, group = "DKMInput", 1 if control == "K31" else 2
-    elif source == "KEY_" + target:
-        assert source not in mapping
-        continue
     else:
-        kind, group = "AnalogInput", 2
+        kind, group = "AnalogInput", 2 if target.startswith("F") and target[1:].isdigit() else 1
     action = mapping.pop(source)
     assert action["inputType"] == kind and action["isHyperShift"] is False
     if kind == "AnalogInput":
         action, second = action["mapping"]
         assert second["outputType"] == "defaultGroup"
-        assert action["actuationPoint"] == {"0": 19656, "1": 18018}
+        assert second["actuationPoint"] == {"0": 32760, "1": 31122}
+        assert action["actuationPoint"] == ({"0": 19656, "1": 18018} if source in wide else second["actuationPoint"])
     assert action["outputType"] == "keyboardGroup"
     assert action["keyboardGroup"] == {"key": "KEY_" + target, "modifiers": [], "keyGroup": group}, control
 assert not mapping
