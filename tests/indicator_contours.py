@@ -24,10 +24,20 @@ def sample(column, row, x, y):
     return alpha.getpixel((128*column+1+round(u*125), 128*row+1+round(v*125)))
 
 
+# The standalone stroke turns in early. The wall join reaches the exact
+# intersection of the edges in the stroke, halo and under-key light.
+assert sample(0, 0, 0, 0) == 0
+assert sample(0, 0, .055, .055) == 255
+assert sample(1, 0, .06, .06) == 0
+assert sample(1, 0, -.035, -.035) == 255
+for row in (0, 1, 2):
+    for p in (0, .02, .05, .11, .19, .39):
+        assert sample(1, row, p, 0) == sample(1, row, 0, p) == 255
+    # Each corner must still join the same straight runs without a seam.
+    for p in (-.25, -.12, .06, .24):
+        assert sample(0, row, p, .39) == sample(1, row, p, .39)
+        assert sample(0, row, .39, p) == sample(1, row, .39, p)
 for column in (0, 1):
-    # The old square corner lies outside the arc. Its diagonal hits the foil.
-    assert sample(column, 0, 0, 0) == 0
-    assert sample(column, 0, .055, .055) == 255
     # The thicker core has no dark edge. The halo spreads equally
     # in both directions and keeps falling off well beyond the core.
     for side in (-1, 1):
@@ -48,7 +58,7 @@ for column, step in ((2, .25), (3, .5)):
     for x, y in ((0, -.4), (step/2, 0), (step, .4)):
         assert sample(column, 0, x, y) == 255
         assert sample(column, 1, x, y) > 150
-print("Verified continuous rounded contours, mirrored steps, static core and symmetric glow.")
+print("Verified square wall joins, rounded corners, mirrored steps, static core and symmetric glow.")
 
 # Check the shipped masks against the logical keys. The middle of every
 # face blocks the moving light. The seam between caps must transmit it.

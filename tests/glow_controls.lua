@@ -50,6 +50,26 @@ local function slider(title)
 end
 local intensity,speed=slider("Glow intensity"),slider("Pulse speed")
 local strength=slider("Outline strength")
+-- Inspect both mirrored bottom tiles after live changes, including when
+-- the outline was already on screen and its geometry was cached.
+local function checkCorners(v,lit)
+    local function check(pool,square)
+        local ends=0
+        for _,tile in ipairs(pool) do
+            if tile:IsShown() then
+                local a,b,c,d=unpack(tile.texCoord)
+                if a<.5 and math.abs(a-b)>.01 and math.abs(c-d)>.01 then
+                    assert(math.floor(4*a)==(c>d and square and 1 or 0))
+                    ends=ends+1
+                end
+            end
+        end
+        assert(ends==4)
+    end
+    check(v.barOutline.ink,lit)
+    if lit then check(v.barGlow.lights,true) end
+end
+checkCorners(base,true)
 local toggle=E.inactiveCues.glow
 assert(intensity.point[3]==speed.point[3])
 assert(intensity.point[2]+intensity:GetWidth()<speed.point[2])
@@ -82,12 +102,15 @@ near(tick(base,start+4.5),.6*.69)
 speed:SetValue(0)
 near(base.barGlow:GetAlpha(),.6)
 near(tick(base,start+8.4),.6)
+checkCorners(base,true)
 intensity:SetValue(0)
+checkCorners(base,false)
 near(base.barGlow:GetAlpha(),0)
 assert(base.barOutline:IsShown() and base.barOutline:GetAlpha()==.42)
 strength:SetValue(0)
 near(base.barOutline:GetAlpha(),0)
 intensity:SetValue(.45)
+checkCorners(base,true)
 near(base.barGlow:GetAlpha(),.45)
 strength:SetValue(.73)
 click(E.inactiveCues.outline)
@@ -98,8 +121,10 @@ near(base.barOutline:GetAlpha(),.73)
 hold(1)
 near(shift.barGlow:GetAlpha(),.45)
 click(toggle)
+checkCorners(shift,false)
 assert(not intensity:IsEnabled() and not speed:IsEnabled() and not shift.barGlow:IsShown())
 click(toggle)
+checkCorners(shift,true)
 assert(intensity:IsEnabled() and speed:IsEnabled() and intensity.value==.45 and speed.value==0)
 near(shift.barGlow:GetAlpha(),.45)
 speed:SetValue(1)

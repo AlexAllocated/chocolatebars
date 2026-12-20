@@ -81,6 +81,8 @@ For Tartarus, try **Left wrapped**, **Right wrapped**, and **Both ends wrapped**
 
 Snap Base and Shift together and enable **Animated bar glow** and **Bar outline** in **Global → Layer activity**. Drag **Glow intensity** from 100% down to 0% and back. Only the glow should change. Drag **Outline strength** through the same range and check that only the static line changes. Try **Pulse speed** at 50%, 100% and 200% while tapping Shift. A full pulse should take 14.4, 7.2 and 3.6 seconds respectively. The rhythm should change without a flash or jump when the active layer switches. At 0% speed the light should hold at the selected intensity. Toggle the glow off and back on, then reload to check both values.
 
+On snapped Pistachio Praline bars, look at the two bottom corners of the active layer. With glow on, both the glow and outline should meet the front wall squarely, even at 0% pulse speed. Disable glow or take its intensity to 0% and check that the outline rounds immediately. Switch layers and repeat. The top corners and the turns between rows should always stay round.
+
 Set **Inactive key opacity** and **Matte intensity** to 50% and check that the thumbs line up. Drag both sliders all the way left. Opacity should stop at 10% while Matte intensity can reach 0%.
 
 With two bars visible, enable **Matte finish** and move **Matte intensity** between 0%, 67% and 100%. Check the inactive wrapper and keycaps while holding Shift, watch the active bar and spell colors, and toggle Matte finish off and on to check that the slider remembers its value. During a reveal every layer cue waits until the last bar finishes.

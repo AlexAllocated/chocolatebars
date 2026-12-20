@@ -1334,7 +1334,7 @@ end
 -- Each row joins the next with a pair of tangent arcs. Stretch only the
 -- straight part of a corner so both half- and quarter-key jogs stay round.
 -- All coordinates share one contour, including in-flight modifier slides.
-local function placeContour(v,frame,lit)
+local function placeContour(v,frame,lit,squareBottom)
     local bands=v.travelBands or perimeterBands(v)
     local pool=frame.lights or frame.ink
     local row=lit and 256 or frame.lights and 128 or 0
@@ -1349,7 +1349,7 @@ local function placeContour(v,frame,lit)
         t:SetTexCoord(125/512,126/512,381/512,382/512)
         seatLight(t,frame,masks,x,y,w,h)
     end
-    -- Columns are top, bottom, short step, long step. Use texel centers
+    -- Columns are round, square, short step, long step. Use texel centers
     -- within the padded cells. Rotate a left-hand turn to get the right.
     local function tile(col,x,y,w,h,flipX,flipY,straight)
         count=count+1
@@ -1389,7 +1389,7 @@ local function placeContour(v,frame,lit)
             if lit then floor(bands[i+4]+spread,base-turn,right-bands[i+4]-2*spread,2*turn) end
         end
     end
-    endRow(1,bands[n-3],bands[n-2],bands[n],true)
+    endRow(squareBottom and 1 or 0,bands[n-3],bands[n-2],bands[n],true)
     for i=count+1,#pool do pool[i]:Hide() end
     if frame.fill then
         for i=fills+1,#frame.fill do frame.fill[i]:Hide() end
@@ -1397,8 +1397,16 @@ local function placeContour(v,frame,lit)
     frame.dirty=false
 end
 
-local function placeBarOutline(v)
-    placeContour(v,v.barOutline)
+local function placeBarOutline(v,force)
+    local frame=v.barOutline
+    -- Match the glow where it continues down the wall. A steady glow
+    -- still lights the wall, while zero intensity leaves the stroke alone.
+    local square=H.live.barGlow and H.live.glowIntensity>0
+    if force or frame.dirty or frame.squareBottom~=square then
+        placeContour(v,frame,false,square)
+        frame.squareBottom=square
+    end
+    frame:SetAlpha(H.live.outlineStrength)
 end
 
 -- The bent reflection is measured up from the actual foot of the mold.
@@ -1446,7 +1454,7 @@ end
 
 local function placeBarGlow(v)
     local lit=H.hasChocolateArtwork(v.artworkMode)
-    placeContour(v,v.barGlow,lit)
+    placeContour(v,v.barGlow,lit,true)
     placeGlowReflections(v,lit and not v.layout.mouse and ui.paletteFor(v.deck))
 end
 
@@ -1465,7 +1473,7 @@ function H.refreshBarLighting()
     if not H.live then return end
     H.snapshotBarLighting(H.live)
     for _,v in ipairs(views) do
-        if v.barOutline:IsVisible() then v.barOutline:SetAlpha(H.live.outlineStrength) end
+        if v.barOutline:IsVisible() then placeBarOutline(v) end
         if v.barGlow and v.barGlow:IsVisible() then pulseGlow(v.barGlow) end
     end
 end
@@ -1496,7 +1504,7 @@ local function anchorOffset(from,to)
 end
 
 local function repaintPerimeter(v)
-    if v.barOutline:IsShown() then placeBarOutline(v) else v.barOutline.dirty=true end
+    if v.barOutline:IsShown() then placeBarOutline(v,true) else v.barOutline.dirty=true end
     if v.barGlow then
         if v.barGlow:IsShown() then placeBarGlow(v) else v.barGlow.dirty=true end
     end
@@ -2274,10 +2282,7 @@ local function paintBarFocus(v,layer,captionChanged)
     end
     local showCue=v.multipleBars and active and not hudPeeling
     local outline=showCue and H.live.barOutline
-    if outline then
-        if v.barOutline.dirty then placeBarOutline(v) end
-        v.barOutline:SetAlpha(H.live.outlineStrength)
-    end
+    if outline then placeBarOutline(v) end
     v.barOutline:SetShown(not not outline)
     if showCue and H.live.barGlow then
         v.barGlow=v.barGlow or makeBarGlow(v.deck)

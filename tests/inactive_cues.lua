@@ -356,6 +356,9 @@ local function screenEdges(v,glow)
                 assert(math.abs(t:GetHeight()/v.units-.8)<.00001)
                 assert((u1>u2)==(v1>v2),"Turn must rotate on the opposite side")
             elseif math.abs(u1-u2)>.01 then
+                local bottom=v1>v2
+                local square=bottom and (glow or H.live.barGlow and H.live.glowIntensity>0)
+                assert(col==(square and 1 or 0),"Wrong corner at the end of a row")
                 ends=ends+1
             end
         end

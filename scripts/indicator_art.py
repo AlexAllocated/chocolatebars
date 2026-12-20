@@ -131,7 +131,7 @@ def bar_glow():
 
     atlas = Image.new("RGBA", (512, 512), "white")
     alpha = Image.new("L", atlas.size)
-    # Upper and lower corners, then the 1/4 and 1/2 key turns. The last
+    # Round and square corners, then the 1/4 and 1/2 key turns. The last
     # scanline and column of a corner extend into straight runs in HUD.lua.
     for column, step in enumerate((0, 0, .25, .5)):
         for j in range(128):
@@ -141,6 +141,11 @@ def bar_glow():
                 x = u * (step + .64 if step else .72) - .32
                 if step:
                     distance = _row_bend(x, (v - .5) * .8, step)
+                elif column == 1:
+                    # A square join carries the vertical light down to the
+                    # reflection on the front wall without turning inward.
+                    y = v * .72 - .32
+                    distance = -min(x, y)
                 else:
                     y = v * .72 - .32
                     r = .19
@@ -150,6 +155,10 @@ def bar_glow():
                 # The constant core is twice the old foil width. Light falls
                 # away equally on both sides, through the same cast shadows.
                 foil = cover(1.70 - 36*d)
+                # Only the light spilling outside the square join diffuses
+                # radially. Keep the foil itself square through both edges.
+                if column == 1 and x < 0 and y < 0:
+                    d = hypot(x, y)
                 glow = ramp((d - .02) / .30)
                 alpha.putpixel((column*128+i, j), round(255*foil))
                 alpha.putpixel((column*128+i, 128+j), round(255*glow))

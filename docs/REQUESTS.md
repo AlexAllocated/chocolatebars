@@ -2,6 +2,13 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Bottom corners at the front edge · December 20, 2026
+
+- [x] Square the two bottom corners where the glow meets the front wall. Keep the upper corners and the turns between rows rounded.
+- [x] Match the outline to the glow, including steady light. Round the outline immediately when glow is off or its intensity reaches zero.
+- [x] Compared the three combinations on snapped Pistachio Praline bars in the local renderer. The outline alone matched the previous render pixel for pixel. Checked glow and outline changes during modifier slides.
+- [ ] Check the front edge in Forever with glow on and off. Local and unpublished.
+
 ## Layer activity sliders · December 20, 2026
 
 - [x] Adjust Outline strength and Glow intensity independently from 0% to 100%. Pulse speed ranges from steady light at 0% to one pulse every 3.6 seconds at 200%. All three default to 100% and retain their values when switched off.
