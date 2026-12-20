@@ -34,7 +34,7 @@ Choose a layout by the shape of the side buttons. Changing **Side buttons** keep
 | Four, six, seven or nine buttons | Numpad 1 through the button count |
 | Naga / MMO 12 | Numpad 1–9, Numpad 0, Numpad minus, Numpad plus |
 
-The number row and the number pad send different keys. If your mouse sends the same keystroke as a keyboard or keypad, WoW cannot tell which device sent it. Give the side buttons their own inputs and check Num Lock. Mouse setup is manual. The included Synapse imports are for the Tartarus V2 and Pro.
+The number row and the number pad send different keys. If your mouse sends the same keystroke as a keyboard or keypad, WoW cannot tell which device sent it. Give the side buttons their own inputs and check Num Lock. Mouse setup is manual. ChocolateBars includes Synapse 4 profiles for the Tartarus V2, Tartarus Pro and Tartarus V2 Pro.
 
 The mouse’s **Wheel and extras** option adds three wheel controls and two extra buttons. They start unbound so you keep your normal camera controls. **Follow modifiers** lets the selected mouse switch layers with Shift, Ctrl and Alt. Leave it off for one set of actions on every layer. When moving a spell between different devices, assign it from the spellbook on the destination device before clearing the old assignment.
 
@@ -58,7 +58,9 @@ Lock the bars to use shortcuts by left-clicking. Hover to see whether the shortc
 
 ## Set up a Tartarus V2 Pro
 
-Choose **Tartarus V2 Pro → Setup guide**. Follow the [manual Synapse 4 setup](profiles/README.md#tartarus-v2-pro) for the wide keys, three side buttons and clickable thumbstick. The five-row keypad has 27 finger keys and no wheel. By default the thumb bar stays the same as you change layers.
+Select **Tartarus V2 Pro → Get V2 Pro profile**. [Import the profile](profiles/README.md#tartarus-v2-pro) in Synapse 4 and check for **Rotated** orientation and **4-way** arrow keys.
+
+**Synapse can silently skip all four thumb buttons.** In **Customize → Standard**, check **28** (top) = **F10**, **29** (middle) = **F11**, **30** (bottom) = **F12** and **31** (stick press) = **L**. For each incorrect button, select **Keyboard Function**, press its key and click **Save**. [See the step-by-step repair guide](profiles/README.md#check-the-four-thumb-buttons-after-import).
 
 ## Set up a Tartarus V2 or Pro
 

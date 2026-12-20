@@ -26,7 +26,8 @@ files = [toc, *(root / line for line in lines if line and not line.startswith("#
          *sorted((root / "Media/Brands").glob("*/*.blp")),
          *sorted((root / "Media/Fonts").glob("*.ttf")), *sorted((root / "Media/Fonts").glob("*-LICENSE.txt")),
          root / "profiles/ChocolateBars-Tartarus-V2.synapse4", root / "profiles/ChocolateBars-Tartarus-Pro.synapse4",
-         root / "profiles/README.md", root / "Libs/libchev/LICENSE", root / "Libs/libchev/manifest.json",
+         root / "profiles/ChocolateBars-Tartarus-V2-Pro.synapse4", root / "profiles/README.md",
+         root / "Libs/libchev/LICENSE", root / "Libs/libchev/manifest.json",
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--output-dir", type=Path, default=root / "dist")

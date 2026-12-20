@@ -23,7 +23,9 @@ ChocolateBars checks both primary and alternate WoW movement bindings on login a
 
 ChocolateBars leaves an empty modified chord on a movement key available to WoW. An explicitly bound WoW movement chord such as Shift+D can also take a ChocolateBars ability. Dropping the ability removes that exact Shift+D shortcut from WoW. Clearing the ability leaves Shift+D unassigned. Existing assignments on formerly protected modifier layers are available immediately after upgrading.
 
-The **Tartarus V2 Pro** has its own mappings. Follow the [manual Synapse 4 setup](../profiles/README.md#tartarus-v2-pro) or open **Setup guide** in the addon. Its 27 finger keys can change with your modifiers. The three side buttons, thumbstick press and directions belong to the thumb bar. Choose **Stay on Base** or **Follow modifiers** on the thumb bar. Paired diagonals always follow their two adjacent directions.
+The **Tartarus V2 Pro** has its own mappings. Choose **Get V2 Pro profile** and [import it into Synapse 4](../profiles/README.md#tartarus-v2-pro). The five rows send 1–6, QWERTY, ASDFGH, ZXCVB and F6–F9. Previously assigned actions stay on their numbered buttons.
+
+**Check buttons 28–31 even if the import succeeded.** Set the three side buttons from top to bottom to F10, F11 and F12 and the stick press to L. [Restore any missing assignments in Synapse](../profiles/README.md#check-the-four-thumb-buttons-after-import). Use Rotated orientation and four-way arrow keys. Enable **Thumb follows modifiers** to switch the thumb bar with the finger keys. Paired diagonals follow their two adjacent directions.
 
 The Tartarus V2 or Pro uses the [ChocolateBars Synapse 4 profile](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles). Wheel up, click and down send F6, F7 and F8. Dropping an ability on the keypad wheel replaces a shortcut on the corresponding F-key chord. Your mouse wheel and middle button keep their own WoW bindings. The small and large thumb buttons send B and L, and the joystick sends arrow keys. The physical input shown for each piece comes from the supplied profile.
 

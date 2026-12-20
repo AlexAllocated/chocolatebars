@@ -1,6 +1,12 @@
 # ChocolateBars request checklist
 
-Updated December 19, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Tartarus V2 Pro five-row profile · December 20, 2026
+
+- [x] Match the saved ChocolateBars keymap and actuation settings, including the final L assignment and Rotated orientation. The new finger rows are 1–6, QWERTY, ASDFGH, ZXCVB and F6–F9. Keep existing actions on the same numbered controls and leave V2 and Pro alone.
+- [x] Verify the file with the installed Synapse 4 decoder offline. The V2 Pro import filter drops the three side buttons and stick press even with a successful decode. Show separate repairs for 28 (F10), 29 (F11), 30 (F12) and 31 (L) in the download guide and all eleven in-game languages.
+- [ ] Verify a fresh import on physical hardware and the resulting buttons in WoW. The existing Synapse profile was left in place.
 
 ## Milk Chocolate · December 19, 2026
 

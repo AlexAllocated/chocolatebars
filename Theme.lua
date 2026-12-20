@@ -55,7 +55,7 @@ function ui.dialog(parent,w,h)
     local card=ui.box(parent,0,0,w,h,"deep")
     card:ClearAllPoints(); card:SetPoint("CENTER",parent,"CENTER",0,0)
     card:EnableMouse(true)
-    ui.image(card,"StudioPanel.blp",1,1,w-2,h-2,"BORDER")
+    ui.image(card,"StudioPanel.blp",1,1,w-2,h-2,"BORDER"):SetPoint("BOTTOMRIGHT",-1,1)
     ui.image(card,"StudioHead.blp",1,1,w-2,46,"BORDER")
     ui.rect(card,15,47,w-30,1,"line","ARTWORK"):SetAlpha(.5)
     return card

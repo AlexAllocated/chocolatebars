@@ -24,6 +24,12 @@ Run `lua5.1 tests/grid_center.lua` and `lua5.1 tests/settings_center.lua`. Cente
 
 Snap four left-hand keyboards at 75%, 100%, and 135%. Unlock Arrange and check that the clear space around the title and chocolate is even. Look for gaps under the row of Z keys. In each wrapped style, replay the animation and check that the closed sheet covers the molded front wall. The sides should match the printed face. Try a Tartarus with an attached thumb bar and a mouse with a second flavor. Check for a smooth thumb housing, a straight box rim, and a soft cardboard sound when the box opens. Compare the regular paper rip at the same volume.
 
+## Tartarus V2 Pro import
+
+Run `python3 tests/synapse_profiles.py` and `lua5.1 tests/tartarus_v2_pro.lua`. In **Devices**, switch between Tartarus Pro and V2 Pro. Check that the profile filename matches the selected device. Only V2 Pro should show the table of thumb controls.
+
+With a V2 Pro, import the bundled file as a new Synapse 4 profile. Check which thumb controls survived import. Follow the in-game guide to restore missing controls in Standard mode. Verify that buttons 28, 29, 30 and 31 send F10, F11, F12 and L. Check Rotated orientation, four-way arrow movement and paired diagonals. Verify finger rows 1–6, QWERTY, ASDFGH, ZXCVB and F6–F9, including Shift on the last key. Confirm prior spells stay on the same numbered buttons. Restore the original profile after testing.
+
 ## Mouse, keyboard and keypad together
 
 1. Open ChocolateBars settings with an existing keyboard profile. In **Devices → Add device**, add a 12-button mouse and a Tartarus. Check that the selector lists just these three active devices. Assign a different artwork style to each and check the result after a reload.

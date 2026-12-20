@@ -10,7 +10,7 @@ local pageTop,sidebarWidth,detailWidth=56,208,442
 local deviceHelp=L("Add devices to use together. Select a device to edit its bars, layers and artwork.")
 local mouseHelp=L("Use mouse buttons 4 to 6 on small mice. For larger mice, assign numpad 1 to 9, 0, minus and plus in order. Change inputs in Key mappings.")
 local modifierHelp=L("Off uses Base with every modifier. Turn on to use separate mappings for Shift, Ctrl, Alt and their combinations.")
-local proHelp=L("Show 27 keys and a separate thumb bar. Open Setup guide for the V2 Pro bindings in Synapse 4.")
+local proHelp=L("Import the V2 Pro profile in Synapse 4, then check the three side buttons and the thumbstick press.")
 local deviceChoices={
     tartarusV2Pro=proHelp,
     tartarus=L("Show the Tartarus refill and thumb controls. The settings header offers the Synapse 4 download for this model. It sends four keyboard rows, arrows on the stick, B and L on the thumb, and F6, F7 and F8 on the wheel."),
@@ -65,7 +65,6 @@ local function closePopup()
     if E.popup then E.popup:Hide() end
     if E.picker then E.picker:Hide() end
     if E.profileGuide then E.profileGuide:Hide() end
-    if E.proGuide then E.proGuide:Hide() end
 end
 local function selected(id)
     local key=H.layouts[H.db.layout].byID[id]
@@ -1174,43 +1173,49 @@ local function guideOverlay()
     return overlay
 end
 
-local function showProGuide()
-    closePopup()
-    if not E.proGuide then
-        E.proGuide=guideOverlay()
-        local card=ui.dialog(E.proGuide,594,304)
-        local model=H.layouts.tartarusV2Pro
-        ui.heading(card,16,8,562,30,H.F("{1} setup",model.name))
-        ui.text(card,16,49,562,43,14,"ink",L("In Synapse 4, start with the default keymap. Change only these controls, in the order shown."))
-        local function line(i,label,inputs)
-            local y=94+(i-1)*39
-            ui.rect(card,16,y,562,1,"line")
-            ui.text(card,16,y+2,315,35,14,"ink",label)
-            ui.text(card,336,y+2,242,35,14,"accent",inputs,"RIGHT")
-        end
-        local function signals(ids)
-            local values={}
-            for i,id in ipairs(ids) do values[i]=model.byID["K"..id].profileInput end
-            return table.concat(values," / ")
-        end
-        line(1,"7 / 13 / 19 / 24",signals({7,13,19,24}))
-        line(2,L("Side buttons 28–30, top to bottom"),signals({28,29,30}))
-        line(3,L("Thumbstick press (31)"),signals({31}))
-        line(4,L("Thumbstick directions"),L("4-way, arrow keys"))
-        ui.button(card,458,264,120,27,L("Done"),closePopup,"quiet",L("Close the setup guide and return to ChocolateBars settings."))
+local function v2ProChecks(card)
+    local checks=CreateFrame("Frame",nil,card)
+    checks:SetPoint("TOPLEFT",16,-180); checks:SetSize(562,266)
+    ui.rect(checks,0,0,562,1,"line")
+    ui.fitLine(ui.text(checks,0,4,562,26,16,"accent",L("Synapse 4 can skip buttons 28–31 without warning.")),16)
+    local function step(n,y,height,body)
+        ui.text(checks,0,y,24,height,15,"accent",n,"CENTER")
+        ui.text(checks,31,y,531,height,14,"ink",body)
     end
-    E.proGuide:Show()
+    step("1",30,36,L("In Synapse, select ChocolateBars. Open Customize in Standard mode."))
+    step("2",66,52,L("For each missing assignment, click the control, choose Keyboard Function, press the key shown below and click Save."))
+    local function line(id,label)
+        local y=121+(id-28)*29
+        local input=H.layouts.tartarusV2Pro.byID["K"..id].profileInput
+        ui.rect(checks,0,y,562,1,"line")
+        ui.text(checks,0,y+1,36,28,14,"accent",tostring(id),"CENTER")
+        ui.fitLine(ui.text(checks,45,y+1,449,28,14,"ink",label),14)
+        ui.text(checks,500,y+1,58,28,16,"accent",input,"CENTER")
+    end
+    line(28,L("Top side button (may still show Hypershift)"))
+    line(29,L("Middle side button"))
+    line(30,L("Bottom side button"))
+    line(31,L("Press the stick straight down without tilting it"))
+    ui.rect(checks,0,237,562,1,"line")
+    ui.fitLine(ui.text(checks,0,239,202,27,14,"ink",L("Thumbstick directions")),14)
+    ui.fitLine(ui.text(checks,208,239,350,27,14,"accent",L("Rotated, 4-way, arrow keys"),"RIGHT"),14)
+    return checks
+end
+
+local function profileModel()
+    -- The five-row keypad has its own layout. The legacy selection can
+    -- still refer to a different, four-row keypad in the same setup.
+    return H.db.layout=="tartarusV2Pro" and "V2 Pro" or H.db.tartarusModel
 end
 
 local function showProfileGuide()
-    if H.db.layout=="tartarusV2Pro" then return showProGuide() end
-    local model=H.db.tartarusModel
+    local model=profileModel()
     if not model then deviceMenu(E.device); return end
     closePopup()
     if not E.profileGuide then
         local overlay=guideOverlay()
         E.profileGuide=overlay
-        local card=ui.dialog(overlay,594,222)
+        local card=ui.dialog(overlay,594,222); E.profileCard=card
         E.profileTitle=ui.heading(card,16,8,562,30,"")
         ui.text(card,16,50,562,41,14,"ink",L("Press Ctrl+C and paste the link into your browser. In Razer Synapse 4, open your keypad, choose Import from the profile menu, then select ChocolateBars."))
         local field=ui.box(card,16,94,562,30,"surface")
@@ -1227,10 +1232,15 @@ local function showProfileGuide()
         ui.help(link,L("Synapse 4 profile download"),L("Press Ctrl+C to copy the selected link, then paste it into your browser to download the profile for your keypad."))
         ui.text(card,16,134,562,20,13,"muted",L("You can also import the copy included with the addon."))
         E.profilePath=ui.text(card,16,155,562,20,13,"ink")
-        ui.button(card,458,183,120,27,L("Done"),closePopup,"quiet",L("Close the setup guide and return to ChocolateBars settings."))
+        local done=ui.button(card,458,183,120,27,L("Done"),closePopup,"quiet",L("Close the setup guide and return to ChocolateBars settings."))
+        done:ClearAllPoints(); done:SetPoint("BOTTOMRIGHT",-16,12)
     end
-    local file="ChocolateBars-Tartarus-"..model..".synapse4"
-    E.profileTitle:SetText(H.F("{1} setup",H.tartarusModels[model]))
+    local v2Pro=model=="V2 Pro"
+    if v2Pro and not E.profileChecks then E.profileChecks=v2ProChecks(E.profileCard) end
+    if E.profileChecks then E.profileChecks:SetShown(v2Pro) end
+    E.profileCard:SetHeight(v2Pro and 492 or 222)
+    local file="ChocolateBars-Tartarus-"..model:gsub(" ","-")..".synapse4"
+    E.profileTitle:SetText(H.F("{1} setup",H.deviceName(H.layouts[H.db.layout])))
     E.profilePath:SetText("Interface/AddOns/chocolatebars/profiles/"..file)
     ui.fitLine(E.profileTitle,18,true)
     E.profileLink.url="https://github.com/AlexAllocated/chocolatebars/raw/refs/heads/main/profiles/"..file
@@ -1534,8 +1544,8 @@ local function refreshShell(layout)
     E.profileHint:SetShown(keypad)
     E.getProfile:SetShown(keypad)
     if keypad then
-        local model=H.db.tartarusModel
-        E.getProfile:Label(layout.model and L("Setup guide") or model and H.F("Get {1} profile",model) or L("Choose model"))
+        local model=profileModel()
+        E.getProfile:Label(model and H.F("Get {1} profile",model) or L("Choose model"))
     end
     E.assigned:SetShown(mapping and E.notice=="")
     E.message:SetWidth(keypad and 239 or 552)
