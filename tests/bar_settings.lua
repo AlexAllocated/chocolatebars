@@ -25,8 +25,7 @@ end
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.put("F",2,{kind="spell",id=810}) and H.apply())
 H.openEditor()
-assert(E.studio.root:IsVisible())
-click(E.globalTab)
+assert(E.globalPages.appearance:IsVisible())
 local group=H.viewSettings("ansi")
 local base=group.widgets[1]
 assert(E.tab=="global" and E.globalTab.caption:GetText()=="Global" and E.flavorRow.choice:IsVisible())
@@ -74,7 +73,7 @@ for _,section in ipairs({"appearance","actions","effects","cues"}) do
 end
 H.openEditor("F",2)
 click(barView(base).settingsButton)
-assert(E.studio.buttons.art:IsVisible()); click(E.globalTab)
+assert(E.globalPages.appearance:IsVisible() and not E.home.arrow:IsShown())
 assert(E.tab=="global" and not E.styleTarget:IsVisible() and E.flavorRow.source:GetText()=="Global default")
 assert(E.globalSection=="appearance" and E.bg:IsVisible() and E.bg.caption:GetText()=="Left wrapped")
 click(E.widgetTab); click(E.widgetRows[1])

@@ -11,6 +11,7 @@ env.event("PLAYER_LOGIN")
 H.openEditor()
 H.selectTheme("cherry")
 local e=H.editor
+e.deviceTab.scripts.OnClick(e.deviceTab)
 local function check(tab,v)
     tab.scripts.OnClick(tab,"LeftButton")
     local d,u=v.layout,v.units

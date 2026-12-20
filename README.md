@@ -12,7 +12,7 @@ The full keyboard has four rows of ten keys, exactly the two [half keyboards](do
 
 Fresh installs start on the full keyboard. Open **/chocolatebars** and select your keyboard in the sidebar, or choose **Add device** to add another. Each Tartarus remembers its own bars, layer assignments and Edit Mode positions. V2 and Pro keep their shared key mappings and each starts with your previous layout. V2 Pro has its own key mappings.
 
-Open the settings window with a bar’s cog or `/chocolatebars`. You can also choose **Settings → AddOns → ChocolateBars → Open ChocolateBars settings**. That button closes Blizzard Settings. Drag the ChocolateBars logo to move the window. Press Escape or click the top-right × to return to the game.
+Type `/chocolatebars` to open **Global → Appearance**. Click the ChocolateBars logo on any other tab to return there. A bar’s cog opens the same window. If several cogs are visible, each goes straight to its bar or snapped group. You can also choose **Settings → AddOns → ChocolateBars → Open ChocolateBars settings**. That button closes Blizzard Settings. Drag the ChocolateBars logo to move the window. Press Escape or click the top-right × to return to the game.
 
 Patch notes open once per account for a new major or minor version. Use **Patch notes** at the bottom of the window or `/chocolatebars notes` to reopen them, read earlier releases, or turn off automatic announcements. **Join our Discord** gives you the ChocolateBars invite. New release notes appear in your game language and in the matching Discord channel. [ChocolateBars Discord](https://discord.gg/g47e846uTW)
 

@@ -70,8 +70,9 @@ local place=H.editProfiles.placement(child,true)
 place.dockTo=main.settings.id; place.dockSide=1
 child.theme="mint"
 assert(H.apply())
-H.openGlobalSettings()
+H.openEditor()
 local E=H.editor
+E.deviceTab.scripts.OnClick(E.deviceTab)
 E.studio.buttons.replay.scripts.OnClick(E.studio.buttons.replay)
 local side=assert(view(child))
 assert(main.rightBar==side and side.leftBar==main)

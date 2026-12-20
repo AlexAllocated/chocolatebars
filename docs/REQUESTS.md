@@ -5,6 +5,7 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 ## Standalone settings and wrapped lighting · December 20, 2026
 
 - [x] Open a movable ChocolateBars window directly from the HUD cog, key shortcuts and `/chocolatebars`. Reuse the editor, keep the existing page and key targeting, and support Escape and a close button.
+- [x] Make **Global → Appearance** the landing page and logo destination. Hide the back arrow on Global. Preserve direct links to specific bars and keys, and let Devices return from Key mappings to the originating thumb bar and layer.
 - [x] Leave one localized launch button in Blizzard Settings. Request a close that skips the return to the game menu. If Blizzard asks about pending changes, leave the decision to the player.
 - [x] Group each Layer activity toggle with its sliders. Keep the foil tab and printed mark side by side.
 - [x] Run the outline and glow through the decorative chocolate behind the torn wrapper. Preserve key shadows and the paper layer during matte slides, including when titles are hidden.

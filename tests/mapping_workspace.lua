@@ -64,7 +64,7 @@ for _,list in ipairs({H.layoutOrder,H.mouseOrder}) do
         else
             e.layer=2;H.refreshEditor();check(id,false)
         end
-        click(e.home)
+        click(e.deviceTab)
         assert(e.page=="device" and e.widgetIndex==1 and e.studio.root:IsVisible())
         count=count+1
     end

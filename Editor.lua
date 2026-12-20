@@ -1,7 +1,7 @@
 local _,H=...
 local L=H.L
 local ui=H.ui
-local E={page="device",layer=1,tab="devices",globalSection="appearance",widgetIndex=1,keys={},notice=""}
+local E={layer=1,tab="global",globalSection="appearance",widgetIndex=1,keys={},notice=""}
 H.editor=E
 local refresh
 local W,HEIGHT=720,499
@@ -96,6 +96,12 @@ local function selectTab(tab)
     if E.page=="thumb" then E.styleLayer=nil end
     if tab=="devices" then E.studio.focus=true end
     closePopup(); E.page=tab=="devices" and "device" or nil; E.tab=tab; E.confirm=nil; E.transfer=nil; say(""); refresh()
+end
+
+local function goHome()
+    if E.previewArt then H.clearWrapperPeel(E.previewArt) end
+    E.widgetIndex=1; E.styleLayer=nil; E.globalSection="appearance"
+    selectTab("global")
 end
 
 local function themeSwatches(button,palette,inset)
@@ -1435,20 +1441,13 @@ local function build(panel)
     ui.rect(root,12,460,W-24,1,"line"):SetAlpha(.45)
     E.home=H.settingsBrand(root)
     dragHandle(E.home,panel)
-    ui.help(E.home,function() return E.page~="device" and L("Back") or "ChocolateBars" end,
-        function() return E.page~="device" and deviceHelp or L("Drag to move the window.") end)
+    ui.help(E.home,function() return E.tab~="global" and L("Global") or "ChocolateBars" end,
+        function() return E.tab~="global" and E.globalTab.helpText or L("Drag to move the window.") end)
     E.close=ui.button(root,680,12,28,28,"×",function() panel:Hide() end,"quiet")
     ui.fitLine(E.close.caption,18)
     ui.help(E.close,L("Close"),L("Reopen this window with /chocolatebars."))
     E.home:SetScript("OnClick",function()
-        if E.page=="device" then return end
-        local origin=E.mappingOrigin
-        E.mappingOrigin=nil; E.transfer=nil; E.confirm=nil
-        if origin and origin.layout==H.db.layout then
-            E.studio.go(origin.page,origin.index,origin.layer)
-        else
-            E.studio.go("device")
-        end
+        if E.tab~="global" then goHome() end
     end)
     E.devices=ui.button(root,194,76,30,30,"",manageDevices,"quiet")
     ui.image(E.devices,"StudioControls.blp",7,7,16,16)
@@ -1461,7 +1460,17 @@ local function build(panel)
     E.device=ui.button(root,16,76,172,30,"",function(b) deviceMenu(b) end,"dropdown")
     ui.help(E.device,L("Input device"),deviceHelp)
     E.globalTab=ui.button(root,232,6,92,42,L("Global"),function() selectTab("global") end,"tab",L("Choose the default flavor and artwork for your bars, adjust visibility and activity cues, and set animation and sound preferences."))
-    E.deviceTab=ui.button(root,326,6,105,42,L("Devices"),function() selectTab("devices") end,"tab",deviceHelp)
+    E.deviceTab=ui.button(root,326,6,105,42,L("Devices"),function()
+        -- Return from key mappings to the device or thumb bar that opened
+        -- them. The ChocolateBars logo always leads to Global.
+        local origin=E.mappingOrigin
+        if origin and origin.layout==H.db.layout then
+            E.mappingOrigin=nil; E.transfer=nil; E.confirm=nil
+            E.studio.go(origin.page,origin.index,origin.layer)
+        else
+            selectTab("devices")
+        end
+    end,"tab",deviceHelp)
     E.widgetTab=ui.button(root,433,6,91,42,L("Bars"),function() selectTab("bars") end,"tab",L("Preview individual bars, assign their layers and arrange them for the selected device."))
     E.controlTab=ui.button(root,526,6,146,42,L("Key mappings"),function()
         if E.page=="thumb" or E.page=="device" then E.studio.openMappings()
@@ -1574,7 +1583,7 @@ end
 
 local function refreshShell(layout)
     local mapping=E.tab=="controls"
-    E.home.arrow:SetShown(E.page~="device")
+    E.home.arrow:SetShown(E.tab~="global")
     E.globalTab:Tone(E.tab=="global")
     E.deviceTab:Tone(E.tab=="devices")
     E.widgetTab:Tone(E.tab=="bars")
@@ -1762,21 +1771,21 @@ function H.registerEditor()
     E.category=Settings.RegisterCanvasLayoutCategory(launcher,"ChocolateBars")
     Settings.RegisterAddOnCategory(E.category)
 end
-local function openEditor(id,layer,bar,globalSettings)
+function H.openEditor(id,layer,bar)
     if not E.panel then return end
     local needsOpen=not editorVisible()
     if needsOpen and InCombatLockdown() then
         H.feedback(L("Open ChocolateBars settings after combat."),false)
         return
     end
+    if not id and not layer and not bar then
+        goHome()
+        if needsOpen then E.panel:Show() end
+        return
+    end
     if id or layer then E.stance=nil end
     if id then closePopup(); E.page=nil; E.mappingOrigin=nil; selected(id); E.tab="controls" end
-    if globalSettings or (needsOpen and not id and not layer and not bar) then
-        E.page="device"; E.widgetIndex=1; E.styleLayer=nil; E.mappingOrigin=nil
-        E.tab="devices"
-        E.globalSection="appearance"
-        closePopup()
-    elseif bar then
+    if bar then
         E.page=nil; E.tab="bars"; E.barPage="style"; E.styleLayer=layer; E.mappingOrigin=nil
         E.widgetIndex=1
         local group=H.viewSettings(H.db.layout)
@@ -1789,7 +1798,6 @@ local function openEditor(id,layer,bar,globalSettings)
     elseif layer and not E.fingerLayer then E.layer=layer end
     if needsOpen then E.panel:Show() else refresh() end
 end
-H.openEditor=openEditor
 function H.openGlobalSettings()
-    openEditor(nil,nil,nil,true)
+    H.openEditor()
 end
