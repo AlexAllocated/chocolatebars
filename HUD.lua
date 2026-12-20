@@ -166,14 +166,19 @@ local function clipCap(texture,mask,path)
     return mask
 end
 
--- Raised caps use the current casting. The loose keys, extra mouse
--- buttons and pressed sprites still use their own flat artwork.
+local function thumbStick(k)
+    return k.fixedThumb and (k.id:match("^PAD") or k.id=="K31")
+end
+
+-- The angled S'mores keys keep a centered stamp in both poses.
+-- Their filling spreads along the diagonal instead of across the face.
 local function actionFace(b,flavor)
+    if flavor=="Smores" and b.key.cut then return H.castFaces.Chocolate end
     if b.depressed then return H.actionFaces[flavor.."Down"] or H.actionFaces[flavor] end
     if not b.baked or b.looseCaps then return H.actionFaces[flavor] end
     -- The angled keypad keys have a broad, straight-sided stamp. The
     -- thumb stick's eight wedges and central press have a fixed mold.
-    if b.key.cut or b.key.fixedThumb and (b.key.id:match("^PAD") or b.key.id=="K31") then
+    if b.key.cut or thumbStick(b.key) then
         return H.castFaces.Chocolate
     end
     local shape=H.castFaces[flavor]
@@ -183,9 +188,11 @@ end
 local function fitActionFace(b)
     if not b.keyExtent then return end
     local palette=ui.paletteFor(b)
+    if b.squeeze and b.facePalette~=palette and b.squeeze:IsPlaying() then b.squeeze:Stop() end
     local outlined=b.bareKeyStyle=="outlined"
     local flavor=palette.artwork
     local cut=b.key.cut
+    b.keyTravel=b.keyExtent*(cut and flavor=="Smores" and .03 or .068)
     local mold=cut and (H.v2ProMolds[flavor] and "Chocolate" or flavor).."SamplerV2Pro"..cut or flavor
     local ext=cut and ".blp" or ""
     -- The pressed atlas includes the deck and shadows around every key.
@@ -250,10 +257,44 @@ local function updateKeySurface(tile)
     tile.symbol:SetShown(showLabel)
 end
 
+-- The S'mores mold compresses its center on the downstroke. Give the
+-- exposed filling a quick outward pulse inside the gap between keys.
+-- Only animate the artwork. Keep the hit area and the stamp stationary.
+local function squeezeMarshmallow(tile,started)
+    local cap=tile.pressedCap
+    local group=tile.squeeze
+    if not tile.depressed or not cap:IsShown() or not tile.facePalette or tile.facePalette.artwork~="Smores"
+        or (tile.baked and thumbStick(tile.key)) then
+        if group and group:IsPlaying() then group:Stop() end
+        return
+    end
+    if not started then return end
+    if not group then
+        group=cap:CreateAnimationGroup()
+        tile.squeeze=group
+        local expand=group:CreateAnimation("Scale")
+        expand:SetOrigin("CENTER",0,0)
+        expand:SetScaleFrom(.96,1)
+        expand:SetScaleTo(1.04,1)
+        expand:SetDuration(.055)
+        expand:SetSmoothing("OUT")
+        expand:SetOrder(1)
+        local settle=group:CreateAnimation("Scale")
+        settle:SetOrigin("CENTER",0,0)
+        settle:SetScaleTo(1/1.04,1)
+        settle:SetDuration(.085)
+        settle:SetSmoothing("IN_OUT")
+        settle:SetOrder(2)
+    end
+    group:Play()
+end
+
 function H.setKeyDepressed(tile,down)
+    local started=down and not tile.depressed
     tile.depressed=down
     fitActionFace(tile)
     updateKeySurface(tile)
+    squeezeMarshmallow(tile,started)
     -- Move only the decorative frame. Its children share one transform, so
     -- cooldown digits, arrows, counts and labels stay registered to the icon.
     local scale=down and .92 or 1
@@ -279,7 +320,6 @@ local function paintTileSurface(b,k,size,mode)
     ui.setHardwareTexture(b.cap,cap,"keycaps",b.band)
     b.wheel=cap=="SamplerWafer"
     if b.wheel then b.legendSize=math.max(8,math.min(12,math.floor(size*.26))) end
-    b.keyTravel=math.min(k.w,k.h)*size*.068
     local pressed=b.pressedCap
     pressed:ClearAllPoints()
     if b.baked and not k.mouse then
@@ -1257,7 +1297,7 @@ end
 -- five-column section uses the same projection as its tablet. At a join
 -- the adjacent mold masks multiply, including across different flavors.
 local sharedMolds={Caramel="DarkChocolate",Honeycomb="WhiteChocolate",Ube="WhiteChocolate",
-    Wafer="Smores",BirthdayCake="CookiesCream",Neapolitan="CookiesCream"}
+    BirthdayCake="CookiesCream",Neapolitan="CookiesCream"}
 local function grooveMask(frame,owner,index,file,x,top,width,height,units,layout)
     local mask=owner[index]
     if not mask then

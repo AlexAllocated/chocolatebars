@@ -2,6 +2,14 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## S'mores marshmallow · December 20, 2026
+
+- [x] Match the roll, torn foil, tab, glow and outline in warm marshmallow white.
+- [x] Show thicker marshmallow under the raised chocolate on keyboards, keypads and mice. Keep the graham cracker in place as the center compresses and the filling spreads at the sides. Restore the raised pose on release.
+- [x] Match the pressed artwork, icon, combat rims and masks to the new key shapes, including the V2 Pro diagonals. Keep the original Chocolate Wafer shadows separate. Share the pressed S'mores sheets across the wrapper settings.
+- [x] Check the artwork in offline HUD renders and exercise repeated presses, theme changes during a hold, and releases in combat in the Lua harness.
+- [ ] Verify the motion and key alignment in Forever and Retail. Local build only, unpublished.
+
 ## Standalone settings and wrapped lighting · December 20, 2026
 
 - [x] Open a movable ChocolateBars window directly from the HUD cog, key shortcuts and `/chocolatebars`. Reuse the editor, keep the existing page and key targeting, and support Escape and a close button.

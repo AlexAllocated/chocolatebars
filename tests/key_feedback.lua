@@ -58,6 +58,45 @@ end
 H.selectTheme("chocolate")
 env.downKeys.F=nil; tick()
 
+-- S'mores pushes out on a fresh press, never on a repaint or a theme swap.
+H.selectTheme("smores")
+assert(not f.squeeze)
+env.downKeys.F=true; tick()
+local squeeze=assert(f.squeeze)
+local push,settle=unpack(squeeze.animations)
+assert(squeeze==f.pressedCap.animationGroup and squeeze:IsPlaying() and not f.face.animationGroup)
+assert(push.scaleFrom[1]<1 and push.scaleTo[1]>1 and push.scaleTo[2]==1)
+assert(push.order<settle.order and math.abs(push.scaleTo[1]*settle.scaleTo[1]-1)<.00001)
+assert(push.duration+settle.duration<.2 and f.point==anchor and f:GetWidth()==width)
+squeeze:Stop()
+H.setKeyDepressed(f,true)
+assert(not squeeze:IsPlaying())
+env.downKeys.F=nil; tick()
+env.downKeys.F=true; tick()
+assert(squeeze:IsPlaying() and f.squeeze==squeeze)
+H.selectTheme("chocolate")
+assert(not squeeze:IsPlaying() and lit("F",1))
+H.selectTheme("smores")
+assert(not squeeze:IsPlaying())
+env.downKeys.F=nil; tick()
+env.combat=true
+env.downKeys.F=true; tick()
+assert(squeeze:IsPlaying())
+env.downKeys.F=nil; tick()
+assert(not squeeze:IsPlaying())
+env.combat=false
+local preview=H.makeTile(UIParent,false)
+for _,k in ipairs(H.layouts.tartarusV2Pro.keys) do
+    if k.cut then
+        H.placeTile(preview,UIParent,k,56,nil,"unwrapped")
+        H.setKeyDepressed(preview,true)
+        assert(preview.squeeze:IsPlaying() and preview.iconShape==H.castFaces.Chocolate)
+        assert(math.abs(preview.keyTravel/preview.keyExtent-.03)<.00001)
+        H.setKeyDepressed(preview,false)
+    end
+end
+H.selectTheme("chocolate")
+
 -- Every printed key, including unassigned F and native movement W, can light
 -- independently without creating assignments or claiming any keys.
 for _,key in ipairs(H.layouts.ansi.keys) do env.downKeys[key.id]=true end

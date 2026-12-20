@@ -65,7 +65,7 @@ print("Verified square wall joins, rounded corners, mirrored steps, static core 
 media = root / "Media"
 slots = layouts()
 shapes = [p.stem[len("GrooveKeys"):] for p in media.glob("GrooveKeys*.blp")]
-assert len(shapes) == 19
+assert len(shapes) == 20 and {"Wafer","Smores"} <= set(shapes)
 for device, suffix in (("left", "Keys"), ("tartarus", "Pad"), ("compact", "Compact"),
                        ("tartarusV2Pro", "Pro")):
     for shape in shapes:

@@ -674,6 +674,12 @@ for _,device in ipairs(H.layoutOrder) do
             advance(shift,.1); checkPerimeter(shift)
             H.setFlavor(second,nil,"smores")
             checkPair(true)
+            -- Switching only the second bar should recolor its foil and
+            -- every light from the same marshmallow-white palette.
+            for _,t in ipairs({shift.rollBody,shift.foilTab,shift.barOutline.ink[1],
+                    shift.barGlow.lights[1],shift.barGlow.fill[1],shift.barGlow.reflections[1]}) do
+                for i,c in ipairs({255,250,240}) do near(t.tint[i],c/255) end
+            end
             local cracker=captureEdges(shift)
             assert(cracker[false][1][2]>mint[false][1][2])
             H.setFlavor(group.widgets[1],nil,nil)

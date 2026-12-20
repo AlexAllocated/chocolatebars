@@ -35,6 +35,12 @@ line=mat("Emboss",glaze(topColor,.88),gloss)
 facet=mat("Face",glaze(topColor,1.22),gloss+.055,0,.16)
 truffle=mat("Praline",glaze(topColor,1.08),gloss)
 filling=mat("Filling",creamColor,.31,0,.18)
+if recipe=="Smores":
+    marshmallow=mat("Whipped marshmallow",(.99,.92,.81),.55,0,.09)
+    # A little light diffuses through the foam even in the cap's shadow.
+    foam=marshmallow.node_tree.nodes["Principled BSDF"]
+    foam.inputs["Emission Color"].default_value=(1,.91,.8,1)
+    foam.inputs["Emission Strength"].default_value=.23
 vanilla=mat("Vanilla",(.88,.69,.47),.37)
 chips=[mat("Candy",v,.325) for v in ((.66,.025,.03),(.006,.32,.52),(.79,.46,.035),(.07,.5,.29))]
 
@@ -360,6 +366,62 @@ def peanut_cup(x,y,w,h,cut,standard):
     return loft("Buttercup in pleated paper",levels,[brass,edgeLight,wall,lid,facet,filling])
 
 
+def smore(x,y,w,h,cut,scale,path,materials):
+    # Sandwich a soft pillow between a fixed biscuit and the rigid chocolate.
+    # The compressed center displaces filling into lobes at either side.
+    pose=globals().get("style")
+    down=pose in ("pressed","push")
+    materials[5]=marshmallow
+    levels=[]
+    def layer(d,z,shade,puff=0):
+        contour=path(d)
+        points=[]
+        for i,((u,v),(a,b_)) in enumerate(zip(contour,contour[1:]+contour[:1])):
+            # Subdivide the long edges of every ring at matching intervals.
+            steps=16 if (i+1)%(9 if cut else 7)==0 else 1
+            for step in range(steps):
+                px=u+(a-u)*step/steps
+                py=v+(b_-v)*step/steps
+                dx=(px-x)/w-.5
+                dy=(py-y)/h-.5
+                if puff:
+                    # Ease round the clipped corners of the two angled keys too.
+                    corner=(4*dx*dy)**4
+                    wave=math.sin(5*pi*dx+.5)
+                    bulge=(.085 if down else .024)+.022*math.cos(5*pi*dy)
+                    px+=w*dx*puff*(bulge-.32*corner)
+                    lip=.034+.041*wave if dy>0 else .009+.015*wave
+                    py+=h*puff*dy*(lip-.27*corner)
+                    if down and dy>0:
+                        py+=h*puff*dy*(.069-.192*math.exp(-26*dx*dx))
+                if down and shade in (2,3,4):
+                    px-=.08*w*dx
+                    py-=.08*h*dy
+                    py+=h*(.068 if not cut else .03)
+                if pose=="pressed":
+                    # The tilted sandwich projects beyond the crop at the foot
+                    # of a key. Continue the cream into that stationary strip.
+                    if shade==5:
+                        py+=h*max(0,dy)*.195
+                    elif shade in (2,3,4):
+                        # Follow the lower bevel only. The stamp must stay
+                        # registered with the HUD's scaled icon and cooldown.
+                        py+=h*max(0,.216-z)*.75
+                points.append((px,py))
+        levels.append((points,z*scale,shade))
+    layer(.041,-.012,0)
+    layer(.035,.025,1)
+    layer(.046,.048,1)
+    # The upper lip sinks into the marshmallow on the downstroke.
+    for inset,z,fullness in ((.095,.052,0),(.063,.069,.57),(.053,.114,1),
+                             (.058,.161,.92),(.081,.194,.48),(.124,.196,0)):
+        layer(inset,.048+(z-.048)*(.37 if down else 1),5,fullness)
+    for inset,z,shade in ((.094,.198,2),(.086,.222,2),(.091,.271,2),(.111,.308,2),
+                          (.129,.318,2),(.135,.312,3),(.144,.308,3),(.153,.314,4),(.17,.317,4)):
+        layer(inset,z-(.098 if down else 0),shade)
+    return loft("Chocolate on soft marshmallow",levels,materials)
+
+
 def flavored_cap(x,y,w,h,name,cut,scale,standard,band):
     if recipe=='PeanutCups':return peanut_cup(x,y,w,h,cut,standard)
     materials=[groove,wall,lid,line,facet,filling]
@@ -379,6 +441,7 @@ def flavored_cap(x,y,w,h,name,cut,scale,standard,band):
         if recipe=="PeanutButter":return dieset["cup_outline"](*bounds,.63,.072*max(0,1-q/.14))
         if recipe=="MintChocolate":return dieset["cup_outline"](*bounds,.63,0)
         return dieset["layered_outline"](x,y,w,h,q)
+    if recipe=="Smores":return smore(x,y,w,h,cut,scale,ring_path,materials)
     # A wafer, its filling, a glossy shoulder and a second small step into the stamp.
     strata=[(.007,-.02,0),(.002,.06,1),(.012,.101,1),(.025,.148,1),(.04,.177,5),
             (.056,.216,5),(.061,.229,1),(.078,.266,1),(.097,.296,2),(.111,.308,2),

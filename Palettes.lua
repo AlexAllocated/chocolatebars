@@ -60,7 +60,7 @@ local presets = {
         swatches={"6f4f55","ae4053"}, cues={"ffb1cb","ffdfb6"},
         colors={"2a1920","432a34","805263","fff0e9","dec0c7","ffbbc7","ffdbcd"},
         print={"fff9f8","fffaf5","fff8fc"}, description=L("Heart-shaped chocolate bonbons with a ruby cherry filling and a deep cherry-red wrapper.")},
-    {id="smores", lightWrapperInk=true, name=L("S'mores"), artwork="Smores", foil="faba75", lettering="punch", plainPrint=true,
+    {id="smores", lightWrapperInk=true, name=L("S'mores"), artwork="Smores", foil="fffaf0", lettering="punch", plainPrint=true,
         swatches={"6c534a","617c9b"}, cues={"ffdcab","bcdfff"},
         colors={"252029","3b333d","735a54","fff4e3","dfcbb8","f2c493","c6d7f3"},
         print={"fffaf0","fffdf3","fff8eb"}, description=L("Milk chocolate and toasted marshmallow on a graham cracker. Press a key to squash the marshmallow seam.")},
@@ -317,7 +317,7 @@ end
 local distinctSampler={CookiesCream=true,MintChocolate=true,Smores=true}
 function ui.bareMold(palette,name)
     if name=="SamplerDown" or (name=="Sampler" and not distinctSampler[palette.artwork])
-        or (palette.artwork=="PeanutCups" and name:match("^TypingKeys%a+Down$")) then
+        or ((palette.artwork=="PeanutCups" or palette.artwork=="Smores") and name:match("^TypingKeys%a+Down$")) then
         return palette.artwork
     end
     return palette.bare

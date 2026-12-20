@@ -15,9 +15,10 @@ def tablet_texture(src,dims):
     image.putalpha(alpha)
     return image
 
-def loose_cups(flavor,directory,pose):
+def loose_caps(flavor,directory,pose):
     # Use isolated casts for Keycaps only, mouse presses and optional
-    # buttons. A crop of the attached cups would carry paper in the corners.
+    # buttons. A crop of the attached keys would carry the base in the corners.
+    masks={}
     for style,suffix in (("loose",""),("push","Down")):
         with Image.open(directory/("tartarusV2Pro-"+style+".png")) as image:
             sx,sy=image.width/pose["w"],image.height/pose["h"]
@@ -30,7 +31,23 @@ def loose_cups(flavor,directory,pose):
                 if name=="2":
                     cap.save(out/(flavor+keycap+suffix+".tga"))
                     blp(out/(flavor+"SamplerWafer"+suffix+".blp"),cap)
-                else:blp(out/(flavor+keycap+suffix+".blp"),cap)
+                else:
+                    blp(out/(flavor+keycap+suffix+".blp"),cap)
+                if flavor=="Smores":
+                    # Follow the actual cream on both poses. A generic chamfer
+                    # cuts off the cushion and reveals a second chocolate edge.
+                    stem=flavor+keycap.removesuffix("Keycap")
+                    alpha=cap.getchannel("A")
+                    mask=Image.new("RGBA",dims,"white")
+                    mask.putalpha(alpha)
+                    if name=="2":mask.save(out/(stem+"SlotMask"+suffix+".tga"))
+                    else:blp(out/(stem+"SlotMask"+suffix+".blp"),mask)
+                    masks.setdefault(stem,[]).append(alpha)
+    for stem,poses in masks.items():
+        from indicator_art import rim_atlas
+        rims=rim_atlas(poses)
+        if stem==flavor:rims.save(out/(stem+"KeyRims.tga"))
+        else:blp(out/(stem+"KeyRims.blp"),rims.resize((1024,128),Image.Resampling.LANCZOS))
 
 
 def fracture_plates(flavor,directory):
@@ -60,10 +77,12 @@ def fracture_plates(flavor,directory):
         board.putalpha(full.resize(CELL,Image.Resampling.LANCZOS).getchannel("A"))
         if keyboard:full.save(out/filename)
         else:blp(out/filename,full)
-        if flavor=="PeanutCups":
+        if flavor in ("PeanutCups","Smores"):
             # The HUD samples just the pressed rectangle. Keep the tray and
             # remaining key shapes registered to the deck through the press.
-            down=deck("pressed",full.size)
+            # Preserve the half-keyboard atlas budget for both hand views.
+            size=(512,256) if device=="left" and flavor=="Smores" else full.size
+            down=deck("pressed",size)
             if keyboard:
                 from art import feather_cells
                 feather_cells(down,(w,h,[(None,*key) for key in keys]))
@@ -71,7 +90,7 @@ def fracture_plates(flavor,directory):
                 down.save(out/(flavor+NAMES[device]+"Down.tga"))
             elif pro:
                 blp(out/(flavor+"SamplerV2ProDown.blp"),down)
-                loose_cups(flavor,directory,pose)
+                loose_caps(flavor,directory,pose)
             else:
                 blp(out/(flavor+"Sampler.blp"),full)
                 for prefix in (flavor,bare[flavor]):
@@ -103,7 +122,7 @@ for flavor in sys.argv[1:] or recipes:
     match_backing=flavor in ("Smores","CookiesCream","MintChocolate","PeanutCups")
     if match_backing:
         poses.extend(device+"-"+style for device in molds for style in ("intact","backing"))
-    if flavor=="PeanutCups":
+    if flavor in ("PeanutCups","Smores"):
         poses.extend(device+"-pressed" for device in molds)
         poses.extend(("tartarusV2Pro-loose","tartarusV2Pro-push"))
     for shape in (*molds,*poses):

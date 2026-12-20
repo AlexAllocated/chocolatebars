@@ -118,7 +118,7 @@ def box_tips(jacket,flavor,stock):
         jacket.paste(scrap.resize((192,128),LP),(640+192*right,384))
 
 def carton_edges(keypad,width,split,insets):
-    # Carry the light on each edge of the card out to its own paper tear.
+    # Carry the light on each edge of the card or cracker out to its own paper tear.
     ends=[]
     for edge in (insets[0],split-insets[1]):
         col=round(edge*keypad.width/width)
@@ -155,7 +155,7 @@ def crown(flavor,stock):
                 x=insets[0]/9.16
                 y=(finger_keys["K1"][1]+1-.035)/4.63
                 cocoa=keypad.getpixel((round(x*keypad.width),round(y*keypad.height)))[:3]
-                if flavor=="PeanutCups":
+                if flavor in ("PeanutCups","Smores"):
                     stock_edges=carton_edges(keypad,9.16,finger,insets)
         if stock_edges:
             from tartarus_v2_pro import geometry

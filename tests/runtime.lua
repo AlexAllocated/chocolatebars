@@ -18,6 +18,9 @@ function methods:CreateAnimationGroup()
     function group:CreateAnimation(kind)
         local a={kind=kind,SetOrder=function(self,v) self.order=v end,
             SetDuration=function(self,v) self.duration=v end,SetSmoothing=function(self,v) self.smoothing=v end,
+            SetOrigin=function(self,p,x,y) self.origin={p,x,y} end,
+            SetScaleFrom=function(self,x,y) self.scaleFrom={x,y} end,
+            SetScaleTo=function(self,x,y) self.scaleTo={x,y} end,
             SetFromAlpha=function(self,v) self.from=v end,SetToAlpha=function(self,v) self.to=v end}
         self.animations[#self.animations+1]=a
         return a

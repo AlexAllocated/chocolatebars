@@ -85,16 +85,20 @@ def binding_print_box(alpha,ink):
                 return side/size,.5-(top+side/2)/size
     raise ValueError("Key face has no clear binding area")
 
-def cast_face_metrics(flat):
-    """Fit existing spell stencils to the actual faces used by the 3D molds."""
+def cast_forms():
     source = root / "scripts" / "confectionery"
     with tempfile.TemporaryDirectory(prefix="chocolatebars-stamps-") as folder:
         output = Path(folder) / "stamps.json"
         subprocess.run([os.environ.get("BLENDER", "blender"), "-b", "--factory-startup",
                         "--python-exit-code", "1", "-P", str(source / "stamp.py"), "--",
                         str(output), "milk", "1", "1"], cwd=source, check=True)
-        forms = json.loads(output.read_text())
+        return json.loads(output.read_text())
 
+
+def cast_face_metrics(flat, forms=None):
+    """Fit existing spell stencils to the actual faces used by the 3D molds."""
+    if forms is None:
+        forms = cast_forms()
     # Mirrored side plates reverse the imprint, never the spell itself.
     # WoW's cooldown swipes also use the texture path, so bake just the
     # asymmetric stencils that cannot reuse their regular mask.
@@ -134,11 +138,11 @@ def cast_face_metrics(flat):
     return "\n".join(lines + ["}", ""]), forms, mirrors
 
 
-def bake_cast_faces(flat=None):
+def bake_cast_faces(flat=None, forms=None):
     path = root / "ActionFaces.lua"
     if flat is None:
         flat = path.read_text().split("-- The cast keys")[0]
-    cast, _, mirrors = cast_face_metrics(flat)
+    cast, _, mirrors = cast_face_metrics(flat, forms)
     for filename, mask in mirrors.items():
         mask.save(root / "Media" / filename)
     path.write_text(flat + cast)
@@ -150,7 +154,13 @@ def bake_action_faces():
                         "--python",str(root/"scripts/render_hardware.py"),"--",folder,
                         "Chocolate","bare","key-faces"],check=True)
         forms=json.loads((Path(folder)/"faces.json").read_text())
-        bake_indicators(json.loads((Path(folder)/"outlines.json").read_text()))
+        outlines=json.loads((Path(folder)/"outlines.json").read_text())
+        # S'mores uses the same cast stamp at rest and during the .92-scale
+        # press. The loose casts in tablets.py supply the expanding rims.
+        measured=cast_forms()
+        forms["Smores"]=measured["Smores"]
+        del forms["SmoresDown"],outlines["Smores"]
+        bake_indicators(outlines)
 
     metrics=["-- Generated from the molded keyboard tops by scripts/art.py.",
              "-- Values are the square image span and center offsets in key units.",
@@ -188,7 +198,7 @@ def bake_action_faces():
         glyph_scale,glyph_y=binding_print_box(alpha,ink)
         metrics.append(f'    {flavor}={{texture="{name}", span={span:.5f}, x={x:g}, y={y:g}, '
                        f'glyphScale={glyph_scale:.5f}, glyphY={glyph_y:.5f}}},')
-    bake_cast_faces("\n".join(metrics+["}",""]))
+    bake_cast_faces("\n".join(metrics+["}",""]),measured)
 
 def bake_devices(flavor,wrapped):
     prefix=flavor if wrapped else ("Unwrapped" if flavor=="Chocolate" else flavor+"Bare")

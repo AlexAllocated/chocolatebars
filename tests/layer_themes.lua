@@ -64,7 +64,7 @@ local function checkView(v,id,name,wrapped)
     local pressed=p.artwork..cap.."Down"
     if b.baked then
         pressed=v.layout.family=="tartarus" and p.artwork.."SamplerDown.blp"
-            or "Compact\\"..(p.artwork=="PeanutCups" and p.artwork or prefix)..name.."Down.blp"
+            or "Compact\\"..((p.artwork=="PeanutCups" or p.artwork=="Smores") and p.artwork or prefix)..name.."Down.blp"
     end
     assert(b.pressedCap.tex==ui.media..pressed)
     assert(b.iconShape==(b.baked and not b.depressed and H.castFaces[p.artwork]

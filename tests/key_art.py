@@ -238,6 +238,23 @@ def check_marshmallow_press():
                 bands.append(light / middle.width)
         assert bands[0] >= 5 and bands[1] < bands[0]/2, f"S'mores filling did not compress on {cap}"
 
+    # The filling must spread at both sides of the compressed chocolate,
+    # even after the HUD applies the slot mask. Check the two angled keys
+    # against the actual molded silhouettes, especially the diagonal lip.
+    sides=[]
+    for pose in ("","Down"):
+        with Image.open(ROOT/"Media"/("SmoresKeycap"+pose+".tga")) as im, \
+             Image.open(ROOT/"Media"/("SmoresSlotMask"+pose+".tga")) as mask:
+            sides.append([sum(im.getpixel((x,y))[2]>138 and mask.getpixel((x,y))[3]>220
+                              for x in xs for y in range(37,87))
+                          for xs in (range(19),range(109,128))])
+        for cut in ("Shoulder","Slope"):
+            base="SmoresSamplerV2Pro"+cut
+            with Image.open(ROOT/"Media"/(base+"Keycap"+pose+".blp")) as cap, \
+                 Image.open(ROOT/"Media"/(base+"SlotMask"+pose+".blp")) as mask:
+                assert cap.getchannel("A").tobytes()==mask.getchannel("A").tobytes(),(cut,pose)
+    assert all(down>up*1.6 for up,down in zip(*sides)),("marshmallow spread",sides)
+
 def check_pretzel_press():
     # At HUD size the coating sits above the rim even on the downstroke.
     for cap in ("Keycap", "PadKey"):

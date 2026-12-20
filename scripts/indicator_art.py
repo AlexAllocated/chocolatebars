@@ -11,6 +11,8 @@ INK = "#080808"  # Dark keyline under the neutral art that WoW tints per layer.
 
 
 def mold_silhouette(faces, size):
+    if isinstance(faces, Image.Image):
+        return faces.resize((size, size), Image.Resampling.LANCZOS).point(lambda a: 255 if a >= 128 else 0)
     mask = Image.new("L", (size, size))
     draw = ImageDraw.Draw(mask)
     for face in faces:

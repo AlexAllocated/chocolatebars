@@ -111,7 +111,7 @@ for i,palette in ipairs(ui.themeOrder) do
             assert(view.leftStamp:GetAlpha()==1 and view.settingsButton:GetAlpha()==1)
             assert(view.shell:GetAlpha()==1)
             if wrapped then assert(view.shell.tex==art.."Jacket.blp") else assert(not view.shell:IsVisible()) end
-            local pressed=ui.compactMedia..((wrapped or palette.artwork=="PeanutCups") and palette.artwork or palette.bare)
+            local pressed=ui.compactMedia..((wrapped or palette.artwork=="PeanutCups" or palette.artwork=="Smores") and palette.artwork or palette.bare)
             assert(tile(view,"F").pressedCap.tex==pressed.."TypingKeysFullDown.blp")
             sameColor(view.shell.tint,palette.hardware)
             assert(not view.shell.desaturated)
@@ -245,7 +245,7 @@ for _,palette in ipairs(ui.themeOrder) do
             end
             assert(not views[1].wrappedRight and views[1].wrappedLeft==wrapped)
             local pressed=layout=="tartarus" and ui.media..palette.artwork
-                or ui.compactMedia..((wrapped or palette.artwork=="PeanutCups") and palette.artwork or palette.bare)
+                or ui.compactMedia..((wrapped or palette.artwork=="PeanutCups" or palette.artwork=="Smores") and palette.artwork or palette.bare)
             assert(views[1].tiles[1].pressedCap.tex==pressed..name.."Down.blp")
         end
         local saved=CopyTable(H.db)
