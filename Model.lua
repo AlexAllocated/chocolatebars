@@ -40,10 +40,26 @@ local function migrateArtwork(account,previousLayout)
     end
 end
 H.inactiveCueOrder={"fade","matte","foil","print","outline","glow"}
+H.minInactiveOpacity=.10
+H.glowPeriod=3.6
+function H.snapshotBarLighting(live)
+    -- Keep the same point on the pulse when the rate changes. Carry the
+    -- offset across a full HUD rebuild as well as an in-place settings edit.
+    local speed=H.db.pulseSpeed
+    local previous=H.live
+    local offset=previous and previous.pulseOffset or 0
+    if previous and previous.pulseSpeed~=speed then
+        offset=(offset+GetTime()*(previous.pulseSpeed-speed))%H.glowPeriod
+    end
+    live.pulseSpeed,live.pulseOffset=speed,offset
+    live.glowIntensity=H.db.glowIntensity
+    live.outlineStrength=H.db.outlineStrength
+end
 function H.snapshotInactiveCues(live)
     local cues=H.db.inactiveCues
     live.matte,live.foil,live.printMark=cues.matte,cues.foil,cues.print
     live.barOutline,live.barGlow=cues.outline,cues.glow
+    H.snapshotBarLighting(live)
     live.matteIntensity=H.db.matteIntensity
     H.ui.setMatteIntensity(live.matteIntensity)
     live.inactive=cues.fade and H.db.inactive or 1
@@ -64,6 +80,11 @@ local function splitTartarusPositions(owner)
         for id,position in pairs(additions) do group[id]=position end
     end
     owner.splitTartarus=true
+end
+
+local function bounded(value,limit,default)
+    if type(value)~="number" or value~=value then return default end
+    return math.max(0,math.min(limit,value))
 end
 
 function H.openDB(account, character)
@@ -96,13 +117,14 @@ function H.openDB(account, character)
     character.keypadInputDefaults=nil
     account.palm=nil -- Retire the optional Tartarus extension on existing saves.
     account.locked = nil -- Retire the old HUD header drag preference.
-    local opacity=account.hudOpacity
-    account.hudOpacity=type(opacity)=="number" and opacity==opacity and math.max(0,math.min(1,opacity)) or 1
+    account.hudOpacity=bounded(account.hudOpacity,1,1)
     -- Older saves used the inactive opacity before there were individual cue switches.
     local legacyFade = account.inactiveCues == nil and type(account.inactive) == "number"
-    if type(account.inactive) ~= "number" then account.inactive = 0.80 end
-    local strength=account.matteIntensity
-    account.matteIntensity=type(strength)=="number" and strength==strength and math.max(0,math.min(1,strength)) or .67
+    account.inactive=math.max(H.minInactiveOpacity,bounded(account.inactive,1,.80))
+    account.matteIntensity=bounded(account.matteIntensity,1,.67)
+    account.outlineStrength=bounded(account.outlineStrength,1,1)
+    account.glowIntensity=bounded(account.glowIntensity,1,1)
+    account.pulseSpeed=bounded(account.pulseSpeed,2,1)
     local cues=tableAt(account,"inactiveCues")
     local predatesGlow = cues.glow == nil and next(cues) ~= nil
     local companionCue = (legacyFade or predatesGlow) and "fade" or "glow"

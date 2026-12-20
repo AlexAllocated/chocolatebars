@@ -79,6 +79,10 @@ Set one bar to 80% opacity and replay the reveal. That bar should appear at 50% 
 
 For Tartarus, try **Left wrapped**, **Right wrapped**, and **Both ends wrapped** in Bar artwork. Check the boundary under the torn foil at normal HUD scale. Both the finger keys and an attached thumb bar should extend into the wrapper with smooth chocolate. With matching refills snapped, change the shared flavor and look for one print, one continuous roll, and a sheet spanning the attached thumb bar with no interior seam. Detach or hide the thumb and repeat on the rightmost finger refill. Try an unwrapped row to see the temporary chocolate break away. During the initial hold, check that paper meets the titles across the full group. As the roll moves, the torn top should reveal molded squares above the finger refills and smooth chocolate above Thumb. Repeat in Settings and with Thumb detached.
 
+Snap Base and Shift together and enable **Animated bar glow** and **Bar outline** in **Global → Layer activity**. Drag **Glow intensity** from 100% down to 0% and back. Only the glow should change. Drag **Outline strength** through the same range and check that only the static line changes. Try **Pulse speed** at 50%, 100% and 200% while tapping Shift. The rhythm should change without a flash or jump when the active layer switches. At 0% speed the light should hold at the selected intensity. Toggle the glow off and back on, then reload to check both values.
+
+Set **Inactive key opacity** and **Matte intensity** to 50% and check that the thumbs line up. Drag both sliders all the way left. Opacity should stop at 10% while Matte intensity can reach 0%.
+
 With two bars visible, enable **Matte finish** and move **Matte intensity** between 0%, 67% and 100%. Check the inactive wrapper and keycaps while holding Shift, watch the active bar and spell colors, and toggle Matte finish off and on to check that the slider remembers its value. During a reveal every layer cue waits until the last bar finishes.
 
 ## In-game patch notes

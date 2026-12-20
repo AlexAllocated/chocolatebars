@@ -2,6 +2,14 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Layer activity sliders · December 20, 2026
+
+- [x] Adjust Outline strength and Glow intensity independently from 0% to 100%. Pulse speed ranges from steady light at 0% to twice the original speed at 200%. All three default to 100% and retain their values when switched off.
+- [x] Keep the pulse continuous when changing speed or switching layers. Adjust the active lighting while dragging without rebuilding the bars.
+- [x] Let Inactive key opacity reach 10% in 1% steps. Align its 50% mark with Matte intensity and Outline strength and stop the thumb at 10%.
+- [x] Checked the settings layout in 11 locales, all 60 Lua suites and 164 secure dispatch scenarios per client. Verified the private ZIP against the editor, model, HUD and translations.
+- [ ] Check the sliders in Forever under Global → Layer activity with two or more visible bars. Local and unpublished.
+
 ## Continuous glow beneath the keys · December 20, 2026
 
 - [x] Compared the uniform glow against the brighter rim and restored the brighter rim in the linked addon. The uniform experiment stays outside the package.

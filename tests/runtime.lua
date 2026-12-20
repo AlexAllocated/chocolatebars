@@ -202,7 +202,9 @@ end
 function methods:ShowHighlighted() self.selected=false; self:Show() end
 function methods:ShowSelected() self.selected=true; self:Show() end
 function methods:SetSystem(system) self.system=system end
-for _,name in ipairs({"SetJustifyV","SetOrientation","SetMinMaxValues","SetValueStep","SetObeyStepOnDrag","SetThumbTexture",
+function methods:SetMinMaxValues(low,high) self.low,self.high=low,high end
+function methods:SetValueStep(step) self.valueStep=step end
+for _,name in ipairs({"SetJustifyV","SetOrientation","SetObeyStepOnDrag","SetThumbTexture",
     "SetAutoFocus","SetFontObject","SetMaxLetters"}) do methods[name]=noop end
 function methods:SetFocus() self.focused=true end
 function methods:ClearFocus() self.focused=false end

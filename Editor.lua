@@ -661,18 +661,29 @@ local function updateCanvas(layout,inputs,records,stance)
     anchor(E.dropHint,E.drop,dx,wide and 29 or 39,room,wide and 23 or 29)
 end
 
-local function toggleRow(parent,y,title,fn,help)
+local function controlBounds(parent,column)
     local width=parent:GetWidth()-32
-    local button=ui.button(parent,16,y,width,30,"",fn,"quiet")
+    if not column then return 16,width end
+    width=(width-24)/2
+    return 16+(column-1)*(width+24),width
+end
+local function toggleRow(parent,y,title,fn,help,column)
+    local x,width=controlBounds(parent,column)
+    local button=ui.button(parent,x,y,width,30,"",fn,"quiet")
     ui.fitLine(ui.text(button,0,0,width-48,30,14,"ink",title),14)
     return ui.help(button,title,help)
 end
-local function slider(f,y,title,min,max,step,get,set,help,preview)
-    local width=f:GetWidth()-32
-    local label=ui.text(f,16,y,width-83,21,14,"ink",title)
-    local value=ui.text(f,16+width-75,y,75,21,13,"accent","","RIGHT")
+local function slider(f,y,title,min,max,step,get,set,help,options)
+    local column=options and options.column
+    local preview=options and options.preview
+    local minimum=options and options.minimum
+    local x,width=controlBounds(f,column)
+    local readout=column and 48 or 75
+    local label=ui.text(f,x,y,width-readout-8,21,14,"ink",title)
+    if column then ui.fitLine(label,14) end
+    local value=ui.text(f,x+width-readout,y,readout,21,13,"accent","","RIGHT")
     local s=CreateFrame("Slider",nil,f)
-    s:SetPoint("TOPLEFT",16,-y-25); s:SetSize(width,17); s:SetOrientation("HORIZONTAL")
+    s:SetPoint("TOPLEFT",x,-y-25); s:SetSize(width,17); s:SetOrientation("HORIZONTAL")
     s:SetMinMaxValues(min,max); s:SetValueStep(step); s:SetObeyStepOnDrag(true)
     ui.rect(s,0,7,width,2,"line"):SetAlpha(.65)
     local fill=ui.rect(s,0,7,1,2,"accent","BORDER")
@@ -683,7 +694,18 @@ local function slider(f,y,title,min,max,step,get,set,help,preview)
         fill:SetWidth(7+(width-14)*progress)
         value:SetText(("%d%%"):format(math.floor(v*100+.5)))
     end
+    -- Keep the whole track on the same scale as the neighboring sliders,
+    -- but stop both the thumb and the saved value at the allowed minimum.
+    local correcting=false
     s:SetScript("OnValueChanged",function(_,v)
+        if correcting then return end
+        if minimum and v<minimum then
+            correcting=true
+            v=minimum
+            s:SetValue(v)
+            correcting=false
+            if v==get() then paint(v); return end
+        end
         paint(v)
         if not E.syncSliders and s:IsEnabled() then set(v) end
     end)
@@ -824,24 +846,37 @@ local function buildGlobal()
     E.hudOpacitySlider=slider(art,202,L("Global HUD opacity"),0,1,.01,function() return H.db.hudOpacity end,H.setHUDOpacity,
         L("Adjust all bars on this account. At 50%, a bar set to 80% appears at 40%. At 0%, clicks and keybindings still work. Global opacity applies from the first frame, even during unwrapping."))
     E.inactiveCues={}
-    local cueY=51
+    local cueY=46
     for _,id in ipairs(H.inactiveCueOrder) do
         local option=cueLabels[id]
+        local column=id=="foil" and 1 or id=="print" and 2 or nil
         E.inactiveCues[id]=toggleRow(cues,cueY,option[1],function()
             H.db.inactiveCues[id]=not H.db.inactiveCues[id]
             H.refreshInactiveCues(); refresh()
-        end,H.F("{1} Applies when two or more HUD bars are visible.",option[2]))
-        cueY=cueY+34
+        end,H.F("{1} Applies when two or more HUD bars are visible.",option[2]),column)
+        if column~=1 then cueY=cueY+32 end
         if id=="fade" then
-            E.inactiveSlider=slider(cues,cueY,L("Inactive key opacity"),.2,1,.05,function() return H.db.inactive end,
+            E.inactiveSlider=slider(cues,cueY,L("Inactive key opacity"),0,1,.01,function() return H.db.inactive end,
                 function(v) H.db.inactive=v; H.refreshInactiveCues() end,
-                L("At 100%, inactive keys stay as visible as active keys. Lower the value to fade their icons, labels and cooldowns. Your setting is saved when you turn fading off."))
-            cueY=cueY+56
+                L("At 100%, inactive keys stay as visible as active keys. Lower the value to fade their icons, labels and cooldowns. Your setting is saved when you turn fading off."),{minimum=H.minInactiveOpacity})
+            cueY=cueY+48
         elseif id=="matte" then
             E.matteSlider=slider(cues,cueY,L("Matte intensity"),0,1,.01,function() return H.db.matteIntensity end,
                 function(v) H.db.matteIntensity=v; H.refreshInactiveCues() end,
                 L("Choose how much color and shine inactive chocolate and wrapper paper lose. At 0% they keep their original finish. At 100% they look fully desaturated. Spell icons and cooldowns keep their colors. Turning off Matte finish remembers this value."))
-            cueY=cueY+56
+            cueY=cueY+48
+        elseif id=="outline" then
+            E.outlineSlider=slider(cues,cueY,L("Outline strength"),0,1,.01,function() return H.db.outlineStrength end,
+                function(v) H.db.outlineStrength=v; H.refreshBarLighting() end,
+                L("Adjust how visible the active bar's outline is without changing the glow."))
+            cueY=cueY+48
+        elseif id=="glow" then
+            E.glowSlider=slider(cues,cueY,L("Glow intensity"),0,1,.01,function() return H.db.glowIntensity end,
+                function(v) H.db.glowIntensity=v; H.refreshBarLighting() end,
+                L("Adjust the brightness of the active bar's glow. The outline stays the same."),{column=1})
+            E.pulseSlider=slider(cues,cueY,L("Pulse speed"),0,2,.05,function() return H.db.pulseSpeed end,
+                function(v) H.db.pulseSpeed=v; H.refreshBarLighting() end,
+                L("At 0%, the glow stays steady. At 100%, it pulses once every 3.6 seconds. At 200%, it pulses twice as fast."),{column=2})
         end
     end
 
@@ -854,11 +889,11 @@ local function buildGlobal()
     E.tearSlider=slider(effects,161,L("Tear and unbox volume"),0,1,.05,H.tearSliderValue,
         function(v) H.setBarVolume("tear",v) end,
         L("Release to hear a box open for a mouse or a paper tear for a keyboard or keypad. Zero silences both."),
-        function() H.playBarSound(H.current().mouse and "unbox" or "tear") end)
+        {preview=function() H.playBarSound(H.current().mouse and "unbox" or "tear") end})
     E.breakSlider=slider(effects,231,L("Break and snap volume"),0,1,.05,function() return H.db.breakVolume end,
         function(v) H.setBarVolume("fracture",v) end,
         L("Set the volume for snapping bars together, breaking them apart, and snapping the spare chocolate off an unwrapped bar. Release the slider to hear the break. Zero silences both sounds. Enable bar sounds to use this control."),
-        function() H.playBarSound("fracture") end)
+        {preview=function() H.playBarSound("fracture") end})
 end
 
 local pageSize=4
@@ -1645,6 +1680,9 @@ refresh=function(appearanceEdit)
         for _,id in ipairs(H.inactiveCueOrder) do ui.toggle(E.inactiveCues[id],H.db.inactiveCues[id],true) end
         E.matteSlider(H.db.inactiveCues.matte)
         E.inactiveSlider(H.db.inactiveCues.fade)
+        E.outlineSlider(H.db.inactiveCues.outline)
+        E.glowSlider(H.db.inactiveCues.glow)
+        E.pulseSlider(H.db.inactiveCues.glow)
         ui.toggle(E.peelToggle,H.db.wrapperAnimations,true)
         ui.toggle(E.soundsToggle,H.db.soundEffects,true)
         E.tearSlider(H.db.soundEffects and H.db.wrapperAnimations)

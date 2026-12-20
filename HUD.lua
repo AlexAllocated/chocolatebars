@@ -1453,8 +1453,21 @@ end
 -- Sample the same continuous phase on the first frame and every visible
 -- frame thereafter. A new modifier takes over the pulse mid-cycle.
 local function pulseGlow(glow)
-    local phase=(GetTime()%3.6)/3.6
-    glow:SetAlpha(.69+.31*math.cos(phase*2*math.pi))
+    local live=H.live
+    if not live then return end
+    local phase=((GetTime()*live.pulseSpeed+live.pulseOffset)%H.glowPeriod)/H.glowPeriod
+    local pulse=live.pulseSpeed==0 and 1 or .69+.31*math.cos(phase*2*math.pi)
+    glow:SetAlpha(live.glowIntensity*pulse)
+end
+
+-- Slider drags only change the light. Leave the slide, keys and bindings alone.
+function H.refreshBarLighting()
+    if not H.live then return end
+    H.snapshotBarLighting(H.live)
+    for _,v in ipairs(views) do
+        if v.barOutline:IsVisible() then v.barOutline:SetAlpha(H.live.outlineStrength) end
+        if v.barGlow and v.barGlow:IsVisible() then pulseGlow(v.barGlow) end
+    end
 end
 
 local function makeBarGlow(deck)
@@ -2261,7 +2274,10 @@ local function paintBarFocus(v,layer,captionChanged)
     end
     local showCue=v.multipleBars and active and not hudPeeling
     local outline=showCue and H.live.barOutline
-    if outline and v.barOutline.dirty then placeBarOutline(v) end
+    if outline then
+        if v.barOutline.dirty then placeBarOutline(v) end
+        v.barOutline:SetAlpha(H.live.outlineStrength)
+    end
     v.barOutline:SetShown(not not outline)
     if showCue and H.live.barGlow then
         v.barGlow=v.barGlow or makeBarGlow(v.deck)

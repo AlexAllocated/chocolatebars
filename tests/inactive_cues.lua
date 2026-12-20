@@ -38,10 +38,11 @@ H.openEditor("F",1)
 local E=H.editor
 local function click(button) button.scripts.OnClick(button) end
 click(E.globalTab)
-local slider,matteSlider,hudSlider
+local slider,matteSlider,hudSlider,outlineSlider
 for _,region in ipairs(env.all) do
     if region.kind=="Slider" and region.helpTitle=="Global HUD opacity" then hudSlider=region end
     if region.kind=="Slider" and region.helpTitle=="Matte intensity" then matteSlider=region end
+    if region.kind=="Slider" and region.helpTitle=="Outline strength" then outlineSlider=region end
     if region.kind=="Slider" and region.helpTitle=="Inactive key opacity" then slider=region end
 end
 assert(hudSlider and hudSlider:IsEnabled() and hudSlider.value==1)
@@ -54,7 +55,9 @@ assert(math.abs(env.screenAlpha(shift.tiles[1].face)-.45*.35)<.00001)
 assert(matteSlider and not matteSlider:IsEnabled() and matteSlider.value==.67)
 assert(slider and slider:IsEnabled() and slider.value==.35)
 -- Every slider sits between its own toggle and the next cue.
-local ordered={E.inactiveCues.fade,slider,E.inactiveCues.matte,matteSlider,E.inactiveCues.foil,E.inactiveCues.print,E.inactiveCues.outline,E.inactiveCues.glow}
+local foil,mark=E.inactiveCues.foil,E.inactiveCues.print
+assert(foil.point[3]==mark.point[3] and foil.point[2]+foil:GetWidth()<mark.point[2])
+local ordered={E.inactiveCues.fade,slider,E.inactiveCues.matte,matteSlider,foil,E.inactiveCues.outline,outlineSlider,E.inactiveCues.glow}
 for i=2,#ordered do
     local previous,current=ordered[i-1],ordered[i]
     assert(-previous.point[3]+previous:GetHeight()<=-current.point[3],"Activity cues overlap or appear out of order")
@@ -134,6 +137,21 @@ local function hold(mods)
 end
 check(base,true,false); check(shift,false,false)
 click(E.sectionButtons.cues)
+-- Halfway is the same physical point on all three full-width tracks.
+for _,s in ipairs({slider,matteSlider,outlineSlider}) do
+    assert(s.point[2]==slider.point[2] and s:GetWidth()==slider:GetWidth())
+    assert(s.low==0 and s.high==1 and s.valueStep==.01)
+end
+click(E.inactiveCues.matte)
+slider:SetValue(.5); matteSlider:SetValue(.5)
+assert(slider.value==.5 and matteSlider.value==.5 and H.live.inactive==.5)
+for _,input in ipairs({.11,.1,.09,0,.01,.1,.11}) do
+    slider:SetValue(input)
+    assert(slider.value==math.max(input,.1) and H.db.inactive==slider.value)
+    assert(H.live.inactive==slider.value and shift.tiles[1].face:GetAlpha()==slider.value)
+end
+slider:SetValue(.35); matteSlider:SetValue(.67)
+click(E.inactiveCues.matte)
 for _,wrapped in ipairs({true,false}) do
     env.setArtwork(H,wrapped and "wrapped" or "unwrapped")
     for _,snapped in ipairs({false,true}) do
@@ -148,6 +166,7 @@ for _,wrapped in ipairs({true,false}) do
             end
             assert(matteSlider:IsEnabled()==cues.matte)
             assert(slider:IsEnabled()==cues.fade and H.db.inactive==.35)
+            assert(outlineSlider:IsEnabled()==cues.outline)
             for mods=0,7 do
                 hold(mods)
                 check(base,mods~=1,false); check(shift,mods==1,false)
