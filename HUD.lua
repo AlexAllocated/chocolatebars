@@ -1170,7 +1170,7 @@ local function samplerCuffs(art,left,right,palette)
     return art.wrappedLeft and insetLeft or 0,art.wrappedRight and insetRight or 0
 end
 
--- The outline and glow follow the same playable rows on wrapped and bare bars.
+-- Share the playable row contour between the outline, glow and slide.
 local function perimeterBands(v)
     if v.perimeter and not v.perimeterDirty then return v.perimeter end
     local bands=v.perimeter or {}
@@ -1188,6 +1188,11 @@ local function perimeterBands(v)
         end
     else
         band(0,layout.width,0,layout.height)
+    end
+    -- Above the first unwrapped row the mold has a transparent margin.
+    -- Move only the top edge and its corners, leaving the row seams fixed.
+    if v.artworkMode=="unwrapped" and not layout.mouse then
+        bands[3]=H.moldTop(layout,ui.paletteFor(v.deck))
     end
     for i=#bands,count+1,-1 do bands[i]=nil end
     v.perimeter=bands

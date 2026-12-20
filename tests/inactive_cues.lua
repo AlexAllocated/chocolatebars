@@ -441,6 +441,11 @@ local function checkPerimeter(v)
                 left,right=first.x-gutter,last.x+last.w+gutter
                 top,bottom=first.y-gutter,last.y+last.h+gutter
             end
+            if i==1 and v.artworkMode=="unwrapped" then
+                top=H.moldTop(v.layout,H.ui.paletteFor(v.deck))
+                local edge=glow and v.barGlow.lights[1] or v.barOutline.strokes[1].ink
+                near(-edge.point[5]+edge:GetHeight()*(glow and 1 or .5),top*v.units)
+            end
             near(edges[i][1],v.deck.left+left*v.units)
             near(edges[i+1][1],v.deck.left+right*v.units)
             for side=i,i+1 do
@@ -493,6 +498,24 @@ for _,device in ipairs(H.layoutOrder) do
     H.db.titleBars="always"; assert(H.apply())
     for _,mode in ipairs({"unwrapped","keycaps","outlined","actions"}) do
         env.setArtwork(H,mode); checkPair(false); checkPair(true)
+        if mode=="unwrapped" then
+            -- The slide must follow the changing shoulder height between molds.
+            H.setFlavor(group.widgets[1],nil,"mint")
+            H.setFlavor(second,nil,"peanutbuttercups")
+            checkPair(true)
+            local cups=captureEdges(shift)
+            hold(0); checkPerimeter(base)
+            local mint=captureEdges(base)
+            assert(cups[false][1][2]>mint[false][1][2])
+            hold(1); advance(shift,.1); expectEdges(shift,mint,cups,.25)
+            advance(shift,.1); checkPerimeter(shift)
+            H.setFlavor(second,nil,"smores")
+            checkPair(true)
+            local cracker=captureEdges(shift)
+            assert(cracker[false][1][2]>mint[false][1][2])
+            H.setFlavor(group.widgets[1],nil,nil)
+            H.setFlavor(second,nil,nil)
+        end
     end
     if device=="tartarus" then
         env.setArtwork(H,"wrapped"); assert(H.setThumbMode("attached"))

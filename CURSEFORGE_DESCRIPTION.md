@@ -48,7 +48,7 @@ Leave **Follow modifiers** off to keep one set of mouse actions while your keybo
 
 ## Set up a Razer Tartarus
 
-Every model remembers its own bar layout. For **Tartarus V2 Pro**, open **Setup guide** for the [manual Synapse 4 setup](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles#tartarus-v2-pro). You get 27 finger keys and a thumb bar with three side buttons and a clickable stick.
+Every model remembers its own bar layout. The **Tartarus V2 Pro** has 27 finger keys and a thumb bar with three side buttons and a clickable stick. Choose **Get V2 Pro profile** to [set up Synapse 4](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles#tartarus-v2-pro). After importing, check that the side buttons send **F10**, **F11** and **F12** from top to bottom and the stick click sends **L**.
 
 Select **Tartarus V2** or **Tartarus Pro** in Settings and import the matching ChocolateBars profile into **Razer Synapse 4**. You get four rows of finger keys for abilities. The thumbstick sends arrow keys for movement, which frees up the keypad's **W** for a spell. The two thumb buttons send **B** and **L**, handy for bags and your quest log. [Get the V2 or Pro profile.](https://github.com/AlexAllocated/chocolatebars/tree/main/profiles)
 

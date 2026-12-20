@@ -2,6 +2,19 @@
 
 Updated December 19, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Tartarus V2 Pro Synapse 4 profile · December 19, 2026
+
+- [x] Add a separate ChocolateBars import for the five-row Tartarus V2 Pro (product 747). Bundle the file, show **Get V2 Pro profile** in settings and retain the thumb bar assignments in the localized guide. Keep the original V2 and Pro files unchanged.
+- [x] Matched the 31 controls and four stick directions to the addon. Ran the installed Synapse decoder offline. It accepted all 12 assignments. The V2 Pro import filter kept the wide keys and arrow directions but removed the three side buttons and stick press. The guide shows how to restore these four mappings.
+- [x] Verified the localized guide, all 59 Lua suites, 164 dispatch scenarios per client and the private ZIP. The copy in Downloads matches the bundled profile.
+- [ ] Import on a physical V2 Pro and verify the signals in WoW. The active Synapse profile was left alone. The new file and guide are local and unpublished.
+
+## Unwrapped activity indicators · December 19, 2026
+
+- [x] Align the top of the active outline and glow with the visible edge of unwrapped keyboards and Tartarus bars. Follow the thinner S’mores and Peanut Butter Cups bases when sliding between bars. Keep the other edges, key positions and wrapper styles unchanged.
+- [x] Checked the four-bar Mint Chocolate example at four scales offline and compared both indicators with the rendered texture edges across 25 flavors and six layouts. All 59 Lua suites, syntax and locale checks, 164 dispatch scenarios per client and private packaging passed.
+- [ ] Check in game after `/reload` by holding and releasing Shift on the snapped Mint Chocolate bars. This change is local and unpublished.
+
 ## Milk Chocolate · December 19, 2026
 
 - [x] Deepen Milk Chocolate and soften the orange tones across the molded keyboards, Tartarus and thumb bars, and all eight mouse layouts. Keep the glossy edges, red wrapper, gold foil and lettering.

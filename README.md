@@ -34,7 +34,7 @@ Choose a layout by the shape of the side buttons. Changing **Side buttons** keep
 | Four, six, seven or nine buttons | Numpad 1 through the button count |
 | Naga / MMO 12 | Numpad 1–9, Numpad 0, Numpad minus, Numpad plus |
 
-The number row and the number pad send different keys. If your mouse sends the same keystroke as a keyboard or keypad, WoW cannot tell which device sent it. Give the side buttons their own inputs and check Num Lock. Mouse setup is manual. The included Synapse imports are for the Tartarus V2 and Pro.
+The number row and the number pad send different keys. If your mouse sends the same keystroke as a keyboard or keypad, WoW cannot tell which device sent it. Give the side buttons their own inputs and check Num Lock. Mouse setup is manual. ChocolateBars includes Synapse 4 profiles for the Tartarus V2, Tartarus Pro and Tartarus V2 Pro.
 
 The mouse’s **Wheel and extras** option adds three wheel controls and two extra buttons. They start unbound so you keep your normal camera controls. **Follow modifiers** lets the selected mouse switch layers with Shift, Ctrl and Alt. Leave it off for one set of actions on every layer. When moving a spell between different devices, assign it from the spellbook on the destination device before clearing the old assignment.
 
@@ -58,7 +58,7 @@ Lock the bars to use shortcuts by left-clicking. Hover to see whether the shortc
 
 ## Set up a Tartarus V2 Pro
 
-Choose **Tartarus V2 Pro → Setup guide**. Follow the [manual Synapse 4 setup](profiles/README.md#tartarus-v2-pro) for the wide keys, three side buttons and clickable thumbstick. The five-row keypad has 27 finger keys and no wheel. By default the thumb bar stays the same as you change layers.
+Select **Tartarus V2 Pro → Get V2 Pro profile**. Import the [V2 Pro profile](profiles/README.md#tartarus-v2-pro) into Synapse 4. Check the three side buttons from top to bottom (**F10**, **F11**, **F12**) and the thumbstick press (**L**). Synapse can reset these four assignments on import. By default the thumb bar stays the same as you change layers.
 
 ## Set up a Tartarus V2 or Pro
 

@@ -23,14 +23,23 @@ end
 -- The orthographic Blender projection fixes the tops of the buttons to the
 -- secure grid. Draw the *whole* temper, including the visible wall below it.
 -- The texture has a transparent margin for light spill and the cast edge.
+-- Zero-based texture rows where the exposed top bevel first becomes solid.
+-- The cracker and paperboard use shallower molds than the chocolate bars.
+local keyboardTop={default=88,Smores=86,PeanutCups=85}
 local projections={
-    ansi={"Ansi",11.89,5.605,.47,-.75},
-    left={"Left",6.89,5.605,.47,-.75},
-    tartarus={"Tartarus",9.825,5.815,-.03,-.83},
-    tartarusV2Pro={"TartarusV2Pro",11.805,6.605,-.03,-.79},
+    ansi={"Ansi",11.89,5.605,.47,-.75,top=keyboardTop},
+    left={"Left",6.89,5.605,.47,-.75,top=keyboardTop},
+    tartarus={"Tartarus",9.825,5.815,-.03,-.83,top={default=85,Smores=83,PeanutCups=82}},
+    tartarusV2Pro={"TartarusV2Pro",11.805,6.605,-.03,-.79,top={default=75,Smores=73,PeanutCups=73}},
 }
 local function projection(d)
     return projections[d.hardware=="SamplerV2Pro" and "tartarusV2Pro" or d.artID]
+end
+function H.moldTop(layout,palette)
+    local model=projection(layout)
+    local row=model.top[palette.artwork] or model.top.default
+    -- Sample the texel center using the same vertical projection as the deck.
+    return model[5]+(row+.5)*model[3]/512
 end
 -- The folded card projects a little past the flat keyboard layout.
 -- The header, torn corner and foil all end at that projected edge.

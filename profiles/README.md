@@ -2,7 +2,13 @@
 
 ## Tartarus V2 Pro
 
-Select **Tartarus V2 Pro → Setup guide** in ChocolateBars. Make a new Synapse 4 profile starting with the [factory keymap](https://dl.razerzone.com/master-guides/RazerSynapse4/TARTARUSV2PRO-00000747-en.pdf). This model uses a manual setup. The V2 and Pro imports below are for the older keypads.
+[Download for Tartarus V2 Pro](https://github.com/AlexAllocated/chocolatebars/raw/refs/heads/main/profiles/ChocolateBars-Tartarus-V2-Pro.synapse4)
+
+1. Open **Tartarus V2 Pro** in Razer Synapse 4. Choose **Import** from the profile menu and select `ChocolateBars-Tartarus-V2-Pro.synapse4`. A copy is included in `Interface/AddOns/chocolatebars/profiles`.
+2. Select **ChocolateBars** in Synapse. In WoW, open **Devices → Tartarus V2 Pro → Get V2 Pro profile** to see the assignments.
+3. **Check the three side buttons and the stick click after import.** Some Synapse 4 versions reset these controls. Under **Customize**, select each missing assignment, choose **Keyboard Function**, press the matching key below and save. The top side button should send **F10** even if it still shows Hypershift.
+
+For a manual setup, start with the [factory keymap](https://dl.razerzone.com/master-guides/RazerSynapse4/TARTARUSV2PRO-00000747-en.pdf) and make the following changes.
 
 | Control | Send to WoW |
 | --- | --- |
