@@ -2,6 +2,13 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Continuous glow beneath the keys · December 20, 2026
+
+- [x] Keep one 3.6-second pulse through modifier changes, reversals, jumps and unwraps. The glow follows the same brightness curve on every frame and the outline stays steady.
+- [x] Light the whole active casting beneath raised keys, including the tray and recesses on mouse plates. Center the static foil stroke in the glow, remove both black edges and keep the key shadows fixed while the light moves.
+- [x] Tested the pulse at the midpoint and minimum, during combat simulation and after a peel. Checked 64 cue combinations, mixed-flavor slides, all eight mouse plates in both directions, 25 cast faces, 59 Lua suites and 164 dispatch scenarios per client. Verified the private ZIP against the HUD, atlas and 84 masks.
+- [ ] Check the continuous pulse in Forever by changing modifiers during the dimmest part of the cycle and reversing a slide. Local and unpublished.
+
 ## Rounded focus indicator · December 20, 2026
 
 - [x] Round all four corners and weave through the half-key and quarter-key offsets. Use the same curves for the foil outline, its shadow and the pulse, including during a rapid reversal. Retain the new lower clearance on all three keyboards.

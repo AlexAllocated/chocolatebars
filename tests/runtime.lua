@@ -41,8 +41,23 @@ function methods:GetFrameRef(k) return self.refs and self.refs[k] end
 function methods:RegisterForDrag(button) writable(self); self.dragButton=button end
 function methods:RegisterForClicks(...) writable(self); self.clicks={...} end
 function methods:CreateMaskTexture() return frame("MaskTexture",nil,self) end
-function methods:AddMaskTexture(mask) assert(mask.parent==self.parent); self.mask=mask end
-function methods:RemoveMaskTexture(mask) assert(self.mask==mask); self.mask=nil end
+function methods:AddMaskTexture(mask)
+    assert(mask.parent==self.parent)
+    self.masks=self.masks or {}
+    assert(not self.masks[mask] and self:GetNumMaskTextures()<3)
+    self.masks[mask]=true
+    self.mask=mask
+end
+function methods:GetNumMaskTextures()
+    local n=0
+    for _ in pairs(self.masks or {}) do n=n+1 end
+    return n
+end
+function methods:RemoveMaskTexture(mask)
+    assert(self.masks[mask])
+    self.masks[mask]=nil
+    self.mask=next(self.masks)
+end
 function methods:SetDrawLayer(layer,subLevel) self.drawLayer,self.subLevel=layer,subLevel end
 function methods:SetSwipeTexture(path,r,g,b,a) self.swipeTexture=path; self.swipeColor={r,g,b,a} end
 function methods:SetSwipeColor(...) self.swipeColor={...} end

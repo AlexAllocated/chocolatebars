@@ -27,6 +27,7 @@ python3 scripts/confectionery/press.py
 python3 scripts/confectionery/tablets.py
 PYTHONPATH=scripts python3 -c 'from art import bake_cast_faces; bake_cast_faces()'
 PYTHONPATH=scripts python3 -c 'import indicator_art as a; a.bar_glow().save(a.MEDIA / "BarGlow.tga"); a.bar_glow_relief().save(a.MEDIA / "BarGlowRelief.tga")'
+python3 scripts/focus_art.py
 python3 tests/cast_faces.py
 python3 tests/indicator_contours.py
 python3 scripts/confectionery/foil.py
@@ -48,6 +49,8 @@ python3 tests/confectionery_art.py
 python3 tests/peel_art.py
 python3 tests/compact_art.py
 ```
+
+The active bar uses stationary masks under the moving foil and glow. Rebuild them with `python3 scripts/focus_art.py` after changing the molds, camera projection, mouse castings or key positions. The script measures the projected walls of each key in Blender. The keyboard repeats a five-column mask across both halves of ANSI. A shared mold only needs one set of masks. Keep `sharedMolds` in HUD.lua in sync with the aliases the script prints. Test the moving masks with `lua5.1 tests/inactive_cues.lua` and the shipped textures with `python3 tests/indicator_contours.py`.
 
 The mouse build reads control centers and Neapolitan color bands from `Devices.lua` through `mouse_layout.lua`. Both the tablet and mouse builds use the same key geometry in `caps.py` and material definitions in `recipes.py`. The mouse build caches PNGs in `.local/cast` and checks hashes of the plate data and rendering sources before reuse. A single artwork name after cast.py limits a material test to one flavor, for example `python3 scripts/confectionery/cast.py Chocolate`. Keep the render pitch at 150 for press.py. The first pass uses the existing cover dimensions as its packing targets.
 

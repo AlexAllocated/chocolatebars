@@ -68,14 +68,9 @@ local function check(v,active,peeling)
     local foil=H.ui.paletteFor(v.deck).foilColor
     local glow=cues.glow and active and not peeling
     assert((v.barGlow and v.barGlow:IsShown() or false)==glow)
-    if v.barGlow then assert(v.barGlow.animationGroup:IsPlaying()==glow) end
     if glow then
-        local group=v.barGlow.animationGroup
-        local dim,bright=unpack(group.animations)
-        assert(group.looping=="REPEAT" and dim.from==bright.to and dim.to==bright.from)
-        assert(dim.from==1 and dim.to>=.30 and dim.to<=.42, "The glow should visibly breathe without blinking off")
-        assert(dim.duration>=1.6 and bright.duration==dim.duration)
-        assert(dim.smoothing=="IN_OUT" and bright.smoothing=="IN_OUT")
+        assert(not v.barGlow.animationGroup and v.barGlow.scripts.OnUpdate)
+        assert(v.barGlow:GetAlpha()>=.37999 and v.barGlow:GetAlpha()<=1)
         for _,light in ipairs(v.barGlow.lights) do
             if light:IsShown() then
                 assert(light:GetWidth()>0 and light:GetHeight()>0 and light.tex:match("BarGlow$"))
@@ -84,22 +79,19 @@ local function check(v,active,peeling)
         end
     end
     if v.barOutline:IsShown() then
+        assert(not v.barOutline.shadows and not v.barOutline.animationGroup)
         for i,ink in ipairs(v.barOutline.ink) do
-            local shadow=v.barOutline.shadows[i]
-            assert(ink:IsShown()==shadow:IsShown())
             if ink:IsShown() then
                 for c=1,3 do assert(ink.tint[c]==foil[c]) end
                 assert(ink:GetWidth()>0 and ink:GetHeight()>0 and ink.tex:match("BarGlow$"))
-                -- Rail and ink share the exact turn. The outer line goes
-                -- away only when the glow is shown alongside the outline.
-                local function follows(t,row)
+                if glow then
+                    -- Both effects have identical bounds. Only the glow pulses.
+                    local t=v.barGlow.lights[i]
                     assert(t.tex==ink.tex and t:GetWidth()==ink:GetWidth() and t:GetHeight()==ink:GetHeight())
                     assert(t.point[4]==ink.point[4] and t.point[5]==ink.point[5])
-                    for j=1,4 do assert(t.texCoord[j]==ink.texCoord[j]+(j>2 and row*96/512 or 0)) end
-                end
-                follows(shadow,glow and 2 or 1)
-                if glow then
-                    follows(v.barGlow.lights[i],H.hasChocolateArtwork(v.artworkMode) and not v.layout.mouse and 4 or 3)
+                    local row=H.hasChocolateArtwork(v.artworkMode) and .5 or .25
+                    for j=1,4 do assert(t.texCoord[j]==ink.texCoord[j]+(j>2 and row or 0)) end
+                    assert(t:GetNumMaskTextures()==ink:GetNumMaskTextures())
                 end
             end
         end
@@ -364,6 +356,19 @@ local function checkReflection(v,edges)
             for i=1,3 do assert(t.tint[i]==foil[i]) end
         end
     end
+    local fills=0
+    for _,t in ipairs(glow.fill) do
+        if t:IsShown() then
+            assert(t:GetNumMaskTextures()>0 and t:GetWidth()>0 and t:GetHeight()>0)
+            for mask in pairs(t.masks) do
+                assert(mask.tex:match("Groove"))
+                local nearMaskX=mask.dx*v.units
+                assert(math.abs(mask.point[4]-nearMaskX)<.00001)
+            end
+            fills=fills+1
+        end
+    end
+    assert(fills==(H.hasChocolateArtwork(v.artworkMode) and (v.layout.rows and 7 or 1) or 0))
     if not sculpted then return end
     local left,middle,right=unpack(glow.reflections)
     local function near(a,b) assert(math.abs(a-b)<.00001,"Reflection left its casting") end
@@ -407,6 +412,41 @@ H.db.wrapSide="both"; shiftPos.dockTo=group.widgets[1].id; ctrlPos.dockTo=second
 env.mods=0; assert(H.apply())
 for i,v in ipairs({base,shift,ctrl}) do
     v.deck.left=30+(i-1)*v.units*v.layout.dockPitch; v.deck.top=200
+end
+-- A switch in the middle of a dimming pulse and a reversal during the
+-- slide must preserve both brightness and direction, including in combat.
+do
+    local saved=env.now
+    local function tick(v,now)
+        env.now=now
+        v.barGlow.scripts.OnUpdate(v.barGlow,0)
+        assert(v.barOutline:GetAlpha()==1)
+        return v.barGlow:GetAlpha()
+    end
+    env.combat=true
+    assert(math.abs(tick(base,0)-1)<.00001)
+    local half=tick(base,.9)
+    assert(math.abs(half-.69)<.00001)
+    hold(1)
+    assert(shift.barGlow:GetAlpha()==half)
+    advance(shift,.08)
+    local dimmer=tick(shift,.98)
+    assert(dimmer<half)
+    hold(0)
+    assert(base.barGlow:GetAlpha()==dimmer)
+    advance(base,.2)
+    assert(math.abs(tick(base,1.8)-.38)<.00001)
+    hold(2)
+    assert(ctrl.barGlow:GetAlpha()==base.barGlow:GetAlpha())
+    advance(ctrl,.2)
+    assert(math.abs(tick(ctrl,2.7)-half)<.00001)
+    H.setHUDPeeling(true)
+    env.now=2.8
+    H.setHUDPeeling(false)
+    assert(ctrl.barGlow:GetAlpha()>half and ctrl.barGlow:GetAlpha()<1)
+    hold(0); advance(base,.2)
+    assert(math.abs(tick(base,3.6)-1)<.00001)
+    env.now=saved; env.combat=false
 end
 local a=captureEdges(base)
 hold(1); advance(shift,.2); local b=captureEdges(shift)
@@ -474,13 +514,18 @@ local function checkPerimeter(v)
                 local gutter=(1-first.w)/2
                 left,right=first.x-gutter,last.x+last.w+gutter
                 top,bottom=first.y-gutter,last.y+last.h+gutter
+                if H.hasChocolateArtwork(v.artworkMode) then
+                    left,right=left+.046,right+.046
+                    if i>1 then top=top+.074 end
+                    bottom=bottom+.074
+                end
                 if i==#edges-1 and H.hasChocolateArtwork(v.artworkMode) then
                     bottom=H.keyboardWallTop
                     -- The camera in bars.py projects a full-height cap down
                     -- by .331 * .385 pitches. Even the inner stroke must clear it.
                     local foot=(last.y+last.h+.331*.385)*v.units
-                    local pool=glow and v.barGlow.lights or v.barOutline.shadows
-                    local inner=glow and .05*v.units or 1.75
+                    local pool=glow and v.barGlow.lights or v.barOutline.ink
+                    local inner=1.70
                     local footLine
                     for _,t in ipairs(pool) do
                         if t:IsShown() and t:GetWidth()>v.units and t.texCoord[1]>.25 then footLine=t end
@@ -556,6 +601,19 @@ for _,device in ipairs(H.layoutOrder) do
             local mint=captureEdges(base)
             assert(cups[false][1][2]>mint[false][1][2])
             hold(1); advance(shift,.1); expectEdges(shift,mint,cups,.25)
+            local mixed=false
+            for _,t in ipairs(shift.barGlow.fill) do
+                local mintMask,cupsMask
+                for mask in pairs(t.masks) do
+                    local origin
+                    if mask.tex:find("MintChocolate") then mintMask,origin=true,base.deck.left end
+                    if mask.tex:find("PeanutCups") then cupsMask,origin=true,shift.deck.left end
+                    local x=(shift.deck.left+mask.point[4]-origin)/shift.units
+                    near(x,device=="ansi" and x>1 and 5 or 0)
+                end
+                if mintMask and cupsMask then mixed=true end
+            end
+            assert(mixed,"The glow lost a key profile between molds")
             advance(shift,.1); checkPerimeter(shift)
             H.setFlavor(second,nil,"smores")
             checkPair(true)
@@ -582,3 +640,35 @@ for _,device in ipairs(H.layoutOrder) do
 end
 print("Verified the shared key-row contour for the outline and glow and the clearance around title controls on separate and snapped keyboards and refills.")
 print("Verified all 64 independent layer cue combinations on snapped and separate bars, single-bar suppression, modifier routing, loose caps, saved settings and peels.")
+
+-- Mouse glow follows the modifier, while the shadow on each side plate
+-- stays aligned with the figurine, including the mirrored layout.
+for _,id in ipairs(H.mouseOrder) do
+    env.mods=0
+    assert(H.openDB({layout=id,wrapperAnimations=false,inactiveCues={outline=true,glow=true}},{}))
+    local g=H.viewSettings(id)
+    g.follow=true
+    local other=H.addWidget(id)
+    H.toggleWidgetLayer(g,other,2)
+    local pos=H.editProfiles.placement(other,true)
+    pos.dockTo,pos.dockSide=g.widgets[1].id,1
+    for _,reverse in ipairs({false,true}) do
+        g.mirror,g.extras=reverse,reverse
+        hold(0); assert(H.apply())
+        local first,last=view(g.widgets[1]),view(other)
+        for i,v in ipairs({first,last}) do
+            v.deck.left,v.deck.top=(i-1)*v.units*v.layout.dockPitch,0
+        end
+        hold(1); advance(last,.06)
+        checkReflection(last,screenEdges(last,true))
+        local fill=last.barGlow.fill[1]
+        assert(fill:GetNumMaskTextures()==2)
+        for mask in pairs(fill.masks) do
+            assert(mask.tex:find("GrooveMouse"..last.layout.mouse))
+            assert(mask.texCoord[1]==(reverse and 1 or 0))
+        end
+        advance(last,.2)
+        assert(fill:GetNumMaskTextures()==1)
+    end
+end
+print("Verified continuous pulse timing and mouse shadows on all side plates.")

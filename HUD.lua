@@ -790,7 +790,7 @@ local function styleCaption(v)
     elseif on and appearance.wrappedRight and not v.isThumb and not hideTools then
         -- Put the controls on the cuff beyond the first key row. A refill
         -- cuff fits one full-size control, so leave the seam between gear and lock.
-        local keyEdge=keyboard and seam+l.dockPitch or l.width
+        local keyEdge=keyboard and seam+l.dockPitch+.046 or l.width
         local cuffWidth=(right-keyEdge)*u
         local padding,clearance=2,6
         if keyboard then
@@ -1197,6 +1197,7 @@ local function perimeterBands(v)
     if v.perimeter and not v.perimeterDirty then return v.perimeter end
     local bands=v.perimeter or {}
     local layout=v.layout
+    v.finishBands=nil
     local count=0
     local function band(left,right,top,base)
         bands[count+1],bands[count+2],bands[count+3],bands[count+4]=left,right,top,base
@@ -1210,7 +1211,19 @@ local function perimeterBands(v)
         end
         -- Follow the face of the casting past the bottom row's bevels.
         -- The flat styles have no projected edge below their hit boxes.
-        if H.hasChocolateArtwork(v.artworkMode) then bands[count]=H.keyboardWallTop end
+        if H.hasChocolateArtwork(v.artworkMode) then
+            -- Matte and opacity transitions still follow the exact key grid.
+            local flat=v.gridBands or {}
+            v.gridBands=flat
+            for i=1,count do flat[i]=bands[i] end
+            v.finishBands=flat
+            -- The groove is offset from the key grid by the camera tilt.
+            for i=1,count,4 do
+                bands[i],bands[i+1]=bands[i]+.046,bands[i+1]+.046
+                if i>1 then bands[i+2]=bands[i+2]+.074 end
+                bands[i+3]=i+3==count and H.keyboardWallTop or bands[i+3]+.074
+            end
+        end
     else
         band(0,layout.width,0,layout.height)
     end
@@ -1239,16 +1252,102 @@ local function focusTexture(frame,pool,index,asset,layer,role)
     return t
 end
 
+-- Keep the cast shadows stationary while the foil slides past them. Each
+-- five-column section uses the same projection as its tablet. At a join
+-- the adjacent mold masks multiply, including across different flavors.
+local sharedMolds={Caramel="DarkChocolate",Honeycomb="WhiteChocolate",Ube="WhiteChocolate",
+    Wafer="Smores",BirthdayCake="CookiesCream",Neapolitan="CookiesCream"}
+local function grooveMasks(v,frame)
+    local d=v.layout
+    if not H.hasChocolateArtwork(v.artworkMode) then return 0 end
+    frame.keyboard=d.rows
+    local top,width,height=-.25,7.5,5.75
+    if d.mouse then top,width,height=0,d.width,6.4 end
+    frame.maskWidth=width
+    local masks=frame.grooves or {}
+    frame.grooves=masks
+    local pitch=d.dockPitch
+    local member,offset=v,0
+    while member.leftBar do member,offset=member.leftBar,offset-pitch end
+    local shape=d.mouse and "Mouse" or d.rows and "Keys" or d.hardware=="SamplerV2Pro" and "Pro" or d.atlasCut and "Compact" or "Pad"
+    local count=0
+    repeat
+        if member.showArtwork then
+            local die=ui.paletteFor(member.deck).artwork
+            local file=media.."Groove"..shape..(d.mouse or sharedMolds[die] or die)..".blp"
+            for j=1,d.rows and pitch/5 or 1 do
+                count=count+1
+                local mask=masks[count]
+                if not mask then
+                    mask=frame:CreateMaskTexture()
+                    ui.smoothTexture(mask)
+                    masks[count]=mask
+                end
+                if mask.path~=file then
+                    mask:SetTexture(file,"CLAMPTOWHITE","CLAMPTOWHITE")
+                    mask.path=file
+                end
+                local x=offset+(j-1)*5
+                if mask.dx~=x or mask.unit~=v.units or mask.layout~=d then
+                    region(mask,frame,x,top,width,height,v.units)
+                    mask:SetTexCoord(d.mirror and 1 or 0,d.mirror and 0 or 1,0,1)
+                    mask.dx,mask.unit,mask.layout=x,v.units,d
+                end
+            end
+        end
+        member,offset=member.rightBar,offset+pitch
+    until not member
+    return count
+end
+
+local function seatLight(t,frame,count,x,y,w,h)
+    -- A long ANSI strip can cross three five-column sections during a
+    -- slide. Limit the overlap test to the rows the strip actually spans,
+    -- including both sides of a bend and the shadow below each key.
+    local a,b,c
+    local l,r=0,frame.maskWidth or 7.5
+    if w>7.5 and frame.keyboard then
+        for _,row in ipairs(frame.keyboard) do
+            local key=row.first
+            if key.y-.08<y+h and key.y+key.h+.16>y then
+                if l==0 then l=key.x-.08 end
+                r=key.x+5.10
+            end
+        end
+    end
+    for i=1,count do
+        local mask=frame.grooves[i]
+        if mask.dx+l<x+w and mask.dx+r>x then
+            if not a then a=mask elseif not b then b=mask else c=mask end
+        end
+    end
+    if a==t.maskA and b==t.maskB and c==t.maskC then return end
+    if t.maskA then t:RemoveMaskTexture(t.maskA) end
+    if t.maskB then t:RemoveMaskTexture(t.maskB) end
+    if t.maskC then t:RemoveMaskTexture(t.maskC) end
+    if a then t:AddMaskTexture(a) end
+    if b then t:AddMaskTexture(b) end
+    if c then t:AddMaskTexture(c) end
+    t.maskA,t.maskB,t.maskC=a,b,c
+end
+
 -- Each row joins the next with a pair of tangent arcs. Stretch only the
 -- straight part of a corner so both half- and quarter-key jogs stay round.
 -- All coordinates share one contour, including in-flight modifier slides.
-local function placeContour(v,frame,glowRow)
+local function placeContour(v,frame,lit)
     local bands=v.travelBands or perimeterBands(v)
-    local count=0
-    local function draw(pool,index,layer,role,row,x,y,w,h,u1,u2,v1,v2)
-        local t=focusTexture(frame,pool,index,"BarGlow",layer,role)
+    local pool=frame.lights or frame.ink
+    local row=lit and 256 or frame.lights and 128 or 0
+    local count,fills=0,0
+    local masks=grooveMasks(v,frame)
+    -- Fill only the gaps between the contour tiles. No overlap means
+    -- the floor has constant brightness right through the row changes.
+    local function floor(x,y,w,h)
+        fills=fills+1
+        local t=focusTexture(frame,frame.fill,fills,"BarGlow","ARTWORK","foilColor")
         region(t,frame,x,y,w,h,v.units)
-        t:SetTexCoord(u1/512,u2/512,(row*96+v1)/512,(row*96+v2)/512)
+        t:SetTexCoord(125/512,126/512,381/512,382/512)
+        seatLight(t,frame,masks,x,y,w,h)
     end
     -- Columns are top, bottom, short step, long step. Use texel centers
     -- within the padded cells. Rotate a left-hand turn to get the right.
@@ -1256,16 +1355,14 @@ local function placeContour(v,frame,glowRow)
         count=count+1
         local u1=col*128+(straight=="across" and 125.5 or 1.5)
         local u2=col*128+126.5
-        local v1=straight=="down" and 93.5 or 1.5
-        local v2=94.5
+        local v1=straight=="down" and 125.5 or 1.5
+        local v2=126.5
         if flipX then u1,u2=u2,u1 end
         if flipY then v1,v2=v2,v1 end
-        if glowRow then
-            draw(frame.lights,count,"ARTWORK","foilColor",glowRow,x,y,w,h,u1,u2,v1,v2)
-        else
-            draw(frame.shadows,count,"BORDER","rail",H.live.barGlow and 2 or 1,x,y,w,h,u1,u2,v1,v2)
-            draw(frame.ink,count,"ARTWORK","foilColor",0,x,y,w,h,u1,u2,v1,v2)
-        end
+        local t=focusTexture(frame,pool,count,"BarGlow","ARTWORK","foilColor")
+        region(t,frame,x,y,w,h,v.units)
+        t:SetTexCoord(u1/512,u2/512,(row+v1)/512,(row+v2)/512)
+        seatLight(t,frame,masks,x,y,w,h)
     end
     local turn,spread=.40,.32
     local size=turn+spread
@@ -1285,23 +1382,23 @@ local function placeContour(v,frame,glowRow)
         local left,right,top,base=bands[i],bands[i+1],bands[i+2],bands[i+3]
         tile(0,left-spread,top+turn,size,base-top-2*turn,false,false,"down")
         tile(0,right-turn,top+turn,size,base-top-2*turn,true,false,"down")
+        if lit then floor(left+turn,top+turn,right-left-2*turn,base-top-2*turn) end
         if i+4<=n then
             bend(left,bands[i+4],base,false)
             bend(right,bands[i+5],base,true)
+            if lit then floor(bands[i+4]+spread,base-turn,right-bands[i+4]-2*spread,2*turn) end
         end
     end
     endRow(1,bands[n-3],bands[n-2],bands[n],true)
-    local pool=glowRow and frame.lights or frame.ink
-    for i=count+1,#pool do
-        pool[i]:Hide()
-        if not glowRow then frame.shadows[i]:Hide() end
+    for i=count+1,#pool do pool[i]:Hide() end
+    if frame.fill then
+        for i=fills+1,#frame.fill do frame.fill[i]:Hide() end
     end
     frame.dirty=false
 end
 
 local function placeBarOutline(v)
     placeContour(v,v.barOutline)
-    v.barOutline.withGlow=H.live.barGlow
 end
 
 -- The bent reflection is measured up from the actual foot of the mold.
@@ -1348,28 +1445,26 @@ local function placeGlowReflections(v,palette)
 end
 
 local function placeBarGlow(v)
-    local palette=not v.layout.mouse and H.hasChocolateArtwork(v.artworkMode) and ui.paletteFor(v.deck)
-    placeContour(v,v.barGlow,palette and 4 or 3)
-    placeGlowReflections(v,palette)
+    local lit=H.hasChocolateArtwork(v.artworkMode)
+    placeContour(v,v.barGlow,lit)
+    placeGlowReflections(v,lit and not v.layout.mouse and ui.paletteFor(v.deck))
+end
+
+-- Sample the same continuous phase on the first frame and every visible
+-- frame thereafter. A new modifier takes over the pulse mid-cycle.
+local function pulseGlow(glow)
+    local phase=(GetTime()%3.6)/3.6
+    glow:SetAlpha(.69+.31*math.cos(phase*2*math.pi))
 end
 
 local function makeBarGlow(deck)
     local glow=CreateFrame("Frame",nil,deck)
     glow:SetAllPoints(deck); glow:EnableMouse(false)
     glow:SetFrameLevel(deck:GetFrameLevel()+7)
-    glow.lights,glow.reflections={},{}
+    glow.lights,glow.reflections,glow.fill={},{},{}
     glow.dirty=true; glow:Hide()
-    local pulse=glow:CreateAnimationGroup()
-    local brightAlpha,dimAlpha=1,.38
-    for i=1,2 do
-        local a=pulse:CreateAnimation("Alpha")
-        a:SetOrder(i); a:SetDuration(1.8); a:SetSmoothing("IN_OUT")
-        a:SetFromAlpha(i==1 and brightAlpha or dimAlpha)
-        a:SetToAlpha(i==1 and dimAlpha or brightAlpha)
-    end
-    pulse:SetLooping("REPEAT")
-    glow:SetScript("OnShow",function() pulse:Play() end)
-    glow:SetScript("OnHide",function() pulse:Stop() end)
+    glow:SetScript("OnShow",pulseGlow)
+    glow:SetScript("OnUpdate",pulseGlow)
     return glow
 end
 
@@ -1481,7 +1576,10 @@ end
 
 function H.paintBarEnds(art,palette)
     placeWrapperHeader(art,palette)
+    -- A neighboring die can change under a stationary indicator.
     if art.barOutline then
+        if art.leftBar and art.leftBar.barOutline then repaintPerimeter(art.leftBar) end
+        if art.rightBar and art.rightBar.barOutline then repaintPerimeter(art.rightBar) end
         art.perimeterDirty=true
         art.barOutline.dirty=true
         if art.barOutline:IsShown() then placeBarOutline(art) end
@@ -1893,7 +1991,7 @@ local function makeView()
     v.barOutline=CreateFrame("Frame",nil,deck)
     v.barOutline:SetAllPoints(deck); v.barOutline:EnableMouse(false)
     v.barOutline:SetFrameLevel(deck:GetFrameLevel()+8)
-    v.barOutline.ink,v.barOutline.shadows={},{}; v.barOutline:Hide()
+    v.barOutline.ink={}; v.barOutline:Hide()
     v.foilStop=CreateFrame("Frame",nil,deck)
     v.foilStop:EnableMouse(false)
     v.foilStop:SetFrameLevel(deck:GetFrameLevel()+9); v.foilStop:SetSize(17,22)
@@ -2099,6 +2197,7 @@ end
 -- same edge as the outline. No protected buttons or bindings move.
 local function slidingFinish(v,offset)
     local bands=perimeterBands(v)
+    bands=v.finishBands or bands
     local matte=H.live.matte and H.live.matteIntensity>0
     if matte then
         v.matte=nil
@@ -2162,7 +2261,7 @@ local function paintBarFocus(v,layer,captionChanged)
     end
     local showCue=v.multipleBars and active and not hudPeeling
     local outline=showCue and H.live.barOutline
-    if outline and (v.barOutline.dirty or v.barOutline.withGlow~=H.live.barGlow) then placeBarOutline(v) end
+    if outline and v.barOutline.dirty then placeBarOutline(v) end
     v.barOutline:SetShown(not not outline)
     if showCue and H.live.barGlow then
         v.barGlow=v.barGlow or makeBarGlow(v.deck)

@@ -118,7 +118,7 @@ def _row_bend(x, y, step):
 
 
 def bar_glow():
-    """One contour for the foil, two shadow options and both glow styles."""
+    """A static foil core and a soft, symmetric pulse on the same contour."""
     from math import hypot
 
     def ramp(distance):
@@ -134,32 +134,29 @@ def bar_glow():
     # Upper and lower corners, then the 1/4 and 1/2 key turns. The last
     # scanline and column of a corner extend into straight runs in HUD.lua.
     for column, step in enumerate((0, 0, .25, .5)):
-        for j in range(96):
+        for j in range(128):
             for i in range(128):
                 u = min(1, max(0, (i-1)/125))
-                v = min(1, max(0, (j-1)/93))
+                v = min(1, max(0, (j-1)/125))
                 x = u * (step + .64 if step else .72) - .32
                 if step:
                     distance = _row_bend(x, (v - .5) * .8, step)
-                    rim, brightness = .105, .72
                 else:
                     y = v * .72 - .32
                     r = .19
                     dx, dy = max(0, r - x), max(0, r - y)
-                    distance = hypot(dx, dy) - r
-                    # Fade the vertical rim into the wider top reflection
-                    # or the narrow clearance above the front wall.
-                    t = dy / (dx + dy) if dx + dy else 0
-                    rim = .105 + t * (.045 if column == 0 else -.055)
-                    brightness = .72 + t * (.21 if column == 0 else 0)
-                d = 36 * distance
-                foil = cover(.85 - abs(d))
-                rail = cover(1.75 - abs(d))
-                inner = rail * cover(-d)
-                halo = ramp(distance / .32) * cover(d)
-                cast = .84 * ramp(distance / .32) if d >= 0 else brightness * ramp(-distance / rim)
-                for row, value in enumerate((foil, rail, inner, halo, cast)):
-                    alpha.putpixel((column*128+i, row*96+j), round(255*value))
+                    distance = hypot(dx, dy) - r + min(0, r - min(x, y))
+                d = abs(distance)
+                # The constant core is twice the old foil width. Light falls
+                # away equally on both sides, through the same cast shadows.
+                foil = cover(1.70 - 36*d)
+                glow = ramp((d - .02) / .30)
+                alpha.putpixel((column*128+i, j), round(255*foil))
+                alpha.putpixel((column*128+i, 128+j), round(255*glow))
+                # Continue the inner falloff into a pool of light on the
+                # casting. The raised key profiles occlude this whole layer.
+                pool = glow if distance >= 0 else .62 + .38*glow
+                alpha.putpixel((column*128+i, 256+j), round(255*pool))
     atlas.putalpha(alpha)
     return atlas
 
