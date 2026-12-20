@@ -8,13 +8,14 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 - [x] Draw both side tears over the glow and outline. Share the cuts with the jacket artwork so the exposed chocolate still lights up. Keep the masks in place while the matte effect slides.
 - [x] Check both edges in the offline HUD renderer and exercise hidden titles, attached and detached bars, all wrapper sides and moving matte masks in the Lua tests.
 - [ ] Confirm the side lighting on a physical V2 Pro layout in WoW.
-- [ ] Verify release publication, CurseForge submission and all eleven Discord announcements.
+- [x] Published [ChocolateBars 1.10.0](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.10.0) for Retail and Forever. The GitHub asset digest and full public [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10484662) match the tested 2,233-file ZIP. Verified the posted text and release link in all 11 Discord channels.
+- [x] Passed 61 Lua suites, 164 exported dispatch scenarios per client and the simulated upgrade from 1.9.7 in eleven languages against the extracted package. Rebuilt the Peanut Butter side artwork and both paper masks and verified identical files.
 
 ## Tartarus V2 Pro five-row profile · December 20, 2026
 
 - [x] Match the saved ChocolateBars keymap and actuation settings, including the final L assignment and Rotated orientation. The new finger rows are 1–6, QWERTY, ASDFGH, ZXCVB and F6–F9. Keep existing actions on the same numbered controls and leave V2 and Pro alone.
 - [x] Verify the file with the installed Synapse 4 decoder offline. The V2 Pro import filter drops the three side buttons and stick press even with a successful decode. Show separate repairs for 28 (F10), 29 (F11), 30 (F12) and 31 (L) in the download guide and all eleven in-game languages.
-- [x] **Published to GitHub** in 0115f94 and verified both the public download and setup guide byte for byte. The GitHub source passed 59 Lua suites and the local development version passed 61. Both passed 164 dispatch scenarios per client and private ZIP validation. The linked Retail and Forever copies match the public profile. No new CurseForge release.
+- [x] **Published to GitHub** in 0115f94 and verified both the public download and setup guide byte for byte. The GitHub source passed 59 Lua suites and the local development version passed 61. Both passed 164 dispatch scenarios per client and private ZIP validation. The linked Retail and Forever copies match the public profile. Bundled in 1.10.0.
 - [ ] Verify a fresh import on physical hardware and the resulting buttons in WoW. The existing Synapse profile was left in place.
 
 ## S'mores marshmallow · December 20, 2026
@@ -23,7 +24,7 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 - [x] Show thicker marshmallow under the raised chocolate on keyboards, keypads and mice. Keep the graham cracker in place as the center compresses and the filling spreads at the sides. Restore the raised pose on release.
 - [x] Match the pressed artwork, icon, combat rims and masks to the new key shapes, including the V2 Pro diagonals. Keep the original Chocolate Wafer shadows separate. Share the pressed S'mores sheets across the wrapper settings.
 - [x] Check the artwork in offline HUD renders and exercise repeated presses, theme changes during a hold, and releases in combat in the Lua harness.
-- [ ] Verify the motion and key alignment in Forever and Retail. Local build only, unpublished.
+- [ ] Verify the motion and key alignment in Forever and Retail.
 
 ## Standalone settings and wrapped lighting · December 20, 2026
 
@@ -33,14 +34,14 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 - [x] Group each Layer activity toggle with its sliders. Keep the foil tab and printed mark side by side.
 - [x] Run the outline and glow through the decorative chocolate behind the torn wrapper. Preserve key shadows and the paper layer during matte slides, including when titles are hidden.
 - [x] Checked the window and wrapper in the offline renderer and tested launcher navigation, combat restrictions, wrapped and bare transitions and title visibility in the Lua harness.
-- [ ] Check the launcher, Escape and recessed lighting in Forever and Retail. Local build only, unpublished.
+- [ ] Check the launcher, Escape and recessed lighting in Forever and Retail.
 
 ## Bottom corners at the front edge · December 20, 2026
 
 - [x] Square the two bottom corners where the glow meets the front wall. Keep the upper corners and the turns between rows rounded.
 - [x] Match the outline to the glow, including steady light. Round the outline immediately when glow is off or its intensity reaches zero.
 - [x] Compared the three combinations on snapped Pistachio Praline bars in the local renderer. The outline alone matched the previous render pixel for pixel. Checked glow and outline changes during modifier slides.
-- [ ] Check the front edge in Forever with glow on and off. Local and unpublished.
+- [ ] Check the front edge in Forever with glow on and off.
 
 ## Layer activity sliders · December 20, 2026
 
@@ -49,7 +50,7 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 - [x] Keep the pulse continuous when changing speed or switching layers. Adjust the active lighting while dragging without rebuilding the bars.
 - [x] Let Inactive key opacity reach 10% in 1% steps. Align its 50% mark with Matte intensity and Outline strength and stop the thumb at 10%.
 - [x] Checked the settings layout in 11 locales, all 60 Lua suites and 164 secure dispatch scenarios per client. Verified the private ZIP against the editor, model, HUD and translations.
-- [ ] Check the sliders in Forever under Global → Layer activity with two or more visible bars. Local and unpublished.
+- [ ] Check the sliders in Forever under Global → Layer activity with two or more visible bars.
 
 ## Continuous glow beneath the keys · December 20, 2026
 
@@ -57,37 +58,37 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 - [x] Keep one continuous pulse through modifier changes, reversals, jumps and unwraps. The glow follows the same brightness curve on every frame and the outline stays steady.
 - [x] Light the whole active casting beneath raised keys, including the tray and recesses on mouse plates. Center the static foil stroke in the glow, remove both black edges and keep the key shadows fixed while the light moves.
 - [x] Tested the pulse at the midpoint and minimum, during combat simulation and after a peel. Checked 64 cue combinations, mixed-flavor slides, all eight mouse plates in both directions, 25 cast faces, 59 Lua suites and 164 dispatch scenarios per client. Verified the private ZIP against the HUD, atlas and 84 masks.
-- [ ] Check the continuous pulse in Forever by changing modifiers during the dimmest part of the cycle and reversing a slide. Local and unpublished.
+- [ ] Check the continuous pulse in Forever by changing modifiers during the dimmest part of the cycle and reversing a slide.
 
 ## Rounded focus indicator · December 20, 2026
 
 - [x] Round all four corners and weave through the half-key and quarter-key offsets. Use the same curves for the foil outline, its shadow and the pulse, including during a rapid reversal. Retain the new lower clearance on all three keyboards.
 - [x] Verified the atlas, all 64 cue combinations, 59 Lua suites, 164 dispatch scenarios per client, 503 runtime textures and all 25 raised key faces. Verified the private ZIP against the local HUD and artwork. The running Forever install links to this checkout.
-- [ ] Check the rounded contour in WoW while alternating modifiers on snapped Mint bars. Local and unpublished.
+- [ ] Check the rounded contour in WoW while alternating modifiers on snapped Mint bars.
 
 ## Bottom-row clearance · December 20, 2026
 
 - [x] Run the outline and glow along the start of the front wall on full, left and right keyboards. The inner stroke and reflected light clear the bottom bevels. Keep the original grid for flat styles.
 - [x] Compared the Mint render before and after. Verified snapped and separate perimeters, all 59 Lua suites, secure dispatch for both clients and private packaging.
-- [ ] Check the bottom row in game. Local and unpublished.
+- [ ] Check the bottom row in game.
 
 ## Ability artwork on molded keys · December 20, 2026
 
 - [x] Fit the spell icon, binding glyph and cooldowns to the inner bevel of each of the 25 raised key shapes. Preserve the separate pressed and loose caps. Mirror asymmetric stencils on reversed mouse plates while keeping the icon upright.
 - [x] Measured all 25 shapes in Blender and checked the runtime masks against their contours. Verified the keyboard and mouse anchor selections, 59 Lua suites, 164 dispatch scenarios per client and a private ZIP.
-- [ ] Confirm the fit on Mint and a mirrored mouse in game. Local and unpublished.
+- [ ] Confirm the fit on Mint and a mirrored mouse in game.
 
 ## Titles during opening animations · December 20, 2026
 
 - [x] Keep titles and controls visible while the paper opens and during the breakaway. Apply the latest hover, hidden or Arrange preference when the animation finishes or is interrupted. Include the settings preview, snapped thumb bar and mouse carton. Keep the secure deck and keys in place.
 - [x] Checked the startup, replay, interruption and hover behavior offline. All 59 Lua suites passed.
-- [ ] Confirm the transition in game with titles hidden. Local and unpublished.
+- [ ] Confirm the transition in game with titles hidden.
 
 ## Projected activity glow · December 20, 2026
 
 - [x] Save checkpoint `e21319b` before experimenting. Give the active keyboard and Tartarus bars a foil-colored rim and a reflection that turns down the front of the casting. Catch the exposed right edge of stepped keyboards. Follow the thinner cracker and paperboard bases. Use a slower 3.6 second pulse between 38% and 100% opacity. Preserve the existing outline and slide. Keep the flat glow for mice and minimalist modes.
 - [x] Checked the comparison renders offline. The activity tests cover reflection placement, layer changes, reversals, combat, wrapped ends and changes to minimalist modes.
-- [ ] Review the glow in WoW. The experiment is local and unpublished.
+- [ ] Review the glow in WoW.
 
 ## Original Tartarus V2 Pro draft · superseded December 20, 2026
 
@@ -100,7 +101,7 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 
 - [x] Align the top of the active outline and glow with the visible edge of unwrapped keyboards and Tartarus bars. Follow the thinner S’mores and Peanut Butter Cups bases when sliding between bars. Keep the other edges, key positions and wrapper styles unchanged.
 - [x] Checked the four-bar Mint Chocolate example at four scales offline and compared both indicators with the rendered texture edges across 25 flavors and six layouts. All 59 Lua suites, syntax and locale checks, 164 dispatch scenarios per client and private packaging passed.
-- [ ] Check in game after `/reload` by holding and releasing Shift on the snapped Mint Chocolate bars. This change is local and unpublished.
+- [ ] Check in game after `/reload` by holding and releasing Shift on the snapped Mint Chocolate bars.
 
 ## Milk Chocolate · December 19, 2026
 
