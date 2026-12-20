@@ -12,6 +12,8 @@ The full keyboard has four rows of ten keys, exactly the two [half keyboards](do
 
 Fresh installs start on the full keyboard. Open **/chocolatebars** and select your keyboard in the sidebar, or choose **Add device** to add another. Each Tartarus remembers its own bars, layer assignments and Edit Mode positions. V2 and Pro keep their shared key mappings and each starts with your previous layout. V2 Pro has its own key mappings.
 
+Open the settings window with a bar’s cog or `/chocolatebars`. You can also choose **Settings → AddOns → ChocolateBars → Open ChocolateBars settings**. That button closes Blizzard Settings. Drag the ChocolateBars logo to move the window. Press Escape or click the top-right × to return to the game.
+
 Patch notes open once per account for a new major or minor version. Use **Patch notes** at the bottom of the window or `/chocolatebars notes` to reopen them, read earlier releases, or turn off automatic announcements. **Join our Discord** gives you the ChocolateBars invite. New release notes appear in your game language and in the matching Discord channel. [ChocolateBars Discord](https://discord.gg/g47e846uTW)
 
 The HUD and settings use your WoW client language. Choose your keyboard in the sidebar and open **Keyboard layout** for QWERTY, French AZERTY, German QWERTZ, US Dvorak or Colemak. This choice applies to the full keyboard and both halves. Your spell assignments follow the same letters across layouts.
@@ -22,7 +24,7 @@ If you used the HandCaster development build, quit WoW before upgrading. In each
 
 ## Play with more than one device
 
-Open **Settings → AddOns → ChocolateBars → Devices → Add device**. For example, keep your keyboard on screen and add **Naga / MMO 12** beside it. Select a device to edit it. Use the **Enabled** switch to temporarily hide the device and release its bindings. Each device has its own bars, layers, artwork and positions. The keyboard’s **Input device** and the mouse’s **Side buttons** selectors change the layout. **Remove device** takes it off the HUD and keeps its settings for next time.
+Open ChocolateBars and choose **Devices → Add device**. For example, keep your keyboard on screen and add **Naga / MMO 12** beside it. Select a device to edit it. Use the **Enabled** switch to temporarily hide the device and release its bindings. Each device has its own bars, layers, artwork and positions. The keyboard’s **Input device** and the mouse’s **Side buttons** selectors change the layout. **Remove device** takes it off the HUD and keeps its settings for next time.
 
 ### Mouse setup
 
@@ -44,7 +46,7 @@ The mouse’s **Wheel and extras** option adds three wheel controls and two extr
 2. To use a different input from the one printed on a key, right-click the HUD key, choose **Bind input** in Settings and press the new input.
 3. Select **Shift** in the layer menu and assign a second ability. Hold Shift in gameplay to see that assignment. A mouse programmed to emit Shift works the same way.
 
-In **Settings → AddOns → ChocolateBars → Key mappings**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for companion pets, transmog outfits, mounts, toys, equipment sets and spell flyouts. The toy list follows your Toy Box filters. A command such as Autorun or Sheathe/Unsheathe saves directly to your active WoW binding set and works with ChocolateBars disabled.
+In **Key mappings**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for companion pets, transmog outfits, mounts, toys, equipment sets and spell flyouts. The toy list follows your Toy Box filters. A command such as Autorun or Sheathe/Unsheathe saves directly to your active WoW binding set and works with ChocolateBars disabled.
 
 You can also drop a spell, bag item, uniquely named macro, flyout, equipment set, toy, mount, Pet Journal companion, or saved transmog outfit onto the HUD or the Settings diagram. A companion stays on its key when you rename it. You can also map **Show Equipped Gear** to take off your transmog outfit. Dropping or choosing a different ability over a mapped ability puts the previous ability on your cursor. Click another key to place the carried ability. Replacing an inherited stance spell puts it on your cursor and leaves Default Base intact. Press Escape to discard what you’re carrying. A successful assignment permanently clears any existing WoW shortcut on that exact key and modifier combination. Clearing the ability leaves the shortcut empty. To restore a command, assign it explicitly in Blizzard Keybindings or the **Key Bindings** tab. A second key bound to the same command keeps working.
 
@@ -103,7 +105,7 @@ During a vehicle, possession or override page, assigned keys that replaced main-
 
 Enter a learned stance or form, release your modifiers, and drop an ability onto a Base key outside combat. For example, put an ability on **F** in Bear Form. Leaving Bear Form restores the default **F** assignment. Shift+F and the other modifier layers are shared across stances.
 
-In **Settings → AddOns → ChocolateBars → Key mappings**, select **Base** and open the stance dropdown beside it. Choose a learned form to edit it directly, **Default Base** to edit what forms inherit, or **Follow current stance** to edit the form you enter. **Options → Remove stance override** restores the current Default Base ability for that key, as does dragging the override away in Arrange. **Leave empty in this stance** hides the Base ability for that form. Stance changes take effect on HUD clicks and keyboard presses during combat.
+In **Key mappings**, select **Base** and open the stance dropdown beside it. Choose a learned form to edit it directly, **Default Base** to edit what forms inherit, or **Follow current stance** to edit the form you enter. **Options → Remove stance override** restores the current Default Base ability for that key, as does dragging the override away in Arrange. **Leave empty in this stance** hides the Base ability for that form. Stance changes take effect on HUD clicks and keyboard presses during combat.
 
 ## Configure the HUD
 
@@ -127,17 +129,17 @@ Choose the keyboard on **Bars**, then select the layer and physical control in *
 
 ## Group layers into HUD bars
 
-Open **Settings → AddOns → ChocolateBars** and select your device. The permanent **Base bar** shows Base and every modifier combination you haven’t assigned elsewhere. **Add bar**, then select the layers you want it to show. For example, give Bar 2 **Shift** and **Ctrl** and move it to the right in Edit Mode. Holding Shift or Ctrl activates the right bar. Base, Alt and the four remaining combinations appear on the left.
+Open ChocolateBars and select your device. The permanent **Base bar** shows Base and every modifier combination you haven’t assigned elsewhere. **Add bar**, then select the layers you want it to show. For example, give Bar 2 **Shift** and **Ctrl** and move it to the right in Edit Mode. Holding Shift or Ctrl activates the right bar. Base, Alt and the four remaining combinations appear on the left.
 
 When another bar is active, Base displays Base and secondary bars display their chosen **Resting layer**, dimmed. Click or drop onto a bar to use the layer it shows. Deselecting a layer or removing its bar returns it to Base. An empty secondary bar stays in Settings until you assign it a layer.
 
-Open **Settings → AddOns → ChocolateBars** or type `/chocolatebars`. Use **Global** for defaults, **Devices** to add or change hardware, **Bars** to edit appearance and layer placement, and **Key mappings** to assign actions. The input device menu stays in the upper left as you switch tabs.
+Use **Global** for defaults, **Devices** to add or change hardware, **Bars** to edit appearance and layer placement, and **Key mappings** to assign actions. The input device menu stays in the upper left as you switch tabs.
 
 Your keyboard, keypad and mouse can stay visible together. Each remembers its own bar groups and layer assignments. Bar positions and sizes follow your active Blizzard Edit Mode profile. **Global → Appearance → Global HUD opacity** adjusts all bars across characters and devices. Each bar also has its own opacity setting.
 
 Under **Global → Layer activity**, **Opacity fade** dims just the inactive keys. Set **Inactive key opacity** between 10% and 100% to adjust their icons, labels and cooldowns. The title, wrapper, foil and chocolate base keep their usual opacity. **Matte finish** softens the color and shine of the inactive chocolate and wrapper. On snapped bars, either effect slides with the active layer, even with the foil tab, outline and glow turned off.
 
-Turn on **Bar outline** or **Animated bar glow** to highlight the active bar in its foil color. Adjust **Outline strength** and **Glow intensity** independently. Set **Pulse speed** to 0% for steady light, 100% for one pulse every 7.2 seconds or 200% for one every 3.6 seconds. All three sliders start at 100% and remember their values when you turn the effects off.
+Turn on **Bar outline** or **Animated bar glow** to highlight the active bar in its foil color. On wrapped keyboards and keypads, the light continues under the torn paper. Each switch sits above its own sliders. Adjust **Outline strength** and **Glow intensity** independently. Set **Pulse speed** to 0% for steady light, 100% for one pulse every 7.2 seconds or 200% for one every 3.6 seconds. All three sliders start at 100% and remember their values when you turn the effects off.
 
 In **Global → Animation and sound**, turn off **Animate wrapper peels** to show your keys immediately, or turn off **Play bar sounds** to keep the animation silent. Each consecutive stretch of snapped bars with the same flavor shares one illustrated cover. For example, two Peppermint Bark bars share a label even if the next bar is White Chocolate. Another Peppermint Bark bar beyond it gets its own label. Wider stretches use panoramic artwork. Each flavor also has labels drawn for the left keyboard, right keyboard, Tartarus refill, refill with thumb attached, and detached thumb. **Global HUD opacity** applies from the first frame, including while wrappers peel and mouse boxes open. Individual bar opacity and layer indicators take effect when the last animation finishes. Switching devices in Settings replays the peel on your HUD and in the appearance preview. Flavor changes also peel in the preview. **Tear and unbox volume** starts at 50%, with finer adjustments at the quiet end of the slider. Breaking bars apart and snapping them together share a separate volume, initially 100%. Release either slider to hear it at the selected level.
 
@@ -155,7 +157,7 @@ Each bar’s **Layers & placement** page contains placement tools for the select
 
 ChocolateBars uses Blizzard’s **Options → Action Bars → Show Numbers for Cooldowns** setting. Changing it updates the HUD immediately. Countdown digits scale with their bar, including when a profile switch restores its size.
 
-Under **Settings → AddOns → ChocolateBars → Global → Appearance**, choose a **Default flavor**. Milk Chocolate with its red wrapper is the default. The other flavors are Dark Chocolate, White Chocolate, Peanut Butter Cups, Peanut Butter Chocolate, Cookies & Cream, Caramel Chocolate, Mint Chocolate, Chocolate Orange, Chocolate Cherry Float, S'mores, Honeycomb Crunch, Ruby Chocolate, Pistachio Praline, Chocolate Wafer, Birthday Cake, Red Velvet, Ube White Chocolate, Chocolate-Dipped Pretzel, Neapolitan, Espresso Truffle, Peppermint Bark, Toasted Coconut, Brownie, and Macadamia. The default applies to every bar and layer that inherits it. A layer with its own flavor keeps it when moved to another bar or device.
+Under **Global → Appearance**, choose a **Default flavor**. Milk Chocolate with its red wrapper is the default. The other flavors are Dark Chocolate, White Chocolate, Peanut Butter Cups, Peanut Butter Chocolate, Cookies & Cream, Caramel Chocolate, Mint Chocolate, Chocolate Orange, Chocolate Cherry Float, S'mores, Honeycomb Crunch, Ruby Chocolate, Pistachio Praline, Chocolate Wafer, Birthday Cake, Red Velvet, Ube White Chocolate, Chocolate-Dipped Pretzel, Neapolitan, Espresso Truffle, Peppermint Bark, Toasted Coconut, Brownie, and Macadamia. The default applies to every bar and layer that inherits it. A layer with its own flavor keeps it when moved to another bar or device.
 
 Click the heart beside any flavor in Settings or the HUD candy menu to save it across characters. **Random flavor** picks from the full list at login or reload. Once you save a favorite, **Random favorite** appears just below it and picks only from the flavors you marked.
 

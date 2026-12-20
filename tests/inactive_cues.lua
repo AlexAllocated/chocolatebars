@@ -54,15 +54,26 @@ assert(math.abs(shift.tiles[1].face:GetEffectiveAlpha()-.9*.35)<.00001)
 assert(math.abs(env.screenAlpha(shift.tiles[1].face)-.45*.35)<.00001)
 assert(matteSlider and not matteSlider:IsEnabled() and matteSlider.value==.67)
 assert(slider and slider:IsEnabled() and slider.value==.35)
--- Every slider sits between its own toggle and the next cue.
-local foil,mark=E.inactiveCues.foil,E.inactiveCues.print
-assert(foil.point[3]==mark.point[3] and foil.point[2]+foil:GetWidth()<mark.point[2])
-local ordered={E.inactiveCues.fade,slider,E.inactiveCues.matte,matteSlider,foil,E.inactiveCues.outline,outlineSlider,E.inactiveCues.glow}
-for i=2,#ordered do
-    local previous,current=ordered[i-1],ordered[i]
-    assert(-previous.point[3]+previous:GetHeight()<=-current.point[3],"Activity cues overlap or appear out of order")
+-- Each slider stays in its switch's panel. Keep a gutter around each group.
+local previous
+for _,id in ipairs(H.inactiveCueOrder) do
+    local button=E.inactiveCues[id]
+    local panel=button:GetParent()
+    assert(panel:GetParent()==E.globalPages.cues and panel.cueEdge)
+    assert(panel.point[2]>=16 and panel.point[2]+panel:GetWidth()<=E.globalPages.cues:GetWidth()-16)
+    assert(-panel.point[3]+panel:GetHeight()<=E.globalPages.cues:GetHeight())
+    if id=="print" then
+        assert(panel.point[3]==previous.point[3] and previous.point[2]+previous:GetWidth()<panel.point[2])
+    elseif previous then
+        assert(-previous.point[3]+previous:GetHeight()<-panel.point[3])
+    end
+    local track=({fade=slider,matte=matteSlider,outline=outlineSlider})[id]
+    if track then
+        assert(track:GetParent()==panel and -button.point[3]+button:GetHeight()<=-track.point[3]-19)
+        assert(-track.point[3]+track:GetHeight()<=panel:GetHeight())
+    end
+    previous=panel
 end
-assert(-E.inactiveCues.glow.point[3]+E.inactiveCues.glow:GetHeight()<=E.globalPages.cues:GetHeight())
 local function check(v,active,peeling)
     local matte=cues.matte and not active and not peeling
     local alpha=(cues.fade and not active and not peeling) and H.db.inactive or 1
@@ -163,6 +174,7 @@ for _,wrapped in ipairs({true,false}) do
                 local on=math.floor(mask/2^(i-1))%2==1
                 if cues[id]~=on then click(E.inactiveCues[id]) end
                 assert(cues[id]==on)
+                assert((E.inactiveCues[id]:GetParent().cueEdge:GetAlpha()>.5)==on)
             end
             assert(matteSlider:IsEnabled()==cues.matte)
             assert(slider:IsEnabled()==cues.fade and H.db.inactive==.35)
@@ -363,7 +375,7 @@ local function screenEdges(v,glow)
             end
         end
     end
-    assert(ends==4 and bends==(v.layout.rows and 2*(#v.layout.rows-1) or 0))
+    assert(ends==(v.wrapped and not v.layout.mouse and 2 or 4) and bends==(v.layout.rows and 2*(#v.layout.rows-1) or 0))
     table.sort(edges,function(a,b) return a[2]>b[2] or (a[2]==b[2] and a[1]<b[1]) end)
     assert(#edges==2*(v.layout.rows and #v.layout.rows or 1))
     return edges
@@ -527,6 +539,29 @@ local function checkPerimeter(v)
     if v.foilStop.scripts.OnUpdate then advance(v,.2) end
     for _,glow in ipairs({false,true}) do
         local edges=screenEdges(v,glow)
+        local frame=glow and v.barGlow or v.barOutline
+        assert(v.headerPaper:GetParent()==v.paperPlane and v.leftFlap:GetParent()==v.paperPlane)
+        assert(v.paperPlane:IsVisible() and frame:GetFrameLevel()<v.paperPlane:GetFrameLevel())
+        assert(v.paperPlane:GetFrameLevel()<v.header:GetFrameLevel())
+        local upper,lower=0,0
+        for _,t in ipairs(frame.shoulder or {}) do
+            if t:IsShown() then
+                assert(t:GetNumMaskTextures()>0)
+                if t.point[5]>0 then
+                    near(t.point[5]/v.units,H.wrapperHeaderHeight)
+                    if v.layout.rows then
+                        for mask in pairs(t.masks) do near(mask.point[5]/v.units,1.25) end
+                    end
+                    upper=upper+1
+                else
+                    near(t.point[5]+frame.shoulder[1]:GetHeight(),frame.shoulder[1].point[5])
+                    for mask in pairs(t.masks) do near(mask.point[5]/v.units,.25) end
+                    lower=lower+1
+                end
+            end
+        end
+        assert(upper==(v.wrapped and not v.layout.mouse and (glow and 3 or 2) or 0))
+        assert(lower==(v.layout.rows and upper or 0))
         if glow then checkReflection(v,edges) end
         for i=1,#edges,2 do
             local left,right,top,bottom=0,v.layout.width,0,v.layout.height

@@ -1078,7 +1078,7 @@ function H.openEditMode(widget)
         end
     end
     if EditModeManagerFrame then
-        if SettingsPanel and SettingsPanel:IsShown() then HideUIPanel(SettingsPanel) end
+        if H.editor.panel and H.editor.panel:IsShown() then H.editor.panel:Hide() end
         ShowUIPanel(EditModeManagerFrame)
     end
 end

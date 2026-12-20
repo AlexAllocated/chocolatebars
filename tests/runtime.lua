@@ -111,6 +111,8 @@ function methods:GetStringHeight() return math.ceil(#(self.text or "")/60)*16 en
 function methods:SetScrollChild(child) self.scrollChild=child end
 function methods:SetVerticalScroll(value) self.scrollOffset=value end
 function methods:SetSpacing(value) self.spacing=value end
+function methods:StartMoving() assert(self.movable); self.moving=true end
+function methods:StopMovingOrSizing() self.moving=false end
 function methods:SetMovable(value) self.movable=value end
 function methods:SetTexture(v) self.tex=v end
 function methods:IsObjectLoaded() return not self.loading end
@@ -251,6 +253,12 @@ function GameTooltip:SetItemByID(id) self.tooltipItem=id end
 function GameTooltip:SetAction(slot) self.tooltipAction=slot end
 function GameTooltip:AddLine(text) self.detail=text end
 SettingsPanel=frame("Frame","SettingsPanel"); SettingsPanel:Hide()
+function SettingsPanel:Close(skipTransition)
+    assert(not InCombatLockdown())
+    if self.pendingChanges then return end
+    env.panel:Hide(); self:Hide()
+    if not skipTransition then env.gameMenu=true end
+end
 Settings={RegisterCanvasLayoutCategory=function(panel,name)
     env.panel=panel; env.categoryName=name; panel:SetSize(720,510); panel:Hide()
     return {GetID=function() return 55 end}

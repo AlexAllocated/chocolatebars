@@ -44,7 +44,7 @@ local function say(msg)
     end
 end
 local function editorVisible()
-    return E.panel and E.panel:IsVisible() and SettingsPanel and SettingsPanel:IsVisible()
+    return E.panel and E.panel:IsVisible()
 end
 function H.feedback(msg,ok)
     H.debug:Append(msg,ok and "ARRANGE" or "INPUT")
@@ -667,8 +667,8 @@ local function controlBounds(parent,column)
     width=(width-24)/2
     return 16+(column-1)*(width+24),width
 end
-local function toggleRow(parent,y,title,fn,help,column)
-    local x,width=controlBounds(parent,column)
+local function toggleRow(parent,y,title,fn,help)
+    local x,width=controlBounds(parent)
     local button=ui.button(parent,x,y,width,30,"",fn,"quiet")
     ui.fitLine(ui.text(button,0,0,width-48,30,14,"ink",title),14)
     return ui.help(button,title,help)
@@ -679,11 +679,12 @@ local function slider(f,y,title,min,max,step,get,set,help,options)
     local minimum=options and options.minimum
     local x,width=controlBounds(f,column)
     local readout=column and 48 or 75
-    local label=ui.text(f,x,y,width-readout-8,21,14,"ink",title)
-    if column then ui.fitLine(label,14) end
+    local size=f.cueEdge and 12 or 14
+    local label=ui.text(f,x,y,width-readout-8,21,size,f.cueEdge and "muted" or "ink",title)
+    if f.cueEdge then ui.fitLine(label,size) end
     local value=ui.text(f,x+width-readout,y,readout,21,13,"accent","","RIGHT")
     local s=CreateFrame("Slider",nil,f)
-    s:SetPoint("TOPLEFT",x,-y-25); s:SetSize(width,17); s:SetOrientation("HORIZONTAL")
+    s:SetPoint("TOPLEFT",x,-y-(f.cueEdge and 19 or 25)); s:SetSize(width,17); s:SetOrientation("HORIZONTAL")
     s:SetMinMaxValues(min,max); s:SetValueStep(step); s:SetObeyStepOnDrag(true)
     ui.rect(s,0,7,width,2,"line"):SetAlpha(.65)
     local fill=ui.rect(s,0,7,1,2,"accent","BORDER")
@@ -850,31 +851,37 @@ local function buildGlobal()
     for _,id in ipairs(H.inactiveCueOrder) do
         local option=cueLabels[id]
         local column=id=="foil" and 1 or id=="print" and 2 or nil
-        E.inactiveCues[id]=toggleRow(cues,cueY,option[1],function()
+        -- One panel per switch. The two cues without sliders share a row.
+        local width=column and (detailWidth-6)/2 or detailWidth
+        local height=column and 32 or 73
+        local panel=CreateFrame("Frame",nil,cues)
+        panel:SetPoint("TOPLEFT",column==2 and 16+width+6 or 16,-cueY)
+        panel:SetSize(width,height)
+        ui.rect(panel,0,0,width,height,"deep"):SetAlpha(.64)
+        ui.rect(panel,2,0,width-2,1,"line","BORDER"):SetAlpha(.42)
+        panel.cueEdge=ui.rect(panel,0,0,2,height,"accent","BORDER")
+        E.inactiveCues[id]=toggleRow(panel,1,option[1],function()
             H.db.inactiveCues[id]=not H.db.inactiveCues[id]
             H.refreshInactiveCues(); refresh()
-        end,H.F("{1} Applies when two or more HUD bars are visible.",option[2]),column)
-        if column~=1 then cueY=cueY+32 end
+        end,H.F("{1} Applies when two or more HUD bars are visible.",option[2]))
+        if column~=1 then cueY=cueY+height+6 end
         if id=="fade" then
-            E.inactiveSlider=slider(cues,cueY,L("Inactive key opacity"),0,1,.01,function() return H.db.inactive end,
+            E.inactiveSlider=slider(panel,31,L("Inactive key opacity"),0,1,.01,function() return H.db.inactive end,
                 function(v) H.db.inactive=v; H.refreshInactiveCues() end,
                 L("At 100%, inactive keys stay as visible as active keys. Lower the value to fade their icons, labels and cooldowns. Your setting is saved when you turn fading off."),{minimum=H.minInactiveOpacity})
-            cueY=cueY+48
         elseif id=="matte" then
-            E.matteSlider=slider(cues,cueY,L("Matte intensity"),0,1,.01,function() return H.db.matteIntensity end,
+            E.matteSlider=slider(panel,31,L("Matte intensity"),0,1,.01,function() return H.db.matteIntensity end,
                 function(v) H.db.matteIntensity=v; H.refreshInactiveCues() end,
                 L("Choose how much color and shine inactive chocolate and wrapper paper lose. At 0% they keep their original finish. At 100% they look fully desaturated. Spell icons and cooldowns keep their colors. Turning off Matte finish remembers this value."))
-            cueY=cueY+48
         elseif id=="outline" then
-            E.outlineSlider=slider(cues,cueY,L("Outline strength"),0,1,.01,function() return H.db.outlineStrength end,
+            E.outlineSlider=slider(panel,31,L("Outline strength"),0,1,.01,function() return H.db.outlineStrength end,
                 function(v) H.db.outlineStrength=v; H.refreshBarLighting() end,
                 L("Adjust how visible the active bar's outline is without changing the glow."))
-            cueY=cueY+48
         elseif id=="glow" then
-            E.glowSlider=slider(cues,cueY,L("Glow intensity"),0,1,.01,function() return H.db.glowIntensity end,
+            E.glowSlider=slider(panel,31,L("Glow intensity"),0,1,.01,function() return H.db.glowIntensity end,
                 function(v) H.db.glowIntensity=v; H.refreshBarLighting() end,
                 L("Adjust the brightness of the active bar's glow. The outline stays the same."),{column=1})
-            E.pulseSlider=slider(cues,cueY,L("Pulse speed"),0,2,.05,function() return H.db.pulseSpeed end,
+            E.pulseSlider=slider(panel,31,L("Pulse speed"),0,2,.05,function() return H.db.pulseSpeed end,
                 function(v) H.db.pulseSpeed=v; H.refreshBarLighting() end,
                 L("At 0%, the glow stays steady. At 100%, it pulses once every 7.2 seconds. At 200%, it pulses twice as fast."),{column=2})
         end
@@ -1408,6 +1415,12 @@ local function refreshWidgets(layout,inputs,records,appearanceEdit)
     for _,sync in ipairs(E.widgetSliders) do sync() end
 end
 
+local function dragHandle(handle,panel)
+    handle:RegisterForDrag("LeftButton")
+    handle:SetScript("OnDragStart",function() panel:StartMoving() end)
+    handle:SetScript("OnDragStop",function() panel:StopMovingOrSizing() end)
+end
+
 local function build(panel)
     local root=CreateFrame("Frame",nil,panel); E.body=root; E.frame=panel
     root:SetPoint("TOP",panel,"TOP",0,-4); root:SetSize(W,HEIGHT)
@@ -1421,8 +1434,14 @@ local function build(panel)
     E.divider:SetAlpha(.35)
     ui.rect(root,12,460,W-24,1,"line"):SetAlpha(.45)
     E.home=H.settingsBrand(root)
-    ui.help(E.home,L("Back"),deviceHelp)
+    dragHandle(E.home,panel)
+    ui.help(E.home,function() return E.page~="device" and L("Back") or "ChocolateBars" end,
+        function() return E.page~="device" and deviceHelp or L("Drag to move the window.") end)
+    E.close=ui.button(root,680,12,28,28,"×",function() panel:Hide() end,"quiet")
+    ui.fitLine(E.close.caption,18)
+    ui.help(E.close,L("Close"),L("Reopen this window with /chocolatebars."))
     E.home:SetScript("OnClick",function()
+        if E.page=="device" then return end
         local origin=E.mappingOrigin
         E.mappingOrigin=nil; E.transfer=nil; E.confirm=nil
         if origin and origin.layout==H.db.layout then
@@ -1441,10 +1460,10 @@ local function build(panel)
 
     E.device=ui.button(root,16,76,172,30,"",function(b) deviceMenu(b) end,"dropdown")
     ui.help(E.device,L("Input device"),deviceHelp)
-    E.globalTab=ui.button(root,235,6,100,42,L("Global"),function() selectTab("global") end,"tab",L("Choose the default flavor and artwork for your bars, adjust visibility and activity cues, and set animation and sound preferences."))
-    E.deviceTab=ui.button(root,337,6,111,42,L("Devices"),function() selectTab("devices") end,"tab",deviceHelp)
-    E.widgetTab=ui.button(root,450,6,98,42,L("Bars"),function() selectTab("bars") end,"tab",L("Preview individual bars, assign their layers and arrange them for the selected device."))
-    E.controlTab=ui.button(root,550,6,154,42,L("Key mappings"),function()
+    E.globalTab=ui.button(root,232,6,92,42,L("Global"),function() selectTab("global") end,"tab",L("Choose the default flavor and artwork for your bars, adjust visibility and activity cues, and set animation and sound preferences."))
+    E.deviceTab=ui.button(root,326,6,105,42,L("Devices"),function() selectTab("devices") end,"tab",deviceHelp)
+    E.widgetTab=ui.button(root,433,6,91,42,L("Bars"),function() selectTab("bars") end,"tab",L("Preview individual bars, assign their layers and arrange them for the selected device."))
+    E.controlTab=ui.button(root,526,6,146,42,L("Key mappings"),function()
         if E.page=="thumb" or E.page=="device" then E.studio.openMappings()
         else selectTab("controls") end
     end,"tab",L("Select a key, layer and stance to assign spells or WoW bindings. Choose how this character shares assignments across specs and loadouts."))
@@ -1556,7 +1575,6 @@ end
 local function refreshShell(layout)
     local mapping=E.tab=="controls"
     E.home.arrow:SetShown(E.page~="device")
-    E.home:SetEnabled(E.page~="device")
     E.globalTab:Tone(E.tab=="global")
     E.deviceTab:Tone(E.tab=="devices")
     E.widgetTab:Tone(E.tab=="bars")
@@ -1677,7 +1695,11 @@ refresh=function(appearanceEdit)
         ui.toggle(E.rankUpgrade,H.db.autoUpgradeRanks,true)
         E.nativeBars:SetEnabled(H.db.enabled)
         E.nativeBars:RefreshLabel(); E.arrangeMode:RefreshLabel()
-        for _,id in ipairs(H.inactiveCueOrder) do ui.toggle(E.inactiveCues[id],H.db.inactiveCues[id],true) end
+        for _,id in ipairs(H.inactiveCueOrder) do
+            local button,on=E.inactiveCues[id],H.db.inactiveCues[id]
+            ui.toggle(button,on,true)
+            button:GetParent().cueEdge:SetAlpha(on and .88 or .15)
+        end
         E.matteSlider(H.db.inactiveCues.matte)
         E.inactiveSlider(H.db.inactiveCues.fade)
         E.outlineSlider(H.db.inactiveCues.outline)
@@ -1691,24 +1713,57 @@ refresh=function(appearanceEdit)
     ui.refreshHelp()
 end
 H.refreshEditor=refresh
+-- Keep the editor independent of Blizzard's panel stack. Only the launcher
+-- belongs to Settings. Esc closes this frame just like the patch notes.
+local function fitWindow(panel)
+    local scale=math.max(.1,math.min(1.18,(UIParent:GetWidth()-24)/W,(UIParent:GetHeight()-24)/HEIGHT))
+    panel:SetSize(W*scale+8,HEIGHT*scale+8)
+end
 function H.registerEditor()
-    local panel=CreateFrame("Frame"); E.panel=panel
+    local name="ChocolateBarsSettings"
+    local panel=CreateFrame("Frame",name,UIParent); E.panel=panel
+    panel:Hide()
+    panel:SetFrameStrata("DIALOG")
+    panel:SetPoint("CENTER")
+    panel:SetClampedToScreen(true)
+    panel:SetMovable(true)
+    panel:EnableMouse(true)
+    panel:EnableMouseWheel(true)
+    dragHandle(panel,panel)
+    table.insert(UISpecialFrames,name)
+    panel:RegisterEvent("DISPLAY_SIZE_CHANGED")
+    panel:RegisterEvent("UI_SCALE_CHANGED")
+    panel:SetScript("OnEvent",function(self) if self:IsShown() then fitWindow(self) end end)
     panel:SetScript("OnShow",function(self)
+        fitWindow(self)
         if not E.body then build(self) end
         resizePanel(self,self:GetWidth(),self:GetHeight())
         refresh()
     end)
     panel:SetScript("OnSizeChanged",resizePanel)
     panel:SetScript("OnHide",function()
+        panel:StopMovingOrSizing()
         if E.previewArt then H.clearWrapperPeel(E.previewArt) end
         cancelCapture(); closePopup(); E.transfer=nil
         if not H.displacedAbility(H.cursorPayload()) then H.cancelAbilityDrag() end
     end)
-    E.category=Settings.RegisterCanvasLayoutCategory(panel,"ChocolateBars")
+
+    local launcher=CreateFrame("Frame")
+    launcher:Hide()
+    E.launch=ui.button(launcher,0,0,310,40,L("Open ChocolateBars settings"),function()
+        if InCombatLockdown() then H.feedback(L("Open ChocolateBars settings after combat."),false); return end
+        -- Skip the usual transition back to the game menu. If Blizzard
+        -- needs confirmation for unrelated changes, let its dialog win.
+        SettingsPanel:Close(true)
+        if not SettingsPanel:IsShown() then H.openEditor() end
+    end,"primary")
+    E.launch:ClearAllPoints()
+    E.launch:SetPoint("CENTER")
+    E.category=Settings.RegisterCanvasLayoutCategory(launcher,"ChocolateBars")
     Settings.RegisterAddOnCategory(E.category)
 end
 local function openEditor(id,layer,bar,globalSettings)
-    if not E.category then return end
+    if not E.panel then return end
     local needsOpen=not editorVisible()
     if needsOpen and InCombatLockdown() then
         H.feedback(L("Open ChocolateBars settings after combat."),false)
@@ -1732,8 +1787,7 @@ local function openEditor(id,layer,bar,globalSettings)
         end
         closePopup()
     elseif layer and not E.fingerLayer then E.layer=layer end
-    if needsOpen then Settings.OpenToCategory(E.category:GetID()) end
-    refresh()
+    if needsOpen then E.panel:Show() else refresh() end
 end
 H.openEditor=openEditor
 function H.openGlobalSettings()

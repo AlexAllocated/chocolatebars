@@ -44,6 +44,7 @@ local function near(a,b) return math.abs(a-b)<.00001 end
 local function clean(v,amount)
     assert(not v.finishSlide and not v.foilStop.scripts.OnUpdate)
     for _,t in ipairs(v.mattePieces or {}) do assert(not t:IsShown()) end
+    for _,t in ipairs(v.paperPieces or {}) do assert(not t:IsShown()) end
     for _,t in pairs(v.sculpture or {}) do
         assert(t:GetAlpha()==1 and t.desaturation==amount)
     end
@@ -86,6 +87,11 @@ hold(1)
 assert(b.travelBands and not b.foilTab:IsShown() and not b.barOutline:IsShown())
 assert(a.matteStrength==0 and b.matteStrength==.8)
 advance(b,.05)
+for _,v in ipairs({a,b}) do
+    assert(v.paperPieces.used>0)
+    for _,t in ipairs(v.paperPieces) do assert(t:GetParent()==v.paperPlane) end
+    for _,t in ipairs(v.mattePieces) do assert(t:GetParent()==v.deck) end
+end
 checkRows(a,5*.4375); checkRows(b,5*.4375,true)
 H.refreshHUD(true)
 checkRows(a,5*.4375); checkRows(b,5*.4375,true)

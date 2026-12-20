@@ -42,7 +42,7 @@ local function slider(title)
     for _,s in ipairs(env.all) do
         if s.kind=="Slider" and s.helpTitle==title then
             assert(s:IsVisible() and s:IsEnabled() and s.value==1)
-            assert(s:GetParent()==E.globalPages.cues)
+            assert(s:GetParent():GetParent()==E.globalPages.cues)
             return s
         end
     end
@@ -64,18 +64,21 @@ local function checkCorners(v,lit)
                 end
             end
         end
-        assert(ends==4)
+        assert(ends==(v.wrapped and not v.layout.mouse and 2 or 4))
     end
     check(v.barOutline.ink,lit)
     if lit then check(v.barGlow.lights,true) end
 end
 checkCorners(base,true)
 local toggle=E.inactiveCues.glow
+local panel=toggle:GetParent()
+assert(panel==intensity:GetParent() and panel==speed:GetParent())
+assert(strength:GetParent()==E.inactiveCues.outline:GetParent())
 assert(intensity.point[3]==speed.point[3])
 assert(intensity.point[2]+intensity:GetWidth()<speed.point[2])
-assert(speed.point[2]+speed:GetWidth()<=E.globalPages.cues:GetWidth()-16)
-assert(-intensity.point[3]-25>=-toggle.point[3]+toggle:GetHeight())
-assert(-speed.point[3]+speed:GetHeight()<=E.globalPages.cues:GetHeight())
+assert(speed.point[2]+speed:GetWidth()<=panel:GetWidth()-16)
+assert(-intensity.point[3]-19>=-toggle.point[3]+toggle:GetHeight())
+assert(-speed.point[3]+speed:GetHeight()<=panel:GetHeight())
 
 -- Start far enough into the session to catch resets based on absolute time.
 env.combat=true
@@ -134,6 +137,34 @@ env.combat=false
 speed:SetValue(1.5)
 assert(H.apply())
 near(tick(shift,start+9.6),.45)
+-- Reuse the same two frames after peeling just one neighbor. The glow
+-- crossing the join must never extend into the air over the bare half.
+H.setArtwork(second,nil,"unwrapped")
+assert(H.apply() and base.wrapped and not shift.wrapped)
+local function checkJoin(v)
+    local seam=shift.deck.left+shift.layout.seam*shift.units
+    for _,frame in ipairs({v.barOutline,v.barGlow}) do
+        local sawPaper=false
+        for _,t in ipairs(frame.shoulder or {}) do
+            if t:IsShown() and t.point[5]>0 then
+                sawPaper=true
+                assert(v.deck.left+t.point[4]+t:GetWidth()<=seam+.001)
+                for mask in pairs(t.masks) do
+                    near(v.deck.left+mask.dx*v.units,base.deck.left)
+                end
+            end
+        end
+        assert(sawPaper)
+    end
+end
+checkJoin(shift)
+hold(0); base.foilStop.scripts.OnUpdate(base.foilStop,.05)
+checkJoin(base)
+hold(1); shift.foilStop.scripts.OnUpdate(shift.foilStop,.05)
+checkJoin(shift)
+shift.foilStop.scripts.OnUpdate(shift.foilStop,.2)
+H.setArtwork(second,nil,nil)
+assert(H.apply())
 local restored=H.openDB(CopyTable(H.db),CopyTable(H.char))
 assert(restored.glowIntensity==.45 and restored.pulseSpeed==1.5 and restored.outlineStrength==.73)
 assert(H.openDB({inactive=.05},{}).inactive==.1)

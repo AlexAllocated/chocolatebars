@@ -2,6 +2,15 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Standalone settings and wrapped lighting · December 20, 2026
+
+- [x] Open a movable ChocolateBars window directly from the HUD cog, key shortcuts and `/chocolatebars`. Reuse the editor, keep the existing page and key targeting, and support Escape and a close button.
+- [x] Leave one localized launch button in Blizzard Settings. Request a close that skips the return to the game menu. If Blizzard asks about pending changes, leave the decision to the player.
+- [x] Group each Layer activity toggle with its sliders. Keep the foil tab and printed mark side by side.
+- [x] Run the outline and glow through the decorative chocolate behind the torn wrapper. Preserve key shadows and the paper layer during matte slides, including when titles are hidden.
+- [x] Checked the window and wrapper in the offline renderer and tested launcher navigation, combat restrictions, wrapped and bare transitions and title visibility in the Lua harness.
+- [ ] Check the launcher, Escape and recessed lighting in Forever and Retail. Local build only, unpublished.
+
 ## Bottom corners at the front edge · December 20, 2026
 
 - [x] Square the two bottom corners where the glow meets the front wall. Keep the upper corners and the turns between rows rounded.

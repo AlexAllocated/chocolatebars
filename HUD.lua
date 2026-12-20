@@ -597,14 +597,15 @@ local function makeTitleGroup(parent)
     group:EnableMouse(false)
     return group
 end
-function H.makeDeviceArt(deck,hasTitle)
-    local art={deck=deck,titleGroup=hasTitle and makeTitleGroup(deck) or nil}
+function H.makeDeviceArt(deck,hasTitle,paperPlane)
+    local art={deck=deck,titleGroup=hasTitle and makeTitleGroup(deck) or nil,paperPlane=paperPlane}
+    local paper=paperPlane or deck
     for _,name in ipairs({"shell","rightShell","cutLeft","endRight","topHem","bottomHem"}) do
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,name:find("Hem") and -3 or -1)
         ui.smoothTexture(art[name])
     end
     for _,name in ipairs({"headerPaper","leftFlap","rightFlap"}) do
-        art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,1)
+        art[name]=paper:CreateTexture(nil,"BACKGROUND",nil,1)
     end
     for _,name in ipairs({"rollLeft","rollBody","rollRight"}) do
         art[name]=deck:CreateTexture(nil,"BACKGROUND",nil,1)
@@ -612,8 +613,8 @@ function H.makeDeviceArt(deck,hasTitle)
         ui.paint(art[name],"SetVertexColor","foilColor")
     end
     art.rollBody:SetTexCoord(.125,.875,0,.5)
-    art.leftStamp=deck:CreateTexture(nil,"BACKGROUND",nil,1)
-    art.rightStamp=deck:CreateTexture(nil,"BACKGROUND",nil,1)
+    art.leftStamp=paper:CreateTexture(nil,"BACKGROUND",nil,1)
+    art.rightStamp=paper:CreateTexture(nil,"BACKGROUND",nil,1)
     return art
 end
 H.wrapperHeaderHeight=.90 -- Key units above the playable device.
@@ -1257,6 +1258,25 @@ end
 -- the adjacent mold masks multiply, including across different flavors.
 local sharedMolds={Caramel="DarkChocolate",Honeycomb="WhiteChocolate",Ube="WhiteChocolate",
     Wafer="Smores",BirthdayCake="CookiesCream",Neapolitan="CookiesCream"}
+local function grooveMask(frame,owner,index,file,x,top,width,height,units,layout)
+    local mask=owner[index]
+    if not mask then
+        mask=frame:CreateMaskTexture()
+        ui.smoothTexture(mask)
+        owner[index]=mask
+    end
+    if mask.path~=file then
+        mask:SetTexture(file,"CLAMPTOWHITE","CLAMPTOWHITE")
+        mask.path=file
+    end
+    if mask.dx~=x or mask.unit~=units or mask.layout~=layout then
+        region(mask,frame,x,top,width,height,units)
+        mask:SetTexCoord(layout.mirror and 1 or 0,layout.mirror and 0 or 1,0,1)
+        mask.dx,mask.unit,mask.layout=x,units,layout
+    end
+    return mask
+end
+
 local function grooveMasks(v,frame)
     local d=v.layout
     if not H.hasChocolateArtwork(v.artworkMode) then return 0 end
@@ -1277,21 +1297,13 @@ local function grooveMasks(v,frame)
             local file=media.."Groove"..shape..(d.mouse or sharedMolds[die] or die)..".blp"
             for j=1,d.rows and pitch/5 or 1 do
                 count=count+1
-                local mask=masks[count]
-                if not mask then
-                    mask=frame:CreateMaskTexture()
-                    ui.smoothTexture(mask)
-                    masks[count]=mask
-                end
-                if mask.path~=file then
-                    mask:SetTexture(file,"CLAMPTOWHITE","CLAMPTOWHITE")
-                    mask.path=file
-                end
                 local x=offset+(j-1)*5
-                if mask.dx~=x or mask.unit~=v.units or mask.layout~=d then
-                    region(mask,frame,x,top,width,height,v.units)
-                    mask:SetTexCoord(d.mirror and 1 or 0,d.mirror and 0 or 1,0,1)
-                    mask.dx,mask.unit,mask.layout=x,v.units,d
+                local mask=grooveMask(frame,masks,count,file,x,top,width,height,v.units,d)
+                -- The decorative caps are the first row repeated one pitch
+                -- higher. Only sample this copy above the playable row.
+                mask.hasCrown=d.rows and member.wrapped
+                if mask.hasCrown then
+                    grooveMask(frame,mask,"crown",file,x,top-1,width,height,v.units,d)
                 end
             end
         end
@@ -1300,12 +1312,13 @@ local function grooveMasks(v,frame)
     return count
 end
 
-local function seatLight(t,frame,count,x,y,w,h)
+local function seatLight(t,frame,count,x,y,w,h,crown)
     -- A long ANSI strip can cross three five-column sections during a
     -- slide. Limit the overlap test to the rows the strip actually spans,
     -- including both sides of a bend and the shadow below each key.
     local a,b,c
     local l,r=0,frame.maskWidth or 7.5
+    if crown then y=y+1 end
     if w>7.5 and frame.keyboard then
         for _,row in ipairs(frame.keyboard) do
             local key=row.first
@@ -1317,7 +1330,8 @@ local function seatLight(t,frame,count,x,y,w,h)
     end
     for i=1,count do
         local mask=frame.grooves[i]
-        if mask.dx+l<x+w and mask.dx+r>x then
+        if crown then mask=mask.hasCrown and mask.crown end
+        if mask and mask.dx+l<x+w and mask.dx+r>x then
             if not a then a=mask elseif not b then b=mask else c=mask end
         end
     end
@@ -1338,7 +1352,7 @@ local function placeContour(v,frame,lit,squareBottom)
     local bands=v.travelBands or perimeterBands(v)
     local pool=frame.lights or frame.ink
     local row=lit and 256 or frame.lights and 128 or 0
-    local count,fills=0,0
+    local count,fills,shoulders=0,0,0
     local masks=grooveMasks(v,frame)
     -- Fill only the gaps between the contour tiles. No overlap means
     -- the floor has constant brightness right through the row changes.
@@ -1351,18 +1365,33 @@ local function placeContour(v,frame,lit,squareBottom)
     end
     -- Columns are round, square, short step, long step. Use texel centers
     -- within the padded cells. Rotate a left-hand turn to get the right.
-    local function tile(col,x,y,w,h,flipX,flipY,straight)
-        count=count+1
-        local u1=col*128+(straight=="across" and 125.5 or 1.5)
+    local clipLeft,clipRight
+    local function tile(col,x,y,w,h,flipX,flipY,straight,shoulder,crown)
+        local u1=col*128+((straight=="across" or straight=="inside") and 125.5 or 1.5)
         local u2=col*128+126.5
-        local v1=straight=="down" and 125.5 or 1.5
+        local v1=(straight=="down" or straight=="inside") and 125.5 or 1.5
         local v2=126.5
         if flipX then u1,u2=u2,u1 end
         if flipY then v1,v2=v2,v1 end
-        local t=focusTexture(frame,pool,count,"BarGlow","ARTWORK","foilColor")
+        if clipLeft and (x<clipLeft or x+w>clipRight) then
+            local lo,hi=math.max(clipLeft,x),math.min(clipRight,x+w)
+            if hi<=lo then return end
+            local slope=(u2-u1)/w
+            u1,u2=u1+(lo-x)*slope,u1+(hi-x)*slope
+            x,w=lo,hi-lo
+        end
+        local t
+        if shoulder then
+            shoulders=shoulders+1
+            frame.shoulder=frame.shoulder or {}
+            t=focusTexture(frame,frame.shoulder,shoulders,"BarGlow","ARTWORK","foilColor")
+        else
+            count=count+1
+            t=focusTexture(frame,pool,count,"BarGlow","ARTWORK","foilColor")
+        end
         region(t,frame,x,y,w,h,v.units)
         t:SetTexCoord(u1/512,u2/512,(row+v1)/512,(row+v2)/512)
-        seatLight(t,frame,masks,x,y,w,h)
+        seatLight(t,frame,masks,x,y,w,h,crown)
     end
     local turn,spread=.40,.32
     local size=turn+spread
@@ -1377,7 +1406,49 @@ local function placeContour(v,frame,lit,squareBottom)
         tile(step<.375 and 2 or 3,x-spread,y-turn,step+2*spread,2*turn,right,right)
     end
     local n=#bands
-    endRow(0,bands[1],bands[2],bands[3],false)
+    -- Continue the two sides and the recessed light behind the torn
+    -- paper. There is no horizontal stroke across the exposed chocolate.
+    local left,right,top=bands[1],bands[2],bands[3]
+    local function extend(y,finish,crown)
+        tile(0,left-spread,y,size,finish-y,false,false,"down",true,crown)
+        tile(0,right-turn,y,size,finish-y,true,false,"down",true,crown)
+        if lit then tile(0,left+turn,y,right-left-2*turn,finish-y,false,false,"inside",true,crown) end
+    end
+    local function upper(wrapped)
+        if not wrapped then
+            endRow(0,left,right,top,false)
+        elseif v.layout.rows then
+            local split=v.layout.rows[1].first.y-(1-v.layout.rows[1].first.w)/2
+            extend(-H.wrapperHeaderHeight,split,true)
+            extend(split,top+turn)
+        else
+            -- The Tartarus has solid chocolate above its keys.
+            extend(-H.wrapperHeaderHeight,top+turn)
+        end
+    end
+    if v.layout.mouse then
+        upper(false)
+    elseif v.leftBar or v.rightBar then
+        -- The halo can span wrapped and bare bars. Split only at
+        -- changes of paper so the extension never paints into open air.
+        local member,x=v,v.layout.seam or 0
+        local pitch=v.layout.dockPitch
+        while member.leftBar do member,x=member.leftBar,x-pitch end
+        clipLeft=left-spread
+        repeat
+            local nextBar=member.rightBar
+            x=x+pitch
+            if not nextBar or member.wrapped~=nextBar.wrapped then
+                clipRight=nextBar and x or right+spread
+                if clipRight>clipLeft then upper(member.wrapped) end
+                clipLeft=math.max(clipLeft,clipRight)
+            end
+            member=nextBar
+        until not member or clipLeft>=right+spread
+        clipLeft,clipRight=nil,nil
+    else
+        upper(v.wrapped)
+    end
     for i=1,n,4 do
         local left,right,top,base=bands[i],bands[i+1],bands[i+2],bands[i+3]
         tile(0,left-spread,top+turn,size,base-top-2*turn,false,false,"down")
@@ -1391,6 +1462,9 @@ local function placeContour(v,frame,lit,squareBottom)
     end
     endRow(squareBottom and 1 or 0,bands[n-3],bands[n-2],bands[n],true)
     for i=count+1,#pool do pool[i]:Hide() end
+    if frame.shoulder then
+        for i=shoulders+1,#frame.shoulder do frame.shoulder[i]:Hide() end
+    end
     if frame.fill then
         for i=fills+1,#frame.fill do frame.fill[i]:Hide() end
     end
@@ -1684,7 +1758,7 @@ function H.preparePeelEnd(v,peel,side)
     cap.layoutID,cap.moldID=art.layoutID,art.moldID
     cap.wrappedLeft,cap.wrappedRight=not right,right
     cap.joinLeft,cap.joinRight=right,not right
-    cap.deck:SetFrameLevel(art.deck:GetFrameLevel()+1)
+    cap.deck:SetFrameLevel((art.paperPlane or art.deck):GetFrameLevel()+1)
     cap.deck:SetPoint("TOPLEFT",art.deck,"TOPLEFT",0,0)
     cap.deck:SetSize(d.wrapWidth*u,H.moldHeight(d)*u)
     cap.deck:SetAlpha(1)
@@ -2001,10 +2075,16 @@ local function makeView()
     v.deck = deck
     v.hoverArea=CreateFrame("Frame",nil,root)
     v.hoverArea:EnableMouse(false)
-    for name,part in pairs(H.makeDeviceArt(deck,true)) do v[name]=part end
+    -- The header is torn paper above the recessed light, independent of
+    -- the optional title text. The tear itself clips every passing light.
+    local paper=CreateFrame("Frame",nil,deck)
+    paper:SetAllPoints(deck); paper:EnableMouse(false)
+    paper:SetFrameLevel(deck:GetFrameLevel()+9)
+    for name,part in pairs(H.makeDeviceArt(deck,true,paper)) do v[name]=part end
     local group=v.titleGroup
     local header = CreateFrame("Frame",nil,group)
     v.header = header
+    header:SetFrameLevel(paper:GetFrameLevel()+1)
     header:SetSize(136,18)
     v.rail = texture(header,"BACKGROUND","rail")
     v.title = font(header,12,"LEFT",8,0)
@@ -2015,7 +2095,7 @@ local function makeView()
     v.barOutline.ink={}; v.barOutline:Hide()
     v.foilStop=CreateFrame("Frame",nil,deck)
     v.foilStop:EnableMouse(false)
-    v.foilStop:SetFrameLevel(deck:GetFrameLevel()+9); v.foilStop:SetSize(17,22)
+    v.foilStop:SetFrameLevel(header:GetFrameLevel()); v.foilStop:SetSize(17,22)
     v.foilTab=v.foilStop:CreateTexture(nil,"OVERLAY")
     placeFoilTab(v,0,0)
     ui.paint(v.foilTab,"SetVertexColor","foilColor")
@@ -2042,7 +2122,7 @@ local function makeView()
         return true
     end
     ui.help(gear,L("ChocolateBars settings"),function()
-        if (v.isThumb and not v.refillNeighbor) or onlySettingsButton() then return L("Open Global for all your bars in Blizzard AddOn Settings outside combat.") end
+        if (v.isThumb and not v.refillNeighbor) or onlySettingsButton() then return L("Open ChocolateBars settings outside combat.") end
         return L("Open settings for this bar or its snapped group outside combat. The gear selects the active layer if it belongs to this group.")
     end)
     gear:SetScript("OnClick",function()

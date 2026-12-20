@@ -16,7 +16,9 @@ local function rect(t,parent,x,y,w,h,u)
 end
 local function part(v,k,level)
     if not v.sculpture then v.sculpture={} end
-    local p=v.sculpture[k] or skin(v.deck,"BACKGROUND",level)
+    -- Printed trim, box cuffs and logos belong with the torn paper.
+    local parent=level and level>=2 and v.paperPlane or v.deck
+    local p=v.sculpture[k] or skin(parent,"BACKGROUND",level)
     v.sculpture[k]=p
     return p
 end
@@ -462,13 +464,16 @@ end
 -- Reuse the same background regions on subsequent frames and slides.
 local function segment(v,t,id,x,y,w,h,x0,y0,x1,y1,matte)
     if x1<=x0 or y1<=y0 then return end
-    local pool=v.mattePieces
+    -- A moving matte split must stay on the same side of the light as
+    -- the original surface, even when the title text is hidden.
+    local parent=t:GetParent()
+    local pool=parent==v.paperPlane and v.paperPieces or v.mattePieces
     local n=pool.used+1
     pool.used=n
     local layer,level=t:GetDrawLayer()
     local piece=pool[n]
     if not piece then
-        piece=skin(v.deck,layer,level)
+        piece=skin(parent,layer,level)
         pool[n]=piece
     else piece:SetDrawLayer(layer,level) end
     if id=="carton" then
@@ -523,20 +528,26 @@ end
 function H.slideMatteArt(v,regions,bands,offset)
     local pool=v.mattePieces or {}
     v.mattePieces=pool
-    local previous=pool.used or 0
-    pool.used=0
+    local paper=v.paperPieces or {}
+    v.paperPieces=paper
+    local previous,previousPaper=pool.used or 0,paper.used or 0
+    pool.used,paper.used=0,0
     if v.sculpture then
         for id,t in pairs(v.sculpture) do splitSurface(v,t,id,bands,offset) end
     end
     for _,name in ipairs(regions) do splitSurface(v,v[name],nil,bands,offset) end
     for i=pool.used+1,previous do pool[i]:Hide() end
+    for i=paper.used+1,previousPaper do paper[i]:Hide() end
 end
 
-function H.clearMatteArt(v)
-    local pool=v.mattePieces
+local function clearParts(pool)
     if not pool then return end
     for i=1,pool.used do pool[i]:Hide() end
     pool.used=0
+end
+function H.clearMatteArt(v)
+    clearParts(v.mattePieces)
+    clearParts(v.paperPieces)
 end
 
 -- Snapped boxes share one clock and lift together. UVs cut away the interior

@@ -1,4 +1,4 @@
--- Device tree, live preview and layer routing for the Blizzard settings canvas.
+-- Device tree, live preview and layer routing for the ChocolateBars settings window.
 local _,H=...
 local ui,L=H.ui,H.L
 local cream,gold,muted,coffee={1,.94,.83},{1,.84,.56},{.88,.75,.64},{.24,.12,.06}

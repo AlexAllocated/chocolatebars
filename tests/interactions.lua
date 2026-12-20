@@ -36,9 +36,9 @@ env.widgetLayout(H,true); H.changed()
 env.cursor={"spell",1,0,810}; env.event("CURSOR_CHANGED")
 press(tile("K1",2).dropTarget)
 assert(H.record("K1")[2].id==810)
--- Blizzard can deliver the settings panel's pending size change while
+-- The window can receive a pending size change while
 -- SetBackdrop is still constructing the canvas on the very first open.
-local panel=env.panel
+local panel=H.editor.panel
 local function resizePanel(width,height)
     panel:SetSize(width,height)
     panel.scripts.OnSizeChanged(panel,width,height)
@@ -64,7 +64,10 @@ assert(body.scale==math.min((800-8)/body:GetWidth(),(568-8)/body:GetHeight()))
 panel:Hide(); SettingsPanel:Hide()
 Settings.OpenToCategory(H.editor.category:GetID())
 assert(H.editor.body==body and H.editor.keys[1]==firstKey and H.editor.id=="K6")
-assert(env.categoryName=="ChocolateBars" and H.editor.body.parent==env.panel and SettingsPanel:IsShown())
+assert(env.categoryName=="ChocolateBars" and H.editor.body.parent==panel and SettingsPanel:IsShown())
+assert(H.editor.launch.parent==env.panel and not panel:IsVisible())
+press(H.editor.launch)
+assert(panel:IsVisible() and not SettingsPanel:IsShown() and not env.gameMenu)
 assert(H.editor.device.caption:GetText()=="Tartarus V2 / Pro" and H.editor.layerChoice.caption:GetText()=="Base")
 for _,button in ipairs({H.editor.device,H.editor.layerChoice}) do
     assert(button.caret.tex==H.ui.media.."DropdownCaret")
@@ -219,7 +222,7 @@ env.editActive=false; EventRegistry.callbacks["EditMode.Exit"](); assert(not bas
 assert(not shift.header.scripts.OnDragStart and not shift.header.scripts.OnDragStop)
 assert(shift.header:GetWidth()>shift.title:GetStringWidth()+16)
 assert(not shift.header.scripts.OnClick)
-press(shift.settingsButton); assert(E.tab=="bars" and E.styleLayer==2 and E.widgetIndex==2 and SettingsPanel:IsShown())
+press(shift.settingsButton); assert(E.tab=="bars" and E.styleLayer==2 and E.widgetIndex==2 and panel:IsVisible() and not SettingsPanel:IsShown())
 env.nativeLayout={layoutName="Solo",layoutType=1}; env.event("EDIT_MODE_LAYOUTS_UPDATED")
 -- Solo starts at the device default, independent of artwork changes in Raid.
 assert(H.viewPosition(base).x==base.settings.x and base.root:GetScale()==size)
