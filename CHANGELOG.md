@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.0
 
 - If you used the old manual layout, open **Devices**, select **Tartarus V2 Pro** and choose **Get V2 Pro profile**. Import it in Synapse 4. Your spells stay on the same numbered buttons. The bottom row now sends F6 through F9.
 - Synapse can skip four assignments without warning. In **Customize**, use Standard mode. Check the side buttons from top to bottom (28 = F10, 29 = F11, 30 = F12) and the stick press (31 = L). For each missing assignment, click the button, choose **Keyboard Function**, press the matching key and save. Check that the stick is set to **Rotated** with four-way arrow keys.
