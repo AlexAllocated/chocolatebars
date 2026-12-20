@@ -1,6 +1,12 @@
 # ChocolateBars request checklist
 
-Updated December 19, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Projected activity glow · December 20, 2026
+
+- [x] Save checkpoint `e21319b` before experimenting. Give the active keyboard and Tartarus bars a foil-colored rim and a reflection that turns down the front of the casting. Catch the exposed right edge of stepped keyboards. Follow the thinner cracker and paperboard bases. Use a slower 3.6 second pulse between 38% and 100% opacity. Preserve the existing outline and slide. Keep the flat glow for mice and minimalist modes.
+- [x] Checked the comparison renders offline. The activity tests cover reflection placement, layer changes, reversals, combat, wrapped ends and changes to minimalist modes.
+- [ ] Review the glow in WoW. The experiment is local and unpublished.
 
 ## Tartarus V2 Pro Synapse 4 profile · December 19, 2026
 

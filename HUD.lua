@@ -1264,36 +1264,100 @@ local function placeBarOutline(v)
     frame.dirty=false
 end
 
--- The bright edge faces the chocolate. Mirrored quarter discs keep the
--- falloff continuous around the outside of each step in the keyboard.
-local function placeBarGlow(v)
+-- Share a pulse and a foil tint across the cast, its rim and the air around
+-- it. Reuse regions while sliding, including across a mid-flight reversal.
+local function glowTexture(frame,pool,index,asset)
+    local light=pool[index]
+    if not light then
+        light=frame:CreateTexture(nil,"ARTWORK")
+        ui.smoothTexture(light)
+        light:SetTexture(media..asset)
+        ui.paint(light,"SetVertexColor","foilColor")
+        pool[index]=light
+    end
+    light:Show()
+    return light
+end
+
+-- The bent reflection is measured up from the actual foot of the mold.
+-- The Tartarus controls reach farther down the casting than keyboard keys.
+local function placeGlowReflections(v,palette)
     local frame=v.barGlow
     local count=0
+    local function reflect(x,y,w,h,u1,u2,v1,v2,alpha)
+        count=count+1
+        local t=glowTexture(frame,frame.reflections,count,"BarGlowRelief")
+        region(t,frame,x,y,w,h,v.units)
+        t:SetTexCoord(u1/128,u2/128,v1/128,v2/128)
+        t:SetAlpha(alpha)
+    end
+    if palette then
+        local row=palette.paperboard and 2 or palette.artwork=="Smores" and 1 or 0
+        local bands=v.travelBands or perimeterBands(v)
+        local n=#bands
+        local left,right,bottom=bands[n-3],bands[n-2],bands[n]
+        local dest=perimeterBands(v)
+        local depth=H.moldHeight(v.layout)-dest[n]-.025
+        local top,base=row*32+.5+(.60-depth)*40,row*32+31.5
+        local light=palette.paperboard and .55 or .94
+        reflect(left-.5,bottom,1,depth+.175,.5,64,top,base,light)
+        reflect(left+.5,bottom,right-left-1,depth+.175,63.5,64.5,top,base,light)
+        reflect(right-.5,bottom,1,depth+.175,64,127.5,top,base,light)
+
+        -- Right-hand bevels only exist on the open end of a keyboard.
+        -- Keep the glints on that physical edge as the focus comes and goes.
+        if v.layout.rows and not palette.paperboard then
+            local outer=v
+            while outer.rightBar do outer=outer.rightBar end
+            local dx=(v.wallAfter or 0)*v.layout.dockPitch
+            local strength=1-math.abs(bands[2]-dest[2]-dx)/.5
+            if strength>0 and not outer.wrappedRight then
+                for i=1,n,4 do
+                    reflect(dest[i+1]+dx,dest[i+2],31/64,dest[i+3]-dest[i+2],
+                        row*32+.5,row*32+31.5,96.5,127.5,strength)
+                end
+            end
+        end
+    end
+    for i=count+1,#frame.reflections do frame.reflections[i]:Hide() end
+end
+
+-- Mirrored quarter discs feather the air around the steps. On molded
+-- devices a narrower return catches the inside of each raised edge.
+local function placeBarGlow(v)
+    local frame=v.barGlow
+    local palette=not v.layout.mouse and H.hasChocolateArtwork(v.artworkMode) and ui.paletteFor(v.deck)
+    local count,rims=0,0
     local near,strip,far=.5/32,1.5/32,31.5/32
     local spread=.32
-    local function piece(x,y,w,h,nx,ny)
-        count=count+1
-        local light=frame.lights[count]
-        if not light then
-            light=frame:CreateTexture(nil,"ARTWORK")
-            light:SetTexture(media.."BarGlow")
-            ui.paint(light,"SetVertexColor","foilColor")
-            frame.lights[count]=light
-        end
+    local function piece(light,x,y,w,h,nx,ny,alpha)
         local u1,u2=near,nx==0 and strip or far
         local v1,v2=near,ny==0 and strip or far
-        if nx<0 then u1,u2=u2,u1; x=x-spread end
-        if ny<0 then v1,v2=v2,v1; y=y-spread end
+        if nx<0 then u1,u2=u2,u1; x=x-w end
+        if ny<0 then v1,v2=v2,v1; y=y-h end
         region(light,frame,x,y,w,h,v.units)
-        light:SetTexCoord(u1,u2,v1,v2); light:Show()
+        light:SetTexCoord(u1,u2,v1,v2)
+        light:SetAlpha(alpha)
+    end
+    local function halo(x,y,w,h,nx,ny)
+        count=count+1
+        piece(glowTexture(frame,frame.lights,count,"BarGlow"),x,y,w,h,nx,ny,palette and .84 or 1)
     end
     local function edge(x1,y1,x2,y2,nx,ny)
-        piece(math.min(x1,x2),math.min(y1,y2),
-            nx~=0 and spread or math.abs(x2-x1),ny~=0 and spread or math.abs(y2-y1),nx,ny)
+        local x,y=math.min(x1,x2),math.min(y1,y2)
+        local w,h=math.abs(x2-x1),math.abs(y2-y1)
+        halo(x,y,nx~=0 and spread or w,ny~=0 and spread or h,nx,ny)
+        if palette then
+            local rim=ny<0 and .15 or .105
+            rims=rims+1
+            piece(glowTexture(frame,frame.rims,rims,"BarGlow"),x,y,nx~=0 and rim or w,ny~=0 and rim or h,-nx,-ny,ny<0 and .93 or .72)
+        end
     end
-    local function corner(x,y,nx,ny) piece(x,y,spread,spread,nx,ny) end
+    local function corner(x,y,nx,ny) halo(x,y,spread,spread,nx,ny) end
     traceBarPerimeter(v,edge,corner)
     for i=count+1,#frame.lights do frame.lights[i]:Hide() end
+    for i=rims+1,#frame.rims do frame.rims[i]:Hide() end
+    placeGlowReflections(v,palette)
     frame.dirty=false
 end
 
@@ -1301,12 +1365,13 @@ local function makeBarGlow(deck)
     local glow=CreateFrame("Frame",nil,deck)
     glow:SetAllPoints(deck); glow:EnableMouse(false)
     glow:SetFrameLevel(deck:GetFrameLevel()+7)
-    glow.lights={}; glow.dirty=true; glow:Hide()
+    glow.lights,glow.rims,glow.reflections={},{},{}
+    glow.dirty=true; glow:Hide()
     local pulse=glow:CreateAnimationGroup()
-    local brightAlpha,dimAlpha=.95,.84
+    local brightAlpha,dimAlpha=1,.38
     for i=1,2 do
         local a=pulse:CreateAnimation("Alpha")
-        a:SetOrder(i); a:SetDuration(1.05); a:SetSmoothing("IN_OUT")
+        a:SetOrder(i); a:SetDuration(1.8); a:SetSmoothing("IN_OUT")
         a:SetFromAlpha(i==1 and brightAlpha or dimAlpha)
         a:SetToAlpha(i==1 and dimAlpha or brightAlpha)
     end

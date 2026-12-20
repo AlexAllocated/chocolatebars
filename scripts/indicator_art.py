@@ -1,5 +1,6 @@
 """Bake the borders and badges that identify combat states on a whole key."""
 from io import BytesIO
+from math import exp
 from pathlib import Path
 import subprocess
 
@@ -107,7 +108,52 @@ def bar_glow():
     return tile
 
 
+def bar_glow_relief():
+    """Foil light bent around the visible faces of the molds in bars.py."""
+    atlas = Image.new("RGBA", (128, 128), "white")
+    alpha = Image.new("L", atlas.size)
+    def shine(d, width):
+        return exp(-(d / width)**2)
+    def put(x, y, a):
+        alpha.putpixel((x, y), round(255 * min(1, max(0, a))))
+
+    # The first three strips run from .60 key pitches above the foot to
+    # .175 below it. Only the center stretches. The two ends turn down
+    # the wall at the same camera angle as the chocolate, cracker or card.
+    for row, depth in enumerate((.825, .27, .095)):
+        for y in range(32):
+            dy = y / 40 - .60
+            z = min(depth, max(0, -dy / .385))
+            shift = (depth-z) * .206
+            lip = dy + depth * .385
+            light = .28 * shine(lip, .19) + .51 * shine(lip, .035)
+            light += .36 * shine(dy + .025, .040) + .12 * shine(dy, .11)
+            if lip > 0:
+                light += .24 * z / depth
+            for x in range(128):
+                d = abs((x-63.5)/64 - shift) - .5
+                # Reflected light pools at the two edges of the active slice.
+                edge = (.37 * shine(d, .052) + .23 * shine(d, .14)) * min(1, max(0, -dy * 7))
+                put(x, row*32+y, (light * shine(max(0, d), .11) + edge)
+                    * shine(max(0, dy), .075))
+
+        # The exposed right edge is stepped. Pin one glint to each riser,
+        # feathering its top and bottom so it can meet a shorter next row.
+        for y in range(32):
+            for x in range(32):
+                dx = x / 64 - .16
+                dz = max(0, dx / .206)
+                top = min(depth, dz) * .385
+                light = .30 * shine(dx, .043) + .27 * shine(dx, .12)
+                light += .18 * shine(dx - depth * .206, .062)
+                put(row*32+x, 96+y, light * shine(max(0, top-y/31), .078)
+                    * min(1, (31-y)/5))
+    atlas.putalpha(alpha)
+    return atlas
+
+
 def bake(outlines):
+    bar_glow_relief().save(MEDIA / "BarGlowRelief.tga")
     bar_glow().save(MEDIA / "BarGlow.tga")
     for flavor, poses in outlines.items():
         rim_atlas(poses).save(MEDIA / (flavor + "KeyRims.tga"))

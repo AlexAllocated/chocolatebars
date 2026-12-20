@@ -73,8 +73,8 @@ local function check(v,active,peeling)
         local group=v.barGlow.animationGroup
         local dim,bright=unpack(group.animations)
         assert(group.looping=="REPEAT" and dim.from==bright.to and dim.to==bright.from)
-        assert(dim.from>dim.to and dim.to>=.80 and dim.from-dim.to<=.12, "Layer glow should stay bright throughout its cycle")
-        assert(dim.duration>=1 and bright.duration>=1)
+        assert(dim.from==1 and dim.to>=.30 and dim.to<=.42, "The glow should visibly breathe without blinking off")
+        assert(dim.duration>=1.6 and bright.duration==dim.duration)
         assert(dim.smoothing=="IN_OUT" and bright.smoothing=="IN_OUT")
         for _,light in ipairs(v.barGlow.lights) do
             if light:IsShown() then
@@ -350,6 +350,36 @@ local function screenEdges(v,glow)
     assert(#edges==2*(v.layout.rows and #v.layout.rows or 1))
     return edges
 end
+local function checkReflection(v,edges)
+    local glow=v.barGlow
+    local sculpted=H.hasChocolateArtwork(v.artworkMode) and not v.layout.mouse
+    local foil=H.ui.paletteFor(v.deck).foilColor
+    for _,pieces in ipairs({glow.rims,glow.reflections}) do
+        for _,t in ipairs(pieces) do
+            if t:IsShown() then
+                assert(sculpted and t:GetWidth()>0 and t:GetHeight()>0)
+                for i=1,3 do assert(t.tint[i]==foil[i]) end
+            end
+        end
+    end
+    if not sculpted then return end
+    local left,middle,right=unpack(glow.reflections)
+    local function near(a,b) assert(math.abs(a-b)<.00001,"Reflection left its casting") end
+    local x=v.deck.left
+    near(x+left.point[4]+left:GetWidth()/2,edges[#edges-1][1])
+    near(x+right.point[4]+right:GetWidth()/2,edges[#edges][1])
+    near(left.point[4]+left:GetWidth(),middle.point[4])
+    near(middle.point[4]+middle:GetWidth(),right.point[4])
+    for _,t in ipairs({left,middle,right}) do
+        assert(t:IsShown() and t.tex:match("BarGlowRelief$"))
+        near(v.deck.top+t.point[5],edges[#edges][3])
+    end
+    if not v.travelBands then
+        local side=glow.reflections[4]
+        local visible=v.layout.rows and not (v.wrappedRight or v.joinRight or H.ui.paletteFor(v.deck).paperboard)
+        assert((side and side:IsShown() or false)==not not visible)
+    end
+end
 local function captureEdges(v)
     return {
         [false]=v.barOutline:IsShown() and screenEdges(v,false),
@@ -360,6 +390,7 @@ local function expectEdges(v,start,finish,remaining)
     for _,glow in ipairs({false,true}) do
         if (glow and H.live.barGlow) or (not glow and H.live.barOutline) then
             local actual=screenEdges(v,glow)
+            if glow then checkReflection(v,actual) end
             for i,edge in ipairs(actual) do
                 for j,value in ipairs(edge) do
                     local expected=finish[glow][i][j]+(start[glow][i][j]-finish[glow][i][j])*remaining
@@ -432,6 +463,7 @@ local function checkPerimeter(v)
     if v.foilStop.scripts.OnUpdate then advance(v,.2) end
     for _,glow in ipairs({false,true}) do
         local edges=screenEdges(v,glow)
+        if glow then checkReflection(v,edges) end
         for i=1,#edges,2 do
             local left,right,top,bottom=0,v.layout.width,0,v.layout.height
             if v.layout.rows then
