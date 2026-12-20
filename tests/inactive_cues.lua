@@ -444,27 +444,27 @@ do
     end
     env.combat=true
     assert(math.abs(tick(base,0)-1)<.00001)
-    local half=tick(base,.9)
+    local half=tick(base,1.8)
     assert(math.abs(half-.69)<.00001)
     hold(1)
     assert(shift.barGlow:GetAlpha()==half)
     advance(shift,.08)
-    local dimmer=tick(shift,.98)
+    local dimmer=tick(shift,1.88)
     assert(dimmer<half)
     hold(0)
     assert(base.barGlow:GetAlpha()==dimmer)
     advance(base,.2)
-    assert(math.abs(tick(base,1.8)-.38)<.00001)
+    assert(math.abs(tick(base,3.6)-.38)<.00001)
     hold(2)
     assert(ctrl.barGlow:GetAlpha()==base.barGlow:GetAlpha())
     advance(ctrl,.2)
-    assert(math.abs(tick(ctrl,2.7)-half)<.00001)
+    assert(math.abs(tick(ctrl,5.4)-half)<.00001)
     H.setHUDPeeling(true)
-    env.now=2.8
+    env.now=5.5
     H.setHUDPeeling(false)
     assert(ctrl.barGlow:GetAlpha()>half and ctrl.barGlow:GetAlpha()<1)
     hold(0); advance(base,.2)
-    assert(math.abs(tick(base,3.6)-1)<.00001)
+    assert(math.abs(tick(base,7.2)-1)<.00001)
     env.now=saved; env.combat=false
 end
 local a=captureEdges(base)

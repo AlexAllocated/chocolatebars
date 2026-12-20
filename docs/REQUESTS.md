@@ -4,7 +4,8 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 
 ## Layer activity sliders · December 20, 2026
 
-- [x] Adjust Outline strength and Glow intensity independently from 0% to 100%. Pulse speed ranges from steady light at 0% to twice the original speed at 200%. All three default to 100% and retain their values when switched off.
+- [x] Adjust Outline strength and Glow intensity independently from 0% to 100%. Pulse speed ranges from steady light at 0% to one pulse every 3.6 seconds at 200%. All three default to 100% and retain their values when switched off.
+- [x] Make the previous 50% speed the new 100% default. One cycle takes 7.2 seconds. Keep saved percentages and update the tooltip in all 11 languages. Verified matching brightness over 865 samples across two cycles with layer switches.
 - [x] Keep the pulse continuous when changing speed or switching layers. Adjust the active lighting while dragging without rebuilding the bars.
 - [x] Let Inactive key opacity reach 10% in 1% steps. Align its 50% mark with Matte intensity and Outline strength and stop the thumb at 10%.
 - [x] Checked the settings layout in 11 locales, all 60 Lua suites and 164 secure dispatch scenarios per client. Verified the private ZIP against the editor, model, HUD and translations.
@@ -13,7 +14,7 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 ## Continuous glow beneath the keys · December 20, 2026
 
 - [x] Compared the uniform glow against the brighter rim and restored the brighter rim in the linked addon. The uniform experiment stays outside the package.
-- [x] Keep one 3.6-second pulse through modifier changes, reversals, jumps and unwraps. The glow follows the same brightness curve on every frame and the outline stays steady.
+- [x] Keep one continuous pulse through modifier changes, reversals, jumps and unwraps. The glow follows the same brightness curve on every frame and the outline stays steady.
 - [x] Light the whole active casting beneath raised keys, including the tray and recesses on mouse plates. Center the static foil stroke in the glow, remove both black edges and keep the key shadows fixed while the light moves.
 - [x] Tested the pulse at the midpoint and minimum, during combat simulation and after a peel. Checked 64 cue combinations, mixed-flavor slides, all eight mouse plates in both directions, 25 cast faces, 59 Lua suites and 164 dispatch scenarios per client. Verified the private ZIP against the HUD, atlas and 84 masks.
 - [ ] Check the continuous pulse in Forever by changing modifiers during the dimmest part of the cycle and reversing a slide. Local and unpublished.

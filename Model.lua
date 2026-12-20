@@ -41,7 +41,7 @@ local function migrateArtwork(account,previousLayout)
 end
 H.inactiveCueOrder={"fade","matte","foil","print","outline","glow"}
 H.minInactiveOpacity=.10
-H.glowPeriod=3.6
+H.glowPeriod=7.2
 function H.snapshotBarLighting(live)
     -- Keep the same point on the pulse when the rate changes. Carry the
     -- offset across a full HUD rebuild as well as an in-place settings edit.

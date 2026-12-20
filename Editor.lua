@@ -876,7 +876,7 @@ local function buildGlobal()
                 L("Adjust the brightness of the active bar's glow. The outline stays the same."),{column=1})
             E.pulseSlider=slider(cues,cueY,L("Pulse speed"),0,2,.05,function() return H.db.pulseSpeed end,
                 function(v) H.db.pulseSpeed=v; H.refreshBarLighting() end,
-                L("At 0%, the glow stays steady. At 100%, it pulses once every 3.6 seconds. At 200%, it pulses twice as fast."),{column=2})
+                L("At 0%, the glow stays steady. At 100%, it pulses once every 7.2 seconds. At 200%, it pulses twice as fast."),{column=2})
         end
     end
 
