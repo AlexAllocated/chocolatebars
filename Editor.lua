@@ -1125,7 +1125,6 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
     local w,h=layout.wrapWidth*36,H.deviceHeight(layout,true)*36
     local headroom=H.wrapperHeaderHeight*36
     local head=wrapped and headroom or 0
-    if H.db.titleBars=="hidden" and head==0 then headroom=0 end
     if attached then w=w+layout.thumbBar.width*36 end
     local cuffWidth=(layout.family=="tartarus" or layout.mouse) and 2*H.samplerCuff*36 or 0
     local gutter=E.previewReplay:GetWidth()+4

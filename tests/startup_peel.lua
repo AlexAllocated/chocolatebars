@@ -595,7 +595,7 @@ for _,device in ipairs({"left","right","ansi"}) do
         local v=row[2]
         local p=assert(v.peeling)
         assert(usesPrint(H,p,"Panorama","Ube") and not v.peelRegions.clip.clipsChildren
-            and v.headerPaper:IsVisible() and not v.header:IsVisible())
+            and v.headerPaper:IsVisible() and v.header:IsVisible())
         local function paperOver(key)
             local x=(key.x+key.w/2)*v.units
             local y=(key.y+key.h/2+H.wrapperHeaderHeight)*v.units

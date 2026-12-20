@@ -11,7 +11,7 @@ local function tick(driver,n)
         if driver.scripts.OnUpdate then driver.scripts.OnUpdate(driver,.05) end
     end
 end
-HandCasterDB={layout="mouse12",wrapSide="both",hudOpacity=.51}
+HandCasterDB={layout="mouse12",wrapSide="both",hudOpacity=.51,titleBars="hidden"}
 env.event("ADDON_LOADED","chocolatebars")
 env.event("PLAYER_LOGIN")
 local group=H.db.views.mouse12
@@ -28,11 +28,13 @@ assert(main.wrappedRight)
 tools(main)
 assert(env.screenAlpha(main.root)==.51)
 env.event("PLAYER_ENTERING_WORLD",false,true)
+assert(main.header:IsVisible())
 assert(env.screenAlpha(main.root)==.51)
 tick(paper,8)
 assert(H.hasCartons() and not main.peeling and main.carton.frame:IsVisible())
 assert(env.screenAlpha(main.root)==.51)
 local lid=main.carton
+assert(main.header:IsVisible())
 local top,left=lid.frame.point[5],lid.frame.point[4]
 local closed=lid.cover:GetHeight()
 local function checkHinge()
@@ -60,6 +62,7 @@ assert(lid.inside:IsShown() and not lid.cover:IsShown())
 assert(#env.sounds==1 and env.sounds[1].path:match("Unbox%-Cardboard02%-V25%.ogg$"))
 tick(carton,15)
 assert(not H.hasCartons() and not main.carton.frame:IsShown() and env.screenAlpha(main.root)==.51)
+assert(not main.header:IsVisible() and not main.titleOwner)
 group.follow=true
 local child=H.addWidget("mouse12")
 H.toggleWidgetLayer(group,child,2)

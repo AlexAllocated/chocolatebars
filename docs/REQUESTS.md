@@ -2,6 +2,12 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Titles during opening animations · December 20, 2026
+
+- [x] Keep titles and controls visible while the paper opens and during the breakaway. Apply the latest hover, hidden or Arrange preference when the animation finishes or is interrupted. Include the settings preview, snapped thumb bar and mouse carton. Keep the secure deck and keys in place.
+- [x] Checked the startup, replay, interruption and hover behavior offline. All 59 Lua suites passed.
+- [ ] Confirm the transition in game with titles hidden. Local and unpublished.
+
 ## Projected activity glow · December 20, 2026
 
 - [x] Save checkpoint `e21319b` before experimenting. Give the active keyboard and Tartarus bars a foil-colored rim and a reflection that turns down the front of the casting. Catch the exposed right edge of stepped keyboards. Follow the thinner cracker and paperboard bases. Use a slower 3.6 second pulse between 38% and 100% opacity. Preserve the existing outline and slide. Keep the flat glow for mice and minimalist modes.

@@ -675,13 +675,21 @@ local function anchorFoilStop(v)
     end
 end
 function H.setBarTitleVisible(art,shown)
+    art.titleRequested=shown
+    shown=shown or art.titleOwner~=nil
     if art.titleGroup:IsShown()~=shown then
         art.titleGroup:SetShown(shown)
         if art.foilStop then anchorFoilStop(art) end
-        if art.peeling then art.peelRegions.clip:SetClipsChildren(not shown and art.peeling.removing) end
     end
-    local stock=art.peeling and art.peeling.stock
-    if stock and stock.titleGroup and stock.titleGroup:IsShown()~=shown then stock.titleGroup:SetShown(shown) end
+end
+
+-- Hold the title through the last breakaway frame. Hover and Arrange can
+-- still change the requested state while the paper is moving. An old peel
+-- cannot dismiss the title of a replacement peel or a newly detached thumb.
+function H.holdOpeningTitle(art,owner,hold)
+    if not art or not art.titleGroup or not hold and art.titleOwner~=owner then return end
+    art.titleOwner=hold and owner or nil
+    H.setBarTitleVisible(art,art.titleRequested~=false)
 end
 local function refreshTitleVisibility()
     local mode=H.arranging and "always" or H.live and H.live.titleBars or "hidden"

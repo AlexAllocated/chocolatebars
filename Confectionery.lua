@@ -577,6 +577,7 @@ local fracture
 local function stop(v)
     if active[v] then
         active[v]=nil
+        H.holdOpeningTitle(v,v.carton,false)
         v.carton.frame:Hide()
         for _,t in ipairs(v.carton.loose) do t:Hide() end
     end
@@ -857,6 +858,7 @@ function H.carton(v,reason)
     c.duration=c.shed and 3.1 or c.remove and 2.92 or c.breaks and 2.67 or 2.44
     c.frame:Show()
     active[v]=c
+    H.holdOpeningTitle(v,c,true)
     pose(v,c,0)
     if not v.isSettingsPreview then H.setHUDPeeling(true) end
     driver:SetScript("OnUpdate",update)

@@ -254,6 +254,8 @@ local function finish(v)
     end
     clearStock(v,peel.stock)
     clearStock(peel.thumbNeighbor,peel.thumbStock)
+    H.holdOpeningTitle(v,peel,false)
+    H.holdOpeningTitle(peel.thumbNeighbor,peel,false)
     returnStamps(peel)
     peel.foil:SetTexture(nil)
     for _,strip in ipairs(peel.strips) do
@@ -270,9 +272,15 @@ local function finish(v)
     end
 end
 
+local function clearPending()
+    if not pending then return end
+    for _,v in ipairs(pending) do H.holdOpeningTitle(v,pending,false) end
+    pending=nil
+end
+
 function H.finishWrapperPeels()
     H.closeCartons()
-    pending=nil
+    clearPending()
     for run in pairs(runs) do
         for v in pairs(run.views) do finish(v) end
     end
@@ -847,8 +855,7 @@ local function advance(_,delta)
 end
 
 local function createRegions(v)
-    -- The bare deck can crop its temporary wrapper at the first row.
-    -- Wrapped decks keep their upper strip throughout the peel.
+    -- Keep the whole sheet above the keys, including the temporary title strip.
     local clip=CreateFrame("Frame",nil,v.deck)
     clip:EnableMouse(false)
     clip:SetPoint("BOTTOMRIGHT",UIParent,"BOTTOMRIGHT")
@@ -927,7 +934,6 @@ local function begin(v,geometry,run,appearanceEdit)
     local frame,foil=r.frame,r.foil
     -- The released side cuff can travel 2.51 key widths past its outer edge.
     r.clip:SetPoint("TOPLEFT",v.deck,"TOPLEFT",-(H.samplerCuff+3)*v.units,0)
-    r.clip:SetClipsChildren(not v.paperHeader and v.titleGroup and not v.titleGroup:IsShown() or false)
     local level=rowSheetLevel(v)
     setSheetLevel(v,level)
     frame:SetAlpha(1)
@@ -988,6 +994,8 @@ local function begin(v,geometry,run,appearanceEdit)
         inkPath=inkPath,inkUV=inkUV,
         geometry=geometry,removing=not v.paperHeader,side=v.side,layout=v.layout,appearanceEdit=appearanceEdit,
         bar=v.settings,flavor=flavor,artworkMode=v.artworkMode,leftBar=v.leftBar,rightBar=v.rightBar,thumbNeighbor=v.thumbNeighbor}
+    H.holdOpeningTitle(v,v.peeling,true)
+    H.holdOpeningTitle(v.thumbNeighbor,v.peeling,true)
     prepareFinish(v,v.peeling,r)
     if not sampler then
         local originalLeft,originalRight=H.foilSpan(v,true)
@@ -1032,7 +1040,7 @@ local function prepare(_,delta)
         end
     end
     layoutPrints(run)
-    pending=nil
+    clearPending()
     H.setHUDPeeling(hudPeels>0)
     driver:SetScript("OnUpdate",next(runs) and advance or nil)
 end
@@ -1044,7 +1052,11 @@ function H.playStartupPeels(views,initialLogin)
     waitForScreen=initialLogin and (not C_EventUtils or not C_EventUtils.IsEventValid or C_EventUtils.IsEventValid("LOADING_SCREEN_DISABLED"))
     pending=views
     for _,v in ipairs(views) do
-        if v.root:IsShown() and (v.layout.mouse or revealGeometry(v)) then H.setHUDPeeling(true); break end
+        if v.root:IsShown() and (v.layout.mouse or revealGeometry(v)) then
+            H.holdOpeningTitle(v,pending,true)
+            H.holdOpeningTitle(v.thumbNeighbor,pending,true)
+            H.setHUDPeeling(true)
+        end
     end
     driver:SetScript("OnUpdate",prepare)
 end
