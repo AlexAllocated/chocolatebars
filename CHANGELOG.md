@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.10.1
 
 - In **Devices**, set **Mapped keys** and **Empty keys** separately. By default, Tartarus key numbers disappear when you assign an action. Keyboards and mice keep their labels. Empty keys show labels by default on every device.
 - The glow stays steady as you switch layers. Under **Layer activity**, **Glow intensity** starts at 50% for new setups. Your saved brightness stays the same.
