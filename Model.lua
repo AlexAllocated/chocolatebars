@@ -462,7 +462,7 @@ end
 -- Include saved keys that are only visible in another arrangement.
 local function inputOwner(inputs, token, except)
     for id, input in pairs(inputs) do
-        if id~=except and input==token and (H.keyboardKeyIDs[id] or H.familyLayouts.keyboard.byID[id] or id:match("^MX?%d+$")) then return id end
+        if id~=except and input==token and (H.keyboardKeyIDs[id] or id:match("^MX?%d+$")) then return id end
     end
 end
 local function conflictMessage(token, owner)

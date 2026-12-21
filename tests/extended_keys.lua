@@ -20,6 +20,7 @@ for preset,rows in pairs(expected) do
             for row,extras in ipairs(rows) do
                 local i=0
                 for key in extras:gmatch("[^\128-\191][\128-\191]*") do
+                    assert(H.keyboardKeyIDs[key],preset.." must remember "..key.." even while hidden")
                     for _,id in ipairs({"ansi","right"}) do
                         local layout=d[id]
                         local k=layout.byID[key]
@@ -71,6 +72,15 @@ device("ansi")
 toggle()
 assert(H.live.layout.extended and env.overrides["-"].target.attrs["*spell1"]==810)
 assert(not env.overrides["="] and GetBindingAction("=",false)=="ACTIONBUTTON12")
+-- Hiding a control releases the live override but keeps its explicit remap.
+assert(H.map("=","F1") and H.put("=",1,{kind="spell",id=812}) and H.apply())
+toggle()
+assert(not env.overrides.F1)
+local accepted,why=H.map("R","F1")
+assert(not accepted and why:find("already mapped to =",1,true))
+toggle()
+assert(env.overrides.F1.target.attrs["*spell1"]==812 and not H.live.conflicts.F1)
+assert(H.put("=",1,nil) and H.map("=","=") and H.apply())
 assert(H.changeDevice("right","add") and H.apply())
 device("right")
 assert(not H.live.layout.extended and H.live.devices.ansi.layout.extended)

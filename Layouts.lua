@@ -272,7 +272,7 @@ local function indexKeys(layout)
 end
 H.keyboardKeyIDs={}
 for _,preset in pairs(keyboardLayouts) do
-    for _,key in ipairs(preset.ansi.keys) do H.keyboardKeyIDs[key.id]=true end
+    for _,key in ipairs(preset.wide.keys) do H.keyboardKeyIDs[key.id]=true end
     for _,layout in pairs(preset) do indexKeys(layout) end
 end
 indexKeys(H.layouts.tartarus)
