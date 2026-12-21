@@ -1,8 +1,8 @@
 # Inputs and layers
 
-Open **Devices**, select your keyboard in the sidebar and choose **Keyboard layout**. QWERTY is the default. The AZERTY preset follows the French letter arrangement and QWERTZ follows the German arrangement. US Dvorak and standard Colemak are also available. All five show the number row and work with the full keyboard and both halves. An ability assigned to Y stays on Y when you change layouts, including on modifier layers and in stances. Both hands have four rows of five keys in every layout.
+Open **Devices**, select your keyboard in the sidebar and choose **Keyboard layout**. QWERTY is the default. The AZERTY preset follows the French letter arrangement and QWERTZ follows the German arrangement. US Dvorak and standard Colemak are also available. All five show the number row and work with the full keyboard and both halves. An ability assigned to Y stays on Y when you change layouts, including on modifier layers and in stances. By default, each hand has four rows of five keys.
 
-The full keyboard combines both halves. Each row snaps to the next bar after the tenth key.
+The standard full keyboard combines both halves and snaps after the tenth key.
 
 | QWERTY row | Left hand | Right hand |
 | --- | --- | --- |
@@ -11,7 +11,11 @@ The full keyboard combines both halves. Each row snaps to the next bar after the
 | Home | A S D F G | H J K L ; |
 | Bottom | Z X C V B | N M , . / |
 
-**Upgrading from an older keyboard**. QWERTY no longer shows minus, equals, the two brackets or apostrophe. Assignments for hidden keys stay saved and inactive. To keep using one of those inputs, select a visible key and use **Bind input**, then assign the action there.
+**Extra keys** is available separately for the full and right-hand keyboards under **Devices**. Both switches start off. Enabling it widens every bar on that device by two columns. QWERTY adds `-` and `=` after 0, `[` and `]` after P, and `'` after the semicolon. Other layouts show their own legends next to the switch. The wider layouts have limited support and may occasionally show visual glitches.
+
+If you used these keys before 1.9.3, your saved actions return when you show the keys again. Turning them off preserves their mappings. A key still visible on another enabled keyboard can still trigger its action.
+
+**Naga side buttons** work independently of this switch. Add **Naga / MMO 12** in **Devices**. If buttons 11 and 12 send `-` and `=`, select each button in **Key mappings** and use **Bind input** to capture it. Assign actions to the mouse buttons directly. The mouse bar defaults to numpad minus and numpad plus. If you want different actions on the mouse and keyboard, give the mouse distinct inputs in Synapse.
 
 The layout is shared across characters and independent of the WoW interface language. For a regional punctuation key that sends a different input than the printed legend, select the key in **Key mappings → Bind input** and press it once. Tartarus follows its model’s Synapse profile.
 

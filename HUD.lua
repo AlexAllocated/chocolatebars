@@ -1004,7 +1004,7 @@ local function placeWrapperHeader(art,palette,continuous)
         local columns=l.dockPitch
         local outerLeft=keyboard and .021 or -H.samplerCuff
         local outerRight=keyboard and l.wrapWidth-.021 or l.width+H.samplerCuff
-        local full=H.layouts.ansi
+        local full=H.keyboardMold
         local origin=96/1024
         local cell=(800/1024)/(full.wrapWidth-2*full.seam)
         local first=tornLeft and 1 or 0
@@ -1019,7 +1019,7 @@ local function placeWrapperHeader(art,palette,continuous)
         region(art.headerPaper,art.deck,x+first-lead,top,paperEnd-first+lead+tail,1,u)
         -- End each partial sampler strip on the same tear height as the
         -- start of the next strip. A thumb or wheel cut has a fractional pitch.
-        local paperColumns=flat and 5-(tornRight and 1 or 0) or paperEnd
+        local paperColumns=(flat and 5 or l.moldPitch)-(tornRight and 1 or 0)
         headerUV(art,art.headerPaper,origin+cell*first,origin+cell*paperColumns,0,.25,flat)
         if art.smoothRight then
             region(art.thumbPaper,art.deck,paperEnd,top,l.thumbBar.width,1,u)
@@ -1036,7 +1036,7 @@ local function placeWrapperHeader(art,palette,continuous)
             region(art.rightFlap,art.deck,x+last,top,1,1,u)
             -- The torn keyboard atlas has a complete upward tear at column five.
             -- Refills and thumbs can have fractional widths, so sample that tip explicitly.
-            local tip=keyboard and columns or 5
+            local tip=l.moldPitch or 5
             headerUV(art,art.rightFlap,origin+cell*(tip-1),origin+cell*tip,.5,.75,flat)
         elseif art.wrappedRight then
             region(art.rightFlap,art.deck,x+columns,top,outerRight-x-columns,1,u)
@@ -1146,11 +1146,10 @@ function H.foilSpan(art,continuousOnly)
         return H.samplerLip(left,false,1),layout.width-H.samplerLip(right,true,1)
     end
     local seam=layout.seam+layout.bottomStagger
-    local last=layout.keys[#layout.keys]
     local joinedLeft=art.joinLeft and (not continuousOnly or not art.tornLeft)
     local joinedRight=art.joinRight and (not continuousOnly or not art.tornRight)
     local start=joinedLeft and seam or seam-(art.wrappedLeft and .23 or .12)
-    local finish=joinedRight and seam+layout.dockPitch or last.x+last.w+(art.wrappedRight and .2625 or .17)
+    local finish=seam+layout.dockPitch+(joinedRight and 0 or art.wrappedRight and .23 or .1375)
     -- The peel atlas lands at the staggered bottom row. Ease the loose
     -- roll to the full width of a paperboard tray on exposed ends only.
     if not continuousOnly and ui.paletteFor(art.deck).paperboard then
@@ -1291,6 +1290,7 @@ local function perimeterBands(v)
             v.finishBands=flat
             -- The groove is offset from the key grid by the camera tilt.
             for i=1,count,4 do
+                if layout.extended then bands[i+1]=bands[i]+layout.dockPitch end
                 bands[i],bands[i+1]=bands[i]+.046,bands[i+1]+.046
                 if i>1 then bands[i+2]=bands[i+2]+.074 end
                 bands[i+3]=i+3==count and H.keyboardWallTop or bands[i+3]+.074
@@ -1335,7 +1335,7 @@ end
 -- the adjacent mold masks multiply, including across different flavors.
 local sharedMolds={Caramel="DarkChocolate",Honeycomb="WhiteChocolate",Ube="WhiteChocolate",
     BirthdayCake="CookiesCream",Neapolitan="CookiesCream"}
-local function grooveMask(frame,owner,index,file,x,top,width,height,units,layout)
+local function grooveMask(frame,owner,index,file,x,top,width,height,units,layout,wide)
     local mask=owner[index]
     if not mask then
         mask=frame:CreateMaskTexture()
@@ -1346,10 +1346,14 @@ local function grooveMask(frame,owner,index,file,x,top,width,height,units,layout
         mask:SetTexture(file,"CLAMPTOWHITE","CLAMPTOWHITE")
         mask.path=file
     end
-    if mask.dx~=x or mask.unit~=units or mask.layout~=layout then
+    if mask.dx~=x or mask.unit~=units or mask.layout~=layout or mask.wide~=wide then
         region(mask,frame,x,top,width,height,units)
-        mask:SetTexCoord(layout.mirror and 1 or 0,layout.mirror and 0 or 1,0,1)
-        mask.dx,mask.unit,mask.layout=x,units,layout
+        if wide then
+            mask:SetTexCoord(.25,.5,.5,1)
+        else
+            mask:SetTexCoord(layout.mirror and 1 or 0,layout.mirror and 0 or 1,0,1)
+        end
+        mask.dx,mask.unit,mask.layout,mask.wide=x,units,layout,wide
     end
     return mask
 end
@@ -1372,15 +1376,19 @@ local function grooveMasks(v,frame)
         if member.showArtwork then
             local die=ui.paletteFor(member.deck).artwork
             local file=media.."Groove"..shape..(d.mouse or sharedMolds[die] or die)..".blp"
-            for j=1,d.rows and pitch/5 or 1 do
+            local sections=d.moldPitch and d.moldPitch/5 or 1
+            for j=1,sections do
                 count=count+1
                 local x=offset+(j-1)*5
-                local mask=grooveMask(frame,masks,count,file,x,top,width,height,v.units,d)
+                local wide=d.extended and j==sections
+                local path=wide and media..die.."BreakBacking.blp" or file
+                local span=wide and 9.5 or width
+                local mask=grooveMask(frame,masks,count,path,x,top,span,height,v.units,d,wide)
                 -- The decorative caps are the first row repeated one pitch
                 -- higher. Only sample this copy above the playable row.
                 mask.hasCrown=d.rows and member.wrapped
                 if mask.hasCrown then
-                    grooveMask(frame,mask,"crown",file,x,top-1,width,height,v.units,d)
+                    grooveMask(frame,mask,"crown",path,x,top-1,span,height,v.units,d,wide)
                 end
             end
         end
@@ -1408,7 +1416,7 @@ local function seatLight(t,frame,count,x,y,w,h,crown)
     for i=1,count do
         local mask=frame.grooves[i]
         if crown then mask=mask.hasCrown and mask.crown end
-        if mask and mask.dx+l<x+w and mask.dx+r>x then
+        if mask and mask.dx+l<x+w and mask.dx+r+(mask.wide and 2 or 0)>x then
             if not a then a=mask elseif not b then b=mask else c=mask end
         end
     end
@@ -1480,6 +1488,10 @@ local function placeContour(v,frame,lit,squareBottom)
     end
     local function bend(x,nextX,y,right)
         local step=nextX-x
+        if step<0 then
+            tile(3,nextX-spread,y-turn,-step+2*spread,2*turn,right,not right)
+            return
+        end
         tile(step<.375 and 2 or 3,x-spread,y-turn,step+2*spread,2*turn,right,right)
     end
     local n=#bands
@@ -1534,7 +1546,7 @@ local function placeContour(v,frame,lit,squareBottom)
         if i+4<=n then
             bend(left,bands[i+4],base,false)
             bend(right,bands[i+5],base,true)
-            if lit then floor(bands[i+4]+spread,base-turn,right-bands[i+4]-2*spread,2*turn) end
+            if lit then floor(bands[i+4]+spread,base-turn,math.min(right,bands[i+5])-bands[i+4]-2*spread,2*turn) end
         end
     end
     endRow(squareBottom and 1 or 0,bands[n-3],bands[n-2],bands[n],true)
@@ -1860,8 +1872,8 @@ function H.preparePeelEnd(v,peel,side)
     -- Fill the one column where the resting header curls away. Reveal
     -- that tear again as soon as the end breaks free.
     local x=right and d.dockPitch-1 or 0
-    local i=right and (flat and 5 or d.dockPitch)-1 or 0
-    local cell=(800/1024)/(H.layouts.ansi.wrapWidth-2*H.layouts.ansi.seam)
+    local i=right and (d.moldPitch or 5)-1 or 0
+    local cell=(800/1024)/(H.keyboardMold.wrapWidth-2*H.keyboardMold.seam)
     region(cap.headerPaper,cap.deck,(d.seam or 0)+x,-H.wrapperHeaderHeight,1,1,u)
     headerUV(cap,cap.headerPaper,96/1024+cell*i,96/1024+cell*(i+1),0,.25,flat)
     H.printEdges(cap,palette,cap.deck)

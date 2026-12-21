@@ -71,7 +71,7 @@ local function prepareBacking(v,p)
     v.breakBacking=backing
     local layout,u,palette=v.layout,v.units,H.ui.paletteFor(v.deck)
     local sampler=layout.family=="tartarus"
-    local fullWidth=sampler and layout.atlasWidth or layout.width
+    local fullWidth=sampler and layout.atlasWidth or layout.width-(layout.extended and 2 or 0)
     local maskPath=media.."Break"..(layout.hardware or sampler and "Sampler" or "Keyboard")
     local keepCaps=v.artworkMode=="keycaps"
     local mold=H.deviceArtFiles[v.moldID or v.layoutID]
@@ -84,7 +84,7 @@ local function prepareBacking(v,p)
     local cell=backingCells[v.moldID or v.layoutID]
     backing.owner,backing.flavor,backing.split,backing.units=p,palette.artwork,false,u
     local used=0
-    local function section(x,width,atlasX,y,bottom)
+    local function section(x,width,atlasX,y,bottom,blank)
         y,bottom=y or 0,bottom or layout.height
         local topUV,bottomUV=y/layout.height,bottom/layout.height
         local l,r=atlasX/fullWidth,(atlasX+width)/fullWidth
@@ -108,16 +108,21 @@ local function prepareBacking(v,p)
             end
             part.x,part.y,part.l,part.r=x*u,-y*u,l,r
             local face,mask=part.face,part.mask
-            face:SetTexture(path)
+            local texture=blank and media..palette.artwork.."BreakBacking.blp" or path
+            face:SetTexture(texture)
             local a,b,c,d=l,r,topUV,bottomUV
-            if keepCaps and not layout.hardware then
+            if (keepCaps or blank) and not layout.hardware then
                 a,b,c,d=cell[1]+l*.5,cell[1]+r*.5,cell[2]+topUV*.5,cell[2]+bottomUV*.5
             end
             face:SetTexCoord(a,b,c,d)
             mask:SetTexture(maskPath..(side==1 and "Top" or "Bottom"),"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
-            mask:SetTexCoord(l,r,topUV,bottomUV)
+            if layout.extended then
+                mask:SetTexCoord(x/layout.width,(x+width)/layout.width,topUV,bottomUV)
+            else
+                mask:SetTexCoord(l,r,topUV,bottomUV)
+            end
             if part.intact then
-                part.intact:SetTexture(path)
+                part.intact:SetTexture(texture)
                 part.intact:SetTexCoord(a,b,c,d)
                 part.intact:SetSize(width*u,(bottom-y)*u)
                 part.intact:SetPoint("TOPLEFT",v.deck,"TOPLEFT",part.x,part.y)
@@ -129,7 +134,7 @@ local function prepareBacking(v,p)
             face:Show()
         end
     end
-    if palette.paperboard and layout.rows and (v.joinLeft or v.joinRight) then
+    if layout.extended or (palette.paperboard and layout.rows and (v.joinLeft or v.joinRight)) then
         -- Clip the temporary tray at the same joint on both neighbors.
         -- Short rows may have empty card rather than a full pitch of cups.
         local top=0
@@ -138,7 +143,18 @@ local function prepareBacking(v,p)
             local left=v.joinLeft and seam or 0
             local right=v.joinRight and seam+layout.dockPitch or layout.width
             local bottom=i==#layout.rows and layout.height or row.first.y+.9675
-            section(left,right-left,left,top,bottom)
+            if layout.extended then
+                -- Repeat two inner columns, never the folded ends. Track
+                -- the fracture in device coordinates across all sections.
+                local cut=seam+2
+                local stop=math.min(right,row.last.x+row.last.w+.0325)
+                if i<=2 then stop=right end
+                section(left,cut-left,left,top,bottom)
+                section(cut,stop-cut,cut-2,top,bottom)
+                if stop<right then section(stop,right-stop,stop-2,top,bottom,true) end
+            else
+                section(left,right-left,left,top,bottom)
+            end
             top=bottom
         end
     elseif layout.atlasCut then

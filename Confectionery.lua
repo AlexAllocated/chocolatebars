@@ -97,7 +97,7 @@ local function project(v,p)
     -- All snapped hand keyboards use one continuous section of the wide
     -- mold below the last row. Preserve the cast corners at native scale.
     local function frontWall(seam,edge,across,lead,tail,y)
-        local last=H.layouts.ansi.rows[#d.rows].last
+        local last=H.keyboardMold.rows[#d.rows].last
         local finish=last.x+last.w+.0325
         local a,b=seam-lead,(v.joinRight and across or edge)+tail
         if not left then
@@ -108,7 +108,7 @@ local function project(v,p)
         -- endpoints on every segment so the light runs through the joins.
         local margin=.45
         if p.paperboard then
-            edge,finish,margin=d.width,H.layouts.ansi.width,.25
+            edge,finish,margin=d.width,H.keyboardMold.width,.25
         end
         if not right then
             b=edge-1
@@ -153,7 +153,52 @@ local function project(v,p)
         end
         slice(a,y,b,floor,sample(a),sample(b),nil,nil,true)
     end
-    if d.rows then
+    if d.extended then
+        -- Repeat the center of the ANSI tablet at native key pitch. The
+        -- free end and the interior of a snap have different lighting.
+        local shift=d.dockPitch-H.keyboardMold.dockPitch
+        local bleed=.55/(u*math.max(.1,root:GetEffectiveScale()))
+        local lead,tail=v.joinLeft and bleed or 0,v.joinRight and bleed or 0
+        local wall=(v.wallBefore or 0)+(v.wallAfter or 0)>0 and H.keyboardWallTop
+        for i,row in ipairs(d.rows) do
+            local seam=row.first.x-.0325
+            local across=seam+d.dockPitch
+            local y=i==1 and (v.wrapped and .58 or 0) or row.first.y-.0325
+            local bottom=i==#d.rows and (wall or floor) or row.first.y+.9675
+            local stop=row.last.x+row.last.w+.0325
+            local finish=right and across+tail or x0+projections.ansi[2]+shift
+            local x=seam-lead
+            if not left then
+                x=seam+2
+                slice(x0,y,x,bottom,nil,nil,nil,nil,true)
+            end
+            local cut=across-4
+            while x<cut-.001 do
+                local src=seam+2+math.min(0,x-seam)
+                local nextX=math.min(cut,x+(seam+7-src))
+                slice(x,y,nextX,bottom,src,src+nextX-x,nil,nil,true)
+                x=nextX
+            end
+            local blank=stop<across-.001
+            -- Follow the outer bevel a little way onto the last real
+            -- key so the sleeve shadow comes from the same casting.
+            if blank then stop=stop-.10 end
+            local edge=blank and stop or finish
+            local offset=shift+(right and 3 or 0)
+            slice(x,y,edge,bottom,x-offset,edge-offset,nil,nil,true)
+            if blank then
+                -- The unused quarter of BreakBacking holds two 128px
+                -- corners. See scripts/confectionery/outer_keys.py.
+                local t=part(v,"corner"..i,0)
+                local origin=right and .125 or 0
+                local function uv(at) return origin+(at-shift-9.76)*.125/2.6 end
+                t:SetTexture(media..p.artwork.."BreakBacking.blp")
+                t:SetTexCoord(uv(stop),uv(finish),.5+(y-2.055)*.25/2.8,.5+(bottom-2.055)*.25/2.8)
+                rect(t,root,stop,y,finish-stop,bottom-y,u)
+            end
+            if i==#d.rows and wall then frontWall(seam,across,across,lead,tail,wall) end
+        end
+    elseif d.rows then
         if not left and not right then
             slice(x0,0,x0+tw,floor)
         else
@@ -387,7 +432,7 @@ function H.printEdges(v,p,frame)
             -- Continue the falloff across the crown and first playable row.
             local cols=math.min(4,math.floor(b-a))
             b=b-cols
-            local full=H.layouts.ansi
+            local full=H.keyboardMold
             local corner=full.seam+full.dockPitch
             if p.paperboard and not v.joinRight then
                 -- Extend only the unprinted card beside the outside cup.

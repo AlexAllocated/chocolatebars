@@ -44,7 +44,7 @@ def layouts():
     return slots
 
 
-def field(keys, shapes, width):
+def field(keys, shapes, width, span=7.5):
     # 7.5 x 5.75 pitches, with transparent-to-light padding on all sides.
     # Use the highest surface at each pixel, including overhanging liners.
     size = width*4, 256*4
@@ -55,7 +55,7 @@ def field(keys, shapes, width):
         for z, ring in shapes[shape]:
             # A glancing reflection on the lower wall fades before the stamp.
             opacity = min(1, max(0, z/.27))**.68
-            points = [(round((x+dx)*size[0]/7.5), round((y+dy+.25)*size[1]/5.75)) for dx, dy in ring]
+            points = [(round((x+dx)*size[0]/span), round((y+dy+.25)*size[1]/5.75)) for dx, dy in ring]
             draw.polygon(points, fill=round(255*opacity))
         surface = ImageChops.lighter(surface, tile)
     alpha = ImageChops.invert(surface.filter(ImageFilter.GaussianBlur(1.7))).resize(

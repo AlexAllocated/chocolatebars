@@ -77,6 +77,20 @@ for device, suffix in (("left", "Keys"), ("tartarus", "Pad"), ("compact", "Compa
                 assert mask.getpixel(point) < 5, (path, point)
             if device == "left":
                 assert mask.getpixel((round(1.69*mask.width/7.5), round(.95*mask.height/5.75))) > 225
+# The three vacant positions on the lower rows must transmit light.
+backings = list(media.glob("*BreakBacking.blp"))
+assert len(backings) == 25
+for path in backings:
+    with Image.open(path) as image:
+        alpha = image.getchannel("A")
+        mask = alpha.crop((256, 256, 512, 512))
+        for row, width in enumerate((7, 7, 6, 5)):
+            x, y, _ = slots["left"][row * 5]
+            for col in range(7):
+                point = round((x + col + .44)*256/9.5), round((y + .71)*256/5.75)
+                assert (mask.getpixel(point) < 5 if col < width else mask.getpixel(point) > 245), (path, point)
+        for x in (0, 128):
+            assert alpha.getpixel((x+42, 332)) == 255, path
 for plate, keys in mouse_layouts().items():
     with Image.open(media / f"GrooveMouse{plate}.blp") as image:
         mask = image.getchannel("A")

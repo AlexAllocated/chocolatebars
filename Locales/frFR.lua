@@ -2,6 +2,8 @@ local _,H=...
 if H.locale~="frFR" then return end
 
 H.strings={
+    ["Extra keys  {1}"]="Touches supplémentaires  {1}",
+    ["Limited support. Occasional visual issues are possible."]="Prise en charge limitée. Des défauts visuels peuvent apparaître.",
     ["Enabled"]="Activé",
     ["Disabled"]="Désactivé",
     ["More settings"]="Plus de réglages",

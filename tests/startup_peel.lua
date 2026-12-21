@@ -256,6 +256,41 @@ local function checkGone(board)
     end
 end
 
+-- Both expanded widths use the original art at its native key pitch.
+-- The stationary deck and the fracture masks cover the full wider bar.
+for _,id in ipairs({"ansi","right"}) do
+    for _,mode in ipairs({"keycaps","outlined","actions","unwrapped","wrapped"}) do
+        local world,C=login({layout=id,views={[id]={extendedKeys=true}},barArtwork=mode,wrapSide="both"})
+        local v=view(C,C.viewSettings(id).widgets[1])
+        local f=assert(enter(world))
+        local reveal=assert(v.peeling)
+        assert(v.layout.extended and v.layout.byID["="] and reveal.frame:IsVisible())
+        local board=reveal.backing
+        if C.hasChocolateArtwork(mode) then
+            assert(not board)
+        else
+            assert(board.used==20)
+            local area=0
+            for i=1,board.used,2 do
+                local part=board.parts[i]
+                local uv=part.mask.texCoord
+                local w=v.units*v.layout.width
+                assert(math.abs(uv[1]-part.x/w)<.0001)
+                assert(math.abs(uv[2]-(part.x+part.face:GetWidth())/w)<.0001)
+                assert(uv[1]>=0 and uv[2]<=1.0001 and uv[3]>=0 and uv[4]<=1)
+                assert(part.l>=0 and part.r<=1.0001 and part.r>part.l)
+                area=area+(uv[2]-uv[1])*(uv[4]-uv[3])
+            end
+            assert(math.abs(area-1)<.0001)
+            assert(board.parts[13].face.tex:find("BreakBacking"))
+            assert(board.parts[19].face.tex:find("BreakBacking"))
+        end
+        update(f,.1,60)
+        assert(not v.peeling)
+        if board then checkGone(board) end
+    end
+end
+
 -- Each bare style begins with intact stock. Legacy wrapper preferences cannot leave paper behind.
 for _,mode in ipairs({"keycaps","outlined","actions"}) do
   for _,wrapped in ipairs({true,false}) do

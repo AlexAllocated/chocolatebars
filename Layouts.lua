@@ -20,18 +20,19 @@ end
 -- IDs are the WoW input names. Switching arrangements moves the same
 -- logical key and its mappings to a different place on the keyboard.
 local arrangements = {
-    QWERTY={"1234567890", "QWERTYUIOP", "ASDFGHJKL;", "ZXCVBNM,./"},
-    AZERTY={"1234567890", "AZERTYUIOP", "QSDFGHJKLM", "WXCVBN,;:!"},
-    QWERTZ={"1234567890", "QWERTZUIOP", "ASDFGHJKLÖ", "YXCVBNM,.-"},
-    Dvorak={"1234567890", "',.PYFGCRL", "AOEUIDHTNS", ";QJKXBMWVZ"},
-    Colemak={"1234567890", "QWFPGJLUY;", "ARSTDHNEIO", "ZXCVBKM,./"},
+    QWERTY={"1234567890-=", "QWERTYUIOP[]", "ASDFGHJKL;'", "ZXCVBNM,./"},
+    AZERTY={"1234567890)=", "AZERTYUIOP^$", "QSDFGHJKLMÙ", "WXCVBN,;:!"},
+    QWERTZ={"1234567890ß´", "QWERTZUIOPÜ+", "ASDFGHJKLÖÄ", "YXCVBNM,.-"},
+    Dvorak={"1234567890[]", "',.PYFGCRL/=", "AOEUIDHTNS-", ";QJKXBMWVZ"},
+    Colemak={"1234567890-=", "QWFPGJLUY;[]", "ARSTDHNEIO'", "ZXCVBKM,./"},
 }
 local offsets={0,.5,.75,1.25}
--- Each hand takes five columns of the same logical rows. They use one
--- physical mold and keep independent device IDs, prints and arrangements.
-local function keyboardLayout(rowsByKey,name,side)
+-- Each hand starts with five columns. The wider right hand shares the
+-- full keyboard's outer keys, including the shorter third and fourth rows.
+local function keyboardLayout(rowsByKey,name,side,extended)
     local first=side=="right" and 6 or 1
-    local pitch=side and 5 or 10
+    local moldPitch=side and 5 or 10
+    local pitch=moldPitch+(extended and 2 or 0)
     local keys, rows, minX, maxX = {}, {}, math.huge, 0
     local padding = 0.2
     local sleeveWidth = 0.48
@@ -51,26 +52,53 @@ local function keyboardLayout(rowsByKey,name,side)
     for _, k in ipairs(keys) do k.x = k.x - minX + padding + sleeveWidth end
     local seam=keys[1].x-gap/2 -- Halfway through the gutter between neighboring caps.
     local stagger=offsets[#offsets]
-    -- The final row extends past the first by the same amount on every view.
+    -- A twelve-column end keeps the same stagger at the snap joint. The
+    -- three unoccupied positions on the lower rows are solid chocolate.
+    if extended then maxX=minX+pitch+stagger-gap end
     return {name=name, artID=side and "left" or "ansi", family="keyboard", keys=keys, rows=rows,
-        seam=seam,bottomStagger=stagger,dockPitch=pitch,wrapWidth=pitch+2*seam+stagger,
+        extended=extended,moldPitch=moldPitch,seam=seam,bottomStagger=stagger,dockPitch=pitch,wrapWidth=pitch+2*seam+stagger,
         width=maxX-minX+2*padding+sleeveWidth, height=#offsets-gap+2*padding}
 end
 local keyboardLayouts={}
 for preset,rows in pairs(arrangements) do
+    local full=preset=="QWERTY" and L("Full ANSI keyboard") or L("Full keyboard")
+    local right=L("Right-hand keyboard")
     keyboardLayouts[preset]={
-        ansi=keyboardLayout(rows,preset=="QWERTY" and L("Full ANSI keyboard") or L("Full keyboard")),
+        ansi=keyboardLayout(rows,full),
         left=keyboardLayout(rows,L("Left-hand keyboard"),"left"),
-        right=keyboardLayout(rows,L("Right-hand keyboard"),"right"),
+        right=keyboardLayout(rows,right,"right"),
+        wide=keyboardLayout(rows,full,nil,true),
+        wideRight=keyboardLayout(rows,right,"right",true),
     }
 end
-function H.useKeyboardLayout(preset)
+
+-- Keep the source sheet independent of the two optional runtime widths.
+H.keyboardMold=keyboardLayouts.QWERTY.ansi
+function H.useKeyboardLayout(preset,views)
     if not keyboardLayouts[preset] then preset="QWERTY" end
-    for id,layout in pairs(keyboardLayouts[preset]) do H.layouts[id]=layout end
-    if H.familyLayouts then H.familyLayouts.keyboard=H.layouts.ansi end
+    local shapes=keyboardLayouts[preset]
+    local groups=views or H.db and H.db.views or {}
+    local full=groups.ansi and groups.ansi.extendedKeys==true
+    local right=groups.right and groups.right.extendedKeys==true
+    H.layouts.ansi=full and shapes.wide or shapes.ansi
+    H.layouts.right=right and shapes.wideRight or shapes.right
+    H.layouts.left=shapes.left
+    -- Bindings and the mapping picker share one keyboard bank. Enabling
+    -- only the right hand must also admit its five keys to that bank.
+    if H.familyLayouts then H.familyLayouts.keyboard=(full or right) and shapes.wide or shapes.ansi end
     return preset
 end
 H.useKeyboardLayout("QWERTY")
+
+function H.outerKeyLabel(id)
+    if id~="ansi" and id~="right" then return end
+    local shapes=keyboardLayouts[H.db.keyboardLayout]
+    local extra={}
+    for _,key in ipairs(shapes.wide.keys) do
+        if not shapes.ansi.byID[key.id] then extra[#extra+1]=key.label end
+    end
+    return H.F("Extra keys  {1}",table.concat(extra,"  "))
+end
 
 -- Each refill owns the finger keys. A single independent thumb bar
 -- uses the same physical IDs in the editor, bindings and all mapping scopes.
@@ -244,7 +272,7 @@ local function indexKeys(layout)
 end
 H.keyboardKeyIDs={}
 for _,preset in pairs(keyboardLayouts) do
-    for _,key in ipairs(preset.ansi.keys) do H.keyboardKeyIDs[key.id]=true end
+    for _,key in ipairs(preset.wide.keys) do H.keyboardKeyIDs[key.id]=true end
     for _,layout in pairs(preset) do indexKeys(layout) end
 end
 indexKeys(H.layouts.tartarus)

@@ -31,6 +31,7 @@ lua5.1 tests/artwork_parity.lua
 PYTHONPATH=scripts python3 -c 'from art import bake_cast_faces; bake_cast_faces()'
 PYTHONPATH=scripts python3 -c 'import indicator_art as a; a.bar_glow().save(a.MEDIA / "BarGlow.tga"); a.bar_glow_relief().save(a.MEDIA / "BarGlowRelief.tga")'
 python3 scripts/focus_art.py
+python3 scripts/confectionery/outer_keys.py
 python3 tests/cast_faces.py
 python3 tests/indicator_contours.py
 python3 scripts/confectionery/foil.py
@@ -80,3 +81,7 @@ After changing a key mold, run the two cast face commands above with BLENDER set
 The HUD uses one `<flavor>Pieces.blp` sheet per flavor, with raised casts in the top half and pressed casts below. Run `python3 scripts/confectionery/bake_pieces.py FLAVOR` for changed recipes or omit the recipe to rebuild all 25. Then run `python3 scripts/confectionery/piece_masks.py` once for the entire set. It derives the shared masks and rims from the compressed sheets and writes the index in `PieceMasks.lua`. The older flat renders remain available to the offline tools and are excluded from the release ZIP.
 
 Run `lua5.1 tests/artwork_parity.lua` to exercise all layouts and `python3 tests/artwork_pieces.py` to check the shapes in Media. Pass a private addon ZIP to the latter command to check the packaged assets.
+
+### Wider keyboards
+
+Run `python3 scripts/confectionery/outer_keys.py` after rebuilding any BreakBacking sheets. Pass a recipe name to rebuild a single flavor. Both keyboards reuse the ANSI tablet, the existing wrappers and the shared key poses. The lower-left quadrant of each 1024 × 512 BreakBacking holds the free and joined corners in two 128 × 128 cells followed by the seven-column glow mask in a 256 × 256 cell. The encoder replaces only those BC3 blocks. Keep the deck coordinates in `Confectionery.lua` and the mask in `HUD.lua` aligned with the generator.
