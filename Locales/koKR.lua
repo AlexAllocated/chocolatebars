@@ -2,6 +2,8 @@ local _,H=...
 if H.locale~="koKR" then return end
 
 H.strings={
+    ["Extra keys  {1}"]="추가 키  {1}",
+    ["Limited support. Occasional visual issues are possible."]="지원이 제한되어 간혹 화면이 어색하게 표시될 수 있습니다.",
     ["Enabled"]="사용",
     ["Disabled"]="사용 안 함",
     ["More settings"]="추가 설정",

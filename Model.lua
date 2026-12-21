@@ -85,7 +85,7 @@ function H.openDB(account, character)
         return nil,L("Unknown settings version. ChocolateBars is paused.")
     end
     if not H.tartarusModels[account.tartarusModel] then account.tartarusModel=nil end
-    account.keyboardLayout=H.useKeyboardLayout(account.keyboardLayout)
+    account.keyboardLayout=H.useKeyboardLayout(account.keyboardLayout,tableAt(account,"views"))
     local previousLayout=account.layout
     if not H.layouts[previousLayout] then account.layout=H.layoutOrder[1] end
     if type(account.autoUpgradeRanks)~="boolean" then account.autoUpgradeRanks=true end
@@ -133,7 +133,6 @@ function H.openDB(account, character)
     for layer,id in pairs(layerThemes) do
         if not H.layers[layer] or not H.ui.isFlavorChoice(id) then layerThemes[layer]=nil end
     end
-    tableAt(account,"views")
     local modes={wrapped=true,unwrapped=true,keycaps=true,outlined=true,actions=true}
     if not modes[account.barArtwork] then
         migrateArtwork(account,previousLayout)
@@ -197,6 +196,7 @@ function H.migrateWidgets(account,layoutID,separate)
     local old=account.views[layoutID] or {}
     if H.layouts[layoutID].thumbBar then old.thumb=old.thumb or {id="thumb",x=.76,y=.24,scale=1,opacity=1} end
     local group=old.widgets and old or {widgets={},owners={},nextID=1,thumb=old.thumb}
+    if layoutID=="ansi" or layoutID=="right" then group.extendedKeys=old.extendedKeys==true end
     if type(group.mappedKeyLabels)~="boolean" then group.mappedKeyLabels=H.layouts[layoutID].family~="tartarus" end
     if type(group.emptyKeyLabels)~="boolean" then group.emptyKeyLabels=true end
     if old.widgets then return end
@@ -462,7 +462,7 @@ end
 -- Include saved keys that are only visible in another arrangement.
 local function inputOwner(inputs, token, except)
     for id, input in pairs(inputs) do
-        if id~=except and input==token and (H.keyboardKeyIDs[id] or id:match("^MX?%d+$")) then return id end
+        if id~=except and input==token and (H.keyboardKeyIDs[id] or H.familyLayouts.keyboard.byID[id] or id:match("^MX?%d+$")) then return id end
     end
 end
 local function conflictMessage(token, owner)

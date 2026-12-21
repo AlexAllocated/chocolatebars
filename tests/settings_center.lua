@@ -137,6 +137,20 @@ for _,layout in ipairs({"AZERTY","QWERTY"}) do
     H.db.keyboardLayout=H.useKeyboardLayout(layout)
     pads();check(hand,2640,928)
 end
+-- Adding the two end columns should never walk an existing group
+-- across the screen. Check both an off-center hand and a snapped set.
+for _,id in ipairs({"right","ansi"}) do
+    if id=="ansi" then assert(H.changeDevice(id,"add") and H.apply()) end
+    local bar,loose=add(id)
+    place(bar,1600,800);place(loose,819,443)
+    for _,enabled in ipairs({true,false,true}) do
+        H.db.views[id].extendedKeys=enabled
+        H.useKeyboardLayout(H.db.keyboardLayout)
+        assert(H.apply())
+        assert(view(bar).leftBar and view(bar).rightBar)
+        check(bar,1600,800);check(loose,819,443)
+    end
+end
 -- A reload uses the adjusted profile position exactly once.
 assert(H.openDB(CopyTable(H.db),CopyTable(H.char)) and H.apply())
 main,solo=H.db.views.left.widgets[1],H.db.views.left.widgets[4]

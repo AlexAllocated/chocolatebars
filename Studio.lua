@@ -370,6 +370,14 @@ local function device(s,d,g,inputs,records,reason)
             end,H.editor.keyboardLayout.helpText)
         end
         local labelY=d.mouse and 289 or d.refill and not H.layouts[id].compact and 196 or 243
+        local extra=H.outerKeyLabel(id)
+        if extra then
+            label(s,"extendedCaption",322,241,414,20,extra,15)
+            label(s,"extendedWarning",322,261,414,18,a.extendedWarning,12,gold)
+            status(s,"extendedKeys",748,243,g.extendedKeys,a.toggleExtended,a.extendedWarning)
+            rule(s,"extendedKeys",322,283,552)
+            labelY=289
+        end
         keyLabels(s,g,labelY)
         previewTop=labelY+49
     end

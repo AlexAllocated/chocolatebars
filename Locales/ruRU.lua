@@ -2,6 +2,8 @@ local _,H=...
 if H.locale~="ruRU" then return end
 
 H.strings={
+    ["Extra keys  {1}"]="Дополнительные клавиши  {1}",
+    ["Limited support. Occasional visual issues are possible."]="Поддержка ограничена. Иногда возможны ошибки отображения.",
     ["Enabled"]="Включено",
     ["Disabled"]="Отключено",
     ["More settings"]="Другие настройки",

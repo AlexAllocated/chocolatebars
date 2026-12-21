@@ -1,6 +1,15 @@
 # ChocolateBars request checklist
 
-Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 21, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Optional keyboard keys · [Issue #1](https://github.com/AlexAllocated/chocolatebars/issues/1)
+
+- [x] Add independent **Extra keys** switches to the full and right-hand keyboards. Keep both off by default, show a limited-support warning, and restore each preset’s five original keys on the wider bar.
+- [x] Preserve shared assignments, snap positions and centered groups. Exercise both widths across all 25 flavors and seven artwork styles offline. Pack the new corners and glow masks into unused texture space.
+- [x] Check the addon ZIP against 1.10.1. The file count stayed at 2,064. The download grew by 381,151 bytes and the unpacked files by 9,792 bytes, with no increase in unpacked artwork. All 64 Lua test scripts, both clients’ exported templates and the locale checks passed offline.
+- [x] Prepare offline settings and HUD previews for the [full keyboard](gallery/extra-keys-ansi.jpg) and [right hand](gallery/extra-keys-right.jpg). Keep them out of the addon ZIP.
+- [ ] Verify the wider keyboards in WoW.
+- [ ] Merge the pull request, reply to the reporter with the direct Naga setup, and track release separately.
 
 ## ChocolateBars 1.10.1 · December 20, 2026
 

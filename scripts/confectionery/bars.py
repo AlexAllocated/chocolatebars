@@ -256,6 +256,13 @@ if loose or pieces:
 for t in ([] if pieces else keys):
     if loose and t["name"] not in ("2","23","27"):continue
     x,y,w,h=t['x'],t['y'],t['w'],t['h'];label=t['name']
+    if style=="extension":
+        # One shot contains a free end and, three pitches to its left, the
+        # matching interior between two snapped bars. Keep neighboring caps
+        # so their shadows fall naturally into both empty corners.
+        row=round(y-offY-.15)
+        col=round(bounds[row][1]-x-w)
+        if row>=2 and col in ((0,3) if row==2 else (0,1,3,4)):continue
     segment=t['thumb'] and label in ['N','NE','E','SE','S','SW','W','NW','31']
     cut='shoulder' if pro and label=='23' else 'slope' if pro and label=='27' else ''
     if not segment and style!="backing":

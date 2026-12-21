@@ -29,7 +29,7 @@ local function checks()
         assert(H.cellAction(record,1,1)==base and H.cellAction(record,1,2)==nil)
     end}
     cases[#cases+1]={name=H.L("Shared keyboard controls"),run=function()
-        local full=H.layouts.ansi
+        local full=H.familyLayouts.keyboard
         for _,device in ipairs({H.layouts.left,H.layouts.right}) do
             for _,key in ipairs(device.keys) do assert(full.byID[key.id]) end
         end

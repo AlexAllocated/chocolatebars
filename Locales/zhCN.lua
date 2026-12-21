@@ -2,6 +2,8 @@ local _,H=...
 if H.locale~="zhCN" then return end
 
 H.strings={
+    ["Extra keys  {1}"]="额外按键  {1}",
+    ["Limited support. Occasional visual issues are possible."]="此布局支持有限，偶尔可能出现显示问题。",
     ["Enabled"]="已启用",
     ["Disabled"]="已禁用",
     ["More settings"]="更多设置",

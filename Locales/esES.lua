@@ -2,6 +2,8 @@ local _,H=...
 if H.locale~="esES" then return end
 
 H.strings={
+    ["Extra keys  {1}"]="Teclas adicionales  {1}",
+    ["Limited support. Occasional visual issues are possible."]="Soporte limitado. Puede haber fallos visuales ocasionales.",
     ["Enabled"]="Activado",
     ["Disabled"]="Desactivado",
     ["More settings"]="Más ajustes",

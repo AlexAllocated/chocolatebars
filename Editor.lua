@@ -284,6 +284,14 @@ local function deviceMenu(b,operation)
     end
     menu(b,items,#items>8 and 2 or 1)
 end
+local extendedWarning=L("Limited support. Occasional visual issues are possible.")
+local function toggleExtended()
+    local g=H.db.views[H.db.layout]
+    g.extendedKeys=not g.extendedKeys
+    H.useKeyboardLayout(H.db.keyboardLayout)
+    E.transfer=nil
+    saved(true)
+end
 local function manageDevices(b)
     local layout=H.current()
     local id=H.db.layout
@@ -301,7 +309,10 @@ local function manageDevices(b)
         items[#items+1]={L("Add device"),function() deviceMenu(b,"add") end,help=deviceHelp}
     end
     items[#items+1]={L("Change device"),function() deviceMenu(b,"replace") end,help=deviceHelp}
-    if layout.mouse then
+    local extra=H.outerKeyLabel(id)
+    if extra then
+        items[#items+1]={extra,toggleExtended,g.extendedKeys,help=extendedWarning}
+    elseif layout.mouse then
         toggle(L("Follow modifiers"),"follow",modifierHelp)
         toggle(L("Mirror mouse"),"mirror",mouseHelp)
         toggle(L("Wheel and extras"),"extras",L("Adds three wheel slots and two extra buttons. Use Bind input in Key mappings. Camera zoom stays unchanged unless you bind the wheel."))
@@ -1600,6 +1611,7 @@ local function build(panel)
         artworks=appearanceChoices,styleMenu=styleMenu,styleInfo=styleInfo,
         deviceMenu=deviceMenu,name=deviceLabel,
         modifierHelp=modifierHelp,mouseHelp=mouseHelp,deviceHelp=deviceHelp,
+        toggleExtended=toggleExtended,extendedWarning=extendedWarning,
         extraHelp=L("Adds three wheel slots and two extra buttons. Use Bind input in Key mappings. Camera zoom stays unchanged unless you bind the wheel."),
         keyboards={{"QWERTY","QWERTY"},{"AZERTY","AZERTY"},{"QWERTZ","QWERTZ"},{"Dvorak","Dvorak"},{"Colemak","Colemak"}},
     })

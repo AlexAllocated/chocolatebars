@@ -120,7 +120,8 @@ local function tools(v)
     assert(candy.point[4]==gear.point[4] and gear.point[4]<0,"uneven title controls on "..v.layoutID)
 end
 local function exercise(id,variant)
-    assert(H.openDB({layout=id,barArtwork="unwrapped",wrapperAnimations=false,titleBars="always"},{}))
+    local extended=variant and (id=="ansi" or id=="right")
+    assert(H.openDB({layout=id,views={[id]={extendedKeys=extended}},barArtwork="unwrapped",wrapperAnimations=false,titleBars="always"},{}))
     local g=H.viewSettings(id)
     if H.layouts[id].mouse then g.follow=true;g.extras=variant;g.mirror=variant end
     if H.layouts[id].compact then g.wheel=not variant end
@@ -163,7 +164,7 @@ local function exercise(id,variant)
 end
 for _,id in ipairs(H.layoutOrder) do
     exercise(id,false)
-    if H.layouts[id].compact then exercise(id,true) end
+    if H.layouts[id].compact or id=="ansi" or id=="right" then exercise(id,true) end
 end
 for _,id in ipairs(H.mouseOrder) do exercise(id,false);exercise(id,true) end
 print(("Verified %d snapped combinations and %d key poses across all flavors and artwork styles."):format(checks,keys*2))

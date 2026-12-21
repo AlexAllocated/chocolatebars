@@ -2,7 +2,9 @@
 
 ChocolateBars replaces WoW’s action bars with on-screen layouts for your keyboard, Tartarus keypad and mouse. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
 
-The full keyboard has four rows of ten keys, exactly the two [half keyboards](docs/gallery/keyboard-layouts.jpg) side by side. Each hand shows four rows of five. On QWERTY the right hand includes semicolon, comma, period and slash. All three views share assignments for the keys they display.
+By default, the full keyboard has four rows of ten keys, exactly the two [half keyboards](docs/gallery/keyboard-layouts.jpg) side by side. Each hand shows four rows of five. On QWERTY the right hand includes semicolon, comma, period and slash. All three views share assignments for the keys they display.
+
+For a longer number row, open **Devices**, select the full or right-hand keyboard, and enable **Extra keys**. On QWERTY this restores `-`, `=`, `[`, `]` and `'` in their original positions. The full keyboard expands to 45 keys and the right hand to 25. Each switch starts off. The wider layouts have limited support and may occasionally show visual glitches. Turning the switch off keeps your mappings saved.
 
 [![A keyboard, Tartarus V2 Pro and 12-button mouse in WoW Forever](docs/gallery/1.9.3/game-devices.jpg)](docs/gallery/1.9.3/)
 
