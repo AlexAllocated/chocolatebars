@@ -273,7 +273,7 @@ def native_source(original, locale, flavor, ingredient, brand, signs):
     # Place these straplines in the open paper margins, away from characters
     # and permanent sleeves. Existing speech bubbles and signs own their copy.
     margins = {
-        "PeanutCups": (573,318,298,"#ffefd1","#6e443d"),
+        "PeanutCups": (573,318,298,"#fff0a6","#341414"),
         "ChocolateOrange": (218,309,283,"#fff0c9","#355647"),
         "ChocolateCherry": (220,317,259,"#fff1d5","#913c4b"),
         "Honeycomb": (217,303,270,"#443a2c","#f8daa0"),

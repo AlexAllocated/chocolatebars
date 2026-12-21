@@ -45,9 +45,9 @@ def load(prefix, name, size):
 
 
 def wrapper_dye(flavor, sample):
-    # The original Espresso render has orange paper. Use the coffee-brown
-    # wrapper swatch for both the new jacket and the legacy keyboard hems.
-    if flavor == "Espresso":
+    # These wrapper colors have changed since the original renders.
+    # Share the current swatch between the jacket and keyboard hems.
+    if flavor in ("Espresso", "PeanutCups"):
         _, (paper, _) = label_palettes()[flavor]
         return paper
     return sample

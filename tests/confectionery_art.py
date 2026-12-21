@@ -197,8 +197,8 @@ for stock,width in (("Jacket",256),("Sampler",128),("SamplerV2Pro",128)):
             assert max(abs(x-y) for x,y in zip(depths,depths[1:]))<width*.04,name
 
 
-# Compare unprinted patches on the compressed sheets with the original
-# Espresso title. Allow for the front fold, lighting and BC3 quantization.
+# Compare the unprinted paper across the box, jacket and exposed edges.
+# Allow for the front fold, lighting and BC3 quantization.
 for part,points in (
     ("SamplerThumbHeader",[(.17,.1)]),("SamplerHeaderSeal",[(.17,.1)]),
     ("Jacket",[(.04,.2),(.04,.7),(.11,.8)]),
@@ -211,6 +211,11 @@ for part,points in (
         for x,y in points:
             rgba=image.getpixel((round(x*image.width),round(y*image.height)))
             assert rgba[3]==255 and max(abs(a-b) for a,b in zip(rgba,(121,78,50)))<=20,(part,rgba)
+    with Image.open(media/("PeanutCups"+part+".blp")) as image:
+        for x,y in points:
+            r,g,b,a=image.getpixel((round(x*image.width),round(y*image.height)))
+            # The mouse box side is shaded. Compare its hue to the orange stock.
+            assert a==255 and r>=175 and abs(g-r*76/228)<12 and abs(b-r*28/228)<12,(part,r,g,b)
 
 check_bands()
 for flavor in recipes:

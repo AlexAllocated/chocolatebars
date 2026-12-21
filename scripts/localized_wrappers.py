@@ -1,4 +1,4 @@
-"""Bake localized wrapper plates. Requires Pillow, librsvg, Lua 5.1,
+"""Bake localized wrapper plates. Requires Pillow, librsvg, Lua 5.1 and ispc_texcomp for PeanutCups.
 See label_lettering.py for the build-only display fonts and shaping libraries. Set NOTO_CJK_DIR to a local fonts-noto-cjk extraction.
 Run from the repository root, optionally with --flavor Chocolate --locale frFR.
 """
@@ -12,7 +12,6 @@ import subprocess
 import xml.etree.ElementTree as ET
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
-from blp import blp
 import compact_prints as compact
 import cover_prints as covers
 import wrapper_stamps as stamps
@@ -152,6 +151,12 @@ def bake(work):
     # Authoring dependencies are deliberately optional for the proof/package tools.
     from regional_prints import native_source, stamp_word
     flavor,locales=work
+    # Keep the fine gold-on-cocoa lettering as sharp as the English plate.
+    # The original DDS encoder is part of the approved legacy prints.
+    if flavor=="PeanutCups":
+        from confectionery.cast import blp
+    else:
+        from blp import blp
     backgrounds,original,obverse,reverse,mascot=art_for(flavor)
     design=compact.DESIGNS[flavor]
     field=covers.soften_field(covers.separation(original,{"field"}))
@@ -180,14 +185,18 @@ def bake(work):
                     el.set("fill","#355d51")
             brand=covers.separation(pocket,{"brand"})
         logo=brand.crop(brand.getbbox())
-        tag=lettering(BRANDS[locale][flavor]["tagline"],locale,design.face,design.colors[3],18)
+        caption=BRANDS[locale][flavor]["tagline"]
+        tag=lettering(caption,locale,design.face,design.colors[3],18)
+        # A short column beside the saucer leaves room for one more line.
+        pocket=lettering(caption,locale,design.face,design.colors[3],8) if flavor=="PeanutCups" else tag
         atlas=Image.new("RGBA",(1024,1024))
         for edition,(x,y,right,bottom) in cells.items():
             if edition in long_prints:
                 board=long_prints[edition]
             else:
                 board=backgrounds[edition].copy()
-                for ink,slot in layout(edition,design,scene,obverse,reverse,logo,tag):
+                tagline=pocket if edition in ("Half","Right") else tag
+                for ink,slot in layout(edition,design,scene,obverse,reverse,logo,tagline):
                     compact.place(board,ink,slot)
             atlas.paste(board.resize((right-x,bottom-y),R),(x,y))
         folder=ROOT/"Media/Brands"/locale

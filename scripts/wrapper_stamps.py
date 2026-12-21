@@ -85,6 +85,7 @@ def wrapper_label(ink, palette):
 
 # Type, headline ink and second-pass shadow are chosen per fictional candy brand.
 LETTER_INKS = {
+    "gold": ("#ffd708", "#ee650b"),
     "lemon": ("#fff27a", "#fb7276"), "orchid": ("#f9d0ff", "#ac75df"),
     "ice": ("#f9fff3", "#5ed3dc"), "butter": ("#fff0ad", "#f69b3d"),
     "blush": ("#ffe8ed", "#fc6597"), "lime": ("#eaff99", "#53bd8d"),

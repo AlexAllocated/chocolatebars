@@ -10,7 +10,7 @@ dies={
     "Chocolate":("8c0b24","spark",26),
     "DarkChocolate":("3c174b","moon",17),
     "WhiteChocolate":("47ad99","petal",32),
-    "PeanutCups":("c85818","orbit",15),
+    "PeanutCups":("c63d05","orbit",15),
     "PeanutButter":("9b361e","spark",11),
     "CookiesCream":("6691b8","dots",25),
     "Caramel":("b75612","drops",16),

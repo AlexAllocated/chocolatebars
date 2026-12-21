@@ -15,7 +15,7 @@ function lid(row){
  const {w,ids}=row,mid=w/2,f=ids[0],count=0
  const [name,subtitle,hi,d,dk,ink,metal]=flavors[f]
  const id='panel'+ids[0],print=null
- const titleShadow=print?'#301220':dk,titleInk=print?'#fff1c2':ink
+ const [titleShadow,titleInk]=f==='PeanutCups'?['#341414','#ffd708']:print?['#301220','#fff1c2']:[dk,ink]
  const windowD=`M183 181 H${w-183} Q${w-170} 216 ${w-121} 218 V646 Q${w-170} 648 ${w-183} 685 H183 Q170 648 121 646 V218 Q170 216 183 181Z`
  const corners=[0,1,2,3].map(i=>`<g transform="translate(${i%2?w:0} ${i>1?816:0}) scale(${i%2?-1:1} ${i>1?-1:1})"><path d="M42 143V83Q42 42 83 42H204M55 119V88Q55 55 88 55H133" stroke="url(#gold)" stroke-width="3" fill="none"/>${stars(91,94,18,29)}${stars(126,83,7,11)}${stars(79,131,6,9)}</g>`).join('')
  const scallop=Array.from({length:52},(_,i)=>{let a=i*Math.PI/26,r=i%2?73:81;return (i?'L':'M')+r*Math.cos(a)+' '+r*Math.sin(a)}).join(' ')+'Z'

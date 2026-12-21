@@ -46,9 +46,9 @@ DESIGNS = {
     "PeanutButter": Design(("#492444","#241539","#efb971","#ffedbc"),"The herd strikes back!",
         ((54,23,88,32),(41,66,72,58),(79,74,29,18)), ((49,74,84,32),(62,31,65,51),(22,39,33,19)),
         ((68,45,56,55),(27,51,48,77),(69,81,42,13)),face="condensed"),
-    "PeanutCups": Design(("#24445b","#183247","#efb971","#ffedbc"),"THUNDER BLUFF\nCREAMERY",
-        ((54,23,88,32),(41,66,72,58),(79,74,29,18)), ((49,74,84,32),(62,31,65,51),(22,39,33,19)),
-        ((68,45,56,55),(27,51,48,77),(69,81,42,13)),face="condensed"),
+    "PeanutCups": Design(("#932905","#341414","#ffb80f","#ffe587"),"WHEN COWS\nFLY!",
+        ((51,23,83,30),(41,66,72,58),(76,68,29,18)), ((50,72,81,29),(62,31,65,51),(21,41,29,19)),
+        ((67,44,51,52),(27,51,48,77),(68,74,34,13)),face="condensed"),
     "CookiesCream": Design(("#365550","#253d3c","#d8b783","#fff3cb"),"Make this mug\nyour home.",
         ((51,29,87,45),(37,70,43,48),(74,70,38,25)), ((47,65,85,42),(66,28,41,44),(23,34,35,22)),
         ((36,43,55,53),(80,51,30,65),(40,82,61,13)),face="serif"),
@@ -176,7 +176,7 @@ PRESS = {
     "DarkChocolate":  ("#ac677e", "NIGHT SHIFT", "MOONLIGHT ONLY"),
     "WhiteChocolate": ("#f4e6a5", "EAU DE BONBON", "ONE DROP"),
     "PeanutButter":   ("#ffd989", "NUT PATROL", "MULGORE"),
-    "PeanutCups":     ("#ce8c57", "CUP SIGHTING", "MULGORE"),
+    "PeanutCups":     ("#e44c1c", "CUP SIGHTING", "MULGORE"),
     "CookiesCream":   ("#ac804f", "ROOM KEY", "MILK & BISCUIT INN"),
     "Caramel":        ("#c98849", "SOULBOUND", "PULL TO SHARE"),
     "MintChocolate":  ("#599e9b", "PACKED IN ICE", "DUN MOROGH"),
@@ -284,7 +284,8 @@ def editions(flavor, brand, scene):
         brand_slot,scene_slot = (51,36,35,45),(19,50,25,61)
     place(kit,brand,brand_slot)
     place(kit,scene,scene_slot)
-    place(kit,caption,(brand_slot[0],76,36,18))
+    caption_slot=(51,66,29,15) if flavor=="PeanutCups" else (brand_slot[0],76,36,18)
+    place(kit,caption,caption_slot)
     place(kit,reverse,(81,47,19,39))
     place(kit,caption_image(design,PRESS[flavor][2]),(81,72,20,12))
     yield "kit",kit.resize((1024,512),LANCZOS)

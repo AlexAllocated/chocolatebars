@@ -2,6 +2,13 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Peanut Butter Cups packaging · December 20, 2026
+
+- [x] Use [Reese’s two-cup packaging](https://www.hersheyland.com/products/reeses-milk-chocolate-peanut-butter-cups-1-5-oz.html) for color reference. Keep the original saucer scene, shift the sky to sunset, and use deep orange paper and gold lettering with cocoa shadows. Keep Peanut Butter Chocolate independent.
+- [x] Use warm copper (`#F58E36`) for the torn foil, roll, box trim, outline and glow after comparing the gold and silver trials. Keep the title lettering gold. On compact English prints use “When cows fly!” in the caption space so the creamery sign appears once.
+- [x] Check all eleven languages and nine printed shapes, preview the peel and active paperboard, and verify the private ZIP. All 62 Lua suites passed, with 164 dispatch cases each against the Forever and Retail templates.
+- [ ] Confirm the color and contrast in WoW. These changes are unpublished.
+
 ## Device key labels · December 20, 2026
 
 - [x] In Devices, let each device show or hide labels independently for mapped and empty keys. Default mapped labels off for all Tartarus models, on for keyboards and mice. Default empty labels on everywhere. Apply each device’s choices to its thumb bar.
