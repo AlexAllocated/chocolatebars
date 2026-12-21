@@ -2,6 +2,12 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## ChocolateBars 1.10.1 · December 20, 2026
+
+- [x] Published [ChocolateBars 1.10.1](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.10.1) for Retail and Forever. The GitHub asset digest and the full public [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10493922) match the independently tested 2,064-file ZIP. Verified the text and links in all 11 Discord announcements.
+- [x] Ran 63 Lua suites and 164 secure dispatch scenarios per client against the extracted package. Checked 1,264 artwork paths. Simulated upgrades from 1.10.0 with snapped V2 Pro bars, Base and Shift actions and saved glow settings at 0%, 34% and 100%.
+- [x] Verified both installed addon links and the packaged Lua and TOC files. The in-game checks for the individual changes below remain separate.
+
 ## Artwork parity, snapped bars and settings recovery · December 20, 2026
 
 - [x] Use the same molded shapes and face measurements for released and pressed keys, including wide Tartarus buttons, angled keys 23 and 27, the stick and mirrored mouse plates. Match outline, cooldown and combat markers to the visible shape. Retain Neapolitan row colors and the native key tint on movement shortcuts.
@@ -11,40 +17,40 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 - [x] Route Party Quest Log and the six other QuestTogether shortcuts through the installed addon's own keybinding handler outside combat. Check all seven against the local QuestTogether XML and Lua handler using simulated UI endpoints.
 - [x] Keep the standalone settings window on screen while dragging the top edge or logo. Clear unfinished drags and restore a reachable position on open. Simulate a lost mouse release, Escape, display changes and an off-screen window that still reports itself visible. Verify recovery from the cog, key editor and Blizzard launcher.
 - [x] Exercise 25 flavors across seven artwork styles and 24 layout variants, including compact keypads and mirrored mice. Compare 175 offline V2 Pro renders and verify 914 poses against 85 distinct outlines and masks in the private package.
-- [ ] Confirm the joins, title buttons, steady glow, held keys, Party Quest Log and window recovery in WoW. These changes are unpublished.
+- [ ] Confirm the joins, title buttons, steady glow, held keys, Party Quest Log and window recovery in WoW.
 
 ## Peanut Butter Cups packaging · December 20, 2026
 
 - [x] Use [Reese’s two-cup packaging](https://www.hersheyland.com/products/reeses-milk-chocolate-peanut-butter-cups-1-5-oz.html) for color reference. Keep the original saucer scene, shift the sky to sunset, and use deep orange paper and gold lettering with cocoa shadows. Keep Peanut Butter Chocolate independent.
 - [x] Use warm copper (`#F58E36`) for the torn foil, roll, box trim, outline and glow after comparing the gold and silver trials. Keep the title lettering gold. On compact English prints use “When cows fly!” in the caption space so the creamery sign appears once.
 - [x] Check all eleven languages and nine printed shapes, preview the peel and active paperboard, and verify the private ZIP. All 62 Lua suites passed, with 164 dispatch cases each against the Forever and Retail templates.
-- [ ] Confirm the color and contrast in WoW. These changes are unpublished.
+- [ ] Confirm the color and contrast in WoW.
 
 ## Device key labels · December 20, 2026
 
 - [x] In Devices, let each device show or hide labels independently for mapped and empty keys. Default mapped labels off for all Tartarus models, on for keyboards and mice. Default empty labels on everywhere. Apply each device’s choices to its thumb bar.
 - [x] Check the HUD, preview, layer changes, saved preferences and combat deferral in the Lua harness. Translate both toggles and their help into all ten additional locales.
-- [ ] Confirm in WoW. These changes are unpublished.
+- [ ] Confirm in WoW.
 
 ## Peanut Butter Cups paperboard · December 20, 2026
 
 - [x] Extend the outline and glow to the bottom of the paperboard on keyboards and Tartarus devices. Omit the raised wall reflection and use rounded bottom corners on the flat tray.
 - [x] Inspect offline renders with each indicator alone and together. Check wrapped, unwrapped, snapped and separate bars, including slides and switches between molds.
-- [ ] Confirm in WoW. These changes are unpublished.
+- [ ] Confirm in WoW.
 
 ## V2 Pro thumbstick and S’mores indicators · December 20, 2026
 
 - [x] Depress the whole joystick wedge in all 25 flavors. A diagonal selects one wedge and the center button works independently. Preserve the original bindings and hit targets.
 - [x] Extend the S’mores outline and glow to the edge of the flat graham cracker on keyboards and keypads. Keep the glow on the thin front wall and the outline at the same height when glow is off.
 - [x] Check all eight wedges per flavor, verify the rebuilt textures in the private package and confirm the Forever addon link. Inspect the joystick and both S’mores indicator modes in offline renders.
-- [ ] Confirm the joystick and cracker edge in WoW. These changes are unpublished.
+- [ ] Confirm the joystick and cracker edge in WoW.
 
 ## Espresso Truffle and torn wrapper lighting · December 20, 2026
 
 - [x] Match the Espresso Truffle wrapper to its coffee-brown title across closed, peeling and open bars, the mouse box and the flavor picker. Keep the WIRED illustration and copper foil.
 - [x] Give each keyboard and Tartarus tear its own full-frame mask so the side paper covers the glow without a rectangular cutoff halfway down the sleeve.
 - [x] Inspect offline Espresso and Peanut Butter renders, verify the repeat build and private package, and check the linked Forever files. All 61 Lua suites, both sets of 164 dispatch scenarios and the artwork checks passed locally.
-- [ ] Confirm the brown peel and the lit edge beside V2 Pro keys 13 and 19 in WoW. These changes are unpublished.
+- [ ] Confirm the brown peel and the lit edge beside V2 Pro keys 13 and 19 in WoW.
 
 ## ChocolateBars 1.10.0 · December 20, 2026
 
