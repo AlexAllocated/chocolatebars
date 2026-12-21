@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- In **Devices**, set **Mapped keys** and **Empty keys** separately. By default, Tartarus key numbers disappear when you assign an action. Keyboards and mice keep their labels. Empty keys show labels by default on every device.
+- The glow stays steady as you switch layers. Under **Layer activity**, **Glow intensity** starts at 50% for new setups. Your saved brightness stays the same.
+- **Keycaps only** keeps each flavor's shapes and colors, including wide and angled Tartarus keys. Pressing the V2 Pro stick in a direction now depresses the entire wedge.
+- Snapped bars share one title strip with evenly spaced controls. Shading continues across the bottom edge, and torn wrappers cover the glow at both ends.
+- Peanut Butter Cups now comes in deep orange with copper foil. Espresso Truffle comes in coffee-brown paper. The outline and glow now follow the flat cup tray and the thinner S'mores cracker.
+- Dragging the top edge keeps Settings on screen. If the window gets lost, click the cog to bring it back.
+- Outside combat, click a mapped QuestTogether shortcut to open the Party Quest Log or use any of the other six commands.
+
 ## 1.10.0
 
 - If you used the old manual layout, open **Devices**, select **Tartarus V2 Pro** and choose **Get V2 Pro profile**. Import it in Synapse 4. Your spells stay on the same numbered buttons. The bottom row now sends F6 through F9.

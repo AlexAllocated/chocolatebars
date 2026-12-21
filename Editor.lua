@@ -667,11 +667,8 @@ local function updateCanvas(layout,inputs,records,stance)
     anchor(E.dropHint,E.drop,dx,wide and 29 or 39,room,wide and 23 or 29)
 end
 
-local function controlBounds(parent,column)
-    local width=parent:GetWidth()-32
-    if not column then return 16,width end
-    width=(width-24)/2
-    return 16+(column-1)*(width+24),width
+local function controlBounds(parent)
+    return 16,parent:GetWidth()-32
 end
 local function toggleRow(parent,y,title,fn,help)
     local x,width=controlBounds(parent)
@@ -680,11 +677,10 @@ local function toggleRow(parent,y,title,fn,help)
     return ui.help(button,title,help)
 end
 local function slider(f,y,title,min,max,step,get,set,help,options)
-    local column=options and options.column
     local preview=options and options.preview
     local minimum=options and options.minimum
-    local x,width=controlBounds(f,column)
-    local readout=column and 48 or 75
+    local x,width=controlBounds(f)
+    local readout=75
     local size=f.cueEdge and 12 or 14
     local label=ui.text(f,x,y,width-readout-8,21,size,f.cueEdge and "muted" or "ink",title)
     if f.cueEdge then ui.fitLine(label,size) end
@@ -747,7 +743,7 @@ local cueLabels={
     matte={L("Matte finish"),L("Soften the color and shine of inactive chocolate, wrapper paper and individual keycaps. Spell icons, cooldown numbers and combat indicators keep their colors. Bars regain their finish while a wrapper peels.")},
     foil={L("Foil tab"),L("Point out the active bar with a folded foil tab. It hooks over the top wrapper even with the title hidden. On a bare bar it sits beside the visible title or points at the first key when the title is hidden. Hold or release a modifier to slide it along a snapped row. On separate bars it moves immediately. It also works with artwork off.")},
     print={L("Printed mark"),L("Print a solid diamond and underline beside the active layer name. Other visible bars have a hollow diamond. The shape works with every flavor and on bare title bars.")},
-    glow={L("Animated bar glow"),L("A soft glow in the active bar's foil color surrounds its keys and pulses gently. It slides between snapped bars and works even with artwork off. Enable Bar outline for a crisp edge too.")},
+    glow={L("Bar glow"),L("A steady glow in the active bar's foil color slides between snapped bars. It also works with artwork off.")},
     outline={L("Bar outline"),L("Outline the active keys in the bar's foil color. The line sits below the title and wrapper and slides between snapped bars. It stays visible even with titles and artwork off.")},
     fade={L("Opacity fade"),L("Fade the keys on inactive bars. On snapped bars, the fade slides with the active layer. The title, wrapper and chocolate base keep their usual opacity.")},
 }
@@ -886,10 +882,7 @@ local function buildGlobal()
         elseif id=="glow" then
             E.glowSlider=slider(panel,31,L("Glow intensity"),0,1,.01,function() return H.db.glowIntensity end,
                 function(v) H.db.glowIntensity=v; H.refreshBarLighting() end,
-                L("Adjust the brightness of the active bar's glow. The outline stays the same."),{column=1})
-            E.pulseSlider=slider(panel,31,L("Pulse speed"),0,2,.05,function() return H.db.pulseSpeed end,
-                function(v) H.db.pulseSpeed=v; H.refreshBarLighting() end,
-                L("At 0%, the glow stays steady. At 100%, it pulses once every 7.2 seconds. At 200%, it pulses twice as fast."),{column=2})
+                L("Adjust the brightness of the active bar's glow. The outline stays the same."))
         end
     end
 
@@ -1428,10 +1421,39 @@ local function refreshWidgets(layout,inputs,records,appearanceEdit)
     for _,sync in ipairs(E.widgetSliders) do sync() end
 end
 
+-- Keep the editor on one UIParent anchor. Native StartMoving can replace
+-- that anchor, leaving a shown but unreachable frame until the next reload.
+local function placeWindow(panel,x,y)
+    local limitX=math.max(0,(UIParent:GetWidth()-panel:GetWidth())/2-4)
+    local limitY=math.max(0,(UIParent:GetHeight()-panel:GetHeight())/2-4)
+    panel.offsetX=math.max(-limitX,math.min(limitX,x or 0))
+    panel.offsetY=math.max(-limitY,math.min(limitY,y or 0))
+    panel:ClearAllPoints()
+    panel:SetPoint("CENTER",UIParent,"CENTER",panel.offsetX,panel.offsetY)
+end
+
+local function stopWindowDrag(panel)
+    panel.grabX,panel.grabY=nil,nil
+    panel:SetScript("OnUpdate",nil)
+end
+
+local function moveWindow(panel)
+    -- A mouse-up outside the client may never reach the initiating handle.
+    if not IsMouseButtonDown("LeftButton") then stopWindowDrag(panel); return end
+    local x,y=GetCursorPosition()
+    local scale=UIParent:GetEffectiveScale()
+    placeWindow(panel,x/scale-panel.grabX,y/scale-panel.grabY)
+end
+
 local function dragHandle(handle,panel)
     handle:RegisterForDrag("LeftButton")
-    handle:SetScript("OnDragStart",function() panel:StartMoving() end)
-    handle:SetScript("OnDragStop",function() panel:StopMovingOrSizing() end)
+    handle:SetScript("OnDragStart",function()
+        local x,y=GetCursorPosition()
+        local scale=UIParent:GetEffectiveScale()
+        panel.grabX,panel.grabY=x/scale-panel.offsetX,y/scale-panel.offsetY
+        panel:SetScript("OnUpdate",moveWindow)
+    end)
+    handle:SetScript("OnDragStop",function() stopWindowDrag(panel) end)
 end
 
 local function build(panel)
@@ -1720,7 +1742,6 @@ refresh=function(appearanceEdit)
         E.inactiveSlider(H.db.inactiveCues.fade)
         E.outlineSlider(H.db.inactiveCues.outline)
         E.glowSlider(H.db.inactiveCues.glow)
-        E.pulseSlider(H.db.inactiveCues.glow)
         ui.toggle(E.peelToggle,H.db.wrapperAnimations,true)
         ui.toggle(E.soundsToggle,H.db.soundEffects,true)
         E.tearSlider(H.db.soundEffects and H.db.wrapperAnimations)
@@ -1733,7 +1754,9 @@ H.refreshEditor=refresh
 -- belongs to Settings. Esc closes this frame just like the patch notes.
 local function fitWindow(panel)
     local scale=math.max(.1,math.min(1.18,(UIParent:GetWidth()-24)/W,(UIParent:GetHeight()-24)/HEIGHT))
+    stopWindowDrag(panel)
     panel:SetSize(W*scale+8,HEIGHT*scale+8)
+    placeWindow(panel,panel.offsetX,panel.offsetY)
 end
 function H.registerEditor()
     local name="ChocolateBarsSettings"
@@ -1742,7 +1765,7 @@ function H.registerEditor()
     panel:SetFrameStrata("DIALOG")
     panel:SetPoint("CENTER")
     panel:SetClampedToScreen(true)
-    panel:SetMovable(true)
+    panel:SetToplevel(true)
     panel:EnableMouse(true)
     panel:EnableMouseWheel(true)
     dragHandle(panel,panel)
@@ -1758,7 +1781,7 @@ function H.registerEditor()
     end)
     panel:SetScript("OnSizeChanged",resizePanel)
     panel:SetScript("OnHide",function()
-        panel:StopMovingOrSizing()
+        stopWindowDrag(panel)
         if E.previewArt then H.clearWrapperPeel(E.previewArt) end
         cancelCapture(); closePopup(); E.transfer=nil
         if not H.displacedAbility(H.cursorPayload()) then H.cancelAbilityDrag() end
@@ -1785,9 +1808,13 @@ function H.openEditor(id,layer,bar)
         H.feedback(L("Open ChocolateBars settings after combat."),false)
         return
     end
+    -- A launcher click also repairs a stale anchor and brings an already
+    -- shown window forward. Show() alone would skip the OnShow callback.
+    if E.panel:IsShown() then fitWindow(E.panel) end
     if not id and not layer and not bar then
         goHome()
         if needsOpen then E.panel:Show() end
+        E.panel:Raise()
         return
     end
     if id or layer then E.stance=nil end
@@ -1804,6 +1831,7 @@ function H.openEditor(id,layer,bar)
         closePopup()
     elseif layer and not E.fingerLayer then E.layer=layer end
     if needsOpen then E.panel:Show() else refresh() end
+    E.panel:Raise()
 end
 function H.openGlobalSettings()
     H.openEditor()

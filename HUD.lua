@@ -47,9 +47,6 @@ function H.makeTile(parent,secure)
     ui.paint(b.rim,"SetVertexColor","hudAccent")
     b.rim:Hide()
     b.arrow=face:CreateTexture(nil,"ARTWORK"); b.arrow:SetTexture(media.."Directions"); b.arrow:Hide()
-    b.wideRim=CreateFrame("Frame",nil,face,"BackdropTemplate")
-    b.wideRim:SetAllPoints(); b.wideRim:SetBackdrop({edgeFile="Interface\\Buttons\\WHITE8X8",edgeSize=1})
-    ui.paint(b.wideRim,"SetBackdropBorderColor","hudAccent"); b.wideRim:EnableMouse(false); b.wideRim:Hide()
     b.icon = face:CreateTexture(nil,"ARTWORK")
     b.icon:SetTexCoord(.07,.93,.07,.93)
     for _,field in ipairs({"cd","recharge","lockout"}) do
@@ -132,8 +129,7 @@ function H.refreshCurrentSpells()
     H.refreshKeyTooltip(true)
 end
 
--- Clip the loose chocolate and the outlined slot to the same molded silhouette
--- as the whole-key feedback. Spell art on a chocolate cap uses its smaller top face.
+-- Outlined slots share their perimeter with selection and combat feedback.
 local function placeSlotRim(b)
     local outlined=b.bareKeyStyle=="outlined"
     if outlined and not b.slotRim then
@@ -151,37 +147,40 @@ local function placeSlotRim(b)
     end
 end
 
-local function clipCap(texture,mask,path)
-    if path then
-        if not mask then
-            mask=texture:GetParent():CreateMaskTexture()
-            mask:SetAllPoints(texture)
-        end
-        mask:SetTexture(path,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
-        if not mask.attached then texture:AddMaskTexture(mask); mask.attached=true end
-    elseif mask and mask.attached then
-        texture:RemoveMaskTexture(mask)
-        mask.attached=false
+-- Each flavor has an eight-column sheet with four rows per pose. Keep
+-- the physical key, its artwork, and its square spell stamp independent.
+local function pieceCell(k)
+    if k.sector then return 16+k.sector.index end
+    if k.cut then return k.cut=="Shoulder" and 3 or 5 end
+    if k.fixedThumb then
+        if k.id=="K31" then return 7 end
+        if k.id=="THUMB" then return 8 end
+        if k.id=="K20" then return 10 end
+        if k.id=="K28" then return 12 end
+        return 14
     end
-    return mask
+    return k.w>1.6*k.h and 1 or 0
 end
 
-local function thumbStick(k)
-    return k.fixedThumb and (k.id:match("^PAD") or k.id=="K31")
+local function pieceUV(b,palette)
+    local cell=b.piece
+    if palette.bandedKeys and b.band then
+        local offset=b.band=="Strawberry" and 0 or 1
+        if cell==0 then cell=24+offset
+        elseif cell==1 then cell=26+2*offset
+        elseif cell==14 then cell=15 end
+    end
+    local width=(b.piece==1 or b.key.cut or b.piece==8 or b.piece==10 or b.piece==12) and 2 or 1
+    -- Half a texel of inset prevents the neighboring mold bleeding into a cap.
+    local left,right=cell%8/8+1/1024,(cell%8+width)/8-1/1024
+    if b.key.mirror then left,right=right,left end
+    local top=math.floor(cell/8)/8
+    b.cap:SetTexCoord(left,right,top+1/1024,top+.125-1/1024)
+    if not b.stickPlate then b.pressedCap:SetTexCoord(left,right,top+.5+1/1024,top+.625-1/1024) end
 end
 
--- The angled S'mores keys keep a centered stamp in both poses.
--- Their filling spreads along the diagonal instead of across the face.
 local function actionFace(b,flavor)
-    if flavor=="Smores" and b.key.cut then return H.castFaces.Chocolate end
-    if b.sector then return H.castFaces.Chocolate end
-    if b.depressed then return H.actionFaces[flavor.."Down"] or H.actionFaces[flavor] end
-    if not b.baked or b.looseCaps then return H.actionFaces[flavor] end
-    -- The angled keypad keys have a broad, straight-sided stamp. The
-    -- thumb stick's eight wedges and central press have a fixed mold.
-    if b.key.cut or thumbStick(b.key) then
-        return H.castFaces.Chocolate
-    end
+    if b.key.cut or b.sector or b.key.id=="K31" then return H.castFaces.Chocolate end
     local shape=H.castFaces[flavor]
     return b.key.mirror and shape.reverse or shape
 end
@@ -194,37 +193,30 @@ local function fitActionFace(b)
     local flavor=palette.artwork
     local cut=b.key.cut
     b.keyTravel=b.keyExtent*(cut and flavor=="Smores" and .03 or .068)
-    local mold=cut and (H.v2ProMolds[flavor] and "Chocolate" or flavor).."SamplerV2Pro"..cut or flavor
-    local ext=cut and ".blp" or ""
-    -- The pressed atlas includes the deck and shadows around every key.
-    -- Leave the baked tablet (especially the paper cup tray) visible there.
-    local looseFlavor=b.looseCaps and mold or nil
-    local pressedFlavor=not outlined and not b.sector and mold or nil
-    if looseFlavor~=b.capMaskFlavor or pressedFlavor~=b.pressedMaskFlavor then
-        local path=media..mold.."SlotMask"
-        b.capMask=clipCap(b.cap,b.capMask,looseFlavor and path..ext)
-        b.pressedCapMask=clipCap(b.pressedCap,b.pressedCapMask,pressedFlavor and path.."Down"..ext)
-        b.capMaskFlavor,b.pressedMaskFlavor=looseFlavor,pressedFlavor
+    if b.piecePalette~=palette then
+        pieceUV(b,palette)
+        b.piecePalette=palette
     end
+    local mold=H.pieceMasks[flavor][b.key.mirror and 32 or b.piece]
     if b.rimFlavor~=mold or b.rimPressed~=b.depressed then
         local v=b.depressed and .5 or 0
         for index,rim in ipairs(b.keyRims) do
-            if b.rimFlavor~=mold then rim:SetTexture(media..mold.."KeyRims"..ext) end
+            if b.rimFlavor~=mold then rim:SetTexture(media..mold.."Rims.blp") end
             local u=math.min(index-1,4)/8 -- Selection, hover and the resting outline share the fifth cell.
             rim:SetTexCoord(u,u+.125,v,v+.5)
         end
         if b.rimFlavor~=mold then
-            b.discovery:SetTexture(media..mold.."KeyRims"..ext)
-            b.resourceFlash:SetTexture(media..mold.."KeyRims"..ext)
+            b.discovery:SetTexture(media..mold.."Rims.blp")
+            b.resourceFlash:SetTexture(media..mold.."Rims.blp")
         end
         b.resourceFlash:SetTexCoord(0,.125,v,v+.5)
         b.discovery:SetTexCoord(.125,.25,v,v+.5)
         b.rimFlavor,b.rimPressed=mold,b.depressed
     end
     local shape=actionFace(b,flavor)
-    local mask=outlined and mold.."SlotMask"..(b.depressed and "Down" or "")..ext or shape.texture
-    local width=outlined and b.slotWidth or shape.span*b.keyExtent
-    local height=outlined and b.slotHeight or width
+    local mask=outlined and mold..(b.depressed and "Down.blp" or ".blp") or shape.texture
+    local width=outlined and (b.stickSize or b.slotWidth) or shape.span*b.keyExtent
+    local height=outlined and (b.stickSize or b.slotHeight) or width
     if shape==b.iconShape and b.iconExtent==b.keyExtent and mask==b.faceMaskName
         and width==b.iconWidth and height==b.iconHeight and palette==b.facePalette then return end
     if mask~=b.faceMaskName or palette~=b.facePalette then
@@ -242,7 +234,7 @@ local function fitActionFace(b)
     local u=.43*math.min(1,width/height)
     local v=.43*math.min(1,height/width)
     b.icon:SetTexCoord(.5-u,.5+u,.5-v,.5+v)
-    local side=math.min(width,height)
+    local side=math.min(width,height,b.keyExtent)
     local glyphSize=b.directionGlyph and side or side*shape.glyphScale
     local glyphY=b.directionGlyph and 0 or side*shape.glyphY
     b.arrow:SetSize(glyphSize,glyphSize)
@@ -265,7 +257,7 @@ local function squeezeMarshmallow(tile,started)
     local cap=tile.pressedCap
     local group=tile.squeeze
     if not tile.depressed or not cap:IsShown() or not tile.facePalette or tile.facePalette.artwork~="Smores"
-        or (tile.baked and thumbStick(tile.key)) then
+        or tile.stickSize then
         if group and group:IsPlaying() then group:Stop() end
         return
     end
@@ -313,43 +305,45 @@ end
 
 -- A layer switch may change the decorative surfaces in combat. Never
 -- resize, reanchor or retarget a protected button from this path.
+local function pieceBounds(b,texture,parent)
+    texture:ClearAllPoints()
+    if b.stickSize then
+        local shift=parent==b and b.sector
+        texture:SetPoint("CENTER",parent,"CENTER",shift and shift.x*b.units or 0,shift and shift.y*b.units or 0)
+        texture:SetSize(b.stickSize,b.stickSize)
+    else
+        texture:SetAllPoints(parent)
+    end
+end
+
 local function paintTileSurface(b,k,size,mode)
     b.baked=H.hasChocolateArtwork(mode)
     b.bareKeyStyle=not b.baked and (mode=="outlined" or mode=="actions") and mode or nil
     placeSlotRim(b)
-    b.looseCaps=(not b.baked and mode=="keycaps") or (b.baked and k.extra==true)
-    local cap=(k.id=="WU" or k.id=="WC" or k.id=="WD") and "SamplerWafer" or "Keycap"
-    if k.cut then cap="SamplerV2Pro"..k.cut.."Keycap" end
     b.band=ui.keyBand(k.id,k.row)
     ui.paint(b.symbol,"SetTextColor",b.bareKeyStyle and "hotkeyInk" or b.band and "lightKeySecondary" or "keySecondary")
-    ui.setHardwareTexture(b.cap,cap,"keycaps",b.band)
-    b.wheel=cap=="SamplerWafer"
+    b.wheel=k.id=="WU" or k.id=="WC" or k.id=="WD"
     if b.wheel then b.legendSize=math.max(8,math.min(12,math.floor(size*.26))) end
-    local pressed=b.pressedCap
-    pressed:ClearAllPoints()
-    b.sector=b.baked and k.sector
-    if b.sector then
-        -- Each 1.25-pitch cell already has the alpha of the recessed
-        -- chocolate slice. Leave the secure input and hub untouched.
-        local sector=b.sector
-        local u,v=sector.index%4/4,math.floor(sector.index/4)/2
-        pressed:SetPoint("CENTER",b,"CENTER",sector.x*size,sector.y*size)
-        pressed:SetSize(1.25*size,1.25*size)
-        ui.setHardwareTexture(pressed,"SamplerV2ProStickDown","print")
-        pressed:SetTexCoord(u,u+.25,v,v+.5)
-    elseif b.baked and not k.mouse then
-        local layout=H.layouts[b.widget and b.widget.layoutID or H.db.layout]
-        local atlasX=k.atlasX or k.x
-        local pad=0
-        pressed:SetPoint("TOPLEFT",b,"TOPLEFT",0,pad*size)
-        pressed:SetPoint("BOTTOMRIGHT",b,"BOTTOMRIGHT",0,-pad*size)
-        ui.setHardwareTexture(pressed,(layout.hardware or artFiles[layout.artID or b.widget and b.widget.layoutID or H.db.layout]).."Down",layout.hardware and "print")
-        pressed:SetTexCoord(atlasX/layout.width,(atlasX+k.w)/layout.width,
-            (k.y-pad)/layout.height,(k.y+k.h+pad)/layout.height)
+    b.piece,b.piecePalette=pieceCell(k),nil
+    b.sector=k.sector
+    b.stickSize=(k.sector and k.sector.span or k.id=="K31" and 1.25 or nil)
+    if b.stickSize then b.stickSize=b.stickSize*size end
+    -- The full-size control and its binding stay put. The petal, all rims
+    -- and the outlined slot follow the molded center inside the rosette.
+    pieceBounds(b,b.cap,b.face)
+    pieceBounds(b,b.pressedCap,b)
+    for _,rim in ipairs(b.keyRims) do pieceBounds(b,rim,b.bareKeyStyle=="outlined" and b.face or b) end
+    pieceBounds(b,b.resourceFlash,b)
+    pieceBounds(b,b.discovery,b)
+    ui.setHardwareTexture(b.cap,"Pieces.blp","print")
+    b.stickPlate=b.baked and k.sector and k.sector.span==1.25
+    if b.stickPlate then
+        -- The attached V2 Pro also retains contact shadows from its neighbors.
+        local u,v=k.sector.index%4/4,math.floor(k.sector.index/4)/2
+        ui.setHardwareTexture(b.pressedCap,"SamplerV2ProStickDown","print")
+        b.pressedCap:SetTexCoord(u,u+.25,v,v+.5)
     else
-        pressed:SetAllPoints(b)
-        ui.setHardwareTexture(pressed,cap.."Down","keycaps",b.band)
-        pressed:SetTexCoord(0,1,0,1)
+        ui.setHardwareTexture(b.pressedCap,"Pieces.blp","print")
     end
     local showWheelTitle=b.baked and k.id=="WU"
     if showWheelTitle then
@@ -407,7 +401,6 @@ function H.placeTile(b,deck,k,size,fixedLayer,artwork)
     H.setKeyDepressed(b,b.depressed)
     b.count:ClearAllPoints()
     b.count:SetPoint(b.wheel and "BOTTOMLEFT" or "BOTTOMRIGHT",b.wheel and 2 or -2-2*b.cutOffset,2)
-    b.wide=not k.cut and (k.w>1.8*k.h or k.h>1.8*k.w)
     b:Show()
 end
 
@@ -432,7 +425,7 @@ local function updateKeyFonts(b)
         printFont(b.legend,b.hotkeySize,false,true)
     else
         local plain=not b.bareKeyStyle and palette.plainPrint
-        if b.baked and not b.key.extra and #b.key.label<=2 then
+        if not b.bareKeyStyle and #b.key.label<=2 then
             local t=b.legend
             if t.printSize~=-b.legendSize then
                 if t.originalShadowX==nil then t.originalShadowX,t.originalShadowY=t:GetShadowOffset() end
@@ -454,18 +447,16 @@ end
 local function tintCaps(b)
     if b.matteAmount then
         local palette=ui.paletteFor(b.cap)
-        local color=b.displayMove and palette.moveCap or palette.hardware
+        local color=palette.hardware
         local light=1-(1-palette.matteHardware[1])*b.matteAmount
         b.cap:SetVertexColor(color[1]*light,color[2]*light,color[3]*light)
-        if b.baked then color=palette.hardware end
         b.pressedCap:SetVertexColor(color[1]*light,color[2]*light,color[3]*light)
         return
     end
     local matte=b.widget and b.widget.matte
     local material=matte and "matteHardware" or "hardware"
-    local capTint=b.displayMove and (matte and "matteMoveCap" or "moveCap") or material
-    ui.tintHardware(b.cap,capTint)
-    ui.tintHardware(b.pressedCap,b.baked and material or capTint)
+    ui.tintHardware(b.cap,material)
+    ui.tintHardware(b.pressedCap,material)
 end
 
 local function slotBindingLabel(b)
@@ -485,9 +476,7 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
     b.legend:SetText(outlined and slotBindingLabel(b) or modifier and L(modifier:sub(1,1)..modifier:sub(2):lower()) or b.keyLabel)
     b.displayBinding=binding -- Keep the real shortcut available to the tooltip.
     if binding and H.isActionBarSlotOrPage(binding) then binding=nil end
-    local wideFrame=b.wide and not (outlined or b.looseCaps)
-    b.rim:SetShown((selected or lit) and not wideFrame)
-    b.wideRim:SetShown((selected or lit) and wideFrame)
+    b.rim:SetShown(selected or lit)
     -- The HUD uses its applied device, while previews use the edited device.
     -- Classify the visible cell again after a layer switch or a pickup.
     local labels=b.widget and b.widget.deviceLive or H.db.views[b.cellDevice]
@@ -828,6 +817,11 @@ local function styleCaption(v)
     elseif not keyboard and on then
         left=appearance.wrappedLeft and -H.samplerCuff or 0
         right=l.width+(appearance.wrappedRight and H.samplerCuff or 0)
+    elseif not keyboard then
+        -- Outer margins belong to the group. Each title still owns its
+        -- drag target, meeting the next one exactly at the dock seam.
+        if v.joinLeft then left=0 end
+        if v.joinRight then right=l.width end
     end
     local lockX=right-.43
     if on and appearance.tornRight then lockX=right-1.20 end
@@ -851,7 +845,6 @@ local function styleCaption(v)
         lockX=right-(on and appearance.tornRight and .65 or .17)
         if not on then textX=left*u+1 end
     end
-    local gearGap=gap
     if v.thumbAttached then
         -- Keep a single cluster at the outside of the entire snapped group.
         -- Reserve room for the tear on a partially opened right end.
@@ -860,21 +853,19 @@ local function styleCaption(v)
         -- The rigid box has a separate end panel. Keep the entire tool
         -- cluster on the center rail, even when the right panel is fitted.
         lockX=l.width-(appearance.tornRight and .79 or .06)-(4+buttonWidth/2)/u
-    elseif on and appearance.wrappedRight and not v.isThumb and not hideTools then
-        -- Put the controls on the cuff beyond the first key row. A refill
-        -- cuff fits one full-size control, so leave the seam between gear and lock.
-        local keyEdge=keyboard and seam+l.dockPitch+.046 or l.width
-        local cuffWidth=(right-keyEdge)*u
+    elseif on and l.family=="tartarus" and appearance.wrappedRight and not v.isThumb and not hideTools then
+        -- The keypad cuff is too narrow for three seals. Keep them
+        -- together on the title band, clear of the lit edge.
+        lockX=l.width-(6+buttonWidth/2)/u
+    elseif on and keyboard and appearance.wrappedRight and not hideTools then
+        -- A keyboard cuff fits the full cluster beyond the first row.
+        local cuffWidth=(right-seam-l.dockPitch-.046)*u
         local padding,clearance=2,6
-        if keyboard then
-            gap=1; gearGap=gap
-            buttonWidth=math.min(buttonWidth,math.floor((cuffWidth-padding-clearance-2*gap)/3))
-        else
-            gearGap=math.max(gap,cuffWidth-padding-buttonWidth+clearance)
-        end
+        gap=1
+        buttonWidth=math.min(buttonWidth,math.floor((cuffWidth-padding-clearance-2*gap)/3))
         lockX=right-(padding+buttonWidth/2)/u
     end
-    local toolsLeft=lockX*u-2.5*buttonWidth-gearGap-gap
+    local toolsLeft=lockX*u-2.5*buttonWidth-2*gap
     local room=(hideTools and right*u-5 or toolsLeft-2)-textX-inset
     local label=v.isThumb and room<84 and L("Thumb") or v.layerLabel or L("Base")
     if v.thumbAttached then
@@ -884,11 +875,11 @@ local function styleCaption(v)
         local space=math.min(96,math.ceil(title:GetStringWidth())+6)
         if room<space then textX=textX-(space-room); room=space end
     end
-    if v.captionMode~=on or v.compactTools~=compact or v.toolWidth~=buttonWidth or v.gearGap~=gearGap then
-        v.captionMode,v.compactTools,v.toolWidth,v.gearGap=on,compact,buttonWidth,gearGap
+    if v.captionMode~=on or v.compactTools~=compact or v.toolWidth~=buttonWidth or v.toolGap~=gap then
+        v.captionMode,v.compactTools,v.toolWidth,v.toolGap=on,compact,buttonWidth,gap
         header:ClearAllPoints(); lock:ClearAllPoints()
         v.rail:SetShown(not on)
-        gear:SetPoint("RIGHT",lock,"LEFT",-gearGap,0)
+        gear:SetPoint("RIGHT",lock,"LEFT",-gap,0)
         candy:SetPoint("RIGHT",gear,"LEFT",-gap,0)
         for _,button in ipairs({lock,gear,candy}) do
             button:SetWidth(buttonWidth)
@@ -1600,7 +1591,7 @@ local function placeGlowReflections(v,palette)
         if v.layout.rows then
             local outer=v
             while outer.rightBar do outer=outer.rightBar end
-            local dx=(v.wallAfter or 0)*v.layout.dockPitch
+            local dx=v.wallAfter or 0
             local strength=1-math.abs(bands[2]-dest[2]-dx)/.5
             if strength>0 and not outer.wrappedRight then
                 for i=1,n,4 do
@@ -1621,23 +1612,13 @@ local function placeBarGlow(v)
     placeGlowReflections(v,not flat and palette)
 end
 
--- Sample the same continuous phase on the first frame and every visible
--- frame thereafter. A new modifier takes over the pulse mid-cycle.
-local function pulseGlow(glow)
-    local live=H.live
-    if not live then return end
-    local phase=((GetTime()*live.pulseSpeed+live.pulseOffset)%H.glowPeriod)/H.glowPeriod
-    local pulse=live.pulseSpeed==0 and 1 or .69+.31*math.cos(phase*2*math.pi)
-    glow:SetAlpha(live.glowIntensity*pulse)
-end
-
 -- Slider drags only change the light. Leave the slide, keys and bindings alone.
 function H.refreshBarLighting()
     if not H.live then return end
     H.snapshotBarLighting(H.live)
     for _,v in ipairs(views) do
         if v.barOutline:IsVisible() then placeBarOutline(v) end
-        if v.barGlow and v.barGlow:IsVisible() then pulseGlow(v.barGlow) end
+        if v.barGlow then v.barGlow:SetAlpha(H.live.glowIntensity) end
     end
 end
 
@@ -1647,8 +1628,6 @@ local function makeBarGlow(deck)
     glow:SetFrameLevel(deck:GetFrameLevel()+7)
     glow.lights,glow.reflections,glow.fill={},{},{}
     glow.dirty=true; glow:Hide()
-    glow:SetScript("OnShow",pulseGlow)
-    glow:SetScript("OnUpdate",pulseGlow)
     return glow
 end
 
@@ -2019,14 +1998,21 @@ function H.setBarJoins(art,left,right)
     -- A new snap on the far end changes the lighting span even when this
     -- member still has the same neighbors.
     local shifted=false
-    if art.layout.rows then
+    if art.layout.rows or art.layout.family=="tartarus" then
+        -- Measure in key pitches. The thumb bar and a compact refill have
+        -- different widths, even though they share the same casting.
         local before,after=0,0
-        local at=art.leftBar
-        while at do before=before+1;at=at.leftBar end
-        at=art.rightBar
-        while at do after=after+1;at=at.rightBar end
-        shifted=before~=art.wallBefore or after~=art.wallAfter
-        art.wallBefore,art.wallAfter=before,after
+        local at=art.leftBar or art.refillNeighbor
+        while at do before=before+at.layout.dockPitch; at=at.leftBar end
+        at=art
+        while at.rightBar do
+            at=at.rightBar
+            after=after+at.layout.dockPitch
+        end
+        local thumb=at.thumbNeighbor~=nil or art.layout.isThumb==true
+        if at.thumbNeighbor then after=after+at.layout.thumbBar.width end
+        shifted=before~=art.wallBefore or after~=art.wallAfter or thumb~=art.wallThumb
+        art.wallBefore,art.wallAfter,art.wallThumb=before,after,thumb
     end
     if art.joinLeft~=left or art.joinRight~=right then
         ui.setBarEnds(art.deck,art,art.styleBar,left,right)
@@ -2052,15 +2038,31 @@ function H.deviceArt(deck,art,layout,units,settings)
     H.paintBarEnds(art,ui.paletteFor(deck)); placeHems(art)
 end
 function H.updateJoinedWrapper(v)
-    if not v.endPath or not (v.joinLeft or v.joinRight) then return end
+    if not (v.joinLeft or v.joinRight) then return end
+    local mouse=v.layout.mouse
+    if not v.endPath and not (mouse and v.paperHeader) then return end
     local left,right=v,v
+    local before,after=0,0
     local neighbor=left.leftBar or left.refillNeighbor
     while neighbor and neighbor.wrapped do
+        before=before+1
         left=neighbor; neighbor=left.leftBar or left.refillNeighbor
     end
     neighbor=right.rightBar or right.thumbNeighbor
     while neighbor and neighbor.wrapped do
+        after=after+1
         right=neighbor; neighbor=right.rightBar or right.thumbNeighbor
+    end
+    if mouse then
+        -- The adjacent plate can finish changing style after this one.
+        -- Resolve tears now and sample a single rail over all joined boxes.
+        local tornLeft,tornRight=headerTears(v)
+        if v.tornLeft~=tornLeft or v.tornRight~=tornRight then
+            placeWrapperHeader(v,ui.paletteFor(v.deck))
+        end
+        local span=before+1+after
+        v.headerPaper:SetTexCoord(before/span,(before+1)/span,0,1)
+        return
     end
     local hem=v.showArtwork and v.wrapped and left.wrappedLeft and right.wrappedRight
     v.topHem:SetShown(hem); v.bottomHem:SetShown(hem)
@@ -2478,7 +2480,10 @@ local function paintBarFocus(v,layer,captionChanged)
     if showCue and H.live.barGlow then
         v.barGlow=v.barGlow or makeBarGlow(v.deck)
         if v.barGlow.dirty then placeBarGlow(v) end
-        if not v.barGlow:IsShown() then v.barGlow:Show() end
+        if not v.barGlow:IsShown() then
+            v.barGlow:SetAlpha(H.live.glowIntensity)
+            v.barGlow:Show()
+        end
     elseif v.barGlow and v.barGlow:IsShown() then
         v.barGlow:Hide()
     end

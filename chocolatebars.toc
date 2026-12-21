@@ -59,6 +59,7 @@ EditMode.lua
 Arrange.lua
 KeyFeedback.lua
 ActionFaces.lua
+PieceMasks.lua
 PeelPaper.lua
 WrapperBrands.lua
 Confectionery.lua

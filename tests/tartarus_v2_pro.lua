@@ -121,15 +121,15 @@ H.selectTheme("cherry")
 for _,mode in ipairs({"wrapped","unwrapped","keycaps","outlined","actions"}) do
     env.setArtwork(H,mode)
     local b=base.tiles[27]
-    assert(b.key.cut=="Slope" and b.rim.tex:match("SlopeKeyRims%.blp$"))
+    local mold=H.pieceMasks.ChocolateCherry[5]
+    assert(b.key.cut=="Slope" and b.rim.tex==H.ui.media..mold.."Rims.blp")
     H.setKeyDepressed(b,true)
-    if b.baked then
-        assert(b.pressedCap.tex:match("ChocolateCherrySamplerV2ProDown%.blp$"))
-        assert(b.pressedCap.mask.tex:match("SlopeSlotMaskDown%.blp$"))
-    elseif b.looseCaps then
-        assert(b.pressedCap.tex:match("SlopeKeycapDown%.blp$") and b.pressedCapMask.tex:match("SlopeSlotMaskDown%.blp$"))
-    elseif mode=="outlined" then
-        assert(b.faceMaskName:match("SlopeSlotMaskDown%.blp$"))
+    assert(b.pressedCap.tex==H.ui.media.."ChocolateCherryPieces.blp" and not b.pressedCap.mask)
+    assert(b.piece==5 and b.pressedCap.texCoord[2]-b.pressedCap.texCoord[1]>.24)
+    if mode=="outlined" then
+        assert(b.faceMaskName==mold.."Down.blp" and b.icon:GetWidth()==b:GetWidth())
+    else
+        assert(b.iconShape==H.castFaces.Chocolate)
     end
     H.setKeyDepressed(b,false)
 end

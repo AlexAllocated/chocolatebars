@@ -83,8 +83,8 @@ local function check(v,active,peeling)
     local glow=cues.glow and active and not peeling
     assert((v.barGlow and v.barGlow:IsShown() or false)==glow)
     if glow then
-        assert(not v.barGlow.animationGroup and v.barGlow.scripts.OnUpdate)
-        assert(v.barGlow:GetAlpha()>=.37999 and v.barGlow:GetAlpha()<=1)
+        assert(not v.barGlow.animationGroup and not v.barGlow.scripts.OnUpdate)
+        assert(v.barGlow:GetAlpha()==H.live.glowIntensity)
         for _,light in ipairs(v.barGlow.lights) do
             if light:IsShown() then
                 assert(light:GetWidth()>0 and light:GetHeight()>0 and light.tex:match("BarGlow$"))
@@ -99,7 +99,7 @@ local function check(v,active,peeling)
                 for c=1,3 do assert(ink.tint[c]==foil[c]) end
                 assert(ink:GetWidth()>0 and ink:GetHeight()>0 and ink.tex:match("BarGlow$"))
                 if glow then
-                    -- Both effects have identical bounds. Only the glow pulses.
+                    -- Both effects have identical bounds.
                     local t=v.barGlow.lights[i]
                     assert(t.tex==ink.tex and t:GetWidth()==ink:GetWidth() and t:GetHeight()==ink:GetHeight())
                     assert(t.point[4]==ink.point[4] and t.point[5]==ink.point[5])
@@ -449,39 +449,23 @@ env.mods=0; assert(H.apply())
 for i,v in ipairs({base,shift,ctrl}) do
     v.deck.left=30+(i-1)*v.units*v.layout.dockPitch; v.deck.top=200
 end
--- A switch in the middle of a dimming pulse and a reversal during the
--- slide must preserve both brightness and direction, including in combat.
+-- A reversal, jump or unwrap must keep the selected brightness in combat.
 do
     local saved=env.now
-    local function tick(v,now)
-        env.now=now
-        v.barGlow.scripts.OnUpdate(v.barGlow,0)
-        assert(v.barOutline:GetAlpha()==1)
-        return v.barGlow:GetAlpha()
+    local function steady(v)
+        assert(v.barGlow:IsVisible() and not v.barGlow.scripts.OnUpdate)
+        assert(v.barGlow:GetAlpha()==.5 and v.barOutline:GetAlpha()==1)
     end
     env.combat=true
-    assert(math.abs(tick(base,0)-1)<.00001)
-    local half=tick(base,1.8)
-    assert(math.abs(half-.69)<.00001)
-    hold(1)
-    assert(shift.barGlow:GetAlpha()==half)
-    advance(shift,.08)
-    local dimmer=tick(shift,1.88)
-    assert(dimmer<half)
-    hold(0)
-    assert(base.barGlow:GetAlpha()==dimmer)
-    advance(base,.2)
-    assert(math.abs(tick(base,3.6)-.38)<.00001)
-    hold(2)
-    assert(ctrl.barGlow:GetAlpha()==base.barGlow:GetAlpha())
-    advance(ctrl,.2)
-    assert(math.abs(tick(ctrl,5.4)-half)<.00001)
+    steady(base)
+    hold(1); advance(shift,.08); steady(shift)
+    hold(0); advance(base,.2); steady(base)
+    hold(2); advance(ctrl,.2); steady(ctrl)
     H.setHUDPeeling(true)
-    env.now=5.5
+    env.now=(saved or 0)+20
     H.setHUDPeeling(false)
-    assert(ctrl.barGlow:GetAlpha()>half and ctrl.barGlow:GetAlpha()<1)
-    hold(0); advance(base,.2)
-    assert(math.abs(tick(base,7.2)-1)<.00001)
+    steady(ctrl)
+    hold(0); advance(base,.2); steady(base)
     env.now=saved; env.combat=false
 end
 local a=captureEdges(base)
@@ -644,12 +628,12 @@ local function checkPerimeter(v)
         local outer=v.rightFlap.point[4]+v.rightFlap:GetWidth()
         local boundary=screenEdges(v,false)[2][1]-v.deck.left
         local finish=lock.point[4]+lock:GetWidth()/2
-        near(finish,outer-2)
+        near(finish,v.layout.rows and outer-2 or boundary-6)
+        near(candy.point[4],gear.point[4])
         for _,button in ipairs({lock,gear,candy}) do
             if button~=lock then finish=finish+button.point[4] end
             local start=finish-button:GetWidth()
-            assert(start>=boundary+5.99 or finish<=boundary-5.99)
-            if v.layout.rows then assert(start>=boundary+5.99) end
+            if v.layout.rows then assert(start>=boundary+5.99) else assert(finish<=boundary-5.99) end
             assert(button:GetWidth()>=15 and button.seal:GetWidth()<=button:GetWidth())
             assert(button:GetFrameLevel()>v.barOutline:GetFrameLevel() and button:GetFrameLevel()>v.barGlow:GetFrameLevel())
             finish=start
@@ -790,4 +774,4 @@ for _,id in ipairs(H.mouseOrder) do
         assert(fill:GetNumMaskTextures()==1)
     end
 end
-print("Verified continuous pulse timing and mouse shadows on all side plates.")
+print("Verified steady glow brightness and mouse shadows on all side plates.")

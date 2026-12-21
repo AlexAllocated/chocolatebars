@@ -25,6 +25,9 @@ python3 scripts/confectionery/cast.py
 node scripts/confectionery/print.cjs
 python3 scripts/confectionery/press.py
 python3 scripts/confectionery/tablets.py
+python3 scripts/confectionery/bake_pieces.py
+python3 scripts/confectionery/piece_masks.py
+lua5.1 tests/artwork_parity.lua
 PYTHONPATH=scripts python3 -c 'from art import bake_cast_faces; bake_cast_faces()'
 PYTHONPATH=scripts python3 -c 'import indicator_art as a; a.bar_glow().save(a.MEDIA / "BarGlow.tga"); a.bar_glow_relief().save(a.MEDIA / "BarGlowRelief.tga")'
 python3 scripts/focus_art.py
@@ -56,11 +59,11 @@ The mouse build reads control centers and Neapolitan color bands from `Devices.l
 
 The projection build saves each flavor’s five bare castings, three upper projections (`-wrapped`), two keypad extensions (`-stock`) and tasting piece in `.local/tablets/<flavor>/bakes/`. Refresh affected cached poses when the camera, geometry, or materials change. Rebuild the original paper assets before the final jacket pass. Each TabletCrown atlas stacks three 168-pixel rows for the keyboard, Tartarus and V2 Pro. The Jacket atlas holds four keyboard ends on top, with printed stock, mouse rail tips, their matching offcuts and inside keypad joints below. SamplerThumbEnd holds the side extensions for both keypad molds. The mouse box uses a separate rail. Peppermint retains its snap-specific striped stock. For other keyboards, `keyboard_print` extends the fold past the visible edges of the peel mask. The closed fold lands at row 115 of 126. Keep that value aligned with `WrapperPeel.lua` when changing the paper masks. Snapped bars sample one sheet using the physical distance between their centers.
 
-Peanut Butter Cups uses the `PeanutCups` molds. Its keyboard tray is rectangular in every pose. The HUD cuts stepped joints only where adjacent bars snap together. Its `-pressed` poses keep the liner in place and reveal the filling. The V2 Pro `-loose` and `-push` poses supply transparent caps for the regular and angled buttons. The original `PeanutButter` molds belong to Peanut Butter Chocolate. Keep these separate when rebuilding the two matching wrappers.
+Peanut Butter Cups uses the `PeanutCups` molds. Its keyboard tray is rectangular in every pose. The HUD cuts stepped joints only where adjacent bars snap together. The isolated pressed casts keep the liner in place and reveal the filling, including on the two angled buttons. The original `PeanutButter` molds belong to Peanut Butter Chocolate. Keep these separate when rebuilding the two matching wrappers.
 
 The V2 Pro stick uses two more renders per flavor. Refresh the cached `tartarusV2Pro-cardinals` and `tartarusV2Pro-diagonals` poses when changing the wedge or hub, then run `scripts/confectionery/tablets.py FLAVOR` with the recipe name. Raised neighbors and the hub cast shadows in both poses. The eight cells in `SamplerV2ProStickDown.blp` run clockwise from north. Each cell spans 1.25 key pitches and centers on the molded wedge at radius 0.871. Keep the face offsets in `Layouts.lua` and crop size in `HUD.lua` in sync with those dimensions. The hit targets have their own radius.
 
-S'mores uses the same chocolate stamp in both poses. The pressed cast continues the filling into the visible lower edge of the angled tablet. Refresh the four `-pressed` renders and the V2 Pro `-loose` and `-push` renders when changing the squeeze. The isolated casts supply the alpha masks and combat rims, including the two angled cuts. Rebuild the tablet after the legacy sampler. Run `bake_action_faces()` when changing the stamp and `scripts/focus_art.py` when changing the silhouette. Chocolate Wafer keeps its own shadow textures.
+S'mores uses the same chocolate stamp in both poses. The pressed cast continues the filling into the visible lower edge of the angled tablet. Refresh the isolated raised and pressed casts when changing the squeeze. The isolated casts supply the alpha masks and combat rims, including the two angled cuts. Rebuild the tablet after the legacy sampler. Run `bake_action_faces()` when changing the stamp and `scripts/focus_art.py` when changing the silhouette. Chocolate Wafer keeps its own shadow textures.
 
 The side prints include the chocolate under the torn paper. The HUD draws only the paper and foil above the layer indicators. Each distinct tear has its own full-frame mask so the client never samples an adjacent cut. The jacket build regenerates all six masks. Run `python3 scripts/cuff_masks.py` to rebuild only the masks from the shared tear curves.
 
@@ -72,4 +75,8 @@ Rebuild the carton sound independently with `python3 scripts/unbox_sound.py`. It
 
 ### Key face measurements
 
-After changing a key mold, run the two cast face commands above with BLENDER set to the absolute path of the Blender executable. They read the geometry without rendering a new tablet. The raised key measurements and reversed mouse stencils come from the inner bevel. The loose keys and pressed poses keep the separate flat measurements in ActionFaces.lua.
+After changing a key mold, run the two cast face commands above with BLENDER set to the absolute path of the Blender executable. They read the geometry without rendering a new tablet. The raised key measurements and reversed mouse stencils come from the inner bevel. Loose and pressed keys share the assembled key’s face measurements in `ActionFaces.lua`.
+
+The HUD uses one `<flavor>Pieces.blp` sheet per flavor, with raised casts in the top half and pressed casts below. Run `python3 scripts/confectionery/bake_pieces.py FLAVOR` for changed recipes or omit the recipe to rebuild all 25. Then run `python3 scripts/confectionery/piece_masks.py` once for the entire set. It derives the shared masks and rims from the compressed sheets and writes the index in `PieceMasks.lua`. The older flat renders remain available to the offline tools and are excluded from the release ZIP.
+
+Run `lua5.1 tests/artwork_parity.lua` to exercise all layouts and `python3 tests/artwork_pieces.py` to check the shapes in Media. Pass a private addon ZIP to the latter command to check the packaged assets.

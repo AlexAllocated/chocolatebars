@@ -111,8 +111,7 @@ for i,palette in ipairs(ui.themeOrder) do
             assert(view.leftStamp:GetAlpha()==1 and view.settingsButton:GetAlpha()==1)
             assert(view.shell:GetAlpha()==1)
             if wrapped then assert(view.shell.tex==art.."Jacket.blp") else assert(not view.shell:IsVisible()) end
-            local pressed=ui.compactMedia..((wrapped or palette.artwork=="PeanutCups" or palette.artwork=="Smores") and palette.artwork or palette.bare)
-            assert(tile(view,"F").pressedCap.tex==pressed.."TypingKeysFullDown.blp")
+            assert(tile(view,"F").pressedCap.tex==ui.media..palette.artwork.."Pieces.blp")
             sameColor(view.shell.tint,palette.hardware)
             assert(not view.shell.desaturated)
             sameColor(tile(view,"F").pressedCap.tint,palette.hardware)
@@ -142,8 +141,7 @@ for i,palette in ipairs(ui.themeOrder) do
     -- Held keys can change flavor during combat. Check both states and the
     -- layers that would otherwise paint an opaque square over the bevel.
     for _,key in ipairs({held,tile(views[2],"F"),E.previewKeys[1]}) do
-        local shape=key.baked and not key.depressed and H.castFaces[palette.artwork]
-            or key.depressed and H.actionFaces[palette.artwork.."Down"] or H.actionFaces[palette.artwork]
+        local shape=H.castFaces[palette.artwork]
         local path=ui.media..shape.texture
         assert(key.iconShape==shape and key.icon:GetWidth()==key.keyExtent*shape.span)
         assert(key.icon.point[4]==shape.x*key.keyExtent and key.icon.point[5]==shape.y*key.keyExtent)
@@ -161,7 +159,7 @@ for i,palette in ipairs(ui.themeOrder) do
         sameColor(key.recharge.edgeColor,palette.procInk); sameColor(key.lockout:GetCountdownFontString().textColor,palette.warningInk)
         local row=key.depressed and .5 or 0
         for index,rim in ipairs(key.keyRims) do
-            assert(rim.tex==ui.media..palette.artwork.."KeyRims" and rim.allPoints==key)
+            assert(rim.tex==ui.media..H.pieceMasks[palette.artwork][0].."Rims.blp" and rim.allPoints==key)
             assert(rim.texCoord[1]==math.min(index-1,4)/8 and rim.texCoord[3]==row and rim.texCoord[4]==row+.5)
         end
         for _,mark in ipairs(key.feedbackMarks) do assert(mark.tex==ui.media.."CombatMarks" and mark.point[2]==key) end
@@ -209,23 +207,24 @@ assert(H.assignAbility("WC",1,nil))
 H.refreshEditor()
 assert(wheel.legend.point[1]=="TOP" and wheel.legend:GetText()=="Click" and wheel.symbol:GetText()=="F7")
 local first=E.keys[1]
-assert(not first.baked and first.cap:IsShown() and first.cap.tex==ui.media.."ChocolateKeycap")
+assert(not first.baked and first.cap:IsShown() and first.cap.tex==ui.media.."ChocolatePieces.blp")
 sameColor(first.cap.tint,ui.palette.hardware)
 for _,palette in ipairs(ui.themeOrder) do
     H.selectTheme(palette.id)
-    local firstCap=palette.bandedKeys and "StrawberryKeycap" or "Keycap"
-    local secondCap=palette.bandedKeys and "VanillaKeycap" or "Keycap"
-    for id,cap in pairs({K1=firstCap,K6=secondCap,THUMB=secondCap,K13=secondCap,K15=secondCap,K16="Keycap",K20="Keycap",PADN="Keycap",WC="SamplerWafer"}) do
+    local firstCap=palette.bandedKeys and 24 or 0
+    local secondCap=palette.bandedKeys and 25 or 0
+    for id,cap in pairs({K1=firstCap,K6=secondCap,THUMB=8,K13=secondCap,K15=secondCap,K16=0,K20=10,PADN=16,WU=firstCap,WC=secondCap,WD=0}) do
         local owner=views[1]
         if H.layouts.tartarus.byID[id].fixedThumb then
             for v in pairs(H.editMode.handles) do if v.isThumb and v.root:IsShown() then owner=v end end
         end
         local control=assert(tile(owner,id))
-        local ext=id=="WC" and ".blp" or ""
-        assert(control.cap.tex==ui.media..palette.artwork..cap..ext)
-        assert(control.pressedCap.tex==ui.media..palette.artwork..cap.."Down"..ext)
+        local uv=control.cap.texCoord
+        assert(control.cap.tex==ui.media..palette.artwork.."Pieces.blp" and control.pressedCap.tex==control.cap.tex)
+        assert(math.floor(uv[1]*8)+8*math.floor(uv[3]*8)==cap,id)
+        assert(control.pressedCap.texCoord[3]==uv[3]+.5)
     end
-    assert(first.cap.tex==ui.media..palette.artwork..firstCap)
+    assert(first.cap.tex==ui.media..palette.artwork.."Pieces.blp")
 end
 for _,palette in ipairs(ui.themeOrder) do
     for _,wrapped in ipairs({false,true}) do
@@ -244,9 +243,7 @@ for _,palette in ipairs(ui.themeOrder) do
                 assert(not views[1].shell:IsVisible() and not E.art.shell:IsVisible())
             end
             assert(not views[1].wrappedRight and views[1].wrappedLeft==wrapped)
-            local pressed=layout=="tartarus" and ui.media..palette.artwork
-                or ui.compactMedia..((wrapped or palette.artwork=="PeanutCups" or palette.artwork=="Smores") and palette.artwork or palette.bare)
-            assert(views[1].tiles[1].pressedCap.tex==pressed..name.."Down.blp")
+            assert(views[1].tiles[1].pressedCap.tex==ui.media..palette.artwork.."Pieces.blp")
         end
         local saved=CopyTable(H.db)
         H.selectTheme("chocolate")

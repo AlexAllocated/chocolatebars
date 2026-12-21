@@ -2,6 +2,17 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Artwork parity, snapped bars and settings recovery · December 20, 2026
+
+- [x] Use the same molded shapes and face measurements for released and pressed keys, including wide Tartarus buttons, angled keys 23 and 27, the stick and mirrored mouse plates. Match outline, cooldown and combat markers to the visible shape. Retain Neapolitan row colors and the native key tint on movement shortcuts.
+- [x] Join the snapped title backgrounds, keep each title draggable, and put the controls at the outer end. Carry the lower edge lighting across the whole assembly, including the thumb bar, and match the grooves under the wrapped top. Preserve the graham cracker and cookie textures. Give joined mouse boxes one continuous printed rail.
+- [x] Keep the candy, settings and lock buttons together with equal gaps. Place the full group inside the illuminated edge on narrow wrapped keypads and keep the cluster on the outer thumb when attached.
+- [x] Remove the glow pulse and speed control in all languages. Keep the slide and one full-width intensity slider. Use 50% for new settings and preserve saved intensities, including 0%. Check steady brightness through combat, reversals, peels and reloads.
+- [x] Route Party Quest Log and the six other QuestTogether shortcuts through the installed addon's own keybinding handler outside combat. Check all seven against the local QuestTogether XML and Lua handler using simulated UI endpoints.
+- [x] Keep the standalone settings window on screen while dragging the top edge or logo. Clear unfinished drags and restore a reachable position on open. Simulate a lost mouse release, Escape, display changes and an off-screen window that still reports itself visible. Verify recovery from the cog, key editor and Blizzard launcher.
+- [x] Exercise 25 flavors across seven artwork styles and 24 layout variants, including compact keypads and mirrored mice. Compare 175 offline V2 Pro renders and verify 914 poses against 85 distinct outlines and masks in the private package.
+- [ ] Confirm the joins, title buttons, steady glow, held keys, Party Quest Log and window recovery in WoW. These changes are unpublished.
+
 ## Peanut Butter Cups packaging · December 20, 2026
 
 - [x] Use [Reese’s two-cup packaging](https://www.hersheyland.com/products/reeses-milk-chocolate-peanut-butter-cups-1-5-oz.html) for color reference. Keep the original saucer scene, shift the sky to sunset, and use deep orange paper and gold lettering with cocoa shadows. Keep Peanut Butter Chocolate independent.
@@ -78,6 +89,8 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 
 ## Layer activity sliders · December 20, 2026
 
+The steady glow update above supersedes the original pulse controls and intensity default.
+
 - [x] Adjust Outline strength and Glow intensity independently from 0% to 100%. Pulse speed ranges from steady light at 0% to one pulse every 3.6 seconds at 200%. All three default to 100% and retain their values when switched off.
 - [x] Make the previous 50% speed the new 100% default. One cycle takes 7.2 seconds. Keep saved percentages and update the tooltip in all 11 languages. Verified matching brightness over 865 samples across two cycles with layer switches.
 - [x] Keep the pulse continuous when changing speed or switching layers. Adjust the active lighting while dragging without rebuilding the bars.
@@ -91,7 +104,6 @@ Updated December 20, 2026. Checked items describe work present in the developmen
 - [x] Keep one continuous pulse through modifier changes, reversals, jumps and unwraps. The glow follows the same brightness curve on every frame and the outline stays steady.
 - [x] Light the whole active casting beneath raised keys, including the tray and recesses on mouse plates. Center the static foil stroke in the glow, remove both black edges and keep the key shadows fixed while the light moves.
 - [x] Tested the pulse at the midpoint and minimum, during combat simulation and after a peel. Checked 64 cue combinations, mixed-flavor slides, all eight mouse plates in both directions, 25 cast faces, 59 Lua suites and 164 dispatch scenarios per client. Verified the private ZIP against the HUD, atlas and 84 masks.
-- [ ] Check the continuous pulse in Forever by changing modifiers during the dimmest part of the cycle and reversing a slide.
 
 ## Rounded focus indicator · December 20, 2026
 

@@ -34,7 +34,12 @@ parser.add_argument("--output-dir", type=Path, default=root / "dist")
 dest = parser.parse_args().output_dir / f"ChocolateBars-{version}.zip"
 dest.parent.mkdir(exist_ok=True, parents=True)
 omitted, compact = art_manifest()
-files.extend(sorted(compact))
+# The legacy flat renders are still source material for the art tools.
+# Standalone caps, slot masks and highlights now ship from the isolated casts.
+omitted.update(p.name for p in files if p.parent == root / "Media" and p.stem.endswith((
+    "Keycap", "KeycapDown", "KeyRims", "SlotMask", "SlotMaskDown", "SamplerWafer",
+    "SamplerWaferDown", "SamplerDown", "SamplerV2ProDown")))
+files.extend(sorted(p for p in compact if not p.stem.endswith(("TypingKeysFullDown","TypingKeysLeftDown"))))
 entries = [((Path(toc.stem) / path.relative_to(root)).as_posix(), path)
            for path in files if path.parent != root / "Media" or path.name not in omitted]
 names = [name for name, path in entries]

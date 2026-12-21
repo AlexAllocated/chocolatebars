@@ -59,22 +59,14 @@ local function checkView(v,id,name,wrapped)
         color(v.title.textColor,p.wrapperInk)
     end
     local b=v.tiles[1]
-    local cap=p.bandedKeys and "StrawberryKeycap" or "Keycap"
-    assert(b.cap.tex==ui.media..p.artwork..cap)
-    local pressed=p.artwork..cap.."Down"
-    if b.baked then
-        pressed=v.layout.family=="tartarus" and p.artwork.."SamplerDown.blp"
-            or "Compact\\"..((p.artwork=="PeanutCups" or p.artwork=="Smores") and p.artwork or prefix)..name.."Down.blp"
-    end
-    assert(b.pressedCap.tex==ui.media..pressed)
-    assert(b.iconShape==(b.baked and not b.depressed and H.castFaces[p.artwork]
-            or b.depressed and H.actionFaces[p.artwork.."Down"] or H.actionFaces[p.artwork]))
-    assert(b.currentSpellBorder.tex==ui.media..p.artwork.."KeyRims" and b.currentSpellBorder.allPoints==b)
+    assert(b.cap.tex==ui.media..p.artwork.."Pieces.blp" and b.pressedCap.tex==b.cap.tex)
+    assert(b.iconShape==H.castFaces[p.artwork])
+    assert(b.currentSpellBorder.tex==ui.media..H.pieceMasks[p.artwork][0].."Rims.blp" and b.currentSpellBorder.allPoints==b)
     color(b.currentSpellBorder.tint,p.queueInk); color(b.keyRims[2].tint,p.procInk)
     color(b.assisted.tint,p.procInk); color(b.lowMark.tint,p.resourceInk); color(b.lockoutMark.tint,p.warningInk)
     color(b.cd.swipeColor,p.cooldownSwipe); color(b.lockout.swipeColor,p.lockoutSwipe)
     color(b.legend.textColor,p.lightKeyInk)
-    assert(b.legend.outline==((b.baked or p.plainPrint) and "" or "OUTLINE"))
+    assert(b.legend.outline=="" and b.legend.fontFile:find("DejaVuSans%-Bold.ttf"))
 end
 env.movementBindings={MOVEFORWARD={"W"}}
 HandCasterDB={layout="ansi",mode="fixed",layerThemes={[3]="obsolete",[90]="ruby"},layerWrappers={[3]="wrong",[90]=false}}

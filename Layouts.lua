@@ -100,7 +100,7 @@ do
         device.thumbBar=layout(L("Thumb bar"),thumb,thumbWidth,fingerWidth)
         device.thumbBar.isThumb=true
         device.refill.thumbBar=device.thumbBar
-        local function stick(cx,cy,radius,extent,faceRadius)
+        local function stick(cx,cy,radius,extent,faceRadius,span)
             local compass={N=L("N"),NE=L("NE"),E=L("E"),SE=L("SE"),S=L("S"),SW=L("SW"),W=L("W"),NW=L("NW")}
             for i,dir in ipairs({"N","NE","E","SE","S","SW","W","NW"}) do
                 local angle=(i-1)*math.pi/4
@@ -109,7 +109,7 @@ do
                 if faceRadius then
                     -- The wedge centers sit closer to the hub than the square hit targets.
                     local shift=faceRadius-radius
-                    options.sector={index=i-1,x=shift*math.sin(angle),y=shift*math.cos(angle)}
+                    options.sector={index=i-1,span=span,x=shift*math.sin(angle),y=shift*math.cos(angle)}
                 end
                 piece(thumb,"PAD"..dir,compass[dir],cx+radius*math.sin(angle)-extent/2,
                     cy-radius*math.cos(angle)-extent/2,extent+gap,extent+gap,options)
@@ -125,11 +125,12 @@ do
         piece(fingers,"K"..n,("%02d"):format(n),.18+(n-1)%5,.12+math.floor((n-1)/5),1,1,
             {profileInput=profileRows:sub(n,n),replaceMovement=true})
     end
+    -- Physical rows select the same Neapolitan band as the tablet mold.
     for i,zone in ipairs({{"WU",L("Up"),"F6"},{"WC",L("Click"),"F7"},{"WD",L("Down"),"F8"}}) do
-        piece(fingers,zone[1],zone[2],5.30,.52+(i-1)*1.27,1,1,{profileInput=zone[3]})
+        piece(fingers,zone[1],zone[2],5.30,.52+(i-1)*1.27,1,1,{profileInput=zone[3],row=i==3 and 4 or i})
     end
-    piece(thumb,"THUMB",L("Thumb"),.55,.20,1.66,.72,{profileInput="B"})
-    stick(1.34,2.21,.84,.54)
+    piece(thumb,"THUMB",L("Thumb"),.55,.20,1.66,.72,{profileInput="B",row=1})
+    stick(1.34,2.21,.84,.54,.776,1.25*1.255/1.418)
     piece(thumb,"K20","20",.49,3.55,1.77,.78,{profileInput="L"})
     classic.artID,classic.refill.artID,classic.thumbBar.artID="tartarus","tartarus","tartarus"
     H.layouts.tartarus=classic
@@ -184,8 +185,7 @@ do
         layout.artID="tartarus"
         layout.hardware="SamplerV2Pro"
     end
-    -- Raised inlays retain the original cap (including its spell mask).
-    -- Their backing and the plain chocolate cuts share the same perimeter.
+    -- Legacy dies for the offline sampler artwork in scripts/tartarus_v2_pro.py.
     H.v2ProMolds={
         Chocolate="plain",DarkChocolate="plain",Caramel="plain",
         ChocolateCherry="inlay",ChocolateOrange="inlay",PeanutButter="inlay",PeanutCups="inlay",
@@ -213,12 +213,12 @@ do
         end
     end
     local side=pro.thumbBar.keys
-    place(side,"K28","28",.16,.37,1.51,1.06,{profileInput="F10"})
-    place(side,"K29","29",.14,1.96,.94,1,{profileInput="F11"})
+    place(side,"K28","28",.16,.37,1.51,1.06,{profileInput="F10",row=1})
+    place(side,"K29","29",.14,1.96,.94,1,{profileInput="F11",row=3})
     place(side,"K30","30",.24,3.46,.94,1,{profileInput="F12"})
     local cx,cy=2.595,2.64
     place(side,"K31","31",cx-.41,cy-.41,.82+gap,.82+gap,{profileInput="L"})
-    thumbstick(cx,cy,1.045,.635,.871)
+    thumbstick(cx,cy,1.045,.635,.871,1.25)
 
     -- Decorative end pieces extend outside the control grid. Snaps meet at its fixed pitch.
     H.samplerCuff=.98

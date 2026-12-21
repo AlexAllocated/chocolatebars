@@ -65,6 +65,9 @@ local function edgeLight(t,light)
     t.intensity=light
     t:SetGradient("HORIZONTAL",CreateColor(light,light,light,0),CreateColor(light,light,light,1))
 end
+-- Sample just the center groove before the fluted joystick rim begins.
+-- The crown and the exposed tablet must use the same strip.
+local function samplerGutter(pro) return pro and .105 or .075 end
 local function project(v,p)
     local d,u,root=v.layout,v.units,v.deck
     local model=projection(d)
@@ -111,8 +114,8 @@ local function project(v,p)
             b=edge-1
             slice(b,y,edge+margin,floor,finish-1,finish+margin,nil,nil,true)
         end
-        local lo=seam-v.wallBefore*d.dockPitch
-        local hi=edge+v.wallAfter*d.dockPitch
+        local lo=seam-v.wallBefore
+        local hi=edge+v.wallAfter
         if p.artwork=="Smores" or p.artwork=="CookiesCream" then
             -- Repeat the middle without stretching chips or perforations.
             -- Sample through clear cream or between cracker scores.
@@ -220,7 +223,10 @@ local function project(v,p)
         -- An attached thumb and the wheel-free keypad use the same camera
         -- projection. Skip just the wheel strip, leaving the thumb stationary.
         -- The front wall starts below the toe of the sloped key on Pro.
-        local last=d.hardware=="SamplerV2Pro" and d.height+.04 or d.height-.13
+        local pro=d.hardware=="SamplerV2Pro"
+        local last=pro and d.height+.10 or d.height-.09
+        local joint=d.width+skip
+        if p.paperboard then last=H.paperboardBottom(d)-.20 end
         local function face(a,y,b,h)
             if y==0 and v.wrapped then y=.58 end
             if a<split then
@@ -233,19 +239,53 @@ local function project(v,p)
             end
         end
         if v.joinLeft and offset==0 then
-            -- The studio light leaves transparent pixels at the free left
-            -- corner. Take the vertical edge from the finger/thumb gutter.
-            local edge=.142
-            slice(x,v.wrapped and .58 or 0,edge,last,split+skip-.112,split+skip-.08)
-            face(edge,0,r,last)
+            -- Complete the actual molded gutter before the first cap.
+            -- The exposed left bevel would otherwise repeat at every join.
+            -- Stop short of the joystick rim and thumb keys, then use the
+            -- narrow strip between the first key and the outside bevel.
+            local gutter=samplerGutter(pro)
+            local top=v.wrapped and .58 or 0
+            slice(x,top,gutter,last,joint+x,joint+gutter)
+            slice(gutter,top,.19,last,.16,.19)
+            face(.19,0,r,last)
         else
             face(x,0,r,last)
         end
-        local l=left and x or x+.52
-        local e=right and r or r-.58
-        if not left then face(x,last,l,floor) end
-        slice(l,last,e,floor,offset+.62,offset+d.width+skip-.63)
-        if not right then face(e,last,r,floor) end
+        -- One projection across the entire group, including the thumb.
+        -- Restarting the cast at every refill puts a shaded left corner
+        -- directly against a bright middle. Keep the two outside bevels
+        -- at native scale, and give both sides of a join the same UV.
+        if not (v.joinLeft or v.joinRight) then
+            face(x,last,r,floor)
+            return
+        end
+        if p.artwork=="Smores" or p.artwork=="CookiesCream" then
+            -- Crumbs, chips and score marks continue over the lip. Keep
+            -- the native casting intact except for the cut at the join.
+            if v.joinLeft and offset==0 then
+                local edge=p.artwork=="Smores" and (pro and .22 or .77) or (pro and .58 or .50)
+                slice(x,last,edge,floor,joint+x,joint+edge)
+                x=edge
+            end
+            face(x,last,r,floor)
+            return
+        end
+        local before,after=v.wallBefore or 0,v.wallAfter or 0
+        local span=before+d.width+after
+        local source=v.wallThumb and d.atlasWidth or joint
+        local a,b=x,r
+        local inset=.52
+        if not v.joinLeft then
+            a=inset
+            slice(x,last,a,floor)
+        end
+        if not v.joinRight then
+            b=d.width-inset
+            slice(b,last,r,floor,source-inset,source+r-d.width)
+        end
+        local scale=(source-2*inset)/(span-2*inset)
+        local function sample(x) return inset+(before+x-inset)*scale end
+        slice(a,last,b,floor,sample(a),sample(b))
     end
 end
 
@@ -318,14 +358,13 @@ function H.printEdges(v,p,frame)
         local x=v.tornLeft and offset==0 and x0 or 0
         local r=d.width+(v.tornRight and outside and .45 or 0)
         local first=d.isThumb and "thumbFill" or "keypadFill"
-        if offset==0 and not v.tornLeft then
-            -- Use unbroken stock up to the first finger key. The sleeve
-            -- itself holds this strip on the outside of a wrapped refill.
-            if not v.wrappedLeft then
-                local join=decoration("joinedShoulder",v.deck,0,-.9,.22,bottom+.90,p.artwork.."Jacket",false,0)
-                local col=pro and 576 or 512
-                join:SetTexCoord((col+.5)/1024,(col+63.5)/1024,384.5/512,(384.5+127*fraction)/512)
-            end
+        if offset==0 and v.joinLeft then
+            local gutter=samplerGutter(pro)
+            local joint=d.width+skip-(v.smoothRight and d.thumbBar.width or 0)
+            shoulder("joinedShoulder",0,joint,gutter)
+            shoulder("joinFace",gutter,.16,.19-gutter,.03)
+            x=.19
+        elseif offset==0 and v.wrappedLeft then
             x=.21
         end
         if v.smoothRight then

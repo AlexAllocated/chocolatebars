@@ -4,7 +4,7 @@ for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 env.movementBindings={
-    TOGGLEBACKPACK={"B"},TOGGLEQUESTLOG={"SHIFT-B"},TOGGLEUI={"ALT-Z"},TOGGLEAUTORUN={"R"},
+    QUESTTOGETHER_PARTY_LOG={"G"},TOGGLEBACKPACK={"B"},TOGGLEQUESTLOG={"SHIFT-B"},TOGGLEUI={"ALT-Z"},TOGGLEAUTORUN={"R"},
     MOVEFORWARD={"W","UP"},TOGGLESHEATH={"Z"},TARGETSELF={"F"},TARGETNEARESTENEMY={"SHIFT-F"},
     ASSISTTARGET={"CTRL-F"},RAIDTARGET2={"ALT-F"},FOCUSTARGET={"T"},SITORSTAND={"SHIFT-S"},
     UNKNOWN_ADDON_BINDING={"X"},CAMERAZOOMIN={"Q"},TOGGLEWORLDMAP={"M"},
@@ -67,6 +67,13 @@ local function unsupported(b,t)
     assert(hover(b)==text,GameTooltip.detail)
     click(b); feedback(text)
 end
+unsupported(key("G"),"G")
+QuestTogether={HandleKeybinding=function(self,action)
+    assert(self==QuestTogether)
+    calls[#calls+1]=action
+end}
+assert(hover(key("G"))=="Left-click to use this shortcut.")
+click(key("G"),"party_log")
 unsupported(key("W"),"W")
 unsupported(key("S",2),"Shift+S")
 unsupported(key("X"),"X")
@@ -98,6 +105,7 @@ assert(H.secureShortcut("MACRO Buff")=="macro" and H.secureShortcut("SPELL Heal"
 local t=key("T"); assert(t.attrs.type1=="focus" and t.attrs.unit1=="target")
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 click(key("B"),"TOGGLEBACKPACK")
+click(key("G")); feedback("In combat, use G.")
 click(key("M")); feedback("In combat, use M.")
 assert(hover(key("M"))=="In combat, use M.")
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")

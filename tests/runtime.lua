@@ -114,6 +114,8 @@ function methods:GetStringHeight() return math.ceil(#(self.text or "")/60)*16 en
 function methods:SetScrollChild(child) self.scrollChild=child end
 function methods:SetVerticalScroll(value) self.scrollOffset=value end
 function methods:SetSpacing(value) self.spacing=value end
+function methods:SetToplevel(value) self.topLevel=value end
+function methods:Raise() self.raised=true end
 function methods:StartMoving() assert(self.movable); self.moving=true end
 function methods:StopMovingOrSizing() self.moving=false end
 function methods:SetMovable(value) self.movable=value end

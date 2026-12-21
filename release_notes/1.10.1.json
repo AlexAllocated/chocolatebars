@@ -1,0 +1,310 @@
+{
+  "enUS": {
+    "version": "1.10.1",
+    "welcome": "Choose which keys show labels on each device. The glow now slides between bars without pulsing.",
+    "sections": [
+      {
+        "title": "Key labels and lighting",
+        "items": [
+          "In **Devices**, set **Mapped keys** and **Empty keys** separately. By default, Tartarus key numbers disappear when you assign an action. Keyboards and mice keep their labels. Empty keys show labels by default on every device.",
+          "The glow stays steady as you switch layers. Under **Layer activity**, **Glow intensity** starts at 50% for new setups. Your saved brightness stays the same."
+        ]
+      },
+      {
+        "title": "Artwork and snapped bars",
+        "items": [
+          "**Keycaps only** keeps each flavor's shapes and colors, including wide and angled Tartarus keys. Pressing the V2 Pro stick in a direction now depresses the entire wedge.",
+          "Snapped bars share one title strip with evenly spaced controls. Shading continues across the bottom edge, and torn wrappers cover the glow at both ends.",
+          "Peanut Butter Cups now comes in deep orange with copper foil. Espresso Truffle comes in coffee-brown paper. The outline and glow now follow the flat cup tray and the thinner S'mores cracker."
+        ]
+      },
+      {
+        "title": "Settings and shortcuts",
+        "items": [
+          "Dragging the top edge keeps Settings on screen. If the window gets lost, click the cog to bring it back.",
+          "Outside combat, click a mapped QuestTogether shortcut to open the Party Quest Log or use any of the other six commands."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.10.1",
+    "welcome": "Du kannst jetzt für jedes Gerät festlegen, welche Tasten beschriftet sind. Beim Ebenenwechsel gleitet das Leuchten mit, ohne zu pulsieren.",
+    "sections": [
+      {
+        "title": "Beschriftung und Beleuchtung",
+        "items": [
+          "Unter **Geräte** kannst du **Belegte Tasten** und **Freie Tasten** getrennt einstellen. Auf dem Tartarus verschwindet die Nummer standardmäßig, sobald du eine Taste belegst. Auf Tastatur und Maus bleibt die Beschriftung sichtbar. Freie Tasten sind auf allen Geräten beschriftet.",
+          "Das Leuchten bleibt gleichmäßig. Unter **Ebenenanzeige** ist die **Leuchtstärke** bei einer neuen Einrichtung auf 50 % eingestellt. Deine bisherige Einstellung bleibt erhalten."
+        ]
+      },
+      {
+        "title": "Schokolade und verbundene Leisten",
+        "items": [
+          "Mit **Nur Tastenkappen** behält jede Sorte ihre Farben und Formen, auch bei breiten und abgeschrägten Tartarus-Tasten. Bewegst du den Stick des V2 Pro, senkt sich das ganze Segment ab.",
+          "Verbundene Leisten teilen sich eine Titelleiste mit gleichmäßigen Abständen zwischen den Schaltflächen. Die Schattierung am unteren Rand geht nahtlos über. An beiden Enden verdeckt das Papier den Lichtschein.",
+          "Die Erdnussbutter-Cups bekommen eine kräftig orangefarbene Hülle mit Kupferfolie, die Espressotrüffel kaffeebraunes Papier. Umrandung und Leuchten folgen dem flachen Karton der Cups und dem dünneren Keks der S’mores."
+        ]
+      },
+      {
+        "title": "Einstellungen und Tastenkürzel",
+        "items": [
+          "Wenn du das Fenster am oberen Rand ziehst, bleibt es auf dem Bildschirm. Über das Zahnrad holst du es bei Bedarf zurück.",
+          "Außerhalb des Kampfes kannst du die sieben belegten QuestTogether-Befehle auch anklicken, etwa um das Gruppenquestlog zu öffnen."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.10.1",
+    "welcome": "Choisissez les touches à étiqueter sur chaque appareil. Le halo suit la couche active sans pulser.",
+    "sections": [
+      {
+        "title": "Touches et éclairage",
+        "items": [
+          "Dans **Appareils**, réglez séparément **Touches assignées** et **Touches libres**. Par défaut, le numéro disparaît dès que vous affectez une action à une touche du Tartarus. Sur le clavier et la souris, le libellé reste visible. Les touches libres gardent leur libellé sur tous les appareils.",
+          "Le halo garde la même luminosité quand vous changez de couche. Dans **Couche active**, le réglage **Intensité du halo** démarre à 50 % pour les nouvelles configurations. Votre réglage actuel est conservé."
+        ]
+      },
+      {
+        "title": "Présentation des barres",
+        "items": [
+          "En mode **Touches seules**, chaque variété garde ses formes et ses couleurs, même sur les touches larges ou biseautées du Tartarus. Quand vous inclinez le stick du V2 Pro, tout le secteur correspondant s’enfonce.",
+          "Les barres assemblées partagent une barre de titre aux boutons régulièrement espacés. L’ombrage du bord inférieur est continu et le papier déchiré recouvre le halo aux deux extrémités.",
+          "Les Coupelles au beurre de cacahuète passent à l’orange vif avec une feuille cuivrée et la Truffe à l’espresso adopte un papier brun café. Le contour et le halo épousent le carton plat des coupelles et le biscuit plus fin des S’mores."
+        ]
+      },
+      {
+        "title": "Réglages et raccourcis",
+        "items": [
+          "La fenêtre des réglages reste à l’écran quand vous la déplacez par le bord supérieur. Si vous la perdez de vue, cliquez sur l’engrenage pour la retrouver.",
+          "Hors combat, cliquez sur un raccourci QuestTogether assigné à une touche pour ouvrir le journal de quêtes du groupe ou exécuter l’une des six autres commandes."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.10.1",
+    "welcome": "Elige qué teclas llevan etiqueta en cada dispositivo. El brillo se desliza de una barra a otra sin parpadear.",
+    "sections": [
+      {
+        "title": "Etiquetas e iluminación",
+        "items": [
+          "En **Dispositivos**, ajusta por separado **Con acción** y **Sin acción**. Por defecto, al asignar una acción en el Tartarus se oculta el número de la tecla. En el teclado y el ratón se mantiene la etiqueta. Las teclas libres muestran su etiqueta en todos los dispositivos.",
+          "El brillo se mantiene constante al cambiar de capa. En **Actividad de las capas**, la **Intensidad del brillo** inicial es del 50 %. Si ya la habías ajustado, se conserva tu valor."
+        ]
+      },
+      {
+        "title": "Aspecto de las barras",
+        "items": [
+          "El modo **Solo teclas** conserva las formas y los colores de cada sabor, incluso en las teclas anchas y biseladas del Tartarus. Al mover la palanca del V2 Pro, se hunde todo el sector correspondiente.",
+          "Las barras unidas comparten una barra de título con los botones a la misma distancia entre sí. El sombreado del borde inferior es continuo y el papel rasgado tapa el brillo en ambos extremos.",
+          "Las Tartaletas de crema de cacahuete estrenan envoltorio naranja intenso y lámina cobriza. La Trufa de espresso lleva papel marrón café. El contorno y el brillo se ajustan al cartón plano de las tartaletas y a la galleta más fina de los S’mores."
+        ]
+      },
+      {
+        "title": "Ajustes y atajos",
+        "items": [
+          "La ventana de ajustes se mantiene en pantalla al arrastrarla por el borde superior. Si la pierdes de vista, pulsa el engranaje para recuperarla.",
+          "Fuera de combate, haz clic en un atajo de QuestTogether que hayas asignado para abrir el registro de misiones del grupo o usar cualquiera de los otros seis comandos."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.10.1",
+    "welcome": "Elige qué teclas muestran su etiqueta en cada dispositivo. El brillo se desplaza entre las barras sin cambiar de intensidad.",
+    "sections": [
+      {
+        "title": "Etiquetas e iluminación",
+        "items": [
+          "En **Dispositivos**, configura **Con acción** y **Sin acción** por separado. De forma predeterminada, el número de la tecla se oculta cuando le asignas una acción en el Tartarus. En el teclado y el mouse la etiqueta sigue visible. Las teclas libres tienen etiqueta en todos los dispositivos.",
+          "El brillo ya no pulsa al cambiar de capa. En **Actividad de las capas**, la **Intensidad del brillo** comienza en 50 % para las configuraciones nuevas. Se respeta el valor que ya tenías."
+        ]
+      },
+      {
+        "title": "Diseño de las barras",
+        "items": [
+          "Con **Solo teclas** se conservan las formas y los colores de cada sabor, incluso en las teclas anchas y de borde inclinado del Tartarus. Al mover la palanca del V2 Pro, se hunde todo el segmento en esa dirección.",
+          "Las barras unidas comparten una barra de título con el mismo espacio entre botones. El sombreado del borde inferior es continuo y la envoltura rasgada cubre el brillo en ambos extremos.",
+          "Las Copitas de crema de cacahuate estrenan una envoltura de color naranja intenso con papel metálico cobrizo. La Trufa de espresso viene en papel color café. El contorno y el brillo se ajustan a la base plana de las copitas y a la galleta más delgada de los S’mores."
+        ]
+      },
+      {
+        "title": "Configuración y atajos",
+        "items": [
+          "La ventana de configuración se queda en pantalla cuando la arrastras desde el borde superior. Si la pierdes de vista, haz clic en el engrane para recuperarla.",
+          "Fuera de combate, haz clic en un atajo asignado de QuestTogether para abrir el registro de misiones del grupo o usar cualquiera de los otros seis comandos."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.10.1",
+    "welcome": "Escolha quais teclas exibem rótulos em cada dispositivo. O brilho acompanha a camada ativa sem pulsar.",
+    "sections": [
+      {
+        "title": "Rótulos e iluminação",
+        "items": [
+          "Em **Dispositivos**, ajuste **Com ação** e **Sem ação** separadamente. Por padrão, o número da tecla some quando você atribui uma ação no Tartarus. No teclado e no mouse, o rótulo continua visível. As teclas livres exibem rótulos em todos os dispositivos.",
+          "O brilho permanece constante na troca de camada. Em **Atividade das camadas**, a **Intensidade do brilho** começa em 50% nas novas configurações. O valor que você salvou continua valendo."
+        ]
+      },
+      {
+        "title": "Visual das barras",
+        "items": [
+          "O modo **Somente teclas** mantém as formas e cores de cada sabor, inclusive nas teclas largas e chanfradas do Tartarus. Ao mover o analógico do V2 Pro, todo o segmento naquela direção afunda.",
+          "As barras encaixadas compartilham uma barra de título com espaçamento uniforme entre os botões. O sombreado da borda inferior é contínuo e o papel rasgado cobre o brilho nas duas pontas.",
+          "Os Copinhos de pasta de amendoim ganharam uma embalagem laranja intensa com papel metálico acobreado. A Trufa de espresso vem em papel marrom-café. O contorno e o brilho acompanham a base plana dos copinhos e o biscoito mais fino dos S’mores."
+        ]
+      },
+      {
+        "title": "Configurações e atalhos",
+        "items": [
+          "A janela de configurações fica dentro da tela quando você a arrasta pela borda superior. Se perder a janela de vista, clique na engrenagem para trazê-la de volta.",
+          "Fora de combate, clique em um atalho do QuestTogether que você atribuiu a uma tecla para abrir o Registro de missões do grupo ou usar qualquer um dos outros seis comandos."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.10.1",
+    "welcome": "Выберите, на каких клавишах каждого устройства показывать подписи. Свечение плавно переходит с панели на панель без пульсации.",
+    "sections": [
+      {
+        "title": "Подписи и подсветка",
+        "items": [
+          "В разделе **Устройства** теперь есть отдельные настройки **Назначенные** и **Свободные**. По умолчанию номер клавиши на Tartarus скрывается, как только вы назначаете ей действие. На клавиатуре и мыши подписи остаются. Свободные клавиши подписаны на всех устройствах.",
+          "При смене слоя яркость больше не меняется. В разделе **Активный слой** у параметра **Яркость свечения** новое значение по умолчанию — 50%. Если вы уже настроили яркость, она сохранится."
+        ]
+      },
+      {
+        "title": "Оформление панелей",
+        "items": [
+          "В режиме **Только клавиши** у каждого сорта сохраняются свои цвета и формы, в том числе на широких и скошенных клавишах Tartarus. При отклонении стика V2 Pro теперь утапливается весь сектор.",
+          "У состыкованных панелей общая строка заголовка с равными промежутками между кнопками. На нижней грани исчезли резкие переходы оттенков. По краям обёртка прикрывает свечение.",
+          "У корзиночек с арахисовой пастой теперь насыщенно-оранжевая обёртка с медной фольгой, а у трюфеля с эспрессо — бумага кофейного цвета. Контур и свечение повторяют форму плоской подложки корзиночек и тонкого крекера в сорте «Сморс»."
+        ]
+      },
+      {
+        "title": "Настройки и команды",
+        "items": [
+          "Если перетаскивать окно настроек за верхний край, оно останется в пределах экрана. Чтобы вернуть потерявшееся окно, нажмите на шестерёнку.",
+          "Вне боя можно щёлкнуть по назначенной кнопке QuestTogether, чтобы открыть журнал заданий группы или выполнить любую из шести других команд."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.10.1",
+    "welcome": "Scegli quali tasti etichettare per ogni dispositivo. Il bagliore segue il livello attivo senza pulsare.",
+    "sections": [
+      {
+        "title": "Etichette e illuminazione",
+        "items": [
+          "In **Dispositivi** puoi configurare separatamente **Tasti assegnati** e **Tasti liberi**. Per impostazione predefinita, sul Tartarus il numero scompare quando assegni un’azione al tasto. Su tastiera e mouse l’etichetta rimane visibile. I tasti liberi mantengono l’etichetta su tutti i dispositivi.",
+          "La luminosità resta costante quando cambi livello. In **Attività dei livelli**, l’**Intensità del bagliore** parte dal 50% per le nuove configurazioni. Se hai già salvato un valore, lo manterrai."
+        ]
+      },
+      {
+        "title": "Aspetto delle barre",
+        "items": [
+          "La modalità **Solo copritasti** conserva le forme e i colori di ogni gusto, anche sui tasti larghi e smussati del Tartarus. Quando inclini la levetta del V2 Pro, si abbassa l’intero settore corrispondente.",
+          "Le barre agganciate condividono una barra del titolo con pulsanti equidistanti. L’ombreggiatura del bordo inferiore è continua e la carta strappata copre il bagliore alle due estremità.",
+          "I Cestini al burro d’arachidi hanno un incarto arancione intenso con lamina ramata. Il Tartufo all’espresso è avvolto in carta color caffè. Il contorno e il bagliore seguono il cartoncino piatto dei cestini e il biscotto più sottile degli S’mores."
+        ]
+      },
+      {
+        "title": "Impostazioni e scorciatoie",
+        "items": [
+          "La finestra delle impostazioni resta sullo schermo quando la trascini dal bordo superiore. Se la perdi di vista, fai clic sull’ingranaggio per recuperarla.",
+          "Fuori dal combattimento, fai clic su un tasto assegnato a QuestTogether per aprire il registro missioni del gruppo o usare uno degli altri sei comandi."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.10.1",
+    "welcome": "장치마다 어떤 키에 이름이나 번호를 표시할지 정할 수 있습니다. 광채는 밝기가 일정한 상태로 활성 레이어를 따라 이동합니다.",
+    "sections": [
+      {
+        "title": "키 표시와 광채",
+        "items": [
+          "**장치**에서 **지정된 키**와 **빈 키**의 표시 여부를 따로 설정하세요. 기본 설정에서는 Tartarus 키에 동작을 지정하면 키 번호가 사라집니다. 키보드와 마우스에서는 그대로 표시되며, 빈 키에는 모든 장치에서 이름이나 번호가 표시됩니다.",
+          "레이어를 바꿔도 광채가 더 이상 밝아졌다 어두워지지 않습니다. **활성 레이어**의 **광채 강도** 기본값은 50%입니다. 기존에 저장한 값은 유지됩니다."
+        ]
+      },
+      {
+        "title": "바 디자인과 연결",
+        "items": [
+          "**키캡만** 모드에서도 맛마다 고유한 모양과 색상이 유지됩니다. Tartarus의 넓은 키와 모서리가 비스듬한 키도 마찬가지입니다. V2 Pro 스틱을 기울이면 해당 방향의 부채꼴 조각 전체가 눌립니다.",
+          "바를 연결하면 제목 표시줄이 하나로 이어지고 버튼 간격이 일정해집니다. 아래쪽 테두리의 명암도 자연스럽게 이어지며, 양쪽 끝에서는 광채가 찢어진 포장지 아래로 가려집니다.",
+          "피넛버터 컵에는 진한 주황색 포장지와 구릿빛 은박지를, 에스프레소 트러플에는 커피색 포장지를 입혔습니다. 윤곽선과 광채도 컵의 평평한 종이 받침과 스모어의 얇은 크래커에 맞췄습니다."
+        ]
+      },
+      {
+        "title": "설정 창과 단축키",
+        "items": [
+          "설정 창의 위쪽 가장자리를 잡고 끌어도 창이 화면 밖으로 사라지지 않습니다. 창이 보이지 않으면 톱니바퀴를 클릭해 다시 불러오세요.",
+          "전투 중이 아닐 때는 QuestTogether 단축키를 지정한 버튼을 클릭해 파티 퀘스트 목록을 열거나 다른 여섯 가지 명령을 실행할 수 있습니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.10.1",
+    "welcome": "现在可以为每台设备单独选择哪些按键显示标签。辉光会跟随活动层平滑移动，亮度不再忽明忽暗。",
+    "sections": [
+      {
+        "title": "按键标签与辉光",
+        "items": [
+          "在**设备**中，可以分别设置**已分配按键**和**空闲按键**的标签。默认情况下，给 Tartarus 按键分配动作后，按键编号就会隐藏。键盘和鼠标仍会显示标签。所有设备的空闲按键都默认显示标签。",
+          "切换层时辉光亮度保持不变。**活动层提示**中的**辉光强度**默认设为 50%，已保存的设置会保留。"
+        ]
+      },
+      {
+        "title": "外观与动作条拼接",
+        "items": [
+          "**仅键帽**模式下，各种口味的键帽都保留了原有的形状和颜色，包括 Tartarus 的宽键和斜边键。拨动 V2 Pro 摇杆时，对应方向的整个扇区都会下沉。",
+          "拼接后的动作条共用一条标题栏，按钮间距均匀。底边的明暗过渡更自然，两端撕开的包装纸也能遮住下方的辉光。",
+          "花生酱巧克力杯换上了深橙色包装纸和铜色锡纸，浓缩咖啡松露巧克力则改用咖啡色包装纸。轮廓和辉光现在会贴合巧克力杯的平整纸托和烤棉花糖夹心饼的薄饼干边缘。"
+        ]
+      },
+      {
+        "title": "设置窗口与快捷键",
+        "items": [
+          "拖动设置窗口的上边缘时，窗口会保持在屏幕内。如果找不到窗口，点击齿轮就能将它移回屏幕。",
+          "脱离战斗后，点击已绑定 QuestTogether 快捷键的按钮即可打开队伍任务日志，或执行其他六项命令中的任意一项。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.10.1",
+    "welcome": "現在可以為每個裝置個別選擇要顯示標籤的按鍵。輝光會跟著活動層平順移動，亮度不再忽明忽暗。",
+    "sections": [
+      {
+        "title": "按鍵標籤與輝光",
+        "items": [
+          "在**裝置**中，可以分別設定**已指派的按鍵**和**空白按鍵**的標籤。預設情況下，在 Tartarus 上為按鍵指派動作後就會隱藏編號。鍵盤和滑鼠則會保留標籤。所有裝置的空白按鍵預設都會顯示標籤。",
+          "切換層時，輝光的亮度保持不變。**活動層提示**中的**輝光強度**預設為 50%，已儲存的設定會保留。"
+        ]
+      },
+      {
+        "title": "外觀與快捷列拼接",
+        "items": [
+          "在**僅鍵帽**模式下，每種口味都保留原本的形狀與顏色，包括 Tartarus 的寬鍵和斜邊鍵。撥動 V2 Pro 搖桿時，對應方向的整個扇形區塊都會下沉。",
+          "拼接後的快捷列共用一條標題列，按鈕間距一致。底部邊緣的明暗變化更自然，兩端撕開的包裝紙也會蓋住下方的輝光。",
+          "花生醬巧克力杯換上了深橘色包裝紙與銅色錫箔，濃縮咖啡松露巧克力則改用咖啡色包裝紙。外框和輝光現在會貼合巧克力杯的平坦紙托和烤棉花糖夾心餅的薄餅乾邊緣。"
+        ]
+      },
+      {
+        "title": "設定視窗與快捷鍵",
+        "items": [
+          "拖曳設定視窗的上緣時，視窗會留在螢幕內。如果找不到視窗，點一下齒輪就能把它移回畫面。",
+          "非戰鬥時，點擊已綁定 QuestTogether 快捷鍵的按鈕，就能開啟隊伍任務日誌，或執行其他六項指令之一。"
+        ]
+      }
+    ]
+  }
+}

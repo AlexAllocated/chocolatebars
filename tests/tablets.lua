@@ -113,7 +113,7 @@ for _,id in ipairs(H.layoutOrder) do
                             assert(wash.tex==H.ui.media..p.artwork.."Tablet"..(id=="ansi" and "Ansi" or "Left")..".blp")
                         end
                     end
-                    if previousUV and v.layout.rows then
+                    if previousUV then
                         assert(math.abs(first-previousUV)<.006,id.." lighting discontinuity")
                     end
                     previousUV=last
@@ -165,7 +165,7 @@ for _,id in ipairs({"ansi","left","right"}) do
         local edge=(left.x+left.intact:GetWidth())/first.units
         assert(left.x==0 and math.abs(edge-right.x/second.units-first.layout.dockPitch)<.0001)
         assert(edge>=row.last.x+row.last.w and right.x/second.units<=row.first.x)
-        assert(left.intact.point[5]==left.y and left.mask.texCoord[3]==left.intact.texCoord[3])
+        assert(left.intact.point[5]==left.y and left.face.texCoord[3]==left.intact.texCoord[3] and left.mask.texCoord[3]*.5==left.intact.texCoord[3])
     end
     H.finishWrapperPeels()
 end

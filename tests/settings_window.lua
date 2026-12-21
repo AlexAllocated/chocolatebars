@@ -19,7 +19,7 @@ local function fit()
     assert(math.abs(E.body:GetWidth()*E.body.scale+8-window:GetWidth())<.001)
     assert(math.abs(E.body:GetHeight()*E.body.scale+8-window:GetHeight())<.001)
 end
-assert(window.parent==UIParent and window.movable and window.point[1]=="CENTER")
+assert(window.parent==UIParent and window.topLevel and window.point[1]=="CENTER")
 assert(not E.body and not window:IsVisible() and E.launch.parent==env.panel)
 Settings.OpenToCategory(E.category:GetID())
 assert(E.launch:IsVisible() and not E.body)
@@ -37,10 +37,28 @@ UIParent:SetSize(620,395)
 click(E.launch); fit()
 assert(E.body:IsVisible() and E.globalTab.selected and not env.panel:IsVisible())
 local body=E.body
-local function drag(handle)
+local function startDrag(handle)
     assert(handle.dragButton=="LeftButton")
-    handle.scripts.OnDragStart(handle); assert(window.moving)
-    handle.scripts.OnDragStop(handle); assert(not window.moving)
+    env.downKeys.LeftButton=true
+    env.pointerX,env.pointerY=120,240
+    handle.scripts.OnDragStart(handle)
+    assert(window.scripts.OnUpdate and not window.moving)
+end
+local function bounded()
+    assert(#window.points==1 and window.point[2]==UIParent)
+    assert(math.abs(window.point[4])*2+window:GetWidth()<=UIParent:GetWidth())
+    assert(math.abs(window.point[5])*2+window:GetHeight()<=UIParent:GetHeight())
+end
+local function drag(handle)
+    startDrag(handle)
+    for _,delta in ipairs({-3000,3000}) do
+        env.pointerX,env.pointerY=delta,-delta
+        window.scripts.OnUpdate(window)
+        bounded()
+    end
+    env.downKeys.LeftButton=nil
+    handle.scripts.OnDragStop(handle)
+    assert(not window.scripts.OnUpdate)
 end
 local function atHome()
     assert(E.globalTab.selected and E.globalPages.appearance:IsVisible() and not E.home.arrow:IsShown())
@@ -61,13 +79,48 @@ Settings.OpenToCategory=function() error("An editor shortcut reopened Blizzard S
 UIParent:SetSize(1440,900)
 SlashCmdList.HANDCASTER(""); fit()
 assert(E.body==body and E.globalTab.selected and window:IsVisible())
-assert(escape()==window and not window:IsVisible())
+UIParent:SetScale(.75)
+startDrag(window)
+local x,y=window.point[4],window.point[5]
+env.pointerX,env.pointerY=150,225
+window.scripts.OnUpdate(window)
+assert(window.point[4]==x+40 and window.point[5]==y-20)
+env.downKeys.LeftButton=nil
+window.scripts.OnUpdate(window)
+assert(not window.scripts.OnUpdate)
+-- Exercise Escape while dragging, then scale changes and both launchers.
+startDrag(E.home)
+assert(escape()==window and not window.scripts.OnUpdate)
+env.downKeys.LeftButton=nil
+UIParent:SetScale(1)
+SlashCmdList.HANDCASTER("")
+startDrag(window)
+UIParent:SetSize(650,425)
+window.scripts.OnEvent(window,"DISPLAY_SIZE_CHANGED")
+assert(not window.scripts.OnUpdate)
+env.downKeys.LeftButton=nil
+bounded()
+UIParent:SetSize(1440,900)
+window.scripts.OnEvent(window,"UI_SCALE_CHANGED")
+local function loseWindow()
+    window.raised=nil
+    window:ClearAllPoints()
+    window:SetPoint("CENTER",UIParent,"CENTER",9000,-8000)
+    assert(window:IsVisible())
+end
+loseWindow()
+env.panel:Show(); SettingsPanel:Show()
+click(E.launch); bounded(); assert(window.raised)
+loseWindow()
+H.openEditor("F",2); bounded(); assert(window.raised and E.controlTab.selected)
+loseWindow()
 for v in pairs(H.editMode.handles) do
     if v.root:IsShown() and v.settingsButton:IsVisible() then
         click(v.settingsButton); break
     end
 end
-atHome()
+atHome(); bounded(); assert(window.raised)
+assert(escape()==window and not window:IsVisible())
 H.openEditor("F",2)
 assert(E.controlTab.selected and E.id=="F" and E.layer==2)
 click(E.layerChoice); assert(E.popup:IsVisible())

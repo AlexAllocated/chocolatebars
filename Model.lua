@@ -41,17 +41,7 @@ local function migrateArtwork(account,previousLayout)
 end
 H.inactiveCueOrder={"fade","matte","foil","print","outline","glow"}
 H.minInactiveOpacity=.10
-H.glowPeriod=7.2
 function H.snapshotBarLighting(live)
-    -- Keep the same point on the pulse when the rate changes. Carry the
-    -- offset across a full HUD rebuild as well as an in-place settings edit.
-    local speed=H.db.pulseSpeed
-    local previous=H.live
-    local offset=previous and previous.pulseOffset or 0
-    if previous and previous.pulseSpeed~=speed then
-        offset=(offset+GetTime()*(previous.pulseSpeed-speed))%H.glowPeriod
-    end
-    live.pulseSpeed,live.pulseOffset=speed,offset
     live.glowIntensity=H.db.glowIntensity
     live.outlineStrength=H.db.outlineStrength
 end
@@ -123,8 +113,8 @@ function H.openDB(account, character)
     account.inactive=math.max(H.minInactiveOpacity,bounded(account.inactive,1,.80))
     account.matteIntensity=bounded(account.matteIntensity,1,.67)
     account.outlineStrength=bounded(account.outlineStrength,1,1)
-    account.glowIntensity=bounded(account.glowIntensity,1,1)
-    account.pulseSpeed=bounded(account.pulseSpeed,2,1)
+    account.glowIntensity=bounded(account.glowIntensity,1,.5)
+    account.pulseSpeed=nil -- Retired with the animated glow.
     local cues=tableAt(account,"inactiveCues")
     local predatesGlow = cues.glow == nil and next(cues) ~= nil
     local companionCue = (legacyFade or predatesGlow) and "fade" or "glow"

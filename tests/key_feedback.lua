@@ -28,7 +28,7 @@ local function lit(id,layer)
     assert(b.pressedCap:IsShown()==b.depressed)
     assert(b.face:GetScale()==(b.depressed and .92 or 1))
     local y=b.face.point[5]
-    assert(math.abs(y*b.face:GetScale()+(b.depressed and b.keyTravel or 0))<.00001)
+    assert(math.abs(y*b.face:GetScale()+(b.depressed and b.keyTravel or 0)-(b.sector and b.sector.y*b.units or 0))<.00001)
     assert(b.cap:IsShown()==(not b.depressed and not b.baked))
     return b.depressed
 end
@@ -42,9 +42,9 @@ local flame={kind="spell",id=810}
 assert(not next(env.overrides))
 local f=tile("F",1)
 local anchor,width,height=f.point,f:GetWidth(),f:GetHeight()
-assert(f.pressedCap.tex==H.ui.compactMedia.."ChocolateTypingKeysFullDown.blp")
-local uv,k=f.pressedCap.texCoord,f.key
-assert(uv[1]==k.x/H.live.layout.width and uv[4]==(k.y+k.h)/H.live.layout.height)
+assert(f.pressedCap.tex==H.ui.media.."ChocolatePieces.blp")
+local uv=f.pressedCap.texCoord
+assert(uv[1]>0 and uv[2]<.125 and uv[3]>.5 and uv[4]<.625)
 
 -- The artwork under a pressed key must survive even with the deck baked in.
 -- Change flavor during a hold to catch stale masks on the pooled button.
@@ -52,8 +52,8 @@ env.downKeys.F=true; tick()
 for _,p in ipairs(H.ui.themeOrder) do
     H.selectTheme(p.id)
     assert(lit("F",1) and not f.cap.mask)
-    local mask=assert(f.pressedCap.mask,p.artwork)
-    assert(mask.allPoints==f.pressedCap and mask.tex==H.ui.media..p.artwork.."SlotMaskDown",p.artwork)
+    assert(not f.pressedCap.mask and f.pressedCap.tex==H.ui.media..p.artwork.."Pieces.blp")
+    assert(f.iconShape==H.castFaces[p.artwork] and f.pressedCap.texCoord[3]>.5)
 end
 H.selectTheme("chocolate")
 env.downKeys.F=nil; tick()
@@ -129,8 +129,7 @@ wipe(env.downKeys); tick(); assert(not lit("P",1))
 -- The four added controls depress exactly their own cap on the shared mold.
 for id in (";,./"):gmatch(".") do
     local b=tile(id,1)
-    local uv,k=b.pressedCap.texCoord,b.key
-    assert(uv[1]==k.x/H.live.layout.width and uv[4]==(k.y+k.h)/H.live.layout.height)
+    assert(b.piece==0 and b.pressedCap.allPoints==b and b.pressedCap.texCoord[3]==b.cap.texCoord[3]+.5)
     env.downKeys[id]=true; tick()
     for _,other in ipairs(H.live.layout.keys) do assert(lit(other.id,1)==(id==other.id)) end
     env.downKeys[id]=nil; tick(); assert(not lit(id,1))
@@ -165,10 +164,11 @@ env.downKeys.F6=true; tick(); assert(lit("WU",1))
 -- Rebuilding during a press transfers the visual to the correct artwork and shape.
 H.db.barArtwork="keycaps"; assert(H.apply())
 env.downKeys["1"]=true; env.downKeys.UP=true; tick()
-for id,asset in pairs({K1="KeycapDown",PADN="KeycapDown",WU="SamplerWaferDown.blp"}) do
+for id,cell in pairs({K1=0,PADN=16,WU=0}) do
     local b=tile(id,1)
-    assert(lit(id,1) and b.pressedCap.tex==H.ui.media.."Chocolate"..asset and b.pressedCap.allPoints==b)
-    assert(b.pressedCap.texCoord[1]==0 and b.pressedCap.texCoord[4]==1)
+    assert(lit(id,1) and b.pressedCap.tex==H.ui.media.."ChocolatePieces.blp" and b.piece==cell)
+    assert(b.pressedCap.texCoord[3]==b.cap.texCoord[3]+.5)
+    if b.sector then assert(b.pressedCap:GetWidth()==b.stickSize) else assert(b.pressedCap.allPoints==b) end
 end
 wipe(env.downKeys); tick()
 assert(not lit("K1",1) and not lit("WU",1) and not lit("PADN",1))
@@ -176,8 +176,7 @@ H.db.barArtwork="wrapped"
 for _,layout in ipairs(H.layoutOrder) do
     device(layout)
     local b=tile(H.live.layout.keys[1].id,1)
-    local art={ansi="TypingKeysFull",left="TypingKeysLeft",right="TypingKeysLeft",tartarus="Sampler",tartarusPro="Sampler",tartarusV2Pro="SamplerV2Pro"}
-    assert(b.pressedCap.tex==(H.layouts[layout].thumbBar and H.ui.media or H.ui.compactMedia).."Chocolate"..art[layout].."Down.blp")
+    assert(b.pressedCap.tex==H.ui.media.."ChocolatePieces.blp" and b.pressedCap.allPoints==b)
     assert(not lit(b.key.id,1))
 end
 -- A V2 Pro diagonal is two inputs but depresses one molded wedge. The
@@ -208,7 +207,7 @@ assert(tile("PADNW",1).pressedCap.tex==H.ui.media.."SmoresSamplerV2ProStickDown.
 assert(H.setThumbMode("detached")); tick()
 assert(tile("PADNW",1).depressed and lit("K31",1))
 H.db.barArtwork="keycaps"; assert(H.apply()); tick()
-assert(not tile("PADNW",1).sector and tile("PADNW",1).pressedCap.allPoints==tile("PADNW",1))
+assert(tile("PADNW",1).sector and tile("PADNW",1).piece==23 and tile("PADNW",1).pressedCap.tex==H.ui.media.."SmoresPieces.blp")
 H.db.barArtwork="unwrapped"; assert(H.apply()); tick()
 assert(tile("PADNW",1).depressed and tile("PADNW",1).sector and not tile("PADNW",1).pressedCap.mask)
 H.db.barArtwork="wrapped"
@@ -309,8 +308,9 @@ assert(empty.slotRim:IsShown() and empty.legend:IsShown() and empty.legend:GetTe
 assert(empty.legend.point[1]=="TOPRIGHT" and not empty.cap:IsShown())
 assert(filled.slotRim:IsShown() and filled.legend:GetText()=="S-F" and filled.icon.tex)
 local function checkSlot(b,flavor)
-    local mask=H.ui.media..flavor.."SlotMask"..(b.depressed and "Down" or "")
-    assert(b.slotRim.tex==H.ui.media..flavor.."KeyRims" and b.slotRim:IsShown())
+    local mold=H.pieceMasks[flavor][b.piece]
+    local mask=H.ui.media..mold..(b.depressed and "Down.blp" or ".blp")
+    assert(b.slotRim.tex==H.ui.media..mold.."Rims.blp" and b.slotRim:IsShown())
     assert(b.slotRim.texCoord[1]==.5 and b.slotRim.texCoord[3]==(b.depressed and .5 or 0))
     assert(b.actionMask.tex==mask and b.icon.mask==b.actionMask and b.arrow.mask==b.actionMask)
     assert(b.cd.swipeTexture==mask and b.lockout.swipeTexture==mask)
@@ -340,8 +340,9 @@ device("ansi"); assert(H.openDB(H.db,H.char) and H.apply() and empty.slotRim:IsS
 click(editor.bg); click(editor.menuRows[5])
 assert(not empty.slotRim:IsShown() and filled.actionMask.tex==H.ui.media..H.actionFaces.ChocolateCherry.texture)
 local function checkCap(b,flavor)
-    assert(b.cap.mask.tex==H.ui.media..flavor.."SlotMask" and b.cap.mask.allPoints==b.cap)
-    assert(b.pressedCap.mask.tex==H.ui.media..flavor.."SlotMaskDown" and b.pressedCap.mask.allPoints==b.pressedCap)
+    assert(not b.cap.mask and not b.pressedCap.mask)
+    assert(b.cap.tex==H.ui.media..flavor.."Pieces.blp" and b.cap.tex==b.pressedCap.tex)
+    assert(b.cap.texCoord[3]+.5==b.pressedCap.texCoord[3] and b.iconShape==H.castFaces[flavor])
 end
 checkCap(filled,"ChocolateCherry")
 for _,p in ipairs(H.ui.themeOrder) do
@@ -364,8 +365,8 @@ H.openEditor("K1",1)
 local e=H.editor.keys[1]
 mouse(e,"LeftButton",true); H.refreshEditor(); tick()
 assert(e.depressed and e.pressedCap:IsShown() and e.face:GetScale()==.92)
-assert(e.pressedCap.tex==H.ui.media.."ChocolateSamplerDown.blp")
-assert(not e.cap.mask and e.pressedCap.mask.tex==H.ui.media.."ChocolateSlotMaskDown")
+assert(e.pressedCap.tex==H.ui.media.."ChocolatePieces.blp")
+assert(not e.cap.mask and not e.pressedCap.mask and e.pressedCap.texCoord[3]>.5)
 env.downKeys.LeftButton=false; tick()
 assert(not e.depressed and not e.pressedCap:IsShown() and e.face:GetScale()==1)
 print("Passed physical and mouse press feedback, concurrent holds, inactive layers, off-key releases, combat, arrange targets, artwork, editor selection and device reuse.")

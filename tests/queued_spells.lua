@@ -35,7 +35,7 @@ state(true)
 assert(not f.activeGlow.activeValue and not f.depressed)
 for _,key in ipairs({f,preview}) do
     local border=key.currentSpellBorder
-    assert(border.tex==H.ui.media..H.ui.paletteFor(key).artwork.."KeyRims" and key.rim.tex==border.tex)
+    assert(border.tex==H.ui.media..H.pieceMasks[H.ui.paletteFor(key).artwork][key.piece].."Rims.blp" and key.rim.tex==border.tex)
     assert(border.allPoints==key and border.texCoord[1]==0 and border.texCoord[2]==.125)
     assert(key.icon:GetWidth()==key.icon:GetHeight() and key.icon:GetWidth()<key:GetWidth())
     H.setKeyDepressed(key,true); assert(border.allPoints==key and border.texCoord[3]==.5 and key.face:GetScale()<1)

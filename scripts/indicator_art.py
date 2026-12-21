@@ -120,7 +120,7 @@ def _row_bend(x, y, step):
 
 
 def bar_glow():
-    """A static foil core and a soft, symmetric pulse on the same contour."""
+    """A static foil core and a soft, symmetric glow on the same contour."""
     from math import hypot
 
     def ramp(distance):

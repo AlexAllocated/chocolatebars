@@ -87,7 +87,7 @@ def ring(name,x,y,z,r,radius,material):
     b.ops.mesh.primitive_torus_add(major_radius=r,minor_radius=radius,major_segments=128,minor_segments=12,location=pt(x,y,z))
     o=b.context.object;o.name=name;o.data.materials.append(material)
     for p in o.data.polygons:p.use_smooth=True
-def cup(x,y,r):
+def cup(x,y,r,isolated=False):
     # Corrugated foil around an actual segmented praline.
     n=320;v=[];f=[]
     sections=[(1,-.01,.007),(1,.095,.016),(.985,.225,.02),(.964,.258,.021),(.934,.241,.021),(.905,.14,.016),(.863,.06,.003)]
@@ -114,8 +114,12 @@ def cup(x,y,r):
         seam=mat('Well',(.009,.003,.002),.46)
     for i in range(8):
         axis=-pi/2+i*pi/4
+        if isolated:
+            # Spread the eight segments across the sheet in compass order.
+            x=1+1.39*i-.871*cos(axis)
+            y=5.76-.871*sin(axis)
         def arc(rr,da):return (x+r*rr*cos(axis+da),y+r*rr*sin(axis+da))
-        down=stick_pose and i%2==int(style=='diagonals')
+        down=stick_pose and (isolated or i%2==int(style=='diagonals'))
         profile=[(0,.181,0),(.008,.218,0),(.024,.291,1),(.046,.333,2),(.065,.346,2),(.079,.348,3)]
         if down:
             # The outer rim stays put. Bevel inward to a recessed face
@@ -246,9 +250,10 @@ if classic and style!="backing":
     sx=offX+4.618;sy=offY+3.618
     pts=[(.15,-.24),(-.19,.027),(-.047,.035),(-.147,.226),(.19,-.046),(.04,-.052)]
     flat('Lightning signature',[(sx+x,sy+y) for x,y in pts][::-1],.313,.331,.005,line)
-if loose:
+pieces=style in ("pieces","pushPieces")
+if loose or pieces:
     for obj in s.objects:obj.hide_render=True
-for t in keys:
+for t in ([] if pieces else keys):
     if loose and t["name"] not in ("2","23","27"):continue
     x,y,w,h=t['x'],t['y'],t['w'],t['h'];label=t['name']
     segment=t['thumb'] and label in ['N','NE','E','SE','S','SW','W','NW','31']
@@ -264,6 +269,8 @@ for t in keys:
         t['wedge']=True
     if cut:t['cut']=cut
     if classic and label in ('Up','Click','Down'):t['wheel']=True
+if pieces:
+    exec(Path(__file__).with_name("pieces.py").read_text())
 # Orthographic projection with the upper face fixed to the input coordinates.
 shear=Matrix(((1,0,-tiltX,capZ*tiltX),(0,1,tiltY,-capZ*tiltY),(0,0,1,0),(0,0,0,1)))
 b.context.view_layer.update()
@@ -284,6 +291,9 @@ lamp("Sunlit right",(W*.69,-.4,-.77),90,(1,.72,.58),3,.81)
 lamp('Warm bounce',(-3.8,-5.6,4.2),168,(1,.61,.43),W*.65,3.2)
 lamp('High strip',(-2.6,3.8,5),115,(1,.96,.9),W,.43)
 lamp('Cool fill',(-W*.62,-1.4,2.6),180,(.85,.95,1),1.15,4)
+if style=="pushPieces":
+    for light in b.data.lights:
+        light.energy*=.61
 if stick_pose:
     for obj in s.objects:
         if obj.type in ('MESH','CURVE') and not obj.name.startswith('Pressed wedge'):

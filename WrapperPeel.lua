@@ -99,8 +99,8 @@ local function prepareBacking(v,p)
                 smoothTexture(face); smoothTexture(mask)
                 part={face=face,mask=mask,side=side}
                 if side==1 then
-                    -- Draw the ordinary, unmasked mold under the paper from its first
-                    -- frame. The cut pieces take its place only when the chocolate snaps.
+                    -- Start with the same backing as the fracture pieces. Keycaps
+                    -- already draw above it, including while the paper rolls off.
                     part.intact=v.deck:CreateTexture(nil,"ARTWORK",nil,-1)
                     smoothTexture(part.intact)
                 end
@@ -109,14 +109,16 @@ local function prepareBacking(v,p)
             part.x,part.y,part.l,part.r=x*u,-y*u,l,r
             local face,mask=part.face,part.mask
             face:SetTexture(path)
+            local a,b,c,d=l,r,topUV,bottomUV
             if keepCaps and not layout.hardware then
-                face:SetTexCoord(cell[1]+l*.5,cell[1]+r*.5,cell[2]+topUV*.5,cell[2]+bottomUV*.5)
-            else face:SetTexCoord(l,r,topUV,bottomUV) end
+                a,b,c,d=cell[1]+l*.5,cell[1]+r*.5,cell[2]+topUV*.5,cell[2]+bottomUV*.5
+            end
+            face:SetTexCoord(a,b,c,d)
             mask:SetTexture(maskPath..(side==1 and "Top" or "Bottom"),"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
             mask:SetTexCoord(l,r,topUV,bottomUV)
             if part.intact then
-                part.intact:SetTexture(moldPath)
-                part.intact:SetTexCoord(l,r,topUV,bottomUV)
+                part.intact:SetTexture(path)
+                part.intact:SetTexCoord(a,b,c,d)
                 part.intact:SetSize(width*u,(bottom-y)*u)
                 part.intact:SetPoint("TOPLEFT",v.deck,"TOPLEFT",part.x,part.y)
                 part.intact:Show()

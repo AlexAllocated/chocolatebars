@@ -123,11 +123,25 @@ local function togglePlates()
     Settings.SetValue("nameplateShowFriendlyPlayers",show)
 end
 
+-- Mirror QuestTogether/Bindings.xml. Resolve the addon at click time so
+-- ChocolateBars remains independent of install and load order.
+local questTogetherActions={
+    QUESTTOGETHER_PARTY_LOG="party_log", QUESTTOGETHER_MENU="menu",
+    QUESTTOGETHER_QUEST_PARTNERS="quest_partners", QUESTTOGETHER_FOLLOW_TARGET="follow_target",
+    QUESTTOGETHER_STOP_FOLLOW="stop_follow", QUESTTOGETHER_CHAT="chat", QUESTTOGETHER_SETTINGS="settings",
+}
+local function questTogetherShortcut(action)
+    QuestTogether:HandleKeybinding(action)
+end
+
 -- Return a handler, whether it must wait for combat to end, and its
 -- optional argument (or the receiver for a frame method).
 local function clickRoute(b,command)
     local installed=b.handCasterActions and b.handCasterActions[H.layers[b.displayLayer].prefix.."1"]
     if installed and installed.kind then return "secure" end
+    if questTogetherActions[command] and type(QuestTogether)=="table" and type(QuestTogether.HandleKeybinding)=="function" then
+        return questTogetherShortcut,true,questTogetherActions[command]
+    end
     if actions[command] then return _G[actions[command]],false,args[command] end
     if chat[command] and ChatFrameUtil then
         return ChatFrameUtil[chat[command]],false,command=="OPENCHATSLASH" and "/" or nil

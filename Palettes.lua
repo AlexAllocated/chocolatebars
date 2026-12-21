@@ -158,8 +158,7 @@ for _, row in ipairs(presets) do
     p.rail = translucent(mix(p.deep, rgb("09090a"), .36), .92)
     p.plate = translucent(rgb("101012"), .90)
     p.highlight = translucent(p.hudAccent, .2)
-    p.moveCap = mix(p.hardware, p.hudSecondary, .65)
-    p.matteHardware,p.matteMoveCap={},{}
+    p.matteHardware={}
     p.selected = mix(p.deep, p.accent, .13)
     p.hover = mix(p.surface, p.accent, .12)
     p.primary = p.accent
@@ -280,7 +279,6 @@ function ui.setMatteIntensity(strength)
     for _,p in ipairs(ui.themeOrder) do
         for i=1,3 do
             p.matteHardware[i]=p.hardware[i]*light
-            p.matteMoveCap[i]=p.moveCap[i]*light
         end
     end
 end

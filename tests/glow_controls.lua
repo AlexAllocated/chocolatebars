@@ -31,24 +31,25 @@ local function tick(v,time)
     env.now=time
     local light=v.barGlow
     assert(light:IsVisible() and v.barOutline:GetAlpha()==H.db.outlineStrength)
-    light.scripts.OnUpdate(light,0)
+    assert(not light.scripts.OnUpdate)
     return light:GetAlpha()
 end
 
 H.openEditor()
 local E=H.editor
 click(E.globalTab); click(E.sectionButtons.cues)
-local function slider(title)
+local function slider(title,expected)
     for _,s in ipairs(env.all) do
         if s.kind=="Slider" and s.helpTitle==title then
-            assert(s:IsVisible() and s:IsEnabled() and s.value==1)
+            assert(s:IsVisible() and s:IsEnabled() and s.value==(expected or 1))
             assert(s:GetParent():GetParent()==E.globalPages.cues)
             return s
         end
     end
     error("Missing slider "..title)
 end
-local intensity,speed=slider("Glow intensity"),slider("Pulse speed")
+local intensity=slider("Glow intensity",.5)
+for _,s in ipairs(env.all) do assert(s.helpTitle~="Pulse speed") end
 local strength=slider("Outline strength")
 -- Inspect both mirrored bottom tiles after live changes, including when
 -- the outline was already on screen and its geometry was cached.
@@ -72,37 +73,27 @@ end
 checkCorners(base,true)
 local toggle=E.inactiveCues.glow
 local panel=toggle:GetParent()
-assert(panel==intensity:GetParent() and panel==speed:GetParent())
+assert(panel==intensity:GetParent())
 assert(strength:GetParent()==E.inactiveCues.outline:GetParent())
-assert(intensity.point[3]==speed.point[3])
-assert(intensity.point[2]+intensity:GetWidth()<speed.point[2])
-assert(speed.point[2]+speed:GetWidth()<=panel:GetWidth()-16)
+near(intensity:GetWidth(),strength:GetWidth())
+near(intensity.point[2]+intensity:GetWidth(),panel:GetWidth()-16)
 assert(-intensity.point[3]-19>=-toggle.point[3]+toggle:GetHeight())
-assert(-speed.point[3]+speed:GetHeight()<=panel:GetHeight())
+assert(-intensity.point[3]+intensity:GetHeight()<=panel:GetHeight())
 
--- Start far enough into the session to catch resets based on absolute time.
+-- Adjust the steady glow in combat, mid-slide, without rebuilding the HUD.
 env.combat=true
-local start=36000+1.8
-near(tick(base,start),.69)
+local start=36000
+near(tick(base,start),.5)
 hold(1)
 shift.foilStop.scripts.OnUpdate(shift.foilStop,.08)
 local x=shift.travelBands[1]
 intensity:SetValue(.6)
-near(shift.barGlow:GetAlpha(),.6*.69)
+near(shift.barGlow:GetAlpha(),.6)
 strength:SetValue(.42)
 near(shift.barOutline:GetAlpha(),.42)
-near(shift.barGlow:GetAlpha(),.6*.69)
-speed:SetValue(2)
-near(shift.barOutline:GetAlpha(),.42)
-near(shift.barGlow:GetAlpha(),.6*.69)
 assert(shift.travelBands[1]==x and not H.pending)
-near(tick(shift,start+.9),.6*.38)
+near(tick(shift,start+.9),.6)
 hold(0)
-near(base.barGlow:GetAlpha(),.6*.38)
-speed:SetValue(.5)
-near(base.barGlow:GetAlpha(),.6*.38)
-near(tick(base,start+4.5),.6*.69)
-speed:SetValue(0)
 near(base.barGlow:GetAlpha(),.6)
 near(tick(base,start+8.4),.6)
 checkCorners(base,true)
@@ -125,16 +116,13 @@ hold(1)
 near(shift.barGlow:GetAlpha(),.45)
 click(toggle)
 checkCorners(shift,false)
-assert(not intensity:IsEnabled() and not speed:IsEnabled() and not shift.barGlow:IsShown())
+assert(not intensity:IsEnabled() and not shift.barGlow:IsShown())
 click(toggle)
 checkCorners(shift,true)
-assert(intensity:IsEnabled() and speed:IsEnabled() and intensity.value==.45 and speed.value==0)
+assert(intensity:IsEnabled() and intensity.value==.45)
 near(shift.barGlow:GetAlpha(),.45)
-speed:SetValue(1)
-near(shift.barGlow:GetAlpha(),.45*.69)
 assert(not H.pending)
 env.combat=false
-speed:SetValue(1.5)
 assert(H.apply())
 near(tick(shift,start+9.6),.45)
 -- Reuse the same two frames after peeling just one neighbor. The glow
@@ -166,12 +154,12 @@ shift.foilStop.scripts.OnUpdate(shift.foilStop,.2)
 H.setArtwork(second,nil,nil)
 assert(H.apply())
 local restored=H.openDB(CopyTable(H.db),CopyTable(H.char))
-assert(restored.glowIntensity==.45 and restored.pulseSpeed==1.5 and restored.outlineStrength==.73)
+assert(restored.glowIntensity==.45 and restored.pulseSpeed==nil and restored.outlineStrength==.73)
 assert(H.openDB({inactive=.05},{}).inactive==.1)
 assert(H.openDB({inactive=0/0},{}).inactive==.8)
 assert(H.openDB({inactive=2},{}).inactive==1)
-for _,test in ipairs({{0,0,0,0},{-1,3,0,2},{2,-5,1,0},{0/0,"invalid",1,1}}) do
-    local db=H.openDB({glowIntensity=test[1],pulseSpeed=test[2],outlineStrength=test[1]}, {})
-    assert(db.glowIntensity==test[3] and db.pulseSpeed==test[4] and db.outlineStrength==test[3])
+for _,test in ipairs({{0,0,0},{-1,0,0},{2,1,1},{0/0,.5,1}}) do
+    local db=H.openDB({glowIntensity=test[1],pulseSpeed=1.75,outlineStrength=test[1]}, {})
+    assert(db.glowIntensity==test[2] and db.pulseSpeed==nil and db.outlineStrength==test[3])
 end
-print("Verified glow sliders, steady light, continuous retiming, combat changes, toggles and saved settings.")
+print("Verified steady glow, default intensity, live combat edits, toggles and saved values.")

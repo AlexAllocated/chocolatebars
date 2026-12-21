@@ -120,7 +120,10 @@ for _,plate in ipairs(H.mouseOrder) do
                 local b=v.tiles[i]
                 local band=H.ui.keyBand(k.id,k.row)
                 assert(b.band==band)
-                assert(b.pressedCap.tex==H.ui.media.."Neapolitan"..(band or "").."KeycapDown")
+                assert(b.pressedCap.tex==H.ui.media.."NeapolitanPieces.blp")
+                local uv=b.pressedCap.texCoord
+                local cell=math.floor(math.min(uv[1],uv[2])*8)+8*math.floor((uv[3]-.5)*8)
+                assert(cell==(band=="Strawberry" and 24 or band=="Vanilla" and 25 or 0))
                 if plate=="mouse12" then
                     assert((band or "Cocoa")==({"Cocoa","Vanilla","Strawberry"})[(i-1)%3+1])
                 end

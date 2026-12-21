@@ -225,8 +225,12 @@ local function checkBacking(v,p,thumb)
                 and palette.artwork~="CookiesCream" and palette.artwork~="Smores" then
                 mold=palette.artwork.."Sampler"
             end
-            assert(intact.tex==(v.layout.family=="tartarus" and H.ui.media or H.ui.compactMedia)..mold..".blp")
-            assert(intact.texCoord[1]==part.l and intact.texCoord[2]==part.r)
+            assert(intact.tex==part.face.tex)
+            for j=1,4 do assert(intact.texCoord[j]==part.face.texCoord[j]) end
+            if v.artworkMode~="keycaps" then
+                assert(intact.tex==(v.layout.family=="tartarus" and H.ui.media or H.ui.compactMedia)..mold..".blp")
+                assert(intact.texCoord[1]==part.l and intact.texCoord[2]==part.r)
+            end
             assert(intact.point[4]==part.x and intact.point[5]==0)
         end
     end
