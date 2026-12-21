@@ -1732,7 +1732,8 @@ local function paperEdge(face,source,maskPath)
     face:SetTexture(source:GetTexture())
     face:SetTexCoord(source:GetTexCoord())
     mask:SetTexture(maskPath,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
-    mask:SetTexCoord(source:GetTexCoord())
+    -- A cropped mask atlas can stamp a neighboring tear halfway down
+    -- the sleeve. Only the printed face needs the source atlas coordinates.
     face:Show()
 end
 
@@ -1778,8 +1779,9 @@ function H.paintBarEnds(art,palette)
         local complete=H.layouts[art.layoutID]
         local x,w=art.layout.atlasOffset,art.layout.width
         local left,right=samplerCuffs(art,art.cutLeft,art.endRight,palette)
-        paperEdge(art.leftPaper,art.cutLeft,media.."SamplerPaperMask.blp")
-        paperEdge(art.rightPaper,art.endRight,media.."SamplerPaperMask.blp")
+        local paper=art.layout.hardware=="SamplerV2Pro" and "SamplerV2ProPaper" or "SamplerPaper"
+        paperEdge(art.leftPaper,art.cutLeft,media..paper.."Left.blp")
+        paperEdge(art.rightPaper,art.endRight,media..paper.."Right.blp")
         local split=art.layout.atlasCut or w/2
         local skip=art.layout.atlasSkip or 0
         region(art.shell,art.deck,left,0,split-left,art.layout.height,art.units)
@@ -1798,8 +1800,8 @@ function H.paintBarEnds(art,palette)
     -- outer edge. Only the free wrapped ends need pieces of the jacket.
     art.cutLeft:Hide();art.rightShell:Hide()
     keyboardCuffs(art,art.shell,art.endRight,palette)
-    paperEdge(art.leftPaper,art.shell,media.."JacketPaperMask.blp")
-    paperEdge(art.rightPaper,art.endRight,media.."JacketPaperMask.blp")
+    paperEdge(art.leftPaper,art.shell,media.."JacketPaperLeft.blp")
+    paperEdge(art.rightPaper,art.endRight,media.."JacketPaperRight.blp")
     local both=art.showArtwork and art.wrappedLeft and art.wrappedRight
     art.topHem:SetShown(both); art.bottomHem:SetShown(both)
 end

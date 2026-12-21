@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 import sys
 import wrapper_headers as headers
-from bar_edges import catalog, load, NAMES, px
+from bar_edges import catalog, load, NAMES, px, wrapper_dye
 from wrapper_stamps import wrapper_inks
 from tartarus_sampler import sampler_geometry, sampler_cocoa, bake_paper
 from cuff_masks import LEFT_INSET, keyboard_rows, keyboard_lip, keypad_lip, paper_cut, write_masks
@@ -29,6 +29,7 @@ def silk(flavor,base):
     c=np.array(base[:3],dtype=float)
     c=c+(c-c.mean())*.18
     if flavor=='Chocolate':c=np.array((187.,25.,42.))
+    c=np.asarray(wrapper_dye(flavor,c),dtype=float)
     # One painted fold instead of three competing stripes across the wall.
     # Reserve a flat edge at either end where the stationary cuffs join it.
     paper=c[None,None,:]*np.interp(y,

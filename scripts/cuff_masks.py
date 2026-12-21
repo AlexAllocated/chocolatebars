@@ -65,31 +65,34 @@ def keypad_lip(width,pro,right,w,h):
     return (w-depth if right else depth),extra
 
 
-def paper_alpha(w,h,lip,right):
+def write_mask(out,name,w,h,lip,right):
     mask,line=paper_cut(w,h,lip,right)
     # Include the foil drawn along the tear, stopping before its cast shadow.
     ImageDraw.Draw(mask).line(line,255,width=round(h*.013),joint="curve")
-    return mask.resize((w//2,256),Image.Resampling.LANCZOS)
+    # Match the half-texel insets of keyboardCuffs and samplerCuffs. Each
+    # mask fills its own texture, even when the artwork uses an atlas cell.
+    if w==512:
+        box=(1,0,w-1,h*255.5/256)
+    else:
+        box=(w*.004,h*.002,w*.996,h*.998)
+    image=Image.new("RGBA",(w//2,256),"white")
+    image.putalpha(mask.resize(image.size,Image.Resampling.LANCZOS,box=box))
+    blp(out/(name+".blp"),image)
 
 
 def write_masks(out):
-    # Keep the jacket UVs so the overlay and the underlying die sample in lockstep.
     _,layouts=catalog()
     _,cuff,insets,_=sampler_geometry()
-    keyboard=Image.new('L',(1024,512))
-    for i,model in enumerate((None,'ansi','left')):
-        lip=keyboard_lip(layouts,model,512,920)
-        keyboard.paste(paper_alpha(512,920,lip,model is not None),(256*i,0))
-    sampler=Image.new('L',(256,512))
-    for pro in (False,True):
-        for right in (False,True):
+    # Full and half keyboards end on the same stagger.
+    right=keyboard_lip(layouts,"ansi",512,920)
+    assert np.allclose(right,keyboard_lip(layouts,"left",512,920))
+    write_mask(out,"JacketPaperLeft",512,920,keyboard_lip(layouts,None,512,920),False)
+    write_mask(out,"JacketPaperRight",512,920,right,True)
+    for pro,stock in ((False,"Sampler"),(True,"SamplerV2Pro")):
+        for right,end in ((False,"Left"),(True,"Right")):
             width=cuff+(insets[1] if right else LEFT_INSET)
             lip,_=keypad_lip(width,pro,right,256,1024)
-            sampler.paste(paper_alpha(256,1024,lip,right),(128*right,256*pro))
-    for name,alpha in (('JacketPaperMask',keyboard),('SamplerPaperMask',sampler)):
-        image=Image.new('RGBA',alpha.size,'white')
-        image.putalpha(alpha)
-        blp(out/(name+'.blp'),image)
+            write_mask(out,stock+"Paper"+end,256,1024,lip,right)
 
 
 if __name__=='__main__':

@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 from statistics import median
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
-from wrapper_stamps import print_field, wrapper_inks
+from wrapper_stamps import label_palettes, print_field, wrapper_inks
 from wrapper_outline import PEPPERMINT_FREQUENCY, keyboard_lip, keyboard_paper_edge
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +42,15 @@ def px(x):
 def load(prefix, name, size):
     with Image.open(MEDIA / (prefix + name + ".tga")) as im:
         return im.convert("RGBA").resize(size, Image.Resampling.LANCZOS)
+
+
+def wrapper_dye(flavor, sample):
+    # The original Espresso render has orange paper. Use the coffee-brown
+    # wrapper swatch for both the new jacket and the legacy keyboard hems.
+    if flavor == "Espresso":
+        _, (paper, _) = label_palettes()[flavor]
+        return paper
+    return sample
 
 
 def rails(body, paper):
@@ -199,6 +208,7 @@ def bake(only=None):
         w,h,_,_ = layouts["left"]
         sleeve = load(flavor,NAMES["left"],(px(w),px(h)))
         paper = sleeve.getpixel((px(.19),px(1.75)))
+        hem = wrapper_dye(flavor, paper)
         # Carry the title strip's ink-contrast adjustment into the adjoining gradient.
         exposure=print_field(paper,inks[flavor])
         header_tone=[c*(exposure-1) for c in paper[:3]]
@@ -218,7 +228,7 @@ def bake(only=None):
             parts = [joined.crop((0,0,split,size[1])),
                      joined.crop((split,0,joined.width,size[1])),
                      right.crop((split,0,right.width,size[1])),
-                     rails(both,paper)]
+                     rails(both,hem)]
             atlas = Image.new("RGBA",(CELL[0]*2,CELL[1]*2))
             for i,part in enumerate(parts):
                 cell = part.resize(CELL,Image.Resampling.LANCZOS)

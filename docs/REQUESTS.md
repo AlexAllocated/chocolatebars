@@ -2,6 +2,13 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Espresso Truffle and torn wrapper lighting · December 20, 2026
+
+- [x] Match the Espresso Truffle wrapper to its coffee-brown title across closed, peeling and open bars, the mouse box and the flavor picker. Keep the WIRED illustration and copper foil.
+- [x] Give each keyboard and Tartarus tear its own full-frame mask so the side paper covers the glow without a rectangular cutoff halfway down the sleeve.
+- [x] Inspect offline Espresso and Peanut Butter renders, verify the repeat build and private package, and check the linked Forever files. All 61 Lua suites, both sets of 164 dispatch scenarios and the artwork checks passed locally.
+- [ ] Confirm the brown peel and the lit edge beside V2 Pro keys 13 and 19 in WoW. These changes are unpublished.
+
 ## ChocolateBars 1.10.0 · December 20, 2026
 
 - [x] Prepare all pending changes since 1.9.7 and the eleven localized changelogs, including setup steps for existing Tartarus V2 Pro users.

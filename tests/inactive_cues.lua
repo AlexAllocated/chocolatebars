@@ -547,10 +547,12 @@ local function checkPerimeter(v)
         if face:IsShown() then
             assert(source:GetParent()==v.deck and face:GetParent()==v.paperPlane)
             assert(face:GetTexture()==source:GetTexture() and face:GetNumMaskTextures()==1)
-            assert(face.mask.allPoints==face and face.mask.tex:match(sampler and "SamplerPaperMask%.blp$" or "JacketPaperMask%.blp$"))
-            local uv={source:GetTexCoord()}
-            for j,value in ipairs(uv) do
-                assert(({face:GetTexCoord()})[j]==value and ({face.mask:GetTexCoord()})[j]==value)
+            local stock=sampler and (v.layout.hardware=="SamplerV2Pro" and "SamplerV2Pro" or "Sampler") or "Jacket"
+            local edge=i==1 and "Left" or "Right"
+            assert(face.mask.allPoints==face and face.mask.tex:match(stock.."Paper"..edge.."%.blp$"))
+            assert(not face.mask.texCoord, "paper mask must cover the entire face without atlas cropping")
+            for j,value in ipairs({source:GetTexCoord()}) do
+                assert(({face:GetTexCoord()})[j]==value)
             end
             near(face.width,source.width); near(face.height,source.height)
             near(face.point[4],source.point[4]); near(face.point[5],source.point[5])

@@ -101,7 +101,7 @@ local presets = {
         colors={"292028","43343b","7a6570","fff4e8","dfced2","ffc4cf","c9eadb"},
         print={"fff9eb","fffcf1","fff7e9"}, description=L("Strawberry on top, two vanilla rows in the middle and cocoa on the bottom. The lettering changes with each band, even on loose keys.")},
     {id="espresso", lightWrapperInk=true, name=L("Espresso Truffle"), artwork="Espresso", foil="e0b088", lettering="punch", plainPrint=true,
-        swatches={"52504b","ba7246"}, cues={"ffe0a1","ffb18a"},
+        swatches={"52504b","794e32"}, cues={"ffe0a1","ffb18a"},
         colors={"211b1c","382b29","6b5145","fff2df","dbc5ae","edb88d","f5d7a8"},
         print={"fff5e3","fff9ee","fff5e7"}, description=L("Bittersweet espresso domes in copper foil. Press a key to expose more of the crema crescent.")},
     {id="peppermintbark", name=L("Peppermint Bark"), artwork="PeppermintBark", foil="e6f5ff", lettering="swing", plainPrint=true,

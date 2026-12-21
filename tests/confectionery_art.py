@@ -174,22 +174,43 @@ def check_bands():
                     assert g < 115 and r > g
 
 
-# The split print and the base share UVs. Each fold covers its outer
-# edge and leaves chocolate visible on the other side of the moving light.
-for name,width,cols,rows in (("JacketPaperMask",256,3,1),("SamplerPaperMask",128,2,2)):
-    inspect(name)
-    with Image.open(media/(name+".blp")) as image:
-        assert image.size == ((1024,512) if width==256 else (256,512))
-        for row in range(rows):
-            for col in range(cols):
-                alpha=image.getchannel("A").crop((col*width,row*256,(col+1)*width,(row+1)*256))
-                if col:
-                    alpha=alpha.transpose(Image.Transpose.ROTATE_180)
-                assert alpha.crop((0,0,2,256)).getextrema()==(255,255)
-                assert alpha.crop((width-2,0,width,256)).getextrema()[1]<64  # Antialiased foil lip.
-                top=sum(alpha.crop((0,22,width,23)).histogram()[128:])
-                foot=sum(alpha.crop((0,230,width,231)).histogram()[128:])
-                assert foot>top+width*.3, (name,row,col)
+# Each standalone mask has a single torn edge through its entire height.
+# No second shape may block the glow halfway down either side of a bar.
+for stock,width in (("Jacket",256),("Sampler",128),("SamplerV2Pro",128)):
+    for side in ("Left","Right"):
+        name=stock+"Paper"+side
+        inspect(name)
+        with Image.open(media/(name+".blp")) as image:
+            assert image.size==(width,256)
+            alpha=image.getchannel("A")
+            if side=="Right":
+                alpha=alpha.transpose(Image.Transpose.ROTATE_180)
+            assert alpha.crop((0,0,2,256)).getextrema()==(255,255)
+            assert alpha.crop((width-2,0,width,256)).getextrema()[1]<64
+            depths=[]
+            for y in range(256):
+                row=alpha.crop((0,y,width,y+1)).point(lambda a: 255 if a>=128 else 0)
+                depth=row.getbbox()[2]
+                assert row.histogram()[255]==depth,(name,y)
+                depths.append(depth)
+            assert depths[230]>depths[22]+width*.3,name
+            assert max(abs(x-y) for x,y in zip(depths,depths[1:]))<width*.04,name
+
+
+# Compare unprinted patches on the compressed sheets with the original
+# Espresso title. Allow for the front fold, lighting and BC3 quantization.
+for part,points in (
+    ("SamplerThumbHeader",[(.17,.1)]),("SamplerHeaderSeal",[(.17,.1)]),
+    ("Jacket",[(.04,.2),(.04,.7),(.11,.8)]),
+    ("SamplerThumbEnd",[(.04,.2),(.96,.2),(.04,.7),(.96,.7)]),
+    ("SamplerStock",[(.04,.2),(.52,.19)]),("SamplerLid",[(.96,.2)]),
+    ("SamplerEnds",[(.04,.2),(.96,.2)]),("BoxRail",[(.04,.2)]),
+    ("Cuff",[(.04,.2)]),("Box",[(.17,.1)]),
+):
+    with Image.open(media/("Espresso"+part+".blp")) as image:
+        for x,y in points:
+            rgba=image.getpixel((round(x*image.width),round(y*image.height)))
+            assert rgba[3]==255 and max(abs(a-b) for a,b in zip(rgba,(121,78,50)))<=20,(part,rgba)
 
 check_bands()
 for flavor in recipes:
