@@ -2,6 +2,12 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Device key labels · December 20, 2026
+
+- [x] In Devices, let each device show or hide labels independently for mapped and empty keys. Default mapped labels off for all Tartarus models, on for keyboards and mice. Default empty labels on everywhere. Apply each device’s choices to its thumb bar.
+- [x] Check the HUD, preview, layer changes, saved preferences and combat deferral in the Lua harness. Translate both toggles and their help into all ten additional locales.
+- [ ] Confirm in WoW. These changes are unpublished.
+
 ## Peanut Butter Cups paperboard · December 20, 2026
 
 - [x] Extend the outline and glow to the bottom of the paperboard on keyboards and Tartarus devices. Omit the raised wall reflection and use rounded bottom corners on the flat tray.

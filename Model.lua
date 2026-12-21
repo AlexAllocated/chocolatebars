@@ -206,8 +206,10 @@ end
 function H.migrateWidgets(account,layoutID,separate)
     local old=account.views[layoutID] or {}
     if H.layouts[layoutID].thumbBar then old.thumb=old.thumb or {id="thumb",x=.76,y=.24,scale=1,opacity=1} end
+    local group=old.widgets and old or {widgets={},owners={},nextID=1,thumb=old.thumb}
+    if type(group.mappedKeyLabels)~="boolean" then group.mappedKeyLabels=H.layouts[layoutID].family~="tartarus" end
+    if type(group.emptyKeyLabels)~="boolean" then group.emptyKeyLabels=true end
     if old.widgets then return end
-    local group={widgets={},owners={},nextID=1,thumb=old.thumb}
     if separate then
         local shown=old.shown or {true,true}
         for n=1,#H.layers do

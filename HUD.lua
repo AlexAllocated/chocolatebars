@@ -488,8 +488,14 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
     local wideFrame=b.wide and not (outlined or b.looseCaps)
     b.rim:SetShown((selected or lit) and not wideFrame)
     b.wideRim:SetShown((selected or lit) and wideFrame)
+    -- The HUD uses its applied device, while previews use the edited device.
+    -- Classify the visible cell again after a layer switch or a pickup.
+    local labels=b.widget and b.widget.deviceLive or H.db.views[b.cellDevice]
+    b.cornerLegend=action~=nil or move~=nil or binding~=nil
+    local showLabel=labels[b.cornerLegend and "mappedKeyLabels" or "emptyKeyLabels"]
     local direction
-    if move then direction=move.direction elseif not action and not binding and b.displayLayer==1 then direction=b.dir end
+    if move then direction=move.direction
+    elseif not b.cornerLegend and showLabel and b.displayLayer==1 then direction=b.dir end
     local printedMove=H.moves[binding or command]
     local directionGlyph=(printedMove and printedMove.direction~=nil) or (not binding and direction~=nil)
     if b.directionGlyph~=directionGlyph then
@@ -502,9 +508,8 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
         b.arrow:SetTexture(media.."Directions"); H.ui.setDirection(b.arrow,direction,b.bareKeyStyle and "hotkeyInk" or b.band and "lightKeySecondary" or "keySecondary")
     end
     b.arrow:SetShown(direction~=nil or binding~=nil)
-    b.showKeyLegend=outlined or b.wheel or move~=nil or direction==nil
+    b.showKeyLegend=showLabel and (outlined or b.wheel or move~=nil or direction==nil)
     tintCaps(b)
-    b.cornerLegend=action~=nil or move~=nil or binding~=nil
     b.hasKeyContent=b.cornerLegend or direction~=nil or modifier~=nil
     updateKeySurface(b)
     b.legend:ClearAllPoints()
@@ -525,7 +530,7 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
     end
     ui.paint(b.legend,"SetTextColor",b.bareKeyStyle and "hotkeyInk" or legendRole)
     updateKeyFonts(b)
-    b.symbol:SetText(move and not direction and move[3] or not outlined and b.wheel and not b.cornerLegend and b.key.profileInput or "")
+    b.symbol:SetText(move and not direction and move[3] or showLabel and not outlined and b.wheel and not b.cornerLegend and b.key.profileInput or "")
 end
 
 local dropActive

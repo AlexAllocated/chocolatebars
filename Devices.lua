@@ -209,8 +209,10 @@ function H.prepareDevices()
         local inputs=H.effectiveInputs(layout,configured,saved)
         local records=H.resolveRecords(layout,inputs,saved,id)
         local artwork,side=H.presentation(id)
+        local group=db.views[id]
         local view={id=id,layout=layout,inputs=inputs,records=records,barArtwork=artwork,wrapSide=side,footprint=footprint,
-            disabled=db.views[id].disabled, fixed=layout.mouse and not db.views[id].follow,thumbFollow=db.views[id].thumbFollow}
+            disabled=group.disabled, fixed=layout.mouse and not group.follow,thumbFollow=group.thumbFollow,
+            mappedKeyLabels=group.mappedKeyLabels,emptyKeyLabels=group.emptyKeyLabels}
         live.devices[id]=view
         live.order[#live.order+1]=id
         if db.enabled and not view.disabled then

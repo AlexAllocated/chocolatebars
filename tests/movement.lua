@@ -26,7 +26,8 @@ local function arrow(b,command,isShortcut)
     else
         assert(b.displayMove==move and not b.displayBinding)
     end
-    assert(not b.displayAction and b.arrow:IsShown() and b.legend:IsShown())
+    assert(not b.displayAction and b.arrow:IsShown())
+    assert(b.legend:IsShown()==(H.layouts[b.cellDevice].family~="tartarus"))
     assert(b.legend.point[1]=="TOPRIGHT" and not b.legendPlate)
     local col,row=move.direction%4,math.floor(move.direction/4)
     assert(b.arrow.tex==H.ui.media.."Directions")

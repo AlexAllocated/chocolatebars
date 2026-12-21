@@ -166,7 +166,7 @@ local function tree(s,d,g,fixed)
 end
 
 
-local function drawPreview(s,d,g,inputs,records,reason)
+local function drawPreview(s,d,g,inputs,records,reason,topY)
     local count=1
     if d.mouse and g.follow then
         count=0
@@ -180,8 +180,6 @@ local function drawPreview(s,d,g,inputs,records,reason)
     if d.refill then width=width+2*H.samplerCuff end
     -- Give the preview the space left by this device's controls. Keep
     -- actions and replay on the same edge even as the device changes.
-    local thumb=H.editor.page=="thumb"
-    local topY=(thumb or d.mouse) and 292 or d.refill and not H.layouts[H.db.layout].compact and 202 or 249
     local bottomY=d.mouse and 464 or 506
     position(s.stage,s.root,322,topY,552,bottomY-topY)
     local scale=math.min((s.stage:GetWidth()-62)/width,(s.stage:GetHeight()-24)/(d.mouse and (d.extras and 9.5 or 8.1) or head+height+.55))/36
@@ -289,6 +287,18 @@ local function toggle(s,id,y,str,value,fn,help)
     row(s,id,y,str)
     status(s,id,748,y,value,fn,help)
 end
+local function keyLabels(s,g,y)
+    row(s,"labels",y,L("Key labels"))
+    local function choice(field,x,caption,help)
+        local on=g[field]
+        button(s,field,x,y,151,35,caption,function()
+            g[field]=not g[field]
+            s.api.saved(true)
+        end,on and "Chosen" or "Dark",nil,nil,on and "Tick" or nil,help)
+    end
+    choice("mappedKeyLabels",566,L("Mapped keys"),L("Show the key label alongside abilities, movement arrows and shortcuts on this device."))
+    choice("emptyKeyLabels",723,L("Empty keys"),L("Show the key label when the current layer has no action on that key."))
+end
 local function heading(s,compact,name)
     label(s,"title",322,72,compact and 340 or 418,39,name,23,cream,nil,true)
     rule(s,"title",322,120,552)
@@ -328,6 +338,7 @@ local function device(s,d,g,inputs,records,reason)
     local id=H.db.layout
     local thumb=H.editor.page=="thumb"
     heading(s,thumb,thumb and L("Thumb bar") or a.name(id))
+    local previewTop=292
     if thumb then
         if g.thumbFollow then thumbTarget(s,g) end
         stylePair(s)
@@ -358,8 +369,11 @@ local function device(s,d,g,inputs,records,reason)
                 H.db.keyboardLayout=H.useKeyboardLayout(code);H.editor.transfer=nil;a.saved(true)
             end,H.editor.keyboardLayout.helpText)
         end
+        local labelY=d.mouse and 289 or d.refill and not H.layouts[id].compact and 196 or 243
+        keyLabels(s,g,labelY)
+        previewTop=labelY+49
     end
-    drawPreview(s,d,g,inputs,records,reason)
+    drawPreview(s,d,g,inputs,records,reason,previewTop)
     if thumb then
         button(s,"done",322,524,160,35,L("Back"),function() s.go("device") end,"Dark")
     else
