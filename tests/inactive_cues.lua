@@ -369,7 +369,8 @@ local function screenEdges(v,glow)
                 assert((u1>u2)==(v1>v2),"Turn must rotate on the opposite side")
             elseif math.abs(u1-u2)>.01 then
                 local bottom=v1>v2
-                local square=bottom and (glow or H.live.barGlow and H.live.glowIntensity>0)
+                local flat=H.hasChocolateArtwork(v.artworkMode) and not v.layout.mouse and H.ui.paletteFor(v.deck).paperboard
+                local square=bottom and not flat and (glow or H.live.barGlow and H.live.glowIntensity>0)
                 assert(col==(square and 1 or 0),"Wrong corner at the end of a row")
                 ends=ends+1
             end
@@ -382,8 +383,9 @@ local function screenEdges(v,glow)
 end
 local function checkReflection(v,edges)
     local glow=v.barGlow
-    local sculpted=H.hasChocolateArtwork(v.artworkMode) and not v.layout.mouse
-    local foil=H.ui.paletteFor(v.deck).foilColor
+    local palette=H.ui.paletteFor(v.deck)
+    local sculpted=H.hasChocolateArtwork(v.artworkMode) and not v.layout.mouse and not palette.paperboard
+    local foil=palette.foilColor
     for _,t in ipairs(glow.reflections) do
         if t:IsShown() then
             assert(sculpted and t:GetWidth()>0 and t:GetHeight()>0)
@@ -417,7 +419,7 @@ local function checkReflection(v,edges)
     end
     if not v.travelBands then
         local side=glow.reflections[4]
-        local visible=v.layout.rows and not (v.wrappedRight or v.joinRight or H.ui.paletteFor(v.deck).paperboard)
+        local visible=v.layout.rows and not (v.wrappedRight or v.joinRight)
         assert((side and side:IsShown() or false)==not not visible)
     end
 end
@@ -584,8 +586,11 @@ local function checkPerimeter(v)
         assert(upper==(v.wrapped and not v.layout.mouse and (glow and 3 or 2) or 0))
         assert(lower==(v.layout.rows and upper or 0))
         if glow then checkReflection(v,edges) end
-        local cracker=H.hasChocolateArtwork(v.artworkMode) and H.ui.paletteFor(v.deck).artwork=="Smores"
-        local bend=H.moldHeight(v.layout)-.025-.27*.385
+        local palette=H.hasChocolateArtwork(v.artworkMode) and not v.layout.mouse and H.ui.paletteFor(v.deck)
+        local cracker=palette and palette.artwork=="Smores"
+        local tray=palette and palette.paperboard
+        local bend=cracker and H.moldHeight(v.layout)-.025-.27*.385 or tray and H.paperboardBottom(v.layout)
+        if tray then assert(math.abs(bend-H.moldHeight(v.layout))<.025,"Indicator missed bottom of tray") end
         if glow and cracker then
             local wall=frame.reflections[2]
             near(-wall.point[5]/v.units,bend)
@@ -605,7 +610,7 @@ local function checkPerimeter(v)
                     bottom=bottom+.074
                 end
                 if i==#edges-1 and H.hasChocolateArtwork(v.artworkMode) then
-                    bottom=cracker and bend or H.keyboardWallTop
+                    bottom=bend or H.keyboardWallTop
                     -- The camera in bars.py projects a full-height cap down
                     -- by .331 * .385 pitches. Even the inner stroke must clear it.
                     local foot=(last.y+last.h+.331*.385)*v.units
@@ -613,12 +618,12 @@ local function checkPerimeter(v)
                     local inner=1.70
                     local footLine
                     for _,t in ipairs(pool) do
-                        if t:IsShown() and t:GetWidth()>v.units and t.texCoord[1]>.25 then footLine=t end
+                        if t:IsShown() and t:GetWidth()>v.units and t.texCoord[3]>t.texCoord[4] then footLine=t end
                     end
                     near(-footLine.point[5]+.4*v.units,bottom*v.units)
                     assert(bottom*v.units-inner>=foot,"Indicator clipped the bottom row")
                 end
-            elseif cracker then
+            elseif bend then
                 bottom=bend
             end
             if i==1 and v.artworkMode=="unwrapped" then
@@ -651,6 +656,14 @@ local function checkPerimeter(v)
         end
     end
 end
+-- Switching the glow off must leave the stroke at the same physical edge.
+local function checkOutlineHeight(v,glowEdges)
+    H.db.inactiveCues.glow=false; H.refreshInactiveCues()
+    assert(v.barOutline:IsShown() and not v.barGlow:IsShown())
+    local outline=screenEdges(v,false)
+    near(outline[#outline][3],glowEdges[#glowEdges][3])
+    H.db.inactiveCues.glow=true; H.refreshInactiveCues()
+end
 for _,device in ipairs(H.layoutOrder) do
     env.mods=0
     assert(H.openDB({layout=device,barArtwork="wrapped",wrapperAnimations=false,inactiveCues={outline=true,glow=true}},{}))
@@ -673,8 +686,10 @@ for _,device in ipairs(H.layoutOrder) do
     for _,side in ipairs({"left","right","both"}) do
         env.setWrapEnds(H,side); checkPair(false); checkPair(true)
     end
-    H.setFlavor(second,nil,"smores")
-    checkPair(false); checkPair(true)
+    for _,flavor in ipairs({"smores","peanutbuttercups"}) do
+        H.setFlavor(second,nil,flavor)
+        checkPair(false); checkPair(true)
+    end
     H.setFlavor(second,nil,nil)
     H.db.titleBars="hidden"; assert(H.apply()); checkPair(true)
     assert(base.paperHeader and not base.header:IsVisible())
@@ -687,9 +702,11 @@ for _,device in ipairs(H.layoutOrder) do
             H.setFlavor(second,nil,"peanutbuttercups")
             checkPair(true)
             local cups=captureEdges(shift)
+            checkOutlineHeight(shift,cups[true])
             hold(0); checkPerimeter(base)
             local mint=captureEdges(base)
             assert(cups[false][1][2]>mint[false][1][2])
+            assert(cups[false][#cups[false]][3]<mint[false][#mint[false]][3])
             hold(1); advance(shift,.1); expectEdges(shift,mint,cups,.25)
             local mixed=false
             for _,t in ipairs(shift.barGlow.fill) do
@@ -715,12 +732,7 @@ for _,device in ipairs(H.layoutOrder) do
             end
             local cracker=captureEdges(shift)
             assert(cracker[false][1][2]>mint[false][1][2])
-            -- Disabling glow rounds the outline corners without moving the fold.
-            H.db.inactiveCues.glow=false; H.refreshInactiveCues()
-            assert(shift.barOutline:IsShown() and not shift.barGlow:IsShown())
-            local outline=screenEdges(shift,false)
-            near(outline[#outline][3],cracker[true][#cracker[true]][3])
-            H.db.inactiveCues.glow=true; H.refreshInactiveCues()
+            checkOutlineHeight(shift,cracker[true])
             hold(0); advance(base,.1); expectEdges(base,cracker,mint,.25)
             advance(base,.1); hold(1); advance(shift,.2); checkPerimeter(shift)
             H.setFlavor(group.widgets[1],nil,nil)

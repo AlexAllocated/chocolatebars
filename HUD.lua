@@ -1264,6 +1264,9 @@ end
 -- each unit of depth in bars.py onto .385 units of screen height.
 local function moldFoot(layout) return H.moldHeight(layout)-.025 end
 local crackerWall=.27*.385
+local function tabletPalette(v)
+    if not v.layout.mouse and H.hasChocolateArtwork(v.artworkMode) then return ui.paletteFor(v.deck) end
+end
 
 -- Share the playable row contour between the outline, glow and slide.
 local function perimeterBands(v)
@@ -1300,15 +1303,16 @@ local function perimeterBands(v)
     else
         band(0,layout.width,0,layout.height)
     end
-    -- The cracker keeps the same footprint with a much thinner front
-    -- wall. Carry the outline and glow to the bend in the flat surface.
-    if not layout.mouse and H.hasChocolateArtwork(v.artworkMode) and ui.paletteFor(v.deck).artwork=="Smores" then
-        bands[count]=moldFoot(layout)-crackerWall
-    end
-    -- Above the first unwrapped row the mold has a transparent margin.
-    -- Move only the top edge and its corners, leaving the row seams fixed.
-    if v.artworkMode=="unwrapped" and not layout.mouse then
-        bands[3]=H.moldTop(layout,ui.paletteFor(v.deck))
+    -- The paperboard is flat through the printed lip. On the cracker
+    -- both indicators turn down at the start of its shallow front wall.
+    local palette=tabletPalette(v)
+    if palette then
+        if palette.paperboard then
+            bands[count]=H.paperboardBottom(layout)
+        elseif palette.artwork=="Smores" then
+            bands[count]=moldFoot(layout)-crackerWall
+        end
+        if v.artworkMode=="unwrapped" then bands[3]=H.moldTop(layout,palette) end
     end
     for i=#bands,count+1,-1 do bands[i]=nil end
     v.perimeter=bands
@@ -1552,7 +1556,8 @@ local function placeBarOutline(v,force)
     local frame=v.barOutline
     -- Match the glow where it continues down the wall. A steady glow
     -- still lights the wall, while zero intensity leaves the stroke alone.
-    local square=H.live.barGlow and H.live.glowIntensity>0
+    local palette=tabletPalette(v)
+    local square=H.live.barGlow and H.live.glowIntensity>0 and not (palette and palette.paperboard)
     if force or frame.dirty or frame.squareBottom~=square then
         placeContour(v,frame,false,square)
         frame.squareBottom=square
@@ -1573,21 +1578,21 @@ local function placeGlowReflections(v,palette)
         t:SetAlpha(alpha)
     end
     if palette then
-        local row=palette.paperboard and 2 or palette.artwork=="Smores" and 1 or 0
+        local row=palette.artwork=="Smores" and 1 or 0
         local bands=v.travelBands or perimeterBands(v)
         local n=#bands
         local left,right,bottom=bands[n-3],bands[n-2],bands[n]
         local dest=perimeterBands(v)
         local depth=moldFoot(v.layout)-bottom
         local top,base=row*32+.5+(.60-depth)*40,row*32+31.5
-        local light=palette.paperboard and .55 or .94
+        local light=.94
         reflect(left-.5,bottom,1,depth+.175,.5,64,top,base,light)
         reflect(left+.5,bottom,right-left-1,depth+.175,63.5,64.5,top,base,light)
         reflect(right-.5,bottom,1,depth+.175,64,127.5,top,base,light)
 
         -- Right-hand bevels only exist on the open end of a keyboard.
         -- Keep the glints on that physical edge as the focus comes and goes.
-        if v.layout.rows and not palette.paperboard then
+        if v.layout.rows then
             local outer=v
             while outer.rightBar do outer=outer.rightBar end
             local dx=(v.wallAfter or 0)*v.layout.dockPitch
@@ -1604,9 +1609,11 @@ local function placeGlowReflections(v,palette)
 end
 
 local function placeBarGlow(v)
-    local lit=H.hasChocolateArtwork(v.artworkMode)
-    placeContour(v,v.barGlow,lit,true)
-    placeGlowReflections(v,lit and not v.layout.mouse and ui.paletteFor(v.deck))
+    local palette=tabletPalette(v)
+    local flat=palette and palette.paperboard
+    placeContour(v,v.barGlow,H.hasChocolateArtwork(v.artworkMode),not flat)
+    -- Always clear any wall reflections left by the previous flavor.
+    placeGlowReflections(v,not flat and palette)
 end
 
 -- Sample the same continuous phase on the first frame and every visible

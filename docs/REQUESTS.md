@@ -2,6 +2,12 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Peanut Butter Cups paperboard · December 20, 2026
+
+- [x] Extend the outline and glow to the bottom of the paperboard on keyboards and Tartarus devices. Omit the raised wall reflection and use rounded bottom corners on the flat tray.
+- [x] Inspect offline renders with each indicator alone and together. Check wrapped, unwrapped, snapped and separate bars, including slides and switches between molds.
+- [ ] Confirm in WoW. These changes are unpublished.
+
 ## V2 Pro thumbstick and S’mores indicators · December 20, 2026
 
 - [x] Depress the whole joystick wedge in all 25 flavors. A diagonal selects one wedge and the center button works independently. Preserve the original bindings and hit targets.

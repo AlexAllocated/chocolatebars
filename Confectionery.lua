@@ -32,19 +32,26 @@ H.keyboardWallTop=4.32
 -- The cracker and paperboard use shallower molds than the chocolate bars.
 local keyboardTop={default=88,Smores=86,PeanutCups=85}
 local projections={
-    ansi={"Ansi",11.89,5.605,.47,-.75,top=keyboardTop},
-    left={"Left",6.89,5.605,.47,-.75,top=keyboardTop},
-    tartarus={"Tartarus",9.825,5.815,-.03,-.83,top={default=85,Smores=83,PeanutCups=82}},
-    tartarusV2Pro={"TartarusV2Pro",11.805,6.605,-.03,-.79,top={default=75,Smores=73,PeanutCups=73}},
+    ansi={"Ansi",11.89,5.605,.47,-.75,top=keyboardTop,cardBottom=497},
+    left={"Left",6.89,5.605,.47,-.75,top=keyboardTop,cardBottom=497},
+    tartarus={"Tartarus",9.825,5.815,-.03,-.83,top={default=85,Smores=83,PeanutCups=82},cardBottom=500},
+    tartarusV2Pro={"TartarusV2Pro",11.805,6.605,-.03,-.79,top={default=75,Smores=73,PeanutCups=73},cardBottom=501},
 }
 local function projection(d)
     return projections[d.hardware=="SamplerV2Pro" and "tartarusV2Pro" or d.artID]
 end
+-- Sample the texel center using the same vertical projection as the deck.
+local function projectedRow(model,row)
+    return model[5]+(row+.5)*model[3]/512
+end
 function H.moldTop(layout,palette)
     local model=projection(layout)
-    local row=model.top[palette.artwork] or model.top.default
-    -- Sample the texel center using the same vertical projection as the deck.
-    return model[5]+(row+.5)*model[3]/512
+    return projectedRow(model,model.top[palette.artwork] or model.top.default)
+end
+function H.paperboardBottom(layout)
+    -- Last covered row below the printed stripe, including the folded lip.
+    local model=projection(layout)
+    return projectedRow(model,model.cardBottom)
 end
 -- The folded card projects a little past the flat keyboard layout.
 -- The header, torn corner and foil all end at that projected edge.
