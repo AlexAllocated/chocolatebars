@@ -100,13 +100,19 @@ do
         device.thumbBar=layout(L("Thumb bar"),thumb,thumbWidth,fingerWidth)
         device.thumbBar.isThumb=true
         device.refill.thumbBar=device.thumbBar
-        local function stick(cx,cy,radius,extent)
+        local function stick(cx,cy,radius,extent,faceRadius)
             local compass={N=L("N"),NE=L("NE"),E=L("E"),SE=L("SE"),S=L("S"),SW=L("SW"),W=L("W"),NW=L("NW")}
             for i,dir in ipairs({"N","NE","E","SE","S","SW","W","NW"}) do
                 local angle=(i-1)*math.pi/4
                 local pair=#dir==2 and {"PAD"..dir:sub(1,1),"PAD"..dir:sub(2)} or nil
+                local options={pair=pair,profileInput=thumbDirections[dir]}
+                if faceRadius then
+                    -- The wedge centers sit closer to the hub than the square hit targets.
+                    local shift=faceRadius-radius
+                    options.sector={index=i-1,x=shift*math.sin(angle),y=shift*math.cos(angle)}
+                end
                 piece(thumb,"PAD"..dir,compass[dir],cx+radius*math.sin(angle)-extent/2,
-                    cy-radius*math.cos(angle)-extent/2,extent+gap,extent+gap,{pair=pair,profileInput=thumbDirections[dir]})
+                    cy-radius*math.cos(angle)-extent/2,extent+gap,extent+gap,options)
             end
         end
         return device,piece,stick
@@ -212,7 +218,7 @@ do
     place(side,"K30","30",.24,3.46,.94,1,{profileInput="F12"})
     local cx,cy=2.595,2.64
     place(side,"K31","31",cx-.41,cy-.41,.82+gap,.82+gap,{profileInput="L"})
-    thumbstick(cx,cy,1.045,.635)
+    thumbstick(cx,cy,1.045,.635,.871)
 
     -- Decorative end pieces extend outside the control grid. Snaps meet at its fixed pitch.
     H.samplerCuff=.98

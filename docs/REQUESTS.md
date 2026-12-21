@@ -2,6 +2,13 @@
 
 Updated December 20, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## V2 Pro thumbstick and S’mores indicators · December 20, 2026
+
+- [x] Depress the whole joystick wedge in all 25 flavors. A diagonal selects one wedge and the center button works independently. Preserve the original bindings and hit targets.
+- [x] Extend the S’mores outline and glow to the edge of the flat graham cracker on keyboards and keypads. Keep the glow on the thin front wall and the outline at the same height when glow is off.
+- [x] Check all eight wedges per flavor, verify the rebuilt textures in the private package and confirm the Forever addon link. Inspect the joystick and both S’mores indicator modes in offline renders.
+- [ ] Confirm the joystick and cracker edge in WoW. These changes are unpublished.
+
 ## Espresso Truffle and torn wrapper lighting · December 20, 2026
 
 - [x] Match the Espresso Truffle wrapper to its coffee-brown title across closed, peeling and open bars, the mouse box and the flavor picker. Keep the WIRED illustration and copper foil.

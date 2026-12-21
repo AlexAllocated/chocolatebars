@@ -6,6 +6,7 @@ flavor='milk'
 device,style=which.split('-')
 classic=device=='tartarus'
 pro=device=='tartarusV2Pro'
+stick_pose=pro and style in ('cardinals','diagonals')
 pad=classic or pro
 stock=style=='stock'
 crown=style=='wrapped' or stock
@@ -105,16 +106,32 @@ def cup(x,y,r):
     revolve('Chocolate rosette',cx,cy,r,r,[(.927,.01),(.92,.14),(.899,.19),(.847,.205),(.2,.21)],bitter,2)
     ring('Glint',x,y,.19,r*.89,.016,edgeLight)
     if style=="backing":return
+    if stick_pose:
+        # Cast alternate directions together. Their raised neighbors and
+        # the center dome still occlude and shade the sunken pieces.
+        color=facet.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value
+        inset=mat('Depressed chocolate',tuple(c*.39 for c in color[:3]),.48,0,.14)
+        seam=mat('Well',(.009,.003,.002),.46)
     for i in range(8):
         axis=-pi/2+i*pi/4
         def arc(rr,da):return (x+r*rr*cos(axis+da),y+r*rr*sin(axis+da))
+        down=stick_pose and i%2==int(style=='diagonals')
+        profile=[(0,.181,0),(.008,.218,0),(.024,.291,1),(.046,.333,2),(.065,.346,2),(.079,.348,3)]
+        if down:
+            # The outer rim stays put. Bevel inward to a recessed face
+            # just above the floor of the chocolate rosette.
+            profile=[(-.003,.184,0),(-.003,.246,0),(.013,.296,1),(.029,.297,2),
+                     (.052,.239,0),(.072,.221,0),(.089,.235,2),(.102,.237,3)]
         steps=[]
-        for d,z,idx in [(0,.181,0),(.008,.218,0),(.024,.291,1),(.046,.333,2),(.065,.346,2),(.079,.348,3)]:
+        for d,z,idx in profile:
             inner=.321+d;outer=.862-d
             d0=.356-d*.83;d1=.374-d*.62
             points=[arc(outer,k*d1/6) for k in range(-6,7)]+[arc(inner,k*d0/5) for k in range(5,-6,-1)]
             steps.append((list(rpath(points,.048)),z,idx))
-        loft('Thumb segment',steps,[sole,wall,lid,facet])
+        if down:
+            loft('Pressed wedge',steps,[seam,wall,lid,inset])
+        else:
+            loft('Thumb segment',steps,[sole,wall,lid,facet])
     revolve('Truffle dome',cx,cy,r,r,[(.337,.11),(.334,.25),(.311,.335),(.268,.383),(.16,.41),(.1,.416)],truffle,2)
     if classic:
         curve=[]
@@ -267,6 +284,15 @@ lamp("Sunlit right",(W*.69,-.4,-.77),90,(1,.72,.58),3,.81)
 lamp('Warm bounce',(-3.8,-5.6,4.2),168,(1,.61,.43),W*.65,3.2)
 lamp('High strip',(-2.6,3.8,5),115,(1,.96,.9),W,.43)
 lamp('Cool fill',(-W*.62,-1.4,2.6),180,(.85,.95,1),1.15,4)
+if stick_pose:
+    for obj in s.objects:
+        if obj.type in ('MESH','CURVE') and not obj.name.startswith('Pressed wedge'):
+            obj.is_holdout=True
+    s.render.use_border=True
+    s.render.border_min_x=(cx-1.5)/W
+    s.render.border_max_x=(cx+1.5)/W
+    s.render.border_min_y=1-(cy+1.5)/H
+    s.render.border_max_y=1-(cy-1.5)/H
 if crown:
     s.camera.location.y+=.30
     if stock:

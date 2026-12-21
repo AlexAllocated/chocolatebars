@@ -1,7 +1,7 @@
 """Bake the same 3D poses used in the study, at production resolution for each recipe."""
 from cast import here,root,blp,recipes,out
 import json, os, subprocess, sys, shutil
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 from pathlib import Path
 
 def tablet_texture(src,dims):
@@ -14,6 +14,36 @@ def tablet_texture(src,dims):
     image.paste(gutter,mask=alpha.point(lambda a: 255 if a<96 else 0))
     image.putalpha(alpha)
     return image
+
+def stick_atlas(flavor,directory):
+    # Two poses leave the neighboring directions raised to cast their
+    # actual shadows. Each cell spans 1.25 pitches around its molded face.
+    plate=Image.new("RGBA",(256,128))
+    directions=("N","NE","E","SE","S","SW","W","NW")
+    for parity,style in enumerate(("cardinals","diagonals")):
+        source=directory/("tartarusV2Pro-"+style)
+        pose=json.loads(source.with_suffix(".json").read_text())
+        keys={k["name"]:k for k in pose["keys"] if k["thumb"]}
+        center=keys["31"]
+        pose_center=(center["x"]+center["w"]/2,center["y"]+center["h"]/2)
+        with Image.open(source.with_suffix(".png")) as image:
+            sx,sy=image.width/pose["w"],image.height/pose["h"]
+            for i in range(parity,8,2):
+                k=keys[directions[i]]
+                x,y=k["x"]+k["w"]/2,k["y"]+k["h"]/2
+                box=((x-.625)*sx,(y-.625)*sy,(x+.625)*sx,(y+.625)*sy)
+                cell=image.resize((64,64),Image.Resampling.LANCZOS,box=box)
+                # A corner may just catch the next depressed piece. Split
+                # the empty space halfway between the two radial axes.
+                dx,dy=x-pose_center[0],y-pose_center[1]
+                origin=(32-dx*64/1.25,32-dy*64/1.25)
+                a,b=origin
+                pen=ImageDraw.Draw(cell)
+                for u,v in ((dx-dy,dy+dx),(dx+dy,dy-dx)):
+                    pen.polygon([origin,(a+u*128,b+v*128),(a-dx*256,b-dy*256)],fill=(0,0,0,0))
+                plate.paste(cell,(i%4*64,i//4*64))
+    blp(out/(flavor+"SamplerV2ProStickDown.blp"),tablet_texture(plate,plate.size))
+
 
 def loose_caps(flavor,directory,pose):
     # Use isolated casts for Keycaps only, mouse presses and optional
@@ -119,6 +149,7 @@ for flavor in sys.argv[1:] or recipes:
             subprocess.run([baker,'-b','-t','12','--factory-startup','--python-exit-code','1','-P',str(here/'morsels.py'),'--','ansi-bare','milk','512','18'],cwd=stage,check=True,env={**os.environ,'TABLET_RECIPE':flavor},stdout=log,stderr=log)
     molds=('ansi','left','tartarus','tartarusV2Pro')
     poses=['ansi-wrapped','tartarus-wrapped','tartarusV2Pro-wrapped','tartarus-stock','tartarusV2Pro-stock']
+    poses.extend(("tartarusV2Pro-cardinals","tartarusV2Pro-diagonals"))
     match_backing=flavor in ("Smores","CookiesCream","MintChocolate","PeanutCups")
     if match_backing:
         poses.extend(device+"-"+style for device in molds for style in ("intact","backing"))
@@ -137,6 +168,7 @@ for flavor in sys.argv[1:] or recipes:
         src=Image.open(image).convert('RGBA')
         dims=(512 if shape=='left' else 1024,512)
         blp(out/(flavor+'Tablet'+shape[0].upper()+shape[1:]+'.blp'),tablet_texture(src,dims))
+    stick_atlas(flavor,directory)
     if match_backing:fracture_plates(flavor,directory)
     print(flavor,flush=True)
 

@@ -174,6 +174,7 @@ end
 -- Their filling spreads along the diagonal instead of across the face.
 local function actionFace(b,flavor)
     if flavor=="Smores" and b.key.cut then return H.castFaces.Chocolate end
+    if b.sector then return H.castFaces.Chocolate end
     if b.depressed then return H.actionFaces[flavor.."Down"] or H.actionFaces[flavor] end
     if not b.baked or b.looseCaps then return H.actionFaces[flavor] end
     -- The angled keypad keys have a broad, straight-sided stamp. The
@@ -198,7 +199,7 @@ local function fitActionFace(b)
     -- The pressed atlas includes the deck and shadows around every key.
     -- Leave the baked tablet (especially the paper cup tray) visible there.
     local looseFlavor=b.looseCaps and mold or nil
-    local pressedFlavor=not outlined and mold or nil
+    local pressedFlavor=not outlined and not b.sector and mold or nil
     if looseFlavor~=b.capMaskFlavor or pressedFlavor~=b.pressedMaskFlavor then
         local path=media..mold.."SlotMask"
         b.capMask=clipCap(b.cap,b.capMask,looseFlavor and path..ext)
@@ -299,7 +300,11 @@ function H.setKeyDepressed(tile,down)
     -- cooldown digits, arrows, counts and labels stay registered to the icon.
     local scale=down and .92 or 1
     tile.face:SetScale(scale)
-    tile.face:SetPoint("CENTER",tile,"CENTER",0,down and -tile.keyTravel/scale or 0)
+    local x,y=0,down and -tile.keyTravel or 0
+    if tile.sector then
+        x,y=tile.sector.x*tile.units,y+tile.sector.y*tile.units
+    end
+    tile.face:SetPoint("CENTER",tile,"CENTER",x/scale,y/scale)
     if GameTooltip:IsShown() then
         local owner=GameTooltip:GetOwner()
         if owner==tile or (tile.dropTarget and owner==tile.dropTarget) then H.refreshKeyTooltip(true) end
@@ -322,7 +327,17 @@ local function paintTileSurface(b,k,size,mode)
     if b.wheel then b.legendSize=math.max(8,math.min(12,math.floor(size*.26))) end
     local pressed=b.pressedCap
     pressed:ClearAllPoints()
-    if b.baked and not k.mouse then
+    b.sector=b.baked and k.sector
+    if b.sector then
+        -- Each 1.25-pitch cell already has the alpha of the recessed
+        -- chocolate slice. Leave the secure input and hub untouched.
+        local sector=b.sector
+        local u,v=sector.index%4/4,math.floor(sector.index/4)/2
+        pressed:SetPoint("CENTER",b,"CENTER",sector.x*size,sector.y*size)
+        pressed:SetSize(1.25*size,1.25*size)
+        ui.setHardwareTexture(pressed,"SamplerV2ProStickDown","print")
+        pressed:SetTexCoord(u,u+.25,v,v+.5)
+    elseif b.baked and not k.mouse then
         local layout=H.layouts[b.widget and b.widget.layoutID or H.db.layout]
         local atlasX=k.atlasX or k.x
         local pad=0
@@ -352,7 +367,7 @@ end
 
 function H.placeTile(b,deck,k,size,fixedLayer,artwork)
     if b.key~=k or b.fixedLayer~=fixedLayer then H.resetKeyPress(b) end
-    b.key,b.fixedLayer=k,fixedLayer
+    b.key,b.fixedLayer,b.units=k,fixedLayer,size
     b.slotWidth,b.slotHeight=k.w*size,k.h*size
     b:ClearAllPoints()
     b:SetPoint("TOPLEFT",deck,"TOPLEFT",k.x*size,-k.y*size)
@@ -1245,6 +1260,11 @@ local function samplerCuffs(art,left,right,palette)
     return art.wrappedLeft and insetLeft or 0,art.wrappedRight and insetRight or 0
 end
 
+-- The visible foot sits just inside the mold texture. The camera projects
+-- each unit of depth in bars.py onto .385 units of screen height.
+local function moldFoot(layout) return H.moldHeight(layout)-.025 end
+local crackerWall=.27*.385
+
 -- Share the playable row contour between the outline, glow and slide.
 local function perimeterBands(v)
     if v.perimeter and not v.perimeterDirty then return v.perimeter end
@@ -1279,6 +1299,11 @@ local function perimeterBands(v)
         end
     else
         band(0,layout.width,0,layout.height)
+    end
+    -- The cracker keeps the same footprint with a much thinner front
+    -- wall. Carry the outline and glow to the bend in the flat surface.
+    if not layout.mouse and H.hasChocolateArtwork(v.artworkMode) and ui.paletteFor(v.deck).artwork=="Smores" then
+        bands[count]=moldFoot(layout)-crackerWall
     end
     -- Above the first unwrapped row the mold has a transparent margin.
     -- Move only the top edge and its corners, leaving the row seams fixed.
@@ -1553,7 +1578,7 @@ local function placeGlowReflections(v,palette)
         local n=#bands
         local left,right,bottom=bands[n-3],bands[n-2],bands[n]
         local dest=perimeterBands(v)
-        local depth=H.moldHeight(v.layout)-dest[n]-.025
+        local depth=moldFoot(v.layout)-bottom
         local top,base=row*32+.5+(.60-depth)*40,row*32+31.5
         local light=palette.paperboard and .55 or .94
         reflect(left-.5,bottom,1,depth+.175,.5,64,top,base,light)

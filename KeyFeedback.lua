@@ -86,13 +86,33 @@ function H.resetKeyPress(tile)
     showInput(tile,false)
 end
 
+-- A diagonal sends two signals, but the stick can only lean into one
+-- segment. Resolve them once per thumb bar without changing either binding.
+local function stickDirection(inputs)
+    local n,s=not not isDown(inputs.PADN),not not isDown(inputs.PADS)
+    local e,w=not not isDown(inputs.PADE),not not isDown(inputs.PADW)
+    if n==s then return e~=w and (e and "PADE" or "PADW") end
+    if e==w then return n and "PADN" or "PADS" end
+    if n then return e and "PADNE" or "PADNW" end
+    return e and "PADSE" or "PADSW"
+end
+
 local function sampleView(view,typing,now)
+    local inputs=(view.deviceLive or H.live).inputs
+    local direction
     for i=1,#(view.layout or H.live.layout).keys do
         local tile=view.tiles[i]
-        local down=not typing and (now<tile.wheelUntil or isDown(tile.pressInput)) or false
-        if not typing and tile.pressInput==nil and tile.key.pair then
-            local pair=tile.key.pair
-            down=down or (isDown((view.deviceLive or H.live).inputs[pair[1]]) and isDown((view.deviceLive or H.live).inputs[pair[2]]))
+        local down=false
+        if not typing then
+            if tile.sector then
+                if direction==nil then direction=stickDirection(inputs) end
+                down=tile.key.id==direction
+            elseif tile.pressInput==nil and tile.key.pair then
+                local pair=tile.key.pair
+                down=isDown(inputs[pair[1]]) and isDown(inputs[pair[2]])
+            else
+                down=now<tile.wheelUntil or isDown(tile.pressInput)
+            end
         end
         showInput(tile,down)
     end

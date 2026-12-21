@@ -1,5 +1,6 @@
 """Check the sampler BLPs the HUD loads, including each playable piece at HUD scale."""
 from hashlib import sha256
+from math import cos, pi, sin
 from pathlib import Path
 import sys
 from PIL import Image, ImageChops
@@ -120,6 +121,23 @@ for flavor, bare in flavors.items():
 assert len(distinct_lids) == len(flavors)
 print(f"Verified {len(flavors)} flavor covers, wafer bites, snap ends and all {len(keys)} pressed targets.")
 
+def check_stick(path):
+    # Clockwise from north. The recessed face must reach from the center
+    # button to the rim, leaving the button and the adjoining slices clear.
+    alpha = texture(path, (256,128)).getchannel("A")
+    for i in range(8):
+        x, y = i%4*64, i//4*64
+        a = i*pi/4
+        def opacity(r, turn=0):
+            dx = r*sin(a+turn)-.871*sin(a)
+            dy = .871*cos(a)-r*cos(a+turn)
+            return alpha.getpixel((x+int(32+dx*64/1.25), y+int(32+dy*64/1.25)))
+        for r in (.56, .85, 1.16):
+            for turn in (-.23, 0, .23):
+                assert opacity(r, turn) > 220, (path, i, r, turn)
+        assert max(opacity(.36), opacity(1.39), opacity(.85, -.5), opacity(.85, .5)) < 16, (path, i)
+
+
 # V2 Pro uses a full-width backing and separate beveled keys for each cut.
 from tartarus_v2_pro import geometry, mold_styles
 w,h,fingers,_,_,keys,cuts,rows = geometry()
@@ -127,6 +145,7 @@ assert len(keys)==39 and cuts=={"K23":"Shoulder","K27":"Slope"}
 styles=mold_styles()
 for flavor in flavors:
     stem = flavor+"SamplerV2Pro"
+    check_stick(media / (stem+"StickDown.blp"))
     body = texture(media / (stem+".blp"),(1024,512))
     down = texture(media / (stem+"Down.blp"),(1024,512))
     backing = texture(media / (stem+"Backing.blp"),(512,256))

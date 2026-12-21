@@ -180,6 +180,42 @@ for _,layout in ipairs(H.layoutOrder) do
     assert(b.pressedCap.tex==(H.layouts[layout].thumbBar and H.ui.media or H.ui.compactMedia).."Chocolate"..art[layout].."Down.blp")
     assert(not lit(b.key.id,1))
 end
+-- A V2 Pro diagonal is two inputs but depresses one molded wedge. The
+-- center switch can click independently, even while leaning the stick.
+device("tartarusV2Pro")
+local directions={"PADN","PADNE","PADE","PADSE","PADS","PADSW","PADW","PADNW"}
+for i,id in ipairs(directions) do
+    wipe(env.downKeys)
+    for axis in id:sub(4):gmatch(".") do env.downKeys[H.live.inputs["PAD"..axis]]=true end
+    tick()
+    for _,other in ipairs(directions) do
+        local b=tile(other,1)
+        assert(b.depressed==(id==other) and b.pressedCap:IsShown()==b.depressed,other)
+    end
+    local b=tile(id,1)
+    local cap=b.pressedCap
+    assert(not cap.mask and cap.tex==H.ui.media.."ChocolateSamplerV2ProStickDown.blp")
+    assert(cap:GetWidth()==1.25*b.units and cap:GetHeight()==cap:GetWidth())
+    assert(cap.texCoord[1]==(i-1)%4/4 and cap.texCoord[3]==math.floor((i-1)/4)/2)
+    assert(math.abs(b.face.point[4]*b.face:GetScale()-cap.point[4])<.00001)
+    assert(math.abs(b.face.point[5]*b.face:GetScale()+b.keyTravel-cap.point[5])<.00001)
+    assert(not lit("K31",1))
+end
+env.downKeys[H.live.inputs.K31]=true; tick()
+assert(lit("K31",1) and tile("PADNW",1).depressed)
+H.selectTheme("smores"); tick()
+assert(tile("PADNW",1).pressedCap.tex==H.ui.media.."SmoresSamplerV2ProStickDown.blp")
+assert(H.setThumbMode("detached")); tick()
+assert(tile("PADNW",1).depressed and lit("K31",1))
+H.db.barArtwork="keycaps"; assert(H.apply()); tick()
+assert(not tile("PADNW",1).sector and tile("PADNW",1).pressedCap.allPoints==tile("PADNW",1))
+H.db.barArtwork="unwrapped"; assert(H.apply()); tick()
+assert(tile("PADNW",1).depressed and tile("PADNW",1).sector and not tile("PADNW",1).pressedCap.mask)
+H.db.barArtwork="wrapped"
+wipe(env.downKeys); tick()
+assert(not tile("PADNW",1).depressed and not lit("K31",1))
+assert(H.setThumbMode("attached")); H.selectTheme("chocolate")
+
 local function mouse(surface,button,down)
     env.downKeys[button]=down
     local script=down and "OnMouseDown" or "OnMouseUp"
