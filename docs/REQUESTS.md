@@ -2,6 +2,12 @@
 
 Updated December 23, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## ChocolateBars 1.11.0 · December 23, 2026
+
+- [x] Published [ChocolateBars 1.11.0](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.11.0) for Retail and Forever. The GitHub asset digest and the full public [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10546031) match the independently tested 2,108-file ZIP. Verified the text and links in all 11 Discord announcements.
+- [x] Ran 65 Lua suites, 164 secure dispatch cases per client and 1,287 artwork path checks against the extracted ZIP. Checked 914 poses across all 25 flavors and compared all 40 crunch files with the approved build.
+- [x] Simulated upgrades from 1.10.1 with snapped V2 Pro bars, keyboard remaps, saved actions, volume and glow settings. Verified both installed addon links. Live gameplay checks remain separate.
+
 ## Chocolate bites and crunch volume · December 23, 2026
 
 - [x] Take a bite out of the exposed lower right corner of standalone and rightmost Tartarus V2 Pro finger bars, full keyboards with Extra keys and right-hand keyboards with Extra keys. Leave room for the last key, keep the glow out of the cut and stop the foil spiral short of the bite.
@@ -11,7 +17,7 @@ Updated December 23, 2026. Checked items describe work present in the developmen
 - [x] Verify the timing, snapped and standalone poses, interruption, independent mute and shared playback offline. Render the three outside corners and a V2 Pro replay with synchronized audio.
 - [x] Run all 65 Lua suites, syntax checks, both client template tests and artwork checks. Verify the private ZIP across 25 flavors, including all 20 volume levels for both crunch sounds. The bite changes add 492,359 bytes to the download and 333,420 bytes unpacked over the Tartarus edge build.
 - [ ] Confirm the bite, foil clearance, crunch timing, S’mores sound and volume controls in WoW.
-- [ ] Publish in an addon release.
+- [x] Published the bite animation and sound controls in 1.11.0.
 
 ## Tartarus edges and Arrange feedback · December 23, 2026
 
@@ -20,7 +26,7 @@ Updated December 23, 2026. Checked items describe work present in the developmen
 - [x] Check 500 finger bar combinations across 25 flavors, three Tartarus models, wheel options and four wrap styles offline. Compare the rendered ends with the previous build. Run all 64 Lua suites, both clients’ template checks, syntax and artwork checks.
 - [x] Verify the private ZIP against the build with optional keyboard keys. Reuse existing artwork space for both molds. The download grew by 189,069 bytes and the unpacked files by 2,448 bytes. The file count stayed at 2,064 and unpacked artwork size stayed the same.
 - [ ] Verify the new edges and Arrange feedback in WoW.
-- [ ] Publish the changes in an addon release.
+- [x] Published the Tartarus edge and Arrange changes in 1.11.0.
 
 ## Optional keyboard keys · [Issue #1](https://github.com/AlexAllocated/chocolatebars/issues/1)
 
@@ -31,7 +37,7 @@ Updated December 23, 2026. Checked items describe work present in the developmen
 - [x] Preserve explicit keyboard remaps when their keys are hidden. All 50 combinations of keyboard, preset and extra key rejected a duplicate input offline. Hidden keys released their WoW overrides and the Naga mapping test passed.
 - [x] Include the fix and previews in [PR #2](https://github.com/AlexAllocated/chocolatebars/pull/2). Track the Naga setup reply in [the issue discussion](https://github.com/AlexAllocated/chocolatebars/issues/1).
 - [ ] Verify the wider keyboards in WoW.
-- [ ] Publish the wider keyboards in an addon release.
+- [x] Published both optional keyboard layouts in 1.11.0.
 
 ## ChocolateBars 1.10.1 · December 20, 2026
 
