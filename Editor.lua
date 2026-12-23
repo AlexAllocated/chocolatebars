@@ -900,18 +900,24 @@ local function buildGlobal()
     E.peelToggle=toggleRow(effects,55,L("Animate wrapper peels"),function()
         H.setWrapperAnimations(not H.db.wrapperAnimations); refresh()
     end,L("Hold the printed cover briefly, then peel it open on login or when its flavor or wrapper changes outside combat. Unwrapped sheds the sleeve. In Keycaps only the backing also breaks away. In Outlined slots and Actions only the chocolate caps go with it. All bars return to their usual opacity after the animation. Turn this off to show the keys immediately."))
-    E.soundsToggle=toggleRow(effects,100,L("Play bar sounds"),function()
+    E.biteToggle=toggleRow(effects,97,L("Take a bite"),function()
+        H.finishWrapperPeels()
+        H.db.bites=not H.db.bites
+        if not H.db.bites then H.stopBarSound("crunch") end
+        saved(true)
+    end,L("Take one bite from exposed chocolate after unwrapping. Turn this off to keep the edges intact and silence the crunch."))
+    E.soundsToggle=toggleRow(effects,139,L("Play bar sounds"),function()
         H.setBarSounds(not H.db.soundEffects); refresh()
     end,L("Play bar sounds through WoW's Sound Effects channel. Turning this off keeps your volume settings."))
-    E.tearSlider=slider(effects,161,L("Tear and unbox volume"),0,1,.05,H.tearSliderValue,
+    E.tearSlider=slider(effects,191,L("Tear and unbox volume"),0,1,.05,H.tearSliderValue,
         function(v) H.setBarVolume("tear",v) end,
         L("Release to hear a box open for a mouse or a paper tear for a keyboard or keypad. Zero silences both."),
         {preview=function() H.playBarSound(H.current().mouse and "unbox" or "tear") end})
-    E.breakSlider=slider(effects,231,L("Break and snap volume"),0,1,.05,function() return H.db.breakVolume end,
+    E.breakSlider=slider(effects,255,L("Break and snap volume"),0,1,.05,function() return H.db.breakVolume end,
         function(v) H.setBarVolume("fracture",v) end,
         L("Set the volume for snapping bars together, breaking them apart, and snapping the spare chocolate off an unwrapped bar. Release the slider to hear the break. Zero silences both sounds. Enable bar sounds to use this control."),
         {preview=function() H.playBarSound("fracture") end})
-    E.crunchSlider=slider(effects,301,L("Crunch volume"),0,1,.05,function() return H.db.crunchVolume end,
+    E.crunchSlider=slider(effects,319,L("Crunch volume"),0,1,.05,function() return H.db.crunchVolume end,
         function(v) H.setBarVolume("crunch",v) end,
         L("Set the volume of the bite after the wrapper comes off. Release to hear it. Zero mutes just the bite."),
         {preview=function() H.playBarSound("crunch",ui.paletteFor(E.previewDeck).artwork) end})
@@ -1759,10 +1765,11 @@ refresh=function(appearanceEdit)
         E.outlineSlider(H.db.inactiveCues.outline)
         E.glowSlider(H.db.inactiveCues.glow)
         ui.toggle(E.peelToggle,H.db.wrapperAnimations,true)
+        ui.toggle(E.biteToggle,H.db.bites,true)
         ui.toggle(E.soundsToggle,H.db.soundEffects,true)
         E.tearSlider(H.db.soundEffects and H.db.wrapperAnimations)
         E.breakSlider(H.db.soundEffects)
-        E.crunchSlider(H.db.soundEffects and H.db.wrapperAnimations)
+        E.crunchSlider(H.db.soundEffects and H.db.wrapperAnimations and H.db.bites)
     end
     ui.refreshHelp()
 end

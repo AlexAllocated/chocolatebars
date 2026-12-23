@@ -2,6 +2,8 @@ local _,H=...
 if H.locale~="zhCN" then return end
 
 H.strings={
+    ["Take one bite from exposed chocolate after unwrapping. Turn this off to keep the edges intact and silence the crunch."]="拆开包装后，在露出的巧克力上咬一口。关闭此选项即可保留完整的边缘，同时关闭咬下时的脆响。",
+    ["Take a bite"]="咬一口",
     ["Extra keys  {1}"]="额外按键  {1}",
     ["Limited support. Occasional visual issues are possible."]="此布局支持有限，偶尔可能出现显示问题。",
     ["Enabled"]="已启用",

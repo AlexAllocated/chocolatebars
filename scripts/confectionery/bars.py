@@ -10,6 +10,8 @@ classic=device=='tartarus'
 pro=device=='tartarusV2Pro'
 stick_pose=pro and style in ('cardinals','diagonals')
 pad=classic or pro
+shoulders=style in ("shoulder","corner")
+flanks=shoulders or style in ("sides","nibbled")
 stock=style=='stock'
 crown=style=='wrapped' or stock
 both=style=='both'
@@ -160,7 +162,38 @@ if recipe=="PeanutCups" and not pad and not flat_pose:
     # on a chocolate slab. Tuck it inside the sealed keyboard's bottom fold.
     apron-=.025
 refill_edge=7.04 if pro else 6.48
+# One five-column casting supplies both sides of every standard keyboard.
+# Only one end is sampled per group. The top right has spare room
+# above P, the bottom left beside Z. Keep the arc outside the live caps.
+def flank(right):
+    x=surfaceW-.065 if right else -.28
+    y=offY-(1.045 if shoulders else .004)
+    foot=surfaceH-bleed+apron
+    if style=="nibbled" and not right:
+        marks=[(0,2.08),(.475,1.91),(.91,1.36),(1.22,.72),(1.42,0)]
+    elif right and style=="corner":
+        # Leave a ledge between the header tear and the first tooth.
+        marks=[(1.16,0),(1.11,.63),(.98,1.38),(.655,2.025),(0,2.565)]
+    elif right and style=="nibbled":
+        marks=[(1.16,0),(1.06,.47),(.85,.93),(.555,1.39),(0,1.765)]
+    else:
+        return [(x,y),(x,foot)]
+    def point(depth,distance):
+        return (x-depth,y+distance) if right else (x+depth,foot-distance)
+    face=[] if right else [(x,y)]
+    dips=(.144,.168,.17,.187) if right else (.187,.17,.169,.145)
+    for (a,start),(z,end),dip in zip(marks[:-1],marks[1:],dips,strict=True):
+        dx,dy=z-a,end-start
+        chord=math.hypot(dx,dy)
+        for j in range(10):
+            t=j/10
+            d=dip*(4*t*(1-t))**.72*(1 if right else -1)
+            face.append(point(a+dx*t+d*dy/chord,start+dy*t-d*dx/chord))
+    face.append(point(*marks[-1]))
+    if right:face.append((x,foot))
+    return face
 def edge(which):
+    if flanks:return flank(which)
     if recipe=="PeanutCups" and not pad:
         # A folded tray spans the widest keys, even beside the short rows.
         # Only internal snap joints are staggered, by the HUD at draw time.
@@ -225,7 +258,7 @@ if recipe=="PeanutCups":
         flat('Carton pinstripe',rect(start,fold-.125,span,.037),.077,.080,.001,stripe)
     cocoa=crease
 else:
-    slab=flat('Scored tablet',poly,-thick,0,min(.033 if bitten else .108,thick*.165),groove)
+    slab=flat('Scored tablet',poly,-thick,0,min(.033 if bitten or flanks else .108,thick*.165),groove)
     if bitten:slab.modifiers['Softened corners'].use_clamp_overlap=False
 if pro and not refill:
     # Embossed corner flourishes around the thumb rosette.
@@ -256,7 +289,34 @@ if pad and not refill:
     dirs=[t for t in keys if t['thumb'] and t['name'] in ['N','E','S','W']]
     cx=sum(k['x']+k['w']/2 for k in dirs)/4;cy=sum(k['y']+k['h']/2 for k in dirs)/4
     cup(cx,cy,1.255 if classic else 1.418)
-if crown and not pad:
+if flanks:
+    # Trim only the raised decorative pieces using the slab contour.
+    # Add playable keys after the cutter has been assigned.
+    cutter=None
+    if style in ("corner","nibbled"):
+        cutter=flat("Corner die",poly,-1,1,.002,groove)
+        cutter.modifiers.clear()
+        cutter.hide_render=True
+    def spare(x,row):
+        before=set(s.objects)
+        cap(x,offY+.15+row,.935,.935,band="Strawberry" if row<0 else None)
+        if cutter:
+            for obj in set(s.objects)-before:
+                if obj.type!="MESH":continue
+                m=obj.modifiers.new("Bitten rim","BOOLEAN")
+                m.operation='INTERSECT'
+                m.object=cutter
+    # Only mold spares that fit whole before the bite. No chopped-off
+    # key faces along the straight walls of an exposed end.
+    if shoulders:
+        for i in range(5):
+            cap(bounds[0][0]+i,offY-.85,.935,.935,band="Strawberry")
+        spare(bounds[0][1]+.065,-1)
+    else:
+        for row in (2,3):
+            spare(bounds[row][0]-1,row)
+    spare(bounds[0][1]+.065,0)
+elif crown and not pad:
     # Every column continues under the paper, including the last one
     # revealed when the tear rises away from the end of the bar.
     for i in range(sum(t["y"]==keys[0]["y"] for t in keys)):
@@ -337,6 +397,14 @@ if stick_pose:
     s.render.border_max_x=(cx+1.5)/W
     s.render.border_min_y=1-(cy+1.5)/H
     s.render.border_max_y=1-(cy-1.5)/H
+if flanks:
+    cam.ortho_scale=W+1.2
+    s.render.resolution_x=round((W+1.2)*int(width))
+    if shoulders:
+        s.camera.location.y+=.30
+        s.render.use_border=True
+        s.render.border_min_y=.37
+        s.render.border_max_y=1.
 if crown:
     s.camera.location.y+=.30
     if stock:

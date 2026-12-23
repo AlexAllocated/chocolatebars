@@ -438,6 +438,9 @@ update(tick,.10,3)
 checkWithdrawal(H,preview); checkWithdrawal(H,base)
 update(tick,.1,6)
 assert(#env.sounds==beforeUnwrapSounds+2 and env.sounds[#env.sounds].path:find("BarBreak",1,true),"HUD and Settings share one tear and one fracture")
+assert(base.peeling.bite and preview.peeling.bite)
+update(tick,.1,4)
+assert(#env.sounds==beforeUnwrapSounds+3 and env.sounds[#env.sounds].path:find("BarCrunch",1,true))
 assert(not preview.peeling and not base.peeling and not preview.rollBody:IsShown() and not base.rollBody:IsShown())
 chooseStyle("artwork","Both ends wrapped")
 assert(preview.peeling.geometry=="LeftWW" and preview.peeling.run==base.peeling.run)
@@ -756,7 +759,7 @@ H.finishWrapperPeels()
 -- Adjacent matching flavors share a printed cover, even when the same flavor
 -- appears again beyond a different bar. Exercise both paper renderers.
 for _,device in ipairs({"left","right","ansi","tartarus"}) do
-    env,H=login({layout=device,theme="peppermintbark",wrapSide="left"})
+    env,H=login({layout=device,theme="peppermintbark",wrapSide="left",bites=false})
     group=H.viewSettings(device)
     for _,layer in ipairs({2,3,5}) do assert(H.toggleWidgetLayer(group,H.addWidget(device),layer)) end
     H.setFlavor(group.widgets[3],nil,"white")
@@ -898,7 +901,7 @@ end
 -- An unwrapped bar starts as a whole package on the same playable keyboard.
 -- The fracture follows the tear, and only the loose mold and paper move.
 for _,device in ipairs({"left","right","ansi"}) do
-    env,H=login({layout=device,wrapped=false,wrapSide="left",breakVolume=.35})
+    env,H=login({layout=device,wrapped=false,wrapSide="left",breakVolume=.35,bites=false})
     base=view(H,H.viewSettings(device).widgets[1])
     local key=base.tiles[1]
     local keyX,keyY=key.point[4],key.point[5]
@@ -948,7 +951,7 @@ for _,device in ipairs({"left","right","ansi"}) do
     assert(not s.headerPaper:IsShown() and #env.sounds==2)
 end
 
-env,H=login({layout="left",wrapped=false})
+env,H=login({layout="left",wrapped=false,bites=false})
 group=H.viewSettings("left")
 second=H.addWidget("left");assert(H.toggleWidgetLayer(group,second,2))
 assert(H.apply())
@@ -964,7 +967,7 @@ checkWithdrawal(H,base); checkWithdrawal(H,shift)
 assert(base.peeling.stock.deck.point[5]==shift.peeling.stock.deck.point[5])
 update(tick,.1,6)
 assert(not base.peeling and not shift.peeling and #env.sounds==2)
-for _,config in ipairs({{soundEffects=false},{tearVolume=0,breakVolume=0}}) do
+for _,config in ipairs({{soundEffects=false},{tearVolume=0,breakVolume=0,crunchVolume=0}}) do
     config.wrapped=false
     env,H=login(config);tick=enter(env)
     base=view(H,H.viewSettings("ansi").widgets[1])
@@ -977,7 +980,7 @@ end
 -- the opposite end can break, including when that end belongs to a thumb.
 for _,device in ipairs(H.layoutOrder) do
     for _,side in ipairs({"left","right"}) do
-        env,H=login({layout=device,wrapped=true,wrapSide=side})
+        env,H=login({layout=device,wrapped=true,wrapSide=side,bites=false})
         group=H.viewSettings(device)
         local second=H.addWidget(device)
         assert(H.toggleWidgetLayer(group,second,2) and H.apply())

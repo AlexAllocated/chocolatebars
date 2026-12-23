@@ -2,6 +2,8 @@ local _,H=...
 if H.locale~="ruRU" then return end
 
 H.strings={
+    ["Take one bite from exposed chocolate after unwrapping. Turn this off to keep the edges intact and silence the crunch."]="После снятия обёртки от открытого края шоколадки откусывается кусочек. Отключите эту настройку, чтобы края остались целыми и хруста не было.",
+    ["Take a bite"]="Откусить кусочек",
     ["Extra keys  {1}"]="Дополнительные клавиши  {1}",
     ["Limited support. Occasional visual issues are possible."]="Поддержка ограничена. Иногда возможны ошибки отображения.",
     ["Enabled"]="Включено",

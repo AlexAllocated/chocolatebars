@@ -73,18 +73,70 @@ local function samplerGutter(pro) return pro and .105 or .075 end
 function H.refillEndColumn(d)
     return d.hardware=="SamplerV2Pro" and 192 or 128
 end
--- Only the wider keyboards and V2 Pro finger mold leave an empty
--- corner. Both a neighboring thumb and a paper sleeve protect this end.
+-- Expanded keyboards and V2 Pro have a spare lower right corner.
+-- Regular keyboards keep a strip of chocolate under one departing cuff.
 H.biteStart=5.35
-function H.hasBite(v,p)
+function H.biteSide(v,p)
+    if not v.showArtwork or p.paperboard or not (v.deviceLive or H.db).bites then return nil end
     local d=v.layout
-    return v.showArtwork and not v.joinRight and not v.wrappedRight and not p.paperboard
-        and (d.extended or (d.isRefill and d.hardware=="SamplerV2Pro"))
+    if not d.rows and not (d.isRefill and d.hardware=="SamplerV2Pro") then return nil end
+    if not v.joinRight and not v.wrappedRight then return "right" end
+    if d.rows and not d.extended and not v.joinLeft and not v.wrappedLeft then
+        -- A bare pair of ends always favors the right, even across snaps.
+        local last=v
+        while last.rightBar do last=last.rightBar end
+        if last.wrappedRight then return "left" end
+    end
+    return nil
+end
+function H.hasBite(v,p)
+    return H.biteSide(v,p)~=nil
+end
+
+-- One outside end per keyboard group. The bottom left cut is the
+-- same with or without the decorative row. The upper right cut moves
+-- up with that row so the chocolate still supports the paper tip.
+local function keyboardEnd(v,p,side,whole)
+    local right=side=="right"
+    local index=0
+    local function band(file,size,cell,w,h,y,bottom,length,skip)
+        index=index+1
+        local x=right and v.layout.wrapWidth-length or 0
+        local t=part(v,"flank"..index,1)
+        t:SetTexture(media..p.artwork..file..".blp")
+        t:SetTexCoord((cell+.5)/size,(cell+w-.5)/size,((skip or 0)+.5)/512,(h-.5)/512)
+        rect(t,v.deck,x,y,length,bottom-y,v.units)
+    end
+    local step=4.74/4
+    if v.wrapped then
+        -- The spare top band of TabletLeft holds the two whole shoulders
+        -- and the bitten right shoulder, split into two higher-detail strips.
+        local cut=right and not whole
+        local count=cut and 2 or 1
+        local cell=cut and 256 or right and 128 or 0
+        local top=-H.wrapperHeaderHeight
+        local height=step-top/count
+        for i=1,count do
+            band("TabletLeft",512,cell,128,64,top,top+height,right and 2.55 or 2.35)
+            cell,top=cell+128,top+height
+        end
+    end
+    if not whole and not (right and v.wrapped) then
+        band("Jacket",1024,right and 896 or 768,128,256,v.wrapped and step or 0,4.74,3.4,v.wrapped and 64)
+    else
+        for i=index+1,4 do
+            band("TabletAnsi",1024,(right and 640 or 256)+(i-1)*96,96,64,(i-1)*step,i*step,3.4)
+        end
+    end
 end
 local function project(v,p)
-    local whole=v.peeling and v.peeling.bite
-    local bite=H.hasBite(v,p) and not whole
     local d,u,root=v.layout,v.units,v.deck
+    local side=H.biteSide(v,p)
+    -- The exposed expanded corner in BreakBacking is permanently cut.
+    -- Use the intact peel pose at rest too when bites are disabled.
+    local whole=v.peeling and v.peeling.bite or
+        (d.extended and not p.paperboard and not v.joinRight and not v.wrappedRight and not side)
+    local bite=side and not whole
     local model=projection(d)
     local name,tw,th,x0,y0=unpack(model)
     local file=media..p.artwork.."Tablet"..name..".blp"
@@ -107,8 +159,9 @@ local function project(v,p)
         rect(t,root,x,y,right-x,bottom-y,u)
     end
     local floor=math.min(H.moldHeight(d)+.025,y0+th)
-    local left=v.joinLeft or v.wrappedLeft
-    local right=v.joinRight or v.wrappedRight
+    local flank=d.rows and not d.extended and side
+    local left=v.joinLeft or v.wrappedLeft or flank=="left"
+    local right=v.joinRight or v.wrappedRight or flank=="right"
     -- All snapped hand keyboards use one continuous section of the wide
     -- mold below the last row. Preserve the cast corners at native scale.
     local function frontWall(seam,edge,across,lead,tail,y)
@@ -125,15 +178,15 @@ local function project(v,p)
         if p.paperboard then
             edge,finish,margin=d.width,H.keyboardMold.width,.25
         end
-        if bite or whole then
+        if d.extended and (bite or whole) then
             -- Both poses include the front wall through the foot.
             b=edge-2.10
         elseif not right then
             b=edge-1
             slice(b,y,edge+margin,floor,finish-1,finish+margin,nil,nil,true)
         end
-        local lo=seam-v.wallBefore
-        local hi=edge+v.wallAfter
+        local lo=seam-(v.wallBefore or 0)
+        local hi=edge+(v.wallAfter or 0)
         if p.artwork=="Smores" or p.artwork=="CookiesCream" then
             -- Repeat the middle without stretching chips or perforations.
             -- Sample through clear cream or between cracker scores.
@@ -224,11 +277,12 @@ local function project(v,p)
             if i==#d.rows and wall then frontWall(seam,across,across,lead,tail,wall) end
         end
     elseif d.rows then
+        if flank then keyboardEnd(v,p,flank,whole) end
         if not left and not right then
             slice(x0,0,x0+tw,floor)
         else
             local bleed=.55/(u*math.max(.1,root:GetEffectiveScale()))
-            local wall=(v.wallBefore or 0)+(v.wallAfter or 0)>0 and H.keyboardWallTop
+            local wall=((v.wallBefore or 0)+(v.wallAfter or 0)>0 or flank) and H.keyboardWallTop
             local endOfBlend
             if not right then
                 -- Keep the full casting from just inside the shortest row to
@@ -248,8 +302,8 @@ local function project(v,p)
                 local seam=row.first.x-.0325
                 local across=seam+d.dockPitch
                 local y=i==1 and (v.wrapped and .58 or 0) or row.first.y-.0325
-                -- Only a snapped group has a separate front wall. A standalone
-                -- bar, including an editor preview, must reach the foil itself.
+                -- The retained chocolate uses the same continuous bottom
+                -- lighting as a snapped group, including on a single bar.
                 local bottom=i==#d.rows and (wall or floor) or row.first.y+.9675
                 local edge=row.last.x+row.last.w+.0325
                 local x,r=seam,across
@@ -261,7 +315,7 @@ local function project(v,p)
                     local over=v.joinRight and x>=across-.001 and bleed or 0
                     slice(x0,y,x+over,bottom)
                 end
-                if v.wrappedRight then
+                if v.wrappedRight or flank=="right" then
                     r=edge
                 elseif not right then
                     r=endOfBlend
@@ -490,11 +544,16 @@ function H.printEdges(v,p,frame)
         end
     else
         local a,b=d.seam,d.seam+d.dockPitch
-        if v.tornLeft then
+        -- A retained end includes its own corner and cast shadows.
+        -- Only repeat the interior behind it, without a second bevel.
+        local side=not frame and not d.extended and H.biteSide(v,p)
+        if side=="left" then
+            a=a+1
+        elseif v.tornLeft then
             shoulder("leftCorner",x0,x0,a+1-x0)
             a=a+1
         end
-        if v.tornRight then
+        if v.tornRight and side~="right" then
             -- Continue the falloff across the crown and first playable row.
             local cols=math.min(4,math.floor(b-a))
             b=b-cols

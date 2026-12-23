@@ -436,6 +436,129 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.11.1"] = {
+["enUS"] = {
+["version"] = "1.11.1",
+["welcome"] = "Someone’s been nibbling on the keyboard. Prefer yours in one piece? You can turn off the bite.",
+["sections"] = {{
+["title"] = "One bite per keyboard",
+["items"] = {"Standard keyboards now get a rounded bite in the upper right corner after unwrapping. If the right end stays wrapped, the bite moves to the lower left. Snapped bars share one bite. Only decorative keys lose a piece, and the unwrapped title stops just before the bite.", "Turn off **Take a bite** under **Global → Animation and sound** to keep every bar intact and silence the crunch. To keep the bite and mute just the sound, set **Crunch volume** to zero."},
+}, {
+["title"] = "Devices",
+["items"] = {"Mouse devices now have a **Change device** button in **Devices**, so you can switch back to a keyboard or keypad without removing the mouse first."},
+}},
+},
+["deDE"] = {
+["version"] = "1.11.1",
+["welcome"] = "Wer hat denn da an der Tastatur geknabbert? Wenn du deine Schokolade lieber am Stück magst, kannst du das Abbeißen jetzt ausschalten.",
+["sections"] = {{
+["title"] = "Ein Bissen pro Tastatur",
+["items"] = {"Bei Standardtastaturen fehlt nach dem Auspacken oben rechts ein Stück. Bleibt die rechte Seite eingepackt, wird unten links abgebissen. Auch bei angedockten Leisten bleibt es bei einem Bissen. Der trifft nur Ziertasten. Die Titelleiste endet kurz vor der Bisskante.", "Schalte unter **Global → Animation und Ton** die Option **Einmal abbeißen** aus, damit alle Tafeln ganz bleiben und das Knacken verstummt. Soll nur der Ton weg, stell **Lautstärke beim Abbeißen** auf null."},
+}, {
+["title"] = "Geräte",
+["items"] = {"Unter **Geräte** gibt es jetzt auch für Mäuse die Schaltfläche **Gerät wechseln**. Damit kannst du direkt wieder zu einer Tastatur oder einem Keypad wechseln."},
+}},
+},
+["frFR"] = {
+["version"] = "1.11.1",
+["welcome"] = "Qui a croqué dans le clavier ? Si vous préférez garder la tablette entière, vous pouvez désormais désactiver cette option.",
+["sections"] = {{
+["title"] = "Une seule bouchée",
+["items"] = {"Sur les claviers standard, il manque désormais un morceau en haut à droite après le déballage. Si le côté droit reste emballé, c’est le coin inférieur gauche qui est croqué. Même assemblées, les barres n’ont qu’une seule trace de dents. Seules les touches décoratives sont entamées. Une fois la tablette déballée, la barre de titre s’arrête juste avant la morsure.", "Dans **Général → Animation et son**, désactivez **Croquer la tablette** pour garder toutes les tablettes intactes et couper le bruit de croquant. Pour garder la trace de dents sans le son, réglez **Volume du croquant** sur zéro."},
+}, {
+["title"] = "Appareils",
+["items"] = {"Dans **Appareils**, le bouton **Changer d’appareil** est désormais disponible pour les souris. Vous pouvez repasser directement à un clavier ou à un pavé de jeu."},
+}},
+},
+["esES"] = {
+["version"] = "1.11.1",
+["welcome"] = "¿Quién le ha dado un mordisco al teclado? Si prefieres la tableta entera, ya puedes desactivar el efecto.",
+["sections"] = {{
+["title"] = "Un solo mordisco",
+["items"] = {"Al desenvolver un teclado estándar, ahora verás un mordisco redondeado en la esquina superior derecha. Si dejas el envoltorio a la derecha, el mordisco queda abajo a la izquierda. Las barras unidas comparten un único mordisco. Solo afecta a las teclas decorativas y la barra de título se queda justo antes de la marca.", "Desactiva **Dar un mordisco** en **Global → Animación y sonido** para que las tabletas queden enteras y no suene el crujido. Si solo quieres silenciarlo, pon **Volumen del mordisco** a cero."},
+}, {
+["title"] = "Dispositivos",
+["items"] = {"En **Dispositivos**, los ratones ya tienen el botón **Cambiar dispositivo**. Puedes volver al teclado o al teclado de juego sin quitar antes el ratón."},
+}},
+},
+["esMX"] = {
+["version"] = "1.11.1",
+["welcome"] = "¿Quién le dio una mordida al teclado? Si prefieres tu chocolate entero, ya puedes desactivar la mordida.",
+["sections"] = {{
+["title"] = "Una sola mordida",
+["items"] = {"Al desenvolver un teclado estándar, ahora queda una mordida redondeada en la esquina superior derecha. Si dejas la envoltura del lado derecho, la mordida queda abajo a la izquierda. Las barras unidas comparten una sola mordida. Solo se recortan las teclas de adorno y la barra de título termina justo antes de la marca.", "Desactiva **Dar una mordida** en **Global → Animación y sonido** para que todas las barras queden enteras y no se escuche el crujido. Si solo quieres quitar el sonido, baja el **Volumen de la mordida** a cero."},
+}, {
+["title"] = "Dispositivos",
+["items"] = {"Ahora los ratones también tienen el botón **Cambiar dispositivo** en **Dispositivos**. Puedes volver a usar un teclado completo o uno de una mano sin eliminar primero el ratón."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.11.1",
+["welcome"] = "Quem deu uma mordida no teclado? Se você prefere o chocolate inteiro, agora dá para desativar a mordida.",
+["sections"] = {{
+["title"] = "Uma mordida só",
+["items"] = {"Nos teclados padrão, a mordida agora deixa uma marca arredondada no canto superior direito ao tirar a embalagem. Se o lado direito continuar embalado, a mordida fica no canto inferior esquerdo. Mesmo com várias barras encaixadas, só aparece uma mordida. Ela só pega nas teclas decorativas e a barra de título termina logo antes da marca.", "Desative **Dar uma mordida** em **Global → Animação e som** para manter todas as barras inteiras e tirar o som da mordida. Para manter a marca sem o som, coloque o **Volume da mordida** em zero."},
+}, {
+["title"] = "Dispositivos",
+["items"] = {"Em **Dispositivos**, os mouses agora também têm o botão **Trocar dispositivo**. Dá para voltar ao teclado ou ao teclado de uma mão sem precisar remover o mouse primeiro."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.11.1",
+["welcome"] = "Кто откусил кусочек клавиатуры? Если вам больше по душе целая плитка, теперь это можно отключить.",
+["sections"] = {{
+["title"] = "Один укус на всех",
+["items"] = {"Когда вы снимаете обёртку с обычной клавиатуры, в правом верхнем углу остаётся округлый след от зубов. Если справа осталась обёртка, кусочек исчезнет слева внизу. У состыкованных панелей один общий след. Зубы задевают только декоративные клавиши, а полоска заголовка заканчивается перед самым краем укуса.", "Отключите **Откусить кусочек** в разделе **Общие → Анимация и звук**, чтобы плитки оставались целыми и хруст не звучал. Чтобы убрать только звук, установите **Громкость хруста** на ноль."},
+}, {
+["title"] = "Устройства",
+["items"] = {"В разделе **Устройства** у мышей появилась кнопка **Сменить устройство**. Теперь можно вернуться к клавиатуре или игровому кейпаду, не удаляя мышь."},
+}},
+},
+["itIT"] = {
+["version"] = "1.11.1",
+["welcome"] = "Chi ha dato un morso alla tastiera? Se preferisci la tavoletta intera, ora puoi disattivare il morso.",
+["sections"] = {{
+["title"] = "Un morso solo",
+["items"] = {"Quando scarti una tastiera standard, ora trovi il segno di un morso in alto a destra. Se lasci la carta sul lato destro, il morso si sposta in basso a sinistra. Anche con più barre agganciate il morso è uno solo. Intacca soltanto i tasti decorativi e la barra del titolo si ferma appena prima del morso.", "Disattiva **Dai un morso** in **Generali → Animazioni e suoni** per lasciare intatte tutte le tavolette e togliere il rumore del morso. Se vuoi togliere solo il suono, porta **Volume del morso** a zero."},
+}, {
+["title"] = "Dispositivi",
+["items"] = {"In **Dispositivi** ora trovi il pulsante **Cambia dispositivo** anche per i mouse. Puoi tornare alla tastiera o al tastierino senza prima rimuovere il mouse."},
+}},
+},
+["koKR"] = {
+["version"] = "1.11.1",
+["welcome"] = "누가 키보드를 한입 베어 먹었네요! 초콜릿을 통째로 두고 싶다면 이제 이 효과를 끌 수 있어요.",
+["sections"] = {{
+["title"] = "여러 개를 붙여도 딱 한입",
+["items"] = {"일반 키보드의 포장을 벗기면 오른쪽 위 모서리에 둥근 이 자국이 남습니다. 오른쪽 포장을 남기면 왼쪽 아래를 베어 뭅니다. 여러 바를 이어 붙여도 한 곳만 베어 물며 장식용 키만 잘립니다. 포장을 모두 벗기면 제목 표시줄은 이 자국 바로 앞에서 끝납니다.", "**공통 → 애니메이션 및 소리**에서 **한입 베어 물기**를 끄면 모든 초콜릿 바가 온전히 남고 베어 무는 소리도 나지 않습니다. 소리만 끄려면 **베어 무는 소리 음량**을 0으로 설정하세요."},
+}, {
+["title"] = "장치",
+["items"] = {"**장치**에서 마우스를 선택해도 이제 **장치 변경** 버튼이 보입니다. 마우스를 먼저 삭제할 필요 없이 키보드나 키패드로 돌아갈 수 있습니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.11.1",
+["welcome"] = "谁偷偷咬了一口键盘？要是你更喜欢完整的巧克力，现在可以关掉这个效果了。",
+["sections"] = {{
+["title"] = "拼在一起也只咬一口",
+["items"] = {"标准键盘拆开包装后，右上角会留下一个圆弧形的咬痕。如果右侧还包着，就改咬左下角。多条动作条拼在一起也只咬一口。只有装饰键会被咬到。完全拆开包装时，标题栏会在咬痕前收住。", "在**全局 → 动画与音效**中关闭**咬一口**，所有巧克力条都会保持完整，咬下去的声音也会关闭。想保留咬痕、只关声音，可以把**咬碎声的音量**调到零。"},
+}, {
+["title"] = "设备",
+["items"] = {"在**设备**中选中鼠标后，现在也能看到**更换设备**按钮了。无需先移除鼠标，就能直接换回键盘或单手键盘。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.11.1",
+["welcome"] = "誰偷咬了一口鍵盤？如果你喜歡完整的巧克力，現在可以關掉這個效果囉。",
+["sections"] = {{
+["title"] = "拼在一起也只咬一口",
+["items"] = {"一般鍵盤拆開包裝後，右上角會留下一道圓弧形的咬痕。若保留右側包裝，就改咬左下角。多條快捷列拼在一起也只會有一個咬痕，而且只會咬到裝飾用的按鍵。拆掉全部包裝後，標題列會在咬痕前方結束。", "在**全域性 → 動畫與音效**中關閉**咬一口**，所有巧克力條都會保持完整，咬下去的聲音也會一併關閉。想留下咬痕又不想聽到聲音，只要把**咬下時的音量**調到零。"},
+}, {
+["title"] = "裝置",
+["items"] = {"在**裝置**中選取滑鼠時，現在也會顯示**更換裝置**按鈕。你可以直接換回鍵盤或單手鍵盤，不必先移除滑鼠。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",

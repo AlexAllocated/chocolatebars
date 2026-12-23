@@ -397,7 +397,7 @@ local function checkReflection(v,edges)
         if t:IsShown() then
             assert(t:GetNumMaskTextures()>0 and t:GetWidth()>0 and t:GetHeight()>0)
             for mask in pairs(t.masks) do
-                assert(mask.tex:match("Groove") or mask==glow.cut and mask.tex:match("BitePro"))
+                assert(mask.tex:match("Groove") or mask==glow.cut and mask.tex:match("Bite"))
                 local nearMaskX=mask.dx*v.units
                 assert(math.abs(mask.point[4]-nearMaskX)<.00001)
             end
@@ -557,12 +557,12 @@ local function checkPerimeter(v)
                 if t.point[5]>0 then
                     near(t.point[5]/v.units,H.wrapperHeaderHeight)
                     if v.layout.rows then
-                        for mask in pairs(t.masks) do near(mask.point[5]/v.units,1.25) end
+                        for mask in pairs(t.masks) do near(mask.point[5]/v.units,mask==frame.cut and H.wrapperHeaderHeight or 1.25) end
                     end
                     upper=upper+1
                 else
                     near(t.point[5]+frame.shoulder[1]:GetHeight(),frame.shoulder[1].point[5])
-                    for mask in pairs(t.masks) do near(mask.point[5]/v.units,.25) end
+                    for mask in pairs(t.masks) do near(mask.point[5]/v.units,mask==frame.cut and H.wrapperHeaderHeight or .25) end
                     lower=lower+1
                 end
             end
@@ -698,7 +698,9 @@ for _,device in ipairs(H.layoutOrder) do
             local mixed=false
             for _,t in ipairs(shift.barGlow.fill) do
                 local mintMask,cupsMask
-                for mask in pairs(t.masks) do
+                -- A previous layout may have needed extra strips at the bite.
+                -- Only visible strips contribute shadows to this slide.
+                for mask in pairs(t:IsShown() and t.masks or {}) do
                     local origin
                     if mask.tex:find("MintChocolate") then mintMask,origin=true,base.deck.left end
                     if mask.tex:find("PeanutCups") then cupsMask,origin=true,shift.deck.left end

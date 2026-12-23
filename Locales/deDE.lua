@@ -2,6 +2,8 @@ local _,H=...
 if H.locale~="deDE" then return end
 
 H.strings={
+    ["Take one bite from exposed chocolate after unwrapping. Turn this off to keep the edges intact and silence the crunch."]="Nach dem Auspacken wird einmal von der freiliegenden Schokolade abgebissen. Schalte die Option aus, damit die Ränder ganz bleiben und das Knacken entfällt.",
+    ["Take a bite"]="Einmal abbeißen",
     ["Extra keys  {1}"]="Zusatztasten  {1}",
     ["Limited support. Occasional visual issues are possible."]="Eingeschränkter Support. Gelegentliche Darstellungsfehler möglich.",
     ["Enabled"]="Aktiviert",

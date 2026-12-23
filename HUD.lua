@@ -810,10 +810,17 @@ local function styleCaption(v)
     local left=keyboard and (v.joinLeft and seam or appearance.wrappedLeft and on and .021 or seam-.12) or .18
     local right=keyboard and (v.joinRight and seam+l.dockPitch or
         on and appearance.wrappedRight and l.wrapWidth-.021 or seam+l.dockPitch+.12) or l.width-.06
-    if keyboard and not on and v.artworkMode=="unwrapped" and ui.paletteFor(v.deck).paperboard then
-        local start,finish=H.paperboardEdges(l)
-        if not v.joinLeft then left=start end
-        if not v.joinRight then right=finish end
+    if keyboard and not on and v.artworkMode=="unwrapped" then
+        if ui.paletteFor(v.deck).paperboard then
+            local start,finish=H.paperboardEdges(l)
+            if not v.joinLeft then left=start end
+            if not v.joinRight then right=finish end
+        elseif not l.extended and v.paintedBiteSide=="right" then
+            -- Keep the controls over the last real key, clear of the bite.
+            right=seam+l.dockPitch
+        elseif not l.extended and v.paintedBiteSide=="left" then
+            left=.26
+        end
     elseif not keyboard and on then
         left=appearance.wrappedLeft and -H.samplerCuff or 0
         right=l.width+(appearance.wrappedRight and H.samplerCuff or 0)
@@ -1157,7 +1164,10 @@ function H.foilSpan(art,continuousOnly)
     local finish=seam+layout.dockPitch+(joinedRight and 0 or art.wrappedRight and .23 or .1375)
     -- The peel atlas lands at the staggered bottom row. Ease the loose
     -- roll to the full width of a paperboard tray on exposed ends only.
-    if bitten then
+    if bitten and not layout.extended then
+        if H.biteSide(art,palette)=="left" then start=seam+.28
+        else finish=seam+layout.dockPitch-.30 end
+    elseif bitten then
         finish=layout.dockPitch-.07-inset
     elseif not continuousOnly and palette.paperboard then
         local a,b=H.paperboardEdges(layout)
@@ -1358,11 +1368,12 @@ local function grooveMask(frame,owner,index,file,x,top,width,height,units,layout
         ui.smoothTexture(mask)
         owner[index]=mask
     end
-    if mask.path~=file then
+    local changed=mask.path~=file
+    if changed then
         mask:SetTexture(file,"CLAMPTOWHITE","CLAMPTOWHITE")
         mask.path=file
     end
-    if mask.dx~=x or mask.unit~=units or mask.layout~=layout or mask.wide~=wide then
+    if changed or mask.dx~=x or mask.unit~=units or mask.layout~=layout or mask.wide~=wide then
         region(mask,frame,x,top,width,height,units)
         if wide then
             mask:SetTexCoord(.25,.5,.5,1)
@@ -1393,14 +1404,18 @@ local function grooveMasks(v,frame)
         if member.showArtwork then
             local palette=ui.paletteFor(member.deck)
             local die=palette.artwork
-            -- Anchor the silhouette to the last casting, even mid-slide.
-            if not member.rightBar and H.hasBite(member,palette) then
+            -- Anchor the silhouette to its casting, even mid-slide.
+            local side=H.biteSide(member,palette)
+            if side=="left" and not member.leftBar or side=="right" and not member.rightBar then
                 local thin=die=="Smores" and "Thin" or ""
-                local path=media.."Bite"..(d.extended and "Keys" or "Pro")..thin..".blp"
-                local x=offset+(d.extended and d.dockPitch or 5.25)
-                frame.cut=grooveMask(frame,frame,"bite",path,x,d.extended and 2.25 or 4.1,
-                    2.5,d.extended and 3 or 2,v.units,d)
-                frame.cut.top=d.extended and 2.25 or 4.1
+                local cut,x,y,w,h
+                if d.extended then cut,x,y,w,h="Keys",d.dockPitch,2.25,2.5,3
+                elseif not d.rows then cut,x,y,w,h="Pro",5.25,4.1,2.5,2
+                elseif side=="left" then cut,x,y,w,h="Left",0,2.28,1.95,2.46
+                elseif member.wrapped then cut,x,y,w,h="RightCorner",d.wrapWidth-1.86,-H.wrapperHeaderHeight,1.86,3.1
+                else cut,x,y,w,h="Right",d.wrapWidth-1.86,0,1.86,2.3 end
+                frame.cut=grooveMask(frame,frame,"bite",media.."Bite"..cut..thin..".blp",offset+x,y,w,h,v.units,d)
+                frame.cut.top,frame.cut.limit,frame.cut.bottom=y,offset+x+w,y+h
             end
             local file=media.."Groove"..shape..(d.mouse or sharedMolds[die] or die)..".blp"
             local sections=d.moldPitch and d.moldPitch/5 or 1
@@ -1424,16 +1439,19 @@ local function grooveMasks(v,frame)
     return count
 end
 
+local function crossesBite(mask,x,y,w,h)
+    return mask and x+w>mask.dx and x<mask.limit and y+h>mask.top and y<mask.bottom
+end
 local function clipBite(t,frame,x,y,w,h)
     local mask=frame.cut
-    if mask and (x+w<=mask.dx or y+h<=mask.top) then mask=nil end
+    if not crossesBite(mask,x,y,w,h) then mask=nil end
     if mask==t.biteMask then return end
     if t.biteMask then t:RemoveMaskTexture(t.biteMask) end
     if mask then t:AddMaskTexture(mask) end
     t.biteMask=mask
 end
 
-local function seatLight(t,frame,count,x,y,w,h,crown)
+local function shadowMasks(frame,count,x,y,w,h,crown)
     -- A long ANSI strip can cross three five-column sections during a
     -- slide. Limit the overlap test to the rows the strip actually spans,
     -- including both sides of a bend and the shadow below each key.
@@ -1456,6 +1474,11 @@ local function seatLight(t,frame,count,x,y,w,h,crown)
             if not a then a=mask elseif not b then b=mask else c=mask end
         end
     end
+    return a,b,c
+end
+
+local function seatLight(t,frame,count,x,y,w,h,crown)
+    local a,b,c=shadowMasks(frame,count,x,y,w,h,crown)
     if a==t.maskA and b==t.maskB and c==t.maskC then
         clipBite(t,frame,x,y,w,h)
         return
@@ -1483,8 +1506,10 @@ local function placeContour(v,frame,lit,squareBottom)
     -- the floor has constant brightness right through the row changes.
     -- A full-width slide may already span three shadow masks, WoW's
     -- per-texture limit. Split long runs before adding a corner mask.
-    local function splitRun(x,y,w,h)
-        return frame.cut and w>7.5 and x+w>frame.cut.dx and y+h>frame.cut.top
+    local function splitRun(x,y,w,h,crown)
+        if masks<=2 or w<=7.5 or not crossesBite(frame.cut,x,y,w,h) then return false end
+        local _,_,third=shadowMasks(frame,masks,x,y,w,h,crown)
+        return third~=nil
     end
     local function floor(x,y,w,h)
         if splitRun(x,y,w,h) then
@@ -1502,9 +1527,9 @@ local function placeContour(v,frame,lit,squareBottom)
     -- within the padded cells. Rotate a left-hand turn to get the right.
     local clipLeft,clipRight
     local function tile(col,x,y,w,h,flipX,flipY,straight,shoulder,crown)
-        if straight=="across" and splitRun(x,y,w,h) then
-            tile(col,x,y,w/2,h,flipX,flipY,straight)
-            tile(col,x+w/2,y,w/2,h,flipX,flipY,straight)
+        if (straight=="across" or straight=="inside") and splitRun(x,y,w,h,crown) then
+            tile(col,x,y,w/2,h,flipX,flipY,straight,shoulder,crown)
+            tile(col,x+w/2,y,w/2,h,flipX,flipY,straight,shoulder,crown)
             return
         end
         local u1=col*128+((straight=="across" or straight=="inside") and 125.5 or 1.5)
@@ -1822,6 +1847,7 @@ local function paperEdge(face,source,maskPath)
 end
 
 function H.paintBarEnds(art,palette)
+    art.paintedBiteSide=H.biteSide(art,palette)
     placeWrapperHeader(art,palette)
     if art.paperPlane then art.leftPaper:Hide(); art.rightPaper:Hide() end
     -- A neighboring die can change under a stationary indicator.
@@ -1927,6 +1953,21 @@ function H.preparePeelEnd(v,peel,side)
     local flat=d.family=="tartarus"
     if flat then samplerCuffs(cap,cap.shell,cap.endRight,palette)
     else keyboardCuffs(cap,cap.shell,cap.endRight,palette) end
+    -- A regular keyboard keeps the solid end under the departing paper.
+    -- Reused pieces must drop this cutout again for a full breakaway.
+    local mask=cap[side.."Mask"]
+    if peel.bite and d.rows and not d.extended then
+        if not mask then
+            local paper=right and cap.endRight or cap.shell
+            mask=cap.deck:CreateMaskTexture()
+            mask:SetAllPoints(paper)
+            paper:AddMaskTexture(mask)
+            cap[side.."Mask"]=mask
+        end
+        mask:SetTexture(media..(right and "JacketPaperRight.blp" or "JacketPaperLeft.blp"))
+    elseif mask then
+        mask:SetTexture("Interface\\Buttons\\WHITE8X8")
+    end
     showWrapperStamps(cap,palette)
     placeWrapperHeader(cap,palette,true)
     -- Fill the one column where the resting header curls away. Reveal
@@ -2009,10 +2050,11 @@ function H.prepareUnwrapStock(v,peel)
             hem:SetTexture(media..palette.artwork.."SamplerStock.blp"); hem:Show()
         end
     else
-        -- The sleeve now carries the alpha of its own cut, not a mask
-        -- from the old half-width keyboard image.
-        stock.leftMask:SetTexture("Interface\\Buttons\\WHITE8X8")
-        stock.rightMask:SetTexture("Interface\\Buttons\\WHITE8X8")
+        -- A bare bar can have a left bite if its far neighbor is right wrapped.
+        local keep=not l.extended and peel.biteSide
+        local white="Interface\\Buttons\\WHITE8X8"
+        stock.leftMask:SetTexture(keep=="left" and media.."JacketPaperLeft.blp" or white)
+        stock.rightMask:SetTexture(keep=="right" and media.."JacketPaperRight.blp" or white)
         keyboardCuffs(stock,stock.shell,stock.endRight,palette)
         local path=hemTexture(l,palette.artwork)
         for _,hem in ipairs({stock.topHem,stock.bottomHem}) do hem:SetTexture(path); hem:Show() end
@@ -2153,7 +2195,17 @@ function H.updateWrapHems()
     for _,v in ipairs(views) do
         if v.root:IsShown() and v.refillNeighbor and not v.deviceLive.thumbFollow then ui.showDeviceLayer(v.root,0) end
     end
-    for _,v in ipairs(views) do if v.root:IsShown() then H.updateJoinedWrapper(v) end end
+    for _,v in ipairs(views) do
+        if v.root:IsShown() then
+            -- All neighbors now have their final wrapper. The far right
+            -- end can change the bite on an otherwise unchanged left bar.
+            if v.layout.rows and not v.layout.extended and not v.joinLeft and v.joinRight then
+                local p=ui.paletteFor(v.deck)
+                if v.paintedBiteSide~=H.biteSide(v,p) then H.paintBarEnds(v,p) end
+            end
+            H.updateJoinedWrapper(v)
+        end
+    end
 end
 
 local function titleButton(root,level,icon)

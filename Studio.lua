@@ -388,9 +388,7 @@ local function device(s,d,g,inputs,records,reason)
         if #H.activeDevices()>1 then
             button(s,"remove",322,524,182,35,L("Remove device"),function() s.change(id,"remove") end,nil,nil,nil,nil,a.deviceHelp)
         end
-        if not d.mouse then
-            button(s,"change",514,524,171,35,L("Change device"),function(b) a.deviceMenu(b,"replace") end,"Dark",nil,nil,nil,a.deviceHelp)
-        end
+        button(s,"change",514,524,171,35,L("Change device"),function(b) a.deviceMenu(b,"replace") end,"Dark",nil,nil,nil,a.deviceHelp)
     end
     mapButton(s,697,524,177)
 end

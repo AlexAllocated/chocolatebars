@@ -387,7 +387,7 @@ local function repaintDevice(group)
     local left=wrapped and side~="right" and not art.joinLeft
     local right=wrapped and side~="left" and not art.joinRight
     local changed=repaint(group,palette,art.layout.family=="tartarus" and wrapped or left)
-    if changed or sideChanged or group.endsDirty or art.wrapped~=wrapped or art.wrappedLeft~=left or art.wrappedRight~=right then
+    if changed or sideChanged or group.endsDirty or art.paintedBiteSide~=H.biteSide(art,palette) or art.wrapped~=wrapped or art.wrappedLeft~=left or art.wrappedRight~=right then
         art.wrapped,art.wrappedLeft,art.wrappedRight=wrapped,left,right
         group.endsDirty=nil
         H.paintBarEnds(art,palette)

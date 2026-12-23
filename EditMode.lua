@@ -119,7 +119,8 @@ local function arrangeInsets(v)
             top=20-v.deviceLive.headroom
         end
         if not v.wrappedLeft and not v.leftBar and not v.refillNeighbor then
-            if d.rows then l=-(v.paperHeader and d.seam or d.seam-.12)*u
+            if d.rows and H.biteSide(v,H.ui.paletteFor(v.deck))=="left" then l=-.22*u
+            elseif d.rows then l=-(v.paperHeader and d.seam or d.seam-.12)*u
             elseif not v.paperHeader and not d.isThumb then l=-.11*u end
         end
     end

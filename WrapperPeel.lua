@@ -342,7 +342,7 @@ local function valid(v)
     return v.root:IsVisible() and not blocked(v,p.appearanceEdit) and p.bar==v.settings and p.geometry==revealGeometry(v) and p.removing==(not v.paperHeader)
         and p.layout==v.layout and p.artworkMode==v.artworkMode and p.side==v.side
         and p.leftBar==v.leftBar and p.rightBar==v.rightBar and p.thumbNeighbor==v.thumbNeighbor and p.thumbFinish==thumbFinish(v)
-        and p.flavor==H.ui.paletteFor(v.deck).artwork
+        and p.flavor==H.ui.paletteFor(v.deck).artwork and p.biteSide==v.paintedBiteSide
 end
 
 -- Draw the visible pieces directly from the full-resolution print. Each piece
@@ -876,7 +876,8 @@ local function step(run,delta)
             pose(v,index)
         elseif v.peeling.breaks and motion<duration+withdrawTime then
             pose(v,frameCount-1)
-            if not run.fractured then
+            -- Only paper leaves the retained end of a regular keyboard.
+            if not run.fractured and not v.peeling.paperOnly then
                 run.fractured=true
                 run.breakHandle=H.playBarSound("fracture")
             end
@@ -981,6 +982,7 @@ local function prepareFinish(v,p,r)
     end
     if thumb and not thumb.showArtwork then p.thumbBacking=prepareBacking(thumb,p) end
     p.breaks=p.removing or p.thumbStock~=nil or #p.ends>0
+    p.paperOnly=p.bite and v.layout.rows and not v.layout.extended and not p.removing
 end
 
 local function begin(v,geometry,run,appearanceEdit)
@@ -1049,7 +1051,8 @@ local function begin(v,geometry,run,appearanceEdit)
         inkPath=inkPath,inkUV=inkUV,
         geometry=geometry,removing=not v.paperHeader,side=v.side,layout=v.layout,appearanceEdit=appearanceEdit,
         bar=v.settings,flavor=flavor,artworkMode=v.artworkMode,leftBar=v.leftBar,rightBar=v.rightBar,thumbNeighbor=v.thumbNeighbor}
-    if H.hasBite(v,palette) then
+    v.peeling.biteSide=H.biteSide(v,palette)
+    if v.peeling.biteSide then
         v.peeling.bite=true
         H.paintConfection(v,palette)
     end

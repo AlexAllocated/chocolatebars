@@ -2,6 +2,7 @@
 The cell positions use the HUD deck as origin, including the measured front wall.
 No key legends or translated lettering are part of the disposable paper.
 """
+from bites import pack_sides
 from cast import root, out, blp, compress, foils
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
@@ -339,5 +340,6 @@ for f in sys.argv[1:] or flavors:
             thumb.paste(keypad(stock,f,right,material,pro),(128*right,256*pro))
     blp(out/(f+'SamplerThumbEnd.blp'),thumb)
     blp(out/(f+'Jacket.blp'),jacket)
+    pack_sides(f,root/'.local/tablets'/f/'bakes',False)
     blp(out/(f+'BoxRail.blp'),rail(stock.getpixel((0,0)),f))
     print(f,flush=True)

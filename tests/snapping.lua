@@ -32,7 +32,7 @@ assert(not base.tornLeft and base.tornRight and base.rightFlap.texCoord[3]==.5)
 assert(base.rollLeft:IsShown() and base.rollLeft.texCoord[3]==.5)
 assert(base.rollRight:IsShown() and base.rollRight.texCoord[3]==0)
 close(base.rollBody.point[4]+base.rollBody:GetWidth(),base.rollRight.point[4])
-close(base.rollRight.point[4]+base.rollRight:GetWidth(),(base.layout.keys[#base.layout.keys].x+base.layout.keys[#base.layout.keys].w+.17)*base.units)
+close(base.rollRight.point[4]+base.rollRight:GetWidth(),(base.layout.keys[#base.layout.keys].x+base.layout.keys[#base.layout.keys].w-.2675)*base.units)
 -- Keep long localized labels inside their own bar and expose the full name on hover.
 local shiftName=H.layers[2].name
 H.layers[2].name=string.rep("Long layer ",5); H.refreshHUD()

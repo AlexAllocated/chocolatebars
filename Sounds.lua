@@ -29,7 +29,7 @@ function H.stopBarSound(cue,handle)
 end
 
 function H.playBarSound(cue,artwork)
-    if not H.db.soundEffects then return end
+    if not H.db.soundEffects or (cue=="crunch" and not H.db.bites) then return end
     local volume=H.db[fader[cue]]
     if volume==0 then return end
     H.stopBarSound(cue)

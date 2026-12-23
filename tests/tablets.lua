@@ -74,7 +74,7 @@ for _,id in ipairs(H.layoutOrder) do
                             local start=l.seam-(v.joinLeft and 0 or p.paperboard and .05 or .12)
                             assert(math.abs(v.header.point[4]/v.units-start)<.0001)
                             local target=l.seam+l.dockPitch
-                            if not v.joinRight then target=p.paperboard and l.width+.04 or target+.12 end
+                            if not v.joinRight and p.paperboard then target=l.width+.04 end
                             assert(math.abs(headerEnd-target)<.0001,id.." "..p.id.." title end")
                             if not v.joinRight then assert(math.abs(v.arrange.point[4]/v.units-target+.43)<.0001) end
                         end
@@ -101,7 +101,17 @@ for _,id in ipairs(H.layoutOrder) do
                         end
                         local wash=v.sculpture.edgeLight
                         local visible=wash and wash:IsShown() or false
-                        assert(visible==(i==4 and (style=="left" or style=="unwrapped")),id.." edge lighting")
+                        local freeRight=i==4 and (style=="left" or style=="unwrapped")
+                        local freeLeft=i==1 and style=="right"
+                        local endPiece=v.sculpture.flank1
+                        local bitten=(freeRight or freeLeft) and not p.paperboard
+                        assert((endPiece and endPiece:IsShown() or false)==bitten,id.." retained end")
+                        if bitten then
+                            local sheet=v.wrapped and "TabletLeft.blp" or "Jacket.blp"
+                            assert(endPiece.tex==H.ui.media..p.artwork..sheet)
+                            assert((endPiece.texCoord[1]>(v.wrapped and .5 or .875))==freeRight)
+                        end
+                        assert(visible==(freeRight and not bitten),id.." edge lighting")
                         if visible then
                             assert(wash.gradient.axis=="HORIZONTAL")
                             assert(wash.gradient.left.a==0 and wash.gradient.right.a==1)

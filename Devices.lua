@@ -211,7 +211,7 @@ function H.prepareDevices()
         local artwork,side=H.presentation(id)
         local group=db.views[id]
         local view={id=id,layout=layout,inputs=inputs,records=records,barArtwork=artwork,wrapSide=side,footprint=footprint,
-            disabled=group.disabled, fixed=layout.mouse and not group.follow,thumbFollow=group.thumbFollow,
+            bites=db.bites,disabled=group.disabled, fixed=layout.mouse and not group.follow,thumbFollow=group.thumbFollow,
             mappedKeyLabels=group.mappedKeyLabels,emptyKeyLabels=group.emptyKeyLabels}
         live.devices[id]=view
         live.order[#live.order+1]=id

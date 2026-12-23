@@ -1,6 +1,6 @@
 """Bake the same 3D poses used in the study, at production resolution for each recipe."""
 from cast import here,root,blp,recipes,out
-from bites import pack_keypad
+from bites import pack_keypad, pack_sides, pack_shoulders
 import json, os, subprocess, sys, shutil
 from PIL import Image, ImageDraw, ImageFilter
 from pathlib import Path
@@ -152,7 +152,7 @@ for flavor in sys.argv[1:] or recipes:
     poses=['ansi-wrapped','tartarus-wrapped','tartarusV2Pro-wrapped','tartarus-stock','tartarusV2Pro-stock']
     poses.extend(device+'-refill'+pose for device in ('tartarus','tartarusV2Pro')
                  for pose in ('bare','wrapped','stock'))
-    if flavor!="PeanutCups":poses.append("tartarusV2Pro-refillbite")
+    if flavor!="PeanutCups":poses.extend(("tartarusV2Pro-refillbite","left-sides","left-nibbled","left-shoulder","left-corner"))
     poses.extend(("tartarusV2Pro-cardinals","tartarusV2Pro-diagonals"))
     match_backing=flavor in ("Smores","CookiesCream","MintChocolate","PeanutCups")
     if match_backing:
@@ -173,6 +173,8 @@ for flavor in sys.argv[1:] or recipes:
         dims=(512 if shape=='left' else 1024,512)
         blp(out/(flavor+'Tablet'+shape[0].upper()+shape[1:]+'.blp'),tablet_texture(src,dims))
     if flavor!="PeanutCups":pack_keypad(flavor,directory)
+    pack_sides(flavor,directory,True)
+    pack_shoulders(flavor,directory)
     stick_atlas(flavor,directory)
     if match_backing:fracture_plates(flavor,directory)
     print(flavor,flush=True)

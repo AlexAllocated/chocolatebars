@@ -19,16 +19,35 @@ def inspect(name):
         assert image.mode == "RGBA", name
         alpha = image.getchannel("A")
         assert alpha.getbbox(), name
-        if name.startswith("Bite"):
+        if name.startswith(("BiteLeft","BiteRight")):
+            assert image.size==(32,64),name
+            left=name.startswith("BiteLeft")
+            assert alpha.getpixel((8 if left else 23,32))==0,name
+            assert alpha.getpixel((30 if left else 1,32))>245,name
+        elif name.startswith("Bite"):
             assert image.size==(64,64) and alpha.getpixel((7,20))==255 and alpha.getpixel((54,45))==0,name
         elif name.endswith("BreakBacking"):
             # A tooth removes the outside corner only. The interior join
             # and the paperboard sleeve must both remain solid.
             assert alpha.getpixel((94,365))==(255 if name.startswith("PeanutCups") else 0),name
             assert alpha.getpixel((96,445))==255,name
+        elif name.endswith("TabletLeft") and not name.startswith("PeanutCups"):
+            # The wrapped tip ends 33 pixels into the right shoulder.
+            # Leave continuous chocolate beyond it and through the real
+            # number key. Only the upper outside corner loses material.
+            assert image.size==(512,512)
+            assert not alpha.crop((0,64,512,67)).getbbox(),name
+            assert alpha.crop((288,5,296,63)).getextrema()[0]>245,name
+            assert alpha.getpixel((320,20))==0 and alpha.getpixel((192,10))==255,name
+            # The bite reaches the next band beyond the first row.
+            assert alpha.getpixel((469,22))<10,name
+            assert alpha.crop((415,5,423,60)).getextrema()[0]>245,name
+            assert alpha.getpixel((20,18))==255,name
         elif name.endswith("TabletAnsi") and not name.startswith("PeanutCups"):
             assert alpha.getpixel((60,44))==alpha.getpixel((213,42))==255,name
-            assert not alpha.crop((0,64,256,67)).getbbox(),name
+            assert not alpha.crop((0,64,1024,67)).getbbox(),name
+            for x in (272,368,464,560,718,814,910,1006):
+                assert alpha.getpixel((x,30))>245,(name,x)
         elif name.endswith("TabletTartarusV2Pro") and not name.startswith("PeanutCups"):
             assert alpha.getpixel((98,10))==alpha.getpixel((155,30))==255,name
             assert alpha.getpixel((232,20))==0 and not alpha.crop((0,56,288,59)).getbbox(),name
@@ -42,6 +61,14 @@ def inspect(name):
         if name.endswith("Jacket"):
             assert image.size==(1024,512)
             assert alpha.crop((0,256,512,512)).getextrema()==(255,255)
+            if not name.startswith("PeanutCups"):
+                # The two alternatives lose opposite corners. Keep the
+                # first and last playable keys and the far end of each
+                # wall solid. The wrapped left reuses this same foot.
+                for pt in ((790,227),(789,151),(1004,28),(993,84)):
+                    assert alpha.getpixel(pt)<10,(name,pt)
+                for pt in ((794,89),(842,209),(1001,168),(945,38)):
+                    assert alpha.getpixel(pt)>240,(name,pt)
             # The mouse rail tips expose mirrored ragged edges. Measure
             # the changing extent of the paper through the cut.
             for x in (512,768):
@@ -60,6 +87,15 @@ def inspect(name):
                 assert strip.getextrema()==(0,255)
                 # Check the common start, full end and shared hand end.
                 assert strip.getpixel((240 if i else 16,249))==255, name
+        # Contrast the light peanut butter caps with the brown slab.
+        # Keep the bitten spares, but no half keys at the straight walls.
+        if name=="PeanutButterJacket":
+            for pt in ((810,144),(829,196),(959,36)):
+                r,g,b,a=image.getpixel(pt)
+                assert r>200 and g>175 and b>145 and a>240,(name,pt)
+            for pt in ((782,36),(788,87),(1001,142)):
+                r,g,b,a=image.getpixel(pt)
+                assert r<190 and g<155 and a>240,(name,pt)
         if name=="PeanutButterTabletCrown":
             for center in (1.2,10.2):
                 x=round((center-.47)*1024/11.89)
@@ -245,6 +281,9 @@ for flavor in recipes:
         inspect(flavor + "Mouse" + plate)
     for model in ("Ansi", "Left", "Tartarus", "TartarusV2Pro"):
         inspect(flavor + "Tablet" + model)
+for side in ("Left","Right","RightCorner"):
+    for depth in ("","Thin"):
+        inspect("Bite"+side+depth)
 for name in ["MouseTray", "TabletWall", "GiltBand", "BiteKeys", "BiteKeysThin", "BitePro", "BiteProThin"]:
     inspect(name)
 print(f"Decoded {len(checked)} mouse, box, key and chocolate edge textures across {len(recipes)} flavors.")

@@ -2,6 +2,8 @@ local _,H=...
 if H.locale~="koKR" then return end
 
 H.strings={
+    ["Take one bite from exposed chocolate after unwrapping. Turn this off to keep the edges intact and silence the crunch."]="포장을 벗긴 뒤 드러난 초콜릿을 한입 베어 뭅니다. 끄면 가장자리가 온전히 남고 베어 무는 소리도 나지 않습니다.",
+    ["Take a bite"]="한입 베어 물기",
     ["Extra keys  {1}"]="추가 키  {1}",
     ["Limited support. Occasional visual issues are possible."]="지원이 제한되어 간혹 화면이 어색하게 표시될 수 있습니다.",
     ["Enabled"]="사용",

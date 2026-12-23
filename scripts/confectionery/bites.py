@@ -1,4 +1,4 @@
-"""Pack the two exposed corners. Keep snaps and wrapped ends uncut."""
+"""Pack the exposed corners and keyboard ends. Keep snaps and wrapped ends uncut."""
 import json
 from PIL import Image, ImageChops, ImageFilter
 from cast import blp, compress, out
@@ -10,14 +10,14 @@ def render(directory, name):
         return image.convert('RGBA'), image.width/pose['w'], image.height/pose['h']
 
 
-def replace(path, image, y):
-    # BC3 blocks span four rows and columns in a 1024 x 512 sheet.
+def replace(path, image, y, x=0, width=1024):
+    # BC3 blocks span four rows and columns in the tablet sheets.
     data = bytearray(path.read_bytes())
-    assert len(data) == 1172 + 1024*512
+    assert len(data) == 1172 + width*512
     blocks = compress(image)
     stride = image.width*4
     for row in range(image.height//4):
-        start = 1172 + (y//4+row)*4096
+        start = 1172 + (y//4+row)*width*4 + x*4
         data[start:start+stride] = blocks[row*stride:(row+1)*stride]
     path.write_bytes(data)
 
@@ -87,3 +87,81 @@ def pack_keypad(flavor, directory):
         bands.paste(band, (i*144,0))
     replace(out/(flavor+'TabletTartarusV2Pro.blp'), bands, 0)
     mask(flavor, 'Pro', image, (5.28*sx, 4.89*sy, 7.78*sx, 6.89*sy))
+
+
+def side_casts(flavor, directory, whole, shoulder=False):
+    # The five-column mold is shared with the full keyboard. Its camera
+    # widens by .6 on each end, so the left of the frame is at -.13.
+    if shoulder:
+        name = "left-shoulder" if whole else "left-corner"
+    else:
+        name = "left-sides" if whole else "left-nibbled"
+    pose = json.loads((directory / (name+".json")).read_text())
+    with Image.open(directory / (name+".png")) as src:
+        image = src.convert("RGBA")
+    sx, sy = image.width / (pose["w"] + 1.2), image.height / pose["h"]
+    origin = 1.05 if shoulder else .75
+    if not whole and flavor in ("Chocolate","Smores"):
+        # Keep the halo inside each impression. Separate tiny textures let
+        # the mask clamp to white everywhere outside the tooth marks.
+        thin = "Thin" if flavor=="Smores" else ""
+        boxes = (("RightCorner",7.545-1.86,-.9,1.86,3.1),) if shoulder else (
+                 ("Left",0,2.28,1.95,2.46),("Right",7.545-1.86,0,1.86,2.3))
+        for side,x,y,w,h in boxes:
+            box=((x+.13)*sx,(y+origin)*sy,(x+.13+w)*sx,(y+origin+h)*sy)
+            matte=image.getchannel('A').resize((32,64),Image.Resampling.LANCZOS,box=box)
+            cut=Image.new("RGBA",matte.size,"white")
+            cut.putalpha(matte)
+            blp(out/("Bite"+side+thin+".blp"),cut)
+    for right in (False, True):
+        # The left bite is always at the foot, so only the right end
+        # needs an alternate pose for the top decorative row.
+        if shoulder and not whole and not right:
+            continue
+        if shoulder:
+            length = 2.55 if right else 2.35
+            top, bottom = -.9, 4.74/4 if whole else 4.74/2
+            w, strips = 128, 1 if whole else 2
+        else:
+            length = 3.4
+            top, bottom = 0, 4.74
+            w, strips = (96 if whole else 128), 4
+        start = 7.545-length if right else 0
+        cell = image.resize((w,64*strips), Image.Resampling.LANCZOS,
+            box=((start+.13)*sx,(origin+top)*sy,(start+.13+length)*sx,(origin+bottom)*sy))
+        ramp = Image.linear_gradient("L").transpose(Image.Transpose.ROTATE_90).resize(cell.size)
+        # Feather the inside of each band into the fixed center. The
+        # shorter shoulder must reach full opacity before the last cap.
+        ramp = ramp.point(lambda a: min(255, max(0, (a-5)*(5.6 if shoulder else 2.7))))
+        if not right:
+            ramp = ramp.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
+        cell.putalpha(ImageChops.multiply(cell.getchannel('A'),ramp))
+        if whole or shoulder:
+            for i in range(strips):
+                yield cell.crop((0,i*64,w,(i+1)*64))
+        else:
+            yield cell
+
+
+def pack_sides(flavor, directory, whole):
+    # Write only unused blocks so the other poses are bit-for-bit unchanged.
+    if flavor == "PeanutCups":
+        return
+    name, x = ("TabletAnsi",256) if whole else ("Jacket",768)
+    for cell in side_casts(flavor,directory,whole):
+        replace(out/(flavor+name+".blp"),cell,0,x)
+        x += cell.width
+    assert x == 1024
+
+
+def pack_shoulders(flavor, directory):
+    # One reserved band above TabletLeft holds both exposed corners.
+    # First sampled row of the normal tablet is 68. Leave a BC3 guard.
+    if flavor == "PeanutCups":
+        return
+    x = 0
+    for whole in (True, False):
+        for cell in side_casts(flavor, directory, whole, shoulder=True):
+            replace(out/(flavor+"TabletLeft.blp"), cell, 0, x, width=512)
+            x += cell.width
+    assert x == 512

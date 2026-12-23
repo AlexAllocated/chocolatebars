@@ -25,6 +25,11 @@ assert(e.globalTab.selected and e.globalPages.appearance:IsVisible())
 click(e.deviceTab)
 assert(e.page=="device" and s.stage:IsVisible() and e.body:IsVisible() and e.deviceTab.selected)
 local id=H.db.layout
+local original=H.current().name
+choose("change","Naga / MMO 12")
+assert(H.db.layout=="mouse12" and s.buttons.plates:IsVisible() and #H.activeDevices()==1)
+choose("change",original)
+assert(H.db.layout==id and #H.activeDevices()==1 and s.frames[1].layoutID==id)
 choose("art","Unwrapped")
 click("enable"); assert(not H.live.enabled and H.live.devices[id].disabled)
 click("enable"); assert(H.live.enabled)
@@ -90,7 +95,7 @@ assert(#g.widgets==1 and H.ownsLayer(g,g.widgets[1],2))
 for _,ids in ipairs({H.layoutOrder,H.mouseOrder}) do
     for _,which in ipairs(ids) do
         click("add");click("pick"..which)
-        assert(H.db.layout==which and s.frames[1].layoutID==which)
+        assert(H.db.layout==which and s.frames[1].layoutID==which and s.buttons.change:IsVisible())
         for name,b in pairs(s.buttons) do
             if b:IsVisible() then
                 local x,y=b.point[4],-b.point[5]
