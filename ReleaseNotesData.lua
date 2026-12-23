@@ -1,6 +1,11 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.11.1", entries={
+        "Standard keyboards now get a rounded bite in the upper right corner after unwrapping. If the right end stays wrapped, the bite moves to the lower left. Snapped bars share one bite. Only decorative keys lose a piece, and the unwrapped title stops just before the bite.",
+        "Turn off **Take a bite** under **Global → Animation and sound** to keep every bar intact and silence the crunch. To keep the bite and mute just the sound, set **Crunch volume** to zero.",
+        "Mouse devices now have a **Change device** button in **Devices**, so you can switch back to a keyboard or keypad without removing the mouse first.",
+    }},
     {version="1.11.0", entries={
         "In **Devices**, turn on **Extra keys** for the full or right-hand keyboard. On QWERTY this restores minus, equals, both brackets and apostrophe. Each switch starts off. You can hide the keys again without losing your assignments. Support for wider layouts is limited, so you may see minor visual glitches.",
         "Tartarus bars now blend into the right wrapper and show their thickness when that edge is bare.",
