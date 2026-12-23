@@ -15,7 +15,7 @@
 ## Notes-zhCN: 适用于键盘、鼠标和 Razer Tartarus 的动作条，支持修饰键分层和姿态专用按键映射。
 ## Notes-zhTW: 適用於鍵盤、滑鼠和 Razer Tartarus 的快捷列，支援組合鍵分層與姿態專屬的按鍵指派。
 ## Author: Chev
-## Version: 1.12.0
+## Version: 1.12.1
 ## X-License: GPL-3.0-only
 ## X-Curse-Project-ID: 1865047
 ## SavedVariables: HandCasterDB

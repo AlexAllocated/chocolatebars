@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.12.1", entries={
+        "Click the die beside **Random flavor** or **Random favorite** in Settings or the candy menu on your bar. The menu stays open so you can roll again.",
+        "Bars and layers using the same random option share the new pick. Save at least two favorites to get a different favorite each time.",
+    }},
     {version="1.12.0", entries={
         "Each **Edit Mode** layout remembers your devices, which ones are enabled, and where the bars sit. Copy a layout to start with the same setup. Your spell assignments stay with each device across layouts.",
         "If two devices send the same keys, enable the Tartarus in one layout and the keyboard in another. Under **Devices**, turn off the one you’re setting aside. Selecting a device only changes which one you’re editing.",
