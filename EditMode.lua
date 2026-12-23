@@ -978,7 +978,7 @@ end
 local pendingSelection
 local function enter()
     if InCombatLockdown() then return end
-    profiles.refresh()
+    H.layoutSwitched()
     H.setArranging(false)
     edit.active=true
     saveBaseline()
@@ -993,11 +993,17 @@ end
 function H.layoutSwitched()
     local switched=profiles.refresh()
     if InCombatLockdown() then H.pending=true; return end
-    if switched then H.cancelArrangeResize(); unselect() end
+    if switched then
+        H.cancelArrangeResize()
+        H.cancelAbilityDrag()
+        H.cancelCapture()
+        H.closeEditorPopups()
+        unselect()
+    end
     for v in pairs(edit.handles) do
         if switched then stop(v,false); v.before=nil end
     end
-    local visibleThumb,rebuild={}
+    local visibleThumb,rebuild={},switched and H.live
     for v in pairs(edit.handles) do
         if v.isThumb and v.root:IsShown() then visibleThumb[v.layoutID]=true end
     end

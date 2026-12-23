@@ -1,5 +1,41 @@
 -- Only bare outside chocolate may have teeth marks. The loose spiral
 -- approaches the shortened resting position from a full-width sheet.
+local function moving(v) return v.biteMotion~=nil end
+
+-- Inspect the actual artwork offsets on each rendered frame, relative to
+-- the fixed click plane. Preview decks have their own centered anchor.
+local topRight,bottomRight,bottomLeft={-15,-8},{-15,8},{15,8}
+local function checkKick(row,kick,amount,previewAnchor)
+    local function near(a,b) assert(math.abs(a-b)<.0001,a.." ~= "..b) end
+    amount=amount or .33
+    for _,v in ipairs(row) do
+        assert(moving(v)==(amount~=0) and not v.deck.animationGroup)
+        local home=previewAnchor or v.inputPlane.point
+        local point=v.deck.point
+        for i=1,3 do assert(point[i]==home[i]) end
+        near((point[4]-home[4])/v.units,kick[1]/63*amount)
+        near((point[5]-home[5])/v.units,kick[2]/63*amount)
+        if not previewAnchor then
+            local key=v.tiles[1]
+            assert(v.inputPlane.parent==v.root and v.deck.parent==v.root)
+            assert(key.parent==v.inputPlane and key.point[2]==v.inputPlane)
+            assert(key.dropTarget.allPoints==key and key.face.point[2]==key.artSlot)
+            assert(key.artSlot.parent==v.deck and key.artSlot.point[2]==v.deck)
+            for i=4,5 do near(key.artSlot.point[i],key.point[i]) end
+            near(key.artSlot:GetWidth(),key:GetWidth())
+            near(key.artSlot:GetHeight(),key:GetHeight())
+        end
+    end
+end
+
+local function throughBite(env,edge)
+    for i=1,100 do
+        if not edge.peeling then return end
+        env.driver.scripts.OnUpdate(env.driver,.1)
+    end
+    error("peel never finished")
+end
+
 local function exercise(id)
     local env=dofile("tests/runtime.lua")
     local H={}
@@ -97,9 +133,26 @@ local function exercise(id)
         end
         assert(b.peeling and not bitten(b) and #env.sounds==before+3)
         for i=1,6 do tick(env.driver,.01) end
-        assert(not bitten(b))
+        assert(not bitten(b) and not moving(a) and not moving(b))
         tick(env.driver,.01)
         assert(not a.peeling and not b.peeling and bitten(b))
+        local row={a,b}
+        checkKick(row,bottomRight)
+        local nodes=#env.all
+        local button=a.tiles[1].point
+        local root=a.root.point
+        local function sample(delta,amount)
+            local count=#a.deck.points
+            assert(env.driver.scripts.OnUpdate==tick)
+            tick(env.driver,delta)
+            assert(#a.deck.points==count+1 and #env.all==nodes)
+            assert(a.tiles[1].point==button and a.root.point==root)
+            checkKick(row,bottomRight,amount)
+        end
+        sample(1/60,1)
+        sample(7/60,math.exp(-.166*7)*math.cos(.373*7))
+        sample(.8,0) -- skip missed poses and return directly to rest
+        assert(not env.driver.scripts.OnUpdate)
         assert(#env.sounds==before+3 and env.sounds[before+3].path==H.ui.media.."BarCrunch04-V80.ogg")
         assert(not env.sounds[before+3].stopFade)
     end
@@ -139,12 +192,12 @@ local function exercise(id)
     local function replaySounds(count)
         local before=#env.sounds
         H.replayWrapperPeels(b,{a,b})
-        local tick=assert(env.driver.scripts.OnUpdate)
-        for i=1,50 do tick(env.driver,.1) end
+        throughBite(env,b)
         assert(not a.peeling and not b.peeling and #env.sounds==before+count)
     end
     env.setWrapEnds(H,"both")
     replaySounds(1)
+    assert(not moving(a) and not moving(b))
     assert(not H.hasBite(b,H.ui.paletteFor(b.deck)) and tip(b)>endAt+1)
     env.setArtwork(H,"unwrapped")
     assert(not b.rollBody:IsShown() and H.hasBite(b,H.ui.paletteFor(b.deck)))
@@ -158,6 +211,7 @@ local function exercise(id)
     H.setBarVolume("crunch",0)
     replaySounds(2)
     assert(bitten(b) and env.sounds[#env.sounds].path:find("BarBreak"))
+    checkKick({a,b},bottomRight)
     H.setBarVolume("crunch",1)
     H.replayWrapperPeels(b,{a,b})
     assert(not bitten(b))
@@ -180,6 +234,10 @@ local function exercise(id)
     H.setBarSounds(false)
     replaySounds(0)
     assert(bitten(b))
+    checkKick({a,b},bottomRight)
+    env.combat=true;env.event("PLAYER_REGEN_DISABLED")
+    checkKick({a,b},bottomRight,0)
+    env.combat=false;env.event("PLAYER_REGEN_ENABLED")
     env.setArtwork(H,"keycaps")
     assert(not H.hasBite(b,H.ui.paletteFor(b.deck)))
     -- Two free right edges share one login clock and one bite sound.
@@ -194,9 +252,11 @@ local function exercise(id)
     env.event("PLAYER_ENTERING_WORLD",false,true)
     for i=1,12 do env.driver.scripts.OnUpdate(env.driver,.05) end
     assert(a.peeling.bite and b.peeling.bite and not bitten(a) and not bitten(b))
-    local tick=env.driver.scripts.OnUpdate
-    for i=1,90 do tick(env.driver,.05) end
+    throughBite(env,b)
     assert(bitten(a) and bitten(b) and #env.sounds==before+3)
+    checkKick({a},bottomRight);checkKick({b},bottomRight)
+    H.clearWrapperPeel(a)
+    assert(not moving(a) and moving(b))
     -- The free ends have different flavors. Only one clip plays.
     assert(H.ui.paletteFor(a.deck).artwork~="Smores" and H.ui.paletteFor(b.deck).artwork=="Smores")
     assert(env.sounds[before+3].path==H.ui.media.."BarCrunchSmores.ogg")
@@ -281,6 +341,7 @@ local function standard(id)
         local key=edge.tiles[1]
         local x,y=key.point[4],key.point[5]
         H.replayWrapperPeels(a,row)
+        for _,v in ipairs(row) do assert(not moving(v)) end
         for _,v in ipairs(row) do
             assert(v.peeling and v.peeling.biteSide==(v==edge and side or nil))
         end
@@ -304,10 +365,22 @@ local function standard(id)
             assert((bare and p.frame or piece.deck):GetAlpha()==0)
             assert(env.sounds[#env.sounds].path:match("BarCrunch"))
         end
-        local tick=env.driver.scripts.OnUpdate
-        for i=1,60 do tick(env.driver,.1) end
+        throughBite(env,edge)
         for _,v in ipairs(row) do assert(not v.peeling) end
         assert(edge.tiles[1]==key and key.point[4]==x and key.point[5]==y)
+        if side then
+            local kick=side=="left" and bottomLeft or topRight
+            checkKick(row,kick)
+            for i=1,25 do
+                env.driver.scripts.OnUpdate(env.driver,1/60)
+                if i==1 then checkKick(row,kick,1) end
+                if i==8 then checkKick(row,kick,math.exp(-.166*7)*math.cos(.373*7)) end
+            end
+            checkKick(row,kick,0)
+            assert(not env.driver.scripts.OnUpdate)
+        else
+            for _,v in ipairs(row) do assert(not moving(v)) end
+        end
         check(side)
         local total=side and (bare and 3 or 2) or (bare and 2 or 1)
         assert(#env.sounds==before+total)
@@ -369,6 +442,11 @@ local function standard(id)
     assert(preview.paintedBiteSide=="right")
     H.replayWrapperPeels(preview,row)
     assert(preview.peeling and row[3].peeling)
+    local home=preview.deck.point
+    throughBite(env,preview)
+    checkKick({preview},topRight,.33,home);checkKick(row,topRight)
+    H.replayWrapperPeels(preview,row)
+    checkKick({preview},topRight,0,home);checkKick(row,topRight,0)
     e.biteToggle.scripts.OnClick()
     assert(not preview.peeling and not row[3].peeling and not preview.paintedBiteSide)
     check(nil)

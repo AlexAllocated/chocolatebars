@@ -301,7 +301,57 @@ local function clearPending()
     pending=nil
 end
 
+-- One clock per snapped row. Only the artwork moves. Each deck has a
+-- single anchor, so replacing its offset never touches a secure button.
+local recoils={}
+local function positionRow(row,amount)
+    local x,y=row.dx*amount,row.dy*amount
+    for _,home in ipairs(row) do
+        home.view.deck:SetPoint(home.point,home.parent,home.relative,home.x+x,home.y+y)
+    end
+end
+
+local function settle(row)
+    positionRow(row,0)
+    for _,home in ipairs(row) do home.view.biteMotion=nil end
+    recoils[row]=nil
+end
+
+function H.stopBiteRecoil(v)
+    if v.biteMotion then settle(v.biteMotion) end
+end
+
+local function biteRecoil(edge,side)
+    -- Kick away from the bitten corner. The V2 Pro and extra-key
+    -- keyboards lose the bottom-right corner, below the short last row.
+    local left=side=="left"
+    local bottom=left or edge.layout.isRefill or edge.layout.extended
+    local scale=edge.units/63
+    local row={frame=0,dx=(left and 15 or -15)*scale,dy=(bottom and 8 or -8)*scale}
+    local inward=left and "rightBar" or "leftBar"
+    local v=edge
+    while v and not v.biteMotion do
+        local point,parent,relative,x,y=v.deck:GetPoint(1)
+        row[#row+1]={view=v,point=point,parent=parent,relative=relative,x=x,y=y}
+        v.biteMotion=row
+        v=v[inward]
+    end
+    recoils[row]=true
+    positionRow(row,.33)
+end
+
+local function advanceRecoil(row,delta)
+    -- Sample the ad's spring once per displayed frame. A slow frame skips
+    -- directly ahead instead of running a backlog of intermediate poses.
+    local t=row.frame+delta*60
+    row.frame=t
+    if t>=25 then settle(row)
+    elseif t<1 then positionRow(row,.33+.67*t)
+    else positionRow(row,math.exp(-.166*(t-1))*math.cos(.373*(t-1))) end
+end
+
 function H.finishWrapperPeels()
+    for row in pairs(recoils) do settle(row) end
     H.closeCartons()
     clearPending()
     for run in pairs(runs) do
@@ -320,6 +370,7 @@ function H.setWrapperAnimations(enabled)
 end
 
 function H.clearWrapperPeel(v)
+    H.stopBiteRecoil(v)
     H.stopCarton(v)
     finish(v)
     v.peelFlavor=nil
@@ -892,7 +943,9 @@ local function step(run,delta)
             end
             if run.biteAt and motion>=run.biteAt then
                 run.crunchHandle=nil -- let the crunchy tail ring out
+                local side=v.peeling.biteSide
                 finish(v)
+                biteRecoil(v,side)
             end
         else
             finish(v)
@@ -905,9 +958,11 @@ local function step(run,delta)
 end
 
 local function advance(_,delta)
+    -- Advance existing rows first so a new bite keeps its impact pose.
+    for row in pairs(recoils) do advanceRecoil(row,delta) end
     -- Count displayed frames. One login hitch must not use up the whole peel.
     for run in pairs(runs) do step(run,math.min(delta,.10)) end
-    if not next(runs) then driver:SetScript("OnUpdate",nil) end
+    if not next(runs) and not next(recoils) then driver:SetScript("OnUpdate",nil) end
 end
 
 local function createRegions(v)
@@ -986,6 +1041,7 @@ local function prepareFinish(v,p,r)
 end
 
 local function begin(v,geometry,run,appearanceEdit)
+    H.stopBiteRecoil(v)
     local r=v.peelRegions or createRegions(v)
     v.peelRegions=r
     local frame,foil=r.frame,r.foil
@@ -1104,7 +1160,7 @@ local function prepare(_,delta)
     layoutPrints(run)
     clearPending()
     H.setHUDPeeling(hudPeels>0)
-    driver:SetScript("OnUpdate",next(runs) and advance or nil)
+    driver:SetScript("OnUpdate",(next(runs) or next(recoils)) and advance or nil)
 end
 
 function H.playStartupPeels(views,initialLogin)

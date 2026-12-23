@@ -33,17 +33,21 @@ local function font(parent,size,anchor,x,y)
     ui.paint(t,"SetTextColor","hudInk")
     return t
 end
-function H.makeTile(parent,secure)
+function H.makeTile(parent,secure,artDeck)
     local b = CreateFrame("Button",nil,parent,secure and "SecureActionButtonTemplate" or nil)
     if secure then H.initSecureButton(b) end
+    -- An unpainted anchor lets every visual follow the moving deck while
+    -- the secure button and its drop target stay on the fixed input plane.
+    -- Preview buttons already move with their deck.
+    b.artSlot=artDeck and artDeck:CreateTexture(nil,"BACKGROUND") or b
     local face = CreateFrame("Frame",nil,b)
-    face:SetPoint("CENTER",b,"CENTER")
+    face:SetPoint("CENTER",b.artSlot,"CENTER")
     face:EnableMouse(false)
     b.face = face
     b.cap=face:CreateTexture(nil,"BACKGROUND")
     b.cap:SetAllPoints()
     b.rim=face:CreateTexture(nil,"BORDER")
-    b.rim:SetAllPoints(b)
+    b.rim:SetAllPoints(b.artSlot)
     ui.paint(b.rim,"SetVertexColor","hudAccent")
     b.rim:Hide()
     b.arrow=face:CreateTexture(nil,"ARTWORK"); b.arrow:SetTexture(media.."Directions"); b.arrow:Hide()
@@ -99,10 +103,10 @@ function H.makeTile(parent,secure)
     b.count = font(legend,11,"BOTTOMRIGHT",-2,2)
     b.symbol = font(legend,12,"CENTER",0,2)
     local hover=face:CreateTexture(nil,"BORDER",nil,-1)
-    hover:SetAllPoints(b); ui.paint(hover,"SetVertexColor","hudInk"); hover:SetAlpha(.8); hover:Hide()
+    hover:SetAllPoints(b.artSlot); ui.paint(hover,"SetVertexColor","hudInk"); hover:SetAlpha(.8); hover:Hide()
     b.keyRims[6]=hover
     b.discovery=b.currentSpellBorder:GetParent():CreateTexture(nil,"OVERLAY")
-    b.discovery:SetAllPoints(b); b.discovery:Hide()
+    b.discovery:SetAllPoints(b.artSlot); b.discovery:Hide()
     ui.paint(b.discovery,"SetVertexColor","procInk")
     b:HookScript("OnEnter",function(self)
         self.justPlaced=nil
@@ -296,7 +300,7 @@ function H.setKeyDepressed(tile,down)
     if tile.sector then
         x,y=tile.sector.x*tile.units,y+tile.sector.y*tile.units
     end
-    tile.face:SetPoint("CENTER",tile,"CENTER",x/scale,y/scale)
+    tile.face:SetPoint("CENTER",tile.artSlot,"CENTER",x/scale,y/scale)
     if GameTooltip:IsShown() then
         local owner=GameTooltip:GetOwner()
         if owner==tile or (tile.dropTarget and owner==tile.dropTarget) then H.refreshKeyTooltip(true) end
@@ -308,7 +312,7 @@ end
 local function pieceBounds(b,texture,parent)
     texture:ClearAllPoints()
     if b.stickSize then
-        local shift=parent==b and b.sector
+        local shift=parent==b.artSlot and b.sector
         texture:SetPoint("CENTER",parent,"CENTER",shift and shift.x*b.units or 0,shift and shift.y*b.units or 0)
         texture:SetSize(b.stickSize,b.stickSize)
     else
@@ -331,10 +335,10 @@ local function paintTileSurface(b,k,size,mode)
     -- The full-size control and its binding stay put. The petal, all rims
     -- and the outlined slot follow the molded center inside the rosette.
     pieceBounds(b,b.cap,b.face)
-    pieceBounds(b,b.pressedCap,b)
-    for _,rim in ipairs(b.keyRims) do pieceBounds(b,rim,b.bareKeyStyle=="outlined" and b.face or b) end
-    pieceBounds(b,b.resourceFlash,b)
-    pieceBounds(b,b.discovery,b)
+    pieceBounds(b,b.pressedCap,b.artSlot)
+    for _,rim in ipairs(b.keyRims) do pieceBounds(b,rim,b.bareKeyStyle=="outlined" and b.face or b.artSlot) end
+    pieceBounds(b,b.resourceFlash,b.artSlot)
+    pieceBounds(b,b.discovery,b.artSlot)
     ui.setHardwareTexture(b.cap,"Pieces.blp","print")
     b.stickPlate=b.baked and k.sector and k.sector.span==1.25
     if b.stickPlate then
@@ -349,7 +353,7 @@ local function paintTileSurface(b,k,size,mode)
     if showWheelTitle then
         if not b.wheelTitle then
             b.wheelTitle=b:CreateFontString(nil,"OVERLAY","GameFontHighlight")
-            b.wheelTitle:SetPoint("BOTTOM",b,"TOP")
+            b.wheelTitle:SetPoint("BOTTOM",b.artSlot,"TOP")
             ui.paint(b.wheelTitle,"SetTextColor","hotkeyInk")
         end
         b.wheelTitle:SetSize(size,size*.36)
@@ -364,8 +368,12 @@ function H.placeTile(b,deck,k,size,fixedLayer,artwork)
     b.key,b.fixedLayer,b.units=k,fixedLayer,size
     b.slotWidth,b.slotHeight=k.w*size,k.h*size
     b:ClearAllPoints()
-    b:SetPoint("TOPLEFT",deck,"TOPLEFT",k.x*size,-k.y*size)
+    b:SetPoint("TOPLEFT",b:GetParent(),"TOPLEFT",k.x*size,-k.y*size)
     b:SetSize(b.slotWidth,b.slotHeight)
+    if b.artSlot~=b then
+        b.artSlot:SetPoint("TOPLEFT",deck,"TOPLEFT",k.x*size,-k.y*size)
+        b.artSlot:SetSize(b.slotWidth,b.slotHeight)
+    end
     b.face:SetSize(b.slotWidth,b.slotHeight)
     b.keyExtent=math.min(k.w,k.h)*size
     -- Center square spells on the broad portion of each angled key. The
@@ -508,7 +516,7 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
         legendRole="hotkeyInk"
     elseif b.wheel then
         -- The fixed gesture caption is outside the face, clear of action art and cooldowns.
-        b.legend:SetPoint("TOP",b,"BOTTOM",0,0)
+        b.legend:SetPoint("TOP",b.artSlot,"BOTTOM",0,0)
         legendRole="hudInk"
     elseif b.cornerLegend then
         b.legend:SetPoint("TOPRIGHT",-3-b.cutOffset*.55,-3)
@@ -573,7 +581,8 @@ local function tooltip(b,owner)
     GameTooltip:SetOwner(hoveredKey,"ANCHOR_RIGHT")
     local a=b.displayAction
     local dropping=owner and (H.isDraggingAbility() or GetCursorInfo()~=nil)
-    local protected=b.displayModifier or (b.displayMove and not b.canReplaceMove) or b.key.pair
+    local protected=b.displayModifier or b.key.pair
+        or (b.displayMove and not b.canReplaceMove and not H.keyboardMovement(b.key.id,H.draggedCommand()))
     if dropping then b.rim:SetShown(not protected)
     elseif owner and not b.displayModifier then b.rim:Hide() end
     local subtext=H.keySpellSubtext(b)
@@ -611,16 +620,23 @@ local function tooltip(b,owner)
             local control=ui.controlName(b.key,b.widget.layout.family)
             ui.tooltipLine(H.F("Drop onto {1} ({2}).",control, layerName),"hudAccent",true)
         end
-        if b.canReplaceMove and b.displayMove then ui.tooltipLine(L("Dropping here clears this movement binding in WoW."),"hudMuted",true) end
+        if (b.canReplaceMove and b.displayMove) or b.displayBinding then
+            ui.tooltipLine(L("An ability temporarily overrides this shortcut. WoW keeps your binding."),"hudMuted",true)
+        end
         if not protected and b.widget.routes[1]==1 and layer~=1 then ui.tooltipLine(L("Release modifiers to drop on Base."),"hudMuted") end
     else
-        ui.tooltipLine(b.displayModifier and (H.F("Hold to select the {1} layer.",b.legend:GetText())) or b.displayMove and (b.canReplaceMove and L("Drop an ability to unbind this key from movement in WoW.") or L("Movement protected. Right-click to edit.")) or b.displayBinding and L("Drop an ability to replace this shortcut.") or L("Drop an action here. Right-click to edit."),"hudAccent")
+        local hint=b.displayModifier and H.F("Hold to select the {1} layer.",b.legend:GetText())
+            or b.displayMove and not b.canReplaceMove and H.keyboardKeyIDs[b.key.id] and L("Drag to remap movement")
+            or b.displayMove and not b.canReplaceMove and L("Movement protected. Right-click to edit.")
+            or (b.displayMove or b.displayBinding) and L("An ability temporarily overrides this shortcut. WoW keeps your binding.")
+            or L("Drop an action here. Right-click to edit.")
+        ui.tooltipLine(hint,"hudAccent")
     end
     if not dropping and not H.arranging then
         local hint=H.shortcutHint(b)
         if hint then ui.tooltipLine(hint,"hudMuted",true) end
     elseif H.arranging and not dropping and H.draggableShortcut(b) then
-        ui.tooltipLine(L("Drag to move this WoW shortcut. Right-click off the bar to unbind it."),"hudMuted",true)
+        ui.tooltipLine(L("Drag to move this shortcut on this device. Right-click off the bar to leave the key empty."),"hudMuted",true)
     end
     if H.arranging and not dropping and a and not b.displayMove then
         ui.tooltipLine(L("Drag to move. Lock the bars to cast by clicking."), "hudMuted")
@@ -2061,7 +2077,7 @@ function H.prepareUnwrapStock(v,peel)
     end
     placeHems(stock)
     placeWrapperHeader(stock,palette,true)
-    H.printEdges(stock,palette,frame)
+    H.printEdges(stock,palette,frame,v.showArtwork and H.moldTop(l,palette))
     showWrapperStamps(stock,palette)
     peel.stock=stock
     if stock.titleGroup then
@@ -2128,6 +2144,7 @@ function H.setBarJoins(art,left,right)
         shifted=before~=art.wallBefore or after~=art.wallAfter or thumb~=art.wallThumb
         art.wallBefore,art.wallAfter,art.wallThumb=before,after,thumb
     end
+    if shifted then H.stopBiteRecoil(art) end
     if art.joinLeft~=left or art.joinRight~=right then
         ui.setBarEnds(art.deck,art,art.styleBar,left,right)
         placeHems(art)
@@ -2310,6 +2327,8 @@ local function makeView()
     local v = {root=root, tiles={}}
     local deck = CreateFrame("Frame",nil,root)
     v.deck = deck
+    v.inputPlane=CreateFrame("Frame",nil,root)
+    v.inputPlane:EnableMouse(false)
     v.hoverArea=CreateFrame("Frame",nil,root)
     v.hoverArea:EnableMouse(false)
     -- Header and side tears sit above the recessed light, independent of
@@ -2434,7 +2453,7 @@ end
 local function drawCell(b,force)
     local action,record=b.cellAction,b.cellRecord
     local move=H.cellMovement(record,b.displayLayer,b.displayStance)
-    local binding=H.cellBinding(record,b.displayLayer)
+    local binding=H.cellBinding(record,b.displayLayer,b.displayStance)
     if matchesCell(b,carriedCell) then
         -- An external edit can replace the source during a drag. Show the
         -- replacement while the usual drop checks reject the stale move.
@@ -2715,7 +2734,10 @@ local function setupView(v,layout,group,s,index,home,pressInputs,device)
     ui.showDeviceLayer(root,v.isThumb and not device.thumbFollow and 0 or v.routes[H.layerNow()])
     local height=H.deviceHeight(layout,nil,device.footprint)
     local headroom=device.headroom
-    deck:SetPoint("TOPLEFT",0,-headroom); deck:SetSize(layout.width*unit,height*unit)
+    H.stopBiteRecoil(v)
+    deck:SetPoint("TOPLEFT",root,"TOPLEFT",0,-headroom); deck:SetSize(layout.width*unit,height*unit)
+    v.inputPlane:SetPoint("TOPLEFT",root,"TOPLEFT",0,-headroom)
+    v.inputPlane:SetSize(layout.width*unit,height*unit)
     root:SetSize(layout.width*unit,height*unit+headroom)
     v.foilOverhang=not layout.mouse and H.hasChocolateArtwork(device.footprint) and (height-H.moldHeight(layout))*unit or 0
     v.barOpacity=s.opacity
@@ -2723,7 +2745,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs,device)
     for i,k in ipairs(layout.keys) do
         local b=v.tiles[i]
         if not b then
-            b=H.makeTile(deck,true)
+            b=H.makeTile(v.inputPlane,true,deck)
             b:SetScript("OnEnter",function(self) tooltip(self) end)
             b:SetScript("OnLeave",function() GameTooltip:Hide() end)
             b:HookScript("OnClick",function(self,button,down)
@@ -2788,7 +2810,7 @@ function H.forEachMappedHUDAction(visit)
     for _,record in pairs(device.records) do
         for layer=1,record.fixedThumb and 1 or #H.layers do
             local action=record[layer]
-            if not action and record.native and record.native[layer] then
+            if not action and H.cellBinding(record,layer,0) then
                 action=H.displayCellAction(record,layer,0)
             end
             if action then visit(action) end

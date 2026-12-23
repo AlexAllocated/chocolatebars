@@ -17,7 +17,7 @@ end
 local function close(a,b) assert(math.abs(a-b)<.001, a.." ~= "..b) end
 -- Measure from the actual deck anchor to the bottom of the molded body.
 local function chocolateBottom(v)
-    return v.barY+(v.root:GetHeight()/2+v.deck.point[3]-(v.showArtwork and H.moldHeight(v.layout) or v.layout.height)*v.units)*v.barScale
+    return v.barY+(v.root:GetHeight()/2+v.deck.point[5]-(v.showArtwork and H.moldHeight(v.layout) or v.layout.height)*v.units)*v.barScale
 end
 local function drag(bar,x,y)
     env.pointerX,env.pointerY=bar.barX,bar.barY

@@ -34,6 +34,11 @@ function H.commandKeys(command,context)
     return compactKeys(GetBindingKey(command,nil,context))
 end
 
+function H.shortcutContext(command)
+    local context=C_KeyBindings.GetBindingContextForAction(command)
+    if context and context~=0 then return context end
+end
+
 -- GetBindingAction can fall back to a less specific chord. Confirm that the
 -- command owns this exact key in the saved set, excluding addon overrides.
 function H.nativeShortcut(token,layer,cache)
@@ -42,7 +47,7 @@ function H.nativeShortcut(token,layer,cache)
     if not command or command=="" then return end
     local keys=cache and cache[command]
     if not keys then
-        local context=C_KeyBindings.GetBindingContextForAction(command)
+        local context=H.shortcutContext(command)
         keys=H.commandKeys(command,context); keys.context=context
         if cache then cache[command]=keys end
     end
@@ -50,6 +55,61 @@ function H.nativeShortcut(token,layer,cache)
         local key,n=H.splitChord(keys[i])
         if key==token and n==layer then return keys[i],command,keys.context end
     end
+end
+
+-- Only the device bank stores edits. A missing layer follows WoW, false
+-- deliberately consumes the chord, and a string routes it to that command.
+function H.hasShortcuts(record)
+    return record and ((record.shortcuts and next(record.shortcuts)~=nil)
+        or (record.contextShortcuts and next(record.contextShortcuts)~=nil))
+end
+function H.writeShortcut(record,layer,command,context)
+    local routes=record.shortcuts
+    if context then
+        record.contextShortcuts=record.contextShortcuts or {}
+        routes=record.contextShortcuts[context] or {}
+        record.contextShortcuts[context]=routes
+    else
+        routes=routes or {}
+        record.shortcuts=routes
+    end
+    routes[layer]=command
+    if not next(routes) then
+        if context then
+            record.contextShortcuts[context]=nil
+            if not next(record.contextShortcuts) then record.contextShortcuts=nil end
+        else record.shortcuts=nil end
+    end
+end
+
+function H.resetLayer(record,layer)
+    record[layer]=nil
+    if layer==1 then record.move,record.replacedMovementInput,record.underMovement=nil,nil,nil end
+    H.writeShortcut(record,layer,nil)
+    for context in pairs(record.contextShortcuts or {}) do H.writeShortcut(record,layer,nil,context) end
+end
+
+-- A housing shortcut must not replace the ordinary route outside its context.
+-- Track changes even if the player has no native keys in that context.
+local contexts={}
+local function contextActive(context)
+    return C_KeyBindings.IsBindingContextActive and C_KeyBindings.IsBindingContextActive(context) or false
+end
+local function resolvedShortcuts(source,native)
+    if not H.hasShortcuts(source) then return end
+    local routes=CopyTable(source.shortcuts or {})
+    for layer,command in pairs(native or {}) do
+        if H.shortcutContext(command) then routes[layer]=nil end
+    end
+    for context,commands in pairs(source.contextShortcuts or {}) do
+        contexts[context]=contextActive(context)
+        if contexts[context] then
+            for layer,command in pairs(commands) do
+                routes[layer]=command
+            end
+        end
+    end
+    return routes
 end
 
 H.nativeBindings={}
@@ -81,6 +141,12 @@ function H.refreshNativeBindings()
     end
     local prior=H.nativeBindings
     H.nativeBindings=current
+    local changed=false
+    for context,wasActive in pairs(contexts) do
+        contexts[context]=contextActive(context)
+        if contexts[context]~=wasActive then changed=true end
+    end
+    if changed then return true end
     for token,layers in pairs(current) do
         if not prior[token] then return true end
         for n=1,#H.layers do if prior[token][n]~=layers[n] then return true end end
@@ -98,13 +164,23 @@ function H.baseMovement(record,token)
     if move and not move.utility then return command end
 end
 
+-- A deliberate keyboard movement drag can target another movement key.
+-- Other drops still respect the inherited movement protection.
+function H.keyboardMovement(id,command)
+    local move=H.moves[command]
+    return H.keyboardKeyIDs[id] and move and not move.utility
+end
+
 function H.canReplaceMovement(key,source)
+    -- After a move, the local command (or explicit empty) takes priority
+    -- over the saved WoW binding. In particular a vacated key is reusable.
+    if key and H.keyboardKeyIDs[key.id] and source and source.shortcuts and source.shortcuts[1]~=nil then return true end
     local explicit=source and H.moves[source.move]
     return key and key.replaceMovement and not (explicit and not explicit.utility)
 end
 
--- Saved fingers from earlier versions can still layer abilities over a native
--- movement binding until the player next edits that key.
+-- A finger assignment can override movement locally. Keep the native route
+-- in every stance that does not have its own mapping.
 function H.resolveRecords(layout,inputs,saved,deviceID)
     local records={}
     for _,key in ipairs(layout.keys) do
@@ -116,8 +192,18 @@ function H.resolveRecords(layout,inputs,saved,deviceID)
             local fixed=H.fixedInput(key,layout,deviceID)
             local record={fixedThumb=fixed,move=move,native=native,temporarySlots=source and source.temporarySlots and CopyTable(source.temporarySlots)}
             record.canReplaceMove=H.canReplaceMovement(key,source)
+            record.shortcuts=resolvedShortcuts(source,native)
+            local base=record.shortcuts and record.shortcuts[1]
+            if base~=nil and (not move or record.canReplaceMove) then
+                -- Locally placed movement stays editable, including on a
+                -- keyboard key which was originally free.
+                move=H.moves[base] and not H.moves[base].utility and base or nil
+                record.move,record.canReplaceMove=move,true
+            elseif base~=nil then
+                record.shortcuts[1],base=nil,nil
+            end
             if move and record.canReplaceMove and source then
-                if source.replacedMovementInput==inputs[id] or source[1] then
+                if (source.replacedMovementInput and source.replacedMovementInput==inputs[id]) or source[1] then
                     record.emptyMovement=not source[1] and source.replacedMovementInput==inputs[id]
                     move=nil
                 elseif source.stances then
@@ -138,7 +224,9 @@ function H.resolveRecords(layout,inputs,saved,deviceID)
                         if H.stanceNames[stance] then
                             record.stances=record.stances or {}
                             record.stances[stance]=H.effectiveSpellAction(variant)
-                            if variant or record.inheritedMove then record.hasStanceAction=true end
+                            if variant or record.inheritedMove or base~=nil or record.utility or (native and native[1]) then
+                                record.hasStanceAction=true
+                            end
                         end
                     end
                 end
@@ -157,9 +245,11 @@ function H.cellMovement(record,layer,stance)
     if record.inheritedMove and not (record.stances and record.stances[stance]~=nil) then return record.inheritedMove end
 end
 
-function H.cellBinding(record,layer)
+function H.cellBinding(record,layer,stance)
     if record and record.fixedThumb then layer=1 end
-    if not record or record[layer] or (layer==1 and (record.move or record.hasStanceAction)) then return end
+    if not record or record[layer] or (layer==1 and (record.move or record.inheritedMove)) then return end
+    if layer==1 and record.stances and record.stances[stance]~=nil then return end
+    if record.shortcuts and record.shortcuts[layer]~=nil then return record.shortcuts[layer] or nil end
     local command=(layer==1 and record.utility) or (record.native and record.native[layer])
     local move=H.moves[command]
     -- On modifier layers, an exact movement binding is an editable WoW shortcut.

@@ -53,42 +53,41 @@ assert(search("pickertestaddon").option.id=="TOGGLESHEATH")
 assert(search("movement keys").option.id=="MOVEFORWARD")
 assert(not search("table:").option)
 search("currency"); assert(E.mappingPage==1 and row.option.detail=="Unbound" and row.icon.tex==H.ui.media.."Bindings")
--- Picking a native command replaces the selected HandCaster mapping. Another layer survives.
+-- Commands use this device's mapping bank. Both saved WoW slots are read-only.
 env.bindingSet=2
-press(row); assert(keys("TOGGLECURRENCY")=="J" and env.savedBindings[2].TOGGLECURRENCY[1]=="J")
-assert(not H.record("J")[1] and H.record("J")[2].kind=="macro" and not env.overrides.J)
-H.db.enabled=false; assert(H.apply() and not next(env.overrides) and GetBindingAction("J",false)=="TOGGLECURRENCY")
-H.db.enabled=true; assert(H.apply())
+press(row); assert(keys("TOGGLECURRENCY")=="" and env.overrides.J.move=="TOGGLECURRENCY")
+assert(not H.record("J")[1] and H.record("J")[2].kind=="macro")
+H.db.enabled=false; assert(H.apply() and not next(env.overrides) and GetBindingAction("J",false)=="")
+H.db.enabled=true; assert(H.apply() and env.overrides.J.move=="TOGGLECURRENCY")
 choose("Z",5,4); row=search("run"); press(row)
-assert(keys("TOGGLEAUTORUN")=="NUMLOCK ALT-Z" and keys("TOGGLEUI")=="" and keys("TOGGLESHEATH")=="Z F8")
-assert(H.live.records.Z.native[5]=="TOGGLEAUTORUN")
+assert(keys("TOGGLEAUTORUN")=="NUMLOCK" and keys("TOGGLEUI")=="ALT-Z" and keys("TOGGLESHEATH")=="Z F8")
+assert(H.live.records.Z.native[5]=="TOGGLEUI" and H.cellBinding(H.live.records.Z,5)=="TOGGLEAUTORUN")
 choose("J",1,4); row=search("sheathe"); press(row)
-assert(E.slotPrompt:IsShown() and E.replaceButtons[1].caption:GetText()=="Replace Z")
-assert(keys("TOGGLECURRENCY")=="J" and keys("TOGGLESHEATH")=="Z F8")
-press(E.replaceButtons[2]); assert(keys("TOGGLESHEATH")=="Z J" and keys("TOGGLECURRENCY")=="")
-choose("M",1,4); press(search("sheathe")); press(E.replaceButtons[1])
-assert(keys("TOGGLESHEATH")=="M J" and keys("TOGGLEWORLDMAP")=="" and not E.picker:IsShown())
--- A failed save restores the command's primary/alternate and the destination's previous owner.
-choose("J",1,4); env.failSave=true; press(search("Currency"))
-assert(E.picker:IsShown() and E.pickerHint:GetText():find("could not save"))
-assert(keys("TOGGLECURRENCY")=="" and keys("TOGGLESHEATH")=="M J" and env.savedBindings[2].TOGGLESHEATH[2]=="J")
--- What was previously a control type is now a real WoW movement command.
-choose("R",1,4); press(search("move forward")); press(E.replaceButtons[2])
-assert(keys("MOVEFORWARD")=="W R" and H.live.records.R.move=="MOVEFORWARD")
-H.openEditor("R",1); assert(not E.choose.enabled and not E.drop.enabled)
--- Selecting a Base WoW command clears its stance variants, with advance notice in the picker.
+assert(not E.picker:IsShown() and keys("TOGGLESHEATH")=="Z F8" and env.overrides.J.move=="TOGGLESHEATH")
+choose("M",1,4); press(search("sheathe"))
+assert(keys("TOGGLEWORLDMAP")=="M" and env.overrides.M.move=="TOGGLESHEATH")
+-- A failed rebuild restores the destination and preserves WoW's saved set.
+choose("J",1,4)
+local apply=H.apply; H.apply=function() H.apply=apply; return nil,"Failed" end
+press(search("Currency"))
+assert(E.picker:IsShown() and E.pickerHint:GetText()=="Failed")
+assert(env.overrides.J.move=="TOGGLESHEATH" and keys("TOGGLESHEATH")=="Z F8" and not next(env.savedBindings))
+-- An explicitly placed movement command remains editable.
+choose("R",1,4); press(search("move forward"))
+assert(keys("MOVEFORWARD")=="W UP" and H.live.records.R.move=="MOVEFORWARD" and env.overrides.R.move=="MOVEFORWARD")
+H.openEditor("R",1); assert(E.choose.enabled and E.drop.enabled)
 H.record("K")[1]={kind="spell",id=812}; H.record("K").stances={[42]={kind="spell",id=810}}
 choose("K",1,4); assert(E.pickerHint:GetText():find("stance overrides",1,true))
-press(search("Currency")); assert(not H.record("K").stances and not H.record("K")[1] and keys("TOGGLECURRENCY")=="K")
--- Context-specific commands only replace shortcuts in the same WoW context.
+press(search("Currency")); assert(not H.record("K").stances and not H.record("K")[1] and env.overrides.K.move=="TOGGLECURRENCY")
+-- An inactive contextual mapping leaves the normal device route usable.
 choose("K",1,4); press(search("HOUSING_TOGGLEEDITOR"))
-assert(keys("HOUSING_TOGGLEEDITOR")=="K" and keys("TOGGLECURRENCY")=="K")
-env.activeContext="housing"; env.event("UPDATE_BINDINGS"); assert(H.live.records.K.native[1]=="HOUSING_TOGGLEEDITOR")
-env.activeContext=nil; env.event("UPDATE_BINDINGS"); assert(H.live.records.K.native[1]=="TOGGLECURRENCY")
+assert(keys("HOUSING_TOGGLEEDITOR")=="" and env.overrides.K.move=="TOGGLECURRENCY")
+env.activeContext="housing"; env.event("UPDATE_BINDINGS"); assert(env.overrides.K.move=="HOUSING_TOGGLEEDITOR")
+env.activeContext=nil; env.event("UPDATE_BINDINGS"); assert(env.overrides.K.move=="TOGGLECURRENCY")
 -- Tartarus commands use the Synapse profile; keyboard click-only keys can capture from the picker.
 H.db.layout="tartarus"; assert(H.apply())
 choose("K2",1,4); assert(not E.bindInput:IsShown() and H.nativeMappingInput("K2",1)=="2")
-press(search("Currency")); assert(keys("TOGGLECURRENCY")=="K 2" and H.live.records.K2.native[1]=="TOGGLECURRENCY")
+press(search("Currency")); assert(keys("TOGGLECURRENCY")=="" and env.overrides["2"].move=="TOGGLECURRENCY" and not env.nativeWrites)
 H.db.layout="ansi"; assert(H.map("G",nil) and H.apply())
 choose("G",1,4); assert(E.bindInput:IsShown() and not E.mappingRows[1].enabled)
 press(E.bindInput); assert(E.capture:IsShown() and not E.picker:IsShown())
@@ -97,7 +96,7 @@ assert(E.picker:IsShown() and E.mappingType.id=="binding" and not E.inputError)
 E.picker:Hide(); H.db.layout="tartarus"
 assert(H.setMovement("K4","TURNLEFT") and H.apply())
 H.openEditor("K4",1); assert(not E.drop.enabled); press(E.more)
-for _,b in ipairs(E.menuRows) do if b:IsShown() and b.caption:GetText()=="Use WoW binding" then press(b); break end end
+for _,b in ipairs(E.menuRows) do if b:IsShown() and b.caption:GetText()=="Restore inherited binding" then press(b); break end end
 assert(E.choose.enabled and not H.record("K4").move)
 choose("K4",1,3); env.combat=true; env.event("PLAYER_REGEN_DISABLED"); assert(not E.picker:IsShown())
-print("Passed the four mapping categories, inventory and macro refresh, native shortcut slots, persistent binding sets, stance replacement, context isolation and fixed Tartarus inputs.")
+print("Passed the four mapping categories, inventory and macro refresh, device shortcuts, unchanged binding sets, stance replacement, context isolation and fixed Tartarus inputs.")

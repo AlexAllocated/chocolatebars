@@ -1,7 +1,7 @@
 local _,H=...
 local P={}
 H.editProfiles=P
-local current,waiting,account,character
+local current,waiting,account,character,applied
 local catalog,copySource
 
 local function store(layout)
@@ -33,7 +33,7 @@ local function activeLayout()
         local count=presets and #presets or Enum.EditModePresetLayoutsMeta and Enum.EditModePresetLayoutsMeta.NumValues
         local index=raw.activeLayout
         if count then
-            if index<=count then return {layoutType=Enum.EditModeLayoutType.Preset},index end
+            if index<=count then return presets and presets[index] or {layoutType=Enum.EditModeLayoutType.Preset},index end
             if raw.layouts[index-count] then return raw.layouts[index-count],index end
         end
     end
@@ -46,14 +46,30 @@ local function activeLayout()
 end
 function P.refresh()
     if account~=H.db or character~=H.char then
-        account,character,current,waiting=H.db,H.char,nil,nil
+        account,character,current,waiting,applied=H.db,H.char,nil,nil,nil
+        P.name,copySource=nil,nil
     end
     local layout,index=activeLayout()
     local nextGroup=groupFor(layout,index)
+    -- Retain the pre-upgrade device list for existing position-only layouts,
+    -- including character layouts that have not been loaded on this client yet.
+    if (nextGroup or C_EditMode) and not account.initialDevices then
+        account.initialDevices=H.deviceSelection()
+    end
+    if nextGroup and not nextGroup.devices then
+        if current and not next(nextGroup) then
+            nextGroup.devices=H.deviceSelection()
+        else
+            nextGroup.devices=CopyTable(account.initialDevices)
+        end
+    end
     if nextGroup and waiting then
         for key,changes in pairs(waiting) do
-            nextGroup[key]=nextGroup[key] or {}
-            for field,value in pairs(changes) do nextGroup[key][field]=value end
+            if key=="devices" then nextGroup.devices=changes
+            else
+                nextGroup[key]=nextGroup[key] or {}
+                for field,value in pairs(changes) do nextGroup[key][field]=value end
+            end
         end
         waiting=nil
     elseif not nextGroup and C_EditMode then
@@ -62,13 +78,23 @@ function P.refresh()
         if current then return false end
         waiting=waiting or {}
     end
-    local switched=nextGroup~=current
-    current=nextGroup
+    -- Copy and Revert can replace the snapshot inside the same group.
+    P.name=layout and layout.layoutName
+    local selection=nextGroup and nextGroup.devices
+    local switched=nextGroup~=current or selection~=applied
+    current,applied=nextGroup,selection
+    if switched and selection then H.restoreDevices(selection) end
     return switched
 end
 function P.group()
     if account~=H.db or character~=H.char then P.refresh() end
     return current or waiting
+end
+function P.saveDevices()
+    local group=P.group()
+    if not group then return end
+    group.devices=H.deviceSelection()
+    if group==current then applied=group.devices end
 end
 -- Before Blizzard supplies a layout, a read can return shared defaults.
 -- Automatic positioning should never write through those fallback values.
@@ -146,6 +172,7 @@ function P.captureCopy(manager,layout)
     for index,row in ipairs(info.layouts) do
         if row==layout then
             copySource=CopyTable(groupFor(row,index))
+            if not copySource.devices then copySource.devices=CopyTable(account.initialDevices) end
             return
         end
     end

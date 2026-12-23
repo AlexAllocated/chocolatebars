@@ -202,7 +202,9 @@ escape(); assert(not env.cursor and assigned("J")==flame)
 assert(key("J").displayAction==flame and key("J").icon.tex)
 start("J"); env.mouseFoci={SettingsPanel,key("H").dropTarget}
 press(key("J").dropTarget,"OnDragStop"); assert(assigned("J")==flame and not assigned("H")); escape()
-start("W"); release("W","H"); assert(not assigned("H"))
+start("W"); release("W","H")
+assert(env.overrides.H.move=="MOVEFORWARD" and env.overrides.W.target.attrs["*type1"]=="")
+assert(H.restoreInherited("W",1) and H.restoreInherited("H",1))
 
 -- Click-to-place after releasing outside, and remove by right-click both
 -- during the original drag and after left-button release. The source is

@@ -370,7 +370,7 @@ function GetBindingAction(key,overrides,context)
     if base and base~=key then return GetBindingAction(base,false,context) end
     return ""
 end
-C_KeyBindings={GetCustomBindingType=function(i) return (env.customBindings or {})[bindingNames[i]] end,GetBindingContextForAction=function(command) return env.bindingContexts and env.bindingContexts[command] end}
+C_KeyBindings={IsBindingContextActive=function(ctx) return env.activeContext==ctx end,GetCustomBindingType=function(i) return (env.customBindings or {})[bindingNames[i]] end,GetBindingContextForAction=function(command) return env.bindingContexts and env.bindingContexts[command] end}
 function GetBindingText(chord,abbreviated)
     assert(abbreviated==1)
     return (chord:gsub("SHIFT%-","S-"):gsub("CTRL%-","C-"):gsub("ALT%-","A-"))

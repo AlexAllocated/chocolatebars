@@ -456,7 +456,7 @@ end
 
 -- Match the crimp and title band on both the resting bar and the pieces
 -- of packaging that fly off when the selected finish has no wrapper.
-function H.printEdges(v,p,frame)
+function H.printEdges(v,p,frame,tabletTop)
     local d,u=v.layout,v.units
     local sampler=d.family=="tartarus"
     local function decoration(name,anchor,x,y,w,h,path,mirror,level)
@@ -505,9 +505,11 @@ function H.printEdges(v,p,frame)
     local row=sampler and (pro and 2 or 1) or 0
     local width=sampler and model[2] or projections.ansi[2]
     local x0=model[4]
-    -- The detachable portion ends above the first row. On a resting
-    -- wrapper the live keys and the uncovered wall share a single chip.
+    -- A bare tablet has transparent padding above its bevel. Keep the
+    -- departing crown over two solid texture rows until it breaks away.
+    -- Flat backings start at zero and permanent crowns include the first row.
     local bottom=frame and .12 or 1.1675
+    if tabletTop then bottom=tabletTop+2*model[3]/512 end
     local fraction=(bottom+.9)/2.0675
     local function shoulder(name,x,source,w,sourceWidth)
         if w<=0 then return end

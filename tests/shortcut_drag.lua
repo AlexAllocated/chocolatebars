@@ -37,10 +37,24 @@ end
 local function drop(id,n)
     press(key(id,n).dropTarget,"OnReceiveDrag")
 end
+local original=CopyTable(env.movementBindings)
 local function keys(command,expected)
-    local current=table.concat(env.movementBindings[command]," ")
-    assert(current==expected,command.." "..current.." vs "..expected)
-    assert(table.concat(env.savedBindings[env.bindingSet][command]," ")==expected)
+    assert(not env.nativeWrites and not next(env.savedBindings))
+    for name,keys in pairs(original) do
+        assert(table.concat(env.movementBindings[name]," ")==table.concat(keys," "),name)
+    end
+    local active={}
+    for _,chord in ipairs(original[command]) do
+        if not env.overrides[chord] then active[chord]=true end
+    end
+    for chord,route in pairs(env.overrides) do
+        if route.move==command then active[chord]=true end
+    end
+    for chord in expected:gmatch("%S+") do
+        assert(active[chord],command.." missing on "..chord)
+        active[chord]=nil
+    end
+    assert(not next(active),command.." still on "..tostring(next(active) or ""))
 end
 local function heldBinding(command)
     assert(not env.cursor)
@@ -74,11 +88,10 @@ assert(not env.cursor and not env.nativeWrites)
 env.advanceTimers(35); assert(H.arranging)
 held(1); cursor("TOGGLEAUTORUN"); release(src,key("F",2).dropTarget); cursor(nil)
 keys("TOGGLEAUTORUN","SHIFT-F NUMLOCK")
-assert(not H.isDraggingAbility() and not env.overrides["SHIFT-F"])
+assert(not H.isDraggingAbility() and env.overrides["SHIFT-F"].move=="TOGGLEAUTORUN" and env.overrides.R.target)
 assert(key("F",2).displayBinding=="TOGGLEAUTORUN")
 held(0); assert(not key("R").displayBinding)
--- The next drop restores the displaced binding's slot order. No command
--- gets written to ChocolateBars' saved ability records.
+-- The next drop moves the displaced command. Both native slots stay intact.
 src=start("M"); cursor("TOGGLEWORLDMAP"); drop("Z"); cursor("TOGGLESHEATH"); release(src,key("Z").dropTarget)
 keys("TOGGLEWORLDMAP","Z"); keys("TOGGLESHEATH","F8"); heldBinding("TOGGLESHEATH")
 drop("W"); heldBinding("TOGGLESHEATH"); keys("MOVEFORWARD","W UP")
@@ -86,7 +99,7 @@ drop("X"); keys("TOGGLESHEATH","X F8"); assert(not H.isDraggingAbility() and not
 held(4); start("Z",5); held(1); drop("S",2)
 keys("TOGGLEUI","SHIFT-S"); keys("SITORSTAND",""); heldBinding("SITORSTAND"); cursor("SITORSTAND")
 drop("D",2); keys("SITORSTAND","SHIFT-D")
-held(0); press(key("W").dropTarget,"OnDragStart"); assert(not H.isDraggingAbility())
+held(0); start("W"); cursor("MOVEFORWARD"); escape(); assert(key("W").displayMove==H.moves.MOVEFORWARD)
 -- Empty Blizzard slots do not offer an invisible shortcut on the cursor.
 -- Occupied slots keep their live link and the original action in the slot.
 start("B"); drop("1"); keys("TOGGLEBACKPACK","1"); assert(not H.isDraggingAbility())
@@ -97,11 +110,12 @@ start("2"); drop("B"); keys("TOGGLEBACKPACK","B")
 assert(H.assignAbility("G",1,{kind="spell",id=810}))
 start("X"); cursor("TOGGLESHEATH"); drop("G"); cursor(nil); keys("TOGGLESHEATH","G F8")
 assert(not H.record("G")[1] and env.cursor[4]==810)
+-- Displacing a command picks it up. Escape leaves it under the spell.
 drop("C"); assert(H.record("C")[1].id==810); heldBinding("TOGGLECURRENCY")
-drop("J"); keys("TOGGLECURRENCY","J")
-start("C"); drop("J"); heldBinding("TOGGLECURRENCY")
+keys("TOGGLECURRENCY",""); escape()
+start("C"); drop("J"); assert(not H.isDraggingAbility())
 assert(not H.record("C")[1] and H.record("J")[1].id==810)
-escape(); cursor(nil); keys("TOGGLECURRENCY","")
+assert(key("C").displayBinding=="TOGGLECURRENCY"); cursor(nil); keys("TOGGLECURRENCY","C")
 -- Escape, same-key drops, protected movement, click-only, a changed binding
 -- set, changed alternate and stance conflicts must never modify the source.
 local writes=env.nativeWrites
@@ -121,10 +135,10 @@ env.movementBindings.TOGGLEWORLDMAP[2]=nil
 H.record("H").stances={[42]={kind="spell",id=812}}
 start("Z"); drop("H"); assert(H.record("H").stances[42].id==812)
 assert(writes==env.nativeWrites); keys("TOGGLEWORLDMAP","Z")
--- Failed saves and rebuilds restore both commands and any displaced spell.
-env.rejectKey="G"; start("Z"); drop("G"); env.rejectKey=nil
-keys("TOGGLEWORLDMAP","Z"); keys("TOGGLESHEATH","G F8")
-env.failSave=true; start("Z"); drop("G")
+-- A failed rebuild rolls back both commands, including a displaced spell.
+env.failSave=true; env.rejectKey="G"
+local originalApply=H.apply
+start("Z"); H.apply=function() H.apply=originalApply; error("Rebuild failed") end; drop("G")
 keys("TOGGLEWORLDMAP","Z"); keys("TOGGLESHEATH","G F8")
 assert(not H.isDraggingAbility())
 local apply=H.apply
@@ -148,18 +162,21 @@ H.editor.panel:Hide()
 -- and the global command in place. The fixed thumb uses Base with Shift held.
 env.bindingSet=2; env.activeContext="housing"; env.event("UPDATE_BINDINGS")
 H.setArranging(true); start("P"); drop("U")
-keys("HOUSING_TOGGLEEDITOR","U"); keys("TOGGLEWORLDMAP","U")
-assert(not H.isDraggingAbility() and env.savedBindings[1].HOUSING_TOGGLEEDITOR[1]=="P")
-start("B"); drop("U"); keys("TOGGLEBACKPACK","B"); keys("TOGGLEWORLDMAP","U")
-env.activeContext=nil; H.db.layout="tartarus"; assert(H.apply()); H.setArranging(true)
+keys("HOUSING_TOGGLEEDITOR","U"); keys("TOGGLEWORLDMAP","")
+assert(not H.isDraggingAbility() and env.movementBindings.HOUSING_TOGGLEEDITOR[1]=="P")
+start("B"); drop("U"); keys("TOGGLEBACKPACK","B"); keys("TOGGLEWORLDMAP","")
+env.activeContext=nil; env.event("UPDATE_BINDINGS"); keys("TOGGLEWORLDMAP","U")
+H.db.layout="tartarus"; assert(H.apply()); H.setArranging(true)
 local thumb
 for _,k in ipairs(H.live.layout.keys) do if k.fixedThumb and k.profileInput=="B" then thumb=k.id end end
 start("K7"); cursor("MOVEFORWARD")
 assert(not key("K7").displayMove and not key("K7").arrow:IsShown())
-drop("K4"); keys("MOVEFORWARD","4 UP")
+drop("K4")
+assert(env.overrides.W.target and env.overrides["4"].move=="MOVEFORWARD" and env.overrides["SHIFT-UP"].move=="MOVEFORWARD")
+assert(key("K4").displayMove==H.moves.MOVEFORWARD and key("K4").canReplaceMove)
 held(1); start(assert(thumb)); drop("K2",2)
 keys("TOGGLEBACKPACK","SHIFT-2")
-start("K2",2); drop(thumb); keys("TOGGLEBACKPACK","B")
+start("K2",2); drop(thumb); assert(env.overrides.B.move=="TOGGLEBACKPACK" and env.overrides["SHIFT-B"].move=="TOGGLEBACKPACK")
 start(thumb); cursor("TOGGLEBACKPACK"); env.combat=true; env.event("PLAYER_REGEN_DISABLED"); cursor(nil)
-assert(not H.isDraggingAbility()); keys("TOGGLEBACKPACK","B")
+assert(not H.isDraggingAbility() and env.overrides.B.move=="TOGGLEBACKPACK" and not env.nativeWrites)
 print("Verified shortcut drag chains, slot order, rollback, stale edits, editor, modifiers, thumb and combat.")

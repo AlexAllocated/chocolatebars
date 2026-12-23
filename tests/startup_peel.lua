@@ -487,7 +487,9 @@ H.openEditor(); E=H.editor; click(E.globalTab); click(E.previewReplay)
 do
     local run=base.peeling.run
     update(tick,.05,8); assert(base.peeling.run==run and E.previewArt.peeling.run==run)
-    update(tick,.1,42); assert(not base.peeling and not driver(env) and env.screenAlpha(base.root)==.65)
+    update(tick,.1,42); assert(not base.peeling and env.screenAlpha(base.root)==.65)
+    -- The same driver stays alive for the independent visual rebound.
+    update(tick,.1,5); assert(not driver(env) and not base.biteMotion and not E.previewArt.biteMotion)
 end
 -- A hidden HUD stays hidden while the settings preview still plays.
 click(E.globalTab); click(E.sectionButtons.actions); click(E.enabled)

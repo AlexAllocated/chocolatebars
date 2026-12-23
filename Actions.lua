@@ -202,6 +202,12 @@ local selectCast=[[
             return "HCRelease"
         end
     end
+    local form
+    local rule=self:GetAttribute("hc-stance-rule")
+    if rule and (not self:GetAttribute("hc-widget") or self:GetEffectiveAttribute("hc-base",button)) then
+        local name=SecureCmdOptionParse(rule)
+        if name and name~="" then form=name end
+    end
     if self:GetAttribute("hc-has-slot") then
         local ref=self:GetEffectiveAttribute("hc-linked",button)
         local index=self:GetEffectiveAttribute("hc-index",button)
@@ -209,6 +215,9 @@ local selectCast=[[
         local temporary=self:GetEffectiveAttribute("hc-temp",button)
         if temporary and SecureCmdOptionParse("[vehicleui][overridebar][possessbar][shapeshift][bonusbar:5] yes")=="yes" then
             ref,index,slot="main",temporary,nil
+        elseif form then
+            -- An inherited slot only applies outside explicit form overrides.
+            ref=nil
         end
         if ref then
             if ref=="main" then
@@ -229,11 +238,7 @@ local selectCast=[[
             return "HCBarSlot"
         end
     end
-    local rule=self:GetAttribute("hc-stance-rule")
-    if rule and (not self:GetAttribute("hc-widget") or self:GetEffectiveAttribute("hc-base",button)) then
-        local name=SecureCmdOptionParse(rule)
-        if name and name~="" then button=name end
-    end
+    if form then button=form end
     if self:GetAttribute("hc-native-casts") then
         local hold=self:GetEffectiveAttribute("hc-empower",button) or false
         if self:GetEffectiveAttribute("type",button)=="action" then

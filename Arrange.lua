@@ -79,6 +79,9 @@ local function currentSource(from)
     return saved==from.savedAction and H.sameMapping(H.effectiveSpellAction(saved),from.action)
 end
 
+function H.draggedCommand()
+    return drag and drag.action.kind=="binding" and drag.action.id or nil
+end
 function H.shortcutCursor()
     return drag and drag.shortcutCursor
 end
@@ -142,7 +145,7 @@ local function removeOffLayer()
     local replacement=H.vacatedCellValue(from.records[from.id],from.layer,from.stance)
     local ok,msg
     if from.action.kind=="binding" then
-        ok,msg=H.commitAssignments({{from.id,from.layer}},function() return true end)
+        ok,msg=H.clearShortcut(from.id,from.layer,from.action)
     elseif from.slot then ok,msg=H.unbindLinkedCell(from.id,from.layer,from.stance)
     else ok,msg=H.assignAbility(from.id,from.layer,replacement,from.stance) end
     if ok then

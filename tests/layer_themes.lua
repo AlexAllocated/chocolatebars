@@ -61,7 +61,7 @@ local function checkView(v,id,name,wrapped)
     local b=v.tiles[1]
     assert(b.cap.tex==ui.media..p.artwork.."Pieces.blp" and b.pressedCap.tex==b.cap.tex)
     assert(b.iconShape==H.castFaces[p.artwork])
-    assert(b.currentSpellBorder.tex==ui.media..H.pieceMasks[p.artwork][0].."Rims.blp" and b.currentSpellBorder.allPoints==b)
+    assert(b.currentSpellBorder.tex==ui.media..H.pieceMasks[p.artwork][0].."Rims.blp" and b.currentSpellBorder.allPoints==b.artSlot)
     color(b.currentSpellBorder.tint,p.queueInk); color(b.keyRims[2].tint,p.procInk)
     color(b.assisted.tint,p.procInk); color(b.lowMark.tint,p.resourceInk); color(b.lockoutMark.tint,p.warningInk)
     color(b.cd.swipeColor,p.cooldownSwipe); color(b.lockout.swipeColor,p.lockoutSwipe)

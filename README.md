@@ -28,9 +28,21 @@ If you used the HandCaster development build, quit WoW before upgrading. In each
 
 Open ChocolateBars and choose **Devices → Add device**. For example, keep your keyboard on screen and add **Naga / MMO 12** beside it. Select a device to edit it. Use the **Enabled** switch to temporarily hide the device and release its bindings. Each device has its own bars, layers, artwork and positions. Use **Change device** to switch between a keyboard, keypad and mouse. Use **Side buttons** to switch mouse plates. **Remove device** takes it off the HUD and keeps its settings for next time.
 
+### Switch between a keypad and a keyboard
+
+1. In **Esc → Edit Mode**, save a layout for your keypad. In **ChocolateBars → Devices**, keep your Tartarus V2 Pro enabled and disable any keyboard that uses the same keys. You can leave a mouse enabled in both layouts.
+2. Copy that layout in Edit Mode and name the copy **Keyboard**. In the copy, select the keypad and choose **Change device → Left-hand keyboard**. If your keyboard is already in the list, disable the keypad and enable the keyboard.
+3. Switch layouts in Edit Mode. ChocolateBars restores the device list, which devices are enabled, the selected device and the bar placements. The current layout name appears above the device menu. A change during combat takes effect when combat ends.
+
+A copy starts with the same devices and placements. You can then change them independently. The same device keeps its bar configuration and mappings across layouts. Your character’s mapping scope still controls which abilities change with specialization or talent loadout.
+
+The V2 Pro’s **08** and the keyboard’s **W** send the same input. With a spell on **08**, both cast it while the keypad is active. Switch to the keyboard layout to use your saved **Move Forward** binding again. Selecting a different device in the sidebar alone leaves the others active.
+
+**Upgrading from an older version?** If a previous assignment already removed a shortcut, restore it once in **WoW → Options → Keybindings**. Check W, A, S and D against your preferred movement commands. ChocolateBars keeps your keypad spells and leaves your saved bindings in place.
+
 ### Mouse setup
 
-Choose a layout by the shape of the side buttons. Changing **Side buttons** keeps the mouse’s bars, positions, sizes and appearance in every Edit Mode profile. Button inputs and assignments stay with each side-button layout. Use **Mirror mouse** to reverse the picture while keeping the button numbers. Set each side button to send the signal below in your mouse software, or use **Key mappings → Bind input** to tell ChocolateBars what the button sends.
+Choose a layout by the shape of the side buttons. Changing **Side buttons** keeps the mouse’s bars, position, size and appearance. Each Edit Mode layout remembers its own side plate. Button inputs and assignments stay with each side-button layout. Use **Mirror mouse** to reverse the picture while keeping the button numbers. Set each side button to send the signal below in your mouse software, or use **Key mappings → Bind input** to tell ChocolateBars what the button sends.
 
 | Layout | Default signals in button order |
 | --- | --- |
@@ -48,15 +60,19 @@ The mouse’s **Wheel and extras** option adds three wheel controls and two extr
 2. To use a different input from the one printed on a key, right-click the HUD key, choose **Bind input** in Settings and press the new input.
 3. Select **Shift** in the layer menu and assign a second ability. Hold Shift in gameplay to see that assignment. A mouse programmed to emit Shift works the same way.
 
-In **Key mappings**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for companion pets, transmog outfits, mounts, toys, equipment sets and spell flyouts. The toy list follows your Toy Box filters. A command such as Autorun or Sheathe/Unsheathe saves directly to your active WoW binding set and works with ChocolateBars disabled.
+In **Key mappings**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for companion pets, transmog outfits, mounts, toys, equipment sets and spell flyouts. The toy list follows your Toy Box filters. A command such as Autorun follows the same device and character mapping settings as a spell. WoW keeps both of its saved shortcuts.
 
-You can also drop a spell, bag item, uniquely named macro, flyout, equipment set, toy, mount, Pet Journal companion, or saved transmog outfit onto the HUD or the Settings diagram. A companion stays on its key when you rename it. You can also map **Show Equipped Gear** to take off your transmog outfit. Dropping or choosing a different ability over a mapped ability puts the previous ability on your cursor. Click another key to place the carried ability. Replacing an inherited stance spell puts it on your cursor and leaves Default Base intact. Press Escape to discard what you’re carrying. A successful assignment permanently clears any existing WoW shortcut on that exact key and modifier combination. Clearing the ability leaves the shortcut empty. To restore a command, assign it explicitly in Blizzard Keybindings or the **Key Bindings** tab. A second key bound to the same command keeps working.
+You can also drop a spell, bag item, uniquely named macro, flyout, equipment set, toy, mount, Pet Journal companion, or saved transmog outfit onto the HUD or the Settings diagram. A companion stays on its key when you rename it. You can also map **Show Equipped Gear** to take off your transmog outfit. Dropping or choosing a different ability over a mapped ability puts the previous ability on your cursor. Click another key to place the carried ability. Replacing an inherited stance spell puts it on your cursor and leaves Default Base intact. Press Escape to discard what you’re carrying. If the key showed a shortcut, you can place that shortcut on a different key too.
 
 ## Move and click WoW shortcuts
 
-Unlock **Arrange** or open **Key mappings**. Drag a shortcut such as **Backpack** to another key. The icon replaces your pointer while you drag. Center it over the destination and release. Hold Shift as you drop on a bar that switches layers to bind the Shift version. This changes your active WoW binding set, including other characters that share it. A second shortcut for the same command stays in place.
+Unlock **Arrange** or open **Key mappings**. Drag a shortcut such as **Backpack** to another key. The icon replaces your pointer while you drag. Center it over the destination and release. Hold Shift as you drop on a bar that switches layers to bind the Shift version. The move applies to this device. For a permanent change to your WoW shortcuts, open **WoW → Options → Keybindings**.
 
-If you replace another shortcut or ability, click another key to place it or press Escape to discard it. To unbind a shortcut, drag it off the bar and right-click. To cancel a move before dropping, press Escape.
+To turn with **A** and **D**, select **Base** on the keyboard. If WoW has Turn Left and Turn Right on **Q** and **E**, drag **Q → A** and press Escape to dismiss Strafe Left. Drag **E → D** and press Escape again. You can put spells on Q and E now. Your Tartarus mappings and WoW’s saved bindings stay intact. To undo the moves, choose **Options → Restore inherited binding** on all four keys.
+
+On the V2 Pro, try dropping a spell onto **08**. If **W** normally moves you forward, **Move Forward** goes onto your cursor. Click **11** to move it there. Removing the spell now leaves **08** empty on the pad. If you press Escape instead of placing **Move Forward**, removing the spell brings movement back.
+
+To leave a key empty, drag its shortcut off the bar and right-click. You can also right-click the key and choose **Options → Leave empty on this device**. Choose **Restore inherited binding** to reset that key and layer to WoW’s current binding. Moving a linked Blizzard action also leaves its old key empty on this device. **Copy** keeps the source key active.
 
 Lock the bars to use shortcuts by left-clicking. Hover to see whether the shortcut is clickable. For commands that require a key, such as moving forward, the tooltip and click reminder show which key to press.
 
@@ -81,7 +97,7 @@ Under **Add device**, choose **Tartarus V2** or **Tartarus Pro**, then select **
 
 Turn off **Bars → Show keypad wheel** to remove the wheel column from every Tartarus bar. Snapped bars and their wrappers shrink together. Turning it back on restores your wheel mappings. The keypad wheel shares F6–F8 with your keyboard. Your mouse keeps its own wheel and middle-click bindings. The joystick follows your WoW arrow-key bindings across layers. A diagonal lights both neighboring directions and the corner between them.
 
-Dropping a spell on finger key 07 clears W from **Move Forward** in WoW. Up Arrow stays bound if it was your other forward shortcut, so you can still move with the thumbstick. While Tartarus is active, W on your regular keyboard casts the same spell. Clearing the spell leaves W unbound. To restore movement on W, assign it again in **Blizzard Keybindings** or **Choose Mapping → Key Bindings**.
+Dropping a spell on finger key **07** overrides **W** while your Tartarus V2 or Pro is active. Up Arrow still moves you forward if it is bound to **Move Forward**. Clearing the spell restores normal use of **W**.
 
 ## Position your thumb bar
 
@@ -129,7 +145,7 @@ With **Bars and abilities**, drag any empty space inside the gold border to move
 
 To rearrange abilities on the HUD, click the closed **Arrange abilities** padlock beside the device title. Left-drag an ability to its new key. If that key has a mapped ability, its previous ability goes on your cursor. Click any key to place it, including the original key if you want to exchange the two. An empty destination ends the drag. To clear an assignment, drag it off the layer and right-click. You can release the left button first. Before you drop, Escape keeps the original assignment. After you drop, Escape discards the ability on your cursor and keeps the placement you just made. Start dragging on the source layer, then hold or release modifiers to show the destination. You can also drag from ChocolateBars onto a visible Blizzard action bar. A successful move empties the source slot. If the Blizzard slot was occupied, its previous action goes on your cursor. While Arrange is unlocked, clicks on the bars only edit or place abilities. Close the padlock to cast by clicking again. Click the open padlock to lock abilities in place. You can also drag between keys on the Settings diagram.
 
-Choose the keyboard on **Bars**, then select the layer and physical control in **Key mappings**. To assign movement, use **Choose Mapping → Key Bindings**. Controls with a movement override from an earlier version retain it. **Options → Use WoW binding** releases that override. **Options** contains copy, move, swap, remove and reset operations. To transfer an assignment, choose the operation, select a destination key and layer, then apply it.
+Choose the keyboard on **Bars**, then select the layer and physical control in **Key mappings**. Drag a movement arrow directly between keys, or use **Choose Mapping → Key Bindings** to add movement to an available key. Controls with a movement override from an earlier version retain it. **Options → Restore inherited binding** releases that override. **Options** contains copy, move, swap, remove and reset operations. To transfer an assignment, choose the operation, select a destination key and layer, then apply it.
 
 ## Group layers into HUD bars
 
@@ -139,7 +155,7 @@ When another bar is active, Base displays Base and secondary bars display their 
 
 Use **Global** for defaults, **Devices** to add or change hardware, **Bars** to edit appearance and layer placement, and **Key mappings** to assign actions. The input device menu stays in the upper left as you switch tabs.
 
-Your keyboard, keypad and mouse can stay visible together. Each remembers its own bar groups and layer assignments. Bar positions and sizes follow your active Blizzard Edit Mode profile. **Global → Appearance → Global HUD opacity** adjusts all bars across characters and devices. Each bar also has its own opacity setting.
+Your keyboard, keypad and mouse can stay visible together. Each remembers its own bar groups and layer assignments. Your active Blizzard Edit Mode layout determines which devices are enabled and where their bars sit. **Global → Appearance → Global HUD opacity** adjusts all bars across characters and devices. Each bar also has its own opacity setting.
 
 Under **Global → Layer activity**, **Opacity fade** dims just the inactive keys. Set **Inactive key opacity** between 10% and 100% to adjust their icons, labels and cooldowns. The title, wrapper, foil and chocolate base keep their usual opacity. **Matte finish** softens the color and shine of the inactive chocolate and wrapper. On snapped bars, either effect slides with the active layer, even with the foil tab, outline and glow turned off.
 
@@ -161,7 +177,7 @@ To line up separate bars, drag one near the edge or center of another in **Arran
 
 In **Edit Mode**, or by dragging the title or a blank area with **Arrange** unlocked, move a bar near the left or right end of another, align their rows, and release when they snap. The attached bar matches the anchor’s size. Only the touching ends unwrap. A snapped group shares the lock at its right end. Hold **Ctrl** while dragging to snap the scaled group’s center to Blizzard’s global Edit Mode grid. If both exterior ends are wrapped, thin folds connect them across the top and bottom. In Arrange, drag empty space on any segment to move the group. Pull an attached bar away by its title to restore its own wrapper and size. Hold Alt to place a bar freely near another bar. Size and nudge controls apply to the joined group. Undo restores the previous attachment, and Reset positions separates the bars in the current profile.
 
-Each bar’s **Layers & placement** page contains placement tools for the selected device in the current profile. To move a bar, open **Esc → Edit Mode** or **Move in Edit Mode**. In Edit Mode, drag anywhere on the ChocolateBars device to position the bar. Click the gear beside the Arrange padlock to open ChocolateBars settings. Snapped bars share both buttons at the right end. Free-standing bars can be moved and scaled independently. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected bar in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size are saved per device and bar in the active Blizzard Edit Mode profile. Switching profiles, including through a specialization change, restores that profile’s placements. Closing Edit Mode keeps your edits.
+Each bar’s **Layers & placement** page contains placement tools for the selected device in the current profile. To move a bar, open **Esc → Edit Mode** or **Move in Edit Mode**. In Edit Mode, drag anywhere on the ChocolateBars device to position the bar. Click the gear beside the Arrange padlock to open ChocolateBars settings. Snapped bars share both buttons at the right end. Free-standing bars can be moved and scaled independently. Use **−** or **+** beside **Size** on the selection toolbar to resize the selected bar in 5% steps, from 50% to 150%. **Undo** restores the previous move or size. Position and size are saved per device and bar in the active Blizzard Edit Mode profile. Switching profiles, including through a specialization change, restores that profile’s devices and placements. Closing Edit Mode keeps your edits.
 
 ChocolateBars uses Blizzard’s **Options → Action Bars → Show Numbers for Cooldowns** setting. Changing it updates the HUD immediately. Countdown digits scale with their bar, including when a profile switch restores its size.
 
@@ -171,7 +187,7 @@ Click the heart beside any flavor in Settings or the HUD candy menu to save it a
 
 ChocolateBars hides Blizzard action bars 1–8 by default. In **Global → Action bars → Blizzard action bars**, **Hide main bar** keeps your enabled extra bars visible, and **Show all bars** follows WoW’s settings for every bar. Disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
-On Base, ChocolateBars shows directional arrows on your WoW movement keys and protects them from ability drops. On modifier layers, those keys accept abilities. They show a movement arrow only when you bind that exact combination in WoW. Hold **Shift**, then drop a spell onto **W** in the bar that shows Shift to bind Shift+W. Plain W still moves forward. Empty combinations on a movement key stay available to WoW.
+On Base, ChocolateBars shows arrows for directional movement. Move or clear an inherited movement command before dropping an ability onto its keyboard key. On modifier layers, those keys accept abilities. They show a movement arrow for a command assigned to that exact combination. Hold **Shift**, then drop a spell onto **W** in the bar that shows Shift to bind Shift+W. Plain W still moves forward. Empty combinations on a movement key stay available to WoW.
 
 The spellbook checks all eight layers and every learned stance on the current ChocolateBars layout. A spell on Shift+F stays marked as mapped when you release Shift or remove the separate Shift bar. Visible Blizzard action buttons count too. A spell on a hidden Blizzard bar counts only if a ChocolateBars key links to that slot.
 
@@ -203,6 +219,11 @@ lua5.1 tests/journal_actions.lua
 python3 tests/key_art.py
 lua5.1 tests/blizzard_bars.lua
 lua5.1 tests/movement.lua
+lua5.1 tests/keyboard_movement_drag.lua
+lua5.1 tests/shortcut_drag.lua
+lua5.1 tests/shortcut_routes.lua
+lua5.1 tests/device_shortcuts.lua
+lua5.1 tests/device_profiles.lua
 lua5.1 tests/native_bindings.lua
 lua5.1 tests/mapping_picker.lua
 lua5.1 tests/key_feedback.lua

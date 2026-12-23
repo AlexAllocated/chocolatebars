@@ -59,7 +59,7 @@ local categoryHelp={
     spell=L("Browse active spells learned by this character. Select a spell to cast it from the chosen key, layer and Base stance."),
     macro=L("Macros with the same name can be used if they are on different tabs in WoW. Rename duplicates on the same tab."),
     item=L("Browse items currently in your backpack and equipped bags. Assign an item here to use it from the chosen key while you have it in your inventory."),
-    binding=L("Assign a WoW command to the physical shortcut in your active WoW binding set. It works with ChocolateBars disabled. Assigning a Base command also clears this control's ChocolateBars stance overrides."),
+    binding=L("Assign a command on this device. WoW keeps both saved shortcuts."),
     collection=L("Choose combat pet abilities, companions, outfits, mounts, toys, equipment sets or flyouts. Toys follow your Toy Box filters."),
 }
 local resultHelp={
@@ -78,9 +78,9 @@ local function optionHelp(button)
     if E.inputError then return E.inputError end
     if E.mappingType.id=="binding" then
         local effect=E.mappingTarget.layer==1 and L("This replaces the Base assignment and all stance overrides for this control.") or L("This replaces the ChocolateBars assignment on the selected layer.")
-        return H.F("Save {1} in WoW Keybindings for the selected shortcut. If both slots are occupied, choose which shortcut to replace. {2}",row.name, effect)
+        return H.F("Use {1} on this device. {2}",row.name, effect)
     end
-    return H.F("{1} from {2}. Assigning it clears any existing WoW shortcut on that key and modifier combination.",resultHelp[row.kind or E.mappingType.id] or row.name, E.mappingTarget.label)
+    return H.F("{1} from {2}. Your WoW shortcut stays saved.",resultHelp[row.kind or E.mappingType.id] or row.name, E.mappingTarget.label)
 end
 
 local function update()
@@ -121,7 +121,7 @@ local function reload()
 end
 
 local function selectType(t)
-    E.mappingType=t; E.mappingPage=1; E.slotPrompt:Hide()
+    E.mappingType=t; E.mappingPage=1
     for i,tab in ipairs(E.mappingTabs) do tab:Tone(types[i]==t) end
     E.inputError=nil
     local target=E.mappingTarget
@@ -130,8 +130,8 @@ local function selectType(t)
         local _,why=H.nativeMappingInput(target.id,target.layer)
         E.inputError=why
         local stances=target.layer==1 and H.record(target.id).stances
-        hint=why or (stances and next(stances) and L("Saves in WoW and replaces Base and its stance overrides.")
-            or L("Saves in WoW Keybindings and works with ChocolateBars disabled."))
+        hint=why or (stances and next(stances) and L("Replaces Base and its stance overrides on this device.")
+            or L("Assign a command on this device. WoW keeps both saved shortcuts."))
     elseif t.id=="collection" then hint=L("Pets, outfits, mounts, toys, sets and flyouts")
     elseif t.id=="macro" then hint=L("Account and character macros")
     elseif t.id=="item" then hint=L("Items in your backpack and equipped bags")
@@ -150,14 +150,14 @@ local function selectType(t)
     reload(); E.search:SetFocus()
 end
 
-local function assign(row,replace)
+local function assign(row)
     if not row or row.disabled or E.inputError then return end
     if InCombatLockdown() then E.picker:Hide(); return end
     local target,t=E.mappingTarget,E.mappingType
     if target.layout~=H.db.layout then E.picker:Hide(); return end
-    local ok,why,slots
+    local ok,why
     if t.id=="binding" then
-        ok,why,slots=H.assignNative(target.id,target.layer,row.id,replace)
+        ok,why=H.assignNative(target.id,target.layer,row.id)
     elseif t.id=="collection" and not H.collectionAction(row.kind,row.id) then
         why=L("This action cannot be mapped to a ChocolateBars key.")
     elseif t.id=="macro" and not H.macro(row.id,row.scope) then why=L("This macro was renamed, removed or has a duplicate name.")
@@ -169,16 +169,12 @@ local function assign(row,replace)
         end
         if not why then ok,why=H.placeAbility(target.id,target.layer,{kind=row.kind or t.id,id=row.id,scope=row.scope},target.stance) end
     end
-    if slots then
-        E.replaceRow=row; E.replaceTitle:SetText(row.name)
-        for i,button in ipairs(E.replaceButtons) do button.key=slots[i]; button:Label(H.F("Replace {1}",slots[i])) end
-        E.search:ClearFocus(); E.slotPrompt:Show()
-    elseif ok then
+    if ok then
         E.picker:Hide()
         E.notice=why
         H.refreshEditor()
     else
-        E.slotPrompt:Hide(); reload(); E.pickerHint:SetText(why or L("Could not save the mapping."))
+        reload(); E.pickerHint:SetText(why or L("Could not save the mapping."))
     end
 end
 
@@ -211,7 +207,7 @@ local function build()
         E.placeholder:SetShown(self:GetText()==""); E.mappingPage=1; update()
     end)
     E.search:SetScript("OnEscapePressed",function() f:Hide() end)
-    E.search:SetScript("OnEnterPressed",function() if not E.slotPrompt:IsShown() then assign(E.mappingRows[1].option) end end)
+    E.search:SetScript("OnEnterPressed",function() assign(E.mappingRows[1].option) end)
     E.mappingRows={}
     for i=1,pageSize do
         local b=ui.button(card,16,153+(i-1)*43,544,40,"",function(self) assign(self.option) end,"row")
@@ -229,21 +225,7 @@ local function build()
     E.next=ui.button(card,464,419,96,28,L("Next"),function() E.mappingPage=E.mappingPage+1; update() end,nil,function(self)
         return self:IsEnabled() and L("Show the next page of results for this category and search. Your selected key stays the same.") or L("There are no more pages of matches. Change the search or category to see other mappings.")
     end)
-    local prompt=CreateFrame("Frame",nil,card); E.slotPrompt=prompt
-    prompt:SetAllPoints(); prompt:SetFrameLevel(card:GetFrameLevel()+10); prompt:EnableMouse(true)
-    ui.rect(prompt,0,0,576,460,"scrim")
-    local dialog=ui.dialog(prompt,450,155)
-    E.replaceTitle=ui.text(dialog,16,12,320,30,18,"accent")
-    ui.text(dialog,16,52,418,35,14,"ink",L("Both shortcuts are in use. Which one should this key replace?"))
-    E.replaceButtons={}
-    for i=1,2 do
-        E.replaceButtons[i]=ui.button(dialog,16+(i-1)*213,103,205,32,"",function(self) assign(E.replaceRow,self.key) end,nil,function(self)
-            return H.F("Replace {1} for {2} with the shortcut for {3}. WoW saves the change in the active binding set and keeps the other shortcut.",self.key, E.replaceRow.name, E.mappingTarget.label)
-        end)
-    end
-    ui.button(dialog,347,14,86,27,L("Back"),function() prompt:Hide(); E.search:SetFocus() end,"quiet",L("Return to the search results to choose a different command. Both existing WoW shortcuts are kept until you choose one to replace."))
-    prompt:Hide()
-    f:SetScript("OnHide",function() E.search:ClearFocus(); prompt:Hide() end)
+    f:SetScript("OnHide",function() E.search:ClearFocus() end)
 end
 
 function H.openMappingPicker(kind)

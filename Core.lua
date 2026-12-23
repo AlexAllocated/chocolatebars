@@ -12,6 +12,7 @@ local function deviceChanged(old,new)
     return not (old.mouse and old.mouse==new.mouse and old.mirror==new.mirror and old.extras==new.extras)
 end
 local function apply()
+    H.editProfiles.group() -- Resolve the initial device list before building secure routes.
     H.selectMappingScope()
     H.syncSpellRanks()
     local layout,inputs,records=H.current()

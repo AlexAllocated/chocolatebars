@@ -159,10 +159,10 @@ for i,palette in ipairs(ui.themeOrder) do
         sameColor(key.recharge.edgeColor,palette.procInk); sameColor(key.lockout:GetCountdownFontString().textColor,palette.warningInk)
         local row=key.depressed and .5 or 0
         for index,rim in ipairs(key.keyRims) do
-            assert(rim.tex==ui.media..H.pieceMasks[palette.artwork][0].."Rims.blp" and rim.allPoints==key)
+            assert(rim.tex==ui.media..H.pieceMasks[palette.artwork][0].."Rims.blp" and rim.allPoints==key.artSlot)
             assert(rim.texCoord[1]==math.min(index-1,4)/8 and rim.texCoord[3]==row and rim.texCoord[4]==row+.5)
         end
-        for _,mark in ipairs(key.feedbackMarks) do assert(mark.tex==ui.media.."CombatMarks" and mark.point[2]==key) end
+        for _,mark in ipairs(key.feedbackMarks) do assert(mark.tex==ui.media.."CombatMarks" and mark.point[2]==key.artSlot) end
     end
     local forward=tile(views[1],"W")
     assert(forward.directionGlyph and forward.arrow.mask==forward.icon.mask)

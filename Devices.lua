@@ -77,6 +77,14 @@ end
 function H.deviceOf(s)
     return ids[s] or H.db.layout
 end
+local function deviceOrder(list,focus)
+    local order,seen={},{}
+    for _,id in ipairs(type(list)=="table" and list or {}) do
+        if H.layouts[id] and not seen[id] then order[#order+1]=id; seen[id]=true end
+    end
+    if not seen[focus] then return {focus} end
+    return order
+end
 function H.initDevices(account)
     for _,id in ipairs(H.mouseOrder) do
         H.migrateWidgets(account,id)
@@ -107,12 +115,7 @@ function H.initDevices(account)
     end
     -- Fan out old shared layer choices once. New edits belong to this device.
     wipe(account.layerThemes)
-    local order,seen={},{}
-    for _,id in ipairs(type(account.devices)=="table" and account.devices or {}) do
-        if H.layouts[id] and not seen[id] then order[#order+1]=id; seen[id]=true end
-    end
-    if not seen[account.layout] then order={account.layout} end
-    account.devices=order
+    account.devices=deviceOrder(account.devices,account.layout)
 end
 function H.activeDevices()
     local list=H.db.devices
@@ -134,14 +137,46 @@ local function changePlate(old,new)
     H.indexDevice(new)
     H.indexDevice(old)
 end
-function H.focusDevice(id,replacePlate)
+-- Keep only device selection in the layout. The device's bars, settings and
+-- action banks remain shared. A mouse's stable ID follows its bars even when
+-- another layout uses a different side plate for that same mouse.
+function H.deviceSelection()
+    local state={order=CopyTable(H.activeDevices()),focus=H.db.layout,disabled={},plates={}}
+    for id in pairs(H.layouts) do
+        local g=H.db.views[id]
+        if g.disabled then state.disabled[id]=true end
+        if g.placementID and g.placementID~=id then state.plates[id]=g.placementID end
+    end
+    return state
+end
+function H.restoreDevices(state)
+    local db=H.db
+    for _,id in ipairs(H.mouseOrder) do
+        local want=state.plates[id] or id
+        if (db.views[id].placementID or id)~=want then
+            for _,other in ipairs(H.mouseOrder) do
+                if (db.views[other].placementID or other)==want then changePlate(other,id); break end
+            end
+        end
+    end
+    for id in pairs(H.layouts) do db.views[id].disabled=state.disabled[id] end
+    local focus=H.layouts[state.focus] and state.focus or H.layoutOrder[1]
+    db.devices=deviceOrder(state.order,focus)
+    H.focusDevice(focus,nil,true)
+end
+function H.setDeviceEnabled(id,enabled)
+    H.db.views[id].disabled=not enabled
+    H.editProfiles.saveDevices()
+end
+function H.focusDevice(id,replacePlate,restoring)
     if not id or not H.layouts[id] or id==H.db.layout then return end
     local db=H.db
     if replacePlate then changePlate(db.layout,id) end
     local g=db.views[id]
     db.layout=id
     if id=="tartarus" then db.tartarusModel="V2" elseif id=="tartarusPro" then db.tartarusModel="Pro" end
-    if not InCombatLockdown() and H.live and H.live.devices and H.live.devices[id] then
+    if not restoring then H.editProfiles.saveDevices() end
+    if not restoring and not InCombatLockdown() and H.live and H.live.devices and H.live.devices[id] then
         local view=H.live.devices[id]
         for _,k in ipairs({"layout","inputs","records","headroom","multipleBars","barArtwork","wrapSide"}) do H.live[k]=view[k] end
     end
@@ -170,7 +205,8 @@ function H.changeDevice(id,operation)
             list[#list+1]=id
             local bar=H.db.views[id].widgets[1]
             if bar.y=="BOTTOM" then
-                bar.x,bar.y=H.defaultPosition(#list)
+                local pos=H.editProfiles.placement(bar,true)
+                if pos.y=="BOTTOM" then pos.x,pos.y=H.defaultPosition(#list) end
             end
         else
             replacePlate=H.layouts[H.db.layout].mouse and H.layouts[id].mouse
@@ -178,7 +214,7 @@ function H.changeDevice(id,operation)
         end
     end
     H.db.devices=list
-    H.focusDevice(id,replacePlate)
+    if id==H.db.layout then H.editProfiles.saveDevices() else H.focusDevice(id,replacePlate) end
     return true
 end
 function H.fixedInput(key,layout,deviceID)
@@ -195,7 +231,7 @@ end
 -- is stable across settings changes. Empty layer guards never win over casts.
 local function score(entry)
     if entry.move and H.moves[entry.move] and not H.moves[entry.move].utility then return 4 end
-    if entry.action or entry.stances then return 3 end
+    if entry.action or entry.stances or (entry.explicit and entry.move) then return 3 end
     return entry.move and 2 or 1
 end
 function H.prepareDevices()
@@ -210,7 +246,7 @@ function H.prepareDevices()
         local records=H.resolveRecords(layout,inputs,saved,id)
         local artwork,side=H.presentation(id)
         local group=db.views[id]
-        local view={id=id,layout=layout,inputs=inputs,records=records,barArtwork=artwork,wrapSide=side,footprint=footprint,
+        local view={id=id,layout=layout,inputs=inputs,records=records,claims={},barArtwork=artwork,wrapSide=side,footprint=footprint,
             bites=db.bites,disabled=group.disabled, fixed=layout.mouse and not group.follow,thumbFollow=group.thumbFollow,
             mappedKeyLabels=group.mappedKeyLabels,emptyKeyLabels=group.emptyKeyLabels}
         live.devices[id]=view
@@ -224,13 +260,23 @@ function H.prepareDevices()
             end
             for _,entry in ipairs(H.bindingPlan(layout,inputs,records)) do
                 entry.device,entry.token=id,inputs[entry.id]
+                -- Only a route for this exact chord can block another device.
+                -- A mirrored WoW shortcut and a guard against Base leaking
+                -- through an empty modifier layer are not assignments.
+                if entry.explicit or entry.move or entry.action or entry.stances
+                    or (entry.layer==1 and records[entry.id].emptyMovement) then
+                    local layers=view.claims[entry.token] or {}
+                    layers[entry.layer]=true
+                    view.claims[entry.token]=layers
+                end
                 local slot=claimed[entry.key]
                 local old=slot and plan[slot]
                 if not old then
                     plan[#plan+1]=entry; claimed[entry.key]=#plan
                 elseif score(old)<score(entry) then
                     plan[slot]=entry
-                elseif score(old)==3 and score(entry)==3 and old.action~=entry.action then
+                elseif score(old)>=3 and score(entry)>=3 and
+                    (old.action~=entry.action or old.move~=entry.move or old.stances~=entry.stances) then
                     live.conflicts[entry.key]=old.device
                 end
             end
@@ -251,13 +297,8 @@ function H.otherClaim(layout,token,layer)
     for _,id in ipairs(H.activeDevices()) do
         local d=H.live.devices[id]
         if d and not d.disabled and id~=H.db.layout and (d.layout.bank or d.layout.family)~=family then
-            for control,input in pairs(d.inputs) do
-                if input==token then
-                    local r=d.records[control]
-                    if r and (r.move or r.hasStanceAction or (not layer and H.hasActions(r))
-                        or r[r.fixedThumb and 1 or layer or 1]) then return H.deviceName(d.layout) end
-                end
-            end
+            local layers=d.claims[token]
+            if layers and (not layer or layers[layer]) then return H.deviceName(d.layout) end
         end
     end
 end

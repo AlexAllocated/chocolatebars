@@ -224,6 +224,7 @@ local function drawPreview(s,d,g,inputs,records,reason,topY)
             local x=d.mouse and (i-1-count/2)*d.width or -(width-(d.refill and 2*H.samplerCuff or 0))/2
             if i==2 and attached then x=x+layout.width end
             local top=d.mouse and (d.extras and -3.05 or -2.4) or (head-height-.28)/2
+            H.stopBiteRecoil(v)
             deck:ClearAllPoints(); deck:SetPoint("TOPLEFT",s.stage,"CENTER",x*36-13/scale,-top*36)
             deck:SetSize((shape.wrapWidth or shape.width)*36,height*36);deck:Show()
             ui.showDeviceLayer(deck,n)
@@ -346,7 +347,7 @@ local function device(s,d,g,inputs,records,reason)
             H.thumbMode(),function(v) H.editor.notice=H.setThumbMode(v) or ""; H.refreshEditor() end,H.editor.thumbMode.helpText)
         toggles(s,"thumbFollow",243,L("Modifier keys"),g.thumbFollow==true,function(v) g.thumbFollow=v end,a.modifierHelp)
     else
-        status(s,"enable",748,75,not g.disabled,function() g.disabled=not g.disabled; a.saved(true) end,a.deviceHelp)
+        status(s,"enable",748,75,not g.disabled,function() H.setDeviceEnabled(id,g.disabled); a.saved(true) end,a.deviceHelp)
         stylePair(s)
         if d.mouse then
             local sides,inUse={},{}

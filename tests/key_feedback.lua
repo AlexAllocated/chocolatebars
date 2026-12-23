@@ -129,7 +129,7 @@ wipe(env.downKeys); tick(); assert(not lit("P",1))
 -- The four added controls depress exactly their own cap on the shared mold.
 for id in (";,./"):gmatch(".") do
     local b=tile(id,1)
-    assert(b.piece==0 and b.pressedCap.allPoints==b and b.pressedCap.texCoord[3]==b.cap.texCoord[3]+.5)
+    assert(b.piece==0 and b.pressedCap.allPoints==b.artSlot and b.pressedCap.texCoord[3]==b.cap.texCoord[3]+.5)
     env.downKeys[id]=true; tick()
     for _,other in ipairs(H.live.layout.keys) do assert(lit(other.id,1)==(id==other.id)) end
     env.downKeys[id]=nil; tick(); assert(not lit(id,1))
@@ -168,7 +168,7 @@ for id,cell in pairs({K1=0,PADN=16,WU=0}) do
     local b=tile(id,1)
     assert(lit(id,1) and b.pressedCap.tex==H.ui.media.."ChocolatePieces.blp" and b.piece==cell)
     assert(b.pressedCap.texCoord[3]==b.cap.texCoord[3]+.5)
-    if b.sector then assert(b.pressedCap:GetWidth()==b.stickSize) else assert(b.pressedCap.allPoints==b) end
+    if b.sector then assert(b.pressedCap:GetWidth()==b.stickSize) else assert(b.pressedCap.allPoints==b.artSlot) end
 end
 wipe(env.downKeys); tick()
 assert(not lit("K1",1) and not lit("WU",1) and not lit("PADN",1))
@@ -176,7 +176,7 @@ H.db.barArtwork="wrapped"
 for _,layout in ipairs(H.layoutOrder) do
     device(layout)
     local b=tile(H.live.layout.keys[1].id,1)
-    assert(b.pressedCap.tex==H.ui.media.."ChocolatePieces.blp" and b.pressedCap.allPoints==b)
+    assert(b.pressedCap.tex==H.ui.media.."ChocolatePieces.blp" and b.pressedCap.allPoints==b.artSlot)
     assert(not lit(b.key.id,1))
 end
 -- A V2 Pro diagonal is two inputs but depresses one molded wedge. The

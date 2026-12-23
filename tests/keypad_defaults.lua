@@ -32,19 +32,19 @@ end
 assert(not H.map("K7","F9") and not H.map("K7",nil) and H.live.inputs.K7=="W")
 env.cursor={"spell",0,0,810}; E.drop.scripts.OnReceiveDrag(E.drop)
 assert(not env.cursor and env.overrides.W.target.attrs["*spell1"]==810)
-assert(GetBindingAction("W",false)=="" and GetBindingAction("UP",false)=="MOVEFORWARD")
+assert(GetBindingAction("W",false)=="MOVEFORWARD" and GetBindingAction("UP",false)=="MOVEFORWARD")
 assert(env.overrides["SHIFT-UP"].move=="MOVEFORWARD" and not H.record("K7").replacedMovementInput)
 assert(H.assignAbility("K7",1,nil) and not env.overrides.W)
-env.movementBindings=CopyTable(env.savedBindings[GetCurrentBindingSet()]); env.event("PLAYER_ENTERING_WORLD")
-H.db.layout="left"; assert(H.apply() and not env.overrides.W and GetBindingAction("W",false)=="")
+assert(not env.nativeWrites and not next(env.savedBindings)); env.event("PLAYER_ENTERING_WORLD")
+H.db.layout="left"; assert(H.apply() and not env.overrides.W and GetBindingAction("W",false)=="MOVEFORWARD")
 H.db.layout="tartarus"; assert(H.apply())
 -- Shift+W owns only its exact chord. A later Bear Form assignment owns plain W.
-assert(SetBinding("W","MOVEFORWARD")); env.event("UPDATE_BINDINGS")
+env.event("UPDATE_BINDINGS")
 assert(H.cellMovement(H.live.records.K7,1,0)=="MOVEFORWARD")
 assert(H.assignAbility("K7",2,spell) and GetBindingAction("W",false)=="MOVEFORWARD")
 assert(H.assignAbility("K7",2,nil))
-assert(H.assignAbility("K7",1,spell,bear) and GetBindingAction("W",false)=="")
-assert(not H.cellMovement(H.live.records.K7,1,0) and H.cellAction(H.live.records.K7,1,bear).id==spell.id)
+assert(H.assignAbility("K7",1,spell,bear) and GetBindingAction("W",false)=="MOVEFORWARD")
+assert(H.cellMovement(H.live.records.K7,1,0)=="MOVEFORWARD" and H.cellAction(H.live.records.K7,1,bear).id==spell.id)
 assert(H.assignAbility("K7",1,nil,bear) and not env.overrides.W and GetBindingAction("UP",false)=="MOVEFORWARD")
 -- Previous captures and click-only settings give way to the shipping profile at startup.
 local account={version=2,layout="tartarus",keypadPreset="factory",inputs={tartarus={K7="F9",WU=false}}}
@@ -54,14 +54,14 @@ assert(H.openDB(account,character) and H.apply() and GetBindingAction("W",false)
 assert(not next(account.inputs.tartarus) and H.live.inputs.K7=="W" and env.overrides.W.target)
 assert(not env.overrides.F9 and not H.map("PADNE","F10"))
 -- Re-dropping the already mapped spell upgrades the previous local override.
-assert(H.assignAbility("K7",1,spell) and GetBindingAction("W",false)=="")
+assert(H.assignAbility("K7",1,spell) and GetBindingAction("W",false)=="MOVEFORWARD")
 assert(not H.record("K7").replacedMovementInput and GetBindingAction("UP",false)=="MOVEFORWARD")
 assert(SetBinding("MOUSEWHEELUP","CAMERAZOOMIN") and SetBinding("MOUSEWHEELDOWN","CAMERAZOOMOUT"))
 assert(SetBinding("BUTTON3","TOGGLEAUTORUN") and SetBinding("F6","TARGETSELF"))
 H.refreshNativeBindings(); assert(H.apply())
 for _,id in ipairs({"WU","WC","WD"}) do assert(H.assignAbility(id,1,spell)) end
 for n=6,8 do assert(env.overrides["F"..n].target.attrs["*spell1"]==spell.id) end
-assert(GetBindingAction("F6",false)=="")
+assert(GetBindingAction("F6",false)=="TARGETSELF")
 for token,command in pairs({MOUSEWHEELUP="CAMERAZOOMIN",MOUSEWHEELDOWN="CAMERAZOOMOUT",BUTTON3="TOGGLEAUTORUN"}) do
     assert(not env.overrides[token] and GetBindingAction(token,false)==command)
 end

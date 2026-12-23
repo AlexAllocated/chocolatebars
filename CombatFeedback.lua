@@ -14,15 +14,16 @@ local function matches(id,state,base)
 end
 local markInks={"queueInk","procInk","procInk","procInk","hudMuted","resourceInk","warningInk","warningInk"}
 function H.addCombatFeedback(b,legend)
+    local slot=b.artSlot
     -- Rim art encodes the outer bevel and its downstroke in whole-key coordinates.
     local function layer()
         local f=CreateFrame("Frame",nil,legend)
-        f:SetAllPoints(b); f:EnableMouse(false); f:SetAlpha(0)
+        f:SetAllPoints(slot); f:EnableMouse(false); f:SetAlpha(0)
         return f
     end
     local function rim(parent,role)
         local t=parent:CreateTexture(nil,"ARTWORK")
-        t:SetAllPoints(b)
+        t:SetAllPoints(slot)
         H.ui.paint(t,"SetVertexColor",role)
         return t
     end
@@ -32,7 +33,7 @@ function H.addCombatFeedback(b,legend)
         t:SetTexture(H.ui.media.."CombatMarks")
         t:SetTexCoord(cell/8,(cell+1)/8,0,1)
         H.ui.paint(t,"SetVertexColor",markInks[cell+1])
-        t:SetPoint(anchor,b,anchor,x,y)
+        t:SetPoint(anchor,slot,anchor,x,y)
         b.feedbackMarks[#b.feedbackMarks+1]=t
         return t
     end
@@ -41,14 +42,14 @@ function H.addCombatFeedback(b,legend)
     b.outfitLock=mark(legend,7,"TOPLEFT",1,-1)
     b.outfitLock:Hide()
     b.autoMark=legend:CreateFontString(nil,"OVERLAY","GameFontNormalSmall")
-    b.autoMark:SetPoint("TOPLEFT",b,"TOPLEFT",1,-1)
+    b.autoMark:SetPoint("TOPLEFT",slot,"TOPLEFT",1,-1)
     b.autoMark:SetText("A")
     b.autoMark:Hide()
     b.currentSpellBorder=rim(legend,"queueInk")
     b.currentSpellBorder:SetAlpha(0)
     -- Share the top-left corner with the transient proc mark, behind it.
     b.quality=legend:CreateTexture(nil,"ARTWORK")
-    b.quality:SetPoint("TOPLEFT",b,"TOPLEFT",1,-1)
+    b.quality:SetPoint("TOPLEFT",slot,"TOPLEFT",1,-1)
     b.quality:Hide()
     b.proc=layer()
     local procRim=rim(b.proc,"procInk")

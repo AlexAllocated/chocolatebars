@@ -407,6 +407,7 @@ function H.forEachSavedAction(visit)
         for _,records in pairs(banks or {}) do
             for _,record in pairs(records) do
                 for n=1,#H.layers do if record[n] then visit(record[n]) end end
+                if record.underMovement then visit(record.underMovement) end
                 for _,action in pairs(record.stances or {}) do if action then visit(action) end end
             end
         end
@@ -494,7 +495,7 @@ function H.effectiveInputs(layout, configured, records)
         for _, key in ipairs(keyboard.keys) do
             local id = key.id
             local r=records[id]
-            local used=H.nativeBindings[id] or (r and r.move) or H.hasActions(r)
+            local used=H.nativeBindings[id] or (r and r.move) or H.hasActions(r) or H.hasShortcuts(r)
             if configured[id] == nil and used and not inputOwner(configured, id) then
                 inputs[id] = id
             end
@@ -505,7 +506,7 @@ function H.effectiveInputs(layout, configured, records)
     return inputs
 end
 
-function H.canAssign(layout, inputs, records, id, layer)
+function H.canAssign(layout, inputs, records, id, layer, command)
     local key=layout.byID[id]
     if layout.refill and not key then return nil,L("Enable the Tartarus wheel to map this control.") end
     if key and key.pair then return nil,H.diagonalHelp end
@@ -524,7 +525,7 @@ function H.canAssign(layout, inputs, records, id, layer)
     local owner=H.otherClaim(layout,token,claimLayer)
     if owner then return nil,conflictMessage(token,owner) end
     local move=layer==1 and H.baseMovement(records[id],token)
-    if move and not H.canReplaceMovement(layout.byID[id],records[id]) then
+    if move and not H.canReplaceMovement(key,records[id]) and not H.keyboardMovement(id,command) then
         return nil,H.F("{1} is protected on {2}.",H.moves[move][2], H.layers[layer].name)
     end
     return true
@@ -540,8 +541,11 @@ function H.map(id,input)
     if input then
         if input == "BUTTON1" or input == "BUTTON2" then return nil,L("Primary mouse buttons are reserved for interacting with WoW.") end
         if H.continuousWheel(input,H.record(id).move) then return nil,L("Held movement needs a key or button with a release event.") end
+        for _,command in pairs(H.record(id).shortcuts or {}) do
+            if H.continuousWheel(input,H.moves[command] and command,id) then return nil,L("Held movement needs a key or button with a release event.") end
+        end
         local mod = H.modKeys[input]
-        if mod and (H.hasActions(H.record(id)) or H.record(id).move) then return nil,L("Clear assignments before choosing a modifier input.") end
+        if mod and (H.hasActions(records[id]) or H.hasShortcuts(records[id]) or H.record(id).move) then return nil,L("Clear assignments before choosing a modifier input.") end
         if not mod then
             local conflict=H.otherClaim(layout,input)
             if conflict then return nil,conflictMessage(input,conflict) end
@@ -550,7 +554,7 @@ function H.map(id,input)
             if owner then
                 local record=records[owner]
                 -- A displayed native arrow alone does not constitute a captured input.
-                if inputs[owner] or H.hasActions(record) or (record and record.move) then
+                if inputs[owner] or H.hasActions(record) or H.hasShortcuts(record) or (record and record.move) then
                     return nil,conflictMessage(input,owner)
                 end
             end
@@ -575,8 +579,7 @@ function H.put(id,layer,action,stance)
     if scoped and not H.stanceNames[stance] then return nil,L("This stance is no longer available.") end
     if action==false and not scoped then return nil,L("Only a stance can hide an inherited ability.") end
     local record=tableAt(records,id)
-    -- Older finger assignments masked the WoW shortcut locally. An explicit
-    -- Base edit now releases the native shortcut in the binding transaction.
+    -- Retire the old empty finger override when the player edits Base.
     if layer==1 then record.replacedMovementInput=nil end
     if action and layer==1 and H.moves[record.move] and H.moves[record.move].utility then record.move=nil end
     if scoped then
@@ -602,6 +605,7 @@ function H.setMovement(id,command)
         if r[1] then return nil,L("Clear the ability on Base before assigning movement.") end
     end
     r.replacedMovementInput=nil
+    H.writeShortcut(r,1,nil)
     r.move = command
     return true
 end
@@ -647,12 +651,20 @@ function H.bindingPlan(layout,inputs,records)
                 local page=r.fixedThumb and 1 or n
                 local move=page==1 and (r.move or (not r[1] and not r.hasStanceAction and r.utility)) or nil
                 local nativeCommand=native and native[n]
-                if r.fixedThumb and not move and not r[1] then move=native and native[1] end
+                local shortcut=r.shortcuts and r.shortcuts[page]
+                local explicit=shortcut~=nil and not r[page] and not (page==1 and r.hasStanceAction)
+                if explicit then move=shortcut or nil
+                elseif r.fixedThumb and not move and not r[1] then move=native and native[1] end
                 -- Leave empty movement chords to WoW. Ordinary ability keys
                 -- still consume their empty layers so Base casts cannot leak through.
                 local bindAbility=(hasActions or r.hasStanceAction) and not move and (r[page] or (page==1 and r.hasStanceAction) or (not r.move and not r.inheritedMove and not nativeCommand))
-                if (move and move~=nativeCommand) or bindAbility or (r.emptyMovement and (page==1 or not nativeCommand)) then
-                    plan[#plan+1]={key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,action=r[page],inheritedMove=page==1 and r.inheritedMove or nil,temporaryKey=r.fixedThumb and token or nil,temporarySlot=r.temporarySlots and r.temporarySlots[page],stances=page==1 and r.stances or nil}
+                if explicit or (move and move~=nativeCommand) or bindAbility or (r.emptyMovement and (page==1 or not nativeCommand)) then
+                    plan[#plan+1]={
+                        key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,explicit=explicit,action=r[page],
+                        baseCommand=page==1 and (r.inheritedMove or (r.hasStanceAction and H.cellBinding(r,1,0))) or nil,
+                        temporaryKey=r.fixedThumb and token or nil,temporarySlot=r.temporarySlots and r.temporarySlots[page],
+                        stances=page==1 and r.stances or nil,
+                    }
                 end
             end
         end

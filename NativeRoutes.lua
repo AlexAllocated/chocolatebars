@@ -46,7 +46,7 @@ local slotActions={}
 function H.displayCellAction(record,layer,stance)
     local action=H.cellAction(record,layer,stance)
     if action or (record and layer==1 and record.stances and record.stances[stance]==false) then return action end
-    local _,_,slot=H.slotRoute(H.cellBinding(record,layer))
+    local _,_,slot=H.slotRoute(H.cellBinding(record,layer,stance))
     if slot then
         local occupied=C_ActionBar.HasAction(slot)
         if H.public(occupied) and occupied then
@@ -63,7 +63,14 @@ for n=1,9 do numberKeys[tostring(n)]=n end
 
 function H.specialIndex(chord,choice)
     if choice~=nil then return choice or nil end
-    local saved=H.char.temporaryKeys and H.char.temporaryKeys[GetCurrentBindingSet()]
+    -- A mapped ability still has its original main-bar binding underneath.
+    -- Older releases removed it and kept just the vehicle slot number.
+    if not chord then return end
+    local token,layer=H.splitChord(chord)
+    local command=H.nativeBindings[token] and H.nativeBindings[token][layer]
+    local route=slotRoutes[command]
+    if route and route.main then return route.index end
+    local saved=not command and H.char.temporaryKeys and H.char.temporaryKeys[GetCurrentBindingSet()]
     return (saved and saved[chord]) or numberKeys[chord]
 end
 
@@ -236,7 +243,7 @@ function H.clearNativeRoutes()
 end
 function H.routeKey(index,b)
     local temp=(b.action or b.stances) and H.specialIndex(b.temporaryKey or b.key,b.temporarySlot)
-    local base=heldCommand(b.action) or b.inheritedMove
+    local base=heldCommand(b.action) or b.baseCommand
     local forms={}
     for slot,id in pairs(H.stanceBySlot) do
         if b.stances and b.stances[id]~=nil then forms[#forms+1]={slot=slot,command=heldCommand(b.stances[id])} end

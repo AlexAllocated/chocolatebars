@@ -7,7 +7,7 @@ local refresh
 local W,HEIGHT=720,499
 local pageTop,sidebarWidth,detailWidth=56,208,442
 
-local deviceHelp=L("Add devices to use together. Select a device to edit its bars, layers and artwork.")
+local deviceHelp=L("Each Edit Mode layout saves the device list, enabled states and bar positions. Copies inherit these settings. Selecting a device only changes what you edit.")
 local mouseHelp=L("Use mouse buttons 4 to 6 on small mice. For larger mice, assign numpad 1 to 9, 0, minus and plus in order. Change inputs in Key mappings.")
 local modifierHelp=L("Off uses Base with every modifier. Turn on to use separate mappings for Shift, Ctrl, Alt and their combinations.")
 local proHelp=L("Import the V2 Pro profile in Synapse 4, then check the three side buttons and the thumbstick press.")
@@ -30,7 +30,7 @@ local transferHelp={
     swap=L("Pick a destination key and layer, then choose Apply swap. The source ability moves there. If you replace a mapped ability, its ability goes on your cursor. Click another key to place it or press Escape to discard it."),
 }
 local inputHelp=L("Capture the physical key, wheel direction or extra mouse button that WoW receives for this control. The captured input applies across its modifier layers and is shared across characters for this device family.")
-local replaceHelp=L("Replacing a mapped ability puts it on your cursor, including an ability inherited from Default Base. Click another key to place it, right-click off the bar to discard it, or press Escape. Editing a stance keeps its Base mapping intact. Assigning an ability permanently clears the WoW shortcut on the same key and modifier combination. Restore that shortcut in WoW Keybindings if you want it back.")
+local replaceHelp=L("A displaced ability or shortcut goes on your cursor. Click another key to place it or press Escape. WoW keeps your saved shortcuts.")
 
 local function anchor(f,parent,x,y,w,h)
     f:ClearAllPoints(); f:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
@@ -66,6 +66,7 @@ local function closePopup()
     if E.picker then E.picker:Hide() end
     if E.profileGuide then E.profileGuide:Hide() end
 end
+H.closeEditorPopups=closePopup
 local function selected(id)
     local key=H.layouts[H.db.layout].byID[id]
     if key and key.mouse and H.fixedInput(key) then
@@ -357,18 +358,6 @@ local function startTransfer(kind)
     E.transfer={kind=kind,id=E.id,layer=E.layer,stance=H.editorStance()}
     say(H.F("Select the destination key and layer, then choose {1}.",transferLabels[kind].apply)); refresh()
 end
-local function assignedCells(id,r)
-    if H.fixedInput(H.layouts[H.db.layout].byID[id]) then return {{id,r and r[1] and 1}} end
-    local cells={{id}}
-    if r then
-        local hasBase=r[1]
-        for _,action in pairs(r.stances or {}) do if action then hasBase=true; break end end
-        for n=1,#H.layers do
-            if r[n] or (n==1 and hasBase) then cells[#cells+1]={id,n} end
-        end
-    end
-    return cells
-end
 local function clearGroup(kind,stance)
     local confirm=kind..":"..E.layer..":"..stance
     if E.confirm~=confirm then E.confirm=confirm; say(L("Choose the same command again to confirm.")); return end
@@ -379,19 +368,16 @@ local function clearGroup(kind,stance)
     if kind=="layer" then
         for _,key in ipairs(device.keys) do
             local r=key.fixedThumb==H.layouts[H.db.layout].byID[E.id].fixedThumb and records[key.id]
-            if r and stance==0 and r[E.layer] then cells[#cells+1]={key.id,E.layer}
-            elseif r and r.stances and r.stances[stance]~=nil then
-                cells[#cells+1]={key.id,r.stances[stance] and E.layer or nil}
-            end
+            if r then cells[#cells+1]=key.id end
         end
-    else cells=assignedCells(E.id,records[E.id]) end
+    else cells={E.id} end
     local _,msg=H.commitAssignments(cells,function()
         if kind=="layer" then
             for _,key in ipairs(device.keys) do
                 local r=key.fixedThumb==H.layouts[H.db.layout].byID[E.id].fixedThumb and records[key.id]
                 if r and stance~=0 then
                     if r.stances then r.stances[stance]=nil end
-                elseif r then r[E.layer]=nil end
+                elseif r then H.resetLayer(r,E.layer) end
             end
         else inputs[E.id]=nil; records[E.id]=nil end
         return true
@@ -422,9 +408,23 @@ local function more(b)
         help=L("Cancel the pending transfer before applying it. Both key assignments stay as they are.")} end
     local record=H.record(E.id)
     local stance=H.editorStance()
-    if E.layer==1 and (record.move or record.replacedMovementInput and not record[1]) then
-        items[#items+1]={L("Use WoW binding"),function() saved(H.setMovement(E.id,nil)) end,
-            help=L("Release the saved ChocolateBars movement override on this control. The movement command currently assigned in WoW then controls the key.")}
+    if stance==0 then
+        local overridden=(record.shortcuts and record.shortcuts[E.layer]~=nil)
+            or (E.layer==1 and (record.move or record.replacedMovementInput))
+        for _,routes in pairs(record.contextShortcuts or {}) do
+            if routes[E.layer]~=nil then overridden=true end
+        end
+        if overridden then
+            items[#items+1]={L("Restore inherited binding"),function()
+                local _,msg=H.restoreInherited(E.id,E.layer); say(msg); refresh()
+            end,help=L("Clear this layer's mapping for this key and follow WoW again. Other layers and stance overrides stay intact.")}
+        end
+        local shortcut=H.shortcutAt(E.id,E.layer)
+        if shortcut then
+            items[#items+1]={L("Leave empty on this device"),function()
+                local _,msg=H.clearShortcut(E.id,E.layer,shortcut); say(msg); refresh()
+            end,help=L("Block this shortcut on this device and layer. Your WoW bindings stay saved.")}
+        end
     end
     if E.selectedAction and E.selectedAction.kind=="native" then
         if H.slotAssignment(E.selectedAction.id) then
@@ -432,9 +432,6 @@ local function more(b)
                 items[#items+1]={transferLabels[kind].action,function() startTransfer(kind) end,help=transferHelp[kind]}
             end
         end
-        items[#items+1]={L("Unbind WoW shortcut"),function()
-            local _,msg=H.unbindLinkedCell(E.id,E.layer,stance); say(msg); refresh()
-        end,help=L("Remove this key from WoW Keybindings. The action stays in its Blizzard bar slot.")}
     elseif H.cellAction(record,E.layer,stance) then
         items[#items+1]={L("Vehicle / possession slot"),function() temporarySlotMenu(b) end,
             help=L("Choose what this control and layer do on a temporary action page. Pick a numbered vehicle slot, follow the original shortcut, or keep the assigned ability.")}
@@ -446,7 +443,7 @@ local function more(b)
         if stance==0 then
             items[#items+1]={E.selectedAction and L("Remove ability") or L("Remove saved ability"),function()
                 local _,msg=H.assignAbility(E.id,E.layer,nil,stance); say(msg); refresh()
-            end,help=L("Remove the saved ability from this key on the selected layer. A previously cleared WoW shortcut must be reassigned in Keybindings to use it again.")}
+            end,help=L("Remove the ability from this layer. Any saved WoW shortcut can take over again.")}
         end
     end
     if stance~=0 then
@@ -465,7 +462,7 @@ local function more(b)
     local layout=H.current()
     if layout.family~="tartarus" then
         items[#items+1]={L("Clear input binding"),function()
-            local _,msg=H.commitAssignments(assignedCells(E.id,record),function() return H.map(E.id,nil) end)
+            local _,msg=H.commitAssignments({E.id},function() return H.map(E.id,nil) end)
             say(msg); refresh()
         end,help=L("Clear the account-wide physical input for this control across its layers. Its abilities stay assigned and can be clicked on the HUD. Capture an input to use them from the device again.")}
     end
@@ -530,9 +527,10 @@ local function makeCapture()
     c:Hide()
 end
 
-local function reservedHelp(modifier,move,fixed,replaceMove)
+local function reservedHelp(modifier,move,fixed,replaceMove,id)
     if modifier then return H.F("{1} selects modifier layers across the device. Bind a different physical input to assign abilities to this control.",modifier) end
-    if move and replaceMove then return L("Dropping an ability clears this key from the movement command in WoW. Your regular keyboard sends the same key. Any other shortcut for this movement stays bound.") end
+    if move and replaceMove then return L("An ability temporarily overrides this shortcut. WoW keeps your binding.") end
+    if move and H.keyboardKeyIDs[id] then return H.F("{1} is protected on Base. Drag it to another key or drop a movement command here. Move or clear it before assigning an ability.",move[2]) end
     if move and fixed then return H.F("{1} is protected on the thumb bar with every modifier. Change movement in WoW Keybindings.",move[2]) end
     if move then return H.F("{1} is protected on Base. Select a modifier layer to assign an ability to this key, or change the movement shortcut in WoW Keybindings.",move[2]) end
 end
@@ -541,14 +539,14 @@ local function keyHelp(key)
     local display=a and H.actionLabel(a) or move and move[2] or key.displayBinding and GetBindingName(key.displayBinding) or L("Empty")
     local subtext=H.keySpellSubtext(key)
     if subtext then display=display.." ("..subtext..")" end
-    local detail=key.key.pair and H.diagonalHelp or reservedHelp(H.modKeys[key.input],move,key.key.fixedThumb,key.canReplaceMove)
+    local detail=key.key.pair and H.diagonalHelp or reservedHelp(H.modKeys[key.input],move,key.key.fixedThumb,key.canReplaceMove,key.key.id)
     if H.draggableShortcut(key) then
-        local help=L("Drag to move this WoW shortcut. Right-click off the bar to unbind it.")
-        detail=detail and (help.." "..detail) or H.F("{1} Dropping an ability clears this WoW shortcut.",help)
+        local help=L("Drag to move this shortcut on this device. Right-click off the bar to leave the key empty.")
+        detail=help.." "..(detail or L("An ability temporarily overrides this shortcut. WoW keeps your binding."))
     elseif not detail then
         detail=a and L("Drag to move this ability. If you replace a mapped ability, click another key to place the ability now on your cursor. Right-click off the layer to remove a dragged ability.")
             or L("Select this key to choose a mapping, or drop an ability here from your spellbook or action bar.")
-        if key.displayBinding then detail=H.F("{1} Dropping an ability clears this WoW shortcut.",detail) end
+        if key.displayBinding then detail=detail.." "..L("An ability temporarily overrides this shortcut. WoW keeps your binding.") end
     end
     local status=H.keyIndicatorText(key)
     if status then detail=status.."\n\n"..detail end
@@ -1195,6 +1193,7 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
         scale=math.min(scale,(E.previewBox:GetWidth()-gutter-12)/(12.12*36),(E.previewBox:GetHeight()-8)/((layout.extras and 9.5 or 8.1)*36))
     end
     deck:SetSize(w,h); deck:SetScale(scale)
+    H.stopBiteRecoil(art)
     deck:ClearAllPoints(); deck:SetPoint("CENTER",E.previewBox,"CENTER",-gutter/(2*scale),-headroom/2)
     E.previewReplay:SetFrameLevel(E.previewThumbDeck:GetFrameLevel()+14)
     ui.showDeviceLayer(deck,layer)
@@ -1573,6 +1572,12 @@ local function build(panel)
         if not H.dropAbilityOn(self) and H.hasDropPayload() then drop(E.id) end
     end)
     E.drop:RegisterForDrag("LeftButton")
+    E.drop:SetScript("OnDragStart",function()
+        for _,tile in ipairs(E.keys) do
+            if tile.key.id==E.id then H.startAbilityDrag(tile); return end
+        end
+    end)
+    E.drop:SetScript("OnDragStop",H.finishAbilityDrag)
     ui.help(E.drop,L("Selected assignment"),function()
         if E.assignmentBlock then return E.assignmentBlock end
         if InCombatLockdown() then return L("Assign an ability after combat. The selected key keeps its current mapping while you fight.") end
@@ -1580,7 +1585,9 @@ local function build(panel)
     end)
     E.drop:SetScript("OnClick",function(self)
         if H.dropAbilityOn(self) then return end
-        if H.hasDropPayload() then drop(E.id) else H.openMappingPicker() end
+        if H.hasDropPayload() then drop(E.id)
+        elseif E.assignmentBlock then say(E.assignmentBlock)
+        else H.openMappingPicker() end
     end)
     E.dropIcon=ui.image(E.drop,"Mark",8,8,36,36)
     E.dropName=ui.text(E.drop,52,5,142,26,14,"ink")
@@ -1607,7 +1614,7 @@ local function build(panel)
         return InCombatLockdown() and H.F("{1} Capture is available after combat.",inputHelp) or inputHelp
     end)
     ui.help(E.inputInfo,L("Physical input"),function()
-        return H.current().refill and L("The ChocolateBars Synapse profile sends this input to WoW. Your regular keyboard and equivalent keypad inputs share the same bindings.") or inputHelp
+        return H.current().refill and L("The keyboard and keypad save separate mappings. If both send this input, WoW treats them as the same key while both devices are enabled.") or inputHelp
     end)
     E.message=CreateFrame("Frame",nil,root)
     anchor(E.message,root,16,465,552,28)
@@ -1656,6 +1663,8 @@ local function refreshShell(layout)
     E.message:SetWidth(keypad and 239 or 552)
     E.status:SetWidth(E.message:GetWidth())
     E.status:SetText(E.notice)
+    local name=H.editProfiles.name
+    E.deviceLabel:SetText(name and (L("Input device").."  /  "..name) or L("Input device"))
     ui.fitLine(E.deviceLabel,12)
     ui.fitLine(E.profileHint,12)
 end
@@ -1674,7 +1683,7 @@ refresh=function(appearanceEdit)
     E.controlSelectors:SetShown(E.tab=="controls"); E.controls:SetShown(E.tab=="controls"); E.global:SetShown(E.tab=="global"); E.widgets:SetShown(E.tab=="bars")
     refreshShell(layout)
     E.device:Label(H.deviceName(layout))
-    ui.help(E.device,L("Input device"),layout.mouse and mouseHelp or deviceHelp)
+    ui.help(E.device,E.deviceLabel:GetText(),layout.mouse and (deviceHelp.." "..mouseHelp) or deviceHelp)
     if H.fixedInput(k) then E.layer=1 end
     E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"])
     E.layerChoice:Label(H.fixedInput(k) and (k.mouse and L("All layers") or L("Thumb (all layers)")) or H.layers[E.layer].name); E.layerChoice:SetEnabled(not H.fixedInput(k))
@@ -1693,7 +1702,7 @@ refresh=function(appearanceEdit)
     E.stanceChoice:SetShown(chooseStance); E.stanceLabel:SetShown(chooseStance)
     E.stanceChoice:Label(H.stanceNames[stance] or L("Default Base"))
     local used=0
-    for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and (H.cellMovement(r,E.layer,stance) or H.cellAction(r,E.layer,stance) or H.cellBinding(r,E.layer)) then used=used+1 end end
+    for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and (H.cellMovement(r,E.layer,stance) or H.cellAction(r,E.layer,stance) or H.cellBinding(r,E.layer,stance)) then used=used+1 end end
     E.assigned:SetText(H.F("{1} / {2} assigned",used, #layout.keys))
     if E.tab=="controls" then
         updateCanvas(layout,inputs,resolved,stance)
@@ -1702,23 +1711,25 @@ refresh=function(appearanceEdit)
         local move=H.moves[H.cellMovement(r,E.layer,stance)]
         E.drop.key,E.drop.fixedLayer,E.drop.displayStance=k,E.layer,stance
         E.selectedAction=a
-        local binding=H.cellBinding(r,E.layer)
+        local binding=H.cellBinding(r,E.layer,stance)
         local modifier=H.modKeys[inputs[k.id]]
         local replaceMove=r and r.canReplaceMove
         local reserved=k.pair or modifier or (move and not replaceMove)
-        E.assignmentBlock=k.pair and H.diagonalHelp or reservedHelp(modifier,move,k.fixedThumb,replaceMove)
+        E.assignmentBlock=k.pair and H.diagonalHelp or reservedHelp(modifier,move,k.fixedThumb,replaceMove,k.id)
         local name=ui.controlName(k,layout.family)
         E.keyTitle:SetText(name==k.label and H.F("Key {1}",name) or name)
-        E.choose:SetEnabled(not reserved); E.drop:SetEnabled(not reserved)
+        E.choose:SetEnabled(not reserved)
+        E.drop:SetEnabled(not reserved or (move and H.keyboardKeyIDs[k.id]) or false)
         ui.fitLine(E.keyTitle,17,true)
         E.dropName:SetText(a and H.actionLabel(a) or move and move[2] or binding and GetBindingName(binding) or modifier and L("Modifier") or k.pair and L("Thumbstick diagonal") or L("Drop an ability"))
         local hint=H.fixedInput(k) and L("Shared by all layers and stances") or a and H.layers[E.layer].name or L("From your bar or spellbook")
+        if r and not a and r.shortcuts and r.shortcuts[E.layer]==false then hint=L("Empty on this device") end
         if stance~=0 then
             local variant=r and r.stances and r.stances[stance]
             hint=variant==false and L("Empty in this stance") or variant and L("Stance override") or L("Uses default Base")
         end
         ui.fitLine(E.dropName,14)
-        E.dropHint:SetText(k.pair and L("Both arrow directions together") or move and (replaceMove and L("Drop to replace movement") or L("Movement protected")) or (a and a.kind=="native") and L("Linked to WoW action bar") or binding and L("Drop to replace shortcut") or modifier and L("All modifier layers") or hint)
+        E.dropHint:SetText(k.pair and L("Both arrow directions together") or move and (replaceMove and L("Drop to replace movement") or H.keyboardKeyIDs[k.id] and L("Drag to remap movement") or L("Movement protected")) or (a and a.kind=="native") and L("Linked to WoW action bar") or binding and L("Drop to replace shortcut") or modifier and L("All modifier layers") or hint)
         ui.fitLine(E.dropHint,11)
         if move and move.direction then
             E.dropIcon:SetTexture(ui.media.."Directions"); ui.setDirection(E.dropIcon,move.direction,"secondary")

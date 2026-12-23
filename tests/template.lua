@@ -91,11 +91,11 @@ pressF(99)
 env.cursor={"spell",1,"spell",810}
 assert(H.receiveCursor("F",1)); assert(not env.cursor)
 for _,edge in ipairs({true,false}) do keydown=edge; pressF(810) end
-H.db.enabled=false; assert(H.apply()); pressF(nil)
+H.db.enabled=false; assert(H.apply()); pressF(99)
 H.db.enabled=true; assert(H.apply()); pressF(810)
-assert(H.assignAbility("F",1,nil)); pressF(nil)
-assert(GetBindingKey("ACTIONBUTTON12")=="F12")
-assert(SetBinding("F","ACTIONBUTTON12")); SaveBindings(GetCurrentBindingSet()); env.event("UPDATE_BINDINGS"); pressF(99)
+assert(H.assignAbility("F",1,nil)); pressF(99)
+assert(table.concat({GetBindingKey("ACTIONBUTTON12")}," ")=="F F12")
+assert(not env.nativeWrites and not next(env.savedBindings)); env.event("UPDATE_BINDINGS"); pressF(99)
 -- A roster with arbitrary spell IDs and a form in slot 2. When supplied, use
 -- the client's actual stance click handler; only the game engine is simulated.
 local forms={3401,3402}
@@ -451,6 +451,22 @@ local function clickSlot(slot)
     assert(#edges==1 and edges[1][2]==slot,"wrong mirrored slot "..slot)
 end
 clickSlot(1)
+-- A linked Base slot is a fallback. Form overrides, even intentional
+-- blanks, take precedence over it. Vehicles still take precedence over both.
+assert(H.put("1",1,{kind="spell",id=7011},3402))
+assert(H.put("1",1,false,3401) and H.apply())
+env.combat=true
+env.stanceSlot=1; env.event("UPDATE_SHAPESHIFT_FORM")
+assert(key.displayAction.id==7011)
+wipe(edges); verify(key,false,"spell",7011); assert(#edges==0)
+verify(env.overrides["1"].target,true,"spell",7011)
+env.temporary=true; clickSlot(1); env.temporary=false
+env.stanceSlot=2; env.event("UPDATE_SHAPESHIFT_FORM")
+wipe(edges); verify(key,false); assert(#edges==0)
+env.stanceSlot=0; env.event("UPDATE_SHAPESHIFT_FORM"); clickSlot(1)
+env.combat=false
+assert(H.put("1",1,nil,3401) and H.put("1",1,nil,3402) and H.apply())
+print("Verified form-specific spells and empty keys over inherited action slots.")
 -- The same physical button can change pages while a player is holding it.
 main:SetAttribute("pressAndHoldAction",true)
 env.combat=true; wipe(edges)

@@ -4,6 +4,7 @@ local env=dofile("tests/runtime.lua")
 local H={}
 for f in io.lines("chocolatebars.toc") do
     if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end
+    if f=="WrapperPeel.lua" then env.driver=env.frames[#env.frames] end
 end
 HandCasterDB={layout="left",wrapperAnimations=false,barArtwork="unwrapped"}
 UIParent:SetSize(2800,1600)
@@ -23,6 +24,25 @@ assert(H.apply())
 local a,d=view(group.widgets[1]),view(group.widgets[4])
 H.saveViewPosition(a,780,800)
 local function close(v,target) assert(math.abs(v-target)<.01,v.." differs from "..target) end
+-- When the roll is below the top row, the entire temporary crown must
+-- reach solid chocolate. The tablet texture starts with transparent pixels.
+local function checkCrown(v)
+    local stock=assert(v.peeling.stock)
+    local top=H.moldTop(v.layout,H.ui.paletteFor(v.deck))
+    local parts=0
+    for _,t in ipairs(stock.textures) do
+        if t:IsShown() and t.tex and t.tex:match("TabletCrown%.blp$") then
+            assert(t.point[2]==stock.deck and stock.deck.point[2]==v.deck)
+            local bottom=(t:GetHeight()-t.point[5]-stock.deck.point[5])/v.units
+            assert(bottom>top,("gap above %s keys: %.3f pitches"):format(v.layoutID,top-bottom))
+            assert(bottom<top+.04,"crown reaches into the first playable row")
+            -- Crop the matching atlas rows without stretching decorative keys.
+            close((t.texCoord[4]-t.texCoord[3])*512,t:GetHeight()/v.units*167/2.0675)
+            parts=parts+1
+        end
+    end
+    assert(parts>0)
+end
 for _,mode in ipairs({"unwrapped","wrapped"}) do
     H.db.barArtwork=mode
     H.db.wrapSide="both"
@@ -62,6 +82,12 @@ for _,mode in ipairs({"unwrapped","wrapped"}) do
                     local seal=assert(stock.sealParts[paper])
                     assert(seal:IsShown() and seal.point[2]==paper and seal:GetWidth()==paper:GetWidth())
                 end
+                for step=1,32 do
+                    if a.peeling.index>=40 then break end
+                    env.driver.scripts.OnUpdate(env.driver,.1)
+                end
+                assert(a.peeling.index>=40 and not a.peeling.withdrawing)
+                for i=1,4 do checkCrown(view(group.widgets[i])) end
                 H.finishWrapperPeels()
             end
         end
@@ -76,6 +102,7 @@ for _,id in ipairs(H.layoutOrder) do
         local v=view(H.viewSettings(id).widgets[1])
         H.replayWrapperPeels(v,{})
         local p=assert(v.peeling)
+        if mode=="unwrapped" then checkCrown(v) end
         local endY=0
         if p.lid then
             endY=p.lid:GetHeight()/v.units
@@ -91,6 +118,27 @@ for _,id in ipairs(H.layoutOrder) do
         assert(not v.headerSealed and not (p.stock and p.stock.headerSealed))
     end
 end
+-- Check the actual flavor of each peel, including the shallow cracker
+-- and paperboard projections, on both compact and expanded layouts.
+local crowns=0
+for _,id in ipairs(H.layoutOrder) do
+    H.changeDevice(id,"replace")
+    local g=H.viewSettings(id)
+    local wide=id=="ansi" or id=="right"
+    for size=1,wide and 2 or 1 do
+        if wide then g.extendedKeys=size==2; H.useKeyboardLayout(H.db.keyboardLayout) end
+        assert(H.apply())
+        local v=view(g.widgets[1])
+        for _,palette in ipairs(H.ui.themeOrder) do
+            H.selectTheme(palette.id)
+            H.replayWrapperPeels(v,{})
+            assert(v.peeling.flavor==palette.artwork)
+            checkCrown(v)
+            H.clearWrapperPeel(v)
+            crowns=crowns+1
+        end
+    end
+end
 H.changeDevice("mouse12","add")
 H.db.barArtwork="wrapped";assert(H.apply())
 local m=view(H.db.views.mouse12.widgets[1])
@@ -102,4 +150,4 @@ for _,side in ipairs({"left","right"}) do
     local tip=side=="left" and m.rightFlap or m.leftFlap
     assert(tip.tex:match("Jacket%.blp$") and tip:GetWidth()==m.units)
 end
-print("Verified 30 Arrange frames, 12 closed wrapper footprints and the three mouse rails.")
+print("Verified 30 Arrange frames, 12 closed wrapper footprints, "..crowns.." full unwraps and the three mouse rails.")

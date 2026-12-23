@@ -269,7 +269,7 @@ env.combat=false; env.event("PLAYER_REGEN_ENABLED")
 -- Old layouts have position-only entries. The Appearance slider and Edit Mode
 -- should edit the same view while the other hand/layer retains its own scale.
 env.editActive=false; EventRegistry.callbacks["EditMode.Exit"]()
-env.widgetLayout(H,false); H.db.layout="left"; assert(H.apply())
+env.widgetLayout(H,false); assert(H.changeDevice("left","replace") and H.apply())
 H.db.positions.Raid["left:dynamic"]={x=.48,y=.28}
 env.event("EDIT_MODE_LAYOUTS_UPDATED")
 local dynamic
@@ -363,7 +363,7 @@ for id in symbols:gmatch(".") do
     assert(env.overrides[chord].target.attrs["*spell1"]==812)
     local token,layer=H.splitChord(chord); assert(token==id and layer==2)
 end
-assert(GetBindingAction("/",false)=="" and GetBindingAction("-",false)=="ACTIONBUTTON11")
+assert(GetBindingAction("/",false)=="OPENCHATSLASH" and GetBindingAction("-",false)=="ACTIONBUTTON11")
 for _,id in ipairs({"left","right","ansi"}) do
     H.db.layout=id; assert(H.apply())
     for key in symbols:gmatch(".") do
