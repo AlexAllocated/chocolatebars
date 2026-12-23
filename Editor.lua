@@ -125,24 +125,23 @@ local function themeSwatches(button,palette,inset)
     end
 end
 
-local function favoriteControl(row,item)
-    local heart=row.heart
-    if not item.favorite then
-        if heart then heart:Hide() end
+local function flavorControl(row,item)
+    local action=row.flavorAction
+    if not item.flavorChoice then
+        if action then action:Hide() end
         return 0
     end
-    if not heart then
-        heart=CreateFrame("Button",nil,row)
-        row.heart=heart
-        heart:SetSize(26,26)
-        heart:SetPoint("RIGHT",-2,0)
-        heart.glyph=heart:CreateFontString(nil,"OVERLAY")
-        heart.update=ui.flavorHeart(heart,heart.glyph)
+    if not action then
+        action=CreateFrame("Button",nil,row)
+        row.flavorAction=action
+        action:SetSize(26,26)
+        action:SetPoint("RIGHT",-2,0)
+        action.glyph=action:CreateFontString(nil,"OVERLAY")
+        action.update=ui.flavorAction(action,action.glyph)
     end
-    local tip=heart.update(item.palette)
-    heart:SetScript("OnClick",item.favorite)
-    ui.help(heart,tip,L("Favorites are shared across all characters and devices."))
-    heart:Show()
+    action:SetScript("OnClick",item.flavorAction)
+    ui.help(action,action.update(item.flavorChoice))
+    action:Show()
     return 28
 end
 
@@ -232,10 +231,10 @@ local function menu(button,items,columns,overrideHeading)
             b.check:SetSize(13,13); b.check:SetPoint("LEFT",7,0)
         end
         if b.check then b.check:SetShown(checked and item[3] or false) end
-        local heartWidth=favoriteControl(b,item)
+        local actionWidth=flavorControl(b,item)
         local inset=checked and 25 or 6
         b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",inset,0)
-        b.caption:SetPoint("BOTTOMRIGHT",item.palette and -52-heartWidth or -6,item.detail and 16 or 0)
+        b.caption:SetPoint("BOTTOMRIGHT",(item.palette and -52 or -6)-actionWidth,item.detail and 16 or 0)
         b.caption:SetJustifyH("LEFT")
         b:Label(item[1])
         if item.detail then
@@ -245,7 +244,7 @@ local function menu(button,items,columns,overrideHeading)
             ui.fitLine(b.detail,12)
         end
         if b.detail then b.detail:SetShown(item.detail~=nil) end
-        themeSwatches(b,item.palette,heartWidth)
+        themeSwatches(b,item.palette,actionWidth)
     end
     for i=#items+1,#E.menuRows do E.menuRows[i]:Hide() end
     E.popup:Show(); ui.refreshHelp()
@@ -1006,11 +1005,11 @@ local function styleMenu(button)
         for _,choice in ipairs(ui.flavorChoices) do
             local palette=info.value==choice.id and ui.flavorPalette(info.value) or ui.themes[choice.id]
             add(choice.name,choice.id,info.pinned and info.value==choice.id,choice.description,palette)
-            if ui.themes[choice.id] then
-                rows[#rows].favorite=function()
-                    H.toggleFlavorFavorite(choice.id)
-                    styleMenu(button)
-                end
+            rows[#rows].flavorChoice=choice
+            rows[#rows].flavorAction=function()
+                if ui.themes[choice.id] then H.toggleFlavorFavorite(choice.id)
+                else H.rerollFlavor(choice.id,bar,layer,id) end
+                styleMenu(button)
             end
         end
     end

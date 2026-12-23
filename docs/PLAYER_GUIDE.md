@@ -98,6 +98,8 @@ Click the candy beside the settings gear to change the shared flavor. Click the 
 
 **Random flavor** picks from all 25 flavors. Save at least one favorite and **Random favorite** appears right below it. Each option makes its own pick at login or `/reload`. Bars and layers using the same option share that pick. A bar pinned to Espresso stays Espresso.
 
+Click the die beside either random option to roll again without closing the menu. The new pick applies to every bar and layer using that option. You need at least two favorites to roll a different favorite.
+
 Remove the current pick from your favorites and ChocolateBars picks another favorite. Remove the last heart and anything set to **Random favorite** keeps that flavor as a fixed choice.
 
 Choose **Global → Appearance → Bar artwork** to change all bars that inherit the global style. **Left wrapped** is the default for every device. Choose **Right wrapped** to move the paper to the right, or **Both ends wrapped** to keep it on both sides. On a snapped row, the selected paper stays on the outside ends. **Unwrapped** keeps the chocolate and themed keys. **Keycaps only** leaves individual molded pieces on a transparent bar. **Outlined slots** traces the same flavor shape around spells and empty slots. Every slot keeps its keybinding label. **Actions only** shows mapped icons on a transparent bar. Empty slots reappear while you arrange or place an ability.

@@ -2258,15 +2258,17 @@ local function flavorTooltip(tooltip,description)
     GameTooltip_AddNormalLine(tooltip,choice.description)
 end
 local openFlavorMenu
-local function attachFavorite(row,description,menu)
+local function attachFlavorAction(row,description,menu)
     local choice=description:GetData()
-    local heart=MenuTemplates.AttachBasicButton(row,24,22)
-    heart:SetPoint("RIGHT")
-    local update=ui.flavorHeart(heart,heart:AttachFontString())
-    MenuTemplates.SetUtilityButtonTooltipText(heart,update(choice))
-    MenuTemplates.SetUtilityButtonClickHandler(heart,function()
+    local action=MenuTemplates.AttachBasicButton(row,24,22)
+    action:SetPoint("RIGHT")
+    local update=ui.flavorAction(action,action:AttachFontString())
+    local tip=update(choice)
+    MenuTemplates.SetUtilityButtonTooltipText(action,tip)
+    MenuTemplates.SetUtilityButtonClickHandler(action,function()
         local count=#ui.flavorChoices
-        H.toggleFlavorFavorite(choice.id)
+        if ui.themes[choice.id] then H.toggleFlavorFavorite(choice.id)
+        else H.rerollFlavor(choice.id) end
         if count==#ui.flavorChoices then
             menu:ReinitializeAll()
         else
@@ -2284,7 +2286,7 @@ local function buildFlavorMenu(_,menu)
         local label="|T"..media..icon..":18:18|t "..choice.name
         local entry=menu:CreateRadio(label,sharedFlavorSelected,chooseSharedFlavor,choice)
         entry:SetTooltip(flavorTooltip)
-        if ui.themes[choice.id] then entry:AddInitializer(attachFavorite) end
+        entry:AddInitializer(attachFlavorAction)
     end
 end
 openFlavorMenu=function(button)

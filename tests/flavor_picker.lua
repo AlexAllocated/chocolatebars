@@ -19,17 +19,17 @@ MenuVariants={GetDefaultContextMenuMixin=function() return {} end}
 AnchorUtil={CreateAnchor=function(_,owner) return {owner=owner} end}
 MenuTemplates={
     AttachBasicButton=function(row,w,h)
-        local heart=CreateFrame("Button",nil,row)
-        heart:SetSize(w,h)
-        function heart:AttachFontString()
+        local action=CreateFrame("Button",nil,row)
+        action:SetSize(w,h)
+        function action:AttachFontString()
             self.glyph=self:CreateFontString()
             return self.glyph
         end
-        row.heart=heart
-        return heart
+        row.flavorAction=action
+        return action
     end,
-    SetUtilityButtonTooltipText=function(heart,text) heart.tooltip=text end,
-    SetUtilityButtonClickHandler=function(heart,click) heart:SetScript("OnClick",click) end,
+    SetUtilityButtonTooltipText=function(action,text) action.tooltip=text end,
+    SetUtilityButtonClickHandler=function(action,click) action:SetScript("OnClick",click) end,
 }
 MenuUtil={CreateRootMenuDescription=function()
     entries,order={},{}
@@ -53,8 +53,8 @@ MenuUtil={CreateRootMenuDescription=function()
                 row.leftTexture1=row:CreateTexture(); row.leftTexture1:SetWidth(16)
                 row.fontString=row:CreateFontString(); row.fontString:SetWidth(190)
                 local w,h=entry.init(row,entry,self)
-                assert(w>=206+row.heart:GetWidth() and h>=row.heart:GetHeight())
-                entry.heart=row.heart
+                assert(w>=206+row.flavorAction:GetWidth() and h>=row.flavorAction:GetHeight())
+                entry.flavorAction=row.flavorAction
             end
         end
     end
@@ -148,25 +148,25 @@ local function row(name)
     error("Missing flavor row "..name)
 end
 local function favorite(id)
-    local h=row(ui.themes[id].name).heart
+    local h=row(ui.themes[id].name).flavorAction
     assert(h and h:IsVisible())
     return h
 end
-local function menuHeart(id)
-    local h=entries[id].heart
+local function menuAction(id)
+    local h=entries[id].flavorAction
     assert(h and h:IsVisible())
     return h
 end
-local function noHeart(b) assert(not b.heart or not b.heart:IsShown()) end
+local function noAction(b) assert(not b.flavorAction or not b.flavorAction:IsShown()) end
 local E=H.editor
 H.selectTheme("chocolate")
 H.openGlobalSettings()
 click(E.globalTab)
 click(field)
-assert(not entries.randomFavorite and not entries.random.heart)
-noHeart(row("Random flavor"))
+assert(not entries.randomFavorite and menuAction("random").glyph:GetText()=="⚄")
+assert(row("Random flavor").flavorAction.glyph:GetText()=="⚄")
 for _,p in ipairs(ui.themeOrder) do
-    assert(favorite(p.id).glyph:GetText()=="♡" and menuHeart(p.id).glyph:GetText()=="♡")
+    assert(favorite(p.id).glyph:GetText()=="♡" and menuAction(p.id).glyph:GetText()=="♡")
 end
 local normal=ui.flavorPalette("random")
 local mint=favorite("mint")
@@ -175,7 +175,7 @@ assert(GameTooltip.text=="Add Mint Chocolate to favorites")
 click(mint)
 assert(E.popup:IsVisible() and H.db.theme=="chocolate" and not H.db.lastRandomFavorite)
 assert(E.menuRows[2]==row("Random favorite") and favorite("mint").glyph:GetText()=="♥")
-noHeart(E.menuRows[2])
+assert(E.menuRows[2].flavorAction.glyph:GetText()=="⚄")
 mint=favorite("mint"); mint.scripts.OnEnter(mint)
 assert(GameTooltip.text=="Remove Mint Chocolate from favorites")
 mint.scripts.OnLeave(mint)
@@ -184,24 +184,24 @@ assert(H.sharedFlavor()=="randomFavorite" and H.db.theme=="mint" and ui.palette=
 assert(field.caption:GetText()=="Random favorite (Mint Chocolate)")
 assert(ui.flavorPalette("random")==normal and H.db.lastRandomFlavor==normal.id)
 open(thumb)
-assert(entries.randomFavorite.selected() and not entries.mint.selected() and not entries.randomFavorite.heart)
+assert(entries.randomFavorite.selected() and not entries.mint.selected() and menuAction("randomFavorite").glyph:GetText()=="⚄")
 assert(order[1]=="random" and order[2]=="randomFavorite" and order[3]=="chocolate")
-assert(menuHeart("mint").glyph:GetText()=="♥")
+assert(menuAction("mint").glyph:GetText()=="♥")
 local active=H.live
 env.combat=true
-click(menuHeart("ruby"))
-assert(menuHeart("ruby").glyph:GetText()=="♥" and ui.palette==ui.themes.mint)
-click(menuHeart("mint"))
+click(menuAction("ruby"))
+assert(menuAction("ruby").glyph:GetText()=="♥" and ui.palette==ui.themes.mint)
+click(menuAction("mint"))
 assert(ui.palette==ui.themes.ruby and H.db.theme=="ruby" and H.live==active and not H.pending)
 assert(ui.flavorPalette("random")==normal)
-click(menuHeart("mint"))
+click(menuAction("mint"))
 assert(ui.palette==ui.themes.ruby)
 env.combat=false
 click(E.deviceTab)
 local device=E.studio.buttons.flavor
 click(device)
 assert(favorite("mint").glyph:GetText()=="♥")
-noHeart(E.menuRows[1])
+noAction(E.menuRows[1])
 assert(E.menuRows[2]==row("Random flavor") and E.menuRows[3]==row("Random favorite"))
 local previous=pad.theme
 click(favorite("white"))
@@ -221,13 +221,13 @@ assert(H.sharedFlavor()=="randomFavorite" and H.db.theme=="mint" and ui.palette=
 assert(ui.paletteFor(thumb.deck)==ui.palette)
 assert(pad.theme=="randomFavorite" and pad.flavors[2]=="randomFavorite")
 open(thumb)
-click(menuHeart("ruby"))
-click(menuHeart("mint"))
+click(menuAction("ruby"))
+click(menuAction("mint"))
 assert(not entries.randomFavorite and entries.mint.selected() and H.sharedFlavor()=="mint")
 assert(pad.theme=="mint" and pad.widgets[1].theme=="mint" and pad.flavors[2]=="mint")
 assert(pad.thumb.theme=="mint" and pad.thumb.flavors[3]=="mint" and not next(H.db.favoriteFlavors))
 assert(ui.paletteFor(thumb.deck)==ui.themes.mint and not H.db.favoriteOnLoad)
-click(menuHeart("ruby"))
+click(menuAction("ruby"))
 assert(order[2]=="randomFavorite" and entries.mint.selected())
 entries.randomFavorite.pick()
 assert(ui.palette==ui.themes.ruby and ui.paletteFor(thumb.deck)==ui.themes.mint)
@@ -237,3 +237,103 @@ assert(H.openDB({favoriteOnLoad=true,favoriteFlavors={missing=true,random=true,m
 assert(not next(H.db.favoriteFlavors) and not H.db.favoriteOnLoad and not ui.isFlavorChoice("randomFavorite"))
 assert(#ui.flavorChoices==#ui.themeOrder+1)
 print("Verified hearts in both pickers, shared favorites, independent draws, combat, reload, override fallback and stale data.")
+
+-- Dice reroll the session choice without closing either picker. A roll
+-- from an inherited field must not turn that field into an override.
+E.panel:Hide()
+assert(H.openDB({layout="left",wrapperAnimations=false,favoriteFlavors={mint=true,ruby=true}},{}))
+assert(H.apply())
+group=H.viewSettings("left")
+local bar=group.widgets[1]
+base=view(bar)
+H.openGlobalSettings()
+click(E.globalTab)
+click(field)
+local function die(name)
+    local b=row(name).flavorAction
+    assert(b and b:IsVisible() and b.glyph:GetText()=="⚄")
+    return b
+end
+assert(not H.db.lastRandomFavorite and not H.db.lastRandomFlavor)
+local roll=die("Random flavor")
+roll.scripts.OnEnter(roll)
+assert(GameTooltip.text=="Roll a new flavor")
+roll.scripts.OnLeave(roll)
+local initial=ui.palette
+H.setWrapperAnimations(true)
+click(roll)
+assert(base.peeling and base.peeling.flavor==ui.palette.artwork)
+assert(E.previewArt.peeling and E.previewArt.peeling.flavor==base.peeling.flavor)
+H.setWrapperAnimations(false)
+assert(H.sharedFlavor()=="random" and ui.palette~=initial and E.popup:IsVisible())
+for i=1,8 do
+    local old=ui.palette
+    click(die("Random flavor"))
+    assert(ui.palette~=old and ui.paletteFor(base.deck)==ui.palette)
+    assert(field.caption:GetText()==ui.flavorName("random") and H.db.lastRandomFlavor==ui.palette.id)
+    assert(not H.db.lastRandomFavorite and E.popup:IsVisible())
+end
+normal=ui.palette
+click(die("Random favorite"))
+assert(ui.palette~=normal and H.db.favoriteFlavors[ui.palette.id])
+local pick=ui.palette
+click(die("Random favorite"))
+assert(ui.palette~=pick and H.db.favoriteFlavors[ui.palette.id])
+assert(H.db.favoriteOnLoad and H.db.theme==ui.palette.id and ui.flavorPalette("random")==normal)
+click(row("Random favorite"))
+assert(not E.popup:IsVisible())
+pick=ui.palette
+click(E.deviceTab)
+click(E.studio.buttons.flavor)
+noAction(E.menuRows[1])
+click(die("Random favorite"))
+assert(group.theme==nil and ui.palette~=pick and H.db.theme==ui.palette.id)
+assert(ui.paletteFor(base.deck)==ui.palette and E.popup:IsVisible())
+pick=ui.palette
+click(die("Random flavor"))
+assert(group.theme=="random" and ui.palette==pick and H.db.lastRandomFavorite==pick.id)
+assert(ui.paletteFor(base.deck)~=normal and ui.paletteFor(base.deck)~=pick)
+normal=ui.paletteFor(base.deck)
+H.openEditor(nil,nil,bar)
+click(field)
+click(die("Random flavor"))
+assert(not bar.theme and ui.paletteFor(base.deck)~=normal)
+-- If the bar already shows the other one of two favorites, switching
+-- modes must change the bar even though the global pick stays the same.
+local shown=ui.paletteFor(base.deck)
+click(die("Random favorite"))
+assert(bar.theme=="randomFavorite" and ui.palette~=shown and ui.paletteFor(base.deck)==ui.palette)
+if not H.db.favoriteFlavors[shown.id] then assert(ui.palette~=pick) end
+H.openEditor(nil,1,bar)
+click(field)
+pick=ui.palette
+click(die("Random favorite"))
+assert(not group.flavors[1] and ui.palette~=pick)
+click(die("Random flavor"))
+assert(group.flavors[1]=="random" and bar.theme=="randomFavorite")
+assert(ui.paletteFor(base.deck)==ui.flavorPalette("random"))
+click(E.globalTab)
+click(E.bg)
+for _,b in ipairs(E.menuRows) do if b:IsVisible() then noAction(b) end end
+click(E.popup)
+open(base)
+local menu=manager.menu
+local previousLive=H.live
+env.combat=true
+pick=ui.palette
+normal=ui.flavorPalette("random")
+click(menuAction("randomFavorite"))
+assert(manager.menu==menu and entries.randomFavorite.selected() and ui.palette~=pick)
+assert(ui.flavorPalette("random")==normal and ui.paletteFor(base.deck)==normal)
+click(menuAction("random"))
+assert(manager.menu==menu and entries.random.selected() and ui.palette~=normal)
+assert(ui.paletteFor(base.deck)==ui.palette and H.live==previousLive and not H.pending)
+env.combat=false
+click(menuAction("mint"))
+assert(menuAction("randomFavorite").tooltip=="Add a second favorite to roll a different one.")
+click(menuAction("randomFavorite")); click(menuAction("randomFavorite"))
+assert(H.db.favoriteOnLoad and ui.palette==ui.themes.ruby)
+click(menuAction("ruby"))
+assert(not entries.randomFavorite and entries.ruby.selected())
+assert(not H.db.favoriteOnLoad and not next(H.db.favoriteFlavors))
+print("Verified independent rerolls, shared picks, inheritance in all four scopes, one favorite, menu reuse and combat.")

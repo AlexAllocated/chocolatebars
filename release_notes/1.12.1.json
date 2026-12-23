@@ -1,0 +1,145 @@
+{
+  "enUS": {
+    "version": "1.12.1",
+    "welcome": "Fancy another flavor? Roll the dice without reloading.",
+    "sections": [
+      {
+        "title": "Flavor pickers",
+        "items": [
+          "Click the die beside **Random flavor** or **Random favorite** in Settings or the candy menu on your bar. The menu stays open so you can roll again.",
+          "Bars and layers using the same random option share the new pick. Save at least two favorites to get a different favorite each time."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.12.1",
+    "welcome": "Lust auf eine andere Sorte? Würfle einfach noch mal.",
+    "sections": [
+      {
+        "title": "Sortenauswahl",
+        "items": [
+          "Klicke in den Einstellungen oder im Bonbonmenü an der Leiste auf den Würfel neben **Zufällige Sorte** oder **Zufälliger Favorit**. Das Menü bleibt zum Weiterwürfeln offen.",
+          "Alle Leisten und Ebenen mit derselben Zufallsoption bekommen die neu gewürfelte Sorte. Markiere mindestens zwei Favoriten, damit bei jedem Wurf ein anderer dran ist."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.12.1",
+    "welcome": "Envie de changer de parfum ? Relancez le dé !",
+    "sections": [
+      {
+        "title": "Choix du parfum",
+        "items": [
+          "Dans les réglages ou dans le menu du bonbon sur votre barre, cliquez sur le dé à côté de **Parfum aléatoire** ou **Favori aléatoire**. Le menu reste ouvert pour un autre lancer.",
+          "Les barres et les couches qui utilisent la même option adoptent toutes le parfum tiré au sort. Ajoutez au moins deux favoris pour en obtenir un différent à chaque lancer."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.12.1",
+    "welcome": "¿Te apetece otro sabor? Vuelve a tirar el dado.",
+    "sections": [
+      {
+        "title": "Selección de sabor",
+        "items": [
+          "En los ajustes o en el menú del caramelo de la barra, haz clic en el dado junto a **Sabor aleatorio** o **Favorito aleatorio**. El menú se queda abierto por si quieres volver a tirar.",
+          "Las barras y capas que usan la misma opción comparten el nuevo sabor. Marca al menos dos favoritos para que salga uno distinto en cada tirada."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.12.1",
+    "welcome": "¿Se te antoja otro sabor? Vuelve a tirar el dado.",
+    "sections": [
+      {
+        "title": "Elige tu sabor",
+        "items": [
+          "Haz clic en el dado junto a **Sabor aleatorio** o **Favorito aleatorio** en la configuración o en el menú del dulce de tu barra. El menú se queda abierto por si quieres tirar otra vez.",
+          "Las barras y capas con la misma opción reciben el mismo sabor. Agrega al menos dos favoritos para que te toque uno diferente en cada tiro."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.12.1",
+    "welcome": "Deu vontade de provar outro sabor? Role o dado de novo.",
+    "sections": [
+      {
+        "title": "Escolha de sabor",
+        "items": [
+          "Nas configurações ou no menu da bala na barra, clique no dado ao lado de **Sabor aleatório** ou **Favorito aleatório**. O menu continua aberto para você rolar de novo.",
+          "As barras e camadas que usam a mesma opção recebem o mesmo sabor sorteado. Marque pelo menos dois favoritos para sair um diferente a cada jogada."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.12.1",
+    "welcome": "Хочется другого вкуса? Бросьте кубик ещё раз!",
+    "sections": [
+      {
+        "title": "Выбор вкуса",
+        "items": [
+          "В настройках или в меню конфеты на панели нажмите на кубик рядом с пунктом **Случайный вкус** или **Случайный из избранного**. Меню останется открытым, и кубик можно будет бросить снова.",
+          "Все панели и слои с одной и той же настройкой получат одинаковый вкус. Добавьте в избранное хотя бы два вкуса, чтобы один и тот же не выпадал дважды подряд."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.12.1",
+    "welcome": "Hai voglia di cambiare gusto? Tira di nuovo il dado!",
+    "sections": [
+      {
+        "title": "Scelta del gusto",
+        "items": [
+          "Nelle impostazioni o nel menu della caramella sulla barra, clicca sul dado accanto a **Gusto casuale** o **Preferito casuale**. Il menu resta aperto per un altro tiro.",
+          "Le barre e i livelli che usano la stessa opzione ricevono lo stesso gusto. Aggiungi almeno due preferiti per ottenerne uno diverso a ogni tiro."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.12.1",
+    "welcome": "다른 맛이 당기시나요? 주사위를 다시 굴려 보세요!",
+    "sections": [
+      {
+        "title": "맛 선택",
+        "items": [
+          "설정이나 단축바의 사탕 메뉴에서 **무작위 맛** 또는 **즐겨찾는 맛 중 무작위** 옆에 있는 주사위를 클릭하세요. 메뉴가 열린 채로 유지되어 바로 다시 굴릴 수 있습니다.",
+          "같은 무작위 옵션을 쓰는 단축바와 레이어에는 같은 맛이 적용됩니다. 즐겨찾기에 맛을 두 가지 이상 추가하면 굴릴 때마다 직전과 다른 맛이 나옵니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.12.1",
+    "welcome": "想换个口味？再掷一次骰子吧！",
+    "sections": [
+      {
+        "title": "选择口味",
+        "items": [
+          "在设置或动作条的糖果菜单中，点击**随机口味**或**随机收藏口味**旁的骰子即可重新抽取。菜单会保持打开，方便你再掷一次。",
+          "使用同一随机选项的动作条和按键层会一起换成新口味。收藏至少两种口味后，从收藏中抽取的口味就不会连续重复。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.12.1",
+    "welcome": "想換個口味嗎？再擲一次骰子吧！",
+    "sections": [
+      {
+        "title": "選擇口味",
+        "items": [
+          "在設定或快捷列的糖果選單中，點一下**隨機口味**或**隨機挑選收藏口味**旁的骰子，就能重新抽選。選單會保持開啟，想再擲一次也很方便。",
+          "使用相同隨機選項的快捷列和按鍵層會一起換成新口味。收藏至少兩種口味後，從收藏中抽選時就不會連續抽到同一種口味。"
+        ]
+      }
+    ]
+  }
+}

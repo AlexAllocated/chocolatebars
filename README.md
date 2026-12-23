@@ -185,6 +185,8 @@ Under **Global → Appearance**, choose a **Default flavor**. Milk Chocolate wit
 
 Click the heart beside any flavor in Settings or the HUD candy menu to save it across characters. **Random flavor** picks from the full list at login or reload. Once you save a favorite, **Random favorite** appears just below it and picks only from the flavors you marked.
 
+Click the die beside either random option to roll again without closing the menu. The new pick applies to every bar and layer using that option. You need at least two favorites to roll a different favorite.
+
 ChocolateBars hides Blizzard action bars 1–8 by default. In **Global → Action bars → Blizzard action bars**, **Hide main bar** keeps your enabled extra bars visible, and **Show all bars** follows WoW’s settings for every bar. Disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
 On Base, ChocolateBars shows arrows for directional movement. Move or clear an inherited movement command before dropping an ability onto its keyboard key. On modifier layers, those keys accept abilities. They show a movement arrow for a command assigned to that exact combination. Hold **Shift**, then drop a spell onto **W** in the bar that shows Shift to bind Shift+W. Plain W still moves forward. Empty combinations on a movement key stay available to WoW.

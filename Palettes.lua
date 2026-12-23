@@ -222,34 +222,38 @@ function ui.isFlavorChoice(id)
     return id==randomChoice.id or (id==favoriteChoice.id and #favorites>0) or ui.themes[id]~=nil
 end
 
--- Prefer a different flavor when possible. A previous draw outside this
--- pool (for example, a removed favorite) must not exclude the last entry.
-local function draw(pool,previous)
-    local count=#pool
-    if count==1 then return pool[1] end
-    for i,p in ipairs(pool) do
-        if p==previous then
-            local index=math.random(count-1)
-            return pool[index<i and index or index+1]
-        end
+-- A manual roll can switch modes. Avoid both the flavor in front of the
+-- player and the previous shared pick whenever the pool allows it.
+local function draw(pool,lastKey,visible)
+    local previous=ui.themes[H.db[lastKey]] or ui.palette
+    local choices={}
+    for _,p in ipairs(pool) do
+        if p~=visible and p~=previous then choices[#choices+1]=p end
     end
-    return pool[math.random(count)]
+    -- A single favorite always wins. With two excluded favorites, the
+    -- previous shared pick is the only way to change the visible flavor.
+    local pick
+    if #pool==1 then pick=pool[1]
+    elseif #choices==0 then pick=previous
+    else pick=choices[math.random(#choices)] end
+    H.db[lastKey]=pick.id
+    return pick
 end
 
 function ui.flavorPalette(id)
     if id==favoriteChoice.id and #favorites>0 then
-        if not sessionFavorite then
-            sessionFavorite=draw(favorites,ui.themes[H.db.lastRandomFavorite] or ui.palette)
-            H.db.lastRandomFavorite=sessionFavorite.id
-        end
+        sessionFavorite=sessionFavorite or draw(favorites,"lastRandomFavorite")
         return sessionFavorite
     end
     if id~=randomChoice.id then return ui.themes[id] end
-    if not sessionFlavor then
-        sessionFlavor=draw(ui.themeOrder,ui.themes[H.db.lastRandomFlavor] or ui.palette)
-        H.db.lastRandomFlavor=sessionFlavor.id
-    end
+    sessionFlavor=sessionFlavor or draw(ui.themeOrder,"lastRandomFlavor")
     return sessionFlavor
+end
+
+function ui.rerollTip(choice)
+    if choice==randomChoice then return L("Roll a new flavor") end
+    if #favorites==1 then return L("Add a second favorite to roll a different one.") end
+    return L("Roll a new favorite")
 end
 
 function ui.flavorName(id)
@@ -454,6 +458,27 @@ function H.setFlavor(bar,layer,value,id)
     if not (bar or layer or id) then H.selectTheme(value); return end
     H.writeStyle(bar,layer,id,"theme","flavors",value)
     refreshThemes()
+end
+
+function H.rerollFlavor(value,bar,layer,id)
+    local current=H.flavorValue(bar,layer,id)
+    local visible=ui.flavorPalette(current)
+    if value==randomChoice.id then
+        sessionFlavor=draw(ui.themeOrder,"lastRandomFlavor",visible)
+    elseif value==favoriteChoice.id and #favorites>0 then
+        sessionFavorite=draw(favorites,"lastRandomFavorite",visible)
+    else return end
+
+    H.resetArrangeTimeout()
+    -- Rerolling the inherited mode should leave inheritance intact.
+    if bar or layer or id then
+        if current~=value then H.writeStyle(bar,layer,id,"theme","flavors",value) end
+        value=H.sharedFlavor()
+    end
+    -- Even a local roll can change the shared palette and QuestTogether's
+    -- resolved favorite. Repaint all consumers once, including the preview.
+    H.selectTheme(value)
+    H.refreshEditor("style")
 end
 
 function H.selectLayerTheme(layer,id)

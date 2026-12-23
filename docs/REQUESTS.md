@@ -2,6 +2,12 @@
 
 Updated December 23, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Flavor rerolls · local changes
+
+- [x] Add dice beside **Random flavor** and **Random favorite** in the candy menu and every settings picker. A roll selects that option and leaves the menu open. Rerolling an inherited mode keeps the link to its parent.
+- [x] Avoid repeating the displayed flavor when possible. Keep the two random choices independent, update all bars sharing a choice, and explain the one-favorite case. Check all four settings levels, the preview, live bar animations in the test harness, combat, reload and reused menu rows.
+- [ ] Confirm the buttons and tooltips in WoW.
+
 ## ChocolateBars 1.12.0 · December 23, 2026
 
 - [x] Published [ChocolateBars 1.12.0](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.12.0) for Retail and Forever. Both the public GitHub ZIP and the [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10559856) matched the independent build byte for byte. Verified all eleven localized announcements on Discord.
