@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.13.0", entries={
+        "Try **/chocolatebars tip** to draw from 20 tips on mapping keys, arranging bars and choosing flavors. Only you see them.",
+        "Outside combat, click a gold link to open the relevant settings. For a quieter login, turn off **Startup tips** under **Global → Action bars**. You can still request tips anytime.",
+    }},
     {version="1.12.1", entries={
         "Click the die beside **Random flavor** or **Random favorite** in Settings or the candy menu on your bar. The menu stays open so you can roll again.",
         "Bars and layers using the same random option share the new pick. Save at least two favorites to get a different favorite each time.",

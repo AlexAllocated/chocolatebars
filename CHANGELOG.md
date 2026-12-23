@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.13.0
 
 - Try **/chocolatebars tip** to draw from 20 tips on mapping keys, arranging bars and choosing flavors. Only you see them.
 - Outside combat, click a gold link to open the relevant settings. For a quieter login, turn off **Startup tips** under **Global → Action bars**. You can still request tips anytime.
