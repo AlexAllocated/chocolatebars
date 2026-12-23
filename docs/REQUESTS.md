@@ -2,12 +2,17 @@
 
 Updated December 23, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Bite recoil · local changes
+## ChocolateBars 1.12.0 · December 23, 2026
+
+- [x] Published [ChocolateBars 1.12.0](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.12.0) for Retail and Forever. Both the public GitHub ZIP and the [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10559856) matched the independent build byte for byte. Verified all eleven localized announcements on Discord.
+- [x] Verified the 1.11.1 upgrade, one-time notes in all eleven languages, 19 focused suites and both clients’ exported secure handlers from the extracted release ZIP. Simulated standalone and four-bar bottom-right bites on both extra-key keyboards and the V2 Pro at five frame rates.
+
+### Bite recoil
 
 - [x] Replace the tilt and chained native animations after a reported client freeze at the crunch. Use one offset per visible frame for each bar in a snapped row, move all the artwork together and return to rest after a short rebound. Keep click targets and saved positions fixed. Muting the crunch keeps the movement.
 - [x] Check direction, sound timing, replay, dropped frames, preview, and interruption on combat entry. Simulate four joined full keyboards at 30, 60, 120, 144 and 240 FPS. All 160 button anchors stayed fixed. Passed the Lua suites and Retail and Forever template checks. Built a private package.
 - [x] **Seen in game** on WoW Forever. The user confirmed smooth playback both after a reload and on manual replay, then spotted that the bottom-left bite kicked downward.
-- [x] Kick away from the corner that was bitten. Standard keyboards kick up and right from the bottom left or down and left from the top right. The Tartarus V2 Pro and full and right-hand keyboards with extra keys kick up and left from the bottom right. Check impact, peak, rebound and return to rest on snapped rows and the direction of standalone bars. These direction corrections await in-game confirmation and are unpublished.
+- [x] Kick away from the corner that was bitten. Standard keyboards kick up and right from the bottom left or down and left from the top right. The Tartarus V2 Pro and full and right-hand keyboards with extra keys kick up and left from the bottom right. Check impact, peak, rebound and return to rest on snapped rows and the direction of standalone bars. These direction corrections await in-game confirmation.
 
 ## With Flavor! · December 23, 2026
 
@@ -15,13 +20,13 @@ Updated December 23, 2026. Checked items describe work present in the developmen
 - [x] Shipped [QuestTogether 10.10.6](https://github.com/AlexAllocated/QuestTogether/releases/tag/v10.10.6) with all eleven editions. Verified offline that an account that saw the earlier commercial skips it, an eligible new viewer sees it once, and `/qt promo` still replays it.
 - [x] Checked playback and caption languages while signed out. Updated the English player and ten regional links in the CurseForge description. Retired the 22 superseded uploads and kept the [original English video linked from Reddit](https://youtu.be/QI4HqhkvyOg) public.
 
-## Full unwrap animation · local changes
+## Full unwrap animation · 1.12.0
 
 - [x] Keep the decorative top row connected to the tablet until the chocolate breaks away. Use each flavor’s solid top edge for the full unwrap. Preserve the one-sided animations and flat artwork.
 - [x] Reproduce the gap on four snapped left-hand bars. Check the exposed seam during the peel at five scales, verify 200 keyboard and keypad combinations across all 25 flavors, and sample the shipped textures at the join.
-- [ ] Confirm in WoW during a full unwrap on the snapped keyboard. No release published for this fix.
+- [ ] Confirm in WoW during a full unwrap on the snapped keyboard.
 
-## Devices by Edit Mode layout · local changes
+## Devices by Edit Mode layout · 1.12.0
 
 - [x] Automatically remember device order, selection, enabled states, mouse side plates and bar placements in each Edit Mode layout. Keep existing device setups on upgrade. Show the active layout in settings. No compatibility switch.
 - [x] Inherit devices and placements when copying a layout. Keep subsequent layout edits independent while sharing the existing device mappings across layouts in their chosen character, specialization or talent scope.
@@ -31,7 +36,7 @@ Updated December 23, 2026. Checked items describe work present in the developmen
 - [x] Review native command routing across devices and modifiers. Check passive bindings, occupied destinations, duplicate commands, stale drags, hidden spells and form-specific linked Blizzard slots. Keep the selected form consistent for both clicks and key presses.
 - [x] Check the simulated V2 Pro, keyboard and shared mouse, including shortcut relocation, restore and drag cancellation, through copies, enable changes, rename, revert, login, combat and reload. Verify the 1.11.1 upgrade in the private ZIP. Pass 69 Lua suites, Lua 5.1 syntax checks, 740 messages in 10 translated catalogs and 164 secure dispatch scenarios plus linked-slot form checks on each exported client. Verify 2,114 packaged files, then repeat 14 focused suites and both client dispatch checks from the extracted ZIP.
 - [ ] Verify in WoW with the physical V2 Pro, keyboard and Edit Mode layouts. Confirm A and D turn, holding right-click makes them strafe, and Q and E accept spells. Check linked slot clicks in and out of a form.
-- [ ] Publish after approval.
+- [x] Published in 1.12.0.
 
 ## ChocolateBars 1.11.1 · December 23, 2026
 
