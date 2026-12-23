@@ -1,6 +1,13 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.12.0", entries={
+        "Each **Edit Mode** layout remembers your devices, which ones are enabled, and where the bars sit. Copy a layout to start with the same setup. Your spell assignments stay with each device across layouts.",
+        "If two devices send the same keys, enable the Tartarus in one layout and the keyboard in another. Under **Devices**, turn off the one you’re setting aside. Selecting a device only changes which one you’re editing.",
+        "Unlock the bars to drag shortcuts, including movement commands, between keys on one device. Your saved WoW bindings stay intact. To undo a move, choose **Options → Restore inherited binding** on each affected key.",
+        "If an older version removed a binding, set it again once in WoW’s **Keybindings**. Your keypad spells stay put.",
+        "Snapped bars now kick away from the bitten corner and settle back together. The decorative row stays connected to the keyboard during a full unwrap.",
+    }},
     {version="1.11.1", entries={
         "Standard keyboards now get a rounded bite in the upper right corner after unwrapping. If the right end stays wrapped, the bite moves to the lower left. Snapped bars share one bite. Only decorative keys lose a piece, and the unwrapped title stops just before the bite.",
         "Turn off **Take a bite** under **Global → Animation and sound** to keep every bar intact and silence the crunch. To keep the bite and mute just the sound, set **Crunch volume** to zero.",
