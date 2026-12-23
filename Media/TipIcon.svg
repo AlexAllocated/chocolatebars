@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="128" height="128" viewBox="0 0 128 128">
+  <title>ChocolateBars tip</title>
+  <defs>
+    <g id="key">
+      <rect width="27" height="26" rx="4" fill="#985c40"/>
+      <path fill="#d19970" d="M4 0H23Q26 0 27 3L22 8H6L0 22V4Q0 0 4 0"/>
+      <rect x="4" y="4" width="19" height="17" rx="2" fill="#b87c54"/>
+    </g>
+  </defs>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <g transform="translate(52 64) rotate(16)">
+      <rect x="-34" y="-52" width="68" height="103" rx="6" fill="#6c4130" stroke="#222b30" stroke-width="6"/>
+      <use xlink:href="#key" x="-29" y="-47"/>
+      <use xlink:href="#key" x="2" y="-47"/>
+      <use xlink:href="#key" x="-29" y="-17"/>
+      <use xlink:href="#key" x="2" y="-17"/>
+      <path d="M-8 -41V-34H-21M-16 -39L-21 -34L-16 -29" stroke="#f5f2e9" stroke-width="3" fill="none"/>
+      <g stroke="#222b30">
+        <path d="M-36 3L-22 9L-12 7L-4 13L7 11L18 18L34 12L36 46Q36 52 31 52H-31Q-36 52 -36 47Z" fill="#ba5053" stroke-width="6"/>
+        <path d="M-35 3L-22 9L-12 7L-4 13L7 11L18 18L34 12L22 27Q21 29 17 28L-35 10Z" fill="#f5f2e9" stroke-width="3"/>
+        <path d="M-28 45H28" stroke="#914246" stroke-width="3"/>
+      </g>
+    </g>
+    <g transform="translate(17 5) scale(.95)" stroke="#222b30" stroke-width="7">
+      <path fill="#d9a62a" d="M77 28C59 28 45 42 45 60C45 73 51 80 58 89L61 97H93L96 89C103 80 109 73 109 60C109 42 95 28 77 28Z"/>
+      <path fill="#f5f2e9" d="M61 97H93V108Q93 115 86 115H68Q61 115 61 108Z"/>
+      <path fill="none" stroke-width="5" d="M69 96V78L62 67M85 96V78L92 67M62 67L77 76L92 67"/>
+      <path d="M67 122H87" stroke-width="6"/>
+    </g>
+  </g>
+</svg>

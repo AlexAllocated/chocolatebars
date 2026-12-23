@@ -131,7 +131,9 @@ In **Key mappings**, select **Base** and open the stance dropdown beside it. Cho
 
 Hover a setting, dropdown option or slider label to see what it changes and where it is saved. Unavailable controls explain how to enable them.
 
-Open the native AddOns page with **/chocolatebars**. Existing **/handcaster** and **/hc** shortcuts still work when available. **/chocolatebars status** reports the client build, device, bar count and override count.
+Open ChocolateBars settings with **/chocolatebars**. Existing **/handcaster** and **/hc** shortcuts still work when available. **/chocolatebars status** reports the client build, device, bar count and override count.
+
+Type **/chocolatebars tip** or **/chocolatebars hint** to see a tip in your chat window. Only you see it. Under **Global → Action bars**, use **Show another tip** or turn off **Startup tips** for all your characters. Tips rotate without repeating until you have seen the full set.
 
 Hold a key to see its cap sink on the active HUD layer. Its icon, cooldown, and label move with it and rise on release. Click and hold a HUD key or a key in the Key mappings diagram to see the same motion, including on empty keys and inactive visible layers. Simultaneous presses appear independently. Typing in a text field suppresses keyboard feedback.
 

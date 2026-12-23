@@ -805,6 +805,96 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.13.0"] = {
+["enUS"] = {
+["version"] = "1.13.0",
+["welcome"] = "ChocolateBars now shares a tip in your chat window when you log in.",
+["sections"] = {{
+["title"] = "Chat tips",
+["items"] = {"Try **/chocolatebars tip** to draw from 20 tips on mapping keys, arranging bars and choosing flavors. Only you see them.", "Outside combat, click a gold link to open the relevant settings. For a quieter login, turn off **Startup tips** under **Global → Action bars**. You can still request tips anytime."},
+}},
+},
+["deDE"] = {
+["version"] = "1.13.0",
+["welcome"] = "Beim Einloggen gibt’s jetzt einen Tipp von ChocolateBars im Chat.",
+["sections"] = {{
+["title"] = "Tipps im Chat",
+["items"] = {"Mit **/chocolatebars tip** holst du dir einen von 20 Tipps zu Tastenbelegung, Leisten und Sorten. Nur du siehst die Tipps.", "Ein Klick auf den goldenen Link öffnet außerhalb des Kampfes die passenden Einstellungen. Unter **Global → Aktionsleisten** kannst du **Tipps beim Einloggen** ausschalten und weiterhin selbst Tipps abrufen."},
+}},
+},
+["frFR"] = {
+["version"] = "1.13.0",
+["welcome"] = "Un conseil de ChocolateBars vous attend désormais dans la discussion à la connexion.",
+["sections"] = {{
+["title"] = "Astuces dans la discussion",
+["items"] = {"Tapez **/chocolatebars tip** pour découvrir l’une des 20 astuces sur les raccourcis, la disposition des barres et les saveurs. Vous seul les voyez.", "Hors combat, suivez le lien doré pour accéder au réglage concerné. Vous préférez demander une astuce quand bon vous semble ? Désactivez **Astuces à la connexion** dans **Général → Barres d’action**."},
+}},
+},
+["esES"] = {
+["version"] = "1.13.0",
+["welcome"] = "Al iniciar sesión verás un consejo de ChocolateBars en el chat.",
+["sections"] = {{
+["title"] = "Consejos en el chat",
+["items"] = {"Escribe **/chocolatebars tip** para leer uno de los 20 consejos sobre cómo asignar teclas, colocar barras y elegir sabores. Solo tú los ves.", "Fuera de combate, pulsa el enlace dorado para ir al ajuste correspondiente. Si desactivas **Consejos al iniciar sesión** en **Global → Barras de acción**, podrás seguir pidiéndolos cuando quieras."},
+}},
+},
+["esMX"] = {
+["version"] = "1.13.0",
+["welcome"] = "ChocolateBars tiene un consejo para ti cada vez que inicias sesión.",
+["sections"] = {{
+["title"] = "Consejos en el chat",
+["items"] = {"Con **/chocolatebars tip** puedes consultar uno de 20 consejos para configurar teclas, acomodar barras y elegir sabores. Solo tú los ves en el chat.", "Fuera de combate, haz clic en el enlace dorado para abrir la configuración correspondiente. En **Global → Barras de acción** puedes desactivar **Consejos al iniciar sesión** y seguir pidiendo consejos cuando quieras."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.13.0",
+["welcome"] = "Ao entrar no jogo, você recebe uma dica do ChocolateBars no bate-papo.",
+["sections"] = {{
+["title"] = "Dicas no bate-papo",
+["items"] = {"Digite **/chocolatebars tip** para ver uma das 20 dicas sobre atalhos, posição das barras e escolha de sabores. Só você vê as dicas.", "Fora de combate, clique no link dourado para abrir a configuração correspondente. Prefere pedir dicas quando precisar? Desative **Dicas ao entrar** em **Global → Barras de ações**."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.13.0",
+["welcome"] = "При входе в игру в чате теперь появляется совет от ChocolateBars.",
+["sections"] = {{
+["title"] = "Советы в чате",
+["items"] = {"Введите **/chocolatebars tip**, чтобы прочитать один из 20 советов о назначении клавиш, расположении панелей и выборе вкусов. Советы видны только вам.", "Вне боя нажмите на золотистую ссылку, чтобы открыть нужные настройки. В разделе **Общие → Панели команд** можно отключить **Советы при входе**. Команда по-прежнему будет работать."},
+}},
+},
+["itIT"] = {
+["version"] = "1.13.0",
+["welcome"] = "Ora all’accesso trovi un consiglio di ChocolateBars in chat.",
+["sections"] = {{
+["title"] = "Consigli in chat",
+["items"] = {"Digita **/chocolatebars tip** per leggere uno dei 20 consigli su come assegnare i tasti, disporre le barre e scegliere i gusti. Li vedi solo tu.", "Fuori dal combattimento, fai clic sul collegamento dorato per aprire le impostazioni pertinenti. Se preferisci chiedere un consiglio solo quando ti serve, disattiva **Consigli all’accesso** in **Generali → Barre delle azioni**."},
+}},
+},
+["koKR"] = {
+["version"] = "1.13.0",
+["welcome"] = "이제 접속하면 대화창에 ChocolateBars 도움말이 하나씩 표시됩니다.",
+["sections"] = {{
+["title"] = "대화창 도움말",
+["items"] = {"**/chocolatebars tip** 명령어로 키 지정, 단축바 배치, 맛 선택에 관한 도움말 20개 중 하나를 볼 수 있습니다. 도움말은 나에게만 보입니다.", "전투 중이 아닐 때 금색 링크를 클릭하면 관련 설정이 열립니다. **공통 → 행동 단축바**에서 **접속 시 도움말**을 꺼도 명령어로 언제든지 도움말을 볼 수 있습니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.13.0",
+["welcome"] = "登录游戏时，聊天框里会出现一条 ChocolateBars 小提示。",
+["sections"] = {{
+["title"] = "聊天提示",
+["items"] = {"输入 **/chocolatebars tip** 即可查看 20 条提示中的一条，了解如何设置按键、摆放动作条或挑选口味。提示只有你能看到。", "脱离战斗后，点击金色链接可打开对应的设置。想按需查看提示？在**全局 → 动作条**中关闭**登录时显示提示**即可，命令仍可使用。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.13.0",
+["welcome"] = "現在登入遊戲時，聊天視窗會顯示一則 ChocolateBars 小提示。",
+["sections"] = {{
+["title"] = "聊天視窗小提示",
+["items"] = {"輸入 **/chocolatebars tip** 就能看到 20 則提示中的一則，瞭解如何設定按鍵、排列快捷列或挑選口味。只有你會看到這些提示。", "非戰鬥狀態下，點選金色連結就能開啟對應設定。若想在需要時再看提示，可以到**全域性 → 快捷列**關閉**登入時顯示提示**，指令仍然有效。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",

@@ -2,6 +2,13 @@
 
 Updated December 23, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Shared tips · local changes
+
+- [x] Add the three QuestTogether tips about ChocolateBars and linked themes. Share rotation, login delivery, formatting and navigation in libchev, with independent icons, catalogs, settings and history.
+- [x] Use the approved chocolate bar and gold bulb icon. Add 20 ChocolateBars tips in all eleven languages, the startup preference and a manual tip button in Global → Action bars. Keep /chocolatebars tip and /chocolatebars hint available when startup tips are off.
+- [x] Verified both packages together offline in all eleven locales and both load orders. The three new QuestTogether tips join an existing rotation. The two addons retain independent history and reject one another’s links.
+- [ ] Confirm both addons’ tips and navigation together in WoW.
+
 ## ChocolateBars 1.12.1 · December 23, 2026
 
 - [x] Published [ChocolateBars 1.12.1](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.12.1) for Retail and Forever. Both public downloads on GitHub and [CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10560114) matched the independently built ZIP. Verified all eleven Discord announcements.

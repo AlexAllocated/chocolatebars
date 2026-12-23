@@ -78,6 +78,7 @@ local function slash(msg)
     if H.debug:HandleCommand(msg) then return end
     if not H.db then message(L("Settings are unavailable. Use /chocolatebars diag for details.")); return end
     local command=msg:lower():match("^%s*(.-)%s*$")
+    if command=="tip" or command=="hint" then H:ShowHint(); return end
     if command=="arrange" then H.setArranging(not H.arranging); return end
     if command=="notes" or command=="patchnotes" then H.openReleaseNotes(); return end
     if msg:lower():match("^%s*status%s*$") then
@@ -123,6 +124,7 @@ local function start()
         message(L("Type /chocolatebars to choose a device and map your first control."))
         H.char.welcomed=true
     end
+    H:ScheduleStartupHint()
     H.rangeTimer=C_Timer.NewTicker(.35,function()
         if H.live and H.live.enabled then
             H.refreshRange()

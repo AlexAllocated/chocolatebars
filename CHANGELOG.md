@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Try **/chocolatebars tip** to draw from 20 tips on mapping keys, arranging bars and choosing flavors. Only you see them.
+- Outside combat, click a gold link to open the relevant settings. For a quieter login, turn off **Startup tips** under **Global → Action bars**. You can still request tips anytime.
+
 ## 1.12.1
 
 - Click the die beside **Random flavor** or **Random favorite** in Settings or the candy menu on your bar. The menu stays open so you can roll again.

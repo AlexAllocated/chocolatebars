@@ -6,6 +6,8 @@ If you usually remember a spell as "the thing on F," start there. Type **/chocol
 
 The circular arrow in the lower-right corner of the settings preview replays the wrapper. On **Global** you’ll see the preview and every visible HUD bar open together. On **Devices** it opens that device. On **Bars** it opens the selected bar and any snapped neighbors that share its cover. You can replay manually with automatic peels turned off.
 
+**Want a shortcut?** Type **/chocolatebars tip**. Click the gold link at the end of a tip outside combat to open the relevant settings. Under **Global → Action bars** you can turn off **Startup tips** and still request one whenever you like.
+
 ## Pick a device and decide where your layers live
 
 | What you want to do | Try this |

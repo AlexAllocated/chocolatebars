@@ -74,4 +74,5 @@ Diagnostics.lua
 ReleaseNotesData.lua
 LocalizedReleaseNotes.lua
 ReleaseNotes.lua
+Tips.lua
 Core.lua

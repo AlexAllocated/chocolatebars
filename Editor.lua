@@ -839,6 +839,12 @@ local function buildGlobal()
     E.rankUpgrade=toggleRow(general,199,L("Auto-upgrade spell ranks"),function()
         H.db.autoUpgradeRanks=not H.db.autoUpgradeRanks; saved(true)
     end,L("Use the highest rank you have learned on every ChocolateBars spell key. Turn this off to use the rank you originally mapped, such as a cheaper heal. If WoW replaces that rank entirely, the key always uses the highest learned rank. Applies across characters, layers and stances."))
+    E.startupTips=toggleRow(general,247,L("Startup tips"),function()
+        H.db.showStartupTips=not H.db.showStartupTips
+        ui.toggle(E.startupTips,H.db.showStartupTips,true)
+    end,L("Show a tip in chat when you log in. You can always type /chocolatebars tip for another."))
+    E.nextTip=ui.button(general,16,295,detailWidth,30,L("Show another tip"),function() H:ShowHint() end,"quiet",
+        L("Print another ChocolateBars tip in your chat window. Only you can see it."))
     E.bg=modeRow(art,102,L("Bar artwork"),appearanceChoices,selectedArtwork,selectArtwork,
         L("Devices inherit this artwork unless you choose a different style on a device, bar or layer."))
     E.bg.field="artwork"
@@ -1763,6 +1769,7 @@ refresh=function(appearanceEdit)
         E.hudOpacitySlider()
         ui.toggle(E.enabled,H.db.enabled,true)
         ui.toggle(E.rankUpgrade,H.db.autoUpgradeRanks,true)
+        ui.toggle(E.startupTips,H.db.showStartupTips,true)
         E.nativeBars:SetEnabled(H.db.enabled)
         E.nativeBars:RefreshLabel(); E.arrangeMode:RefreshLabel()
         for _,id in ipairs(H.inactiveCueOrder) do
@@ -1866,6 +1873,17 @@ function H.openEditor(id,layer,bar)
     elseif layer and not E.fingerLayer then E.layer=layer end
     if needsOpen then E.panel:Show() else refresh() end
     E.panel:Raise()
+end
+function H.openTipSettings(page)
+    H.openEditor()
+    if not editorVisible() then return false end
+    if E.globalPages[page] then
+        E.globalSection=page
+        refresh()
+    else
+        selectTab(page)
+    end
+    return true
 end
 function H.openGlobalSettings()
     H.openEditor()

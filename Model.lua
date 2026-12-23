@@ -91,6 +91,7 @@ function H.openDB(account, character)
     if type(account.autoUpgradeRanks)~="boolean" then account.autoUpgradeRanks=true end
     if account.arrangeMode~="abilities" then account.arrangeMode="both" end
     if account.enabled == nil then account.enabled = true end
+    if type(account.showStartupTips)~="boolean" then account.showStartupTips=true end
     if type(account.bites)~="boolean" then account.bites=true end
     if type(account.wrapperAnimations)~="boolean" then account.wrapperAnimations=true end
     if type(account.soundEffects)~="boolean" then account.soundEffects=true end
