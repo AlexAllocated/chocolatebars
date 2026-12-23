@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.11.0
 
 - In **Devices**, turn on **Extra keys** for the full or right-hand keyboard. On QWERTY this restores minus, equals, both brackets and apostrophe. Each switch starts off. You can hide the keys again without losing your assignments. Support for wider layouts is limited, so you may see minor visual glitches.
 - Tartarus bars now blend into the right wrapper and show their thickness when that edge is bare.
