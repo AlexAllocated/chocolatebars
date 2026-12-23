@@ -2,15 +2,18 @@
 
 Updated December 23, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Standard keyboard bites and mouse switching · local changes
+## ChocolateBars 1.11.1 · December 23, 2026
+
+- [x] Published [ChocolateBars 1.11.1](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.11.1) for Retail and Forever. The GitHub asset digest and the full public [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10547601) match the independently tested ZIP. Verified all 11 localized announcements on Discord.
 
 - [x] Keep one end of the regular full and half keyboards intact while the paper comes off, then bite into the exposed chocolate. Extend the upper decorative row and take one rounded corner bite through the spare chocolate and decorative caps. Use the upper right for Left wrapped and Unwrapped and the lower left for Right wrapped. Leave chocolate beneath the entire torn header and every live key. Protect internal joins, fully wrapped ends and Peanut Butter Cups.
 - [x] Round out the larger upper right and lower left bites. Keep decorative keys that fit whole before the bite. Line them up with the stagger beneath the paper and leave the straight walls clear. Shorten the unwrapped title and move the three controls together to the last real number key.
 - [x] Add **Take a bite** under **Global → Animation and sound** in every language. Default it on and apply it to every bite, including extended keyboards and the V2 Pro. Preserve the crunch volume when switched off.
 - [x] Show **Change device** on mouse devices. Test switching from a keyboard to a Naga and back through the settings controls.
 - [x] Verify the artwork, timing, modifier changes, snapshots during combat and opt-out offline. Check 1,800 snapped combinations across 25 flavors. Run the 65 Lua suites and the exported Retail and Forever templates.
-- [x] Verify the 2,114-file private ZIP against 1.11.0. Only unused regions changed in 72 existing artwork sheets. Six small masks are new. The download grew by 1,151,581 bytes and unpacked files by 30,360 bytes. Checked 720 playable footprints on the corner molds and 914 poses in the ZIP.
-- [ ] Check the results in WoW. These follow-up changes are separate from the published 1.11.0 release.
+- [x] Compare the 2,114-file release with 1.11.0. Only unused regions changed in 72 existing artwork sheets. Six small masks are new. The download grew by 1,155,181 bytes and unpacked files by 42,385 bytes including the new patch notes. Checked 720 playable footprints on the corner molds and 914 poses in the ZIP.
+- [x] Ran all 65 Lua suites against the extracted ZIP and 164 secure dispatch cases per client. Simulated upgrades from 1.11.0 with snapped bars, remaps and saved audio settings. Confirmed the bite toggle persists after reload.
+- [ ] Check the new corner bites, title clearance and mouse switching in a live WoW session.
 
 ## ChocolateBars 1.11.0 · December 23, 2026
 
