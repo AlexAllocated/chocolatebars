@@ -1,0 +1,288 @@
+{
+  "enUS": {
+    "version": "1.12.0",
+    "welcome": "Switch between your Tartarus and keyboard without rebuilding your movement keys.",
+    "sections": [
+      {
+        "title": "Devices in Edit Mode",
+        "items": [
+          "Each **Edit Mode** layout remembers your devices, which ones are enabled, and where the bars sit. Copy a layout to start with the same setup. Your spell assignments stay with each device across layouts.",
+          "If two devices send the same keys, enable the Tartarus in one layout and the keyboard in another. Under **Devices**, turn off the one you’re setting aside. Selecting a device only changes which one you’re editing."
+        ]
+      },
+      {
+        "title": "Your WoW bindings",
+        "items": [
+          "Unlock the bars to drag shortcuts, including movement commands, between keys on one device. Your saved WoW bindings stay intact. To undo a move, choose **Options → Restore inherited binding** on each affected key.",
+          "If an older version removed a binding, set it again once in WoW’s **Keybindings**. Your keypad spells stay put."
+        ]
+      },
+      {
+        "title": "One last crunch",
+        "items": [
+          "Snapped bars now kick away from the bitten corner and settle back together. The decorative row stays connected to the keyboard during a full unwrap."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.12.0",
+    "welcome": "Vom Tartarus zurück zur Tastatur? Deine Bewegungstasten bleiben so belegt, wie du sie in WoW eingerichtet hast.",
+    "sections": [
+      {
+        "title": "Geräte im Bearbeitungsmodus",
+        "items": [
+          "Jedes Layout im **Bearbeitungsmodus** merkt sich deine Geräte, welche davon aktiv sind und wo die Leisten stehen. Eine Kopie übernimmt diese Einstellungen. Die Zauberbelegung eines Geräts gilt in allen Layouts.",
+          "Senden Tastatur und Tartarus dieselben Tasten, aktiviere sie in getrennten Layouts. Schalte unter **Geräte** jeweils das andere Gerät aus. Mit der Auswahl allein legst du nur fest, welches Gerät du bearbeitest."
+        ]
+      },
+      {
+        "title": "Deine Tastenbelegung",
+        "items": [
+          "Öffne das Schloss, um auch Bewegungsbefehle auf andere Tasten zu ziehen. Die Änderung gilt für dieses Gerät. Deine WoW-Belegung bleibt erhalten. Zum Zurücksetzen wählst du für jede betroffene Taste **Optionen → Geerbte Belegung wiederherstellen**.",
+          "Hat eine ältere Version eine Belegung entfernt, richte sie einmal in der **Tastenbelegung** von WoW neu ein. Deine Zauber auf dem Tartarus bleiben erhalten."
+        ]
+      },
+      {
+        "title": "Zum Anbeißen",
+        "items": [
+          "Beim Abbeißen zucken verbundene Leisten gemeinsam von der angebissenen Ecke weg und federn zurück. Beim vollständigen Auspacken bleibt die Zierreihe jetzt bündig an der Tastatur."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.12.0",
+    "welcome": "Passez du Tartarus au clavier sans avoir à réattribuer vos touches de déplacement.",
+    "sections": [
+      {
+        "title": "Vos périphériques en mode Édition",
+        "items": [
+          "Chaque configuration du **mode Édition** mémorise vos périphériques, leur état d’activation et la position des barres. Une copie reprend ces réglages. Chaque périphérique conserve les mêmes sorts d’une configuration à l’autre.",
+          "Si le clavier et le Tartarus envoient les mêmes touches, prévoyez une configuration pour chacun. Dans **Appareils**, désactivez celui que vous laissez de côté. Sélectionner un appareil permet simplement de le régler."
+        ]
+      },
+      {
+        "title": "Vos raccourcis WoW",
+        "items": [
+          "Ouvrez le cadenas pour déplacer un raccourci, même de déplacement, d’une touche à l’autre sur cet appareil. Vos raccourcis WoW restent enregistrés. Pour annuler, choisissez **Options → Rétablir le raccourci hérité** sur chaque touche concernée.",
+          "Si une ancienne version a supprimé un raccourci, réattribuez-le une fois dans les **Raccourcis** de WoW. Vos sorts sur le Tartarus restent en place."
+        ]
+      },
+      {
+        "title": "À croquer",
+        "items": [
+          "À la première bouchée, les barres assemblées reculent d’un seul bloc à l’opposé du coin croqué, puis reprennent leur place. La rangée décorative reste bien jointe au clavier pendant le déballage complet."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.12.0",
+    "welcome": "Cambia del Tartarus al teclado sin tener que volver a configurar las teclas de movimiento.",
+    "sections": [
+      {
+        "title": "Dispositivos en el modo de edición",
+        "items": [
+          "Cada diseño del **modo de edición** recuerda tus dispositivos, cuáles están activos y la posición de las barras. Al copiar un diseño, se copian estos ajustes. Cada dispositivo mantiene los mismos hechizos en todos los diseños.",
+          "Si el teclado y el Tartarus envían las mismas pulsaciones, usa un diseño para cada uno. En **Dispositivos**, desactiva el que no vayas a usar. Al seleccionar un dispositivo solo cambias cuál estás configurando."
+        ]
+      },
+      {
+        "title": "Tus teclas de WoW",
+        "items": [
+          "Abre el candado y arrastra un atajo de una tecla a otra, incluso si es de movimiento. El cambio se aplica a ese dispositivo y se conservan tus asignaciones de WoW. Para deshacerlo, elige **Opciones → Restaurar asignación heredada** en cada tecla afectada.",
+          "Si una versión anterior eliminó alguna asignación, vuelve a configurarla una vez en **Asignación de teclas** de WoW. Tus hechizos del Tartarus se conservan."
+        ]
+      },
+      {
+        "title": "El último bocado",
+        "items": [
+          "Al darle un mordisco a una esquina, las barras unidas se mueven juntas en sentido contrario y vuelven a su sitio. Ya no queda un hueco bajo la fila decorativa al desenvolver el teclado por completo."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.12.0",
+    "welcome": "¿Hoy vas a jugar con el teclado? Puedes cambiar de tu Tartarus al teclado sin volver a asignar las teclas de movimiento.",
+    "sections": [
+      {
+        "title": "Dispositivos en el modo de edición",
+        "items": [
+          "Cada diseño del **modo de edición** guarda tus dispositivos, cuáles están activos y la posición de las barras. Si duplicas el diseño, la copia conserva estos ajustes. Los hechizos de cada dispositivo se mantienen en todos los diseños.",
+          "Si el teclado y el Tartarus usan las mismas teclas, crea un diseño para cada uno. En **Dispositivos**, desactiva el que vayas a dejar de lado. Seleccionar un dispositivo solo te permite editarlo."
+        ]
+      },
+      {
+        "title": "Tus atajos de WoW",
+        "items": [
+          "Abre el candado para arrastrar atajos entre teclas, incluidos los de movimiento. Los cambios se guardan en ese dispositivo y tus asignaciones de WoW quedan intactas. Para revertirlos, usa **Opciones → Restaurar asignación heredada** en cada tecla que cambiaste.",
+          "Si una versión anterior quitó algún atajo, vuelve a asignarlo una vez en la configuración de teclas de WoW. Tus hechizos del Tartarus siguen en su lugar."
+        ]
+      },
+      {
+        "title": "La última mordida",
+        "items": [
+          "Al morder una esquina, las barras unidas se mueven juntas hacia el lado opuesto y regresan a su lugar. Al quitar toda la envoltura, ya no se ve un hueco debajo de la fila decorativa."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.12.0",
+    "welcome": "Alterne entre o Tartarus e o teclado sem precisar reconfigurar as teclas de movimento.",
+    "sections": [
+      {
+        "title": "Dispositivos no Modo de Edição",
+        "items": [
+          "Cada layout do **Modo de Edição** guarda a lista de dispositivos, quais estão ativos e a posição das barras. Ao copiar um layout, você leva esses ajustes junto. Cada dispositivo mantém os mesmos feitiços em todos os layouts.",
+          "Se o teclado e o Tartarus enviam as mesmas teclas, use um layout para cada um. Em **Dispositivos**, desative o que não estiver usando. Selecionar um dispositivo só muda qual deles você está configurando."
+        ]
+      },
+      {
+        "title": "Seus atalhos do WoW",
+        "items": [
+          "Abra o cadeado para arrastar atalhos entre teclas, inclusive os de movimento. A mudança vale para aquele dispositivo e preserva os atalhos salvos no WoW. Para desfazer, escolha **Opções → Restaurar atalho herdado** em cada tecla afetada.",
+          "Se uma versão anterior removeu algum atalho, configure-o de novo uma única vez nos atalhos de teclado do WoW. Os feitiços do Tartarus continuam no lugar."
+        ]
+      },
+      {
+        "title": "A última mordida",
+        "items": [
+          "Quando alguém dá uma mordida no canto, as barras encaixadas recuam juntas na direção oposta e voltam ao lugar. Ao tirar toda a embalagem, a fileira decorativa continua unida ao teclado."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.12.0",
+    "welcome": "Теперь при переходе с Tartarus на клавиатуру не придётся заново назначать клавиши движения.",
+    "sections": [
+      {
+        "title": "Устройства в режиме редактирования",
+        "items": [
+          "Каждая раскладка в **режиме редактирования** запоминает список устройств, какие из них включены и где расположены панели. При копировании раскладки эти настройки переносятся в копию. Назначенные на устройстве заклинания действуют во всех раскладках.",
+          "Если Tartarus и клавиатура отправляют одни и те же нажатия, создайте для них отдельные раскладки. В разделе **Устройства** отключите лишнее устройство в каждой раскладке. Выбор устройства в списке лишь открывает его настройки."
+        ]
+      },
+      {
+        "title": "Назначения клавиш в WoW",
+        "items": [
+          "Откройте замок и перетащите команду с одной клавиши на другую. Это работает и для движения. Изменения касаются только этого устройства, а привязки в WoW сохраняются. Для отмены выберите **Варианты → Вернуть унаследованную привязку** на каждой затронутой клавише.",
+          "Если старая версия удалила привязку, один раз восстановите её в настройках клавиш WoW. Заклинания на Tartarus останутся на месте."
+        ]
+      },
+      {
+        "title": "Хрусть!",
+        "items": [
+          "Когда от шоколадки откусывают уголок, соединённые панели вместе отскакивают в противоположную сторону и возвращаются на место. При полном снятии обёртки под декоративным рядом больше нет просвета."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.12.0",
+    "welcome": "Passa dal Tartarus alla tastiera senza dover riassegnare i tasti di movimento.",
+    "sections": [
+      {
+        "title": "Dispositivi in modalità modifica",
+        "items": [
+          "Ogni configurazione della **modalità modifica** ricorda i dispositivi, quali sono attivi e la posizione delle barre. Se copi una configurazione, la copia eredita queste impostazioni. Le magie assegnate a ciascun dispositivo restano le stesse in tutte le configurazioni.",
+          "Se il Tartarus e la tastiera inviano gli stessi comandi, usa una configurazione per ciascuno. In **Dispositivi**, disattiva quello che non usi. Selezionare un dispositivo serve solo a modificarne le impostazioni."
+        ]
+      },
+      {
+        "title": "I tuoi comandi di WoW",
+        "items": [
+          "Apri il lucchetto per trascinare un comando da un tasto all’altro, anche per il movimento. La modifica vale per quel dispositivo e i comandi salvati in WoW restano intatti. Per annullarla, scegli **Opzioni → Ripristina comando ereditato** su ciascun tasto interessato.",
+          "Se una versione precedente ha rimosso un’assegnazione, ripristinala una volta nelle impostazioni dei tasti di WoW. Le magie sul Tartarus restano al loro posto."
+        ]
+      },
+      {
+        "title": "Un ultimo morso",
+        "items": [
+          "Quando viene staccato un angolino a morsi, le barre agganciate scattano insieme nella direzione opposta e tornano al loro posto. Quando scarti del tutto la tastiera, la fila decorativa rimane unita alla base."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.12.0",
+    "welcome": "Tartarus를 쓰다가 키보드로 바꿔도 이동 키를 다시 지정할 필요가 없습니다.",
+    "sections": [
+      {
+        "title": "편집 모드에서 기기 전환하기",
+        "items": [
+          "**편집 모드**의 배치마다 기기 목록과 사용 여부, 단축바 위치를 저장합니다. 배치를 복사하면 이 설정도 함께 복사됩니다. 같은 기기에 지정한 주문은 어느 배치에서든 그대로 쓸 수 있습니다.",
+          "키보드와 Tartarus가 같은 키 입력을 보내면 기기별로 배치를 하나씩 만드세요. 각 배치의 **장치** 탭에서 사용하지 않을 기기를 꺼 주세요. 목록에서 기기를 선택하면 편집 대상만 바뀝니다."
+        ]
+      },
+      {
+        "title": "WoW 단축키",
+        "items": [
+          "자물쇠를 열고 단축키를 다른 키로 끌어 옮겨 보세요. 이동 명령도 옮길 수 있습니다. 변경 사항은 해당 기기에만 적용되며 WoW에 저장한 단축키는 유지됩니다. 되돌리려면 변경한 키마다 **옵션 → 상속한 단축키 복원**을 선택하세요.",
+          "이전 버전에서 단축키가 해제됐다면 WoW 단축키 설정에서 한 번만 다시 지정해 주세요. Tartarus에 지정한 주문은 그대로 유지됩니다."
+        ]
+      },
+      {
+        "title": "한입 베어 물면",
+        "items": [
+          "초콜릿 모서리를 한입 베어 물면 서로 붙인 단축바가 반대 방향으로 살짝 튕겼다가 함께 제자리로 돌아옵니다. 포장을 완전히 벗길 때도 장식용 키 줄과 키보드 사이에 틈이 생기지 않습니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.12.0",
+    "welcome": "从 Tartarus 换回键盘时，不用再重新设置移动按键了。",
+    "sections": [
+      {
+        "title": "在编辑模式下切换设备",
+        "items": [
+          "**编辑模式**的每个布局都会记住设备列表、启用状态和动作条位置。复制布局时，这些设置也会一并复制。同一台设备在不同布局中使用相同的法术配置。",
+          "如果键盘和 Tartarus 发送相同的按键信号，可以为它们各建一个布局。在每个布局的**设备**页中，停用暂时不用的那台设备。单击列表中的设备只会切换编辑对象。"
+        ]
+      },
+      {
+        "title": "魔兽世界的按键绑定",
+        "items": [
+          "解锁后，可以把快捷指令拖到其他按键上，移动指令也可以。这些改动只对当前设备生效，游戏中保存的按键绑定会保留。要撤销改动，请在每个改过的按键上选择**备选方案 → 恢复继承的按键绑定**。",
+          "如果旧版插件曾清除某个按键绑定，在游戏的**按键设置**里重新绑定一次即可。Tartarus 上的法术配置会保留。"
+        ]
+      },
+      {
+        "title": "咔嚓一口",
+        "items": [
+          "巧克力被咬掉一角时，拼在一起的动作条会朝相反方向轻轻一弹，再一起回到原位。完全拆开包装时，装饰键和键盘之间也不会再露出一条缝。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.12.0",
+    "welcome": "從 Tartarus 換回鍵盤時，不必再重新設定移動按鍵了。",
+    "sections": [
+      {
+        "title": "在編輯模式切換裝置",
+        "items": [
+          "**編輯模式**的每個配置都會記住裝置清單、啟用狀態和快捷列位置。複製配置時，這些設定也會一起帶過去。同一台裝置在不同配置中會沿用相同的法術設定。",
+          "如果鍵盤和 Tartarus 送出相同的按鍵訊號，建議各建一個配置。在各自的**裝置**分頁中停用暫時不用的裝置。點選清單中的裝置只會切換編輯對象。"
+        ]
+      },
+      {
+        "title": "魔獸世界的按鍵設定",
+        "items": [
+          "解鎖後，就能把快捷指令拖到其他按鍵上，移動指令也可以。變更只套用到這台裝置，遊戲中儲存的按鍵設定會保留。若要復原，請在每個改過的按鍵上選擇**備選方案 → 還原繼承的按鍵設定**。",
+          "如果舊版插件曾經清除按鍵設定，在遊戲的**按鍵設定**裡重新指定一次即可。Tartarus 上的法術設定會保留。"
+        ]
+      },
+      {
+        "title": "喀嚓，咬一口！",
+        "items": [
+          "巧克力被咬掉一角時，拼在一起的快捷列會往反方向輕輕一彈，再一起回到原位。完全拆開包裝時，裝飾用的那排按鍵和鍵盤之間也不會再出現縫隙。"
+        ]
+      }
+    ]
+  }
+}
