@@ -1,5 +1,7 @@
 local _,H=...
-local clips={unbox="Unbox-Cardboard02",tear="WrapperTear-Paper01", fracture="BarBreak-Foley01", snap="BarJoin-Foley02"}
+local clips={unbox="Unbox-Cardboard02",tear="WrapperTear-Paper01",fracture="BarBreak-Foley01",
+    snap="BarJoin-Foley02",crunch="BarCrunch04"}
+local fader={unbox="tearVolume",tear="tearVolume",fracture="breakVolume",snap="breakVolume",crunch="crunchVolume"}
 local active={}
 
 -- Custom files use WoW's SFX channel. Each slider step has a matching gain
@@ -26,12 +28,13 @@ function H.stopBarSound(cue,handle)
     end
 end
 
-function H.playBarSound(cue)
+function H.playBarSound(cue,artwork)
     if not H.db.soundEffects then return end
-    local volume=(cue=="tear" or cue=="unbox") and H.db.tearVolume or H.db.breakVolume
+    local volume=H.db[fader[cue]]
     if volume==0 then return end
     H.stopBarSound(cue)
-    local name=clips[cue]
+    -- Both edits use the same fader and playback handle.
+    local name=cue=="crunch" and artwork=="Smores" and "BarCrunchSmores" or clips[cue]
     if volume<1 then
         local halfPercent=math.floor(volume*200+.5)
         name=name..("-V%02d"):format(math.floor(halfPercent/2))
@@ -55,10 +58,11 @@ function H.setBarVolume(cue,value)
         else value=value*2-1 end
     end
     local volume=H.roundSoundVolume(value,cue)
-    if cue=="tear" then H.db.tearVolume=volume else H.db.breakVolume=volume end
+    local setting=fader[cue]
+    H.db[setting]=volume
     if volume==0 then
-        H.stopBarSound(cue)
-        if cue=="tear" then H.stopBarSound("unbox") end
-        if cue=="fracture" then H.stopBarSound("snap") end
+        for sound,control in pairs(fader) do
+            if control==setting then H.stopBarSound(sound) end
+        end
     end
 end

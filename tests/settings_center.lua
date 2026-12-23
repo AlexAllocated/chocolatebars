@@ -33,7 +33,7 @@ local function center(w)
         local endWidth=last.layout.rows and last.layout.wrapWidth-last.layout.width or H.samplerCuff
         r=r+endWidth*last.units*scale
     elseif last.showArtwork then
-        r=r+(last.isThumb and .45 or last.layout.rows and .18 or 0)*last.units*scale
+        r=r+(last.isThumb and .45 or last.layout.isRefill and .25 or last.layout.rows and .18 or 0)*last.units*scale
     end
     return (l+r)/2,first.barY+first.foilOverhang*scale/2
 end

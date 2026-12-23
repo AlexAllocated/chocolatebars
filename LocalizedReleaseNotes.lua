@@ -313,6 +313,129 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.11.0"] = {
+["enUS"] = {
+["version"] = "1.11.0",
+["welcome"] = "Want those five keys back? You can now widen either keyboard. Watch the bottom corner when you unwrap it.",
+["sections"] = {{
+["title"] = "Keyboard and keypad",
+["items"] = {"In **Devices**, turn on **Extra keys** for the full or right-hand keyboard. On QWERTY this restores minus, equals, both brackets and apostrophe. Each switch starts off. You can hide the keys again without losing your assignments. Support for wider layouts is limited, so you may see minor visual glitches.", "Tartarus bars now blend into the right wrapper and show their thickness when that edge is bare.", "With the padlock open, clicking a key keeps it raised. Pressing the physical key still gives you feedback."},
+}, {
+["title"] = "One last bite",
+["items"] = {"After the wrapper comes off, look for a bite in the exposed lower right corner of the Tartarus V2 Pro finger bar or a keyboard with **Extra keys**. The Peanut Butter Cups tray stays whole.", "Adjust **Crunch volume** under **Global → Animation and sound**. It starts at 80%. Set it to zero to mute just the bite. Chocolate gets a deep crunch and S’mores keeps its crisp cracker snap."},
+}},
+},
+["deDE"] = {
+["version"] = "1.11.0",
+["welcome"] = "Dir fehlen die fünf Tasten? Jetzt kannst du sie wieder einblenden. Schau beim Auspacken mal nach rechts unten.",
+["sections"] = {{
+["title"] = "Tastatur und Keypad",
+["items"] = {"Unter **Geräte** kannst du die fünf **Zusatztasten** für die ganze Tastatur und die rechte Hälfte getrennt einschalten. Sie sitzen wieder an ihrem alten Platz. Beide Optionen sind standardmäßig aus. Für die breiteren Varianten gibt es nur eingeschränkten Support. Gelegentlich können kleine Darstellungsfehler auftreten. Beim Ausblenden bleiben die Belegungen gespeichert.", "Bei der Tartarus geht die Schokolade rechts sauber in die Verpackung über. Ohne Papier siehst du dort die Dicke der Tafel.", "Bei offenem Schloss bleiben die Tasten beim Anklicken oben. Drückst du die Taste auf deiner Tastatur, senkt sie sich wie gewohnt."},
+}, {
+["title"] = "Ein letzter Bissen",
+["items"] = {"An der Fingerleiste der Tartarus V2 Pro und auf Tastaturen mit **Zusatztasten** fehlt nach dem Auspacken unten rechts ein Stück, wenn die Ecke frei liegt. Der Karton der Erdnussbutter-Cups bleibt ganz.", "Unter **Global → Animation und Ton** findest du die **Lautstärke beim Abbeißen**. Sie steht anfangs auf 80 %. Mit 0 % schaltest du nur dieses Geräusch aus. Die Schokolade knackt jetzt satter, der Keks der S’mores bleibt schön knusprig."},
+}},
+},
+["frFR"] = {
+["version"] = "1.11.0",
+["welcome"] = "Les cinq touches vous manquent ? Vous pouvez les retrouver à leur place. Surveillez le coin en bas à droite au déballage.",
+["sections"] = {{
+["title"] = "Clavier et pavé de jeu",
+["items"] = {"Dans **Appareils**, activez les cinq **Touches supplémentaires** séparément pour le clavier complet et sa moitié droite. Les deux options sont désactivées par défaut. La prise en charge de ces formats élargis est limitée et de petits défauts d’affichage restent possibles. Vos affectations restent enregistrées si vous masquez ces touches.", "Sur le Tartarus, le chocolat se glisse sous l’emballage de droite sans démarcation. Une fois ce bord dégagé, on voit l’épaisseur de la tablette.", "Quand le cadenas est ouvert, les touches restent en place au clic. Elles s’enfoncent toujours quand vous appuyez sur la touche physique."},
+}, {
+["title"] = "Une dernière bouchée",
+["items"] = {"Après le déballage, le coin inférieur droit se fait croquer s’il est dégagé. Cela vaut pour la barre principale du Tartarus V2 Pro et les claviers avec **Touches supplémentaires**. Le plateau des Coupelles au beurre de cacahuète reste intact.", "Dans **Général → Animation et son**, le **Volume du croquant** est réglé sur 80 % par défaut. Passez à 0 % pour couper ce seul effet. Le chocolat craque avec un son plus grave et le biscuit des S’mores garde son craquant."},
+}},
+},
+["esES"] = {
+["version"] = "1.11.0",
+["welcome"] = "¿Echabas de menos esas cinco teclas? Ya puedes recuperarlas. Al quitar el envoltorio, fíjate en la esquina inferior derecha.",
+["sections"] = {{
+["title"] = "Teclado y teclado auxiliar",
+["items"] = {"En **Dispositivos**, activa **Teclas adicionales** para recuperar las cinco teclas en su sitio original. El teclado completo y la mitad derecha tienen opciones independientes, desactivadas por defecto. Estas distribuciones más anchas tienen soporte limitado y pueden presentar pequeños fallos visuales. Si ocultas las teclas, se conservan sus asignaciones.", "En el Tartarus, el chocolate encaja mejor bajo el envoltorio derecho y se aprecia el grosor de la tableta cuando ese borde queda al descubierto.", "Con el candado abierto, las teclas ya no se hunden al hacer clic. Siguen haciéndolo al pulsar la tecla física."},
+}, {
+["title"] = "Un último mordisco",
+["items"] = {"Al terminar de quitar el envoltorio, verás un mordisco en la esquina inferior derecha si queda libre. Ocurre en la barra principal del Tartarus V2 Pro y en los teclados con **Teclas adicionales**. La bandeja de las Tartaletas de crema de cacahuete queda intacta.", "En **Global → Animación y sonido**, el **Volumen del mordisco** empieza al 80 %. Bájalo al 0 % para silenciar solo el mordisco. El chocolate suena más grave y la galleta de S’mores sigue igual de crujiente."},
+}},
+},
+["esMX"] = {
+["version"] = "1.11.0",
+["welcome"] = "¿Extrañabas esas cinco teclas? Ya puedes volver a usarlas. Cuando abras la envoltura, fíjate en la esquina inferior derecha.",
+["sections"] = {{
+["title"] = "Teclados",
+["items"] = {"En **Dispositivos**, activa **Teclas adicionales** para recuperar las cinco teclas en su lugar original. Puedes hacerlo por separado en el teclado completo y en la mitad derecha. Ambas opciones vienen desactivadas. Los diseños más anchos tienen soporte limitado y a veces presentan pequeños detalles gráficos. Al ocultar las teclas se guardan tus asignaciones.", "En el Tartarus, el chocolate se ve continuo bajo la envoltura derecha. Al retirar ese lado se aprecia el grosor de la barra.", "Con el candado abierto, las teclas ya no se hunden al hacer clic. La animación sigue funcionando cuando presionas la tecla física."},
+}, {
+["title"] = "Una última mordida",
+["items"] = {"Al abrir la envoltura, la esquina inferior derecha se lleva una mordida si queda libre. Pasa en la barra principal del Tartarus V2 Pro y en los teclados con **Teclas adicionales**. La charola de las Copitas de crema de cacahuate queda intacta.", "En **Global → Animación y sonido**, el **Volumen de la mordida** viene al 80 %. Bájalo al 0 % para silenciar solo la mordida. El chocolate suena más grave y la galleta de S’mores conserva su crujido."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.11.0",
+["welcome"] = "Sentiu falta das cinco teclas? Já dá para trazê-las de volta. Na hora de abrir a embalagem, fique de olho no canto inferior direito.",
+["sections"] = {{
+["title"] = "Teclados",
+["items"] = {"Em **Dispositivos**, ative **Teclas extras** para recuperar as cinco teclas nas posições originais. O teclado completo e a metade direita têm opções independentes, desativadas por padrão. Os modelos mais largos têm suporte limitado e podem apresentar pequenas falhas visuais. Ao ocultar as teclas, você mantém as atribuições salvas.", "No Tartarus, o chocolate agora se encaixa melhor sob a embalagem do lado direito. Quando essa borda fica livre, dá para ver a espessura da barra.", "Com o cadeado aberto, as teclas já não afundam quando você clica nelas. A animação continua funcionando quando você pressiona a tecla física."},
+}, {
+["title"] = "Uma última mordida",
+["items"] = {"Ao tirar a embalagem, repare na mordida no canto inferior direito quando ele fica livre. Isso acontece na barra principal do Tartarus V2 Pro e nos teclados com **Teclas extras**. A bandeja dos Copinhos de pasta de amendoim fica inteira.", "Em **Global → Animação e som**, o **Volume da mordida** começa em 80%. Coloque em 0% para silenciar só a mordida. O chocolate ganhou um som mais grave e o biscoito dos S’mores continua crocante."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.11.0",
+["welcome"] = "Не хватало пяти клавиш? Теперь их можно вернуть. А когда развернёте шоколадку, взгляните на нижний правый угол.",
+["sections"] = {{
+["title"] = "Клавиатура и кейпад",
+["items"] = {"В разделе **Устройства** включите **Дополнительные клавиши**, чтобы вернуть пять клавиш на прежние места. Для полной клавиатуры и правой половины эта настройка включается отдельно. По умолчанию она выключена. Поддержка расширенных раскладок ограничена, иногда возможны небольшие огрехи в оформлении. Если снова скрыть клавиши, назначения сохранятся.", "На Tartarus шоколад теперь плавно уходит под обёртку справа. Если снять её с этого края, видна толщина плитки.", "Пока замок открыт, клавиши на панели не утапливаются при щелчке мышью. При нажатии физической клавиши анимация работает как прежде."},
+}, {
+["title"] = "Ещё кусочек",
+["items"] = {"Когда обёртка снята, кто-то откусывает нижний правый угол, если он свободен. Так бывает на основной панели Tartarus V2 Pro и на клавиатурах с включённой настройкой «Дополнительные клавиши». Картонный лоток у корзиночек с арахисовой пастой остаётся целым.", "В разделе **Общие → Анимация и звук** появилась настройка **Громкость хруста**. По умолчанию она равна 80 %. Установите 0 %, чтобы отключить только этот звук. Хруст шоколада стал басовитее, а печенье в сморсе по-прежнему хрустит звонко."},
+}},
+},
+["itIT"] = {
+["version"] = "1.11.0",
+["welcome"] = "Ti mancavano quei cinque tasti? Ora puoi rimetterli al loro posto. Quando scarti la tavoletta, tieni d’occhio l’angolo in basso a destra.",
+["sections"] = {{
+["title"] = "Tastiera e tastierino",
+["items"] = {"In **Dispositivi**, attiva **Tasti aggiuntivi** per ripristinare i cinque tasti nelle posizioni originali. La tastiera completa e la metà destra hanno due opzioni indipendenti, entrambe disattivate di default. I layout più larghi hanno un supporto limitato e possono presentare piccoli difetti grafici. Se nascondi i tasti, le assegnazioni restano salvate.", "Sul Tartarus il cioccolato ora prosegue sotto l’incarto di destra senza stacchi. Quando il bordo è scoperto si vede lo spessore della tavoletta.", "Con il lucchetto aperto, i tasti della barra restano sollevati quando fai clic. Premendo il tasto fisico vedrai ancora l’animazione."},
+}, {
+["title"] = "Un ultimo morso",
+["items"] = {"Una volta tolto l’incarto, se l’angolo in basso a destra è libero, qualcuno gli dà un morso. Succede sulla barra principale del Tartarus V2 Pro e sulle tastiere con **Tasti aggiuntivi**. Il vassoio dei Cestini al burro d’arachidi resta intatto.", "In **Generali → Animazioni e suoni**, il **Volume del morso** parte dall’80%. Portalo a zero per silenziare solo il morso. Il cioccolato ha un suono più profondo e il biscotto degli S’mores conserva il suo scrocchio."},
+}},
+},
+["koKR"] = {
+["version"] = "1.11.0",
+["welcome"] = "빠졌던 키 다섯 개를 다시 표시할 수 있어요. 포장을 벗길 때 오른쪽 아래 모서리도 눈여겨보세요.",
+["sections"] = {{
+["title"] = "키보드와 키패드",
+["items"] = {"**장치**에서 **추가 키**를 켜면 키 다섯 개가 원래 자리로 돌아옵니다. 전체 키보드와 오른쪽 키보드에서 각각 켤 수 있으며 기본값은 꺼짐입니다. 확장 배열은 지원이 제한적이라 간혹 화면에 어색하게 표시될 수 있습니다. 키를 다시 숨겨도 지정한 동작은 그대로 저장됩니다.", "Tartarus 오른쪽은 초콜릿이 포장지 안쪽까지 자연스럽게 이어지고 포장지를 벗기면 옆면의 두께가 보입니다.", "자물쇠가 열려 있을 때는 행동 단축바를 클릭해도 키가 눌리는 애니메이션이 나오지 않습니다. 실제 키를 누르면 평소처럼 표시됩니다."},
+}, {
+["title"] = "마지막 한 입",
+["items"] = {"포장이 벗겨지고 오른쪽 아래 모서리가 드러나면 누군가 한 입 베어 뭅니다. Tartarus V2 Pro의 손가락 단축바와 **추가 키**를 켠 키보드에서 볼 수 있습니다. 피넛버터 컵의 종이 받침은 그대로 남습니다.", "**공통 → 애니메이션 및 소리**에서 **베어 무는 소리 음량**을 조절하세요. 기본값은 80%이며 0%로 내리면 이 소리만 꺼집니다. 초콜릿은 더 묵직하게 부서지고 스모어의 크래커는 여전히 바삭합니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.11.0",
+["welcome"] = "少了五个键不习惯？现在可以把它们放回原位了。拆开包装时，记得看看右下角。",
+["sections"] = {{
+["title"] = "键盘和游戏小键盘",
+["items"] = {"在**设备**中开启**额外按键**，即可恢复原来的五个键。完整键盘和右手键盘可以分别设置，默认均为关闭。加宽布局的支持有限，偶尔可能出现显示问题。重新隐藏按键后，原有的按键分配会保留。", "Tartarus 右侧的巧克力现在会自然延伸到包装纸下，揭开这一侧的包装就能看见巧克力的厚度。", "挂锁打开时，用鼠标点击动作条上的按键，键帽会保持原位。按下实体键时仍会显示按压动画。"},
+}, {
+["title"] = "最后一口",
+["items"] = {"拆完包装后，如果右下角露在外面，就会被咬掉一口。Tartarus V2 Pro 的主动作条和开启了**额外按键**的键盘都有这个效果。花生酱巧克力杯的纸托会完好保留。", "在**全局 → 动画与音效**中可以调节**咬碎声的音量**。默认音量为 80%，调到 0% 就能单独关闭这个音效。咬巧克力的声音更浑厚了，烤棉花糖夹心饼的饼干还是一样清脆。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.11.0",
+["welcome"] = "少了五個按鍵不太習慣嗎？現在可以把它們放回原位了。拆開包裝時，別忘了看看右下角。",
+["sections"] = {{
+["title"] = "鍵盤與遊戲鍵盤",
+["items"] = {"在**裝置**中開啟**額外按鍵**，就能讓原本的五個按鍵歸位。完整鍵盤與右手鍵盤可以分別設定，預設皆為關閉。加寬版面的支援有限，偶爾可能出現顯示問題。再次隱藏按鍵時，原本的按鍵設定會保留。", "Tartarus 右側的巧克力現在會自然延伸到包裝紙底下，拆開這一側的包裝就能看見巧克力的厚度。", "鎖頭開啟時，用滑鼠點選快捷列上的按鍵，鍵帽會留在原位。按下實體鍵時，仍會顯示按壓動畫。"},
+}, {
+["title"] = "最後一口",
+["items"] = {"拆完包裝後，如果右下角露在外面，就會被咬掉一口。Tartarus V2 Pro 的主要快捷列和開啟**額外按鍵**的鍵盤都有這個效果。花生醬巧克力杯的紙托會完整保留。", "在**全域性 → 動畫與音效**中可以調整**咬下時的音量**。預設音量為 80%，調到 0% 就能單獨關閉這個音效。咬巧克力的聲音更渾厚了，烤棉花糖夾心餅的餅乾依舊清脆。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",

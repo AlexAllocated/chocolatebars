@@ -127,6 +127,8 @@ do
         device.refill=layout(L("Refill pack"),fingers,fingerWidth,0)
         device.thumbBar=layout(L("Thumb bar"),thumb,thumbWidth,fingerWidth)
         device.thumbBar.isThumb=true
+        -- The finger section needs a finished end when the thumb is absent.
+        device.refill.isRefill=true
         device.refill.thumbBar=device.thumbBar
         local function stick(cx,cy,radius,extent,faceRadius,span)
             local compass={N=L("N"),NE=L("NE"),E=L("E"),SE=L("SE"),S=L("S"),SW=L("SW"),W=L("W"),NW=L("NW")}
@@ -251,6 +253,7 @@ do
     -- Decorative end pieces extend outside the control grid. Snaps meet at its fixed pitch.
     H.samplerCuff=.98
     H.samplerInset={.14,.11}
+    H.refillOverhang=.25 -- Includes the projected side wall and its clear margin.
     H.samplerLeftJoin=.215 -- Inside the free bevel, before the first playable cap.
     -- Depth of the colored sleeve, measured inward from its outer edge.
     -- The final decorative square is under the broad fold. Keep the foil

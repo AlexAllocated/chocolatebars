@@ -89,8 +89,15 @@ for path in backings:
             for col in range(7):
                 point = round((x + col + .44)*256/9.5), round((y + .71)*256/5.75)
                 assert (mask.getpixel(point) < 5 if col < width else mask.getpixel(point) > 245), (path, point)
-        for x in (0, 128):
-            assert alpha.getpixel((x+42, 332)) == 255, path
+        # The wide keyboard corners are stacked beside the keypad ends.
+        for y in (256, 384):
+            assert alpha.getpixel((42, y+76)) == 255, path
+        for x in (128,192):
+            # The shoulder and exposed wall have an outer silhouette.
+            # The corresponding sleeve must be opaque to the edge.
+            for y in (282,386):
+                assert alpha.getpixel((x+2,y))==255 and alpha.getpixel((x+23,y))<30,path
+            assert alpha.crop((x+24,256,x+64,512)).getextrema()==(255,255),path
 for plate, keys in mouse_layouts().items():
     with Image.open(media / f"GrooveMouse{plate}.blp") as image:
         mask = image.getchannel("A")

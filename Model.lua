@@ -95,6 +95,7 @@ function H.openDB(account, character)
     if type(account.soundEffects)~="boolean" then account.soundEffects=true end
     account.tearVolume=H.roundSoundVolume(type(account.tearVolume)=="number" and account.tearVolume or .25,"tear")
     account.breakVolume=H.roundSoundVolume(type(account.breakVolume)=="number" and account.breakVolume or 1)
+    account.crunchVolume=H.roundSoundVolume(type(account.crunchVolume)=="number" and account.crunchVolume or .80)
     account.movementLayers=nil
     account.allowModifiedMovement=nil
     local mode=account.blizzardBarMode

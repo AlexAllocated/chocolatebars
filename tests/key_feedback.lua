@@ -264,19 +264,36 @@ env.cursor={"spell",0,0,810}; env.event("CURSOR_CHANGED")
 mouse(shift.dropTarget,"LeftButton",true); assert(base.widget.activeCaption)
 mouse(shift.dropTarget,"LeftButton",false); ClearCursor(); env.event("CURSOR_CHANGED")
 
--- Empty keys, covered drag targets, and loose keycaps have the same travel.
+-- Editing never simulates a cast. Keyboard feedback remains independent.
 local empty=tile("G",1)
 H.db.barArtwork="keycaps"; assert(H.apply())
 mouse(empty,"LeftButton",true); assert(lit("G",1) and not empty.cap:IsShown())
 mouse(empty,"LeftButton",false); assert(not lit("G",1) and empty.cap:IsShown())
-H.setArranging(true); assert(empty.dropTarget:IsShown())
-mouse(empty.dropTarget,"LeftButton",true); tick(); assert(lit("G",1))
-mouse(empty.dropTarget,"LeftButton",false); tick(); assert(not lit("G",1))
-env.cursor={"spell",0,0,810}; env.event("CURSOR_CHANGED"); assert(empty.dropTarget:IsShown())
-mouse(empty.dropTarget,"LeftButton",true); tick(); assert(lit("G",1))
-ClearCursor(); env.event("CURSOR_CHANGED"); tick(); assert(lit("G",1))
-mouse(empty.dropTarget,"LeftButton",false); tick(); assert(not lit("G",1))
-H.setArranging(false); assert(not empty.dropTarget:IsShown())
+for _,mode in ipairs({"both","abilities"}) do
+    H.db.arrangeMode=mode
+    mouse(empty,"LeftButton",true)
+    H.setArranging(true); tick()
+    assert(empty.dropTarget:IsShown() and not lit("G",1))
+    mouse(empty,"LeftButton",false)
+    for _,target in ipairs({empty,empty.dropTarget,shift.dropTarget}) do
+        for _,button in ipairs({"LeftButton","RightButton"}) do
+            mouse(target,button,true)
+            assert(not lit("G",1) and not lit("F",2))
+            tick()
+            assert(not lit("G",1) and not lit("F",2))
+            mouse(target,button,false)
+        end
+    end
+    env.cursor={"spell",0,0,810}; env.event("CURSOR_CHANGED")
+    mouse(empty.dropTarget,"LeftButton",true)
+    ClearCursor(); env.event("CURSOR_CHANGED"); tick()
+    assert(not lit("G",1))
+    env.downKeys.G=true; tick(); assert(lit("G",1))
+    mouse(empty.dropTarget,"LeftButton",false); tick(); assert(lit("G",1))
+    env.downKeys.G=nil; tick(); assert(not lit("G",1))
+    H.setArranging(false); assert(not empty.dropTarget:IsShown())
+end
+H.db.arrangeMode="both"
 
 -- Actions only keeps casting and feedback while the resting grid disappears.
 H.openEditor("G",1)

@@ -11,6 +11,7 @@ local settled=0
 local frameCount,hold,duration=48,1.12,1.65
 local startupHold=1.40
 local withdrawTime=.81
+local bitePause,biteWindup=.19,.066
 
 function H.hasPaperAnimation() return hudPeels>0 or pending~=nil end
 
@@ -253,6 +254,7 @@ local function finish(v)
     if not next(peel.run.views) then
         if peel.run.soundHandle then H.stopBarSound("tear",peel.run.soundHandle) end
         if peel.run.breakHandle then H.stopBarSound("fracture",peel.run.breakHandle) end
+        if peel.run.crunchHandle then H.stopBarSound("crunch",peel.run.crunchHandle) end
         runs[peel.run]=nil
     end
     clearBacking(peel.backing,peel)
@@ -283,6 +285,9 @@ local function finish(v)
         strip.ink:SetTexture(nil)
         strip.gilt:Hide(); strip.gilt:SetTexture(nil)
     end
+    -- All exits, including combat and a cancelled replay, restore the
+    -- resting mold without triggering another sound.
+    if peel.bite then H.paintConfection(v,H.ui.paletteFor(v.deck)) end
     H.setFoilOpacity(v,1)
     if not v.isSettingsPreview then
         hudPeels=hudPeels-1
@@ -500,6 +505,12 @@ local function poseSampler(v,index)
     p.foil:SetShown(curl>.001)
     local start=H.samplerLip(first,false,y)*v.units
     local stop=width-H.samplerLip(last,true,y)*v.units
+    if p.biteInset then
+        -- Keep the closed sheet full width. Draw the spiral in with
+        -- the final row as the bitten end emerges from the paper.
+        local f=math.max(0,(y-.77)/.23)
+        stop=stop+(width-p.biteInset-stop)*f*f*(3-2*f)
+    end
     local d=.50*curl*v.units
     local depth=.12*y^6
     local rollTop=(-front+.16*curl-depth)*v.units
@@ -580,6 +591,11 @@ local function samplerSheet(first,last,count,level)
     setSheetLevel(first,level)
     owner.frame:SetSize(width*first.units,H.moldHeight(first.layout)*first.units)
     owner.firstEdge,owner.lastEdge=left,right
+    owner.biteInset=nil
+    if not lastPeel.removing and H.hasBite(last,H.ui.paletteFor(last.deck)) then
+        local _,finish=H.foilSpan(last,false)
+        owner.biteInset=(last.layout.width-finish)*first.units
+    end
     local looseThumb=first.layout.isThumb
     local compactSingle=count==1 and not thumb and (first.layout.atlasCut~=nil or first.layout.hardware~=nil)
     local full=count>1 or thumb or looseThumb or compactSingle
@@ -822,6 +838,15 @@ local function withdraw(v,elapsed)
     moveBacking(p.thumbBacking,p,split,travel,alpha)
 end
 
+-- Play one bite across the HUD and preview. Preserve the cracker sound
+-- whenever a S'mores corner is actually bitten in this group.
+local function crunchArtwork(run)
+    for view in pairs(run.views) do
+        local p=view.peeling
+        if p.bite and p.flavor=="Smores" and valid(view) then return p.flavor end
+    end
+end
+
 local function step(run,delta)
     layoutPrints(run)
     if not run.ready then
@@ -856,6 +881,18 @@ local function step(run,delta)
                 run.breakHandle=H.playBarSound("fracture")
             end
             withdraw(v,motion-duration)
+        elseif v.peeling.bite then
+            -- Wait for the loose cuff to clear, then time the cut to the
+            -- first crack in the recording, two frames in at 30 fps.
+            withdraw(v,withdrawTime)
+            if not run.biteAt and motion>=duration+withdrawTime+bitePause then
+                run.biteAt=motion+biteWindup
+                run.crunchHandle=H.playBarSound("crunch",crunchArtwork(run))
+            end
+            if run.biteAt and motion>=run.biteAt then
+                run.crunchHandle=nil -- let the crunchy tail ring out
+                finish(v)
+            end
         else
             finish(v)
         end
@@ -1012,6 +1049,10 @@ local function begin(v,geometry,run,appearanceEdit)
         inkPath=inkPath,inkUV=inkUV,
         geometry=geometry,removing=not v.paperHeader,side=v.side,layout=v.layout,appearanceEdit=appearanceEdit,
         bar=v.settings,flavor=flavor,artworkMode=v.artworkMode,leftBar=v.leftBar,rightBar=v.rightBar,thumbNeighbor=v.thumbNeighbor}
+    if H.hasBite(v,palette) then
+        v.peeling.bite=true
+        H.paintConfection(v,palette)
+    end
     H.holdOpeningTitle(v,v.peeling,true)
     H.holdOpeningTitle(v.thumbNeighbor,v.peeling,true)
     prepareFinish(v,v.peeling,r)

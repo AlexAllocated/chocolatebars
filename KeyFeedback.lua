@@ -60,8 +60,15 @@ local function releaseMouse(surface,button)
     observer:SetShown(next(tracked)~=nil or next(clicked)~=nil)
 end
 
+-- In Arrange, HUD clicks edit or pick up an action. Keep real input
+-- feedback and the independent settings preview working normally.
+local function editing(surface)
+    return H.arranging and surface.pressTile.widget
+end
+
 local function pressMouse(surface,button)
     if clicked[button] then releaseMouse(clicked[button],button) end
+    if editing(surface) then return end
     clicked[button]=surface
     refreshPress(surface.pressTile)
     observer:Show()
@@ -121,7 +128,7 @@ end
 local function sample()
     -- Dragging away or hiding an overlay can redirect its mouse-up event.
     for button,surface in pairs(clicked) do
-        if not IsMouseButtonDown(button) or not surface:IsVisible() then releaseMouse(surface,button) end
+        if editing(surface) or not IsMouseButtonDown(button) or not surface:IsVisible() then releaseMouse(surface,button) end
     end
     if not next(tracked) then return end
     local typing,now=GetCurrentKeyBoardFocus(),GetTime()

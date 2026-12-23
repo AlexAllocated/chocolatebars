@@ -66,7 +66,7 @@ local function rightOverhang(v,outer)
     if not v.wrapped or v.side=="left" then
         if not v.showArtwork then return 0 end
         -- Preserve the visible edge that projects beyond the last key.
-        return (v.layout.isThumb and .45 or v.layout.rows and .18 or 0)*v.units
+        return (v.layout.isThumb and .45 or v.layout.isRefill and H.refillOverhang or v.layout.rows and .18 or 0)*v.units
     end
     if v.layout.mouse or v.layout.family=="tartarus" then return H.samplerCuff*v.units end
     return (v.layout.wrapWidth-v.layout.width)*v.units

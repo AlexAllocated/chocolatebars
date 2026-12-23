@@ -397,7 +397,7 @@ local function checkReflection(v,edges)
         if t:IsShown() then
             assert(t:GetNumMaskTextures()>0 and t:GetWidth()>0 and t:GetHeight()>0)
             for mask in pairs(t.masks) do
-                assert(mask.tex:match("Groove"))
+                assert(mask.tex:match("Groove") or mask==glow.cut and mask.tex:match("BitePro"))
                 local nearMaskX=mask.dx*v.units
                 assert(math.abs(mask.point[4]-nearMaskX)<.00001)
             end

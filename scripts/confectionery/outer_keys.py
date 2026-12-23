@@ -1,8 +1,8 @@
 """Bake just the two small blank corners shared by both wider keyboards.
 
-Run after regenerating BreakBacking. The bottom-left quarter is unused since
-the two hand views started sharing a mold. Copy compressed blocks directly
-so all existing surfaces stay byte-identical.
+Run after regenerating BreakBacking. Stack the corners vertically to leave
+room beside them for the two keypad ends packed by jackets.py. Copy
+compressed blocks directly to preserve the other surfaces.
 """
 import json
 import os
@@ -12,6 +12,7 @@ import sys
 
 from PIL import Image
 from cast import compress, here, out, recipes, root
+from bites import pack_keyboard
 from focus_art import field, layouts, profiles
 
 
@@ -27,7 +28,7 @@ def pack(flavor, image, pose, relief):
         corner = image.resize((128, 128), Image.Resampling.LANCZOS, box=box)
         blocks = compress(corner)
         for row in range(32):
-            pos = 1172 + (64 + row) * 4096 + i * 512
+            pos = 1172 + (64 + 32 * i + row) * 4096
             data[pos:pos+512] = blocks[row*512:(row+1)*512]
     # An extended hand has a single seven-column mask. ANSI pairs it
     # with the original five-column mask, so even mid-slide the light
@@ -54,12 +55,14 @@ if __name__ == '__main__':
     assert len(keys) == 25
     for flavor in sys.argv[1:] or recipes:
         with (stage / (flavor + '.log')).open('w') as log:
-            subprocess.run([os.environ.get('BLENDER', 'blender'), '-b', '-t', '12',
-                            '--factory-startup', '--python-exit-code', '1', '-P',
-                            str(here / 'bars.py'), '--', 'ansi-extension', 'milk', '130', '19'],
-                           cwd=stage, check=True, env={**os.environ, 'TABLET_RECIPE': flavor},
-                           stdout=log, stderr=log)
+            for name in (('ansi-extension',) if flavor=='PeanutCups' else ('ansi-extension','ansi-bite')):
+                subprocess.run([os.environ.get('BLENDER', 'blender'), '-b', '-t', '12',
+                                '--factory-startup', '--python-exit-code', '1', '-P',
+                                str(here / 'bars.py'), '--', name, 'milk', '130', '19'],
+                               cwd=stage, check=True, env={**os.environ, 'TABLET_RECIPE': flavor},
+                               stdout=log, stderr=log)
         pose = json.loads((directory / 'ansi-extension.json').read_text())
         with Image.open(directory / 'ansi-extension.png') as src:
             pack(flavor, src.convert('RGBA'), pose, field(keys, molds[flavor], 256, span=9.5))
+        if flavor!="PeanutCups":pack_keyboard(flavor,directory)
         print(flavor, flush=True)

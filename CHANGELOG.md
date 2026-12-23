@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- In **Devices**, turn on **Extra keys** for the full or right-hand keyboard. On QWERTY this restores minus, equals, both brackets and apostrophe. Each switch starts off. You can hide the keys again without losing your assignments. Support for wider layouts is limited, so you may see minor visual glitches.
+- Tartarus bars now blend into the right wrapper and show their thickness when that edge is bare.
+- With the padlock open, clicking a key keeps it raised. Pressing the physical key still gives you feedback.
+- After the wrapper comes off, look for a bite in the exposed lower right corner of the Tartarus V2 Pro finger bar or a keyboard with **Extra keys**. The Peanut Butter Cups tray stays whole.
+- Adjust **Crunch volume** under **Global → Animation and sound**. It starts at 80%. Set it to zero to mute just the bite. Chocolate gets a deep crunch and S’mores keeps its crisp cracker snap.
+
 ## 1.10.1
 
 - In **Devices**, set **Mapped keys** and **Empty keys** separately. By default, Tartarus key numbers disappear when you assign an action. Keyboards and mice keep their labels. Empty keys show labels by default on every device.

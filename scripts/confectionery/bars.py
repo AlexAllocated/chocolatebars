@@ -4,6 +4,8 @@ from mathutils import Matrix
 import csv,sys,os
 flavor='milk'
 device,style=which.split('-')
+refill=style.startswith('refill')
+if refill:style=style[len('refill'):]
 classic=device=='tartarus'
 pro=device=='tartarusV2Pro'
 stick_pose=pro and style in ('cardinals','diagonals')
@@ -15,7 +17,7 @@ L=style in ('left','both')
 R=style in ('right','both')
 keys=[]
 for idx,name,x,y,w,h,part in csv.reader(open('pieces.tsv'),delimiter='\t'):
-    if idx!=device:continue
+    if idx!=device or (refill and part=='thumb'):continue
     keys.append(dict(name=name,x=float(x),y=float(y),w=float(w),h=float(h),thumb=part=='thumb'))
 x0=min(t['x'] for t in keys)
 y0=.12 if classic else .16 if pro else .2
@@ -27,6 +29,7 @@ rawW=round(extent,3)
 # Measure each flavor's slab in key pitches. Keep the projected foot
 # fixed for shared wrappers and snaps by trading wall height for top face.
 recipe=os.environ.get("TABLET_RECIPE","Chocolate")
+bitten=style=="bite" and recipe!="PeanutCups"
 standard_depth=.825
 thick={"Smores":.27,"PeanutCups":.095}.get(recipe,standard_depth)
 capZ=.331
@@ -156,6 +159,7 @@ if recipe=="PeanutCups" and not pad and not flat_pose:
     # The square edge of the card projects slightly farther than the bevel
     # on a chocolate slab. Tuck it inside the sealed keyboard's bottom fold.
     apron-=.025
+refill_edge=7.04 if pro else 6.48
 def edge(which):
     if recipe=="PeanutCups" and not pad:
         # A folded tray spans the widest keys, even beside the short rows.
@@ -168,6 +172,9 @@ def edge(which):
         if not which and L:x=bleed
         if which and R:x=surfaceW-bleed
         y=offY+i+.117
+        # Keep the full camera and lighting. Only the chocolate ends at the
+        # finger section when there is no thumb bar against its right edge.
+        if refill and which:x=refill_edge+.007  # Projects .045 past the grid with the camera shear.
         if stock:x+=1.185 if which else -1.185
         if not i:
             # Leave a full, square corner under the rip. This face and
@@ -178,6 +185,23 @@ def edge(which):
     return a
 poly=edge(1)
 left_edge=edge(0)
+if bitten:
+    # Rounded tooth impressions cut through the whole pour. The keyboard
+    # loses its last step, while the keypad keeps the shoulder of key 23.
+    x,y=poly.pop()
+    if not pro:
+        poly.pop()
+        x=poly.pop()[0]
+    marks=([(0,.95),(.53,.85),(.96,.52),(1.18,0)] if pro else
+           [(0,1.60),(.20,1.13),(.60,.84),(.90,.46),(1.05,0)])
+    for (ax,ay),(bx,by),dip in zip(marks,marks[1:],(.165 if pro else .145,.18,.175,.16)):
+        dx,dy=bx-ax,by-ay
+        chord=math.hypot(dx,dy)
+        for j in range(7):
+            t=j/7
+            depth=dip*(1-(2*t-1)**2)**.72
+            poly.append((x-ax-t*dx+depth*dy/chord, y-ay-t*dy-depth*dx/chord))
+    poly.append((x-marks[-1][0],y))
 if recipe=="Smores" and not flat_pose:
     # A small notch where each break line meets the front lip.
     end,y=poly[-1]
@@ -201,8 +225,9 @@ if recipe=="PeanutCups":
         flat('Carton pinstripe',rect(start,fold-.125,span,.037),.077,.080,.001,stripe)
     cocoa=crease
 else:
-    flat('Scored tablet',poly,-thick,0,min(.108,thick*.165),groove)
-if pro:
+    slab=flat('Scored tablet',poly,-thick,0,min(.033 if bitten else .108,thick*.165),groove)
+    if bitten:slab.modifiers['Softened corners'].use_clamp_overlap=False
+if pro and not refill:
     # Embossed corner flourishes around the thumb rosette.
     for sy in [1,-1]:
         for sx in [1,-1]:
@@ -218,7 +243,8 @@ if classic or pro:
     # Score the entire thumb joint before wrapping, right up into the
     # unprinted stock. Its exposed length is determined by the paper tear.
     shoulder=.97 if crown else 0
-    flat('Thumb groove',rect(divider-.029,offY+.08-shoulder,.058,height-.16+shoulder+apron),.001,.018,.007,crease if recipe=='PeanutCups' else bitter)
+    if not refill:
+        flat('Thumb groove',rect(divider-.029,offY+.08-shoulder,.058,height-.16+shoulder+apron),.001,.018,.007,crease if recipe=='PeanutCups' else bitter)
     if classic:
         if recipe=="PeanutCups":
             # A score in the card separates the three wheel cups. Keep the
@@ -226,6 +252,7 @@ if classic or pro:
             flat('Wheel fold',rect(offX+5.135,offY+.085,.026,height-.138),.001,.016,.005,crease)
         else:
             flat('Wheel recess',rect(offX+5.145,offY+.085,1.216,height-.138),.001,.039,.018,sole)
+if pad and not refill:
     dirs=[t for t in keys if t['thumb'] and t['name'] in ['N','E','S','W']]
     cx=sum(k['x']+k['w']/2 for k in dirs)/4;cy=sum(k['y']+k['h']/2 for k in dirs)/4
     cup(cx,cy,1.255 if classic else 1.418)
@@ -256,7 +283,7 @@ if loose or pieces:
 for t in ([] if pieces else keys):
     if loose and t["name"] not in ("2","23","27"):continue
     x,y,w,h=t['x'],t['y'],t['w'],t['h'];label=t['name']
-    if style=="extension":
+    if style=="extension" or (bitten and not pro):
         # One shot contains a free end and, three pitches to its left, the
         # matching interior between two snapped bars. Keep neighboring caps
         # so their shadows fall naturally into both empty corners.
@@ -322,6 +349,18 @@ if crown:
         s.render.use_border=True
         s.render.border_min_y=.53
         s.render.border_max_y=1.
+if refill:
+    # A narrow window is enough for the bevel, the pitched wall and the
+    # return under the wrapper. Preserve the full projection in the PNG.
+    margin=1.4 if stock else 0
+    s.render.use_border=True
+    s.render.border_min_x=(refill_edge+margin-.35)/cam.ortho_scale
+    s.render.border_max_x=(refill_edge+margin+(1.14 if stock else .42))/cam.ortho_scale
+if bitten:
+    s.render.use_border=True
+    s.render.border_min_x=(5.0 if pro else 9.1)/W
+    s.render.border_max_x=7.5/W if pro else 1.
+    s.render.border_max_y=1-(4.55 if pro else 2.63)/H
 s.render.filepath=os.path.abspath('bakes/'+which+'.png')
 Path('bakes/'+which+'.json').write_text(json.dumps(dict(w=W,h=H,front=surfaceW,foot=surfaceH,keys=keys,top=offY,ox=offX,rows=rows,edges=bounds,style=style,device=device)))
 b.ops.render.render(write_still=True)

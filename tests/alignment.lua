@@ -121,10 +121,13 @@ local thumb=assert(a.thumbNeighbor)
 local left=a.barX-(a.root:GetWidth()/2+H.samplerCuff*a.units)*a.barScale
 local right=thumb.barX+(thumb.root:GetWidth()/2+.45*thumb.units)*thumb.barScale
 local center=(left+right)/2
-start(b); move(center+H.samplerCuff*b.units/2+5,907)
-close(b.barX-H.samplerCuff*b.units/2,center); guides(center)
+-- The moving finger bar has a left wrapper and a bare right wall.
+assert(b.layout.isRefill and b.wrappedLeft and not b.wrappedRight)
+local offset=(H.samplerCuff-H.refillOverhang)*b.units*b.barScale/2
+start(b); move(center+offset+5,907)
+close(b.barX-offset,center); guides(center)
 H.setArranging(false); guides()
-H.setArranging(true); start(b); move(center+H.samplerCuff*b.units/2-4,905); guides(center)
+H.setArranging(true); start(b); move(center+offset-4,905); guides(center)
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 assert(not b.drag); guides()
 print("Verified magnetic row and column guides, edge and center alignment, groups, grid, drag cancellation and combat.")

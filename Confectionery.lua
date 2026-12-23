@@ -68,7 +68,22 @@ end
 -- Sample just the center groove before the fluted joystick rim begins.
 -- The crown and the exposed tablet must use the same strip.
 local function samplerGutter(pro) return pro and .105 or .075 end
+-- Each keypad gets 64 columns of BreakBacking, with 24 for the bare
+-- side and 40 for the sleeve. See refill_ends in jackets.py.
+function H.refillEndColumn(d)
+    return d.hardware=="SamplerV2Pro" and 192 or 128
+end
+-- Only the wider keyboards and V2 Pro finger mold leave an empty
+-- corner. Both a neighboring thumb and a paper sleeve protect this end.
+H.biteStart=5.35
+function H.hasBite(v,p)
+    local d=v.layout
+    return v.showArtwork and not v.joinRight and not v.wrappedRight and not p.paperboard
+        and (d.extended or (d.isRefill and d.hardware=="SamplerV2Pro"))
+end
 local function project(v,p)
+    local whole=v.peeling and v.peeling.bite
+    local bite=H.hasBite(v,p) and not whole
     local d,u,root=v.layout,v.units,v.deck
     local model=projection(d)
     local name,tw,th,x0,y0=unpack(model)
@@ -110,7 +125,10 @@ local function project(v,p)
         if p.paperboard then
             edge,finish,margin=d.width,H.keyboardMold.width,.25
         end
-        if not right then
+        if bite or whole then
+            -- Both poses include the front wall through the foot.
+            b=edge-2.10
+        elseif not right then
             b=edge-1
             slice(b,y,edge+margin,floor,finish-1,finish+margin,nil,nil,true)
         end
@@ -187,13 +205,20 @@ local function project(v,p)
             local offset=shift+(right and 3 or 0)
             slice(x,y,edge,bottom,x-offset,edge-offset,nil,nil,true)
             if blank then
-                -- The unused quarter of BreakBacking holds two 128px
-                -- corners. See scripts/confectionery/outer_keys.py.
+                -- For the peel, both unbitten rows live above the ANSI mold.
+                -- The permanent free and joined corners share BreakBacking.
                 local t=part(v,"corner"..i,0)
-                local origin=right and .125 or 0
-                local function uv(at) return origin+(at-shift-9.76)*.125/2.6 end
-                t:SetTexture(media..p.artwork.."BreakBacking.blp")
-                t:SetTexCoord(uv(stop),uv(finish),.5+(y-2.055)*.25/2.8,.5+(bottom-2.055)*.25/2.8)
+                if (bite or whole) and i==#d.rows then bottom=floor end
+                local function uv(at) return math.min(127.5/1024,(at-shift-9.76)*.125/2.6) end
+                if whole then
+                    local x=(i-3)*.125
+                    t:SetTexture(media..p.artwork.."TabletAnsi.blp")
+                    t:SetTexCoord(x+uv(stop),x+uv(finish),.5/512,63.5/512)
+                else
+                    local origin=right and .75 or .5
+                    t:SetTexture(media..p.artwork.."BreakBacking.blp")
+                    t:SetTexCoord(uv(stop),uv(finish),origin+(y-2.055)*.25/2.8,origin+(bottom-2.055)*.25/2.8)
+                end
                 rect(t,root,stop,y,finish-stop,bottom-y,u)
             end
             if i==#d.rows and wall then frontWall(seam,across,across,lead,tail,wall) end
@@ -271,6 +296,44 @@ local function project(v,p)
         local pro=d.hardware=="SamplerV2Pro"
         local last=pro and d.height+.10 or d.height-.09
         local joint=d.width+skip
+        -- The full tablet has the thumb groove here. At a free finger
+        -- end replace it with the actual bevel, or with the extension
+        -- under the side paper supplied by samplerCuffs.
+        if d.isRefill and not v.joinRight then
+            r=d.width-H.samplerInset[2]
+            if not v.wrappedRight then
+                local left=H.refillEndColumn(d)
+                local function wall(id,top,bottom,y0,y1)
+                    local t=part(v,id,0)
+                    t:SetTexture(media..p.artwork.."BreakBacking.blp")
+                    t:SetTexCoord((left+.5)/1024,(left+23.5)/1024,y0/512,y1/512)
+                    rect(t,root,r,top,d.width+H.refillOverhang-r,bottom-top,u)
+                end
+                local top=v.wrapped and .50 or 0
+                if v.wrapped then wall("refillShoulder",-H.wrapperHeaderHeight,top,256.5,307.5) end
+                local stop=bite and 4.125 or floor
+                wall("refillWall",top,stop,308.5+203*top/floor,308.5+203*stop/floor)
+                if bite then
+                    -- Both bands include the projected side and front faces.
+                    -- The rest of the mold must stop at the cut, even in a snap.
+                    local h=(floor-stop)/2
+                    -- Keep the entire sloped key on its original texture.
+                    local gap=6-H.biteStart
+                    local width=d.width+H.refillOverhang-H.biteStart
+                    for j=0,1 do
+                        local t=part(v,"bite"..j,0)
+                        local trim=j==0 and gap or 0
+                        t:SetTexture(file)
+                        t:SetTexCoord((144*j+.5+143*trim/width)/1024,(144*j+143.5)/1024,.5/512,55.5/512)
+                        rect(t,root,H.biteStart+trim,stop+j*h,width-trim,h,u)
+                    end
+                    local y=v.wrapped and .58 or 0
+                    slice(H.biteStart,y,6,stop+h)
+                    slice(6,y,r,stop)
+                    r=H.biteStart
+                end
+            end
+        end
         if p.paperboard then last=H.paperboardBottom(d)-.20 end
         local function face(a,y,b,h)
             if y==0 and v.wrapped then y=.58 end
@@ -324,7 +387,9 @@ local function project(v,p)
             a=inset
             slice(x,last,a,floor)
         end
-        if not v.joinRight then
+        if bite then
+            b=r
+        elseif not v.joinRight then
             b=d.width-inset
             slice(b,last,r,floor,source-inset,source+r-d.width)
         end
@@ -402,6 +467,7 @@ function H.printEdges(v,p,frame)
         local outside=d.isThumb or d.atlasWidth and d.width+skip>=d.atlasWidth-.01
         local x=v.tornLeft and offset==0 and x0 or 0
         local r=d.width+(v.tornRight and outside and .45 or 0)
+        if d.isRefill and not v.joinRight then r=d.width-H.samplerInset[2] end
         local first=d.isThumb and "thumbFill" or "keypadFill"
         if offset==0 and v.joinLeft then
             local gutter=samplerGutter(pro)

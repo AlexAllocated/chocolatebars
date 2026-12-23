@@ -111,13 +111,15 @@ for _,id in ipairs({"actions","cues","effects"}) do
     press(E.sectionButtons[id]); checkPanelLayout(E.globalPages[id])
     assert(E.previewBox:IsVisible())
 end
-local tearSlider,breakSlider
+local tearSlider,breakSlider,crunchSlider
 for _,f in ipairs(env.all) do
     if f.kind=="Slider" and f:GetParent()==E.soundsToggle:GetParent() then
-        if f.helpTitle=="Tear and unbox volume" then tearSlider=f else breakSlider=f end
+        if f.helpTitle=="Tear and unbox volume" then tearSlider=f
+        elseif f.helpTitle=="Break and snap volume" then breakSlider=f
+        elseif f.helpTitle=="Crunch volume" then crunchSlider=f end
     end
 end
-assert(tearSlider.value==.5 and breakSlider.value==1)
+assert(tearSlider.value==.5 and breakSlider.value==1 and crunchSlider.value==.80)
 local before=#env.sounds
 tearSlider:SetValue(.5); breakSlider:SetValue(.7)
 assert(H.db.tearVolume==.25 and H.db.breakVolume==.7 and #env.sounds==before)
@@ -125,20 +127,46 @@ tearSlider.scripts.OnMouseUp(tearSlider,"LeftButton")
 assert(env.sounds[#env.sounds].path==H.ui.media.."WrapperTear-Paper01-V25.ogg")
 breakSlider.scripts.OnMouseUp(breakSlider,"LeftButton")
 assert(env.sounds[#env.sounds].path==H.ui.media.."BarBreak-Foley01-V70.ogg")
+crunchSlider:SetValue(.4)
+assert(#env.sounds==before+2 and H.db.crunchVolume==.4 and H.db.breakVolume==.7 and H.db.tearVolume==.25)
+crunchSlider.scripts.OnMouseUp(crunchSlider,"LeftButton")
+assert(env.sounds[#env.sounds].path==H.ui.media.."BarCrunch04-V40.ogg")
 press(E.soundsToggle)
+assert(not crunchSlider:IsEnabled() and env.sounds[#env.sounds].stopFade)
+crunchSlider.scripts.OnMouseUp(crunchSlider,"LeftButton")
+assert(not H.playBarSound("crunch"))
 assert(not H.db.soundEffects and not tearSlider:IsEnabled() and not breakSlider:IsEnabled())
 assert(env.sounds[before+1].stopFade and env.sounds[before+2].stopFade)
 H.playBarSound("snap"); breakSlider.scripts.OnMouseUp(breakSlider,"LeftButton")
-assert(#env.sounds==before+2)
+assert(#env.sounds==before+3)
 press(E.peelToggle); press(E.soundsToggle)
+assert(not crunchSlider:IsEnabled() and crunchSlider.value==.4)
 assert(not H.db.wrapperAnimations and not tearSlider:IsEnabled() and breakSlider:IsEnabled())
 assert(tearSlider.value==.5 and breakSlider.value==.7)
 H.playBarSound("snap"); assert(env.sounds[#env.sounds].path==H.ui.media.."BarJoin-Foley02-V70.ogg")
 breakSlider:SetValue(0)
 assert(env.sounds[#env.sounds].stopFade)
 breakSlider.scripts.OnMouseUp(breakSlider,"LeftButton")
-assert(not H.playBarSound("snap") and #env.sounds==before+3)
+assert(not H.playBarSound("snap") and #env.sounds==before+4)
 press(E.peelToggle)
+assert(crunchSlider:IsEnabled() and crunchSlider.value==.4)
+for i=1,20 do
+    crunchSlider:SetValue(i/20)
+    assert(H.playBarSound("crunch") and H.db.breakVolume==0 and H.db.tearVolume==.25)
+    local suffix=(i<20 and ("-V%02d"):format(i*5) or "")..".ogg"
+    assert(env.sounds[#env.sounds].path==H.ui.media.."BarCrunch04"..suffix)
+    assert(io.open("Media/BarCrunch04"..suffix,"rb")):close()
+    assert(H.playBarSound("crunch","Smores"))
+    assert(env.sounds[#env.sounds].path==H.ui.media.."BarCrunchSmores"..suffix)
+    assert(io.open("Media/BarCrunchSmores"..suffix,"rb")):close()
+end
+local initial=H.db.theme
+H.selectTheme("smores")
+crunchSlider.scripts.OnMouseUp(crunchSlider,"LeftButton")
+assert(env.sounds[#env.sounds].path==H.ui.media.."BarCrunchSmores.ogg")
+H.selectTheme(initial)
+crunchSlider:SetValue(0)
+assert(env.sounds[#env.sounds].stopFade and not H.playBarSound("crunch"))
 assert(tearSlider:IsEnabled() and tearSlider.value==.5)
 -- Every fader detent has its own audible recording. Halfway selects the
 -- existing quarter-gain file and the endpoints still mute or play the master.

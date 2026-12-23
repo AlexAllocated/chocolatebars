@@ -19,6 +19,19 @@ def inspect(name):
         assert image.mode == "RGBA", name
         alpha = image.getchannel("A")
         assert alpha.getbbox(), name
+        if name.startswith("Bite"):
+            assert image.size==(64,64) and alpha.getpixel((7,20))==255 and alpha.getpixel((54,45))==0,name
+        elif name.endswith("BreakBacking"):
+            # A tooth removes the outside corner only. The interior join
+            # and the paperboard sleeve must both remain solid.
+            assert alpha.getpixel((94,365))==(255 if name.startswith("PeanutCups") else 0),name
+            assert alpha.getpixel((96,445))==255,name
+        elif name.endswith("TabletAnsi") and not name.startswith("PeanutCups"):
+            assert alpha.getpixel((60,44))==alpha.getpixel((213,42))==255,name
+            assert not alpha.crop((0,64,256,67)).getbbox(),name
+        elif name.endswith("TabletTartarusV2Pro") and not name.startswith("PeanutCups"):
+            assert alpha.getpixel((98,10))==alpha.getpixel((155,30))==255,name
+            assert alpha.getpixel((232,20))==0 and not alpha.crop((0,56,288,59)).getbbox(),name
         if name.endswith("BoxRail"):
             assert alpha.getextrema()==(255,255) and image.size==(512,64)
         else:
@@ -223,6 +236,7 @@ for flavor in recipes:
     inspect(flavor + "BoxRail")
     inspect(flavor + "Jacket")
     inspect(flavor + "TabletCrown")
+    inspect(flavor + "BreakBacking")
     inspect(flavor + "SamplerThumbHeader")
     inspect(flavor + "Cuff")
     inspect(flavor + "GiltPrint")
@@ -231,6 +245,6 @@ for flavor in recipes:
         inspect(flavor + "Mouse" + plate)
     for model in ("Ansi", "Left", "Tartarus", "TartarusV2Pro"):
         inspect(flavor + "Tablet" + model)
-for name in ["MouseTray", "TabletWall", "GiltBand"]:
+for name in ["MouseTray", "TabletWall", "GiltBand", "BiteKeys", "BiteKeysThin", "BitePro", "BiteProThin"]:
     inspect(name)
 print(f"Decoded {len(checked)} mouse, box, key and chocolate edge textures across {len(recipes)} flavors.")

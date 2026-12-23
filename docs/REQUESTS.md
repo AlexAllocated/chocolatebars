@@ -1,6 +1,26 @@
 # ChocolateBars request checklist
 
-Updated December 21, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 23, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Chocolate bites and crunch volume · December 23, 2026
+
+- [x] Take a bite out of the exposed lower right corner of standalone and rightmost Tartarus V2 Pro finger bars, full keyboards with Extra keys and right-hand keyboards with Extra keys. Leave room for the last key, keep the glow out of the cut and stop the foil spiral short of the bite.
+- [x] Keep the corner whole during the peel and breakaway, then take the bite with one synchronized crunch. Preserve joined corners, attached thumbs, wrapped right ends and the Peanut Butter Cups paperboard.
+- [x] Replace the cartoon chomp with audition 4, Crispy Crunch. Give the chocolate bite a stronger bass boost and keep all 20 S’mores files unchanged. Use the preview flavor for the slider and play one cue for simultaneous bites.
+- [x] Give the crunch its own volume slider and preview in Global → Animation and sound. Start at 80%, support zero and the master mute, and translate the controls in all ten catalogs.
+- [x] Verify the timing, snapped and standalone poses, interruption, independent mute and shared playback offline. Render the three outside corners and a V2 Pro replay with synchronized audio.
+- [x] Run all 65 Lua suites, syntax checks, both client template tests and artwork checks. Verify the private ZIP across 25 flavors, including all 20 volume levels for both crunch sounds. The bite changes add 492,359 bytes to the download and 333,420 bytes unpacked over the Tartarus edge build.
+- [ ] Confirm the bite, foil clearance, crunch timing, S’mores sound and volume controls in WoW.
+- [ ] Publish in an addon release.
+
+## Tartarus edges and Arrange feedback · December 23, 2026
+
+- [x] Continue the Tartarus finger section into the right wrapper when the thumb is hidden or detached. Give the exposed end a beveled wall in Left wrapped and Unwrapped, and keep internal joins clear. Include the wall in alignment and centering.
+- [x] Keep HUD keys raised during mouse clicks and drags in both Arrange modes. Preserve physical input feedback, key mapping and normal clicks after locking.
+- [x] Check 500 finger bar combinations across 25 flavors, three Tartarus models, wheel options and four wrap styles offline. Compare the rendered ends with the previous build. Run all 64 Lua suites, both clients’ template checks, syntax and artwork checks.
+- [x] Verify the private ZIP against the build with optional keyboard keys. Reuse existing artwork space for both molds. The download grew by 189,069 bytes and the unpacked files by 2,448 bytes. The file count stayed at 2,064 and unpacked artwork size stayed the same.
+- [ ] Verify the new edges and Arrange feedback in WoW.
+- [ ] Publish the changes in an addon release.
 
 ## Optional keyboard keys · [Issue #1](https://github.com/AlexAllocated/chocolatebars/issues/1)
 

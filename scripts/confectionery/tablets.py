@@ -1,5 +1,6 @@
 """Bake the same 3D poses used in the study, at production resolution for each recipe."""
 from cast import here,root,blp,recipes,out
+from bites import pack_keypad
 import json, os, subprocess, sys, shutil
 from PIL import Image, ImageDraw, ImageFilter
 from pathlib import Path
@@ -149,6 +150,9 @@ for flavor in sys.argv[1:] or recipes:
             subprocess.run([baker,'-b','-t','12','--factory-startup','--python-exit-code','1','-P',str(here/'morsels.py'),'--','ansi-bare','milk','512','18'],cwd=stage,check=True,env={**os.environ,'TABLET_RECIPE':flavor},stdout=log,stderr=log)
     molds=('ansi','left','tartarus','tartarusV2Pro')
     poses=['ansi-wrapped','tartarus-wrapped','tartarusV2Pro-wrapped','tartarus-stock','tartarusV2Pro-stock']
+    poses.extend(device+'-refill'+pose for device in ('tartarus','tartarusV2Pro')
+                 for pose in ('bare','wrapped','stock'))
+    if flavor!="PeanutCups":poses.append("tartarusV2Pro-refillbite")
     poses.extend(("tartarusV2Pro-cardinals","tartarusV2Pro-diagonals"))
     match_backing=flavor in ("Smores","CookiesCream","MintChocolate","PeanutCups")
     if match_backing:
@@ -168,6 +172,7 @@ for flavor in sys.argv[1:] or recipes:
         src=Image.open(image).convert('RGBA')
         dims=(512 if shape=='left' else 1024,512)
         blp(out/(flavor+'Tablet'+shape[0].upper()+shape[1:]+'.blp'),tablet_texture(src,dims))
+    if flavor!="PeanutCups":pack_keypad(flavor,directory)
     stick_atlas(flavor,directory)
     if match_backing:fracture_plates(flavor,directory)
     print(flavor,flush=True)

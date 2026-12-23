@@ -41,6 +41,8 @@ python3 scripts/compact_art.py
 python3 scripts/peel_paper.py
 python3 scripts/confectionery/stationery.py
 python3 scripts/unbox_sound.py
+python3 scripts/bar_sounds.py
+lua5.1 tests/bites.lua
 lua5.1 tests/projected_wrapper.lua
 lua5.1 tests/tablets.lua
 lua5.1 tests/studio.lua
@@ -82,6 +84,14 @@ The HUD uses one `<flavor>Pieces.blp` sheet per flavor, with raised casts in the
 
 Run `lua5.1 tests/artwork_parity.lua` to exercise all layouts and `python3 tests/artwork_pieces.py` to check the shapes in Media. Pass a private addon ZIP to the latter command to check the packaged assets.
 
-### Wider keyboards
+### Wider keyboards and Tartarus ends
 
-Run `python3 scripts/confectionery/outer_keys.py` after rebuilding any BreakBacking sheets. Pass a recipe name to rebuild a single flavor. Both keyboards reuse the ANSI tablet, the existing wrappers and the shared key poses. The lower-left quadrant of each 1024 × 512 BreakBacking holds the free and joined corners in two 128 × 128 cells followed by the seven-column glow mask in a 256 × 256 cell. The encoder replaces only those BC3 blocks. Keep the deck coordinates in `Confectionery.lua` and the mask in `HUD.lua` aligned with the generator.
+Run `python3 scripts/confectionery/outer_keys.py` after rebuilding BreakBacking or TabletAnsi sheets. Pass a recipe name to rebuild a single flavor. Both keyboards reuse the ANSI tablet, the existing wrappers and the shared key poses. The lower-left quadrant of each 1024 × 512 BreakBacking holds the free and joined corners in two stacked 128 × 128 cells. The seven-column glow mask uses the rightmost 256 × 256 cell. The encoder replaces only those BC3 blocks. Keep the deck coordinates in `Confectionery.lua` and the mask in `HUD.lua` aligned with the generator.
+
+For each keypad, `tablets.py` also renders the finger section without the thumb keys or their groove. The `refillbare`, `refillwrapped` and `refillstock` poses share the full tablet camera. Run `jackets.py` after rebuilding the backings to pack the two 64 × 256 strips between the keyboard corners and glow mask. Each uses 24 columns for the exposed wall and shoulder, and 40 for the folded sleeve. Keep these cuts aligned with `refillEndColumn` in `Confectionery.lua` and `samplerCuffs` in `HUD.lua`.
+
+### Finishing bite
+
+The exposed V2 Pro finger mold uses the `tartarusV2Pro-refillbite` pose. The two bands occupy 288 × 56 pixels in the unused top margin of TabletTartarusV2Pro. The extended keyboards share the `ansi-bite` corner in BreakBacking. The intact end from `ansi-extension` spans two 128 × 64 cells above the regular TabletAnsi image. The peel holds this pose until the loose edges clear. The two bite silhouettes each have a thin version for S’mores. Only Chocolate and Smores generate these shared light masks. Leave PeanutCups intact.
+
+Run `python3 scripts/bar_sounds.py` to rebuild the twenty gain steps for each of the break, snap and crunch cues. The mono master in `scripts/audio/chocolate-crunch.wav` is the level-matched audition of [Crunch by qubodup](https://freesound.org/people/qubodup/sounds/816237/) (CC0). Both edits use the same timing and 32 kHz Vorbis encoding. S’mores preserves the original tone. The other flavors use a low shelf at 450 Hz to add body while retaining the crack. Simultaneous bites share one sound, with the cracker taking priority if a S’mores corner is bitten.

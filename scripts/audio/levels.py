@@ -5,7 +5,7 @@ import subprocess
 MEDIA = Path(__file__).resolve().parents[2] / "Media"
 
 
-def encode_levels(master, name, filters=(), percents=range(5, 101, 5)):
+def encode_levels(master, name, filters=(), percents=range(5, 101, 5), *, quality=7):
     for percent in percents:
         chain = list(filters)
         suffix = ""
@@ -16,5 +16,5 @@ def encode_levels(master, name, filters=(), percents=range(5, 101, 5)):
         subprocess.run([
             "ffmpeg", "-nostdin", "-v", "error", "-y", "-i", str(master),
             *effect, "-map_metadata", "-1", "-fflags", "+bitexact",
-            "-c:a", "libvorbis", "-q:a", "7", str(MEDIA / f"{name}{suffix}.ogg"),
+            "-c:a", "libvorbis", "-q:a", str(quality), str(MEDIA / f"{name}{suffix}.ogg"),
         ], check=True)

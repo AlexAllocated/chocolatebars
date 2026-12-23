@@ -149,6 +149,61 @@ for _,id in ipairs(H.layoutOrder) do
         end
     end
 end
+-- Expose the finger section without a thumb. Only the outside end
+-- has a wall or a folded return, including with the wheel cut out.
+for _,id in ipairs({"tartarus","tartarusPro","tartarusV2Pro"}) do
+    H.changeDevice(id,"replace")
+    local g=H.db.views[id]
+    for _,wheel in ipairs(id=="tartarusV2Pro" and {true} or {true,false}) do
+        g.wheel=wheel
+        assert(H.setThumbMode(wheel and "hidden" or "detached"))
+        for _,style in ipairs({"right","both","left","unwrapped"}) do
+            H.db.barArtwork=style=="unwrapped" and style or "wrapped"
+            H.db.wrapSide=style=="unwrapped" and "both" or style
+            assert(H.apply())
+            for _,p in ipairs(H.ui.themeOrder) do
+                H.selectTheme(p.id)
+                local inner,v=view(g.widgets[3]),view(g.widgets[4])
+                assert(inner.joinRight and not inner.endRight:IsShown())
+                assert(not inner.sculpture.refillWall:IsShown())
+                local paper=style=="right" or style=="both"
+                local edge=paper and v.endRight or v.sculpture.refillWall
+                local file=H.ui.media..p.artwork.."BreakBacking.blp"
+                assert(edge:IsShown() and edge.tex==file)
+                assert(v.endRight:IsShown()==paper and v.sculpture.refillWall:IsShown()~=paper)
+                local x=(id=="tartarusV2Pro" and 192 or 128)+(paper and 24 or 0)
+                assert(edge.texCoord[1]==(x+.5)/1024)
+                local _,finish=bottom(v,p.artwork)
+                local bitten=id=="tartarusV2Pro" and not paper and not p.paperboard
+                local top,foot=v.sculpture.bite0,v.sculpture.bite1
+                assert((top and top:IsShown() or false)==bitten)
+                if bitten then
+                    assert(foot:IsShown() and top.tex==H.ui.media..p.artwork.."TabletTartarusV2Pro.blp")
+                    assert(math.abs(top.point[4]-6*v.units)<.001 and math.abs(foot.point[4]-finish)<.001)
+                    assert(math.abs(top.point[5]-top:GetHeight()-foot.point[5])<.001)
+                    assert(math.abs(edge.point[5]-edge:GetHeight()-top.point[5])<.001)
+                    assert(math.abs(top.point[4]+top:GetWidth()-edge.point[4]-edge:GetWidth())<.001)
+                    if style=="left" then
+                        assert(v.rightShell.point[4]+v.rightShell:GetWidth()<=finish+.001)
+                    end
+                    finish=edge.point[4]
+                end
+                assert(math.abs(edge.point[4]-finish)<.001,id.." refill gap")
+                local reach=paper and H.samplerCuff or H.refillOverhang
+                assert(math.abs((finish+edge:GetWidth())/v.units-v.layout.width-reach)<.001)
+                if style=="left" then
+                    local shoulder=v.sculpture.refillShoulder
+                    assert(shoulder:IsShown() and math.abs(shoulder.point[4]-finish)<.001,id.." "..p.id.." right shoulder")
+                    assert(math.abs(shoulder.point[5]-shoulder:GetHeight()-edge.point[5])<.001)
+                end
+            end
+        end
+        assert(H.setThumbMode("attached"))
+        local v=view(g.widgets[4])
+        assert(v.joinRight and not v.sculpture.refillWall:IsShown())
+        assert(not v.sculpture.bite0 or not v.sculpture.bite0:IsShown())
+    end
+end
 -- Temporary paperboard also needs to mesh at the joint when it peels
 -- away from the keycaps. The outer edge stays straight on all four rows.
 for _,id in ipairs({"ansi","left","right"}) do

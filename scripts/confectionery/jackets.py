@@ -2,7 +2,7 @@
 The cell positions use the HUD deck as origin, including the measured front wall.
 No key legends or translated lettering are part of the disposable paper.
 """
-from cast import root, out, blp, foils
+from cast import root, out, blp, compress, foils
 from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 import sys
@@ -229,16 +229,25 @@ def end(mold,shoulder,stock,flavor,model=None):
         field=stock.resize((W,H),LP,box=(stock.width-span if right else 0,0,stock.width if right else span,stock.height))
     return torn(sleeve,field,lip,right,flavor).resize((256,256),LP)
 
-def extension(flavor,pro,right,jacket):
-    # Cast each side extension in place, with all finger and thumb controls
-    # present. The shifted camera exposes the chocolate hidden by the sleeve.
-    device='tartarusV2Pro' if pro else 'tartarus'
-    width,height,y0,depth,edge=(11.805,6.605,.79,5.67,11.19) if pro else (9.825,5.815,.83,4.85,9.16)
-    with Image.open(root/'.local/tablets'/flavor/'bakes'/(device+'-stock.png')) as raw:
+def keypad_projection(pro):
+    # Camera span, deck origin, projected foot, thumb end and finger end.
+    if pro:return 'tartarusV2Pro',11.805,6.605,.79,5.67,11.19,7.04
+    return 'tartarus',9.825,5.815,.83,4.85,9.16,6.48
+
+
+def extension(flavor,pro,right,jacket,refill=False):
+    # The shifted camera exposes the chocolate underneath the sleeve.
+    device,width,height,y0,depth,edge,fingers=keypad_projection(pro)
+    pose='-refillstock' if refill else '-stock'
+    with Image.open(root/'.local/tablets'/flavor/'bakes'/(device+pose+'.png')) as raw:
         dx=raw.width/(width+2.8)
         dy=raw.height/(height+.6)
         def sample_side(a,b,top,bottom,size):
             return raw.convert('RGBA').resize(size,LP,box=((1.43+a)*dx,(y0+.30+top)*dy,(1.43+b)*dx,(y0+.30+bottom)*dy))
+        if refill:
+            # Include the half-texel guards sampled by samplerCuffs.
+            pad=(depth+.35)/510
+            return sample_side(fingers-insets[1],fingers+cuff,-.35-pad,depth+pad,(256,1024))
         if right:
             return sample_side(edge-insets[1],edge+cuff,-.35,depth,(256,1024))
         # At an inside seam the full keyboard die has a bevel at x=0.
@@ -247,14 +256,16 @@ def extension(flavor,pro,right,jacket):
         jacket.paste(join,(512+64*pro,384))
         return sample_side(-cuff,LEFT_INSET,-.35,depth,(256,1024))
 
-def keypad(stock,flavor,right,flat,pro):
+def keypad(stock,flavor,right,flat,pro,refill=False):
     # The entire Tartarus uses continuous unscored stock beneath the folds.
     w,h=flat.size
     width=cuff+(insets[1] if right else LEFT_INSET)
     base=flat.copy()
     # The camera catches one antialiased pixel of the lower edge. The
     # underside of the cuff extends through it, beneath the foil roll.
-    base.paste(base.crop((0,h-14,w,h-13)).resize((w,12)),(0,h-12))
+    # Keep the last layer of mint and the paperboard stripe on the refill.
+    bleed=5 if refill else 12
+    base.paste(base.crop((0,h-bleed-2,w,h-bleed-1)).resize((w,bleed)),(0,h-bleed))
     base.putalpha(255)
     lip,extra=keypad_lip(width,pro,right,w,h)
     if flavor=='PeppermintBark':
@@ -269,7 +280,42 @@ def keypad(stock,flavor,right,flat,pro):
     shoulder.paste(field,(0,extra))
     field=shoulder
     field.putalpha(255)
-    return torn(base,field,lip,right,flavor).resize((128,256),LP)
+    return torn(base,field,lip,right,flavor).resize((40 if refill else 128,256),LP)
+
+def refill_ends(flavor,stock):
+    """Free walls and right-hand sleeves share the spare 128 x 256 strip
+    between the extended keyboard corners and the seven-column glow mask.
+    Preserve all other BC3 blocks, including the three fracture plates.
+    """
+    folder=root/'.local/tablets'/flavor/'bakes'
+    ends=Image.new("RGBA",(128,256))
+    for pro in (False,True):
+        device,width,height,y0,depth,_,edge=keypad_projection(pro)
+        x=64*pro
+        # Keep the top bevel when bare. A left wrapper instead reveals
+        # the taller shoulder. Both join the same wall below the top row.
+        for pose,top,bottom,row,rows in [('wrapped',-.90,.50,0,52),('bare',0,depth+.025,52,204)]:
+            with Image.open(folder/(device+'-refill'+pose+'.png')) as raw:
+                center=edge+.03
+                dx,dy=raw.width/width,raw.height/height
+                y=y0+(.30 if pose=='wrapped' else 0)
+                # Put the endpoints at texel centers. The front wall's
+                # horizontal layers must meet the full-resolution tablet.
+                pad=(bottom-top)/(2*(rows-1))
+                box=((center-insets[1])*dx,(y+top-pad)*dy,(center+.25)*dx,(y+bottom+pad)*dy)
+                face=raw.convert('RGBA').resize((24,rows),LP,box=box)
+                ends.paste(face,(x,row))
+        sheet=extension(flavor,pro,True,None,refill=True)
+        ends.paste(keypad(stock,flavor,True,sheet,pro,refill=True),(x+24,0))
+    dest=out/(flavor+'BreakBacking.blp')
+    data=bytearray(dest.read_bytes())
+    assert len(data)==1172+1024*512
+    blocks=compress(ends)
+    for row in range(64):
+        start=1172+(64+row)*4096+128*4
+        data[start:start+512]=blocks[row*512:(row+1)*512]
+    dest.write_bytes(data)
+
 
 write_masks(out)
 for f in sys.argv[1:] or flavors:
@@ -277,6 +323,7 @@ for f in sys.argv[1:] or flavors:
     shade=Image.open(out/(f+'TypingKeysLeft.tga')).convert('RGB')
     col=shade.getpixel((round(.19*shade.width/layouts['left'][0]),round(1.75*shade.height/height)))
     stock=silk(f,col)
+    refill_ends(f,stock)
     shoulder_atlas(f)
     crown(f,stock)
     shoulder=Image.open(root/'.local/tablets'/f/'bakes/ansi-wrapped.png').convert('RGBA')

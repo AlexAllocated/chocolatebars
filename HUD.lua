@@ -1140,10 +1140,15 @@ end
 
 function H.foilSpan(art,continuousOnly)
     local layout=art.layout
+    local palette=ui.paletteFor(art.deck)
+    local bitten=not continuousOnly and H.hasBite(art,palette)
+    -- Leave three quarters of a pitch free for the bite at the foot.
+    -- The shallow cracker projects .115 pitches less to the right.
+    local inset=palette.artwork=="Smores" and .115 or 0
     if layout.family=="tartarus" then
         local left=art.wrappedLeft and "W" or art.tornLeft and "O" or "J"
         local right=art.wrappedRight and "W" or art.tornRight and "O" or "J"
-        return H.samplerLip(left,false,1),layout.width-H.samplerLip(right,true,1)
+        return H.samplerLip(left,false,1),bitten and 5.30-inset or layout.width-H.samplerLip(right,true,1)
     end
     local seam=layout.seam+layout.bottomStagger
     local joinedLeft=art.joinLeft and (not continuousOnly or not art.tornLeft)
@@ -1152,7 +1157,9 @@ function H.foilSpan(art,continuousOnly)
     local finish=seam+layout.dockPitch+(joinedRight and 0 or art.wrappedRight and .23 or .1375)
     -- The peel atlas lands at the staggered bottom row. Ease the loose
     -- roll to the full width of a paperboard tray on exposed ends only.
-    if not continuousOnly and ui.paletteFor(art.deck).paperboard then
+    if bitten then
+        finish=layout.dockPitch-.07-inset
+    elseif not continuousOnly and palette.paperboard then
         local a,b=H.paperboardEdges(layout)
         if not art.joinLeft and not art.wrappedLeft then start=a end
         if not art.joinRight and not art.wrappedRight then finish=b end
@@ -1242,9 +1249,18 @@ local function samplerCuffs(art,left,right,palette)
     -- Both keypad sections use a solid extension of the same casting.
     local y=pro and .5 or 0
     local stock=media..palette.artwork.."SamplerThumbEnd.blp"
-    left:SetTexture(stock);right:SetTexture(stock)
+    left:SetTexture(stock)
     left:SetTexCoord(.002,.498,y+.001,y+.499)
-    right:SetTexCoord(.502,.998,y+.001,y+.499)
+    if art.wrappedRight and art.layout.isRefill then
+        -- A finger-only sleeve continues the finger mold, including
+        -- the shadows of the last key and the edge of the front wall.
+        local x=H.refillEndColumn(art.layout)+24
+        right:SetTexture(media..palette.artwork.."BreakBacking.blp")
+        right:SetTexCoord((x+.5)/1024,(x+39.5)/1024,256.5/512,511.5/512)
+    else
+        right:SetTexture(stock)
+        right:SetTexCoord(.502,.998,y+.001,y+.499)
+    end
     left:SetShown(art.showArtwork and art.wrappedLeft)
     right:SetShown(art.showArtwork and art.wrappedRight)
     -- Center the mark between the double crimp and the cut, keeping the
@@ -1359,6 +1375,7 @@ local function grooveMask(frame,owner,index,file,x,top,width,height,units,layout
 end
 
 local function grooveMasks(v,frame)
+    frame.cut=nil
     local d=v.layout
     if not H.hasChocolateArtwork(v.artworkMode) then return 0 end
     frame.keyboard=d.rows
@@ -1374,7 +1391,17 @@ local function grooveMasks(v,frame)
     local count=0
     repeat
         if member.showArtwork then
-            local die=ui.paletteFor(member.deck).artwork
+            local palette=ui.paletteFor(member.deck)
+            local die=palette.artwork
+            -- Anchor the silhouette to the last casting, even mid-slide.
+            if not member.rightBar and H.hasBite(member,palette) then
+                local thin=die=="Smores" and "Thin" or ""
+                local path=media.."Bite"..(d.extended and "Keys" or "Pro")..thin..".blp"
+                local x=offset+(d.extended and d.dockPitch or 5.25)
+                frame.cut=grooveMask(frame,frame,"bite",path,x,d.extended and 2.25 or 4.1,
+                    2.5,d.extended and 3 or 2,v.units,d)
+                frame.cut.top=d.extended and 2.25 or 4.1
+            end
             local file=media.."Groove"..shape..(d.mouse or sharedMolds[die] or die)..".blp"
             local sections=d.moldPitch and d.moldPitch/5 or 1
             for j=1,sections do
@@ -1395,6 +1422,15 @@ local function grooveMasks(v,frame)
         member,offset=member.rightBar,offset+pitch
     until not member
     return count
+end
+
+local function clipBite(t,frame,x,y,w,h)
+    local mask=frame.cut
+    if mask and (x+w<=mask.dx or y+h<=mask.top) then mask=nil end
+    if mask==t.biteMask then return end
+    if t.biteMask then t:RemoveMaskTexture(t.biteMask) end
+    if mask then t:AddMaskTexture(mask) end
+    t.biteMask=mask
 end
 
 local function seatLight(t,frame,count,x,y,w,h,crown)
@@ -1420,10 +1456,14 @@ local function seatLight(t,frame,count,x,y,w,h,crown)
             if not a then a=mask elseif not b then b=mask else c=mask end
         end
     end
-    if a==t.maskA and b==t.maskB and c==t.maskC then return end
+    if a==t.maskA and b==t.maskB and c==t.maskC then
+        clipBite(t,frame,x,y,w,h)
+        return
+    end
     if t.maskA then t:RemoveMaskTexture(t.maskA) end
     if t.maskB then t:RemoveMaskTexture(t.maskB) end
     if t.maskC then t:RemoveMaskTexture(t.maskC) end
+    clipBite(t,frame,x,y,w,h)
     if a then t:AddMaskTexture(a) end
     if b then t:AddMaskTexture(b) end
     if c then t:AddMaskTexture(c) end
@@ -1441,7 +1481,17 @@ local function placeContour(v,frame,lit,squareBottom)
     local masks=grooveMasks(v,frame)
     -- Fill only the gaps between the contour tiles. No overlap means
     -- the floor has constant brightness right through the row changes.
+    -- A full-width slide may already span three shadow masks, WoW's
+    -- per-texture limit. Split long runs before adding a corner mask.
+    local function splitRun(x,y,w,h)
+        return frame.cut and w>7.5 and x+w>frame.cut.dx and y+h>frame.cut.top
+    end
     local function floor(x,y,w,h)
+        if splitRun(x,y,w,h) then
+            floor(x,y,w/2,h)
+            floor(x+w/2,y,w/2,h)
+            return
+        end
         fills=fills+1
         local t=focusTexture(frame,frame.fill,fills,"BarGlow","ARTWORK","foilColor")
         region(t,frame,x,y,w,h,v.units)
@@ -1452,6 +1502,11 @@ local function placeContour(v,frame,lit,squareBottom)
     -- within the padded cells. Rotate a left-hand turn to get the right.
     local clipLeft,clipRight
     local function tile(col,x,y,w,h,flipX,flipY,straight,shoulder,crown)
+        if straight=="across" and splitRun(x,y,w,h) then
+            tile(col,x,y,w/2,h,flipX,flipY,straight)
+            tile(col,x+w/2,y,w/2,h,flipX,flipY,straight)
+            return
+        end
         local u1=col*128+((straight=="across" or straight=="inside") and 125.5 or 1.5)
         local u2=col*128+126.5
         local v1=(straight=="down" or straight=="inside") and 125.5 or 1.5
@@ -1583,6 +1638,7 @@ local function placeGlowReflections(v,palette)
         local t=focusTexture(frame,frame.reflections,count,"BarGlowRelief","ARTWORK","foilColor")
         region(t,frame,x,y,w,h,v.units)
         t:SetTexCoord(u1/128,u2/128,v1/128,v2/128)
+        clipBite(t,frame,x,y,w,h)
         t:SetAlpha(alpha)
     end
     if palette then
@@ -1807,6 +1863,10 @@ function H.paintBarEnds(art,palette)
         local complete=H.layouts[art.layoutID]
         local x,w=art.layout.atlasOffset,art.layout.width
         local left,right=samplerCuffs(art,art.cutLeft,art.endRight,palette)
+        -- On a right wrap the old flat underlay otherwise sticks out
+        -- beyond the bevel on the exposed left edge.
+        if art.layout.isRefill and not art.joinLeft then left=H.samplerLeftJoin end
+        if H.hasBite(art,palette) then right=w-H.biteStart end
         local paper=art.layout.hardware=="SamplerV2Pro" and "SamplerV2ProPaper" or "SamplerPaper"
         paperEdge(art.leftPaper,art.cutLeft,media..paper.."Left.blp")
         paperEdge(art.rightPaper,art.endRight,media..paper.."Right.blp")
