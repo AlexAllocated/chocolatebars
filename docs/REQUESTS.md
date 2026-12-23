@@ -2,6 +2,12 @@
 
 Updated December 23, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## With Flavor! · December 23, 2026
+
+- [x] Published the [approved English cut](https://youtu.be/5_3OE5lP65U) and [ten regional editions](gallery/1.9.3/README.md) on ChevCast. The opening Milk Chocolate keyboard keeps its left wrapper. The deeper crunch lands at 8.92 seconds, with 47 frames to enjoy the bite before the next shot. Kept the score intact and aligned each voice track and its captions to the picture.
+- [x] Shipped [QuestTogether 10.10.6](https://github.com/AlexAllocated/QuestTogether/releases/tag/v10.10.6) with all eleven editions. Verified offline that an account that saw the earlier commercial skips it, an eligible new viewer sees it once, and `/qt promo` still replays it.
+- [x] Checked playback and caption languages while signed out. Updated the English player and ten regional links in the CurseForge description. Retired the 22 superseded uploads and kept the [original English video linked from Reddit](https://youtu.be/QI4HqhkvyOg) public.
+
 ## ChocolateBars 1.11.1 · December 23, 2026
 
 - [x] Published [ChocolateBars 1.11.1](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.11.1) for Retail and Forever. The GitHub asset digest and the full public [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10547601) match the independently tested ZIP. Verified all 11 localized announcements on Discord.
@@ -246,7 +252,7 @@ The steady glow update above supersedes the original pulse controls and intensit
 - [x] Check all 57 Lua suites, both exported secure templates, and 26,950 configurations across 11 locales with no missing media. Refresh the [keyboard comparison](gallery/keyboard-layouts.jpg).
 - [x] Published [ChocolateBars 1.9.3](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.9.3) for Retail and Forever. The [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10401383) matched the tested archive at 142,170,421 bytes with 2,138 files. Verified the release announcements in all 11 languages.
 - [x] Seen in WoW Forever with the Pharah profile. Captured the full keyboard, two separate halves, two full bars snapped together and three devices together in Thunder Bluff. Refreshed the [gallery](gallery/1.9.3/), the 25 flavor illustrations and full keyboard tour, and the CurseForge listing.
-- [x] Published the [English commercial](https://youtu.be/mE8-JkOOmGM) and [ten regional versions](../CURSEFORGE_DESCRIPTION.md) with the updated 40-key layout. Kept the existing voices, snap timing and subtitles. [QuestTogether 10.10.4](https://github.com/AlexAllocated/QuestTogether/releases/tag/v10.10.4) includes the updated pictures, preserves promo history and supports replay with **/qt promo**. Both [Forever](https://www.curseforge.com/wow/addons/questtogether/files/10401569) and [Retail and Classic](https://www.curseforge.com/wow/addons/questtogether/files/10401573) downloads matched the tested archives.
+- [x] Published the English commercial and [ten regional versions](../CURSEFORGE_DESCRIPTION.md) with the updated 40-key layout. Kept the existing voices, snap timing and subtitles. [QuestTogether 10.10.4](https://github.com/AlexAllocated/QuestTogether/releases/tag/v10.10.4) includes the updated pictures, preserves promo history and supports replay with **/qt promo**. Both [Forever](https://www.curseforge.com/wow/addons/questtogether/files/10401569) and [Retail and Classic](https://www.curseforge.com/wow/addons/questtogether/files/10401573) downloads matched the tested archives.
 - [ ] Check physical activation of the four punctuation keys and the Key mappings preview in a live client.
 
 ## Compact artwork and release 1.9.2 · December 17, 2026
@@ -274,7 +280,7 @@ The steady glow update above supersedes the original pulse controls and intensit
 
 ## Regional commercials · December 17, 2026
 
-- [x] Published the [reviewed German cut](https://youtu.be/5jRxme457jU) and the other nine revised dubs with localized thumbnails and timed captions. Verified all ten public videos while signed out, then checked the ten links and the [English player](https://youtu.be/NxFY6QkeDSg) on the [CurseForge page](https://www.curseforge.com/wow/addons/chocolatebars).
+- [x] Published the reviewed German cut and the other nine revised dubs with localized thumbnails and timed captions. Verified all ten public videos while signed out, then checked the ten links and the English player on the [CurseForge page](https://www.curseforge.com/wow/addons/chocolatebars).
 - [x] Deleted the two superseded sets of non-English commercials. Compared the channel's video IDs before and after to verify that only those 20 uploads were removed. Both English uploads remain.
 - [x] Shipped the revised dubs in [QuestTogether 10.10.3](https://github.com/AlexAllocated/QuestTogether/releases/tag/v10.10.3) with the existing viewing history and opt-out setting. Verified the media in all three release archives and ran offline playback tests. Live playback in WoW remains unverified for this patch.
 
@@ -284,7 +290,7 @@ The steady glow update above supersedes the original pulse controls and intensit
 - [x] Submitted the same ZIP for [Retail and Forever on CurseForge](https://www.curseforge.com/wow/addons/chocolatebars/files/10370122). The site acknowledged the upload. Sent the [Discord changelog](https://discord.com/channels/1582112123973009568/1582112452852584682/1582944638980063338) in eleven languages.
 - [x] Captured [ten new layouts in WoW Forever](gallery/1.9.0/) at 3472 × 2266 with HDR off and the Pharah Edit Mode profile, including separate and snapped bars, a three-device setup, a wheel-free keypad, both peanut butter flavors and a minimal HUD.
 - [x] Replaced the old CurseForge gallery and updated the description. Include all 14 device layouts, 25 flavors, 11 wrapper languages, five keyboard layouts, wrapper styles and current gameplay screenshots.
-- [x] Published the [approved English commercial](https://youtu.be/NxFY6QkeDSg) and ten regional editions on ChevCast. Each edition uses the same gameplay brief and its own script, voice track and timed captions. Verified public playback availability, captions and the CurseForge link for all eleven editions while signed out.
+- [x] Published the approved English commercial and ten regional editions on ChevCast. Each edition uses the same gameplay brief and its own script, voice track and timed captions. Verified public playback availability, captions and the CurseForge link for all eleven editions while signed out.
 - [x] Shipped the eleven editions in [QuestTogether 10.10.1](https://github.com/AlexAllocated/QuestTogether/releases/tag/v10.10.1). Verified the media, captions and existing promo identity in all three packages. Viewing history and the opt-out carry over. The new cuts have not been checked in a live WoW client.
 - [x] Updated the [public CurseForge description](https://www.curseforge.com/wow/addons/chocolatebars). Verified one English player and two rows of five language links, including separate Spanish regions and Chinese scripts. The remaining description is unchanged.
 
