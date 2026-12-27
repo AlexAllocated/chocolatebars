@@ -1,5 +1,11 @@
 # Testing ChocolateBars
 
+## Troubleshooting wizard
+
+Run `lua5.1 tests/diagnostics.lua`, `lua5.1 tests/diagnostic_wizard.lua` and `python3 tests/locale_catalogs.py`. Pass a locale such as `frFR` as the first argument to the wizard test to exercise another catalog.
+
+On Retail and Forever, try **Global → Troubleshoot**, `/chocolatebars diag`, `/chocolatebars diagnostics` and the debug window’s **Diagnostics** button. Check the window at a small UI scale. Choose **Check everything**, inspect the details, and copy the report into a local editor. Verify the footer is present, player details and debug messages are absent, and nothing went to chat or another player. Reopen the previous report, then start over with a disabled device and confirm the advice. Restore the original setting. Verify that entering combat closes the window, releases text focus and leaves movement and casting intact.
+
 ## Optional keyboard keys
 
 Run `lua5.1 tests/extended_keys.lua` and `lua5.1 tests/settings_center.lua`. In **Devices**, check that **Extra keys** is off by default for the full and right-hand keyboards and absent on the left. Turn it on for one device at a time. Verify the warning, the preview and the two new columns on each snapped bar. Try the five added keys on Base, Shift and a stance, then hide them and reload. Confirm that only visible keys claim inputs and the assignments return when shown again. With both options off, try mapping Naga 11 and 12 to minus and equals directly on the mouse bar.

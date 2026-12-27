@@ -24,6 +24,7 @@
 Libs/libchev/libchev.lua
 Libs/libchev/Debug.lua
 Libs/libchev/DebugWindow.lua
+Libs/libchev/DiagnosticWizard.lua
 Libs/libchev/ReportWindow.lua
 Libs/libchev/SelfTests.lua
 Localization.lua
@@ -71,6 +72,8 @@ Picker.lua
 BlizzardBars.lua
 SpellBook.lua
 Diagnostics.lua
+DiagnosticEvidence.lua
+DiagnosticWizard.lua
 ReleaseNotesData.lua
 LocalizedReleaseNotes.lua
 ReleaseNotes.lua

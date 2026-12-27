@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Open **Troubleshoot** or run **/chocolatebars diagnostics**. Choose a topic or check everything, then review the findings.
+- Copy an anonymous report if you want to share it. Nothing is sent automatically.
+
 ## 1.13.0
 
 - Try **/chocolatebars tip** to draw from 20 tips on mapping keys, arranging bars and choosing flavors. Only you see them.

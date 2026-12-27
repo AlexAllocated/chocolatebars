@@ -113,6 +113,8 @@ function methods:SetText(v) self.text=v end
 function methods:GetStringHeight() return math.ceil(#(self.text or "")/60)*16 end
 function methods:SetScrollChild(child) self.scrollChild=child end
 function methods:SetVerticalScroll(value) self.scrollOffset=value end
+function methods:GetVerticalScroll() return self.scrollOffset or 0 end
+function methods:SetMultiLine(value) self.multiline=value end
 function methods:SetSpacing(value) self.spacing=value end
 function methods:SetToplevel(value) self.topLevel=value end
 function methods:Raise() self.raised=true end

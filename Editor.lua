@@ -813,7 +813,7 @@ local function buildGlobal()
     }
     for i,section in ipairs(sections) do
         local id,title=section[1],section[2]
-        local button=ui.button(E.global,16,66+(i-1)*37,sidebarWidth,32,title,function()
+        local button=ui.button(E.global,16,66+(i-1)*30,sidebarWidth,28,title,function()
             closePopup(); E.globalSection=id; refresh()
         end,"section",section[3])
         E.sectionButtons[id]=button
@@ -822,6 +822,9 @@ local function buildGlobal()
         ui.heading(page,16,2,detailWidth,31,title)
         ui.rect(page,16,40,detailWidth,1,"line"):SetAlpha(.32)
     end
+    E.troubleshoot=ui.button(E.global,16,186,sidebarWidth,28,L("Troubleshoot"),function()
+        closePopup(); H.openDiagnosticWizard()
+    end,"section",L("Check your setup and prepare an anonymous report. Nothing is sent automatically."))
     E.globalStyle=CreateFrame("Frame",nil,E.global); anchor(E.globalStyle,E.global,16,222,sidebarWidth,166)
     local art,effects,general,cues=E.globalPages.appearance,E.globalPages.effects,E.globalPages.actions,E.globalPages.cues
     E.patchNotes=ui.button(E.body,578,466,126,26,L("Patch notes"),function() H.openReleaseNotes() end,"quiet",

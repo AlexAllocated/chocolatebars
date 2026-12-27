@@ -199,7 +199,11 @@ A keyboard ability uses the key's own letter or digit unless you capture a diffe
 
 ## Troubleshooting
 
-Type `/chocolatebars debug` to open the searchable debug log. Type `/chocolatebars diag` to copy a report with your client build, bar and layer setup, binding counts, and recent events. The **Run Tests** button checks the library and keyboard model using isolated data.
+Open **Global → Troubleshoot** or type `/chocolatebars diag` or `/chocolatebars diagnostics` outside combat. Choose a topic or **Check everything**. The wizard checks your setup locally without changing your bars or bindings. **View details** shows what each check found. **Start over** takes a fresh reading.
+
+**Copy report** selects an anonymous report. Press Ctrl+C or Command+C and paste it into a private support message. The report includes client and addon versions, device and bar settings, layer assignments by bar number, binding counts and check results. It excludes player names, actual keystrokes, macro text and debug messages. Nothing is sent automatically. Reopen the wizard and choose **Previous report** to see the last result until you reload or log out.
+
+Type `/chocolatebars debug` to open the searchable debug log. **Run Tests** checks the library and keyboard model using isolated data.
 
 ## Development
 
@@ -209,6 +213,8 @@ Run in Ubuntu:
 
 ```sh
 lua5.1 tests/test.lua
+lua5.1 tests/diagnostics.lua
+lua5.1 tests/diagnostic_wizard.lua
 lua5.1 tests/keyboard_release.lua
 lua5.1 tests/interactions.lua
 lua5.1 tests/settings_help.lua

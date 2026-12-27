@@ -60,6 +60,7 @@ H.debug=lib.NewDebugController({
         return {version=version,build=build,interface=interface,locale=GetLocale and GetLocale()}
     end,
     buildReport=buildReport, getTests=checks,
+    openDiagnostics=function() return H.openDiagnosticWizard() end,
     testOptions=function() return {schedule=function(callback) C_Timer.After(0,callback) end} end,
     clock=GetTime,
     limits={maxLines=180,maxChars=18000},

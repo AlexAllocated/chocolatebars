@@ -1,0 +1,145 @@
+{
+  "enUS": {
+    "version": "1.14.0",
+    "welcome": "ChocolateBars can now walk you through a problem with your bars.",
+    "sections": [
+      {
+        "title": "Guided troubleshooting",
+        "items": [
+          "Open **Troubleshoot** or run **/chocolatebars diagnostics**. Choose a topic or check everything, then review the findings.",
+          "Copy an anonymous report if you want to share it. Nothing is sent automatically."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.14.0",
+    "welcome": "ChocolateBars hilft dir jetzt Schritt für Schritt bei Problemen mit deinen Leisten.",
+    "sections": [
+      {
+        "title": "Geführte Fehlersuche",
+        "items": [
+          "Öffne die **Fehlersuche** oder gib **/chocolatebars diagnostics** ein. Wähle ein Thema oder lass alles prüfen und sieh dir die Ergebnisse an.",
+          "Du kannst einen anonymen Bericht kopieren und selbst weitergeben. Es wird nichts automatisch versendet."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.14.0",
+    "welcome": "En cas de souci avec vos barres, ChocolateBars vous guide pas à pas.",
+    "sections": [
+      {
+        "title": "Aide au diagnostic",
+        "items": [
+          "Ouvrez **Dépannage** ou saisissez **/chocolatebars diagnostics**. Choisissez un sujet ou lancez toutes les vérifications, puis consultez les résultats.",
+          "Vous pouvez copier un rapport anonyme pour le partager. Rien n’est envoyé automatiquement."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.14.0",
+    "welcome": "ChocolateBars te guía paso a paso para encontrar problemas en tus barras.",
+    "sections": [
+      {
+        "title": "Diagnóstico guiado",
+        "items": [
+          "Abre **Solucionar problemas** o escribe **/chocolatebars diagnostics**. Elige un tema o revisa todo y consulta los resultados.",
+          "Si quieres compartir el informe anónimo, puedes copiarlo. Nada se envía automáticamente."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.14.0",
+    "welcome": "Ahora ChocolateBars te ayuda a averiguar qué ocurre con tus barras.",
+    "sections": [
+      {
+        "title": "Diagnóstico paso a paso",
+        "items": [
+          "Entra en **Solucionar problemas** o escribe **/chocolatebars diagnostics**. Puedes revisar un tema o hacer todas las pruebas y ver los resultados.",
+          "Copia el informe anónimo si quieres compartirlo. No se envía nada de forma automática."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.14.0",
+    "welcome": "O ChocolateBars agora ajuda você a identificar problemas nas barras.",
+    "sections": [
+      {
+        "title": "Diagnóstico passo a passo",
+        "items": [
+          "Abra **Resolver problemas** ou digite **/chocolatebars diagnostics**. Escolha um assunto ou verifique tudo e confira os resultados.",
+          "Você pode copiar um relatório anônimo para compartilhar. Nada é enviado automaticamente."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.14.0",
+    "welcome": "Теперь ChocolateBars поможет выяснить, что случилось с панелями.",
+    "sections": [
+      {
+        "title": "Пошаговая диагностика",
+        "items": [
+          "Откройте раздел **Диагностика** или введите **/chocolatebars diagnostics**. Выберите тему или проверьте всё и просмотрите результаты.",
+          "Чтобы поделиться анонимным отчётом, скопируйте его. Автоматически ничего не отправляется."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.14.0",
+    "welcome": "ChocolateBars ora ti guida nella ricerca dei problemi delle barre.",
+    "sections": [
+      {
+        "title": "Diagnosi guidata",
+        "items": [
+          "Apri **Risoluzione problemi** o digita **/chocolatebars diagnostics**. Scegli un argomento o esegui tutti i controlli, poi consulta i risultati.",
+          "Puoi copiare il rapporto anonimo se desideri condividerlo. Non viene inviato nulla in automatico."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.14.0",
+    "welcome": "이제 ChocolateBars에서 단축바 문제의 원인을 단계별로 확인할 수 있습니다.",
+    "sections": [
+      {
+        "title": "진단 도우미",
+        "items": [
+          "**문제 해결**을 열거나 **/chocolatebars diagnostics**를 입력하세요. 항목을 선택하거나 전체 검사를 실행한 다음 결과를 확인하세요.",
+          "익명 보고서를 공유하려면 직접 복사하세요. 자동으로 전송되는 정보는 없습니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.14.0",
+    "welcome": "现在，ChocolateBars 可以一步步帮你排查动作条问题。",
+    "sections": [
+      {
+        "title": "引导式诊断",
+        "items": [
+          "打开**问题排查**或输入 **/chocolatebars diagnostics**，选择一项或检查全部内容，然后查看结果。",
+          "你可以复制匿名报告并自行分享。系统不会自动发送任何内容。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.14.0",
+    "welcome": "現在 ChocolateBars 能引導你一步步找出快捷列的問題。",
+    "sections": [
+      {
+        "title": "診斷精靈",
+        "items": [
+          "開啟**疑難排解**或輸入 **/chocolatebars diagnostics**，選擇單一項目或執行完整檢查，再查看結果。",
+          "如需分享，可自行複製匿名報告。系統不會自動傳送任何資料。"
+        ]
+      }
+    ]
+  }
+}
