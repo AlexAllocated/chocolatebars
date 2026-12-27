@@ -2,7 +2,7 @@
 
 Updated December 26, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Troubleshooting wizard · local development
+## ChocolateBars 1.14.0 · December 26, 2026
 
 - [x] Share the LibChev diagnostic wizard with QuestTogether. Add **Global → Troubleshoot**, `/chocolatebars diag` and `/chocolatebars diagnostics` in all eleven languages. Keep the debug log and isolated tests available.
 - [x] Check the local setup before topic selection and show progress, findings and details for devices, the HUD, key mappings, layers and effects. Keep a single session report for manual copy. Exclude names, binding sequences, macros and logs. Send nothing to other players or the developer.
@@ -10,7 +10,8 @@ Updated December 26, 2026. Checked items describe work present in the developmen
 - [x] Verified Lua 5.1 syntax, 71 Lua suites, 807 UI strings per translated catalog and the LibChev 1.6.0 vendor revision. Read back 2,119 files from the private ZIP. Repeated the wizard tests in all eleven locales and eight related suites from the extracted package.
 - [x] Seen in game on Forever with QuestTogether enabled. Opened `/chocolatebars diagnostics`, ran all six checks and copied the full report, including its end marker. The subsequent shared highlight changes have separate offline coverage.
 - [ ] Verify Retail in game and combat transitions on both clients.
-- [ ] Publish the update.
+- [x] Published [ChocolateBars 1.14.0](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.14.0) for Retail and Forever. CurseForge accepted [file 10642697](https://www.curseforge.com/wow/addons/chocolatebars/files/10642697) for review. The submitted checksum matched the ZIP, and Discord confirmed all eleven announcements.
+- [x] Simulated a 1.13.0 upgrade through loading, combat and a second login check in all eleven languages. Verified the new notes, both addon load orders, independent reports and the updated shared UI with QuestTogether 10.11.0.
 
 ## ChocolateBars 1.13.0 · December 23, 2026
 
