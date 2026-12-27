@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.14.0", entries={
+        "Open **Troubleshoot** or run **/chocolatebars diagnostics**. Choose a topic or check everything, then review the findings.",
+        "Copy an anonymous report if you want to share it. Nothing is sent automatically.",
+    }},
     {version="1.13.0", entries={
         "Try **/chocolatebars tip** to draw from 20 tips on mapping keys, arranging bars and choosing flavors. Only you see them.",
         "Outside combat, click a gold link to open the relevant settings. For a quieter login, turn off **Startup tips** under **Global → Action bars**. You can still request tips anytime.",

@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.14.0
 
 - Open **Troubleshoot** or run **/chocolatebars diagnostics**. Choose a topic or check everything, then review the findings.
 - Copy an anonymous report if you want to share it. Nothing is sent automatically.
