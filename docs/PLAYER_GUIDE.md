@@ -2,6 +2,8 @@
 
 On your first login, choose **Classic**, **Unwrapped**, **Outlined** or **Minimal**. Use **Base**, **Shift** and **Ctrl** to compare the same sample keys. **Details** shows what each preset will change. Choose **Apply preset** when you're ready. **Keep defaults** or Escape starts you with Classic.
 
+Compare the [default welcome screen](gallery/1.16.0/style-presets.png) with [Outlined on the Shift layer](gallery/1.16.0/style-presets-shift.png). These previews use the addon’s artwork and sample actions.
+
 You can return to **Global → Appearance → Style presets** anytime. Classic plays the wrapper animation. Unwrapped keeps the chocolate without the paper. Outlined gives each key a thin border and color-codes the modifier layers. Minimal shows just your mapped actions during play. Both transparent styles show titles on hover.
 
 Presets set global artwork, titles, automatic unwrapping, key labels and borders. They keep your flavor, sound preferences, devices, mappings, bar positions and individual overrides. If your settings no longer match a preset, the button reads **Custom**. When you reopen the chooser, **Cancel** or Escape leaves your settings alone.
