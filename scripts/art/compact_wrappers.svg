@@ -163,4 +163,15 @@
     <path stroke-dasharray="2 2" d="M11 87l21 1M84 29l6 4"/>
     <circle cx="17" cy="72" r="4" opacity=".55"/><path d="m14 75-5 5" stroke-width="1.7" opacity=".55"/></g>
   </g>
+  <g id="IceCream">
+    <!-- A ticket to the Alterac ice-cream stand. -->
+    <path data-edition="left right thumb" fill="url(#paper)" d="M5 13 91 5l5 82-85 8Z"/>
+    <g data-edition="left right thumb" data-turn="yes" stroke="currentColor">
+      <path d="m6 17 85-8M11 91l85-8" stroke-width="2"/>
+      <path d="M9 36 19 24l6 4 9-11 8 7m25 53 6-9 4 3 6-12 10 9M17 65v16m-6-12 12 8m-12 0 12-8M82 14v14m-6-10 12 7m-12 0 12-7"/>
+    </g>
+    <!-- Keep the swept horns inside the paper on the wider keypad packs. -->
+    <path data-edition="refill kit" fill="url(#paper)" d="M1 11 96 5l3 85-95 6Z"/>
+    <path data-edition="refill kit" stroke="currentColor" stroke-width="2" d="M1 15 96 9M4 92l95-6"/>
+  </g>
 </svg>

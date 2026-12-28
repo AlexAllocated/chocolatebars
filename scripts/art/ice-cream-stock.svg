@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="512" viewBox="0 0 1024 512">
+  <title>Brain Freeze! | Snow on the torn side panels</title>
+  <defs>
+    <path id="flake" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" d="M0-16V16M-14-8 14 8M-14 8 14-8M-5-13l5 5 5-5M-5 13l5-5 5 5M-14-2l7-2-2-7M14 2l-7 2 2 7M-14 2l7 2-2 7M14-2l-7-2 2-7"/>
+    <g id="drift" opacity=".78">
+      <use xlink:href="#flake" transform="translate(26 135) scale(.66)"/>
+      <use xlink:href="#flake" transform="translate(71 172) scale(.86)"/>
+      <use xlink:href="#flake" transform="translate(42 251) scale(1.09)"/>
+      <use xlink:href="#flake" transform="translate(119 295) scale(.72)"/>
+      <use xlink:href="#flake" transform="translate(149 212) scale(.92)"/>
+      <path fill="none" stroke="#fff" stroke-dasharray="1 128" stroke-width="5" stroke-linecap="round" d="M29 125v185m51-163v153m21-182v185"/>
+    </g>
+  </defs>
+  <use xlink:href="#drift"/>
+  <use xlink:href="#drift" transform="translate(1024 454) rotate(180)"/>
+  <path d="M0 464h1024" stroke="#fffce8" stroke-width="13"/>
+  <path d="M0 464h1024" stroke="#d62a43" stroke-width="6"/>
+</svg>

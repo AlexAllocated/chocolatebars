@@ -140,7 +140,11 @@ recipe=flavor
 exec(Path(__file__).with_name("caps.py").read_text())
 shell=cocoa
 ear_center=inner
-if recipe=="Smores":
+if recipe=="IceCream":
+    shell=mat("Cocoa cookie",baseColor,.63)
+    frozen_slab(shell,-.48,.46)
+    ear_center=filling
+elif recipe=="Smores":
     shell=mat("Graham cracker",waferColor)
     graham_cracker(shell)
     ear_center=filling

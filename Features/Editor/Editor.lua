@@ -106,26 +106,6 @@ local function goHome()
     selectTab("global")
 end
 
-local function themeSwatches(button,palette,inset)
-    if palette and not button.swatches then
-        button.swatches={}
-        for i,role in ipairs({"chocolateColor","wrapperColor","accent"}) do
-            local chip=button:CreateTexture(nil,"ARTWORK")
-            chip:SetSize(11,12)
-            chip.offset=-9-(3-i)*13
-            button.swatches[role]=chip
-        end
-    end
-    if not button.swatches then return end
-    for role,chip in pairs(button.swatches) do
-        chip:SetShown(palette~=nil)
-        if palette then
-            chip:SetPoint("RIGHT",chip.offset-inset,0)
-            chip:SetColorTexture(unpack(palette[role]))
-        end
-    end
-end
-
 local function flavorControl(row,item)
     local action=row.flavorAction
     if not item.flavorChoice then
@@ -146,18 +126,19 @@ local function flavorControl(row,item)
     return 28
 end
 
-local function menu(button,items,columns,overrideHeading)
-    closePopup()
-    if not E.popup then
-        E.popup=CreateFrame("Button",nil,E.body); E.popup:SetAllPoints(); E.popup:SetFrameLevel(E.body:GetFrameLevel()+45)
-        E.popup:SetScript("OnClick",closePopup)
-        E.menuBox=ui.box(E.popup,0,0,232,40,"deep"); E.menuBox:SetClampedToScreen(true)
-        local sheet=ui.image(E.menuBox,"StudioRail.blp",0,0,1,1,"BORDER")
-        sheet:ClearAllPoints(); sheet:SetAllPoints(E.menuBox)
-        E.menuRows={}
+-- The preset window can open before Settings exists. Give each window
+-- its own backdrop, menu rows and dismissal behavior.
+local function showMenu(state,host,widthLimit,dismiss,button,items,columns,overrideHeading)
+    dismiss()
+    if not state.popup then
+        state.popup=CreateFrame("Button",nil,host); state.popup:SetAllPoints(); state.popup:SetFrameLevel(host:GetFrameLevel()+45)
+        state.popup:SetScript("OnClick",dismiss)
+        state.menuBox=ui.box(state.popup,0,0,232,40,"deep"); state.menuBox:SetClampedToScreen(true)
+        local sheet=ui.image(state.menuBox,"StudioRail.blp",0,0,1,1,"BORDER")
+        sheet:ClearAllPoints(); sheet:SetAllPoints(state.menuBox)
+        state.menuRows={}
     end
-    local host=E.body
-    local box=E.menuBox
+    local box=state.menuBox
     box:ClearAllPoints()
     local groups=button.menuGroups
     columns=groups and #groups or columns or 1
@@ -177,8 +158,8 @@ local function menu(button,items,columns,overrideHeading)
     local dx=0
     if left and origin then
         left=left*ratio-origin
-        local align=left+buttonWidth/2>W/2 and left+buttonWidth-total or left
-        dx=math.max(6,math.min(W-total-6,align))-left
+        local align=left+buttonWidth/2>widthLimit/2 and left+buttonWidth-total or left
+        dx=math.max(6,math.min(widthLimit-total-6,align))-left
     end
     local buttonBottom,bodyBottom=button:GetBottom(),host:GetBottom()
     local below=buttonBottom and bodyBottom and buttonBottom*ratio-bodyBottom
@@ -191,29 +172,29 @@ local function menu(button,items,columns,overrideHeading)
         box:SetPoint("BOTTOMLEFT",button,"BOTTOMLEFT",dx,4-below)
     end
     if groups then
-        E.columnLabels=E.columnLabels or {}
+        state.columnLabels=state.columnLabels or {}
         for i,name in ipairs(groups) do
-            local label=E.columnLabels[i]
+            local label=state.columnLabels[i]
             if not label then
-                label=ui.text(box,0,0,width-18,20,13,"muted"); E.columnLabels[i]=label
+                label=ui.text(box,0,0,width-18,20,13,"muted"); state.columnLabels[i]=label
             end
             anchor(label,box,(i-1)*width+10,4,width-18,20)
             label:SetText(name)
         end
     end
-    if E.columnLabels then
-        for i,label in ipairs(E.columnLabels) do label:SetShown(groups~=nil and groups[i]~=nil) end
+    if state.columnLabels then
+        for i,label in ipairs(state.columnLabels) do label:SetShown(groups~=nil and groups[i]~=nil) end
     end
     if overrideHeading then
-        if not E.menuHeading then E.menuHeading=ui.text(box,10,41,300,18,12,"muted") end
-        E.menuHeading:SetText(overrideHeading)
+        if not state.menuHeading then state.menuHeading=ui.text(box,10,41,300,18,12,"muted") end
+        state.menuHeading:SetText(overrideHeading)
     end
-    if E.menuHeading then E.menuHeading:SetShown(overrideHeading~=nil) end
+    if state.menuHeading then state.menuHeading:SetShown(overrideHeading~=nil) end
     for i,item in ipairs(items) do
-        local b=E.menuRows[i]
+        local b=state.menuRows[i]
         if not b then
-            b=ui.button(box,4,4+(i-1)*27,210,26,"",function(self) closePopup(); self.pick() end,"row")
-            E.menuRows[i]=b
+            b=ui.button(box,4,4+(i-1)*27,210,26,"",function(self) dismiss(); self.pick() end,"row")
+            state.menuRows[i]=b
         end
         b.pick=item[2]; b:Tone(item[3]); ui.help(b,nil,item.help); b:Show()
         b:ClearAllPoints()
@@ -242,9 +223,10 @@ local function menu(button,items,columns,overrideHeading)
             actionWidth=actionWidth+22
         end
         if b.colorChip then b.colorChip:SetShown(item.swatch~=nil) end
+        local swatchWidth=ui.flavorSwatches(b,item.palette,actionWidth)
         local inset=checked and 25 or 6
         b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",inset,0)
-        b.caption:SetPoint("BOTTOMRIGHT",(item.palette and -52 or -6)-actionWidth,item.detail and 16 or 0)
+        b.caption:SetPoint("BOTTOMRIGHT",-6-swatchWidth-actionWidth,item.detail and 16 or 0)
         b.caption:SetJustifyH("LEFT")
         b:Label(item[1])
         if item.detail then
@@ -254,10 +236,15 @@ local function menu(button,items,columns,overrideHeading)
             ui.fitLine(b.detail,12)
         end
         if b.detail then b.detail:SetShown(item.detail~=nil) end
-        themeSwatches(b,item.palette,actionWidth)
     end
-    for i=#items+1,#E.menuRows do E.menuRows[i]:Hide() end
-    E.popup:Show(); ui.refreshHelp()
+    for i=#items+1,#state.menuRows do state.menuRows[i]:Hide() end
+    state.popup:Show(); ui.refreshHelp()
+end
+local function menu(...)
+    showMenu(E,E.body,W,closePopup,...)
+end
+function H.showPreviewMenu(frame,button,items)
+    showMenu(frame,frame,frame:GetWidth(),frame.closeMenu,button,items,2)
 end
 local function pickDevice(id,operation)
     if id==H.db.layout and operation~="remove" then
@@ -274,6 +261,7 @@ end
 local function deviceLabel(id)
     return id=="tartarus" and H.tartarusModels.V2 or id=="tartarusPro" and H.tartarusModels.Pro or H.deviceName(H.layouts[id])
 end
+H.editorDeviceLabel=deviceLabel
 local function deviceMenu(b,operation)
     local items,active={},{}
     local list=H.activeDevices()

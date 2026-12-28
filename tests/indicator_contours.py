@@ -65,7 +65,7 @@ print("Verified square wall joins, rounded corners, mirrored steps, static core 
 media = root / "Media"
 slots = layouts()
 shapes = [p.stem[len("GrooveKeys"):] for p in media.glob("GrooveKeys*.blp")]
-assert len(shapes) == 20 and {"Wafer","Smores"} <= set(shapes)
+assert len(shapes) == 21 and {"Wafer","Smores","IceCream"} <= set(shapes)
 for device, suffix in (("left", "Keys"), ("tartarus", "Pad"), ("compact", "Compact"),
                        ("tartarusV2Pro", "Pro")):
     for shape in shapes:
@@ -79,7 +79,7 @@ for device, suffix in (("left", "Keys"), ("tartarus", "Pad"), ("compact", "Compa
                 assert mask.getpixel((round(1.69*mask.width/7.5), round(.95*mask.height/5.75))) > 225
 # The three vacant positions on the lower rows must transmit light.
 backings = list(media.glob("*BreakBacking.blp"))
-assert len(backings) == 25
+assert len(backings) == 26
 for path in backings:
     with Image.open(path) as image:
         alpha = image.getchannel("A")

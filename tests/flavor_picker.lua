@@ -52,7 +52,15 @@ MenuUtil={CreateRootMenuDescription=function()
                 local row=CreateFrame("Button",nil,self.owner)
                 row.leftTexture1=row:CreateTexture(); row.leftTexture1:SetWidth(16)
                 row.fontString=row:CreateFontString(); row.fontString:SetWidth(190)
+                function row.fontString:GetUnboundedStringWidth() return 190 end
+                entry.chips={}
+                function row:AttachTexture()
+                    local chip=self:CreateTexture()
+                    entry.chips[#entry.chips+1]=chip
+                    return chip
+                end
                 local w,h=entry.init(row,entry,self)
+                entry.width=w
                 assert(w>=206+row.flavorAction:GetWidth() and h>=row.flavorAction:GetHeight())
                 entry.flavorAction=row.flavorAction
             end
@@ -70,7 +78,22 @@ end
 function manager:GetOpenMenu() return self.menu end
 Menu={GetManager=function() return manager end,PopulateDescription=function(build,owner,menu) build(owner,menu) end}
 local function open(bar) bar.flavorButton.scripts.OnClick(bar.flavorButton) end
+local function checkChips(id,palette)
+    local entry=entries[id]
+    assert(#entry.chips==(palette and 3 or 0))
+    if not palette then return end
+    local edge=-entry.flavorAction:GetWidth()
+    for i,role in ipairs({"chocolateColor","wrapperColor","accent"}) do
+        local chip=entry.chips[i]
+        assert(chip.point[1]=="RIGHT" and chip.point[2]<edge)
+        for j=1,3 do assert(chip.color[j]==palette[role][j]) end
+    end
+    local first=entry.chips[1]
+    assert(entry.width+first.point[2]-first:GetWidth()>206)
+end
 open(shift)
+checkChips("random",nil)
+for _,p in ipairs(ui.themeOrder) do checkChips(p.id,p) end
 assert(entries.chocolate.selected() and not entries.random.selected() and not H.db.lastRandomFlavor)
 for i,choice in ipairs(ui.flavorChoices) do assert(order[i]==choice.id) end
 for i,id in ipairs(order) do
@@ -185,6 +208,8 @@ assert(field.caption:GetText()=="Random favorite (Mint Chocolate)")
 assert(ui.flavorPalette("random")==normal and H.db.lastRandomFlavor==normal.id)
 open(thumb)
 assert(entries.randomFavorite.selected() and not entries.mint.selected() and menuAction("randomFavorite").glyph:GetText()=="⚄")
+checkChips("randomFavorite",ui.themes.mint)
+checkChips("random",nil)
 assert(order[1]=="random" and order[2]=="randomFavorite" and order[3]=="chocolate")
 assert(menuAction("mint").glyph:GetText()=="♥")
 local active=H.live
@@ -192,6 +217,7 @@ env.combat=true
 click(menuAction("ruby"))
 assert(menuAction("ruby").glyph:GetText()=="♥" and ui.palette==ui.themes.mint)
 click(menuAction("mint"))
+checkChips("randomFavorite",ui.themes.ruby)
 assert(ui.palette==ui.themes.ruby and H.db.theme=="ruby" and H.live==active and not H.pending)
 assert(ui.flavorPalette("random")==normal)
 click(menuAction("mint"))

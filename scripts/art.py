@@ -155,10 +155,11 @@ def bake_action_faces():
                         "Chocolate","bare","key-faces"],check=True)
         forms=json.loads((Path(folder)/"faces.json").read_text())
         outlines=json.loads((Path(folder)/"outlines.json").read_text())
-        # S'mores uses the same cast stamp at rest and during the .92-scale
+        # Soft fillings use the same cast stamp at rest and during the .92-scale
         # press. The loose casts in tablets.py supply the expanding rims.
         measured=cast_forms()
-        forms["Smores"]=measured["Smores"]
+        for flavor in ("Smores","IceCream"):
+            forms[flavor]=measured[flavor]
         del forms["SmoresDown"],outlines["Smores"]
         bake_indicators(outlines)
 

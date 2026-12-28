@@ -30,7 +30,7 @@ local function readable(palette,fg,bg)
 end
 
 local flavors={"Milk Chocolate","Dark Chocolate","White Chocolate","Peanut Butter Cups","Peanut Butter Chocolate","Cookies & Cream","Caramel Chocolate","Mint Chocolate","Chocolate Orange","Chocolate Cherry Float",
-    "S'mores","Honeycomb Crunch","Ruby Chocolate","Pistachio Praline","Chocolate Wafer","Birthday Cake","Red Velvet","Ube White Chocolate","Chocolate-Dipped Pretzel","Neapolitan","Espresso Truffle","Peppermint Bark","Toasted Coconut","Brownie","Macadamia"}
+    "S'mores","Honeycomb Crunch","Ruby Chocolate","Pistachio Praline","Chocolate Wafer","Birthday Cake","Red Velvet","Ube White Chocolate","Chocolate-Dipped Pretzel","Neapolitan","Espresso Truffle","Peppermint Bark","Toasted Coconut","Brownie","Macadamia","Ice Cream Sandwich"}
 assert(ui.palette.name==flavors[1] and ui.themeOrder[1]==ui.palette and #ui.themeOrder==#flavors)
 for i,palette in ipairs(ui.themeOrder) do
     assert(palette.name==flavors[i])

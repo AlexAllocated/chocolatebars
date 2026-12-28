@@ -95,6 +95,12 @@ for _,k in ipairs(H.layouts.tartarusV2Pro.keys) do
         H.setKeyDepressed(preview,false)
     end
 end
+H.selectTheme("icecream")
+env.downKeys.F=true; tick()
+assert(squeeze:IsPlaying() and f.iconShape==H.castFaces.IceCream)
+assert(f.pressedCap.tex==H.ui.media.."IceCreamPieces.blp")
+env.downKeys.F=nil; tick()
+assert(not squeeze:IsPlaying() and f.point==anchor)
 H.selectTheme("chocolate")
 
 -- Every printed key, including unassigned F and native movement W, can light

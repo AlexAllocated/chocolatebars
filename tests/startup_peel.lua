@@ -358,11 +358,13 @@ assert(not driver(env) and #env.sounds==0)
 env.advanceTimers(.5)
 H.editor.presetWindow.apply.scripts.OnClick()
 assert(driver(env))
-env,H=login({});env.event("PLAYER_ENTERING_WORLD",true,false)
-env.advanceTimers(.5)
-H.editor.presetWindow.cards[3].scripts.OnClick()
-H.editor.presetWindow.apply.scripts.OnClick()
-assert(not driver(env) and #env.sounds==0)
+for index=2,4 do
+    env,H=login({});env.event("PLAYER_ENTERING_WORLD",true,false)
+    env.advanceTimers(.5)
+    H.editor.presetWindow.cards[index].scripts.OnClick()
+    H.editor.presetWindow.apply.scripts.OnClick()
+    assert(not driver(env) and #env.sounds==0)
+end
 -- Existing profiles still start their reveal on world entry.
 env,H=login({version=2});env.combat=true;env.event("PLAYER_ENTERING_WORLD")
 assert(not driver(env))

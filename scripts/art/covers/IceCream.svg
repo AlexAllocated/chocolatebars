@@ -1,0 +1,333 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="400" viewBox="0 0 1000 400">
+<title>Brain Freeze! | Ice Cream Sandwich</title>
+<desc>Above a snowy Alterac pass, a mountain yeti discovers the one kind of cold he cannot handle.</desc>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#2588bf"/><stop offset=".64" stop-color="#8ce1fa"/><stop offset="1" stop-color="#fffbee"/></linearGradient>
+  <linearGradient id="ice" x2=".1" y2="1"><stop stop-color="#fff"/><stop offset=".67" stop-color="#fffce8"/><stop offset="1" stop-color="#a2eafe"/></linearGradient>
+  <path id="fir" d="M0 0l-8 22 5-2-10 19 7-3-12 23 14-4v13h8V55l15 5L7 36l7 3-10-20 5 4Z"/>
+  <path id="flake" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" d="M0-16V16M-14-8 14 8M-14 8 14-8M-5-13l5 5 5-5M-5 13l5-5 5 5M-14-2l7-2-2-7M14 2l-7 2 2 7M-14 2l7 2-2 7M14-2l-7-2 2-7"/>
+  <!-- Hand-cut condensed caps. Both lines lift off the same printing block for translation. -->
+  <path id="R" fill-rule="evenodd" d="M0 0h27Q46 0 46 19q0 13-11 17l13 24H30L20 39h-4v21H0ZM16 12v15h7q7 0 7-8 0-7-7-7Z"/>
+  <path id="E" d="M0 0h39v13H16v10h19v13H16v11h24v13H0Z"/>
+  <g id="freeze" fill-rule="evenodd">
+    <g transform="translate(35 0) scale(1.09 .94)">
+      <path d="M0 0h26Q46 0 46 16q0 9-9 13 11 3 11 14 0 17-21 17H0ZM16 12v12h8q6 0 6-6t-7-6ZM16 35v13h9q7 0 7-7 0-6-7-6Z"/>
+      <use xlink:href="#R" x="52"/>
+      <path d="M100 60 116 0h22l15 60h-17l-2-10h-16l-2 10Zm21-23h10l-5-24ZM157 0h17v60h-17ZM181 0h16l17 31-1-31h16v60h-16l-17-31 1 31h-16Z"/>
+    </g>
+    <g transform="translate(0 62)">
+      <path d="M0 0h40v14H16v11h20v14H16v21H0Z"/>
+      <use xlink:href="#R" x="44"/><use xlink:href="#E" x="96"/><use xlink:href="#E" x="141"/>
+      <path d="M185 0h44v12l-25 35h25v13h-46V48l26-35h-24Z"/>
+      <use xlink:href="#E" x="234"/>
+      <path d="M281 0h19l-4 40h-13Zm1 45h16v15h-16Z"/>
+    </g>
+  </g>
+  <!-- Horn rings are lit from the upper left, the shafts taper almost to a hair at the tips. -->
+  <linearGradient id="keratin" x1=".2" y1="0" x2=".4" y2="1">
+    <stop stop-color="#f6ddbc"/><stop offset=".26" stop-color="#a47b5e"/><stop offset=".45" stop-color="#ddc6a3"/><stop offset=".65" stop-color="#88624b"/><stop offset=".91" stop-color="#3d2b2b"/><stop offset="1" stop-color="#1f1e29"/>
+  </linearGradient>
+  <linearGradient id="ridge" x1=".12" y1="0" x2=".54" y2=".95">
+    <stop stop-color="#7b5947"/><stop offset=".18" stop-color="#b99570"/><stop offset=".38" stop-color="#e5cdaa"/><stop offset=".55" stop-color="#99755d"/><stop offset=".84" stop-color="#624235"/><stop offset="1" stop-color="#342528"/>
+  </linearGradient>
+  <linearGradient id="rightFall"><stop stop-color="#202035" stop-opacity="0"/><stop offset="1" stop-color="#172537" stop-opacity=".46"/></linearGradient>
+  <linearGradient id="mantle" x1=".05" y1=".34" x2=".94" y2=".65">
+    <stop stop-color="#fff2d1"/><stop offset=".24" stop-color="#f4f8ec"/><stop offset=".44" stop-color="#c0dce2"/><stop offset=".7" stop-color="#8aa4af"/><stop offset=".87" stop-color="#938783"/><stop offset="1" stop-color="#595e64"/>
+  </linearGradient>
+  <linearGradient id="ruff" x2=".33" y2="1">
+    <stop stop-color="#fffdee"/><stop offset=".4" stop-color="#deeff0"/><stop offset=".72" stop-color="#8aafba"/><stop offset="1" stop-color="#3c5465"/>
+  </linearGradient>
+  <linearGradient id="shadowFur" x2=".74" y2=".7">
+    <stop stop-color="#eeeae0"/><stop offset=".35" stop-color="#c4c2bb"/><stop offset=".65" stop-color="#899699"/><stop offset="1" stop-color="#304657"/>
+  </linearGradient>
+  <radialGradient id="breast" cx=".31" cy=".37" r=".72">
+    <stop stop-color="#adfaff"/><stop offset=".29" stop-color="#62c2d4"/><stop offset=".68" stop-color="#357286"/><stop offset="1" stop-color="#233a4d"/>
+  </radialGradient>
+  <linearGradient id="ventral"><stop stop-color="#62899a"/><stop offset=".37" stop-color="#deeeeb"/><stop offset=".57" stop-color="#e1e1cc"/><stop offset=".89" stop-color="#7d99a3"/><stop offset="1" stop-color="#446277"/></linearGradient>
+  <linearGradient id="skin" x1=".02" y1="0" x2=".74" y2=".92">
+    <stop stop-color="#a1dae5"/><stop offset=".21" stop-color="#548ba3"/><stop offset=".6" stop-color="#264e68"/><stop offset="1" stop-color="#102134"/>
+  </linearGradient>
+  <linearGradient id="finger" x1=".28" y1=".04" x2=".68" y2=".97">
+    <stop stop-color="#8dc9d4"/><stop offset=".22" stop-color="#4c829b"/><stop offset=".5" stop-color="#304f67"/><stop offset=".88" stop-color="#162f48"/><stop offset="1" stop-color="#101a2c"/>
+  </linearGradient>
+  <linearGradient id="ivory" x1="0" y1=".3" x2=".96" y2=".67">
+    <stop stop-color="#926044"/><stop offset=".31" stop-color="#fff4c3"/><stop offset=".6" stop-color="#d4aa7d"/><stop offset="1" stop-color="#875640"/>
+  </linearGradient>
+  <radialGradient id="throat" cx=".45" cy=".89" r=".7"><stop stop-color="#e37a3d"/><stop offset=".39" stop-color="#8f361b"/><stop offset=".7" stop-color="#410e0c"/><stop offset="1" stop-color="#1b0c0e"/></radialGradient>
+  <linearGradient id="wafer" x2=".55" y2=".9"><stop stop-color="#a45f35"/><stop offset=".25" stop-color="#703920"/><stop offset="1" stop-color="#371916"/></linearGradient>
+  <linearGradient id="cream" x2=".88" y2=".4"><stop stop-color="#fffcec"/><stop offset=".6" stop-color="#fff5d4"/><stop offset="1" stop-color="#c6a47d"/></linearGradient>
+  <!-- Tapered guard hairs and short, overlapping locks. -->
+  <path id="lock" d="M0 0Q-6 9-5 32l3-8 1 17 4-19 2 12Q10 16 0 0Z"/>
+  <path id="wisp" d="M-9 2q-1 10 4 23L-8 4Zm4 1q0 17 6 31L-3 10Zm5-4 3 26 1-15 3 21Q6 4 0-1Zm6 2 4 23L9 9l4 7Z"/>
+  <g id="tuft">
+    <use xlink:href="#lock" transform="translate(-9 0) rotate(5) scale(1 .78)" opacity=".58"/>
+    <use xlink:href="#lock" transform="translate(9 5) rotate(-8) scale(.9 .84)" opacity=".78"/>
+    <use xlink:href="#lock" transform="scale(1.1 1.2)"/>
+    <use xlink:href="#wisp" transform="translate(5 16) scale(1.16)"/>
+  </g>
+  <g id="hackles">
+    <use xlink:href="#tuft" transform="rotate(23) scale(1.2 1.3)"/>
+    <use xlink:href="#tuft" transform="translate(12 -3) rotate(26) scale(.7 1.4)" opacity=".64"/>
+    <use xlink:href="#tuft" transform="translate(27 -10) rotate(22) scale(.94 1.29)" opacity=".84"/>
+    <use xlink:href="#wisp" transform="translate(34 7) rotate(26) scale(1.1 1.42)"/>
+  </g>
+  <linearGradient id="beardShade" x1=".28" y1="0" x2=".36" y2="1">
+    <stop stop-color="#0b1c2b"/><stop offset=".59" stop-color="#162840"/><stop offset="1" stop-color="#0e2c43" stop-opacity=".15"/>
+  </linearGradient>
+  <linearGradient id="beard" x1=".48" y1=".03" x2=".58" y2=".89">
+    <stop stop-color="#5b7889"/><stop offset=".3" stop-color="#a8c6d1"/><stop offset=".57" stop-color="#edf8ee"/><stop offset="1" stop-color="#fffce4"/>
+  </linearGradient>
+</defs>
+<g data-ink="field">
+  <path fill="url(#sky)" d="M40 56h812v296H40Z"/>
+  <path fill="#efffff" opacity=".28" d="M540 220 40 74V56h116Zm0 0L246 56h104Zm0 0L443 56h67Zm0 0 58-164h95Zm0 0L778 56h74v11Zm0 0L852 114v46Zm0 0L852 234v60Zm0 0L40 169v-31Zm0 0L40 291v-46Z"/>
+  <path fill="#529ac4" d="M40 219 133 123 203 224 285 188 336 205 450 152 474 172 542 84 650 226 773 136 852 209V346H40Z"/>
+  <path fill="#ecfcff" d="M50 209 133 123 174 182 133 160 138 186 116 168ZM364 196 450 152 475 171 542 84 615 181 562 142 570 177 535 135 493 203 505 165 479 182 447 168Z"/>
+  <path fill="#4384b2" d="M40 287 157 255 250 291 454 232 532 276 669 239 732 253 816 178 852 203V348H40Z"/>
+  <path fill="#fffaf0" d="m735 253 81-75 36 28v25l-29-24 1 22-16-15-24 20 7-18Z"/>
+  <g fill="#205682"><use xlink:href="#fir" transform="translate(100 212) scale(1.7)"/><use xlink:href="#fir" transform="translate(74 265)"/><use xlink:href="#fir" transform="translate(790 235)"/><use xlink:href="#fir" transform="translate(824 198) scale(2)"/><use xlink:href="#fir" transform="translate(483 223) scale(1.4)"/></g>
+  <path fill="#e1f9ff" d="M40 304q74-24 186-1t233-4q110-39 219 1t174-13v65H40Z"/>
+  <use xlink:href="#flake" x="113" y="114"/><use xlink:href="#flake" x="442" y="100"/>
+  <use xlink:href="#flake" transform="translate(500 181) scale(.55)"/>
+</g>
+<g data-ink="brand" transform="rotate(-5 290 203)" stroke-linejoin="round">
+  <g transform="translate(118 100) skewX(-9) scale(1.24 1.3)">
+    <use xlink:href="#freeze" x="3" y="6" fill="#c11f40" stroke="#fffce7" stroke-width="14"/>
+    <use xlink:href="#freeze" x="3" y="6" fill="#d72a47" stroke="#d72a47" stroke-width="9"/>
+    <use xlink:href="#freeze" y="2" fill="#174674" stroke="#122e53" stroke-width="8"/>
+    <use xlink:href="#freeze" fill="url(#ice)" stroke="#122e53" stroke-width="3"/>
+  </g>
+  <path fill="#142f51" stroke="#fffce7" stroke-width="3" d="M104 272H464l-13 17 9 16H99l13-16Z"/>
+  <text x="281" y="295" text-anchor="middle" font-family="DejaVu Sans" font-weight="bold" font-size="19" letter-spacing="1.7" fill="#fffbe7">ICE CREAM SANDWICH</text>
+</g>
+<!-- The ice-cream stand has finally found the mountain yeti’s weakness. -->
+<g data-ink="scene" transform="translate(474 86) scale(.9)" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Winter coat. A pale shoulder mantle lies over the darker chest. -->
+  <path fill="#1a3346" d="M26 181 45 144 50 116 65 89 88 76 137 59 158 57 206 54 235 56 283 68 309 96 320 132 332 188 302 221 272 224 265 247 232 261 194 266 180 277 161 266 103 256 59 233Z"/>
+  <path fill="url(#mantle)" d="M42 162 52 117 66 91Q101 71 141 59L167 58 206 55 231 57 281 69 308 95Q324 140 326 171L307 158 288 182 269 148 241 135 232 144Q183 128 135 145L109 139 75 166 51 179Z"/>
+  <path fill="#fffbeb" d="M56 120 68 92 105 73 146 59 171 69 155 92 107 105 76 119 58 140 71 111Z"/>
+  <path fill="#716b67" opacity=".55" d="m222 61 57 12 23 23 18 46-18-31 8 30-25-38 9 42-31-43 7 25-24-29Z"/>
+  <path fill="url(#breast)" d="M163 123Q80 130 79 203L88 221 83 241 97 231 110 246 119 241 154 263 212 262 240 244 248 249 262 223 274 225 280 205Q284 144 207 127Z"/>
+  <path fill="#225266" opacity=".55" d="m90 178 15-18 23-15 25-6 18-2-14 26-2-17-21 6-25 15-12 23ZM194 133l23 4 19 7 23 26-32-15-17 3-1 23-8 23-13-51Z"/>
+  <path fill="#bcffff" opacity=".83" d="m98 182 19-23 27-9 13-9-18 27-1-9-12 5-13 19 3-15Zm35 14 8-20 14-14-4 22-8 15-1-13Z"/>
+  <path fill="url(#ventral)" d="M177 119Q161 143 159 176L149 211 156 204 150 250 157 240 166 267 169 255 180 275 185 254 193 265 196 248 206 254 201 217 213 226 194 159 189 134Z"/>
+  <path fill="#fcf9d9" opacity=".55" d="M178 143 168 180 166 221 173 207 180 264 185 198 181 215 184 189Z"/>
+  <g fill="#bbfff9" opacity=".52">
+    <use xlink:href="#hackles" transform="translate(129 151) rotate(12) scale(.72 .7)"/>
+    <use xlink:href="#tuft" transform="translate(146 170) rotate(18) scale(.8 .93)"/>
+    <use xlink:href="#wisp" transform="translate(203 148) rotate(-20) scale(.97 .98)"/>
+  </g>
+  <g fill="#163349" opacity=".43">
+    <use xlink:href="#hackles" transform="translate(212 174) rotate(-31) scale(1.15)"/>
+    <use xlink:href="#hackles" transform="translate(95 194) rotate(-43)"/>
+    <use xlink:href="#wisp" transform="translate(129 198) rotate(-9) scale(1.43)"/>
+    <use xlink:href="#tuft" transform="translate(239 207) scale(1.3 .94)"/>
+  </g>
+  <g fill="#deeee5" opacity=".32">
+    <use xlink:href="#hackles" transform="translate(100 198) rotate(-48) scale(1.1 1.2)"/>
+    <use xlink:href="#wisp" transform="translate(150 203) rotate(-20) scale(1.2 1.75)"/>
+    <use xlink:href="#tuft" transform="translate(222 209) rotate(8) scale(1.36 1)"/>
+    <use xlink:href="#wisp" transform="translate(173 161) scale(1.3 2.33)"/>
+  </g>
+  <path fill="url(#ruff)" d="M158 62Q100 74 85 131l14-14-8 21 20-15-5 17 24-16-5 16 16-7 5 15 9-13 7 12 8-10 10 23 6-19 8 8 1-13 16 10-3-14 18 7-6-13 25 10-11-19 19 12-12-28-34-40Z"/>
+  <g fill="#f9fdf3">
+    <use xlink:href="#hackles" transform="translate(98 82) rotate(16) scale(1.2 1.08)"/>
+    <use xlink:href="#hackles" transform="translate(132 73) rotate(7) scale(.93 1.05)"/>
+    <use xlink:href="#tuft" transform="translate(112 80) rotate(6)"/>
+  </g>
+  <g fill="#664f52" opacity=".22">
+    <use xlink:href="#hackles" transform="translate(270 71) scale(-1 1) rotate(10)"/>
+    <use xlink:href="#hackles" transform="translate(296 93) scale(-.97 1.12) rotate(1)"/>
+  </g>
+  <g fill="#fff8e9" opacity=".54">
+    <use xlink:href="#wisp" transform="translate(274 76) rotate(-30) scale(1.54 1.59)"/>
+    <use xlink:href="#wisp" transform="translate(246 73) rotate(-38) scale(1.4 1.3)"/>
+    <use xlink:href="#wisp" transform="translate(248 93) rotate(-27) scale(1.2 1.23)"/>
+    <use xlink:href="#wisp" transform="translate(296 99) rotate(-23) scale(1.3 1.9)"/>
+    <use xlink:href="#tuft" transform="translate(221 77) rotate(-34) scale(.67 .86)"/>
+  </g>
+  <g fill="#213748" opacity=".58">
+    <use xlink:href="#hackles" transform="translate(220 86) scale(-.85 .95) rotate(8)"/>
+    <use xlink:href="#tuft" transform="translate(170 90) rotate(18)"/>
+    <use xlink:href="#wisp" transform="translate(145 104) rotate(27)"/>
+    <use xlink:href="#tuft" transform="translate(190 88) rotate(-12) scale(.76 .95)"/>
+  </g>
+  <g fill="#cce5e7">
+    <use xlink:href="#wisp" transform="translate(151 97) rotate(32) scale(1.36 1.17)"/>
+    <use xlink:href="#wisp" transform="translate(212 99) rotate(-34) scale(1.29 1.11)" opacity=".8"/>
+    <use xlink:href="#tuft" transform="translate(169 108) rotate(23) scale(.7 .88)"/>
+    <use xlink:href="#tuft" transform="translate(184 113) rotate(-11) scale(.66 .84)"/>
+    <use xlink:href="#wisp" transform="translate(192 106) rotate(-34) scale(.9 1.2)"/>
+  </g>
+  <path fill="#1c3343" opacity=".48" d="m144 59 63-4 30 21-18 1 7 10-19-3 6 23-7-4-1 17-13 9-4-4-11 8-4-7-13 4 1-6-15 4 7-13-12 6 13-30-17 1 8-9-13-12Z"/>
+  <g fill="#fff8e7" opacity=".76">
+    <use xlink:href="#wisp" transform="translate(83 85) rotate(43) scale(1.25 1.22)"/>
+    <use xlink:href="#wisp" transform="translate(68 103) rotate(29) scale(.91 1.32)"/>
+    <use xlink:href="#wisp" transform="translate(59 121) rotate(20) scale(.78 .96)"/>
+  </g>
+  <g fill="#e2e1d8" opacity=".43">
+    <use xlink:href="#wisp" transform="translate(272 66) rotate(-41) scale(1.25 1.21)"/>
+    <use xlink:href="#wisp" transform="translate(248 66) rotate(-58) scale(.75 1.69)"/>
+    <use xlink:href="#wisp" transform="translate(299 93) rotate(-33) scale(.85 1.25)"/>
+  </g>
+  <g fill="#91adb0">
+    <use xlink:href="#hackles" transform="translate(103 213) rotate(-53) scale(.93 .91)" opacity=".72"/>
+    <use xlink:href="#wisp" transform="translate(150 222) rotate(-28) scale(1.12 1.42)"/>
+    <use xlink:href="#wisp" transform="translate(225 228) rotate(13) scale(.96 1.21)" opacity=".73"/>
+    <use xlink:href="#wisp" transform="translate(238 211) rotate(-7) scale(.97 1.6)" opacity=".69"/>
+  </g>
+  <g fill="#d7d4bc" opacity=".73">
+    <use xlink:href="#wisp" transform="translate(170 230) rotate(-11) scale(.78 1.27)"/>
+    <use xlink:href="#wisp" transform="translate(182 237) rotate(4) scale(.92 1.35)"/>
+    <use xlink:href="#wisp" transform="translate(191 217) rotate(7) scale(.77 1.38)"/>
+  </g>
+  <!-- Long swept horns with shallow dips and upturned points. -->
+  <g stroke-linejoin="round">
+    <path fill="url(#keratin)" stroke="#332831" stroke-width="1.45" d="M173 46Q156 34 141 32L133 28 114 24 97 26 86 27 73 33 57 43 47 48 29 53 24 53 10 37 22 58 31 59 53 56 74 49 91 46 112 47 128 51 156 65Z"/>
+    <path fill="#563a2c" d="M16 46 24 56 52 52 75 42 99 37 126 39 155 53 150 61 125 50 102 46 87 46 63 53 46 57 21 58Z"/>
+    <path fill="url(#ridge)" d="M138 31Q119 35 126 49L150 61 164 41Z"/>
+    <path fill="url(#ridge)" d="M112 24Q96 32 104 45L130 51Q119 36 136 29ZM90 27Q73 30 80 46H106Q97 30 112 24ZM69 36Q59 39 63 52L81 46Q75 35 86 28ZM51 48Q44 50 48 57l14-5Q59 44 65 38Z"/>
+    <path fill="none" stroke="#714d37" stroke-width="2" d="M42 51q-4 2-1 6m13-10q-4 4-1 8m17-19q-6 6-1 14m21-23q-9 9-1 18m24-20q-16 9-6 20m27-16q-16 9-6 19m20-14q-17 3-11 20"/>
+    <path fill="#fff2cb" d="M10 37 25 55 21 53ZM23 54l13-2-6 3Zm22-4 7-1-6 4Zm14-6 6-5-5 8Zm9-5 12-8-6 8-5 3Zm17-7 8-5 8-1-9 5-4 5 11 2-14-1Zm23-5 6-2 5 2-9 3-2 6 11 5-14-3-2-5Zm18 6 8-3 6 3-10 1-2 6 8 6-12-6Zm17 3 9 1-11 5 7 9-11-7Z"/>
+    <path fill="url(#keratin)" stroke="#332831" stroke-width="1.45" d="M187 44 204 33 228 22 240 17 254 16 277 12 289 14 305 20 320 27 338 27 345 23 357 3 348 27 341 32 320 35 308 34 282 30 257 35 246 38 227 49 203 63Z"/>
+    <path fill="url(#ridge)" d="M194 42 213 29Q230 30 225 49L202 62ZM216 28l22-10Q253 18 248 37l-22 12Q231 33 216 28ZM241 18l17-2Q275 16 269 33l-19 4Q252 21 241 18ZM262 15l16-3q12 5 6 18l-14 2Q274 20 262 15ZM281 13l14 3q10 7 3 16l-13-2q6-10-4-17ZM298 18l13 5q5 5 0 11l-12-2q6-6-1-14Z"/>
+    <path fill="#482f27" d="M202 53 233 36 254 29 280 24 308 30 337 30 347 23 357 3 348 27 340 32 315 35 283 29 252 36 230 47 207 60Z"/>
+    <path fill="none" stroke="#57382b" stroke-width="1.8" d="M204 34q13 1 12 20m3-26q15 3 10 18m6-26q14 0 11 18m9-21q14 1 10 15m12-18q12 2 5 15m12-12q9 5 2 13m13-7q6 4 0 10m13-6q3 2 0 7m12-6 1 4"/>
+    <path fill="#fff2cd" d="m201 39 8-5 5 4-7 2 4 6Zm18-9 7-4 4 2-6 2 6 9Zm14-8 7-3 5 2-6 2 7 8Zm16-2 8-3 6 2-9 3 6 4Zm17-3 11-4 6 4-11 1 6 4Zm20 0 7 1 3 4Zm14 4 8 3 1 3Zm15 6 9 2-3 2Zm13 2 10-1-3 2Zm16-4 14-23-8 18Z"/>
+    <path fill="url(#rightFall)" d="M202 35 240 18 277 13 290 15 320 27 338 27 345 23 357 3 348 27 341 32 320 35 308 34 282 30 257 35 246 38 227 49 203 63Z"/>
+  </g>
+  <!-- A cool cast shadow separates the cheek tufts and silver beard from the breast. -->
+  <path fill="url(#beardShade)" opacity=".82" d="M144 110 153 88 201 81 216 95 222 111 245 135 233 131 242 147 225 139 227 151 216 145 214 157 204 152 197 165 190 157 182 180 173 162 165 171 161 158 152 166 148 155 138 160 141 145 125 152 129 141 113 143Z"/>
+  <path fill="#324b60" d="M145 109 155 85 202 83 215 106 230 130 220 124 225 140 215 134 215 145 203 138 202 150 196 146 190 157 187 149 180 170 172 153 170 161 164 148 155 157 155 144 144 151 146 140 135 145 141 132 122 140Z"/>
+  <path fill="url(#beard)" d="m127 135 17-26 12-22 46-5 13 26 13 18-11-6 6 15-12-8 4 13-13-6 1 13-8-7-6 14-1-11-8 22-8-17-2 9-5-15-9 11 2-15-12 9 3-13-11 6 6-13Z"/>
+  <path fill="#7b9bad" d="m144 115 10-17 5 23-17 11 8-11-14 8Zm67-8 9 14-14-10 8 17-15-12 3 15-12 11 5-20-7 5-12 19 3-19-15 14 6-14-17 9 5-18 41-9 6-12Z"/>
+  <path fill="#d8eced" d="m178 158 3-24 9-11-6 21Zm11-26 13-17-4 18-2-9Zm13-24 13 18-9-5 4 14-11-16Zm-39 14-8 17 10-10-4 16 14-21Z"/>
+  <path fill="#fffef1" d="m137 128 17-26-5 17 8-6-11 17 6-12Zm12 11 6-12 9-7-8 13 5-4-6 14 1-10Zm17 5 14-22-5 16 6-5-5 21-4-13-3 10v-11Zm18-1 7-14-2 15-1-8Zm11-8 6-14 1 20-4-11Zm10-4 2-10 6 15Z"/>
+  <use xlink:href="#wisp" fill="#faffff" transform="translate(159 111) rotate(27) scale(.72 .99)"/>
+  <use xlink:href="#wisp" fill="#fffde7" transform="translate(173 125) rotate(8) scale(.76 .75)"/>
+  <use xlink:href="#wisp" fill="#fffdf2" transform="translate(199 111) rotate(-21) scale(.92 1)"/>
+  <use xlink:href="#wisp" fill="#cbe1e7" transform="translate(211 107) rotate(-33) scale(.84 .93)"/>
+  <path fill="#203849" opacity=".62" d="m151 98 13 6 35-5 6 13 1 9-5-3-4 9-2-5-8 10-1-7-6 9-2-8-10 7 3-9-9 4 1-6-8 3 1-8-4 1Z"/>
+  <!-- The ears sit below the horn roots. The high bridge of the nose hides the centre of the brow. -->
+  <path fill="url(#skin)" stroke="#253242" stroke-width="1.5" d="M160 79 145 82 141 71 128 56 143 57 155 62ZM203 80 216 77 220 65 237 49 222 51 203 57Z"/>
+  <path fill="#131b2a" d="m135 59 11 4 7 10-7 3-3-9Zm94-7-10 10-5 10-6 1 3-11 8-7Z"/>
+  <path fill="#8fc8d0" d="m129 56 15 1 5 4-10-3 6 6Zm84 0 8-5 15-2-13 4-6 5Z"/>
+  <path fill="url(#skin)" stroke="#1c2838" stroke-width="1.6" d="M146 53 151 45 162 41 174 42 181 45 192 39 205 40 211 46 212 58 208 66 205 74 206 104 202 115 195 119 168 121 157 117 154 109 153 81 149 70Z"/>
+  <path fill="#a3d5d8" d="m146 57 5-12 10-5 10 1 9 5 16-7 10 1 5 7-10-3-12 4-9 5-12-6-12 2-7 12Z"/>
+  <path fill="#deede2" d="m150 51 4-6 10-4 10 3-12 1Zm34-5 10-6 8 1-10 3Z"/>
+  <path fill="#152538" d="M151 56Q155 43 167 48L181 55 194 47Q205 43 208 53L202 67 189 62 178 56 163 68 155 65Z"/>
+  <path fill="#081626" d="m152 56 7-5 10 2 8 4-16 8Zm31 1 10-7 10-1 2 7-10 9Z"/>
+  <path fill="#7ba9b4" d="m150 57 13 11 7-3-7 7-7-3 2 7-5-6Zm55 1-8 7-8-3 7 8 6-3-2 6 7-11Z"/>
+  <path fill="#c7d960" d="m160 54q10 0 11 4-8 5-11-4Zm30 3q3-5 11-5-3 8-11 5Z"/>
+  <path fill="#09151c" d="m164 55 4 1-1 4-2-1Zm30-2 4-1-2 6-2-1Z"/>
+  <path fill="#fff6b8" d="m161 55 4 1v2l-3-1Zm31 0 3-2v3l-4 1Z"/>
+  <path fill="#203b53" d="m152 76 9-9 20-11 18 10 5 11-2 31-5 8-15 2-20-1-5-10Z"/>
+  <path fill="#7abaca" d="m151 70 5 6 3 14 2 14 3 8 8 3-11-2-5-6-2-21Zm55-2-3 10-1 15-2 9 3-2 2-11Z"/>
+  <path fill="#331b15" stroke="#16151a" stroke-width="1.65" d="M159 75Q176 68 199 69L200 96Q196 111 179 112Q161 112 159 103Z"/>
+  <path fill="url(#throat)" d="M160 76 199 73 198 98 192 105 178 109 164 105 160 93Z"/>
+  <path fill="#c85632" opacity=".82" d="M167 99Q170 92 181 95Q188 91 195 98L181 102Z"/>
+  <path fill="#7c351d" d="M161 100Q184 102 197 97L194 106 181 111 165 109ZM160 76l39-3v7l-19 6-16-3Z"/>
+  <path fill="url(#ivory)" stroke="#67381d" stroke-width=".9" d="m160 77 5 1-1 11-3-4Zm5 2 5 1-2 6-2-1Zm5 1 6 1-1 6-4-2Zm6 1h6l-2 7-4-2Zm6 0 6-2-2 7-4 1Zm6-2 5-1-1 6-4 1Zm6-2 5-2-4 13-1-4Z"/>
+  <path fill="url(#ivory)" stroke="#714025" stroke-width=".88" d="m161 96 6 5v6l-5-3Zm6 4 5 2v6l-4-2Zm5 1 5 2 1 5-5-1Zm6 2 6-3-1 8-4 1Zm6-2 5-2v8l-5 1Zm6-1 4-2v7l-4 2Zm4-2 4-6v8l-4 4Z"/>
+  <path fill="#fff7d9" d="m162 81 1 1v4Zm10 2 2 1-1 2Zm23-4 2-1-1 5Zm-32 20 3 5-2-1Zm11 4 1 1-1 2Zm5 1 3-2-2 4Zm17-6 2-3-1 5Z"/>
+  <path fill="#844323" opacity=".57" d="M160 77Q172 84 199 72V80Q175 87 160 81ZM160 102Q174 109 198 100L195 108 176 113 164 109Z"/>
+  <path fill="#132338" d="M156 77 166 71 181 65 195 65 202 70 201 80 198 76Q178 85 161 79L158 85Z"/>
+  <path fill="#517989" d="M156 75Q165 53 179 54Q197 54 202 73Q179 84 160 76L157 81Z"/>
+  <path fill="url(#skin)" d="M163 66Q166 54 179 54Q192 53 196 64L192 71 183 75 171 74Z"/>
+  <path fill="#afd7dd" d="M162 65Q167 51 183 55L190 58 178 57 174 63 171 59Z"/>
+  <path fill="#132333" d="M166 65Q165 60 172 62L175 72 169 70ZM184 70 185 62Q192 56 193 63L191 68Z"/>
+  <path fill="#91bec9" d="m159 73 5-6 2 5Zm15-11 5-3 5 1-4 1-2 5Zm19 9 4-6 2 5Z"/>
+  <path fill="#213748" d="M158 75q13 3 21 0 16 0 22-5l-3 5q-22 9-38 2ZM159 106q23 9 41-4l-3 10-16 5-14-2Z"/>
+  <path fill="#87a8af" d="M156 102q6 13 20 12l15-2 5-3-3 5-18 3-10-1-6-4Z"/>
+  <path fill="#c1dae0" d="m155 86 3 8-1 11-2-8Zm3 22 10 6-6-1Z"/>
+  <!-- Bent elbow and raised cuff. The heel of the hand presses into the temple. -->
+  <path fill="#203949" d="M39 148 72 112 128 94 107 137 111 170 105 196 117 218 111 211 115 232 97 219 73 232 47 218 20 201Z"/>
+  <use xlink:href="#tuft" fill="#678993" transform="translate(104 151) rotate(6) scale(.72 1.3)"/>
+  <use xlink:href="#hackles" fill="#557481" transform="translate(92 181) rotate(-34) scale(.65 .91)"/>
+  <path fill="url(#shadowFur)" stroke="#213541" stroke-width="1.9" d="M12 204 15 169 30 134 56 115 88 126 106 153 109 180 103 175 106 205 96 200 98 221 76 231 45 231 19 220Z"/>
+  <path fill="url(#mantle)" d="M9 207 11 178 21 151 34 134 69 112 91 132 108 183 98 173 102 199 95 193 94 215 84 207 76 225 65 215 55 232 42 224 32 229 15 216Z"/>
+  <path fill="#515f69" d="M24 164 44 134 72 116 99 152 104 178 88 161 96 195 81 180 82 204 56 174 35 161 19 185Z"/>
+  <path fill="#fffae8" d="M10 204 13 172 35 135 54 123 43 159 36 156 20 185 23 161 15 181Z"/>
+  <g fill="#e2eee7">
+    <use xlink:href="#tuft" transform="translate(26 163) rotate(14) scale(.68 1.07)"/>
+    <use xlink:href="#wisp" transform="translate(34 156) rotate(-6) scale(.95 1.2)"/>
+    <use xlink:href="#hackles" transform="translate(37 153) rotate(-38) scale(1.05 1.26)" opacity=".64"/>
+    <use xlink:href="#wisp" transform="translate(61 173) rotate(-23) scale(1.04 1.56)"/>
+    <use xlink:href="#wisp" transform="translate(85 144) rotate(-21) scale(1.14 1.38)" opacity=".73"/>
+  </g>
+  <path fill="#19334a" d="M141 56 153 33 171 30 187 43 178 49Z"/>
+  <!-- A grip across the brow, fingers curled over the horn root. -->
+  <g transform="translate(3 1) rotate(-4 81 120)">
+    <path fill="#101e31" opacity=".59" d="m70 144 12-60 41-44 44-20 21 15-4 15-17 4 6 12-15 14 5 10-16 11-7 15-27 16-22 24Z"/>
+    <path fill="url(#skin)" stroke="#172537" stroke-width="2" d="M39 124 63 102 75 73 96 49 120 34 137 45 149 66 143 91 130 111 102 125 78 159 68 149 61 154 47 143 42 145Z"/>
+    <path fill="#153045" d="M64 105 81 63 98 49 114 41 132 47 143 85 124 105 95 124 78 151 64 142 72 125 57 133Z"/>
+    <path fill="url(#finger)" stroke="#132739" stroke-width="1.8" d="M74 85 84 57Q88 49 96 46L116 37 138 19Q144 15 151 17L163 23 165 32 149 33 144 31 125 53 103 68 86 87Z"/>
+    <path fill="url(#finger)" stroke="#132739" stroke-width="1.9" d="M83 79 105 52 125 39 154 26Q163 22 170 26L183 35 181 44 167 43 159 41 135 56 111 75 99 89Z"/>
+    <path fill="url(#finger)" stroke="#132739" stroke-width="1.9" d="M94 90 116 64 136 53 153 45Q161 43 166 48L172 56 166 63 155 60 143 71 128 81 107 101Z"/>
+    <path fill="url(#finger)" stroke="#132739" stroke-width="1.9" d="M95 115 112 97 124 79 138 68Q145 65 151 70L153 77 148 83 143 84 135 101 125 112 104 121Z"/>
+    <path fill="url(#skin)" d="M40 124 62 104 78 67 88 58 95 76 102 69 112 80 112 88 123 92 118 102 98 122 77 156 65 141 56 146 51 138 43 141Z"/>
+    <path fill="#81bacc" d="M48 120 66 100 78 69 88 56 78 83 72 106Zm37-57 4-11 25-12-8 7-10 3Zm23-7 17-14 32-14-23 15-7 1Zm14 9 27-15-7 8-6 1Zm-1 21 17-14-7 9Z"/>
+    <path fill="#43778c" d="M60 126 86 80 96 76 76 110 90 103 68 129Zm12 10 16-28 18-19-7 16-20 26Zm23-20 24-22-9 14Z"/>
+    <path fill="#8ec1cd" opacity=".53" d="m81 88 9-19 4 6-6 2Zm10 13 10-19 6-3-2 6-5 2Zm12 8 11-14 4 1-3 4Zm31-53 13-7-6 6Zm-4-27 12-9 6 1-6 3Z"/>
+    <path fill="#162d40" d="m59 123 10-7-7 11 5 3-11 2Zm17 19 13-17-3 11 15-17-17 24-6 4Z"/>
+    <path fill="none" stroke="#17384f" stroke-width="1.5" d="m113 41 6 6m17-25 3 7m-15 13 6 7m21-20 3 9m-18 17 5 8m11-14 3 7m-18 17 4 6m-24 13 5 4"/>
+    <path fill="url(#ivory)" stroke="#342d2e" stroke-width="1.4" d="M150 19Q161 12 171 29L154 26ZM171 30Q188 27 188 46L172 39ZM159 48Q171 45 174 62L160 56ZM142 70Q155 65 158 80L143 77Z"/>
+    <path fill="#fff1c1" d="m153 20 8-1 5 6-12-3Zm21 11 8 2 3 7-11-6Zm-12 19 7 2 2 5-9-5Zm-17 21 6 1 4 4-10-2Z"/>
+  </g>
+  <use xlink:href="#hackles" fill="#dae1d6" transform="translate(52 218) rotate(164) scale(.96 1.34)"/>
+  <use xlink:href="#wisp" fill="#858b85" transform="translate(46 207) rotate(164) scale(1.12 1.73)"/>
+  <use xlink:href="#tuft" fill="#a4b2ad" transform="translate(81 206) rotate(155) scale(1.1 1.15)"/>
+  <use xlink:href="#wisp" fill="#ecf2ed" transform="translate(72 197) rotate(158) scale(.85 1.52)"/>
+  <use xlink:href="#wisp" fill="#7d9198" transform="translate(90 187) rotate(-9) scale(.92 1.13)"/>
+  <use xlink:href="#wisp" fill="#c1cdcc" transform="translate(88 200) rotate(2) scale(.74 .9)"/>
+  <!-- A quick double jolt of cold over the knuckles. -->
+  <g fill="#ffdc57" stroke="#132c49" stroke-width="3.6">
+    <path d="m62 3 22-3-6-17 44 29-24-3 8 12Z"/>
+    <path d="m116-8 15 2 1-14 16 27Z"/>
+  </g>
+  <!-- The left forearm bends back toward the mouth. The thumb braces the rear wafer. -->
+  <path fill="url(#shadowFur)" stroke="#1d3142" stroke-width="1.8" d="M259 206 290 153 316 132 337 150 352 183 345 209 351 205 340 231 323 242 301 243 289 249 269 242 248 237Z"/>
+  <path fill="#516069" d="m310 145 9-6 17 15 13 29-8 27-31 24-13 4 8-16 17-28Z"/>
+  <path fill="#b0b4ab" d="m317 135 19 15 11 26-15-20 9 31-18-33 7 32-14-20Z"/>
+  <use xlink:href="#hackles" fill="#f0efe0" opacity=".45" transform="translate(303 138) rotate(-47) scale(.74 .99)"/>
+  <g transform="translate(227 117) rotate(-13)">
+    <path fill="url(#skin)" stroke="#172b3a" stroke-width="2" d="M91 49Q83 38 62 35L26 32Q10 36 9 51L5 88 12 104Q26 119 61 123L83 120 102 103 104 73Z"/>
+    <!-- The back wafer and recessed filling share the front wafer's rounded lower edge. -->
+    <path fill="#3c211a" stroke="#2c1716" stroke-width="2" d="M2 11Q3 8 6 9Q12 9 15 0Q28 5 33-9H72Q79-9 79-2V83Q79 91 71 91L39 93 15 92Z"/>
+    <path fill="#945131" d="M19 1Q29 4 33-9H71Q77-9 78-5L62-4 31 2Z"/>
+    <path fill="url(#cream)" stroke="#77452a" stroke-width="1.1" d="M0 11Q11 15 16 2Q29 7 35-7H66Q72-7 72-1V85Q72 91 65 91H5Z"/>
+    <path fill="#fff9e3" d="M0 11Q11 15 16 2Q29 7 35-7H66L59-1 41 1 29 9 20 7 11 17 1 18Z"/>
+    <path fill="url(#wafer)" stroke="#381b14" stroke-width="2.1" d="M-3 13Q11 21 17 5Q29 11 37-5H53Q59-5 59 2V87Q59 94 52 94H3Q-4 94-4 87Z"/>
+    <path fill="none" stroke="#b07246" stroke-width="1.6" d="M-1 85V16l7 2 8-4 5-7 8 1 7-4 5-7h14l4 3"/>
+    <path fill="none" stroke-linecap="round" stroke-dasharray=".1 15" stroke-width="5.7" stroke="#b26e45" d="M5 28H54M5 45H54M5 62H54M5 79H54M35 12H54"/>
+    <path fill="none" stroke-linecap="round" stroke-dasharray=".1 15" stroke-width="5.6" stroke="#321815" d="M5 26.5H54M5 43.5H54M5 60.5H54M5 77.5H54M35 10.5H54"/>
+    <path fill="#f0b471" opacity=".56" d="M1 19h2v2H1Zm11 13 2-2v3Zm31 4 2-1-1 3Zm10 19 2 1-3 1ZM11 68h2v2h-2Zm16-11 3-2 1 2Zm-2-42h2v2h-2Zm14 6h3l-2 2Zm14-20 1 3-3-1ZM29 80h2v1h-2Zm-2-43 3 1-4 1Z"/>
+    <path fill="#60351e" d="M-5 6-1 3 4 6-1 8ZM10-6l3-4 3 5-4 2ZM26-10l3-3v4l-3 2Z"/>
+    <!-- The four fingers curl over the near edge, with their pads against the wafer. -->
+    <path fill="#220e13" opacity=".5" d="M22 57Q29 41 53 39L78 43V94L28 95 13 87 25 76 10 74 24 61 38 57Z"/>
+    <path fill="url(#skin)" stroke="#172639" stroke-width="1.9" d="M58 41 77 37 93 42 103 58Q112 91 99 108L82 123 51 118 29 106 28 59Z"/>
+    <path fill="url(#finger)" stroke="#122639" stroke-width="1.8" d="M98 61 81 58 64 53 47 52 32 55Q23 51 30 42L49 34Q55 32 61 33L81 35 94 42 101 54Z"/>
+    <path fill="url(#finger)" stroke="#122639" stroke-width="1.8" d="M101 81 82 77 64 76 43 75 26 76Q14 69 22 59L41 51 64 50 87 55 100 63 104 73Z"/>
+    <path fill="url(#finger)" stroke="#122639" stroke-width="1.8" d="M102 96 80 96 55 90 29 92Q19 91 22 80L39 72 55 69 80 72 96 79 105 88Z"/>
+    <path fill="url(#finger)" stroke="#122639" stroke-width="1.8" d="M96 100 76 94 56 88 39 88Q24 93 35 103L50 105 66 111 80 115Z"/>
+    <path fill="#83bdca" d="M33 42 51 35 65 35 52 39 45 38ZM26 59 44 52 58 52 48 56 42 55ZM28 79 44 73 57 72 50 76 44 75ZM37 92 49 89 58 91 46 93Z"/>
+    <path fill="#538ba4" d="M65 36 80 37 91 43 79 41ZM65 53 84 56 96 63 82 60ZM64 73 78 74 92 80 79 78ZM65 95 78 97 85 102Z"/>
+    <path fill="none" stroke="#193448" stroke-width="1.45" d="m50 39 2 5-2 6m26-9 1 5-2 5M43 56l2 5-1 6m26-9-2 9M43 76l2 5-1 5m23-9-1 8M51 95l-1 7"/>
+    <g fill="url(#ivory)" stroke="#3b302a" stroke-width="1.2">
+      <path d="M37 41Q24 39 15 55L35 50Z"/>
+      <path d="M30 58Q18 55 8 73L30 68Z"/>
+      <path d="M31 78Q17 76 9 90L31 87Z"/>
+      <path d="M42 92Q31 88 19 99L40 101Z"/>
+    </g>
+    <path fill="#fff0bf" d="m20 51 9-8 6 1Zm-7 18 10-9h6Zm1 18 9-7 7 1Zm10 10 10-4 5 1Z"/>
+  </g>
+  <path fill="url(#shadowFur)" d="M264 236 249 219 269 224 259 213 284 224 278 214 305 223 320 213 315 222 345 201 331 230 313 241 289 248 287 242 271 246Z"/>
+  <g fill="#b1bbb9">
+    <use xlink:href="#tuft" transform="translate(278 237) rotate(137) scale(.64 .84)"/>
+    <use xlink:href="#wisp" transform="translate(293 240) rotate(149) scale(1.15 1.05)"/>
+    <use xlink:href="#tuft" transform="translate(325 230) rotate(216) scale(.66 .77)" opacity=".68"/>
+  </g>
+  <use xlink:href="#wisp" fill="#f3f0da" transform="translate(275 236) rotate(138)"/>
+  <use xlink:href="#wisp" fill="#5b7785" transform="translate(310 242) rotate(198) scale(1.57 1.06)"/>
+</g>
+</svg>

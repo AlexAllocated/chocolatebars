@@ -222,6 +222,20 @@ end
                     if mask.getpixel((x,y))<32 and r>157 and g>120 and b>84: visible+=1
             assert visible>=28, (flavor,state,"hidden cheesecake swirl",visible)
 
+def check_ice_cream_press():
+    # A quiet center alone is insufficient. Lost wafer perforations would
+    # also pass the legend-contrast check, so count the vents on each row.
+    for pose,rows in (("",(16,41,66,89)),("Down",(30,51,72,94))):
+        with Image.open(ROOT/"Media"/f"IceCreamKeycap{pose}.tga") as image:
+            for y,wanted in zip(rows,(4,2,2,4)):
+                dark = "".join("x" if image.getpixel((x,y))[0]<65 else " " for x in range(12,116))
+                assert len(re.findall("xxx+",dark))==wanted,(pose,y,"wafer vents")
+            # The ice cream is visible below the biscuit at rest. Pressing
+            # pushes some out behind the top edge as well.
+            assert min(image.getpixel((64,115))[:3])>180
+            assert (min(image.getpixel((64,9))[:3])>180)==bool(pose)
+
+
 def check_marshmallow_press():
     # Count the light toasted band across the front of each loose sandwich cap.
     for cap in ("Keycap", "PadKey"):
@@ -706,7 +720,7 @@ def check():
             bare, role, *color = rest
             flavors.setdefault((name, bare), {})[role] = luminance(tuple(round(float(c)*255) for c in color))
     assert {"WhiteChocolate","CookiesCream","PeanutButter","PeanutCups","MintChocolate","ChocolateOrange","ChocolateCherry",
-            "Smores","Honeycomb","Ruby","Pistachio","Wafer","BirthdayCake","RedVelvet","Ube","Pretzel","Neapolitan","Espresso","PeppermintBark","Coconut","Brownie","Macadamia"} <= {name for name,_ in flavors}
+            "Smores","Honeycomb","Ruby","Pistachio","Wafer","BirthdayCake","RedVelvet","Ube","Pretzel","Neapolitan","Espresso","PeppermintBark","Coconut","Brownie","Macadamia","IceCream"} <= {name for name,_ in flavors}
     for (flavor, bare), inks in flavors.items():
         base_inks = {role: ink for role, ink in inks.items() if not role.startswith("light")}
         light_band_inks = {role: ink for role, ink in inks.items() if role.startswith("light")} or base_inks
@@ -753,6 +767,7 @@ def check():
     check_foil_roll()
     check_action_masks()
     check_feedback_ink(wrappers)
+    check_ice_cream_press()
     check_marshmallow_press()
     check_pretzel_press()
     check_espresso_press()

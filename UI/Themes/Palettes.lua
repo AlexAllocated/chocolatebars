@@ -120,6 +120,10 @@ local presets = {
         swatches={"e5c99e","77abb0"}, cues={"aeeff1","ffe7a8"},
         colors={"222824","33403a","667a68","fff4db","d6deca","f4d8a4","a8ddcf"},
         print={"332419","35241a","292921"}, description=L("Round macadamia pralines with an ivory white-chocolate face and a toasted nut rim. The sea-glass wrapper carries a nut and leaf stamp.")},
+    {id="icecream", name=L("Ice Cream Sandwich"), artwork="IceCream", foil="b8eaff", lettering="punch", plainPrint=true,
+        swatches={"512f25","7acfea"}, cues={"a5efff","fff0c6"},
+        colors={"101e31","243b54","4d7892","fff7e8","b7d8eb","89ddfa","ffad9d"},
+        print={"fff8e7","fcfaff","fff3d9"}, description=L("Vanilla ice cream between two cocoa wafers. Press a key to squeeze the filling.")},
 }
 local roles = {"deep", "surface", "line", "ink", "muted", "accent", "secondary"}
 for _, row in ipairs(presets) do
@@ -322,7 +326,7 @@ end
 local distinctSampler={CookiesCream=true,MintChocolate=true,Smores=true}
 function ui.bareMold(palette,name)
     if name=="SamplerDown" or (name=="Sampler" and not distinctSampler[palette.artwork])
-        or ((palette.artwork=="PeanutCups" or palette.artwork=="Smores") and name:match("^TypingKeys%a+Down$")) then
+        or ((palette.artwork=="PeanutCups" or palette.artwork=="Smores" or palette.artwork=="IceCream") and name:match("^TypingKeys%a+Down$")) then
         return palette.artwork
     end
     return palette.bare
@@ -370,7 +374,9 @@ local function repaintDevice(group)
     local globalPreview=art and art.previewDefaults
     local devicePreview=art and art.previewDeviceDefaults and art.layoutID
     if devicePreview then bar,layer=nil,nil end
-    local palette=globalPreview and ui.palette or ui.flavorPalette(H.flavorValue(bar,layer,devicePreview)) or ui.palette
+    -- A style sample owns its preview color, even while the live HUD repaints.
+    local palette=art and art.previewPalette or globalPreview and ui.palette
+        or ui.flavorPalette(H.flavorValue(bar,layer,devicePreview)) or ui.palette
     if not art then return repaint(group,palette,H.db.barArtwork=="wrapped") end
     -- The HUD uses the settings captured when the secure keys were built.
     -- Settings previews can show edits waiting for combat to finish.

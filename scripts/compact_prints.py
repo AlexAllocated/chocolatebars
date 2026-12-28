@@ -106,6 +106,9 @@ DESIGNS = {
     "Brownie": Design(("#594145","#392f34","#bd926a","#f7dfb7"),"Only the worthy\nget the corner piece.",
         ((48,26,75,29),(57,56,67,37),(47,83,69,16)), ((55,64,78,29),(43,31,72,44),(51,86,77,18)),
         ((32,40,52,54),(74,53,47,70),(33,79,50,18)),face="serif"),
+    "IceCream": Design(("#b8ecff","#5fa8d1","#f8fffe","#173559"),"Cold damage.\nIgnores armor.",
+        ((49,27,76,31),(35,63,49,53),(75,62,32,21)), ((51,67,79,33),(64,31,49,50),(24,33,30,24)),
+        ((31,38,46,46),(74,51,38,66),(31,74,43,16)),face="condensed"),
     "Macadamia": Design(("#f0e3bb","#decf9a","#739581","#355d51"),"Chocolate or nut?",
         ((47,26,72,30),(54,60,61,43),(49,86,70,11)), ((57,67,75,29),(44,33,66,49),(50,89,77,13)),
         ((31,40,44,44),(76,52,39,62),(32,78,48,16)),face="serif"),
@@ -196,6 +199,7 @@ PRESS = {
     "Ube":            ("#ab87a3", "SIDE A", "REWIND"),
     "Espresso":       ("#b19270", "COFFEE ORDER", "REPLICATOR"),
     "Brownie":        ("#a97455", "CORNER GUARD", "CORNER PIECE"),
+    "IceCream":       ("#f65952", "COLD DAMAGE", "IGNORES ARMOR"),
     "Macadamia":      ("#d2b589", "EXHIBIT A", "CLOSE INSPECTION"),
 }
 

@@ -4,8 +4,9 @@ const {chromium}=require('playwright-core')
 const root=path.resolve(__dirname,'../..'), build=path.resolve(root,'.local/cast')
 const src=path.resolve(process.env.STUDIO||path.resolve(root,'.local/milk-studio'))
 const read=p=>fs.readFileSync(p,'utf8')
-const palettes=[...read(path.join(root,'Palettes.lua')).matchAll(/artwork="(\w+)", foil="([a-f0-9]{6})"[^\n]*\n\s*swatches=\{"\w+","(\w+)"/g)].map(x=>[x[1],x[3],x[2]])
-if(palettes.length!==25)throw Error('Check flavor table')
+const palettes=[...read(path.join(root,'UI/Themes/Palettes.lua')).matchAll(/artwork="(\w+)", foil="([a-f0-9]{6})"[^\n]*\n\s*swatches=\{"\w+","(\w+)"/g)].map(x=>[x[1],x[3],x[2]])
+const requested=new Set(process.argv.slice(2))
+if(!palettes.length||[...requested].some(id=>!palettes.some(([name])=>name===id)))throw Error('Check flavor table')
 const image=p=>'data:image/png;base64,'+fs.readFileSync(path.resolve(src,'bakes',p+'.png')).toString('base64')
 const art=read(path.join(root,'scripts/art/covers/Chocolate.svg'))
 const fonts=Object.fromEntries(['Fraunces','Barlow','Bricolage'].map(name=>[name,'data:font/ttf;base64,'+fs.readFileSync(path.resolve(process.env.FONTS||path.join(root,'.local/tv-spot-v2/fonts'),name+'.ttf')).toString('base64')]))
@@ -24,6 +25,7 @@ const data={fonts,letters:art.match(/<g id="brandword"[\s\S]*?<\/g>/)[0],bottle:
    await page.screenshot({path:path.join(build,name+'.png'),omitBackground:true})
  }
  for(const [id,rgb,foil] of palettes){
+    if(requested.size&&!requested.has(id))continue
     await page.evaluate(([id,rgb,foil])=>{
       const hue={Chocolate:'bb2034',MintChocolate:'008871',DarkChocolate:'81376a',WhiteChocolate:'2e9f87'}[id]||rgb
       const tone=k=>'#'+hue.match(/../g).map(x=>Math.round(parseInt(x,16)*k).toString(16).padStart(2,'0')).join('')
@@ -34,6 +36,7 @@ const data={fonts,letters:art.match(/<g id="brandword"[\s\S]*?<\/g>/)[0],bottle:
     await page.evaluate(id=>{media.marks[id]='';document.body.innerHTML=cuff(id,false).replace(/<image[^>]+>/,'')},id)
     await snap(id+'Cuff',141,606)
  }
+ if(requested.size&&!requested.has('Chocolate'))return
  for(const [edition,w,h] of [['Full',1330,477],['Kit',1130,525],['Refill',888,517],['Half',829,544],['Right',785,540],['Wide',2020,505],['Panorama',2310,497],['Banner',3050,499]]){
     await page.evaluate(([edition,w,h])=>{
        const m={w,h:h+90,top:78,l:true,r:true,pad:['Kit','Refill'].includes(edition),d:{device:['Half','Right'].includes(edition)?'left':'ansi'}}

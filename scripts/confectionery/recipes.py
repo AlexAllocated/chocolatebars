@@ -45,6 +45,136 @@ vanilla=mat("Vanilla",(.88,.69,.47),.37)
 chips=[mat("Candy",v,.325) for v in ((.66,.025,.03),(.006,.32,.52),(.79,.46,.035),(.07,.5,.29))]
 
 
+def frozen_slab(surface,low,high):
+    # Two soft dark biscuits around one layer of vanilla, continuous even
+    # on the tooth marks and on the rounded ends of a mouse.
+    nodes=surface.node_tree.nodes
+    link=surface.node_tree.links.new
+    pos=nodes.new("ShaderNodeSeparateXYZ")
+    link(nodes.new("ShaderNodeTexCoord").outputs["Object"],pos.inputs[0])
+    def bound(op,z):
+        n=nodes.new("ShaderNodeMath")
+        n.operation=op
+        link(pos.outputs["Z"],n.inputs[0])
+        n.inputs[1].default_value=z
+        return n.outputs[0]
+    inside=nodes.new("ShaderNodeMath")
+    inside.operation="MULTIPLY"
+    link(bound("GREATER_THAN",low),inside.inputs[0])
+    link(bound("LESS_THAN",high),inside.inputs[1])
+    split=nodes.new("ShaderNodeMixRGB")
+    link(inside.outputs[0],split.inputs[0])
+    split.inputs[1].default_value=(*baseColor,1)
+    split.inputs[2].default_value=(*creamColor,1)
+    bs=nodes["Principled BSDF"].inputs
+    link(split.outputs[0],bs["Base Color"])
+    bs["Roughness"].default_value=.68
+    bs["Coat Weight"].default_value=0
+
+
+def biscuit(surface):
+    # Recessed docking holes in a four by four grid. UVs live on the
+    # individual lid, so the dimples travel with the wafer as it sinks.
+    nodes=surface.node_tree.nodes
+    link=surface.node_tree.links.new
+    bs=nodes["Principled BSDF"].inputs
+    bs["Coat Weight"].default_value=0
+    bs["Specular IOR Level"].default_value=.17
+    bs["Roughness"].default_value=.69
+    repeat=nodes.new("ShaderNodeVectorMath")
+    repeat.operation="FRACTION"
+    uv=nodes.new("ShaderNodeTexCoord").outputs["UV"]
+    link(uv,repeat.inputs[0])
+    radial=nodes.new("ShaderNodeVectorMath")
+    radial.operation="DISTANCE"
+    link(repeat.outputs[0],radial.inputs[0])
+    radial.inputs[1].default_value=(.5,.5,0)
+    ramp=nodes.new("ShaderNodeValToRGB")
+    link(radial.outputs["Value"],ramp.inputs[0])
+    ramp.color_ramp.interpolation="EASE"
+    a,b_=ramp.color_ramp.elements
+    a.position=.062
+    a.color=(.003,.001,.0005,1)
+    b_.position=.173
+    b_.color=(*topColor,1)
+    # The four central vents sit underneath a key legend. Press them
+    # lightly so that the strong perimeter pattern never obscures a label.
+    dist=nodes.new("ShaderNodeVectorMath")
+    dist.operation="DISTANCE"
+    link(uv,dist.inputs[0])
+    dist.inputs[1].default_value=(2,2,0)
+    contrast=nodes.new("ShaderNodeMapRange")
+    link(dist.outputs["Value"],contrast.inputs["Value"])
+    for k,v in (("From Min",1.10),("From Max",1.62),("To Min",.155)):
+        contrast.inputs[k].default_value=v
+    ink=nodes.new("ShaderNodeMixRGB")
+    link(contrast.outputs[0],ink.inputs[0])
+    ink.inputs[1].default_value=(*topColor,1)
+    link(ramp.outputs["Color"],ink.inputs[2])
+    crumb=nodes.new("ShaderNodeTexNoise")
+    crumb.inputs["Scale"].default_value=42
+    crumb.inputs["Detail"].default_value=2
+    link(nodes.new("ShaderNodeTexCoord").outputs["Object"],crumb.inputs[0])
+    grain=nodes.new("ShaderNodeMixRGB")
+    grain.blend_type="OVERLAY"
+    grain.inputs[0].default_value=.50
+    link(ink.outputs[0],grain.inputs[1])
+    link(crumb.outputs["Fac"],grain.inputs[2])
+    link(grain.outputs[0],bs["Base Color"])
+    bump=nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value=.62
+    bump.inputs["Distance"].default_value=.13
+    link(ink.outputs[0],bump.inputs["Height"])
+    link(bs["Normal"].links[0].from_socket,bump.inputs["Normal"])
+    link(bump.outputs["Normal"],bs["Normal"])
+
+
+if recipe=="IceCream":
+    biscuit(facet)
+    ice=filling.node_tree.nodes["Principled BSDF"].inputs
+    ice["Emission Color"].default_value=(*creamColor,1)
+    ice["Emission Strength"].default_value=.34
+
+
+def ice_sandwich(x,y,w,h,cut,scale,standard):
+    down=globals().get("style") in ("push","pressed")
+    rings=[]
+    for inset,z,idx in ((.041,-.012,0),(.013,.02,1),(.015,.055,1),(.038,.074,1),
+                        (.052,.078,2),(.027,.105,2),(.024,.174,2),(.043,.224,2),
+                        (.024,.229,2),(.018,.273,1),(.027,.303,1),(.042,.317,3),(.153,.317,4)):
+        # Expose a broad vanilla edge at the front. Keep the raised wafer
+        # centered on the same action face as the layered wafer mold.
+        top=z>.225
+        press=1 if down else 0
+        d=inset+(.038 if down and top else -.018 if down and idx==2 else 0)
+        if idx==4 and not cut:
+            path=dieset["rounded"](x+w*d,y+h*(d-.084+.068*press),w*(1-2*d),h*(1-2*d),.079)
+        elif cut:
+            path=[(u,v+(.03*h if down and top else 0)) for u,v in standard(d)]
+        else:
+            lip=.167 if top else .018 if idx==2 else 0
+            path=dieset["rounded"](x+w*d,y+h*(d+(.068*press if top else 0)),w*(1-2*d),h*(1-2*d-lip),min(.123,.15*min(w,h)))
+        if down:z-=min(.102,max(0,z-.074)*.68)
+        rings.append((path,z*scale,idx))
+    lid=loft("Vanilla ice cream sandwich",rings,[sole,wall,filling,facet,facet])
+    mesh=lid.data
+    uv=mesh.uv_layers.new()
+    poly=rings[-2][0]
+    x0=min(u for u,v in poly)
+    y0=min(v for u,v in poly)
+    dx=max(u for u,v in poly)-x0
+    dy=max(v for u,v in poly)-y0
+    cols,rows=round(4*w),round(4*h)
+    # Center the quiet patch at (2,2), including on the wider keypad keys.
+    for face_ in mesh.polygons:
+        if face_.material_index not in (3,4):continue
+        for loop in face_.loop_indices:
+            index=mesh.loops[loop].vertex_index
+            u,v=rings[index//len(poly)][0][index%len(poly)]
+            uv.data[loop].uv=(2+((u-x0)/dx-.5)*cols,2+((v-y0)/dy-.5)*rows)
+    return lid
+
+
 def creme_de_menthe(surface, lower, upper, face):
     # Section the same pour through the bevels, side pieces and mouse body.
     # Dark buttons form the top layer over an exposed mint bed. A narrow
@@ -423,6 +553,7 @@ def smore(x,y,w,h,cut,scale,path,materials):
 
 
 def flavored_cap(x,y,w,h,name,cut,scale,standard,band):
+    if recipe=="IceCream":return ice_sandwich(x,y,w,h,cut,scale,standard)
     if recipe=='PeanutCups':return peanut_cup(x,y,w,h,cut,standard)
     materials=[groove,wall,lid,line,facet,filling]
     if recipe=="Neapolitan":

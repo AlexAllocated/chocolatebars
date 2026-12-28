@@ -1288,6 +1288,129 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.17.0"] = {
+["enUS"] = {
+["version"] = "1.17.0",
+["welcome"] = "Meet the one kind of cold an Alterac yeti can’t handle. Try Ice Cream Sandwich on your bars!",
+["sections"] = {{
+["title"] = "Ice Cream Sandwich",
+["items"] = {"Unwrap Ice Cream Sandwich, our 26th flavor, to find vanilla ice cream between chocolate wafers. Press a key to squeeze a little filling out the sides.", "The three swatches beside each flavor show the chocolate, wrapper and accent colors."},
+}, {
+["title"] = "Style presets and controls",
+["items"] = {"Open Global → Appearance → Style presets to compare all four styles. Try a device, flavor and layer in the preview without changing your bars.", "Keycaps shows just the chocolate keys on a transparent background. If you used Minimal, your bars keep their Actions only look and the picker shows Custom.", "Tartarus stick directions now show arrows without extra text. If you map a direction to a different key, its label still appears."},
+}},
+},
+["deDE"] = {
+["version"] = "1.17.0",
+["welcome"] = "Selbst einem Yeti aus dem Alteracgebirge ist das zu kalt. Probier die neue Sorte Eis-Sandwich!",
+["sections"] = {{
+["title"] = "Eis-Sandwich",
+["items"] = {"In unserer 26. Sorte steckt Vanilleeis zwischen zwei Schokowaffeln. Drück eine Taste und an den Seiten quillt ein wenig Eis hervor.", "Die drei Farbfelder neben jeder Sorte zeigen die Farben von Schokolade, Verpackung und Akzenten."},
+}, {
+["title"] = "Stilvorlagen und Steuerung",
+["items"] = {"Unter Global → Aussehen → Stilvorlagen kannst du alle vier Stile vergleichen. Probier in der Vorschau verschiedene Geräte, Sorten und Ebenen aus. Deine Leisten bleiben dabei unverändert.", "Mit „Tastenkappen“ siehst du nur die Schokotasten auf transparentem Hintergrund. Wer bisher „Minimal“ genutzt hat, behält die Ansicht „Nur Aktionen“. In der Auswahl steht jetzt „Benutzerdefiniert“.", "Für die Richtungen des Tartarus-Sticks reichen jetzt Pfeile. Hast du einer Richtung eine andere Taste zugewiesen, bleibt deren Beschriftung sichtbar."},
+}},
+},
+["frFR"] = {
+["version"] = "1.17.0",
+["welcome"] = "Même les yétis d’Alterac ont mal au crâne quand ils croquent dans un sandwich glacé !",
+["sections"] = {{
+["title"] = "Sandwich glacé",
+["items"] = {"Notre 26e saveur cache de la glace à la vanille entre deux gaufrettes au chocolat. Appuyez sur une touche pour voir la glace déborder un peu sur les côtés.", "Les trois pastilles à côté de chaque saveur indiquent les couleurs du chocolat, de l’emballage et des détails."},
+}, {
+["title"] = "Styles prédéfinis et commandes",
+["items"] = {"Dans Styles prédéfinis, comparez les quatre styles en changeant de périphérique, de saveur et de couche dans l’aperçu. Vos barres restent intactes.", "Le style « Touches » ne laisse que les touches en chocolat sur fond transparent. Si vous utilisiez « Minimaliste », vous gardez l’affichage « Actions seules ». Le style indiqué devient « Personnalisé ».", "Sur le stick du Tartarus, les flèches suffisent à indiquer les directions. Si vous associez une autre touche à une direction, son nom reste visible."},
+}},
+},
+["esES"] = {
+["version"] = "1.17.0",
+["welcome"] = "¡Hasta a los yetis de Alterac se les congela el cerebro con el nuevo sándwich de helado!",
+["sections"] = {{
+["title"] = "Sándwich de helado",
+["items"] = {"Nuestro sabor número 26 lleva helado de vainilla entre dos galletas de chocolate. Pulsa una tecla y verás cómo asoma el helado por los lados.", "Las tres muestras de color junto a cada sabor corresponden al chocolate, al envoltorio y a los detalles."},
+}, {
+["title"] = "Estilos predefinidos y controles",
+["items"] = {"En Estilos predefinidos puedes comparar los cuatro estilos. Prueba distintos dispositivos, sabores y capas en la vista previa sin modificar tus barras.", "El estilo Teclas deja solo las teclas de chocolate sobre un fondo transparente. Si usabas Minimalista, mantendrás la vista Solo acciones y el estilo aparecerá como Personalizado.", "Las direcciones de la palanca del Tartarus se indican con flechas, sin texto adicional. Si asignas otra tecla a una dirección, seguirás viendo su etiqueta."},
+}},
+},
+["esMX"] = {
+["version"] = "1.17.0",
+["welcome"] = "¡Hasta a un yeti de Alterac se le congela el cerebro al probar el nuevo sándwich de helado!",
+["sections"] = {{
+["title"] = "Sándwich de helado",
+["items"] = {"El sabor número 26 combina helado de vainilla con dos galletas de chocolate. Presiona una tecla para ver cómo se sale un poquito de helado por los lados.", "Las tres muestras junto a cada sabor te enseñan los colores del chocolate, de la envoltura y de los detalles."},
+}, {
+["title"] = "Estilos predefinidos y controles",
+["items"] = {"Compara los cuatro estilos en Estilos predefinidos. Cambia de dispositivo, sabor o capa en la vista previa sin afectar tus barras.", "Con Teclas solo verás las teclas de chocolate sobre un fondo transparente. Si usabas Minimalista, tus barras conservan la vista Solo acciones y el estilo ahora aparece como Personalizado.", "Las flechas de la palanca del Tartarus ya no llevan texto adicional. Si asignas otra tecla a una dirección, su etiqueta seguirá visible."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.17.0",
+["welcome"] = "Até um yeti de Alterac sente o cérebro congelar com uma mordida no novo sanduíche de sorvete!",
+["sections"] = {{
+["title"] = "Sanduíche de sorvete",
+["items"] = {"Nosso 26º sabor traz sorvete de baunilha entre dois biscoitos de chocolate. Aperte uma tecla e veja um pouquinho do sorvete sair pelas laterais.", "As três amostras ao lado de cada sabor mostram as cores do chocolate, da embalagem e dos detalhes."},
+}, {
+["title"] = "Estilos predefinidos e controles",
+["items"] = {"Compare os quatro estilos em Estilos predefinidos. Experimente dispositivos, sabores e camadas na prévia sem mexer nas suas barras.", "O estilo Teclas deixa só as teclas de chocolate sobre um fundo transparente. Se você usava Minimalista, suas barras mantêm a aparência de Somente ações e o estilo passa a aparecer como Personalizado.", "As setas do Tartarus agora indicam a direção, sem texto extra. Se você atribuir outra tecla a uma direção, o nome dela continuará visível."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.17.0",
+["welcome"] = "Даже у йети из Альтерака от такого лакомства сводит виски. Попробуйте сэндвич с мороженым!",
+["sections"] = {{
+["title"] = "Сэндвич с мороженым",
+["items"] = {"Наш 26-й вкус — ванильное мороженое между двумя шоколадными вафлями. Нажмите на клавишу, и по краям выступит немного начинки.", "Три образца цвета рядом с названием каждого вкуса показывают, как выглядят шоколад, обёртка и отделка."},
+}, {
+["title"] = "Готовые стили и управление",
+["items"] = {"В разделе «Готовые стили» можно сравнить все четыре варианта. Меняйте устройство, вкус и слой в окне предпросмотра, не затрагивая свои панели.", "Стиль «Клавиши» оставляет на прозрачном фоне только шоколадные клавиши. Если вы выбрали «Минимализм», режим «Только действия» сохранится, а в списке будет указан «Свой стиль».", "Теперь направления стика Tartarus обозначены стрелками без лишних подписей. Если направлению назначена другая клавиша, её название по-прежнему видно."},
+}},
+},
+["itIT"] = {
+["version"] = "1.17.0",
+["welcome"] = "Basta un morso al nuovo gelato biscotto per far gelare il cervello persino a uno yeti di Alterac!",
+["sections"] = {{
+["title"] = "Gelato biscotto",
+["items"] = {"Il nostro 26º gusto racchiude gelato alla vaniglia tra due biscotti al cioccolato. Premi un tasto per vedere il gelato spuntare dai lati.", "I tre campioni accanto a ogni gusto mostrano i colori del cioccolato, dell’incarto e dei dettagli."},
+}, {
+["title"] = "Stili predefiniti e comandi",
+["items"] = {"In Stili predefiniti puoi confrontare tutti e quattro gli stili. Cambia dispositivo, gusto e livello nell’anteprima senza modificare le barre.", "Con Copritasti vedi solo i tasti di cioccolato su sfondo trasparente. Se usavi Minimale, le barre mantengono l’aspetto Solo azioni e lo stile viene indicato come Personalizzato.", "Ora le frecce indicano le direzioni dello stick del Tartarus senza testo aggiuntivo. Se assegni un altro tasto a una direzione, la sua etichetta rimane visibile."},
+}},
+},
+["koKR"] = {
+["version"] = "1.17.0",
+["welcome"] = "알터랙의 설인도 한 입 베어 물면 머리가 띵해지는 아이스크림 샌드위치를 만나 보세요!",
+["sections"] = {{
+["title"] = "아이스크림 샌드위치",
+["items"] = {"26번째 맛은 초콜릿 과자 두 장 사이에 바닐라 아이스크림을 넣었어요. 키를 누르면 아이스크림이 옆으로 살짝 삐져나옵니다.", "각 맛 옆에 있는 세 칸에서 초콜릿 색상, 포장지 색상, 강조 색상을 차례로 확인할 수 있습니다."},
+}, {
+["title"] = "스타일 프리셋과 조작",
+["items"] = {"스타일 프리셋에서 네 가지 스타일을 비교해 보세요. 미리 보기에서 장치, 맛, 레이어를 바꿔도 실제 행동 단축바에는 영향을 주지 않습니다.", "키캡을 선택하면 투명한 배경에 초콜릿 키만 표시됩니다. 기존에 미니멀을 사용했다면 행동만 표시하는 설정은 그대로 유지되고 스타일은 사용자 지정으로 표시됩니다.", "Tartarus 스틱 방향은 글자 없이 화살표로만 표시됩니다. 방향에 다른 키를 지정하면 해당 키 이름이 그대로 표시됩니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.17.0",
+["welcome"] = "连奥特兰克的雪人咬上一口都冻得脑门疼！快来尝尝新口味冰淇淋三明治。",
+["sections"] = {{
+["title"] = "冰淇淋三明治",
+["items"] = {"第 26 种口味登场！两片巧克力饼干夹着香草冰淇淋，按下按键时，冰淇淋还会从两边挤出来一点。", "每种口味旁边的三个色块依次显示巧克力、包装纸和点缀色。"},
+}, {
+["title"] = "样式预设与按键显示",
+["items"] = {"在“样式预设”中可以对比四种样式。试着在预览中切换设备、口味和按键层，实际动作条不会改变。", "选择“键帽”后，透明背景上只显示巧克力按键。如果之前使用的是“极简”，动作条会保留“仅动作”的外观，预设名称则显示为“自定义”。", "Tartarus 摇杆的方向现在只显示箭头，省去了多余的文字。如果将某个方向绑定到其他按键，仍会显示该按键的名称。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.17.0",
+["welcome"] = "連奧特蘭克的雪人咬一口都會凍得頭痛！快來嚐嚐新口味冰淇淋三明治。",
+["sections"] = {{
+["title"] = "冰淇淋三明治",
+["items"] = {"第 26 種口味登場！兩片巧克力餅乾夾著香草冰淇淋，按下按鍵時，冰淇淋還會從兩側稍微擠出來。", "每種口味旁的三個色塊依序顯示巧克力、包裝紙和點綴色。"},
+}, {
+["title"] = "樣式預設與按鍵顯示",
+["items"] = {"在「樣式預設」中可以比較四種樣式。在預覽中切換裝置、口味和按鍵層，都不會影響實際的快捷列。", "選擇「鍵帽」後，透明背景上只會顯示巧克力按鍵。原本使用「極簡」的玩家會保留「僅動作」的外觀，預設名稱則會顯示為「自訂」。", "Tartarus 搖桿的方向現在只顯示箭頭，省去多餘的文字。若將某個方向綁定到其他按鍵，仍會顯示該按鍵的名稱。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",

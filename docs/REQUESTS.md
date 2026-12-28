@@ -2,6 +2,25 @@
 
 Updated December 28, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Ice Cream Sandwich
+
+- [x] Draw Brain Freeze! as original SVG cover art with an Alterac mountain yeti, a matching sleeve stamp and separate pocket illustrations.
+- [x] Redraw the cover and BRR! stamp from the supplied in-game yeti reference. Give him long swept horns, a blue muzzle and a distinct white beard against his chest. Remove the scarf.
+- [x] Show the yeti clutching his forehead after a bite, with both yellow comic pain marks above his raised hand.
+- [x] Turn the sandwich toward his mouth, curl his left fingers around the edge and keep the vanilla filling between the wafers.
+- [x] Add Ice Cream Sandwich to flavor pickers and presets. Mold dimpled cocoa wafers with vanilla filling that squeezes out on press.
+- [x] Print the nine wrapper sizes and sleeve stamps in English and all ten translated editions.
+- [ ] Check the unwrap, corner bite and key presses in WoW.
+
+## Keycaps preset and flavor previews
+
+- [x] Offer Classic, Unwrapped, Keycaps and Outlined in this order. Keep Actions only in Bar artwork and preserve existing Minimal settings as Custom.
+- [x] Start the first preview on Full ANSI keyboard and Milk Chocolate. Compare all four cards with device and flavor dropdowns plus Base, Shift and Ctrl. Keep preview choices separate from saved settings.
+- [x] Use arrows without text on all eight Tartarus stick directions, including Outlined slots and modifier previews. Keep labels for non-arrow inputs and preserve the center press.
+- [x] Show the same chocolate, wrapper and accent colors in the candy menu and the preset and settings pickers. Preserve favorites and rerolls.
+- [x] Checked all 4,200 combinations of 14 devices, 25 flavors, three layers and four styles offline. Verified all 77 Lua suites and the private ZIP. Selecting Keycaps after QuestTogether setup passed in all 44 offline combinations of language, edition and load order.
+- [ ] Check the updated chooser and candy menu in WoW.
+
 ## Shared first-run presets · 1.16.0 · December 28, 2026
 
 - [x] Use LibChev for preset cards, browsing, keyboard selection, matching and first-run dismissal in ChocolateBars and QuestTogether. Keep each addon's own settings and transaction rules.

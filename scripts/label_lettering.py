@@ -43,6 +43,7 @@ DESIGNS = {
     "PeppermintBark": ("lobster.otf", False, .045),
     "Coconut": ("AveriaSerifGWF-BoldItalic.ttf", True, .041),
     "Brownie": ("IBMPlexSerif-Bold.ttf", True, .028),
+    "IceCream": ("IBMPlexSansCondensed-Bold.ttf", True, .018),
     "Macadamia": ("URWBookman-Demi.otf", True, .030),
 }
 SERIF = ("P052", "URWBookman", "AveriaSerif", "Z003", "lobster", "IBMPlexSerif", "DejaVuSerif")

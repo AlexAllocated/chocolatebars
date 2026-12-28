@@ -8,7 +8,7 @@
 
 **New in 1.9.3** — Each half now has 20 keys, and the full keyboard combines them into four rows of ten. Snap two full bars together and all four rows line up.
 
-Use a keyboard, Tartarus and mouse together. Each device remembers its own bars, layers, positions and artwork. Choose from eight mouse layouts and 25 flavors, including Peanut Butter Cups.
+Use a keyboard, Tartarus and mouse together. Each device remembers its own bars, layers, positions and artwork. Choose from eight mouse layouts and 26 flavors, including Ice Cream Sandwich and Peanut Butter Cups.
 
 [![Milk Chocolate keyboard, Pistachio Praline Tartarus V2 Pro and Peanut Butter Cups mouse](https://media.forgecdn.net/attachments/2427/784/chocolatebars-jpg.jpg)](https://media.forgecdn.net/attachments/2427/784/chocolatebars-jpg.jpg)
 
@@ -87,13 +87,17 @@ ChocolateBars hides Blizzard action bars 1–8 by default. Under **Global → Ac
 
 ## Pick your flavor
 
-Milk Chocolate with a left wrapper is the starting flavor. Click the **candy beside the gear** to try another flavor. Choose **Random flavor** for a surprise at login or reload, or click the hearts beside the ones you love to unlock **Random favorite**. Watch the [25-flavor tour](https://media.forgecdn.net/attachments/2420/615/flavor-tour-gif.gif) or open the chart below to compare them side by side.
+Milk Chocolate with a left wrapper is the starting flavor. Click the **candy beside the gear** to try another flavor. Choose **Random flavor** for a surprise at login or reload, or click the hearts beside the ones you love to unlock **Random favorite**. Watch the [original 25-flavor tour](https://media.forgecdn.net/attachments/2420/615/flavor-tour-gif.gif) or open the chart below to compare them side by side.
 
-[![All 25 flavors on the same left-hand keyboard with a left wrapper](https://media.forgecdn.net/attachments/2420/506/flavors-jpg.jpg)](https://media.forgecdn.net/attachments/2420/506/flavors-jpg.jpg)
+[![The original 25 flavors on the same left-hand keyboard with a left wrapper](https://media.forgecdn.net/attachments/2420/506/flavors-jpg.jpg)](https://media.forgecdn.net/attachments/2420/506/flavors-jpg.jpg)
+
+**Ice Cream Sandwich** pairs chocolate wafers with vanilla ice cream. Press a key to squeeze the filling out around the edges.
 
 **Peanut Butter Cups** turns every key into a fluted cup on a paperboard sleeve. In **Peanut Butter Chocolate**, the peanuts strike back with a slab of milk chocolate and square peanut butter centers.
 
 [![Invasion of the Buttercups and Revenge of the Peanuts with the wrappers closed and peeled back](https://media.forgecdn.net/attachments/2427/903/peanut-butter-jpg.jpg)](https://media.forgecdn.net/attachments/2427/903/peanut-butter-jpg.jpg)
+
+Open **Global → Appearance → Style presets** to compare Classic, Unwrapped, Keycaps and Outlined. Preview a device, flavor and modifier layer without changing your bars.
 
 Choose **Default flavor** and **Bar artwork** under **Global → Appearance**. Each device inherits those defaults, each bar inherits from its device, and each layer inherits from its bar. Change either setting wherever you like. Try Mint Chocolate on just the Shift layer of a Milk Chocolate bar.
 

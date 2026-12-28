@@ -5,6 +5,8 @@ import json, os, subprocess, sys, shutil
 from PIL import Image, ImageDraw, ImageFilter
 from pathlib import Path
 
+PRESS_MOLDS = {'Smores', 'PeanutCups', 'IceCream'}
+
 def tablet_texture(src,dims):
     image=src.resize(dims,Image.Resampling.LANCZOS)
     # BC3 chooses a shared color range for each 4x4 block. A single
@@ -64,7 +66,7 @@ def loose_caps(flavor,directory,pose):
                     blp(out/(flavor+"SamplerWafer"+suffix+".blp"),cap)
                 else:
                     blp(out/(flavor+keycap+suffix+".blp"),cap)
-                if flavor=="Smores":
+                if flavor in ("Smores","IceCream"):
                     # Follow the actual cream on both poses. A generic chamfer
                     # cuts off the cushion and reveals a second chocolate edge.
                     stem=flavor+keycap.removesuffix("Keycap")
@@ -108,7 +110,7 @@ def fracture_plates(flavor,directory):
         board.putalpha(full.resize(CELL,Image.Resampling.LANCZOS).getchannel("A"))
         if keyboard:full.save(out/filename)
         else:blp(out/filename,full)
-        if flavor in ("PeanutCups","Smores"):
+        if flavor in PRESS_MOLDS:
             # The HUD samples just the pressed rectangle. Keep the tray and
             # remaining key shapes registered to the deck through the press.
             # Preserve the half-keyboard atlas budget for both hand views.
@@ -154,10 +156,10 @@ for flavor in sys.argv[1:] or recipes:
                  for pose in ('bare','wrapped','stock'))
     if flavor!="PeanutCups":poses.extend(("tartarusV2Pro-refillbite","left-sides","left-nibbled","left-shoulder","left-corner"))
     poses.extend(("tartarusV2Pro-cardinals","tartarusV2Pro-diagonals"))
-    match_backing=flavor in ("Smores","CookiesCream","MintChocolate","PeanutCups")
+    match_backing=flavor in PRESS_MOLDS or flavor in ("CookiesCream","MintChocolate")
     if match_backing:
         poses.extend(device+"-"+style for device in molds for style in ("intact","backing"))
-    if flavor in ("PeanutCups","Smores"):
+    if flavor in PRESS_MOLDS:
         poses.extend(device+"-pressed" for device in molds)
         poses.extend(("tartarusV2Pro-loose","tartarusV2Pro-push"))
     for shape in (*molds,*poses):

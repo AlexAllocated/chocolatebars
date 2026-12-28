@@ -1,10 +1,12 @@
 # Ways to play with ChocolateBars
 
-On your first login, choose **Classic**, **Unwrapped**, **Outlined** or **Minimal**. Use **Base**, **Shift** and **Ctrl** to compare the same sample keys. **Details** shows what each preset will change. Choose **Apply preset** when you're ready. **Keep defaults** or Escape starts you with Classic.
+On your first login, choose **Classic**, **Unwrapped**, **Keycaps** or **Outlined**. The welcome screen starts with **Full ANSI keyboard** and **Milk Chocolate**. Try a different **Preview device** or **Preview flavor**, then switch between **Base**, **Shift** and **Ctrl** to compare all four styles. These controls only change the samples. **Details** shows what each preset will change. Choose **Apply preset** when you're ready. **Keep defaults** or Escape starts you with Classic.
 
-Compare the [default welcome screen](gallery/1.16.0/style-presets.png) with [Outlined on the Shift layer](gallery/1.16.0/style-presets-shift.png). These previews use the addon’s artwork and sample actions.
+Compare the [default welcome screen](gallery/style-presets.png) with [Mint Chocolate on the Shift layer](gallery/style-presets-shift.png). These previews use the addon’s artwork and sample actions.
 
-You can return to **Global → Appearance → Style presets** anytime. Classic plays the wrapper animation. Unwrapped keeps the chocolate without the paper. Outlined gives each key a thin border and color-codes the modifier layers. Minimal shows just your mapped actions during play. Both transparent styles show titles on hover.
+You can return to **Global → Appearance → Style presets** anytime. Classic plays the wrapper animation. Unwrapped keeps the chocolate without the paper. Keycaps keeps the individual chocolate keys on a transparent background. Outlined gives each key a thin border and color-codes the modifier layers. Both transparent styles show titles on hover.
+
+If you used Minimal, your bars keep their **Actions only** artwork and the preset picker shows **Custom**. You can still choose **Actions only** under **Global → Appearance → Bar artwork**.
 
 Presets set global artwork, titles, automatic unwrapping, key labels and borders. They keep your flavor, sound preferences, devices, mappings, bar positions and individual overrides. If your settings no longer match a preset, the button reads **Custom**. When you reopen the chooser, **Cancel** or Escape leaves your settings alone.
 
@@ -104,15 +106,15 @@ Hover a key to read its current status. [See the icons on a snapped keyboard.](g
 
 The **Flavor** dropdown shows the effective flavor and where it comes from. Choose **Inherit from** to follow future changes there. Choosing a named flavor keeps it on that bar or layer, even when its parent changes.
 
-Click the candy beside the settings gear to change the shared flavor. Click the heart beside a flavor here or in Settings to add or remove it from your favorites. The picker stays open so you can choose several. All your characters and devices share the list.
+Click the candy beside the settings gear to change the shared flavor. The three swatches beside a flavor show its chocolate, wrapper and accent colors, in that order. The same swatches appear in Settings and the preset previews. Click the heart beside a flavor here or in Settings to add or remove it from your favorites. The picker stays open so you can choose several. All your characters and devices share the list.
 
-**Random flavor** picks from all 25 flavors. Save at least one favorite and **Random favorite** appears right below it. Each option makes its own pick at login or `/reload`. Bars and layers using the same option share that pick. A bar pinned to Espresso stays Espresso.
+**Random flavor** picks from all 26 flavors. Save at least one favorite and **Random favorite** appears right below it. Each option makes its own pick at login or `/reload`. Bars and layers using the same option share that pick. A bar pinned to Espresso stays Espresso.
 
 Click the die beside either random option to roll again without closing the menu. The new pick applies to every bar and layer using that option. You need at least two favorites to roll a different favorite.
 
 Remove the current pick from your favorites and ChocolateBars picks another favorite. Remove the last heart and anything set to **Random favorite** keeps that flavor as a fixed choice.
 
-Choose **Global → Appearance → Bar artwork** to change all bars that inherit the global style. **Left wrapped** is the default for every device. Choose **Right wrapped** to move the paper to the right, or **Both ends wrapped** to keep it on both sides. On a snapped row, the selected paper stays on the outside ends. **Unwrapped** keeps the chocolate and themed keys. **Keycaps only** leaves individual molded pieces on a transparent bar. **Outlined slots** traces the same flavor shape around spells and empty slots. Every slot keeps its keybinding label. **Actions only** shows mapped icons on a transparent bar. Empty slots reappear while you arrange or place an ability.
+Choose **Global → Appearance → Bar artwork** to change all bars that inherit the global style. **Left wrapped** is the default for every device. Choose **Right wrapped** to move the paper to the right, or **Both ends wrapped** to keep it on both sides. On a snapped row, the selected paper stays on the outside ends. **Unwrapped** keeps the chocolate and themed keys. **Keycaps only** leaves individual molded pieces on a transparent bar. **Outlined slots** traces the same flavor shape around spells and empty slots. Tartarus stick directions use arrows alone when bound to arrow keys. Other key bindings can still show their labels. **Actions only** shows mapped icons on a transparent bar. Empty slots reappear while you arrange or place an ability.
 
 Under **Global → Button appearance**, scale the key labels from 75% to 150%, choose a label color and set the text outline to **Automatic**, **Off**, **Regular** or **Thick**. For bright spell icons, try a thick outline at 125%. Long key combinations can use a smaller size to stay on the key. The cooldown and stack numbers keep their usual size.
 
@@ -140,7 +142,7 @@ Set the default flavor and wrapper in **Global → Appearance**. Each device inh
 
 With **Unwrapped** selected, the full wrapper peels open, the extra chocolate breaks off, and the pieces fade as they pull away. The top strip lifts, the cuffs slide to either side, and the foil roll drops. Your keys stay under your fingers. Turn off **Global → Animation and sound → Animate wrapper peels** to skip the reveal. **Wrapper tear volume** starts at 50% and gives finer adjustments at quiet levels. **Break and snap volume** controls the chocolate separately.
 
-Compare [all four wrapper styles](gallery/1.9.0/wraps.jpg), [outlined keys](gallery/1.9.0/game-outline.jpg) and [the two peanut butter flavors](gallery/1.9.3/peanut-butter.jpg). Browse [all 25 flavors](gallery/1.9.0/flavors.jpg) or watch the tour on a [full keyboard](gallery/ChocolateBars%20flavor%20collection.gif) or a [left-hand bar](gallery/1.9.0/flavor-tour.gif). The [wrapper language](gallery/1.9.3/languages.jpg) follows your WoW client.
+Compare [all four wrapper styles](gallery/1.9.0/wraps.jpg), [outlined keys](gallery/1.9.0/game-outline.jpg) and [the two peanut butter flavors](gallery/1.9.3/peanut-butter.jpg). See [Ice Cream Sandwich before and after the unwrap](gallery/ice-cream-sandwich.png). Browse [the original 25 flavors](gallery/1.9.0/flavors.jpg) or watch the tour on a [full keyboard](gallery/ChocolateBars%20flavor%20collection.gif) or a [left-hand bar](gallery/1.9.0/flavor-tour.gif). The [wrapper language](gallery/1.9.3/languages.jpg) follows your WoW client.
 
 ## Check a setup that feels wrong
 

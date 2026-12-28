@@ -10,7 +10,7 @@ def piece(cell,x,y,w=.935,h=.935,cut="",radius=.126,band="Cocoa"):
     keys.append(dict(cell=cell,x=x,y=y,w=w,h=h))
     start=len(s.objects)
     cap(x,y,w,h,str(cell),cut,.31 if cut and recipe=="PeanutCups" else radius,min(1,h/.86),band)
-    if pressed and recipe not in ("Smores","PeanutCups"):
+    if pressed and recipe not in ("Smores","PeanutCups","IceCream"):
         # Compress the stamp around the key center. Keep the footprint
         # fixed and let the lip recede with the icon on the downstroke.
         cx,cy,_=pt(x+w/2,y+h/2)

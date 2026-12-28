@@ -5,15 +5,15 @@ local L=H.L
 local choices={
     {id="classic",title=L("Classic"),description=L("Wrapped chocolate with the full unwrapping animation."),artwork="left"},
     {id="unwrapped",title=L("Unwrapped"),description=L("Molded keys on bare chocolate, ready right away."),artwork="unwrapped"},
+    {id="keycaps",title=L("Keycaps"),description=L("Individual chocolate keys on a transparent background."),artwork="keycaps"},
     {id="outlined",title=L("Outlined"),description=L("Thin borders and color-coded shortcuts on transparent slots."),artwork="outlined"},
-    {id="minimal",title=L("Minimal"),description=L("Only mapped actions. Empty slots appear while editing."),artwork="actions"},
 }
 local layerColors={"FFFFFF","FFDA54","64E5FF","91F5A6","FFA0D4","FFAA68","C6AEFF","FCFBA5"}
 local fields={"borderWidth","borderColor","labelColor","labelOutline","labelSize"}
 local bundles={}
 for _,entry in ipairs(choices) do
     local outlined=entry.artwork=="outlined"
-    local bare=outlined or entry.artwork=="actions"
+    local bare=outlined or entry.artwork=="keycaps"
     local values={
         artwork=entry.artwork,titleBars=bare and "hover" or "always",
         wrapperAnimations=entry.id=="classic",

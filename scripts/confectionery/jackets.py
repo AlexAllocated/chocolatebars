@@ -2,6 +2,8 @@
 The cell positions use the HUD deck as origin, including the measured front wall.
 No key legends or translated lettering are part of the disposable paper.
 """
+from io import BytesIO
+import subprocess
 from bites import pack_sides
 from cast import root, out, blp, compress, foils
 from PIL import Image, ImageDraw, ImageFilter
@@ -47,7 +49,14 @@ def silk(flavor,base):
     paper+=line[...,None]*(np.array(foils[flavor])-paper)
     # Matte contact at the top blends into the last pixels of the header.
     fade=np.minimum(1,y/.08)[...,None]
-    return rgba(c[None,None,:]*(1-fade)+paper*fade)
+    sheet=rgba(c[None,None,:]*(1-fade)+paper*fade)
+    if flavor=="IceCream":
+        # Use the same snow and cherry stripe on the moving sheet and
+        # stationary ends. The fold below the stripe remains specular.
+        source=root/"scripts/art/ice-cream-stock.svg"
+        ink=subprocess.check_output(["rsvg-convert",str(source)])
+        sheet.alpha_composite(Image.open(BytesIO(ink)))
+    return sheet
 
 def keyboard_print(stock):
     # The moving mask spans the sealed header and the overrun below the
@@ -138,10 +147,10 @@ def crown(flavor,stock):
     if flavor!='PeppermintBark':
         colors.paste(stock.getpixel((0,0)),(0,0,*colors.size))
     normal,torn,tips=headers.keyboard_header(body,colors,seam,.2,widths["ansi"],wrap-2*seam,
-        set(cuts.values()),inks[flavor],cuff_starts=cuts if flavor=='PeppermintBark' else None,stagger=1.25,metal=foils[flavor])
+        set(cuts.values()),inks[flavor],cuff_starts=cuts if flavor=='PeppermintBark' else None,stagger=1.25,metal=foils[flavor],ice_trim=flavor=='IceCream')
     for suffix,options in [('SamplerHeaderSeal',dict(sealed=True)),('SamplerThumbHeader',dict(open_cuff=True))]:
         a,b,_=headers.keyboard_header(body,colors,seam,.2,widths["ansi"],wrap-2*seam,
-            set(cuts.values()),inks[flavor],stagger=1.25,metal=foils[flavor],
+            set(cuts.values()),inks[flavor],stagger=1.25,metal=foils[flavor],ice_trim=flavor=='IceCream',
             cuff_starts=cuts if flavor=='PeppermintBark' else None,**options)
         pair=Image.new('RGBA',(1024,256))
         for i,r in enumerate((a,b)):pair.paste(headers.keyboard_atlas(r,None),(0,128*i))
@@ -149,14 +158,14 @@ def crown(flavor,stock):
     if flavor!='PeppermintBark':
         cocoa=sampler_cocoa(flavors[flavor])
         stock_edges=None
-        if flavor in ("Smores","CookiesCream","MintChocolate","PeanutCups"):
+        if flavor in ("Smores","CookiesCream","MintChocolate","PeanutCups","IceCream"):
             # These breakaway keyboards carry a patterned base. Match the
             # return behind the paper wing to the legacy wrapped keypad.
             with Image.open(out/(flavor+"Sampler.blp")) as keypad:
                 x=insets[0]/9.16
                 y=(finger_keys["K1"][1]+1-.035)/4.63
                 cocoa=keypad.getpixel((round(x*keypad.width),round(y*keypad.height)))[:3]
-                if flavor in ("PeanutCups","Smores"):
+                if flavor in ("PeanutCups","Smores","IceCream"):
                     stock_edges=carton_edges(keypad,9.16,finger,insets)
         if stock_edges:
             from tartarus_v2_pro import geometry

@@ -8,7 +8,7 @@ from PIL import Image
 root = Path(__file__).resolve().parents[1]
 media = root / "Media"
 recipes = re.findall(r'artwork="(\w+)"', (root / "UI/Themes/Palettes.lua").read_text())
-assert len(set(recipes)) == 25
+assert len(set(recipes)) == 26
 plates = ["2", "3", "4", "6", "hex", "ring", "9", "12"]
 checked = set()
 

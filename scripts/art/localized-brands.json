@@ -99,6 +99,10 @@
     "Macadamia": {
       "name": "L’Affaire du biscuit",
       "tagline": "Noix ou chocolat ? Examinez la pièce à conviction."
+    },
+    "IceCream": {
+      "name": "Coup de froid !",
+      "tagline": "Dégâts de Givre. Ignore l’armure."
     }
   },
   "deDE": {
@@ -201,6 +205,10 @@
     "Macadamia": {
       "name": "Krümelakte",
       "tagline": "Nuss oder Schokolade? Beweisstück A."
+    },
+    "IceCream": {
+      "name": "Hirnfrost!",
+      "tagline": "Frostschaden. Ignoriert Rüstung."
     }
   },
   "esES": {
@@ -303,6 +311,10 @@
     "Macadamia": {
       "name": "El caso de la galleta",
       "tagline": "¿Nuez o chocolate? Acérquese a la lupa."
+    },
+    "IceCream": {
+      "name": "¡Cerebro helado!",
+      "tagline": "Daño de Escarcha. Ignora la armadura."
     }
   },
   "esMX": {
@@ -405,6 +417,10 @@
     "Macadamia": {
       "name": "Galleta bajo lupa",
       "tagline": "¿Nuez o chocolate? Ahí está la pista."
+    },
+    "IceCream": {
+      "name": "¡Se me congeló el cerebro!",
+      "tagline": "Daño de Escarcha. Ignora la armadura."
     }
   },
   "itIT": {
@@ -507,6 +523,10 @@
     "Macadamia": {
       "name": "Il caso del biscotto",
       "tagline": "Noce o cioccolato? Esamini il reperto."
+    },
+    "IceCream": {
+      "name": "Cervello in ghiaccio!",
+      "tagline": "Danni da gelo. Ignora l’armatura."
     }
   },
   "ptBR": {
@@ -609,6 +629,10 @@
     "Macadamia": {
       "name": "Mistério do biscoito",
       "tagline": "Noz ou chocolate? Pegue a lupa."
+    },
+    "IceCream": {
+      "name": "Congelou a cuca!",
+      "tagline": "Dano de Gelo. Ignora a armadura."
     }
   },
   "ruRU": {
@@ -711,6 +735,10 @@
     "Macadamia": {
       "name": "Дело о печенье",
       "tagline": "Орех или шоколад? Рассмотрите улику."
+    },
+    "IceCream": {
+      "name": "Мозги заледенели!",
+      "tagline": "Урон от магии льда. Игнорирует броню."
     }
   },
   "koKR": {
@@ -813,6 +841,10 @@
     "Macadamia": {
       "name": "쿠키 수사대",
       "tagline": "견과인가 초콜릿인가? 증거를 확대하라."
+    },
+    "IceCream": {
+      "name": "머리가 띵!",
+      "tagline": "냉기 피해를 입힙니다. 방어도를 무시합니다."
     }
   },
   "zhCN": {
@@ -915,6 +947,10 @@
     "Macadamia": {
       "name": "曲奇疑案",
       "tagline": "是坚果还是巧克力？看看证物。"
+    },
+    "IceCream": {
+      "name": "冰到脑门！",
+      "tagline": "造成冰霜伤害，无视护甲。"
     }
   },
   "zhTW": {
@@ -1017,6 +1053,10 @@
     "Macadamia": {
       "name": "餅乾鑑識課",
       "tagline": "是堅果還是巧克力？放大看看。"
+    },
+    "IceCream": {
+      "name": "凍到頭痛！",
+      "tagline": "造成冰霜傷害，無視護甲。"
     }
   }
 }

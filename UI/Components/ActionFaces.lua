@@ -28,6 +28,7 @@ H.actionFaces={
     Brownie={texture="ActionFaceBrownie", span=0.76600, x=0.01532, y=0.09009, glyphScale=0.75000, glyphY=-0.09375},
     Macadamia={texture="ActionFaceMacadamia", span=0.70200, x=0.02235, y=0.04172, glyphScale=0.85938, glyphY=0.00781},
     Coconut={texture="ActionFaceCoconut", span=0.69600, x=0, y=0.086, glyphScale=0.85938, glyphY=0.00781},
+    IceCream={texture="ActionFaceIceCream", span=0.69400, x=0, y=0.084, glyphScale=1.00000, glyphY=0.00000},
 }
 -- The cast keys have different bevels from the flat press and loose caps.
 local function cast(die,span,x,y,asymmetric)
@@ -65,4 +66,5 @@ H.castFaces={
     Coconut=cast("Coconut",0.76744,0,0.06579),
     Brownie=cast("Brownie",0.69400,0.01388,0.11781,true),
     Macadamia=cast("Macadamia",0.69400,0.02295,0.04284,true),
+    IceCream=cast("IceCream",0.69400,0,0.084),
 }

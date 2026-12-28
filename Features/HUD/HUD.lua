@@ -223,6 +223,7 @@ local function actionFace(b,flavor)
     return b.key.mirror and shape.reverse or shape
 end
 
+local softFilling={Smores=true,IceCream=true}
 local function fitActionFace(b)
     if not b.keyExtent then return end
     local palette=ui.paletteFor(b)
@@ -230,7 +231,7 @@ local function fitActionFace(b)
     local outlined=b.bareKeyStyle=="outlined"
     local flavor=palette.artwork
     local cut=b.key.cut
-    b.keyTravel=b.keyExtent*(cut and flavor=="Smores" and .03 or .068)
+    b.keyTravel=b.keyExtent*(cut and softFilling[flavor] and .03 or .068)
     if b.piecePalette~=palette then
         pieceUV(b,palette)
         b.piecePalette=palette
@@ -294,13 +295,13 @@ local function updateKeySurface(tile)
     tile.symbol:SetShown(showLabel)
 end
 
--- The S'mores mold compresses its center on the downstroke. Give the
+-- The marshmallow and ice cream compress on the downstroke. Give the
 -- exposed filling a quick outward pulse inside the gap between keys.
 -- Only animate the artwork. Keep the hit area and the stamp stationary.
-local function squeezeMarshmallow(tile,started)
+local function squeezeFilling(tile,started)
     local cap=tile.pressedCap
     local group=tile.squeeze
-    if not tile.depressed or not cap:IsShown() or not tile.facePalette or tile.facePalette.artwork~="Smores"
+    if not tile.depressed or not cap:IsShown() or not tile.facePalette or not softFilling[tile.facePalette.artwork]
         or tile.stickSize then
         if group and group:IsPlaying() then group:Stop() end
         return
@@ -331,7 +332,7 @@ function H.setKeyDepressed(tile,down)
     tile.depressed=down
     fitActionFace(tile)
     updateKeySurface(tile)
-    squeezeMarshmallow(tile,started)
+    squeezeFilling(tile,started)
     -- Move only the decorative frame. Its children share one transform, so
     -- cooldown digits, arrows, counts and labels stay registered to the icon.
     local scale=down and .92 or 1
@@ -426,6 +427,7 @@ local function sizeFeedback(b,size)
     end
 end
 
+local directions={PADN=0,PADNE=1,PADE=2,PADSE=3,PADS=4,PADSW=5,PADW=6,PADNW=7,UP=0,RIGHT=2,DOWN=4,LEFT=6}
 function H.placeTile(b,deck,k,size,fixedLayer,artwork)
     if b.key~=k or b.fixedLayer~=fixedLayer then H.resetKeyPress(b) end
     b.key,b.fixedLayer,b.units=k,fixedLayer,size
@@ -452,7 +454,6 @@ function H.placeTile(b,deck,k,size,fixedLayer,artwork)
     b.keyLabel=size<33 and short[k.id] or nil
     b.keyLabel=b.keyLabel or k.label
     b.legend:SetText(b.keyLabel)
-    local directions={PADN=0,PADNE=1,PADE=2,PADSE=3,PADS=4,PADSW=5,PADW=6,PADNW=7,UP=0,RIGHT=2,DOWN=4,LEFT=6}
     b.dir=directions[k.id]
     H.setKeyDepressed(b,b.depressed)
     if b.count then
@@ -561,10 +562,16 @@ end
 function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
     local move=H.moves[command]
     b.displayMove,b.canReplaceMove=move,replaceMove
-    local modifier=H.modKeys[b.input or b.pressInput]
+    local input=b.input or b.pressInput
+    local modifier=H.modKeys[input]
     b.displayModifier=modifier
     local outlined=b.bareKeyStyle=="outlined"
-    b.legend:SetText(outlined and slotBindingLabel(b) or modifier and L(modifier:sub(1,1)..modifier:sub(2):lower()) or b.keyLabel)
+    -- The eight stick wedges already show the direction, including the
+    -- paired diagonals. Only print a shortcut for a different physical key.
+    local stickArrow=b.sector and (b.key.pair~=nil or directions[input or b.key.profileInput]~=nil)
+    if stickArrow then b.legend:SetText("")
+    elseif outlined or b.sector then b.legend:SetText(slotBindingLabel(b))
+    else b.legend:SetText(modifier and L(modifier:sub(1,1)..modifier:sub(2):lower()) or b.keyLabel) end
     b.displayBinding=binding -- Keep the real shortcut available to the tooltip.
     if binding and H.isActionBarSlotOrPage(binding) then binding=nil end
     b.rim:SetShown(selected or lit)
@@ -575,7 +582,10 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
     local showLabel=labels[b.cornerLegend and "mappedKeyLabels" or "emptyKeyLabels"]
     local direction
     if move then direction=move.direction
-    elseif not b.cornerLegend and showLabel and b.displayLayer==1 then direction=b.dir end
+    elseif not b.cornerLegend and showLabel then
+        if stickArrow then direction=b.dir
+        elseif not b.sector and b.displayLayer==1 then direction=b.dir end
+    end
     local printedMove=H.moves[binding or command]
     local directionGlyph=(printedMove and printedMove.direction~=nil) or (not binding and direction~=nil)
     if b.directionGlyph~=directionGlyph then
@@ -588,7 +598,7 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
         b.arrow:SetTexture(media.."Directions"); H.ui.setDirection(b.arrow,direction,b.bareKeyStyle and "hotkeyInk" or b.band and "lightKeySecondary" or "keySecondary")
     end
     b.arrow:SetShown(direction~=nil or binding~=nil)
-    b.showKeyLegend=showLabel and (outlined or b.wheel or move~=nil or direction==nil)
+    b.showKeyLegend=showLabel and not stickArrow and (outlined or b.wheel or move~=nil or direction==nil)
     tintCaps(b)
     b.hasKeyContent=b.cornerLegend or direction~=nil or modifier~=nil
     updateKeySurface(b)
@@ -2411,7 +2421,11 @@ local function attachFlavorAction(row,description,menu)
             openFlavorMenu(flavorOwner)
         end
     end)
-    return row.leftTexture1:GetWidth()+row.fontString:GetWidth()+34,22
+    -- Only the active random choice has a palette to show. Opening this
+    -- menu must never roll a new flavor.
+    local palette=sharedFlavorSelected(choice) and ui.palette or ui.themes[choice.id]
+    local swatchWidth=ui.flavorSwatches(row,palette,action:GetWidth())
+    return row.leftTexture1:GetWidth()+row.fontString:GetUnboundedStringWidth()+34+swatchWidth,22
 end
 local function buildFlavorMenu(_,menu)
     menu:SetGridMode(MenuConstants.VerticalGridDirection,2)

@@ -68,7 +68,9 @@ def flat(name,outline,z1,z2,r,material):
     wn=obj.modifiers.new('Weighted normals','WEIGHTED_NORMAL')
     return obj
 exec(Path(__file__).with_name("caps.py").read_text())
-if recipe=="Smores":
+if recipe=="IceCream":
+    frozen_slab(groove,-.54,-.16)
+elif recipe=="Smores":
     graham_cracker(groove)
 elif recipe=="MintChocolate":
     creme_de_menthe(groove,-.56,-.225,-.058)

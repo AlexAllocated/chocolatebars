@@ -17,7 +17,7 @@ CUTS = {
     "MintChocolate":"cold snap", "ChocolateOrange":"script out", "ChocolateCherry":"script",
     "Smores":"buff", "Honeycomb":"buzz", "Ruby":"gem", "Pistachio":"brand", "Wafer":"stack",
     "RedVelvet":"letters", "Ube":"script", "Espresso":"head", "PeppermintBark":"script",
-    "Coconut":"aloha", "Brownie":"brand", "Macadamia":"mac",
+    "Coconut":"aloha", "Brownie":"brand", "Macadamia":"mac", "IceCream":"freeze",
 }
 # These brands were drawn with a round pen. Convert the pen width to a narrow
 # outer trap when printing closed native contours or the counters fill in.
@@ -30,7 +30,7 @@ HEADER_SPLITS = {
     "zhCN": ("薄荷|寒潮","橙心|油门"), "zhTW": ("薄荷|冷鋒","橙速|出發"),
 }
 # A few short original inscriptions deliberately sit in unusually roomy signs.
-SIGN_WIDTHS = {"BROWNIE":204, "S’MORES":169, "NEAPOLITAN":180, "RED VELVET":205,
+SIGN_WIDTHS = {"ICE CREAM SANDWICH":300, "BROWNIE":204, "S’MORES":169, "NEAPOLITAN":180, "RED VELVET":205,
     "REVENGE OF THE":313, "PEANUT BUTTER CHOCOLATE":284,
     "RUBY CHOCOLATE":254, "CARAMEL CHOCOLATE":222, "BIRTHDAY CAKE":164,
     "ESPRESSO TRUFFLE":218, "Bench vise sold separately.":357, "Chocolate or nut?":181,
@@ -75,7 +75,8 @@ def title_path(locale, flavor, text, box):
     if flavor=="WhiteChocolate":
         l+=5
         r-=15  # Keep the perfume script inside the feathered label.
-    if flavor in {"Smores","Honeycomb","Macadamia","Coconut","PeppermintBark","Espresso","Brownie","Wafer","RedVelvet","Ube","Neapolitan","BirthdayCake"} and len(text)>12 and " " in text.strip(" !?"):
+    two_lines = flavor=="IceCream" or (flavor in {"Smores","Honeycomb","Macadamia","Coconut","PeppermintBark","Espresso","Brownie","Wafer","RedVelvet","Ube","Neapolitan","BirthdayCake"} and len(text)>12)
+    if two_lines and " " in text.strip(" !?"):
         a,c=split_line(text,locale)
         middle=(t+b)/2
         if c:

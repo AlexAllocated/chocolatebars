@@ -100,6 +100,35 @@ for _,id in ipairs({"tartarus","tartarusPro"}) do
     H.db.views[id].emptyKeyLabels=false; assert(H.apply())
     assert(not key(id,"WC").legend:IsShown() and key(id,"WC").symbol:GetText()=="")
 end
+-- No UP or NE over the stick arrows, even with both label settings
+-- enabled. Keep the V2 Pro center press and any actual letter shortcuts.
+for _,id in ipairs({"tartarus","tartarusPro","tartarusV2Pro"}) do
+    local view=H.db.views[id]
+    view.emptyKeyLabels,view.mappedKeyLabels=true,true
+    H.setArtwork(nil,nil,"outlined",id)
+    assert(H.apply())
+    local count=0
+    for _,k in ipairs(H.layouts[id].thumbBar.keys) do
+        if k.sector then
+            local b=key(id,k.id)
+            assert(b.arrow:IsShown() and not b.legend:IsShown() and b.legend:GetText()=="")
+            count=count+1
+        end
+    end
+    assert(count==8)
+end
+assert(key(pro,"K31").legend:IsShown())
+local sample=H.makeTile(UIParent,false)
+sample.cellDevice,sample.displayLayer=pro,1
+for _,style in ipairs({"wrapped","unwrapped","keycaps","outlined","actions"}) do
+    H.placeTile(sample,UIParent,H.layouts[pro].byID.PADN,36,1,style)
+    sample.input="UP"
+    H.styleTile(sample,nil,"MOVEFORWARD")
+    assert(sample.arrow:IsShown() and not sample.legend:IsShown())
+    sample.input="V"
+    H.styleTile(sample,nil,"MOVEFORWARD")
+    assert(sample.legend:IsShown() and sample.legend:GetText()=="V")
+end
 assert(H.changeDevice("mouse3","add") and H.apply())
 H.db.views.mouse3.emptyKeyLabels=false
 assert(H.changeDevice("mouse12","replace") and H.apply())

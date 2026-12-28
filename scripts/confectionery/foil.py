@@ -17,6 +17,7 @@ dies={
     "MintChocolate":("006344","leaf",19),
     "ChocolateOrange":("d2490b","citrus",12),
     "ChocolateCherry":("a0103e","heart",22),
+    "IceCream":("177caa","snow",16),
     "Smores":("9b3412","flame",21),
     "Honeycomb":("a85704","honey",18),
     "Ruby":("a31d55","gem",16),
@@ -45,6 +46,12 @@ def sign(d,x,y,r,shape,fill):
     if shape=="heart":
         v=[i*pi/32 for i in range(64)]
         d.polygon([(x+r*sin(t)**3,y-r*(13*cos(t)-5*cos(2*t)-2*cos(3*t)-cos(4*t))/17) for t in v],fill)
+    elif shape=="snow":
+        for u,v in pts(6,lambda j:1):
+            d.line((x,y,u,v),fill,width=2)
+            for k in (-1,1):
+                a,b=u-x,v-y
+                d.line((x+.55*a,y+.55*b,x+.82*a-k*.26*b,y+.82*b+k*.26*a),fill,width=2)
     elif shape in ("orbit","moon","dots","citrus","knot"):
         d.ellipse((x-r,y-r,x+r,y+r),outline=fill,width=3)
         if shape=="orbit":d.ellipse((x-1.5*r,y-.3*r,x+1.5*r,y+.3*r),outline=fill,width=2)

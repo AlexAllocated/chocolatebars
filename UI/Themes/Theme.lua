@@ -111,6 +111,34 @@ function ui.help(frame,title,body)
     frame.helpTitle,frame.helpText=title,body
     return frame
 end
+-- Blizzard recycles the candy menu's rows and releases attached textures.
+-- Our own dropdown rows keep their chips when reused for a different menu.
+local swatchRoles={"chocolateColor","wrapperColor","accent"}
+function ui.flavorSwatches(row,palette,inset)
+    if not palette then
+        if row.swatches then
+            for _,chip in pairs(row.swatches) do chip:Hide() end
+        end
+        return 0
+    end
+    for i,role in ipairs(swatchRoles) do
+        local chip
+        if row.AttachTexture then
+            chip=row:AttachTexture()
+        else
+            row.swatches=row.swatches or {}
+            chip=row.swatches[role] or row:CreateTexture(nil,"ARTWORK")
+            row.swatches[role]=chip
+            chip:ClearAllPoints()
+            chip:Show()
+        end
+        chip:SetSize(11,12)
+        chip:SetPoint("RIGHT",-inset-9-(#swatchRoles-i)*13,0)
+        chip:SetColorTexture(unpack(palette[role]))
+    end
+    return 46
+end
+
 -- The bundled font includes the die and both hearts in every locale.
 -- Pooled rows can switch between either action as favorites change.
 local actionFont

@@ -65,7 +65,7 @@ def header_cycles(u,count):
     return 8*min(u,5)/5+11*max(0,u-5)/(count-5)
 
 
-def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff_starts=None, stagger=0, sealed=False, flat=None, metal=None, open_cuff=False):
+def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff_starts=None, stagger=0, sealed=False, flat=None, metal=None, open_cuff=False, ice_trim=False):
     pitch_x, pitch_y = PEPPERMINT_FREQUENCY
     # Take the whole number row including its molded gutter. The new row has
     # no legends. Only its bottom bevels peek out from under the silver lining.
@@ -128,6 +128,10 @@ def keyboard_header(bare, sleeve, seam, first_y, count, columns, ends, ink, cuff
             elif y==10: light*=.94
             elif not sealed and y>=edge-1: light*=.80
             draw.point((x,y),fill=shade(paper,light))
+        if ice_trim:
+            # Print the rail before cutting the curved end out of the paper.
+            draw.line((x,6,x,17),fill="#fffce8")
+            draw.line((x,9,x,14),fill="#d62a43")
         if not sealed and cuff<.98:
             for dy in range(1,foil+1):
                 # Alternating light and shadow planes keep the foil legible at HUD size.

@@ -69,8 +69,12 @@ for flavor, bare in flavors.items():
         face=thumb.getpixel((129,offset+232))
         # Thin bases continue through row 246. The carton has a printed
         # fold before its cut edge, the cracker has a deeper lower wall.
-        wall_y={"Smores":252,"PeanutCups":254}.get(flavor,246)
+        wall_y={"IceCream":254,"Smores":252,"PeanutCups":254}.get(flavor,246)
         wall=thumb.getpixel((129,offset+wall_y))
+        if flavor=="IceCream":
+            # Cream should catch the light between the two dark biscuits.
+            filling=thumb.getpixel((129,offset+249))
+            assert sum(filling[:3]) > sum(face[:3])+140 and filling[3]==255,(offset,"missing ice cream")
         if flavor=="PeanutCups":
             fold=[thumb.getpixel((129,offset+i)) for i in range(246,251)]
             assert any(r>g+80 and g>b+30 and a==255 for r,g,b,a in fold),(flavor,offset,"missing orange fold")
