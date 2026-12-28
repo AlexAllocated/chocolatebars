@@ -17,7 +17,7 @@ function H.watchCooldownNumbers()
     CVarCallbackRegistry:SetCVarCachable(countdownSetting)
     CVarCallbackRegistry:RegisterCallback(countdownSetting,updateCooldownNumbers,H)
 end
-local rangeTiles = {}
+local rangeTiles, assignedTiles = {}, {}
 local media = ui.media
 local artFiles=H.deviceArtFiles
 local function texture(parent,layer,role)
@@ -2524,6 +2524,7 @@ function H.setCarriedCell(cell)
     for _,b in ipairs(allTiles) do
         if matchesCell(b,changed) then drawCell(b,true) end
     end
+    if H.updateRangeSchedule then H.updateRangeSchedule() end
     H.syncMaxDps(views)
 end
 
@@ -2717,6 +2718,7 @@ function H.refreshHUD(force)
     local currentStance=H.currentStance(H.live.stanceBySlot)
     local pressed={}
     wipe(rangeTiles)
+    wipe(assignedTiles)
     for _,v in ipairs(views) do
         if v.root:IsShown() then
             local layer=v.routes[active]
@@ -2742,6 +2744,7 @@ function H.refreshHUD(force)
                     H.setKeyDepressed(b,b.depressed)
                 end
                 if restyle or force or b.displayLayer~=layer or b.displayStance~=stance or v.isThumb and H.modKeys[v.deviceLive.inputs[b.key.id]] then paintTile(b,layer,stance,force) end
+                if b.cellAction then assignedTiles[#assignedTiles+1]=b end
                 -- Returning to this layer during a drag must keep the source
                 -- eligible for range updates as soon as Escape restores it.
                 if b.nativeSlot or b.displaySpellID or b.displayItemID or b.petActionID or (b.cellAction and not b.displayAction) then
@@ -2901,6 +2904,7 @@ function H.hideHUD()
     focusBarIndicators(nil)
     H.trackPressedViews({})
     wipe(rangeTiles)
+    wipe(assignedTiles)
     for _,v in ipairs(views) do v.root:Hide() end
     if H.updateRangeSchedule then H.updateRangeSchedule() end
     H.syncMaxDps(views)
@@ -2965,7 +2969,7 @@ H.spellTopics={
 }
 function H.refreshActionState(topic)
     local usability=topic=="usability" or topic=="petUsability"
-    for _,b in ipairs(allTiles) do
+    for _,b in ipairs(assignedTiles) do
         local action=b.displayAction
         if action and b:IsVisible() and (topic~="itemCooldown" or b.displayItemID or b.nativeSlot)
             and ((topic~="petUsability" and topic~="petCooldown") or b.petActionID) then
