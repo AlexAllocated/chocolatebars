@@ -59,7 +59,7 @@ function H.feedback(msg,ok)
     E.toast:Show()
     E.toastVersion=(E.toastVersion or 0)+1
     local serial=E.toastVersion
-    C_Timer.After(3,function() if serial==E.toastVersion then E.toast:Hide() end end)
+    H.defer("Editor","toast",3,function() if serial==E.toastVersion then E.toast:Hide() end end)
 end
 local function closePopup()
     if E.popup then E.popup:Hide() end

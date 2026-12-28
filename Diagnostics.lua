@@ -61,7 +61,7 @@ H.debug=lib.NewDebugController({
     end,
     buildReport=buildReport, getTests=checks,
     openDiagnostics=function() return H.openDiagnosticWizard() end,
-    testOptions=function() return {schedule=function(callback) C_Timer.After(0,callback) end} end,
+    testOptions=function() return {schedule=function(callback) H.defer("Diagnostics",callback,0,callback) end} end,
     clock=GetTime,
     limits={maxLines=180,maxChars=18000},
     print=function(text) DEFAULT_CHAT_FRAME:AddMessage(text) end,

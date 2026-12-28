@@ -137,12 +137,9 @@ assert(f.castBar.timer==channelDuration and f.castBar.barColor[2]==H.ui.themes.e
 assert(f.lowMark.tint[1]==H.ui.themes.espresso.resourceInk[1] and f.proc.activeValue)
 env.event("UNIT_SPELLCAST_CHANNEL_STOP","player","old",42); assert(f.castLabel.text=="Ch")
 env.event("UNIT_SPELLCAST_CHANNEL_STOP","player","guid1",42); assert(f.castLabel.text=="")
-local after=C_Timer.After
-local clear
-C_Timer.After=function(_,fn) clear=fn end
 env.event("UNIT_SPELLCAST_INTERRUPTED","player","guid1",42)
 assert(f.castLabel.text=="X" and f.castPlate:IsShown() and not f.castBar:IsShown())
-clear(); C_Timer.After=after; assert(f.castLabel.text=="" and not f.castPlate:IsShown())
+env.advanceTimers(.4); assert(f.castLabel.text=="" and not f.castPlate:IsShown())
 env.event("UNIT_SPELLCAST_RETICLE_TARGET","player","guid2",42); assert(f.castLabel.text=="+")
 env.event("UNIT_SPELLCAST_RETICLE_CLEAR","player","guid2",42); assert(f.castLabel.text=="")
 route("F","base","MULTIACTIONBAR7BUTTON2")

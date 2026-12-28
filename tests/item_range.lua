@@ -49,7 +49,7 @@ range=true; H.refreshRange(); checkTint(1)
 range=false; env.event("PLAYER_TARGET_CHANGED"); checkTint(H.ui.paletteFor(item).farTint[2])
 H.setArranging(false)
 env.combat=true
-range=true; for _,tick in ipairs(env.timers) do tick() end; checkTint(1)
+range=true; env.advanceTimers(.36); checkTint(1)
 range=secretRange; H.refreshRange()
 assert(item.farMask.activeValue==secretRange and item.farMark.activeValue==secretRange)
 assert(plain.farMask.alpha==0 and plain.farMark.alpha==0)

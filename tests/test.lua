@@ -147,7 +147,7 @@ eq(fixed[1].attrs["alt-ctrl-shift-spell1"],42); eq(fixed[8].attrs["spell1"],nil)
 env.widgetLayout(H,false); H.apply()
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 for n=1,8 do env.mods=n-1; env.event("MODIFIER_STATE_CHANGED"); env.event("SPELL_UPDATE_COOLDOWN") end
-env.timers[1]()
+env.advanceTimers(.36)
 check(H.put("W",1,b)); H.changed(); check(H.pending)
 eq(H.live.records.W[1],a); eq(env.overrides.W.target.attrs["*spell1"],42)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")

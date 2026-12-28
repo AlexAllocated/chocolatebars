@@ -1017,14 +1017,8 @@ function H.layoutSwitched()
     if switched and edit.active then saveBaseline() end
     H.refreshEditor()
 end
-local refreshQueued=false
 function H.queueLayoutRefresh()
-    if refreshQueued then return end
-    refreshQueued=true
-    C_Timer.After(0,function()
-        refreshQueued=false
-        H.layoutSwitched()
-    end)
+    H.signal("Layout","changed")
 end
 local function layoutsSaved()
     profiles.observeCatalog(true)

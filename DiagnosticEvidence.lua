@@ -195,5 +195,6 @@ function D.report(session)
         report.line("check."..check.key.."="..check.status)
         if check.facts then report.section("after."..check.key..".",check.facts,session.before[check.key].facts) end
     end
+    if H.performanceFacts then report.section("runtime.",H.performanceFacts()) end
     return report.finish()
 end

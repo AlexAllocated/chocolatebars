@@ -1,7 +1,6 @@
 local addon,H=...
 local L=H.L
 local frame=CreateFrame("Frame")
-local repaintQueued,editorDirty,bookDirty,macroQueued
 local function message(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cff76e6ceChocolateBars|r  "..text)
 end
@@ -48,31 +47,18 @@ function H.apply()
         H.refreshHUDPeels("device")
         H.refreshEditor("device")
     end
+    if H.publishActive then H.publishActive(ok and H.live and H.live.enabled or false) end
     H.refreshSpellBook()
     return ok,why
 end
-local function refreshSoon(refreshSettings,refreshBook)
-    bookDirty=bookDirty or refreshBook
-    editorDirty=editorDirty or refreshSettings
-    if repaintQueued then return end
-    repaintQueued=true
-    C_Timer.After(0,function()
-        repaintQueued=false
-        H.refreshHUD(true)
-        H.refreshFlyouts()
-        if bookDirty then bookDirty=false; H.refreshSpellBook() end
-        if editorDirty then editorDirty=false; H.refreshEditor() end
-    end)
+local function refreshSoon(settings,book)
+    H.signal("Assignments","actions")
+    if settings then H.signal("Editor","settings") end
+    if book then H.signal("Editor","book") end
 end
-local routeQueued
+H.invalidateActions=refreshSoon
 local function refreshRoutes()
-    if routeQueued then return end
-    routeQueued=true
-    C_Timer.After(0,function()
-        routeQueued=false
-        H.apply()
-        H.refreshEditor()
-    end)
+    H.signal("Bindings","routes")
 end
 local function slash(msg)
     if H.debug:HandleCommand(msg) then return end
@@ -102,6 +88,7 @@ end
 local function start()
     if not H.db or H.started then return end
     H.started=true
+    H.startRuntime()
     H.debug:Append(H.F("Starting {1} keyboard layout.",H.db.layout),"LIFECYCLE")
     H.readAssisted()
     H.indexPetActions()
@@ -125,13 +112,6 @@ local function start()
         H.char.welcomed=true
     end
     H:ScheduleStartupHint()
-    H.rangeTimer=C_Timer.NewTicker(.35,function()
-        if H.live and H.live.enabled then
-            H.refreshRange()
-            H.refreshFlyouts()
-            if H.assistedChanged() then refreshSoon(true) end
-        end
-    end)
 end
 local function onEvent(_,event,name,...)
     if event=="LOADING_SCREEN_ENABLED" or event=="LOADING_SCREEN_DISABLED" then
@@ -149,7 +129,8 @@ local function onEvent(_,event,name,...)
         if IsLoggedIn() then start() end
     elseif event=="PLAYER_LOGIN" then start()
     elseif H.started then
-        if H.castEvents[event] then H.onCastEvent(event,name,...); return
+        if H.spellEvent and H.spellEvent(event) then return
+        elseif H.castEvents[event] then H.onCastEvent(event,name,...); return
         elseif event=="START_AUTOREPEAT_SPELL" or event=="STOP_AUTOREPEAT_SPELL" then H.setRepeating(event=="START_AUTOREPEAT_SPELL"); return
         elseif event=="SPELL_ACTIVATION_OVERLAY_GLOW_SHOW" or event=="SPELL_ACTIVATION_OVERLAY_GLOW_HIDE" then H.refreshCombatFeedback(); return
         elseif event=="EDIT_MODE_LAYOUTS_UPDATED" then H.queueLayoutRefresh()
@@ -173,7 +154,6 @@ local function onEvent(_,event,name,...)
             or event=="UPDATE_VEHICLE_ACTIONBAR" or event=="UPDATE_POSSESS_BAR" then refreshSoon(true,true)
         elseif event=="PET_BAR_UPDATE" or event=="UNIT_PET" or event=="PET_SPELL_POWER_UPDATE" or event=="PET_UI_UPDATE" then
             if event~="UNIT_PET" or name=="player" then H.indexPetActions(); refreshSoon(true,true) end
-        elseif event=="PET_BAR_UPDATE_COOLDOWN" or event=="PET_BAR_UPDATE_USABLE" then refreshSoon()
         elseif event=="PET_JOURNAL_LIST_UPDATE" then
             if H.petFavoritesChanged() then refreshRoutes() else refreshSoon(true) end
         elseif event=="TRANSMOG_OUTFITS_CHANGED" then refreshRoutes()
@@ -213,19 +193,14 @@ local function onEvent(_,event,name,...)
             or event=="UPDATE_MOUSEOVER_UNIT" or event=="PLAYER_EQUIPMENT_CHANGED" then
             refreshSoon(true)
         elseif event=="UPDATE_MACROS" then
-            if not macroQueued then
-                macroQueued=true
-                C_Timer.After(0,function()
-                    macroQueued=false; H.reindexMacros(); H.apply(); H.refreshEditor(); H.refreshMappingPicker("UPDATE_MACROS")
-                end)
-            end
+            H.signal("Assignments","macros")
         else refreshSoon() end
         if event~="UPDATE_MACROS" and event~="PLAYER_REGEN_DISABLED" then H.refreshMappingPicker(event) end
     end
 end
 frame:SetScript("OnEvent",onEvent)
 for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","LOADING_SCREEN_ENABLED","LOADING_SCREEN_DISABLED","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
-    "EDIT_MODE_LAYOUTS_UPDATED","UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED","PLAYER_SPECIALIZATION_CHANGED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","LEARNED_SPELL_IN_SKILL_LINE","SPELL_DATA_LOAD_RESULT","SPELL_TEXT_UPDATE","SPELL_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
+    "EDIT_MODE_LAYOUTS_UPDATED","UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED","PLAYER_SPECIALIZATION_CHANGED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","LEARNED_SPELL_IN_SKILL_LINE","SPELL_DATA_LOAD_RESULT","SPELL_TEXT_UPDATE","SPELL_UPDATE_COOLDOWN","ACTIONBAR_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
     "UPDATE_SHAPESHIFT_FORM","UPDATE_SHAPESHIFT_FORMS","ACTIONBAR_UPDATE_STATE","CURRENT_SPELL_CAST_CHANGED","SPELL_UPDATE_ICON",
     "SPELL_UPDATE_USABLE","ACTIONBAR_UPDATE_USABLE","BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","PLAYER_TARGET_CHANGED",
     "GET_ITEM_INFO_RECEIVED","PLAYER_ENTERING_WORLD","PLAYER_LEAVING_WORLD","LOSS_OF_CONTROL_ADDED","LOSS_OF_CONTROL_UPDATE",

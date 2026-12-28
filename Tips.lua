@@ -61,7 +61,7 @@ H.LibChev.UseTips(H,{
     startup=function() return H.db.enabled and H.db.showStartupTips end,
     store=function() return H.db end,
     schedule=function(_,_,callback,delay)
-        C_Timer.After(delay,callback)
+        H.defer("Editor","tip",delay,callback)
         return true
     end,
     post=function(_,text)

@@ -80,6 +80,7 @@ assert(ChocolateBarsReleaseNotes and ChocolateBarsReleaseNotes:IsShown())
 -- A new instance without a free link handler still prints plain local tips.
 local nextLogin=loadAddon()
 nextLogin.started=true
+nextLogin.startRuntime()
 assert(nextLogin.openDB(account,{})==account)
 assert(not nextLogin:ScheduleStartupHint())
 last=account.hintPool.last

@@ -122,7 +122,7 @@ local function carryReplacement(control,layer,stance,previous)
     local notice=H.F("Place {1} on another key, or press Escape.",H.actionLabel(previous))
     local drop={control=control,layer=layer,stance=stance,action=previous,notice=notice}
     lastDrop=drop
-    C_Timer.After(0,function() if lastDrop==drop then lastDrop=nil end end)
+    H.defer("Assignments","drop",0,function() if lastDrop==drop then lastDrop=nil end end)
     return true,notice
 end
 

@@ -22,6 +22,7 @@
 ## SavedVariablesPerCharacter: HandCasterCharacterDB
 
 Libs/libchev/libchev.lua
+Libs/libchev/Runtime.lua
 Libs/libchev/Debug.lua
 Libs/libchev/DebugWindow.lua
 Libs/libchev/DiagnosticWizard.lua
@@ -79,4 +80,13 @@ ReleaseNotesData.lua
 LocalizedReleaseNotes.lua
 ReleaseNotes.lua
 Tips.lua
+Core/Runtime.lua
+Features/Devices/Feature.lua
+Features/Assignments/Feature.lua
+Features/Bindings/Feature.lua
+Features/Spells/Feature.lua
+Features/Layout/Feature.lua
+Features/HUD/Feature.lua
+Features/Editor/Feature.lua
+Features/Diagnostics/Feature.lua
 Core.lua

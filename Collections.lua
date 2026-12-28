@@ -251,6 +251,9 @@ end
 local function refreshPanel(panel)
     for _,b in ipairs(panel.cells) do if b:IsShown() then refreshChild(b) end end
 end
+function H.hasOpenFlyout()
+    for _,panel in pairs(panels) do if panel:IsVisible() then return true end end
+end
 function H.refreshFlyouts()
     for _,panel in pairs(panels) do if panel:IsVisible() then refreshPanel(panel) end end
 end
@@ -269,7 +272,10 @@ local function panelFor(id)
         panel=CreateFrame("Frame",nil,UIParent,"SecureHandlerBaseTemplate")
         panel:SetFrameStrata("DIALOG"); panel:SetClampedToScreen(true); panel:Hide()
         panel.cells={}; panels[id]=panel
-        panel:SetScript("OnShow",refreshPanel)
+        panel:SetScript("OnShow",function(panel)
+            refreshPanel(panel)
+            if H.updateRangeSchedule then H.updateRangeSchedule() end
+        end)
     end
     if panel.generation==H.flyoutGeneration and panel.prepared then return panel end
     local count=0

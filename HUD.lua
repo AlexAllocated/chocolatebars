@@ -2485,7 +2485,7 @@ function H.markPlacement(id,layer,stance)
     local mark={action=b.displayAction,layer=layer}
     b.justPlaced=mark
     showDiscovery(b)
-    C_Timer.After(2,function()
+    H.defer("HUD",b,2,function()
         if b.justPlaced==mark then b.justPlaced=nil; showDiscovery(b) end
     end)
 end
@@ -2753,6 +2753,7 @@ function H.refreshHUD(force)
     H.updateWrapHems()
     H.refreshHUDPeels()
     syncFocusIndicators()
+    if H.updateRangeSchedule then H.updateRangeSchedule() end
     H.trackPressedViews(pressed,active)
     H.syncMaxDps(views)
     if force then H.refreshKeyTooltip() end
@@ -2901,6 +2902,7 @@ function H.hideHUD()
     H.trackPressedViews({})
     wipe(rangeTiles)
     for _,v in ipairs(views) do v.root:Hide() end
+    if H.updateRangeSchedule then H.updateRangeSchedule() end
     H.syncMaxDps(views)
     syncHUDOpacity()
 end
@@ -2947,9 +2949,48 @@ function H.layoutHUD()
     H.refreshDropTargets(true)
 end
 
+function H.hasRangeTargets()
+    for _,tile in ipairs(rangeTiles) do
+        if tile.displayAction and tile:IsVisible() then return true end
+    end
+    return H.hasOpenFlyout()
+end
+
+H.spellTopics={
+    SPELL_UPDATE_COOLDOWN="cooldown", SPELL_UPDATE_CHARGES="cooldown",
+    ACTIONBAR_UPDATE_COOLDOWN="cooldown", BAG_UPDATE_COOLDOWN="itemCooldown",
+    SPELL_UPDATE_USABLE="usability", ACTIONBAR_UPDATE_USABLE="usability",
+    PET_BAR_UPDATE_COOLDOWN="petCooldown", PET_BAR_UPDATE_USABLE="petUsability",
+    LOSS_OF_CONTROL_ADDED="lockout", LOSS_OF_CONTROL_UPDATE="lockout",
+}
+function H.refreshActionState(topic)
+    local usability=topic=="usability" or topic=="petUsability"
+    for _,b in ipairs(allTiles) do
+        local action=b.displayAction
+        if action and b:IsVisible() and (topic~="itemCooldown" or b.displayItemID or b.nativeSlot)
+            and ((topic~="petUsability" and topic~="petCooldown") or b.petActionID) then
+            local spell=b.displaySpellID or b.effectSpellID
+            if usability then
+                H.updateUsability(b)
+            elseif topic=="lockout" then
+                H.updateLockout(b,spell,b.nativeSlot)
+            elseif action.kind=="spell" and spell then
+                b.cd:Clear(); b.recharge:Clear()
+                H.spellCooldown(b,spell)
+                if C_Spell.GetSpellDisplayCount then b.count:SetText(C_Spell.GetSpellDisplayCount(spell)) end
+                H.updateLockout(b,spell,b.nativeSlot)
+                H.combatFeedback(b)
+            elseif b.nativeSlot or spell or b.displayItemID or b.petActionID or action.kind=="pet" then
+                H.paintAction(b,action)
+            end
+        end
+    end
+    H.refreshFlyouts()
+end
+
 function H.refreshRange(slot,combat,inRange,checksRange)
     for _,tile in ipairs(rangeTiles) do
-        if not slot or tile.nativeSlot==slot then
+        if tile:IsVisible() and (not slot or tile.nativeSlot==slot) then
             if combat then tile.combatFar=H.public(checksRange) and checksRange and H.public(inRange) and inRange==false end
             H.updateUsability(tile)
         end

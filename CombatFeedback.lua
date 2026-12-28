@@ -290,7 +290,7 @@ function H.onCastEvent(event,unit,guid,id,complete)
                 cast.failure=event=="UNIT_SPELLCAST_FAILED" and L("Cast failed (X)")
                     or event=="UNIT_SPELLCAST_EMPOWER_STOP" and L("Cast canceled (X)") or L("Cast interrupted (X)")
                 local interrupted=cast
-                C_Timer.After(.4,function() if cast==interrupted then cast=nil; H.refreshCombatFeedback() end end)
+                H.defer("Spells","cast",.4,function() if cast==interrupted then cast=nil; H.refreshCombatFeedback() end end)
             end
         elseif cast and cast.id==id and (not guid or not cast.guid or cast.guid==guid) and cast.label~="X" then
             if event~="UNIT_SPELLCAST_SUCCEEDED" or cast.label=="Cast" then cast=nil end
@@ -335,7 +335,7 @@ function H.flashMissingResource(b)
     elseif b.displaySpellID then missing=select(2,C_Spell.IsSpellUsable(b.displaySpellID)) end
     if not H.public(missing) or not missing or b.resourceFlash:IsShown() then return end
     b.resourceFlash:Show()
-    C_Timer.After(.5,function() b.resourceFlash:Hide() end)
+    H.defer("Spells",b,.5,function() b.resourceFlash:Hide() end)
 end
 function H.updateUsability(b)
     local id,item=b.displaySpellID,b.displayItemID

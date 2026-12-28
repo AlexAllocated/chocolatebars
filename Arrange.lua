@@ -4,7 +4,6 @@ local targets,surfaces={},{}
 local drag,catcher,missingIcon
 local nativeTargets={}
 local nativeDropInProgress,justDropped
-local idleTimer
 
 local function arrangeDragInProgress()
     if drag or H.editMode.resize or GetCursorInfo() then return true end
@@ -15,10 +14,9 @@ local function arrangeDragInProgress()
 end
 
 function H.resetArrangeTimeout()
-    if idleTimer then idleTimer:Cancel(); idleTimer=nil end
+    if H.runtime then H.runtime.features.Editor:Cancel("idle") end
     if not H.arranging or arrangeDragInProgress() then return end
-    idleTimer=C_Timer.NewTimer(30,function()
-        idleTimer=nil
+    H.defer("Editor","idle",30,function()
         if H.arranging and not arrangeDragInProgress() then H.setArranging(false) end
     end)
 end
@@ -120,14 +118,14 @@ function H.abilityCursorChanged(cursor)
     if nativeDropInProgress then return end
     -- Empty cursor notifications also fire while hovering. Only a held payload
     -- or a timer waiting for a drag to finish changes the idle countdown.
-    if H.arranging and (cursor or not idleTimer) then H.resetArrangeTimeout() end
+    if H.arranging and (cursor or not H.runtime.features.Editor:Pending("idle")) then H.resetArrangeTimeout() end
     if not drag or H.sameCursorPayload(drag.cursor,cursor) then return end
     if cursor then H.cancelAbilityDrag()
     elseif drag.cursor then
         -- The client may clear its cursor during the same right-click that
         -- removes the assignment. Give GLOBAL_MOUSE_DOWN time to arrive.
         local from=drag
-        C_Timer.After(0,function()
+        H.defer("Editor",{},0,function()
             if drag==from and not GetCursorInfo() then H.cancelAbilityDrag() end
         end)
     end
@@ -335,7 +333,7 @@ function H.dropOnBlizzardButton(button)
         trackCarry({action=previous})
         local completed={button=button,carry=drag}
         justDropped=completed
-        C_Timer.After(0,function() if justDropped==completed then justDropped=nil end end)
+        H.defer("Editor",{},0,function() if justDropped==completed then justDropped=nil end end)
     end
     H.refreshEditor()
 end
@@ -403,7 +401,7 @@ function H.finishAbilityDrag()
     if not drag or not drag.id then return end
     local released,layer=drag,H.layerNow()
     -- OnReceiveDrag can arrive first. Only act on the topmost target once.
-    C_Timer.After(0,function()
+    H.defer("Editor",{},0,function()
         if drag~=released then return end
         local frame=GetMouseFoci()[1]
         if targets[frame] then H.dropAbilityOn(targets[frame],layer); return end

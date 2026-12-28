@@ -77,12 +77,8 @@ env.event("UNIT_SPELLCAST_CHANNEL_START","player","cast",810)
 assert(shows("Channeling")); env.event("UNIT_SPELLCAST_CHANNEL_STOP","player","cast",810)
 env.event("UNIT_SPELLCAST_RETICLE_TARGET","player","cast",810)
 assert(shows("Choose a ground target")); env.event("UNIT_SPELLCAST_RETICLE_CLEAR","player","cast",810)
-local after=C_Timer.After
-local clear
-C_Timer.After=function(_,fn) clear=fn end
 env.event("UNIT_SPELLCAST_INTERRUPTED","player","cast",810)
-assert(shows("Cast interrupted (X)")); clear(); assert(not shows("Cast interrupted"))
-C_Timer.After=after
+assert(shows("Cast interrupted (X)")); env.advanceTimers(.4); assert(not shows("Cast interrupted"))
 key.cd.GetCooldownTimes=function() return 0,3000 end
 key.recharge.GetCooldownTimes=function() return 0,10000 end
 env.now=1; H.refreshRange(); assert(shows("On cooldown") and shows("Charge recharging"))

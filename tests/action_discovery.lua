@@ -14,13 +14,10 @@ C_TransmogOutfitInfo={
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="ansi"; env.widgetLayout(H,false); assert(H.apply())
 local function key(id) return H.hudAnchor(id,1) end
-local after=C_Timer.After
-local timeout
-C_Timer.After=function(seconds,fn) if seconds==2 then timeout=fn else fn() end end
 assert(H.placeAbility("F",1,{kind="spell",id=810}))
 local f=key("F")
 assert(f.discovery:IsShown() and f.justPlaced)
-timeout(); assert(not f.discovery:IsShown()); C_Timer.After=after
+env.advanceTimers(2); assert(not f.discovery:IsShown())
 assert(H.assignAbility("G",1,{kind="outfit",id=10}))
 local g=key("G")
 assert(g.outfitLock:IsShown() and H.keyIndicatorText(g):find("Outfit locked"))
@@ -56,6 +53,5 @@ assert(g.farMark:GetAlpha()==0)
 Enum.GameRule={FlashActionButtonOnInsufficientResource=123}
 C_GameRules={IsGameRuleActive=function(rule) return rule==123 end}
 function IsActionLackingRequirements(id) return id==62 end
-C_Timer.After=function(seconds,fn) assert(seconds==.5); timeout=fn end
-H.flashMissingResource(g); assert(g.resourceFlash:IsShown()); timeout(); assert(not g.resourceFlash:IsShown())
+H.flashMissingResource(g); assert(g.resourceFlash:IsShown()); env.advanceTimers(.5); assert(not g.resourceFlash:IsShown())
 print("Verified spellbook discovery, successful placement, lock and autocast marks, fallback cooldowns, range events and resource flash.")

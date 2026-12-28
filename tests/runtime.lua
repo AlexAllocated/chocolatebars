@@ -412,8 +412,12 @@ function C_Timer.NewTimer(delay,callback)
 end
 function env.advanceTimers(seconds)
     env.now=GetTime()+seconds
+    local due={}
     for timer in pairs(pendingTimers) do
-        if timer.expires<=env.now then timer:Cancel(); timer.callback() end
+        if timer.expires<=env.now then due[#due+1]=timer end
+    end
+    for _,timer in ipairs(due) do
+        if pendingTimers[timer] then timer:Cancel(); timer.callback() end
     end
 end
 C_EventUtils={IsEventValid=function() return true end}
