@@ -139,7 +139,7 @@ def cast_face_metrics(flat, forms=None):
 
 
 def bake_cast_faces(flat=None, forms=None):
-    path = root / "ActionFaces.lua"
+    path = root / "UI/Components/ActionFaces.lua"
     if flat is None:
         flat = path.read_text().split("-- The cast keys")[0]
     cast, _, mirrors = cast_face_metrics(flat, forms)
@@ -218,7 +218,7 @@ def bake_devices(flavor,wrapped):
             chocolate_keycaps(folder,layouts,flavor)
 
 if __name__=="__main__":
-    catalog="""local H={}; assert(loadfile("Palettes.lua"))("chocolatebars",H)
+    catalog="""local H={}; assert(loadfile("UI/Themes/Palettes.lua"))("chocolatebars",H)
 for _,palette in ipairs(H.ui.themeOrder) do print(palette.artwork) end"""
     bake_binding_icons()
     bake_action_faces()

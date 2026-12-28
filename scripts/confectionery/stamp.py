@@ -6,7 +6,7 @@ import os
 here = Path(__file__).resolve().parent
 exec((here / "studio.py").read_text())
 output = Path(which)
-side = .935  # one key pitch minus the gap in Layouts.lua
+side = .935  # one key pitch minus the gap in Features/Devices/Layouts.lua
 
 
 def pt(x, y, z):
@@ -45,7 +45,7 @@ def profile(mesh):
 
 relief = {}
 forms = {}
-for recipe in re.findall(r'artwork="(\w+)"', (here.parents[1] / "Palettes.lua").read_text()):
+for recipe in re.findall(r'artwork="(\w+)"', (here.parents[1] / "UI/Themes/Palettes.lua").read_text()):
     exec((here / "caps.py").read_text())
     mold = cap(0, 0, side, side, rad=.126, band="Cocoa")
     forms[recipe] = stamp(mold.data)

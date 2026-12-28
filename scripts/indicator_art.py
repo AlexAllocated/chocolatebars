@@ -134,7 +134,7 @@ def bar_glow():
     atlas = Image.new("RGBA", (512, 512), "white")
     alpha = Image.new("L", atlas.size)
     # Round and square corners, then the 1/4 and 1/2 key turns. The last
-    # scanline and column of a corner extend into straight runs in HUD.lua.
+    # scanline and column of a corner extend into straight runs in Features/HUD/HUD.lua.
     for column, step in enumerate((0, 0, .25, .5)):
         for j in range(128):
             for i in range(128):

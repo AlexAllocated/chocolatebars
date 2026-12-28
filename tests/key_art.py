@@ -15,9 +15,9 @@ from wrapper_outline import PEPPERMINT_FREQUENCY, keyboard_lip, keyboard_paper_e
 layouts = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft", "right": "TypingKeysLeft", "tartarus": "TartarusV2"}
 source = """
 local H={}
-assert(loadfile("Layouts.lua"))("chocolatebars",H)
+assert(loadfile("Features/Devices/Layouts.lua"))("chocolatebars",H)
 assert(loadfile("scripts/legacy_tartarus.lua"))("chocolatebars",H)
-assert(loadfile("Palettes.lua"))("chocolatebars",H)
+assert(loadfile("UI/Themes/Palettes.lua"))("chocolatebars",H)
 for id,layout in pairs(H.layouts) do
     print("layout",id,layout.width,layout.height)
     print("wrapWidth",id,layout.wrapWidth)
@@ -61,7 +61,7 @@ def check_face(image, center, size, inks, label):
 def feedback_colors():
     catalog = """
 local H={}
-assert(loadfile("Palettes.lua"))("chocolatebars",H)
+assert(loadfile("UI/Themes/Palettes.lua"))("chocolatebars",H)
 for _,p in ipairs(H.ui.themeOrder) do
     for _,role in ipairs({"queueInk","procInk","hudMuted","resourceInk","warningInk"}) do
         print(p.artwork,role,unpack(p[role]))
@@ -162,8 +162,8 @@ def check_feedback_ink(flavors):
 def check_action_masks():
     catalog="""
 local H={}
-assert(loadfile("Palettes.lua"))("chocolatebars",H)
-assert(loadfile("ActionFaces.lua"))("chocolatebars",H)
+assert(loadfile("UI/Themes/Palettes.lua"))("chocolatebars",H)
+assert(loadfile("UI/Components/ActionFaces.lua"))("chocolatebars",H)
 for _,p in ipairs(H.ui.themeOrder) do
     for _,suffix in ipairs({"","Down"}) do
         local shape=H.actionFaces[p.artwork..suffix] or H.actionFaces[p.artwork]
@@ -483,7 +483,7 @@ def check_peppermint_header(wrap_widths,keys):
 
 
 def check_wrapper_headers(inks,columns):
-    foils = {f:bytes.fromhex(tint) for f,tint in re.findall(r'artwork="(\w+)", foil="([a-f0-9]{6})"',(ROOT/"Palettes.lua").read_text())}
+    foils = {f:bytes.fromhex(tint) for f,tint in re.findall(r'artwork="(\w+)", foil="([a-f0-9]{6})"',(ROOT/"UI/Themes/Palettes.lua").read_text())}
     for flavor, ink in inks.items():
         foil=foils[flavor]
         def matches_metal(pixel):

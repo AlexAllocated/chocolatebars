@@ -4,7 +4,7 @@ local env=dofile("tests/runtime.lua")
 local H={}
 for f in io.lines("chocolatebars.toc") do
     if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end
-    if f=="WrapperPeel.lua" then env.driver=env.frames[#env.frames] end
+    if f=="UI/Components/WrapperPeel.lua" then env.driver=env.frames[#env.frames] end
 end
 HandCasterDB={layout="left",wrapperAnimations=false,barArtwork="unwrapped"}
 UIParent:SetSize(2800,1600)

@@ -26,7 +26,7 @@ def smooth(v):
     return x*x*(3-2*x)
 
 def flavors():
-    code='local H={}; assert(loadfile("Palettes.lua"))("chocolatebars",H); for _,p in ipairs(H.ui.themeOrder) do print(p.artwork,p.name) end'
+    code='local H={}; assert(loadfile("UI/Themes/Palettes.lua"))("chocolatebars",H); for _,p in ipairs(H.ui.themeOrder) do print(p.artwork,p.name) end'
     data=subprocess.check_output(['lua5.1','-'],input=code,text=True,cwd=ROOT)
     return dict(row.split('\t') for row in data.splitlines())
 

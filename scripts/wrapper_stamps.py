@@ -38,7 +38,7 @@ def print_field(paper, ink, minimum=4.65):
 
 def wrapper_inks():
     # Bake the same palette ink that the runtime uses for the title, gear and padlock.
-    lua = """local h={}; assert(loadfile('Palettes.lua'))('chocolatebars',h)
+    lua = """local h={}; assert(loadfile('UI/Themes/Palettes.lua'))('chocolatebars',h)
         for _,p in ipairs(h.ui.themeOrder) do print(p.artwork,unpack(p.wrapperInk)) end"""
     catalog = subprocess.check_output(["lua5.1","-"],input=lua,text=True,cwd=ROOT)
     flavors = {}
@@ -49,7 +49,7 @@ def wrapper_inks():
 
 
 def label_palettes():
-    lua = """local h={}; assert(loadfile('Palettes.lua'))('chocolatebars',h)
+    lua = """local h={}; assert(loadfile('UI/Themes/Palettes.lua'))('chocolatebars',h)
         for _,p in ipairs(h.ui.themeOrder) do
             io.write(p.artwork, " ", p.lettering)
             for _,role in ipairs({'wrapperColor','deep'}) do

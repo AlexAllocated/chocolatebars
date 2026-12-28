@@ -37,7 +37,7 @@ def mold_catalog():
                         blp(out/(mold+suffix+'.blp'),mask)
                 row.append(f'[{i}]="{mold}"')
             lines.append('    '+flavor+'={'+','.join(row)+'},')
-    (root/'PieceMasks.lua').write_text('\n'.join(lines+['}','']))
+    (root/'UI/Components/PieceMasks.lua').write_text('\n'.join(lines+['}','']))
     print(f'{len(molds)} measured molds for {len(recipes)} recipes')
 
 

@@ -69,7 +69,7 @@ def pack_keyboard(flavor, directory):
 
 def pack_keypad(flavor, directory):
     # Two contiguous bands in the unused top margin. The full tablet
-    # starts sampling at row 61. Match the UV guards in Confectionery.lua.
+    # starts sampling at row 61. Match the UV guards in UI/Components/Confectionery.lua.
     image, sx, sy = render(directory, 'tartarusV2Pro-refillbite')
     wall, _, _ = render(directory, 'tartarusV2Pro-refillbare')
     bands = Image.new('RGBA', (288,56))

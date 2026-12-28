@@ -19,8 +19,8 @@ def image(name):
 
 catalog=subprocess.check_output(['lua5.1','-e','''
 local H={}
-assert(loadfile("Palettes.lua"))("",H)
-assert(loadfile("PieceMasks.lua"))("",H)
+assert(loadfile("UI/Themes/Palettes.lua"))("",H)
+assert(loadfile("UI/Components/PieceMasks.lua"))("",H)
 for _,p in ipairs(H.ui.themeOrder) do
     for i,mold in pairs(H.pieceMasks[p.artwork]) do print(p.artwork,i,mold) end
 end

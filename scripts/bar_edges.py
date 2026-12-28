@@ -15,9 +15,9 @@ NAMES = {"ansi": "TypingKeysFull", "left": "TypingKeysLeft",
 
 
 def catalog(legacy=True):
-    lua = """local h={}; assert(loadfile('Layouts.lua'))('chocolatebars',h)
+    lua = """local h={}; assert(loadfile('Features/Devices/Layouts.lua'))('chocolatebars',h)
 assert(loadfile("scripts/legacy_tartarus.lua"))("chocolatebars",h)
-    assert(loadfile('Palettes.lua'))('chocolatebars',h)
+    assert(loadfile('UI/Themes/Palettes.lua'))('chocolatebars',h)
     for _,p in ipairs(h.ui.themeOrder) do print('flavor',p.artwork,p.bare) end
     for id,l in pairs(h.layouts) do print('layout',id,l.width,l.height,l.wrapWidth)
     for _,k in ipairs(l.keys) do print('key',id,k.x,k.y,k.w,k.h) end end"""

@@ -5,7 +5,7 @@ local function login(config,alreadyLoggedIn)
     local H={}
     for file in io.lines("chocolatebars.toc") do
         if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
-        if file=="WrapperPeel.lua" then env.peelDriver=env.frames[#env.frames] end
+        if file=="UI/Components/WrapperPeel.lua" then env.peelDriver=env.frames[#env.frames] end
     end
     HandCasterDB=config
     HandCasterCharacterDB=nil

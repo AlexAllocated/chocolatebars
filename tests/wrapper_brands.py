@@ -14,7 +14,7 @@ signs=json.loads((root/"scripts/art/localized-scene-signs.json").read_text())
 assert set(signs)==locales
 for localized in signs.values():
     assert localized.keys()==signs["frFR"].keys() and all(v.strip() for v in localized.values())
-lua='local H={};loadfile("WrapperBrands.lua")("",H); for k,v in pairs(H.brandCells) do print(k,unpack(v)) end'
+lua='local H={};loadfile("UI/Themes/WrapperBrands.lua")("",H); for k,v in pairs(H.brandCells) do print(k,unpack(v)) end'
 rows=subprocess.check_output(["lua5.1","-e",lua],cwd=root,text=True)
 cells={}
 for row in rows.splitlines():

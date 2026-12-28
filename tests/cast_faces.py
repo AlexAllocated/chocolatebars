@@ -11,7 +11,7 @@ from art import cast_face_metrics
 
 
 def check():
-    catalog = (root / "ActionFaces.lua").read_text()
+    catalog = (root / "UI/Components/ActionFaces.lua").read_text()
     flat = catalog.split("-- The cast keys")[0]
     cast, forms, mirrors = cast_face_metrics(flat)
     assert flat + cast == catalog, "Rebuild the molded face metrics"

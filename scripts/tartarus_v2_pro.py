@@ -9,7 +9,7 @@ from tartarus_sampler import (ROOT, MEDIA, LANCZOS, blend, bonbon_cup, pack_body
 
 
 def geometry():
-    code = """local H={}; assert(loadfile("Layouts.lua"))("chocolatebars", H)
+    code = """local H={}; assert(loadfile("Features/Devices/Layouts.lua"))("chocolatebars", H)
 local d=H.layouts.tartarusV2Pro
 print(d.width,d.height,d.refill.width,H.samplerCuff,unpack(H.samplerInset))
 for _,k in ipairs(d.keys) do print(k.id,k.cut or "-",k.row or 0,k.x,k.y,k.w,k.h) end"""
@@ -74,7 +74,7 @@ def medallion(cap, mask, cut, cocoa, suffix):
 
 
 def mold_styles():
-    code = """local H={}; assert(loadfile("Layouts.lua"))("chocolatebars",H)
+    code = """local H={}; assert(loadfile("Features/Devices/Layouts.lua"))("chocolatebars",H)
 for flavor,style in pairs(H.v2ProMolds) do print(flavor,style) end"""
     lines = subprocess.check_output(["lua5.1", "-"], input=code, cwd=ROOT, text=True).splitlines()
     return dict(line.split() for line in lines)

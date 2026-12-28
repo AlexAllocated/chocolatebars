@@ -10,14 +10,14 @@ toc = (root / "chocolatebars.toc").read_text().splitlines()
 assert {Path(name).stem for name in toc if name.startswith("Locales/")} == locales
 literal = r'"(?:\\.|[^"\\])*"'
 used = set()
-for file in root.glob("*.lua"):
+for file in (root/name for name in toc if name.endswith(".lua") and not name.startswith(("Libs/","Locales/"))):
     for quoted in re.findall(r"\b(?:L|H\.F)\((" + literal + r")", file.read_text()):
         used.add(json.loads(quoted))
 
 catalog_keys = None
 for locale in sorted(locales):
     path = f"Locales/{locale}.lua"
-    assert toc.index("Localization.lua") < toc.index(path) < toc.index("Layouts.lua")
+    assert toc.index("Localization.lua") < toc.index(path) < toc.index("Features/Devices/Layouts.lua")
     entries = re.findall(r"^    \[(" + literal + r")\]=(" + literal + r"),$", (root / path).read_text(), re.M)
     strings = {json.loads(key): json.loads(value) for key, value in entries}
     assert len(strings) == len(entries), (locale, "duplicate")

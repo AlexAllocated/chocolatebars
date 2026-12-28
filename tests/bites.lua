@@ -41,7 +41,7 @@ local function exercise(id)
     local H={}
     for file in io.lines("chocolatebars.toc") do
         if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
-        if file=="WrapperPeel.lua" then env.driver=env.frames[#env.frames] end
+        if file=="UI/Components/WrapperPeel.lua" then env.driver=env.frames[#env.frames] end
     end
     UIParent:SetSize(3800,1600)
     HandCasterDB={layout=id,wrapperAnimations=false,barArtwork="wrapped",wrapSide="left",
@@ -271,7 +271,7 @@ local function standard(id)
     local H={}
     for file in io.lines("chocolatebars.toc") do
         if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
-        if file=="WrapperPeel.lua" then env.driver=env.frames[#env.frames] end
+        if file=="UI/Components/WrapperPeel.lua" then env.driver=env.frames[#env.frames] end
     end
     UIParent:SetSize(4200,1500)
     HandCasterDB={layout=id,wrapperAnimations=false,wrapSide="left",barArtwork="wrapped",

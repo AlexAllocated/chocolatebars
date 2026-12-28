@@ -90,7 +90,7 @@ def art_manifest():
 
     catalog = subprocess.check_output(["lua5.1", "-e", """
         local h = {}
-        assert(loadfile("Palettes.lua"))("", h)
+        assert(loadfile("UI/Themes/Palettes.lua"))("", h)
         for _, p in ipairs(h.ui.themeOrder) do
             print(p.artwork, p.bare, h.ui.bareMold(p, "Sampler"), h.ui.bareMold(p, "SamplerDown"),
                   h.ui.bareMold(p, "TypingKeysFullDown"), h.ui.bareMold(p, "TypingKeysLeftDown"))

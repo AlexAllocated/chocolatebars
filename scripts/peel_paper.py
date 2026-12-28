@@ -182,7 +182,7 @@ def generate():
             largest = max(largest, len(boxes))
         lines.append("    },")
     lines.append("}")
-    (ROOT / "PeelPaper.lua").write_text("\n".join(lines) + "\n")
+    (ROOT / "UI/Components/PeelPaper.lua").write_text("\n".join(lines) + "\n")
     print(f"Generated paper geometry for {len(art)*9} wrapper shapes, up to {largest} regions per frame.")
 
 

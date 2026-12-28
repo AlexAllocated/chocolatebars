@@ -3,8 +3,8 @@ local env=dofile("tests/runtime.lua")
 local H,carton,paper={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
-    if file=="Confectionery.lua" then carton=env.frames[#env.frames] end
-    if file=="WrapperPeel.lua" then paper=env.frames[#env.frames] end
+    if file=="UI/Components/Confectionery.lua" then carton=env.frames[#env.frames] end
+    if file=="UI/Components/WrapperPeel.lua" then paper=env.frames[#env.frames] end
 end
 local function tick(driver,n)
     for _=1,n do

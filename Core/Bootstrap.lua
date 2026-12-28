@@ -1,0 +1,3 @@
+-- Private addon namespace. No registries are shared with other LibChev clients.
+local name,H=...
+H.addonName=name

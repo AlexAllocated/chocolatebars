@@ -14,7 +14,7 @@ def validate(root, lua):
     for name, digest in manifest["files"].items():
         if hashlib.sha256((root/"Libs/libchev"/name).read_bytes()).hexdigest() != digest:
             raise ValueError("LibChev vendor checksum mismatch: " + name)
-    for pattern in ("*.lua","Libs/libchev/*.lua","Locales/*.lua","tests/*.lua"):
+    for pattern in ("*.lua","Core/*.lua","Features/*/*.lua","Native/*.lua","UI/*/*.lua","Libs/libchev/*.lua","Locales/*.lua","tests/*.lua"):
         for path in sorted(root.glob(pattern)):
             subprocess.run(["luac5.1","-p",path],check=True)
     for path in sorted((root/"tests").glob("*.lua")):

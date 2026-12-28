@@ -3,7 +3,7 @@ local env=dofile("tests/runtime.lua")
 local H={}
 for f in io.lines("chocolatebars.toc") do
     if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end
-    if f=="WrapperPeel.lua" then env.peelDriver=env.frames[#env.frames] end
+    if f=="UI/Components/WrapperPeel.lua" then env.peelDriver=env.frames[#env.frames] end
 end
 local spell={kind="spell",id=810}
 local second={kind="spell",id=812}

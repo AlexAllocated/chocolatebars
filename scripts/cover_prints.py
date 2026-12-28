@@ -104,7 +104,7 @@ def panoramic(root, field, brand):
 def generate(flavors, media, write_blp):
     files = {path.stem for path in SOURCE.glob("*.svg")}
     if files != set(flavors):
-        raise ValueError(f"Cover sources differ from Palettes.lua: {files ^ set(flavors)}")
+        raise ValueError(f"Cover sources differ from UI/Themes/Palettes.lua: {files ^ set(flavors)}")
     for flavor in flavors:
         root = ET.parse(SOURCE / (flavor + ".svg")).getroot()
         field = soften_field(separation(root, {"field"}))

@@ -14,7 +14,7 @@ sys.path.insert(0,str(root/'scripts'))
 from bar_edges import NAMES, catalog
 from peel_paper import fit_crimps
 
-lua='local H={}; assert(loadfile("Palettes.lua"))("chocolatebars",H); for _,p in ipairs(H.ui.themeOrder) do print(p.artwork) end'
+lua='local H={}; assert(loadfile("UI/Themes/Palettes.lua"))("chocolatebars",H); for _,p in ipairs(H.ui.themeOrder) do print(p.artwork) end'
 flavors=subprocess.check_output(['lua5.1','-'],input=lua,text=True,cwd=root).splitlines()
 
 def cell(alpha,i):
@@ -24,7 +24,7 @@ def cell(alpha,i):
 
 # Read the actual packed coordinates shipped to Lua, including the empty final pose.
 dump = """
-local H={}; assert(loadfile("PeelPaper.lua"))("chocolatebars",H)
+local H={}; assert(loadfile("UI/Components/PeelPaper.lua"))("chocolatebars",H)
 for name,s in pairs(H.peelPaper) do
     io.write(name," ",s.width," ",s.height," ",#s,"\\n")
     for _,rectangles in ipairs(s) do
@@ -42,7 +42,7 @@ while header:=stream.readline():
 assert len(geometry)==18
 
 placements_dump = """
-local H={}; assert(loadfile("PeelPaper.lua"))("chocolatebars",H)
+local H={}; assert(loadfile("UI/Components/PeelPaper.lua"))("chocolatebars",H)
 for name,s in pairs(H.peelPaper) do
     if s.flavorInk then
         for flavor,box in pairs(s.flavorInk) do print(name,flavor,unpack(box)) end

@@ -62,7 +62,7 @@ The [test guide](TESTING.md#action-bar-compatibility-checks-on-forever-and-retai
 
 ### How to keep new actions consistent
 
-Today, a new kind touches the cursor reader in `Assignment.lua`, pickup and comparison in `Arrange.lua`, secure dispatch and painting in `Actions.lua`, lookup in `Collections.lua`, and the picker, tooltips and refresh events. That spread helps explain how a new Blizzard action can be overlooked.
+Today, a new kind touches the cursor reader in `Features/Assignments/Assignment.lua`, pickup and comparison in `Features/Editor/Arrange.lua`, secure dispatch and painting in `Features/Assignments/Actions.lua`, lookup in `Features/Assignments/Collections.lua`, and the picker, tooltips and refresh events. That spread helps explain how a new Blizzard action can be overlooked.
 
 Use one definition per kind for the parts that differ. Each definition should identify native aliases, validate a stable saved identity, convert from a cursor or slot, build secure attributes outside combat, produce a real pickup cursor, compare a confirmed drop, and describe the action for the HUD and picker. Keep the current transaction, binding safety and stance logic shared. Start with the journal actions as tests for the interface. Migrate existing kinds one at a time without rewriting saved mappings.
 

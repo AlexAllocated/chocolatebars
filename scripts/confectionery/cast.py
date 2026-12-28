@@ -21,7 +21,7 @@ def blp(path,image):
 src=(here.parent/'render_hardware.py').read_text()
 recipes=ast.literal_eval(src[src.index('recipes=')+8:src.index('# Each ring')].strip())
 foils={flavor:ImageColor.getrgb('#'+metal) for flavor,metal in
-       re.findall(r'artwork="(\w+)", foil="([a-f0-9]{6})"',(root/'Palettes.lua').read_text())}
+       re.findall(r'artwork="(\w+)", foil="([a-f0-9]{6})"',(root/'UI/Themes/Palettes.lua').read_text())}
 assert foils.keys()==recipes.keys()
 cache=root/'.local/cast'
 cache.mkdir(parents=True,exist_ok=True)

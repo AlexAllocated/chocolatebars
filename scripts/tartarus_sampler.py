@@ -114,7 +114,7 @@ def bonbon_cup(cx, cy, radius, paper, chocolate):
 
 
 def sampler_geometry():
-    lua = """local H={}; assert(loadfile('Layouts.lua'))('chocolatebars',H)
+    lua = """local H={}; assert(loadfile('Features/Devices/Layouts.lua'))('chocolatebars',H)
 print(H.refill.width,H.samplerCuff,unpack(H.samplerInset))
 for _,k in ipairs(H.layouts.tartarus.keys) do print(k.id,k.x,k.y,k.w,k.h) end"""
     keys = {}
@@ -140,7 +140,7 @@ def pack_body(board, start, end, height, cocoa):
 @lru_cache(maxsize=None)
 def fold_profile(rows):
     # Sample the same curve WoW uses to place the two ends of the foil roll.
-    code = f"""local H={{}}; assert(loadfile('Layouts.lua'))('chocolatebars',H)
+    code = f"""local H={{}}; assert(loadfile('Features/Devices/Layouts.lua'))('chocolatebars',H)
 for i=0,{rows-1} do
     local y=i/{rows-1}
     print(H.samplerFoldDepth(false,y),H.samplerFoldDepth(true,y))

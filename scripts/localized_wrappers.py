@@ -34,7 +34,7 @@ def game_data(locale):
     code = '''local H={};GetLocale=function() return arg[1] end
 loadfile("Localization.lua")("",H)
 if arg[1]~="enUS" then assert(loadfile("Locales/"..arg[1]..".lua"))("",H) end
-loadfile("Palettes.lua")("",H);loadfile("WrapperBrands.lua")("",H)
+loadfile("UI/Themes/Palettes.lua")("",H);loadfile("UI/Themes/WrapperBrands.lua")("",H)
 for _,p in ipairs(H.ui.themeOrder) do print("flavor",p.artwork,p.name,p.lettering) end
 for k,v in pairs(H.brandCells) do print("cell",k,v[1]*1024,v[3]*1024,v[2]*1024,v[4]*1024) end'''
     result = subprocess.check_output(["lua5.1","-",locale], input=code, text=True, cwd=ROOT)
