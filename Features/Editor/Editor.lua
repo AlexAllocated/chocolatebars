@@ -819,6 +819,7 @@ local function modeRow(parent,y,label,choices,get,set,help)
     end
     return button,title
 end
+local moreAddonsHelp=L("Explore QuestTogether and get the CurseForge link.")
 local function buildGlobal()
     E.globalPages={}; E.sectionButtons={}
     local sections={
@@ -827,10 +828,12 @@ local function buildGlobal()
         {"cues",L("Layer activity"),L("Choose how active and inactive layers look when you have multiple bars.")},
         {"actions",L("Action bars"),L("Control ChocolateBars, Blizzard action bars and spell rank upgrades.")},
         {"effects",L("Animation and sound"),L("Adjust wrapper peels, sounds and their volumes.")},
+        {"moreAddons",L("More Addons by Chev"),moreAddonsHelp},
     }
+    local top,step,height=66,26,24
     for i,section in ipairs(sections) do
         local id,title=section[1],section[2]
-        local button=ui.button(E.global,16,66+(i-1)*30,sidebarWidth,28,title,function()
+        local button=ui.button(E.global,16,top+(i-1)*step,sidebarWidth,height,title,function()
             closePopup(); E.globalSection=id; refresh()
         end,"section",section[3])
         E.sectionButtons[id]=button
@@ -840,7 +843,8 @@ local function buildGlobal()
         ui.rect(page,16,40,detailWidth,1,"line"):SetAlpha(.32)
     end
     E.buttonOptions=H.buildButtonOptions(E.globalPages.buttons,16,50,detailWidth,false,slider,menu)
-    E.troubleshoot=ui.button(E.global,16,216,sidebarWidth,28,L("Troubleshoot"),function()
+    H.setupMoreAddonsPage(E.globalPages.moreAddons)
+    E.troubleshoot=ui.button(E.global,16,top+#sections*step,sidebarWidth,height,L("Troubleshoot"),function()
         closePopup(); H.openDiagnosticWizard()
     end,"section",L("Check your setup and prepare an anonymous report. Nothing is sent automatically."))
     E.globalStyle=CreateFrame("Frame",nil,E.global); anchor(E.globalStyle,E.global,16,252,sidebarWidth,136)
@@ -1791,7 +1795,9 @@ refresh=function(appearanceEdit)
         if E.stylePane:GetParent()~=E.globalStyle then E.stylePane:SetParent(E.globalStyle) end
         anchor(E.stylePane,E.globalStyle,0,0,sidebarWidth,E.globalStyle:GetHeight())
         for id,page in pairs(E.globalPages) do
-            page:SetShown(id==E.globalSection); E.sectionButtons[id]:Tone(id==E.globalSection)
+            local selected=id==E.globalSection
+            if selected then page:Show() elseif page:IsShown() then page:Hide() end
+            E.sectionButtons[id]:Tone(selected)
         end
         E.stylePane:Show()
         refreshStyle(layout,inputs,resolved,appearanceEdit)
@@ -1864,15 +1870,22 @@ function H.registerEditor()
 
     local launcher=CreateFrame("Frame")
     launcher:Hide()
-    E.launch=ui.button(launcher,0,0,310,40,L("Open ChocolateBars settings"),function()
+    local function launch(section)
         if InCombatLockdown() then H.feedback(L("Open ChocolateBars settings after combat."),false); return end
         -- Skip the usual transition back to the game menu. If Blizzard
         -- needs confirmation for unrelated changes, let its dialog win.
         SettingsPanel:Close(true)
-        if not SettingsPanel:IsShown() then H.openEditor() end
-    end,"primary")
+        if SettingsPanel:IsShown() then return end
+        if section then H.openTipSettings(section) else H.openEditor() end
+    end
+    E.launch=ui.button(launcher,0,0,310,40,L("Open ChocolateBars settings"),function() launch() end,"primary")
     E.launch:ClearAllPoints()
-    E.launch:SetPoint("CENTER")
+    E.launch:SetPoint("CENTER",0,20)
+    E.launchMoreAddons=ui.button(launcher,0,0,310,32,L("More Addons by Chev"),function()
+        launch("moreAddons")
+    end,"quiet",moreAddonsHelp)
+    E.launchMoreAddons:ClearAllPoints()
+    E.launchMoreAddons:SetPoint("TOP",E.launch,"BOTTOM",0,-8)
     E.category=Settings.RegisterCanvasLayoutCategory(launcher,"ChocolateBars")
     Settings.RegisterAddOnCategory(E.category)
 end

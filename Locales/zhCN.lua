@@ -2,6 +2,15 @@ local _,H=...
 if H.locale~="zhCN" then return end
 
 H.strings={
+    ["More Addons by Chev"]="Chev 的更多插件",
+    ["Loaded"]="已加载",
+    ["Select the link, then press Ctrl+C or Command+C to copy it."]="选中链接，按 Ctrl+C 或 Command+C 复制。",
+    ["Choose ChocolateBars in QuestTogether's theme settings to match your favorite flavor."]="在 QuestTogether 的主题设置中选择 ChocolateBars，即可使用你喜欢的口味。",
+    ["Explore QuestTogether and get the CurseForge link."]="了解 QuestTogether 并获取 CurseForge 链接。",
+    ["Quest with friends and see everyone's progress at a glance."]="和朋友一起做任务，大家的进度一目了然。",
+    ["Compare quest logs to find quests you can share with your party."]="对比任务日志，找出可以与队友共享的任务。",
+    ["Hover over a tracked quest to see who still needs each objective."]="将鼠标悬停在追踪的任务上，查看每位队友还需要完成哪些目标。",
+    ["Copy CurseForge URL"]="复制 CurseForge 网址",
     ["Button appearance"]="按钮外观",
     ["Adjust key labels on all bars and button borders in minimal styles. Each device can override individual settings."]="调整所有动作条的按键标签和极简样式的按钮边框。每项设置都可以按设备单独调整。",
     ["Restore the original setting for this control."]="将此项恢复为初始设置。",

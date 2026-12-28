@@ -2,6 +2,15 @@ local _,H=...
 if H.locale~="ruRU" then return end
 
 H.strings={
+    ["More Addons by Chev"]="Другие аддоны Chev",
+    ["Loaded"]="Загружен",
+    ["Select the link, then press Ctrl+C or Command+C to copy it."]="Выделите ссылку и скопируйте её с помощью Ctrl+C или Cmd+C.",
+    ["Choose ChocolateBars in QuestTogether's theme settings to match your favorite flavor."]="Выберите тему ChocolateBars в QuestTogether, чтобы использовать любимый вкус.",
+    ["Explore QuestTogether and get the CurseForge link."]="Познакомьтесь с QuestTogether и скопируйте ссылку на CurseForge.",
+    ["Quest with friends and see everyone's progress at a glance."]="Играйте с друзьями и следите за заданиями всей группы.",
+    ["Compare quest logs to find quests you can share with your party."]="Сравните журналы заданий и узнайте, чем можно поделиться с группой.",
+    ["Hover over a tracked quest to see who still needs each objective."]="Наведите курсор на отслеживаемое задание, чтобы увидеть, кому чего не хватает.",
+    ["Copy CurseForge URL"]="Копировать ссылку CurseForge",
     ["Button appearance"]="Вид кнопок",
     ["Adjust key labels on all bars and button borders in minimal styles. Each device can override individual settings."]="Настройте подписи клавиш на всех панелях и рамки в минималистичных стилях. Любую настройку можно изменить для отдельного устройства.",
     ["Restore the original setting for this control."]="Вернуть исходное значение этой настройки.",

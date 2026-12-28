@@ -396,6 +396,31 @@ local function macroDisplay(index,body)
     end
     return spell,item
 end
+-- Query an undisplayed mapping without painting a button or touching its
+-- secure attributes. Resolve linked slots and macros through the same sources
+-- as a visible spell. A macro can still change its result on modifier down.
+function H.mappedSpellID(action)
+    if not action then return end
+    if action.kind=="slot" or action.kind=="native" then
+        action=H.slotAssignment(action.id)
+        if not action then return end
+    end
+    local kind,id=action.kind,action.id
+    if kind=="spell" then return id end
+    if kind=="macro" then
+        local m=H.macro(id,action.scope)
+        if not m then return end
+        local name,_,body=GetMacroInfo(m.index)
+        if not public(name) or name~=id or not public(body) then return end
+        local spell,item=macroDisplay(m.index,body)
+        if spell then return spell end
+        kind,id="item",item
+    end
+    if (kind=="item" or kind=="toy") and id and C_Item.GetItemSpell then
+        return select(2,C_Item.GetItemSpell(id))
+    end
+end
+
 local function itemFeedback(tile)
     local id,slot=tile.displayItemID,tile.nativeSlot
     local quality

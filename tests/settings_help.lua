@@ -153,7 +153,7 @@ for _,layout in ipairs(H.layoutOrder) do
     click(E.layoutPage); walk(E.widgets)
 end
 click(E.globalTab); menu(E.device,"Left-hand keyboard"); walk(E.global); menu(E.bg)
-for _,id in ipairs({"buttons","cues","effects","actions"}) do click(E.sectionButtons[id]); walk(E.global) end
+for _,id in ipairs({"buttons","cues","effects","moreAddons","actions"}) do click(E.sectionButtons[id]); walk(E.global) end
 click(E.enabled); assert(not E.nativeBars:IsEnabled()); hover(E.nativeBars)
 click(E.enabled); click(E.controlTab); menu(E.scope)
 local label

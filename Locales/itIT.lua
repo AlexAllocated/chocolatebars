@@ -2,6 +2,15 @@ local _,H=...
 if H.locale~="itIT" then return end
 
 H.strings={
+    ["More Addons by Chev"]="Altri addon di Chev",
+    ["Loaded"]="Caricato",
+    ["Select the link, then press Ctrl+C or Command+C to copy it."]="Seleziona il link e premi Ctrl+C o Cmd+C per copiarlo.",
+    ["Choose ChocolateBars in QuestTogether's theme settings to match your favorite flavor."]="Scegli il tema ChocolateBars in QuestTogether per usare il tuo gusto preferito.",
+    ["Explore QuestTogether and get the CurseForge link."]="Scopri QuestTogether e trova il link a CurseForge.",
+    ["Quest with friends and see everyone's progress at a glance."]="Vai in missione con gli amici e segui i progressi di tutti.",
+    ["Compare quest logs to find quests you can share with your party."]="Confronta i registri per trovare le missioni da condividere con il gruppo.",
+    ["Hover over a tracked quest to see who still needs each objective."]="Passa il mouse su una missione tracciata per vedere cosa manca a ciascuno.",
+    ["Copy CurseForge URL"]="Copia URL di CurseForge",
     ["Button appearance"]="Aspetto dei pulsanti",
     ["Adjust key labels on all bars and button borders in minimal styles. Each device can override individual settings."]="Regola le etichette di tutte le barre e i bordi degli stili minimali. Puoi personalizzare ogni impostazione per dispositivo.",
     ["Restore the original setting for this control."]="Ripristina il valore originale di questa impostazione.",

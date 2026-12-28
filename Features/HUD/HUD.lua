@@ -233,6 +233,7 @@ local function fitActionFace(b)
         end
         b.resourceFlash:SetTexCoord(0,.125,v,v+.5)
         b.discovery:SetTexCoord(.125,.25,v,v+.5)
+        if b.maxDpsHint then H.fitMaxDpsHint(b.maxDpsHint,mold,v) end
         b.rimFlavor,b.rimPressed=mold,b.depressed
     end
     local shape=actionFace(b,flavor)
@@ -2551,6 +2552,17 @@ local carriedCell
 local function matchesCell(b,cell)
     return cell and b.cellDevice==cell.layout and b.key.id==cell.id
         and b.displayLayer==cell.layer and (b.displayStance or 0)==cell.stance
+end
+
+-- Only the bar owning a layer can reveal that mapping. Read the applied
+-- record, including stance clears, never the editor's pending configuration.
+function H.hiddenLayerSpell(b,layer)
+    local r=b.cellRecord
+    if not r or r.fixedThumb or b.key.pair or b.widget.routes[layer]~=layer or b.displayLayer==layer then return end
+    if carriedCell and carriedCell.layer==layer and carriedCell.layout==b.cellDevice
+        and carriedCell.id==b.key.id and carriedCell.stance==(b.displayStance or 0) then return end
+    if b.temporaryIndices[layer] and H.isTemporaryPage() then return end
+    return H.mappedSpellID(H.displayCellAction(r,layer,b.displayStance))
 end
 
 local function drawCell(b,force)

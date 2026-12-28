@@ -23,6 +23,7 @@
 
 Libs/libchev/libchev.lua
 Libs/libchev/Runtime.lua
+Libs/libchev/AddonShowcase.lua
 Libs/libchev/Debug.lua
 Libs/libchev/DebugWindow.lua
 Libs/libchev/DiagnosticWizard.lua
@@ -49,6 +50,7 @@ Features/Devices/Model.lua
 Features/Devices/Loadouts.lua
 Features/Assignments/PetActions.lua
 Features/Assignments/Collections.lua
+Native/AddonInfo.lua
 Native/NativeRoutes.lua
 Features/Spells/CombatFeedback.lua
 Features/HUD/MaxDps.lua
@@ -73,6 +75,7 @@ Features/HUD/HUD.lua
 Native/ButtonColor.lua
 Features/ButtonAppearance/View.lua
 Features/Editor/Studio.lua
+Features/Editor/MoreAddons.lua
 Features/Editor/Editor.lua
 Features/Editor/Picker.lua
 Native/BlizzardBars.lua

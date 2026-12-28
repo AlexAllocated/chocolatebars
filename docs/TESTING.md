@@ -95,6 +95,8 @@ Run `lua5.1 tests/maxdps.lua` for the standalone simulation. To exercise the ups
 
 In game, enable MaxDps and a supported class module. Map an attack only on ChocolateBars, then use a training dummy with the Blizzard bars hidden. Check the recommendation on a keyboard, mouse and Tartarus. Move the spell between layers or forms while it remains recommended. Check the original key clears, both visible copies can glow and no settings preview lights up. Try standard and custom glows, cooldown-only mode, a rescan and disabling each addon separately. Confirm the secure clicks and hotkeys still work.
 
+On one switching bar, bind a recommended spell only to Shift+E. With Base active, check for a gold Shift badge on E, its unchanged Base icon and no missing-spell warning. Hold Shift to check the badge gives way to the MaxDps glow. Release Shift, then split Shift onto a separate bar and check only the visible copy glows. Repeat with a combined modifier and a form override. If the class module recommends a form, check its binding first, then check the new form’s attack once the recommendation changes. Check the hint clears on drag, disable and rotation stop.
+
 ## Verify the 0.2 interaction changes
 
 1. Reload Forever. Click **Open ChocolateBars settings** in Blizzard’s AddOns list and select **Key mappings**. Select a left-hand key, then a full keyboard key. The inspector should reflow and remain inside the ChocolateBars window.
@@ -146,3 +148,7 @@ With an account upgrading from 1.1, enter the world on 1.2.0 and check for one C
 Switch devices while a cover is peeling and verify that the new HUD and preview start together with the new label. Reselecting the current device should keep the current animation. With animations disabled, switching should show the controls immediately. Compare the left and right keyboard prints, then preview a Tartarus refill with its thumb attached, detached and hidden. The right pocket has a different illustration from the left. A detached thumb has a tall label, and attaching it to a single refill adds a printed panel to the right of its cover. Check the same configurations with the wrapper disabled and re-enable artwork to replay.
 
 On a Caramel Tartarus refill, try each sleeve orientation. The lower left and upper right wide folds should completely hide their final decorative square and hold the entire Yoink logo. Check the right sleeve on an attached thumb as well. During the peel, follow each end of the foil to its resting position at the paper edge.
+
+## More Addons by Chev
+
+Run `lua5.1 tests/more_addons.lua` with an optional locale. In game, open the card from both Global and Blizzard Settings. Verify the QuestTogether icon, three rows, link selection, tab changes and Escape with a keyboard and a Tartarus. Try it with QuestTogether disabled, then loaded. Only the latter should display `/qt pql`. The shipped `Media/QuestTogetherIcon.tga` comes from the QuestTogether repository at the same path. Keep the copy in sync when the scroll artwork changes.

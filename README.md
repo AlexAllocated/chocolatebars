@@ -117,7 +117,11 @@ Under **Key mappings → Mapping scope**, choose **Shared**, **Per specializatio
 
 Combat indicators take their colors from the flavor currently displayed. Corners and a star mark a proc. Side lights pulse while an attack repeats. A check marks an active toggle. A queued action such as Maul has an outline around the whole key. A drop signals a resource shortage, an exclamation mark signals an out-of-range target, and a slash marks an unusable action. Lockouts show a padlock and a tinted cooldown swipe and follow Blizzard's cooldown-number setting. Casts, channels, empowered spells, interruptions and pending ground-target placement have distinct key feedback. On clients with Assisted Combat, the recommendation follows Blizzard’s Assisted Highlight setting and the single-button assistant displays the recommended spell.
 
-**MaxDps.** Enable [MaxDps Rotation Helper](https://www.curseforge.com/wow/addons/maxdps-rotation-helper) and the module for your class. When MaxDps recommends a spell, its glow appears on every ChocolateBars key currently showing that spell. A separate Shift bar can show the recommendation while you’re on Base. If one bar switches layers, hold Shift to reveal its Shift keys. Choose the glow style and colors in MaxDps.
+**MaxDps.** Enable [MaxDps Rotation Helper](https://www.curseforge.com/wow/addons/maxdps-rotation-helper) and the module for your class. Every visible ChocolateBars key showing the recommended spell gets the MaxDps glow. Choose the glow style and colors in MaxDps.
+
+If the next spell is only on a hidden layer, a gold badge shows which modifier to hold. For example, if Moonfire is on Shift+E, E keeps its current icon and shows **SHIFT**. Hold Shift to see Moonfire glow. **BASE** means release the modifiers. Combined badges use A for Alt, C for Ctrl and S for Shift.
+
+Hints follow the current stance, including inherited bindings and form overrides. If MaxDps recommends Cat Form, the hint or glow points to your Cat Form binding. After you shift, ChocolateBars uses the Cat Form mappings for the next recommendation. Your class module decides whether to suggest changing forms.
 
 Held casting uses Blizzard’s key-down and key-up handling. For an empowered spell, a supported single-button assistant, or spells with **Press and Hold Casting** enabled, ChocolateBars reuses a matching fixed secondary-bar slot or fills an empty one. An occupied slot stays intact. If every secondary slot is occupied, the key keeps its direct cast and its tooltip explains the held-casting limit. ChocolateBars releases its own matching slots when the active configuration stops using them.
 
@@ -208,6 +212,10 @@ On Base, ChocolateBars shows arrows for directional movement. Move or clear an i
 The spellbook checks all eight layers and every learned stance on the current ChocolateBars layout. A spell on Shift+F stays marked as mapped when you release Shift or remove the separate Shift bar. Visible Blizzard action buttons count too. A spell on a hidden Blizzard bar counts only if a ChocolateBars key links to that slot.
 
 A keyboard ability uses the key's own letter or digit unless you capture a different input. Each layer shows icons for shortcuts such as Autorun, Sheathe/Unsheathe, Toggle UI, bags, maps and targeting commands. Keys bound to occupied WoW action slots show their current abilities, items or macros, even when Blizzard's bars are hidden. If your main bar uses 1 through =, those keys work immediately. The number row follows page and form changes. Empty slots and page-switch shortcuts stay visually empty. Hover a shortcut to see its Blizzard name. A mapped ability takes precedence on its layer. Device input mappings are account-wide and ability assignments are character-specific. Binding a key to movement in WoW temporarily hides its saved Base ability. Changing the movement binding back restores that ability.
+
+## More Addons by Chev
+
+Open **Global → More Addons by Chev** in ChocolateBars or use the same button under **Settings → AddOns → ChocolateBars**. You can preview QuestTogether without installing it. To visit its CurseForge page, select **Copy CurseForge URL**, press Ctrl+C or Command+C, then paste the link in your browser. If QuestTogether is loaded, type `/qt pql` to compare quests with your party.
 
 ## Troubleshooting
 

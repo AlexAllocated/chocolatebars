@@ -1,11 +1,12 @@
 -- Run with an optional upstream MaxDps/Buttons.lua to exercise its actual
 -- scan, standard overlays, spell matching and clearing on the simulated HUD.
 local env=dofile("tests/runtime.lua")
+if arg[3] then GetLocale=function() return arg[3] end end
 local H={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
-local cat=3412
+local cat=768
 function GetNumShapeshiftForms() return 1 end
 function GetShapeshiftFormInfo() return 132115,env.stanceSlot==1,true,cat end
 C_AssistedCombat={GetActionSpell=function() return 1229376 end,GetNextCastSpell=function() return 810 end}
@@ -15,6 +16,11 @@ local function spell(id) return {kind="spell",id=id} end
 HandCasterDB={layout="left",wrapperAnimations=false}
 env.slots[169]=spell(902)
 local dps={Spells={},SpellsGlowing={},db={global={highlightColor={r=.2,g=1,b=.6,a=1},enableCooldowns=true}}}
+local warnings=0
+C_Spell.GetSpellInfo=function(id) return {name=C_Spell.GetSpellName(id)} end
+function IsMounted() return false end
+dps.Colors={Error=""}
+function dps:Print(message,level) if level=="error" then warnings=warnings+1 end end
 local other=CreateFrame("Button",nil,UIParent)
 local hook=hooksecurefunc
 function hooksecurefunc(target,key,fn)
@@ -91,6 +97,15 @@ local function glowing(b,kind)
     local glow=a and a.MaxDpsOverlays and a.MaxDpsOverlays[kind or "next"]
     return glow and glow:IsVisible()
 end
+local shiftText=H.layers[2].name:upper()
+local function hint(b)
+    local h=b.maxDpsHint
+    if h and h:IsVisible() then return h.text:GetText() end
+end
+local function suggest(id)
+    dps.suggest=id
+    dps:InvokeNextSpell()
+end
 local function shift(on) env.mods=on and 1 or 0; env.event("MODIFIER_STATE_CHANGED") end
 local function form(slot) env.stanceSlot=slot; env.event("UPDATE_SHAPESHIFT_FORM") end
 
@@ -128,7 +143,7 @@ local binding=env.overrides.F.target
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 shift(true)
 assert(not glowing(f) and glowing(g) and not glowing(g,811))
-assert(#dps.Spells[810]==2 and dps.Spells[810][1]==other and not dps.Spells[811])
+assert(#dps.Spells[810]==2 and dps.Spells[810][1]==other and #dps.Spells[811]==1 and not dps.Spells[811][1]:IsVisible())
 form(1)
 assert(glowing(f) and not glowing(g) and not dps.Spells[812] and dps.Spells[813])
 assert(env.overrides.F.target==binding and f.maxDpsAnchor==target)
@@ -143,7 +158,7 @@ env.combat=false; env.event("PLAYER_REGEN_ENABLED")
 dps.suggest=810; dps:Fetch(); dps:Fetch()
 assert(glowing(f) and #dps.Spells[810]==1 and dps.Spells[810][1]==target)
 H.setArranging(true); H.startAbilityDrag(f)
-assert(not glowing(f) and not dps.Spells[810])
+assert(not glowing(f) and hint(g)==shiftText and not dps.Spells[810][1]:IsVisible())
 H.cancelAbilityDrag(); H.setArranging(false)
 assert(glowing(f) and #dps.Spells[810]==1)
 -- Duplicates on separate modifier bars should both match the same spell.
@@ -151,7 +166,110 @@ env.widgetLayout(H,true); assert(H.apply())
 local second=key("G",2)
 assert(#dps.Spells[810]==2 and glowing(f) and glowing(second))
 env.widgetLayout(H,false); assert(H.apply())
-assert(#dps.Spells[810]==1 and not glowing(second))
+assert(#dps.Spells[810]==1 and not glowing(second) and not hint(g))
+
+-- Hidden recommendations are scanned before the first rotation step. The
+-- same key still casts its original action until the user holds the modifier.
+assert(H.put("E",1,spell(339)) and H.put("E",2,spell(8921)))
+assert(H.put("E",2,spell(22568),cat) and H.put("Q",3,spell(cat)))
+assert(H.put("B",4,spell(1079)) and H.put("B",4,false,cat))
+assert(H.put("X",5,spell(1822)) and H.put("X",8,spell(1822)))
+assert(H.put("Z",8,spell(5176)) and H.put("T",3,spell(1229376)))
+assert(H.apply())
+local e,q,x,z=key("E"),key("Q"),key("X"),key("Z")
+local click=env.overrides["SHIFT-E"].target
+dps.suggest=8921
+dps:Fetch()
+local proxy=dps.Spells[8921][1]
+assert(not proxy:IsShown() and not proxy.mouseEnabled and not proxy.protected)
+assert(e.displaySpellID==339 and not glowing(e) and hint(e)==shiftText)
+local h=e.maxDpsHint
+assert(h.text.fontFile==H.ui.media.."Fonts\\DejaVuSans-Bold.ttf" and h.text.fontSize>=6)
+assert(not h.protected and h.mouseEnabled==false and h.rim.allPoints==e.discovery)
+assert(not dps.Spells[1229376] and not dps.Spells[22568])
+assert(#dps.Spells[1822]==1 and not hint(x))
+local count=#env.all
+for i=1,20 do dps:InvokeNextSpell(); H.refreshHUD(true) end
+assert(hint(e)==shiftText and e.maxDpsHint==h and #env.all==count and #dps.Spells[8921]==1)
+env.combat=true; env.event("PLAYER_REGEN_DISABLED")
+shift(true)
+assert(not hint(e) and glowing(e) and e.displaySpellID==8921 and #dps.Spells[8921]==1)
+assert(env.overrides["SHIFT-E"].target==click)
+for id,k in pairs({[42]="C",[901]="R",[902]="V"}) do
+    suggest(id)
+    assert(hint(key(k))==H.layers[1].name:upper())
+end
+suggest(339)
+assert(hint(e)==H.layers[1].name:upper() and not glowing(e))
+shift(false)
+assert(not hint(e) and glowing(e))
+suggest(1822)
+assert(hint(x)=="ALT" and not hint(e))
+env.mods=4; env.event("MODIFIER_STATE_CHANGED")
+assert(glowing(x) and not hint(x))
+shift(false)
+suggest(5176)
+assert(hint(z)=="A+C+S" and not hint(x))
+env.mods=7; env.event("MODIFIER_STATE_CHANGED")
+assert(glowing(z) and not hint(z))
+shift(false)
+suggest(1079)
+assert(hint(key("B"))=="C+S")
+-- MaxDps can recommend the form itself before the new form's attack.
+suggest(cat)
+assert(hint(q)==H.layers[3].name:upper() and not hint(key("B")))
+env.mods=2; env.event("MODIFIER_STATE_CHANGED")
+assert(glowing(q) and not hint(q) and q.displaySpellID==cat)
+form(1)
+shift(false)
+assert(not dps.Spells[1079] and not dps.Spells[8921] and dps.Spells[22568])
+suggest(22568)
+assert(not hint(q) and hint(e)==shiftText and not glowing(e))
+suggest(1822)
+assert(hint(x)=="ALT") -- Inherit the Alt binding while in Cat Form.
+suggest(22568)
+shift(true)
+assert(e.displaySpellID==22568 and glowing(e) and not hint(e))
+shift(false)
+assert(hint(e)==shiftText)
+form(0)
+assert(not hint(e) and not dps.Spells[22568] and dps.Spells[8921])
+suggest(8921)
+assert(hint(e)==shiftText and warnings==0)
+dps:GlowClear()
+assert(not hint(e))
+dps.db.global.cdOnlyMode=true
+suggest(8921)
+assert(not hint(e))
+dps.db.global.cdOnlyMode=false
+dps:Fetch()
+assert(hint(e)==shiftText)
+dps:DisableRotation()
+assert(not hint(e) and not dps.Spells[8921])
+env.combat=false; env.event("PLAYER_REGEN_ENABLED")
+dps.rotationEnabled=true
+dps:Fetch()
+assert(hint(e)==shiftText)
+env.widgetLayout(H,true); assert(H.apply())
+assert(glowing(key("E",2)) and not hint(e))
+env.widgetLayout(H,false); assert(H.apply())
+assert(hint(e)==shiftText and not glowing(key("E",2)))
+-- A carried assignment is unavailable on its hidden layer until restored.
+shift(true)
+H.setArranging(true); H.startAbilityDrag(key("E"))
+shift(false)
+assert(not hint(e) and not dps.Spells[8921])
+H.cancelAbilityDrag(); H.setArranging(false)
+assert(hint(e)==shiftText)
+for _,style in ipairs({"outlined","actions","keycaps","unwrapped","left","right","both"}) do
+    env.setArtwork(H,style)
+    assert(hint(e)==shiftText and e.maxDpsHint.rim.tex==e.discovery.tex)
+    H.setKeyDepressed(e,true)
+    assert(e.maxDpsHint.rim.texCoord[3]==.5 and e.maxDpsHint.halo.texCoord[3]==.5)
+    H.setKeyDepressed(e,false)
+    assert(e.maxDpsHint.rim.texCoord[3]==0)
+end
+suggest(810)
 -- Cooldown-only mode can still set Spell. It must not create a next-cast
 -- marker when the player reveals a layer with that spell.
 dps:GlowClear(); dps.db.global.cdOnlyMode=true
@@ -161,6 +279,11 @@ dps.db.global.cdOnlyMode=false
 if arg[1] then
     dps.db.global.customGlow=true; dps.db.global.customGlowType="pixel"
     dps:Fetch(); assert(target.pixel=="next")
+    suggest(8921)
+    assert(hint(e)==shiftText and not e.maxDpsAnchor.pixel)
+    shift(true); assert(not hint(e) and e.maxDpsAnchor.pixel=="next")
+    shift(false); assert(hint(e)==shiftText and not e.maxDpsAnchor.pixel)
+    suggest(810); assert(not hint(e) and target.pixel=="next")
     shift(true); assert(not target.pixel and g.maxDpsAnchor.pixel=="next")
     shift(false); assert(target.pixel=="next" and not g.maxDpsAnchor.pixel)
 end
@@ -185,11 +308,11 @@ end
 dps:AddButton(810,other)
 H.db.enabled=false; assert(H.apply())
 assert(not glowing(f) and #dps.Spells[810]==1 and dps.Spells[810][1]==other)
-assert(not next(env.overrides))
+assert(not next(env.overrides) and not dps.Spells[8921] and not hint(e))
 -- A broken external renderer must not abort setup or drop our bindings.
 H.focusDevice("left")
 function dps:AddButton() error("Incompatible MaxDps") end
 H.db.enabled=true
 assert(H.apply() and H.live and env.overrides.F and H.apply())
 assert(#dps.Spells[810]==1 and dps.Spells[810][1]==other)
-print("Verified MaxDps button discovery, combat, stance/layer swaps, native slots, duplicate glows, rescans, drag and cleanup.")
+print("Verified MaxDps button discovery, hidden modifiers, form recommendations, combat, native slots, duplicate glows, rescans, drag and cleanup.")

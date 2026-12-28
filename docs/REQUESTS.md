@@ -1,6 +1,13 @@
 # ChocolateBars request checklist
 
-Updated December 27, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 28, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## More Addons by Chev · Unreleased
+
+- [x] Show QuestTogether under Global and on the Blizzard Settings launcher. Share the localized card layout and CurseForge link selection with QuestTogether through LibChev.
+- [x] Exercise load detection, unavailable APIs, cancellation, copy selection, pending settings and combat in offline tests across all 11 locales.
+- [ ] Check the card and copy shortcut in game.
+- [ ] Publish only on request.
 
 ## Button appearance · Unreleased
 
@@ -24,6 +31,10 @@ Updated December 27, 2026. Checked items describe work present in the developmen
 ## MaxDps rotation highlights · Unreleased
 
 - [x] Register the abilities shown on ChocolateBars HUD keys with MaxDps. Follow changes to modifier layers, stances, devices, slots and dragged actions. Leave keybindings and settings previews alone.
+- [x] Show a gold modifier badge on the current key when the recommended spell is only on a hidden layer. Keep the current action intact and hand off to the normal glow on reveal. Prefer any visible copy. Register reachable hidden spells so MaxDps can find them.
+- [x] Follow recommendations for a form button and subsequent attacks using the active stance’s applied mappings. Respect inheritance and intentional blanks. Leave form selection to the class module.
+- [x] Verified the hidden modifier and form sequence with simulated recommendations on Forever and Retail and MaxDps 11.4.6 and 11.4.7. Checked localized badges in all eleven locales, all seven artwork styles, cancellation during a drag, combat transitions and repeated events. Repeated the MaxDps cases and secure input checks against the extracted private package.
+- [ ] Verify hidden modifier hints and the transition from a form recommendation to an attack in game.
 - [x] Tested MaxDps 11.4.6 and 11.4.7 button discovery and overlay code in simulated Forever and Retail clients. Checked standard glows, custom glow calls, cooldown-only mode, rescans, duplicate assignments, cleanup and error isolation.
 - [x] Verified Lua 5.1 syntax, 73 Lua suites, locale catalogs, the shared library and a 2,120-file private package. Repeated seven suites, both clients’ secure template tests and both MaxDps versions against the extracted package.
 - [ ] Verify rotation suggestions and cooldowns in game with MaxDps and a class module.

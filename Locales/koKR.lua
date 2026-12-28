@@ -2,6 +2,15 @@ local _,H=...
 if H.locale~="koKR" then return end
 
 H.strings={
+    ["More Addons by Chev"]="Chev의 다른 애드온",
+    ["Loaded"]="로드됨",
+    ["Select the link, then press Ctrl+C or Command+C to copy it."]="링크를 선택하고 Ctrl+C 또는 Command+C로 복사하세요.",
+    ["Choose ChocolateBars in QuestTogether's theme settings to match your favorite flavor."]="QuestTogether 테마에서 ChocolateBars를 선택하면 좋아하는 맛으로 꾸밀 수 있어요.",
+    ["Explore QuestTogether and get the CurseForge link."]="QuestTogether 소개와 CurseForge 링크를 확인하세요.",
+    ["Quest with friends and see everyone's progress at a glance."]="친구와 함께 퀘스트를 하며 모두의 진행 상황을 한눈에 확인하세요.",
+    ["Compare quest logs to find quests you can share with your party."]="퀘스트 목록을 비교해 파티원과 공유할 수 있는 퀘스트를 찾아보세요.",
+    ["Hover over a tracked quest to see who still needs each objective."]="추적 중인 퀘스트에 마우스를 올리면 각자 남은 목표를 볼 수 있어요.",
+    ["Copy CurseForge URL"]="CurseForge URL 복사",
     ["Button appearance"]="버튼 모양",
     ["Adjust key labels on all bars and button borders in minimal styles. Each device can override individual settings."]="모든 바의 키 이름과 미니멀 스타일의 버튼 테두리를 조정합니다. 기기별로 각 설정을 따로 변경할 수 있습니다.",
     ["Restore the original setting for this control."]="이 설정을 원래 값으로 되돌립니다.",
