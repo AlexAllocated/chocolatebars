@@ -252,7 +252,7 @@ local function menu(button,items,columns,overrideHeading)
 end
 local function pickDevice(id,operation)
     if id==H.db.layout and operation~="remove" then
-        if id=="tartarus" then H.db.tartarusModel="V2" end
+        if id=="tartarus" then H.setPreference("tartarusModel","V2") end
         refresh()
         return
     end
@@ -835,21 +835,21 @@ local function buildGlobal()
     local art,effects,general,cues=E.globalPages.appearance,E.globalPages.effects,E.globalPages.actions,E.globalPages.cues
     E.patchNotes=ui.button(E.body,578,466,126,26,L("Patch notes"),function() H.openReleaseNotes() end,"quiet",
         L("Read the latest ChocolateBars update, browse earlier releases and choose whether major or minor updates open at login."))
-    E.enabled=toggleRow(general,55,L("ChocolateBars HUD"),function() H.db.enabled=not H.db.enabled; saved(true) end,
+    E.enabled=toggleRow(general,55,L("ChocolateBars HUD"),function() H.setPreference("enabled",not H.db.enabled); saved(true) end,
         L("Enable ChocolateBars and its input overrides. Turning it off restores Blizzard bar visibility and keeps your saved mappings."))
     E.nativeBars=modeRow(general,103,L("Blizzard action bars"),nativeBarChoices,
         function() return H.db.enabled and H.db.blizzardBarMode or "show" end,
-        function(mode) H.db.blizzardBarMode=mode end,
+        function(mode) H.setPreference("blizzardBarMode",mode) end,
         L("Choose which Blizzard action bars appear alongside ChocolateBars. Hide main bar keeps your extra bars available. Vehicle and possession controls stay available in every mode. Disabling ChocolateBars restores WoW's visibility settings."))
     E.arrangeMode=modeRow(general,151,L("Arrange mode"),arrangeChoices,
         function() return H.db.arrangeMode end,
-        function(mode) H.db.arrangeMode=mode end,
+        function(mode) H.setPreference("arrangeMode",mode) end,
         L("Choose what the padlock unlocks. Both modes let you drag abilities. Choose Abilities only to keep your bars in place."))
     E.rankUpgrade=toggleRow(general,199,L("Auto-upgrade spell ranks"),function()
-        H.db.autoUpgradeRanks=not H.db.autoUpgradeRanks; saved(true)
+        H.setPreference("autoUpgradeRanks",not H.db.autoUpgradeRanks); saved(true)
     end,L("Use the highest rank you have learned on every ChocolateBars spell key. Turn this off to use the rank you originally mapped, such as a cheaper heal. If WoW replaces that rank entirely, the key always uses the highest learned rank. Applies across characters, layers and stances."))
     E.startupTips=toggleRow(general,247,L("Startup tips"),function()
-        H.db.showStartupTips=not H.db.showStartupTips
+        H.setPreference("showStartupTips",not H.db.showStartupTips)
         ui.toggle(E.startupTips,H.db.showStartupTips,true)
     end,L("Show a tip in chat when you log in. You can always type /chocolatebars tip for another."))
     E.nextTip=ui.button(general,16,295,detailWidth,30,L("Show another tip"),function() H:ShowHint() end,"quiet",
@@ -862,12 +862,12 @@ local function buildGlobal()
         {{"QWERTY","QWERTY"},{"AZERTY","AZERTY"},{"QWERTZ","QWERTZ"},{"Dvorak","Dvorak"},{"Colemak","Colemak"}},
         function() return H.db.keyboardLayout end,
         function(preset)
-            H.db.keyboardLayout=H.useKeyboardLayout(preset)
+            H.setPreference("keyboardLayout",H.useKeyboardLayout(preset))
             E.transfer=nil
         end,
         L("Choose the letter arrangement for the full keyboard and both keyboard halves. Your spells stay on their assigned keys. The Tartarus uses its Synapse profile."))
     E.titleBars=modeRow(art,149,L("Title bars"),titleBarChoices,function() return H.db.titleBars end,
-        function(mode) H.db.titleBars=mode end,
+        function(mode) H.setPreference("titleBars",mode) end,
         L("Choose when to show titles and buttons. Wrapped bars keep their paper. Arrange always shows titles."))
     E.hudOpacitySlider=slider(art,202,L("Global HUD opacity"),0,1,.01,function() return H.db.hudOpacity end,H.setHUDOpacity,
         L("Adjust all bars on this account. At 50%, a bar set to 80% appears at 40%. At 0%, clicks and keybindings still work. Global opacity applies from the first frame, even during unwrapping."))
@@ -886,25 +886,25 @@ local function buildGlobal()
         ui.rect(panel,2,0,width-2,1,"line","BORDER"):SetAlpha(.42)
         panel.cueEdge=ui.rect(panel,0,0,2,height,"accent","BORDER")
         E.inactiveCues[id]=toggleRow(panel,1,option[1],function()
-            H.db.inactiveCues[id]=not H.db.inactiveCues[id]
+            H.setPreference("inactiveCues",not H.db.inactiveCues[id],id)
             H.refreshInactiveCues(); refresh()
         end,H.F("{1} Applies when two or more HUD bars are visible.",option[2]))
         if column~=1 then cueY=cueY+height+6 end
         if id=="fade" then
             E.inactiveSlider=slider(panel,31,L("Inactive key opacity"),0,1,.01,function() return H.db.inactive end,
-                function(v) H.db.inactive=v; H.refreshInactiveCues() end,
+                function(v) H.setPreference("inactive",v); H.refreshInactiveCues() end,
                 L("At 100%, inactive keys stay as visible as active keys. Lower the value to fade their icons, labels and cooldowns. Your setting is saved when you turn fading off."),{minimum=H.minInactiveOpacity})
         elseif id=="matte" then
             E.matteSlider=slider(panel,31,L("Matte intensity"),0,1,.01,function() return H.db.matteIntensity end,
-                function(v) H.db.matteIntensity=v; H.refreshInactiveCues() end,
+                function(v) H.setPreference("matteIntensity",v); H.refreshInactiveCues() end,
                 L("Choose how much color and shine inactive chocolate and wrapper paper lose. At 0% they keep their original finish. At 100% they look fully desaturated. Spell icons and cooldowns keep their colors. Turning off Matte finish remembers this value."))
         elseif id=="outline" then
             E.outlineSlider=slider(panel,31,L("Outline strength"),0,1,.01,function() return H.db.outlineStrength end,
-                function(v) H.db.outlineStrength=v; H.refreshBarLighting() end,
+                function(v) H.setPreference("outlineStrength",v); H.refreshBarLighting() end,
                 L("Adjust how visible the active bar's outline is without changing the glow."))
         elseif id=="glow" then
             E.glowSlider=slider(panel,31,L("Glow intensity"),0,1,.01,function() return H.db.glowIntensity end,
-                function(v) H.db.glowIntensity=v; H.refreshBarLighting() end,
+                function(v) H.setPreference("glowIntensity",v); H.refreshBarLighting() end,
                 L("Adjust the brightness of the active bar's glow. The outline stays the same."))
         end
     end
@@ -914,7 +914,7 @@ local function buildGlobal()
     end,L("Hold the printed cover briefly, then peel it open on login or when its flavor or wrapper changes outside combat. Unwrapped sheds the sleeve. In Keycaps only the backing also breaks away. In Outlined slots and Actions only the chocolate caps go with it. All bars return to their usual opacity after the animation. Turn this off to show the keys immediately."))
     E.biteToggle=toggleRow(effects,97,L("Take a bite"),function()
         H.finishWrapperPeels()
-        H.db.bites=not H.db.bites
+        H.setPreference("bites",not H.db.bites)
         if not H.db.bites then H.stopBarSound("crunch") end
         saved(true)
     end,L("Take one bite from exposed chocolate after unwrapping. Turn this off to keep the edges intact and silence the crunch."))

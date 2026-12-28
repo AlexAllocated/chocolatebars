@@ -703,6 +703,16 @@ function H.bindingPlan(layout,inputs,records)
     end
     return plan
 end
+-- The editor commits related fields together before H.changed applies secure routes.
+function H.setPreference(key,value,subkey)
+    local options=H.db
+    if subkey then options,key=options[key],subkey end
+    if options[key]==value then return false end
+    options[key]=value
+    H.signal("Devices",key)
+    return true
+end
+
 function H.changed()
     if InCombatLockdown() then
         H.pending = true

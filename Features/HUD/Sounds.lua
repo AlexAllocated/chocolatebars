@@ -45,7 +45,7 @@ function H.playBarSound(cue,artwork)
 end
 
 function H.setBarSounds(enabled)
-    H.db.soundEffects=enabled
+    H.setPreference("soundEffects",enabled)
     if not enabled then
         for cue in pairs(clips) do H.stopBarSound(cue) end
     end
@@ -59,7 +59,7 @@ function H.setBarVolume(cue,value)
     end
     local volume=H.roundSoundVolume(value,cue)
     local setting=fader[cue]
-    H.db[setting]=volume
+    H.setPreference(setting,volume)
     if volume==0 then
         for sound,control in pairs(fader) do
             if control==setting then H.stopBarSound(sound) end

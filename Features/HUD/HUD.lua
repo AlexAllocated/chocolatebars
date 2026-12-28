@@ -2700,7 +2700,7 @@ local function refreshBarFocus(forceCaption)
 end
 
 function H.setHUDOpacity(value)
-    H.db.hudOpacity=value
+    H.setPreference("hudOpacity",value)
     syncHUDOpacity()
 end
 
@@ -2933,7 +2933,7 @@ function H.layoutHUD()
             end
         end
         device.multipleBars=used-before>1
-        if id==H.db.layout then H.live.headroom,H.live.multipleBars=device.headroom,device.multipleBars end
+        if id==H.db.layout then H.setDeviceGeometry(device) end
         if used>before and layout.family=="tartarus" and H.thumbMode(id)~="hidden" then
             used=used+1
             views[used]=views[used] or makeView()

@@ -367,7 +367,7 @@ local function device(s,d,g,inputs,records,reason)
             end
         else
             options(s,"keyboard",196,L("Keyboard layout"),a.keyboards,H.db.keyboardLayout,function(code)
-                H.db.keyboardLayout=H.useKeyboardLayout(code);H.editor.transfer=nil;a.saved(true)
+                H.setPreference("keyboardLayout",H.useKeyboardLayout(code));H.editor.transfer=nil;a.saved(true)
             end,H.editor.keyboardLayout.helpText)
         end
         local labelY=d.mouse and 289 or d.refill and not H.layouts[id].compact and 196 or 243

@@ -8,6 +8,9 @@ from pathlib import Path
 
 def validate(root, lua):
     from bump_version import render_notes
+    from check_features import check
+    check(root)
+    subprocess.run([sys.executable,"scripts/test_features.py"],cwd=root,check=True)
     if (root/"ReleaseNotesData.lua").read_text() != render_notes((root/"CHANGELOG.md").read_text()):
         raise ValueError("In-game patch notes differ from CHANGELOG.md")
     manifest = json.loads((root/"Libs/libchev/manifest.json").read_text())

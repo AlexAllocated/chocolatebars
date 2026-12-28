@@ -234,6 +234,10 @@ local function score(entry)
     if entry.action or entry.stances or (entry.explicit and entry.move) then return 3 end
     return entry.move and 2 or 1
 end
+function H.setDeviceGeometry(device)
+    H.live.headroom,H.live.multipleBars=device.headroom,device.multipleBars
+end
+
 function H.prepareDevices()
     local db=H.db
     local live={stanceBySlot=H.stanceBySlot,enabled=false,titleBars=db.titleBars,devices={},order={},conflicts={}}

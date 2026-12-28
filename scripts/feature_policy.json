@@ -1,0 +1,165 @@
+{
+  "diagnosticAdapters": [
+    "Native/ClientDiagnostics.lua",
+    "Features/Diagnostics/Diagnostics.lua",
+    "Features/Diagnostics/DiagnosticEvidence.lua"
+  ],
+  "drivers": {
+    "Core/Runtime.lua": {
+      "count": 2,
+      "reason": "Only scheduler driver, armed for outstanding work"
+    },
+    "Features/Diagnostics/DiagnosticWizard.lua": {
+      "count": 1,
+      "reason": "Visible wizard progress and frame sampling"
+    },
+    "Features/Editor/Arrange.lua": {
+      "count": 1,
+      "reason": "Cursor drag only"
+    },
+    "Features/Editor/Editor.lua": {
+      "count": 1,
+      "reason": "Active window drag"
+    },
+    "Features/HUD/HUD.lua": {
+      "count": 2,
+      "reason": "Title hover and moving layer indicator"
+    },
+    "Features/HUD/KeyFeedback.lua": {
+      "count": 1,
+      "reason": "Held key and button feedback"
+    },
+    "Features/Layout/EditMode.lua": {
+      "count": 2,
+      "reason": "Active drag or resize"
+    },
+    "UI/Components/Confectionery.lua": {
+      "count": 1,
+      "reason": "Active artwork effects"
+    },
+    "UI/Components/WrapperPeel.lua": {
+      "count": 4,
+      "reason": "Active peel animations"
+    }
+  },
+  "native": {
+    "Core/Lifecycle.lua": [
+      "ClearOverrideBindings"
+    ],
+    "Features/Assignments/Actions.lua": [
+      "C_ActionBar.GetActionDisplayCount",
+      "C_ActionBar.GetActionText",
+      "C_ActionBar.GetActionTexture",
+      "C_ActionBar.GetProfessionQualityInfo",
+      "C_ActionBar.GetSpell",
+      "C_ActionBar.IsCurrentAction",
+      "C_ActionBar.IsEquippedAction",
+      "C_ActionBar.UsesActionText",
+      "C_Item.GetItemCooldown",
+      "C_Item.GetItemCount",
+      "C_Item.GetItemIDForItemInfo",
+      "C_Item.GetItemIconByID",
+      "C_Item.GetItemNameByID",
+      "C_Item.GetItemSpell",
+      "C_Item.IsEquippedItem",
+      "C_Spell.GetOverrideSpell",
+      "C_Spell.GetSpellDisplayCount",
+      "C_Spell.GetSpellIDForSpellIdentifier",
+      "C_Spell.GetSpellName",
+      "C_Spell.IsCurrentSpell",
+      "C_Spell.IsPressHoldReleaseSpell"
+    ],
+    "Features/Assignments/Assignment.lua": [
+      "C_ActionBar.GetActionText",
+      "C_ActionBar.HasAction",
+      "C_Spell.GetSpellName",
+      "C_Spell.GetSpellTexture"
+    ],
+    "Features/Assignments/Collections.lua": [
+      "C_Spell.GetSpellDisplayCount",
+      "C_Spell.GetSpellName",
+      "C_Spell.GetSpellTexture",
+      "C_Spell.IsCurrentSpell",
+      "C_Spell.IsSpellInRange",
+      "C_Spell.IsSpellUsable",
+      "C_Spell.PickupSpell"
+    ],
+    "Features/Assignments/PetActions.lua": [
+      "C_ActionBar.GetPetActionPetBarIndices",
+      "C_Spell.GetSpellName",
+      "C_Spell.GetSpellTexture",
+      "C_Spell.IsSpellInRange",
+      "C_Spell.IsSpellUsable",
+      "C_Spell.PickupSpell"
+    ],
+    "Features/Bindings/Overrides.lua": [
+      "ClearOverrideBindings",
+      "SetOverrideBinding",
+      "SetOverrideBindingClick"
+    ],
+    "Features/Editor/Arrange.lua": [
+      "C_ActionBar.HasAction",
+      "C_Item.PickupItem",
+      "C_Spell.PickupSpell"
+    ],
+    "Features/Editor/Picker.lua": [
+      "C_Item.GetItemNameByID",
+      "C_Item.RequestLoadItemDataByID"
+    ],
+    "Features/HUD/HUD.lua": [
+      "C_ActionBar.HasAction",
+      "C_Spell.GetBaseSpell",
+      "C_Spell.GetSpellDisplayCount"
+    ],
+    "Features/HUD/MaxDps.lua": [
+      "C_Spell.GetBaseSpell",
+      "C_Spell.GetOverrideSpell",
+      "C_Spell.GetSpellName"
+    ],
+    "Features/Spells/CombatFeedback.lua": [
+      "C_ActionBar.IsActionInRange",
+      "C_ActionBar.IsAttackAction",
+      "C_ActionBar.IsAutoCastPetAction",
+      "C_ActionBar.IsAutoRepeatAction",
+      "C_ActionBar.IsCurrentAction",
+      "C_ActionBar.IsEnabledAutoCastPetAction",
+      "C_ActionBar.IsEquippedGearOutfitAction",
+      "C_ActionBar.IsUsableAction",
+      "C_Item.IsUsableItem",
+      "C_Spell.IsAutoAttackSpell",
+      "C_Spell.IsAutoRepeatSpell",
+      "C_Spell.IsCurrentSpell",
+      "C_Spell.IsSpellInRange",
+      "C_Spell.IsSpellUsable"
+    ],
+    "Features/Spells/SpellBook.lua": [
+      "C_ActionBar.FindFlyoutActionButtons",
+      "C_ActionBar.FindPetActionButtons",
+      "C_ActionBar.FindSpellActionButtons",
+      "C_ActionBar.GetPetActionPetBarIndices",
+      "C_Spell.GetBaseSpell",
+      "C_Spell.IsAutoAttackSpell",
+      "C_Spell.IsRangedAutoAttackSpell",
+      "C_Spell.IsSpellPassive"
+    ],
+    "Features/Spells/Spells.lua": [
+      "C_Spell.GetBaseSpell",
+      "C_Spell.GetOverrideSpell",
+      "C_Spell.GetSpellIDForSpellIdentifier",
+      "C_Spell.GetSpellName",
+      "C_Spell.GetSpellSubtext",
+      "C_Spell.GetSpellTexture",
+      "C_Spell.IsActiveSpell",
+      "C_Spell.IsSpellDataCached",
+      "C_Spell.RequestLoadSpellData"
+    ]
+  },
+  "states": {
+    "bindingOwner": "Bindings",
+    "db": "Devices",
+    "live": "Devices",
+    "nativeBindings": "Bindings",
+    "runtime": "Core",
+    "stanceBySlot": "Spells"
+  }
+}

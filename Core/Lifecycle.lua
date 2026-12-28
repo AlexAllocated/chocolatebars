@@ -68,7 +68,7 @@ local function slash(msg)
     if command=="arrange" then H.setArranging(not H.arranging); return end
     if command=="notes" or command=="patchnotes" then H.openReleaseNotes(); return end
     if msg:lower():match("^%s*status%s*$") then
-        local version,build,_,interface=GetBuildInfo()
+        local version,build,_,interface=H.clientDiagnostics()
         message((L("%s (%s), interface %s. Layout: %s. Bars: %d. Overrides: %d. Pending edits: %s.")):format(
             version,build,interface,H.deviceName(H.layouts[H.db.layout]),#H.viewSettings(H.db.layout).widgets,H.boundCount or 0,tostring(not not H.pending)))
     else H.openEditor() end

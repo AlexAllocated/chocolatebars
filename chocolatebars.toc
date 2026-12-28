@@ -54,6 +54,7 @@ Features/Spells/CombatFeedback.lua
 Features/HUD/MaxDps.lua
 Native/ShortcutClicks.lua
 Features/Assignments/Actions.lua
+Features/Bindings/Overrides.lua
 Features/Spells/Spells.lua
 Features/Assignments/Assignment.lua
 UI/Themes/Palettes.lua

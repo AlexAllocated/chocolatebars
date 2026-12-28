@@ -3,6 +3,7 @@
 local _,H=...
 local lib,L=H.LibChev,H.L
 local D={}
+function H.clientDiagnostics() return GetBuildInfo() end
 H.diagnosticChecks=D
 
 local function set(words)

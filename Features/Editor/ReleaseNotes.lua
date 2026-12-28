@@ -88,7 +88,7 @@ local function createWindow()
 
     ui.rect(frame,18,height-48,width-36,1,"line")
     frame.automatic=ui.button(frame,18,height-39,201,28,L("Show notes after updates"),function()
-        H.db.showAutomaticReleaseNotes=H.db.showAutomaticReleaseNotes==false
+        H.setPreference("showAutomaticReleaseNotes",H.db.showAutomaticReleaseNotes==false)
         ui.toggle(frame.automatic,H.db.showAutomaticReleaseNotes,true)
     end,"quiet",L("Open patch notes once per account on a major or minor update. You can always read them in Global or with /chocolatebars notes."))
     ui.text(frame.automatic,4,0,156,28,12,"ink",L("Show notes after updates"))

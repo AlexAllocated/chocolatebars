@@ -47,6 +47,7 @@ local f=key("F")
 assert(f.petAuto==true and f.autoMark:IsShown() and f.icon.tex==502 and f.farMark:GetAlpha()==1)
 assert(f.attrs.macrotext3=="/petautocasttoggle Spell 504")
 assert(H.keyIndicatorText(f):find("Middle%-click"))
+env.advanceTimers(2) -- Allow the independent placement highlight to finish.
 env.hooks.UpdateOnBarHighlightMarksByPetAction(901)
 assert(f.discovery:IsShown()); env.hooks.ClearOnBarHighlightMarks(); assert(not f.discovery:IsShown())
 commandButton.scripts.OnMouseDown(commandButton)
