@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.1
 
 - Closed the small gap between the wrapper and the chocolate on both standalone and snapped bars. The foil roll now settles flush against the bottom edge as the bar unwraps.
 

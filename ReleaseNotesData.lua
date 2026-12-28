@@ -1,6 +1,9 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.15.1", entries={
+        "Closed the small gap between the wrapper and the chocolate on both standalone and snapped bars. The foil roll now settles flush against the bottom edge as the bar unwraps.",
+    }},
     {version="1.15.0", entries={
         "Give each stance or form its own shortcuts on any layer. For example, change **Shift+F** in Cat Form and keep your usual spell in every other form.",
         "With **MaxDps** and your class module enabled, recommended spells glow on your bars. A gold badge shows which modifier to hold when the spell is on a hidden layer.",
