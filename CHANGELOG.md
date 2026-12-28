@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.16.0
 
 - New players can choose Classic, Unwrapped, Outlined or Minimal before the first unwrap. If you’re setting up QuestTogether too, its welcome window opens first.
 - Open Global → Appearance → Style presets to compare Base, Shift and Ctrl. Outlined gives transparent slots thin borders and color-coded labels. Minimal hides empty slots during play.
