@@ -1,6 +1,13 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.15.0", entries={
+        "Give each stance or form its own shortcuts on any layer. For example, change **Shift+F** in Cat Form and keep your usual spell in every other form.",
+        "With **MaxDps** and your class module enabled, recommended spells glow on your bars. A gold badge shows which modifier to hold when the spell is on a hidden layer.",
+        "Choose a label color for each layer, adjust text size and outline, and change or hide key borders on minimal styles.",
+        "Your bars now update individual keys when cooldowns, range or usability change. Hidden bars skip range checks.",
+        "Find QuestTogether and its CurseForge link under **More Addons by Chev** in settings.",
+    }},
     {version="1.14.0", entries={
         "Open **Troubleshoot** or run **/chocolatebars diagnostics**. Choose a topic or check everything, then review the findings.",
         "Copy an anonymous report if you want to share it. Nothing is sent automatically.",

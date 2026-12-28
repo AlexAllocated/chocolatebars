@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.0
 
 - Give each stance or form its own shortcuts on any layer. For example, change **Shift+F** in Cat Form and keep your usual spell in every other form.
 - With **MaxDps** and your class module enabled, recommended spells glow on your bars. A gold badge shows which modifier to hold when the spell is on a hidden layer.
