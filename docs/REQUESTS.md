@@ -8,6 +8,8 @@ Updated December 28, 2026. Checked items describe work present in the developmen
 - [x] Present Classic, Unwrapped, Outlined and Minimal once on a new account. Wait for QuestTogether setup, loading screens and combat. Reopen from Global → Appearance → Style presets.
 - [x] Preview a common sample keyboard on Base, Shift and Ctrl. Preserve mappings, positions, devices, flavors and overrides. Show Custom after edits. Verified in the offline client in all eleven languages.
 - [x] Verified all 77 Lua suites, both QuestTogether packages and 44 offline first-run handoffs across editions, languages and load orders.
+- [x] Published [ChocolateBars 1.16.0](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.16.0) for Retail and Forever. CurseForge accepted [file 10672696](https://www.curseforge.com/wow/addons/chocolatebars/files/10672696) for review. Verified matching ZIP checksums, all 11 Discord announcements and upgrades from 1.15.1 in all 11 languages.
+- [x] Checked the packaged setup with both QuestTogether 10.13.1 editions. The [welcome screen](gallery/1.16.0/style-presets.png) and [Shift preview](gallery/1.16.0/style-presets-shift.png) are offline renders and stay outside the addon ZIP.
 - [ ] Confirm both windows in WoW.
 
 ## Tartarus wrapper corner · 1.15.1 · December 28, 2026
