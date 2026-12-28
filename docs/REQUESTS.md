@@ -2,14 +2,19 @@
 
 Updated December 28, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## More Addons by Chev · Unreleased
+## ChocolateBars 1.15.0 · December 28, 2026
+
+- [x] Prepare the five updates below for release with matching in-game and Discord notes in all eleven languages.
+- [ ] Verify GitHub publication, CurseForge submission and Discord delivery.
+
+## More Addons by Chev · 1.15.0
 
 - [x] Show QuestTogether under Global and on the Blizzard Settings launcher. Share the localized card layout and CurseForge link selection with QuestTogether through LibChev.
 - [x] Exercise load detection, unavailable APIs, cancellation, copy selection, pending settings and combat in offline tests across all 11 locales.
 - [ ] Check the card and copy shortcut in game.
 - [ ] Publish only on request.
 
-## Button appearance · Unreleased
+## Button appearance · 1.15.0
 
 - [x] Support separate label colors for Base and each of the seven modifier combinations in Global and Devices. Preview the chosen layer and preserve its color across stances and snapped bars.
 - [x] Add label size, color and text outline across all artwork styles. Keep cooldowns and stack counts independent.
@@ -20,7 +25,7 @@ Updated December 28, 2026. Checked items describe work present in the developmen
 - [ ] Check the controls and WoW color picker in game, including a device override and a reload.
 - [ ] Publish only on request.
 
-## Shared reactive runtime · Unreleased
+## Shared reactive runtime · 1.15.0
 
 - [x] Preserve MaxDps and stance work as the baseline. Move features and tooling to the shared structure and vendor the same LibChev revision as QuestTogether.
 - [x] Separate active and staged configuration, coalesce HUD event families, gate range checks by visible assignments and retire overrides on disable.
@@ -28,7 +33,7 @@ Updated December 28, 2026. Checked items describe work present in the developmen
 - [ ] Confirm secure actions, movement, stance inheritance, MaxDps glows, combat staging and native restoration during live gameplay.
 - [ ] Publish only under a separate release request.
 
-## MaxDps rotation highlights · Unreleased
+## MaxDps rotation highlights · 1.15.0
 
 - [x] Register the abilities shown on ChocolateBars HUD keys with MaxDps. Follow changes to modifier layers, stances, devices, slots and dragged actions. Leave keybindings and settings previews alone.
 - [x] Show a gold modifier badge on the current key when the recommended spell is only on a hidden layer. Keep the current action intact and hand off to the normal glow on reveal. Prefer any visible copy. Register reachable hidden spells so MaxDps can find them.
@@ -40,7 +45,7 @@ Updated December 28, 2026. Checked items describe work present in the developmen
 - [ ] Verify rotation suggestions and cooldowns in game with MaxDps and a class module.
 - [ ] Publish a release containing MaxDps support.
 
-## Stance overrides on every layer · Unreleased
+## Stance overrides on every layer · 1.15.0
 
 - [x] Let each stance inherit each of the eight layers independently. Preserve existing Base assignments, allow per-form shortcuts and explicit blanks, and restore inheritance one key or one layer at a time.
 - [x] Use the displayed layer and form for the HUD, settings, drag and drop, and secure clicks. Keep physical hotkeys on their exact chord and preserve fixed controls and protected movement.

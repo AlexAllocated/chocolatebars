@@ -1,0 +1,233 @@
+{
+  "enUS": {
+    "version": "1.15.0",
+    "welcome": "Set up shortcuts for each form and let MaxDps point you to the right key, even on a hidden layer.",
+    "sections": [
+      {
+        "title": "Shortcuts for every stance",
+        "items": [
+          "Give each stance or form its own shortcuts on any layer. For example, change **Shift+F** in Cat Form and keep your usual spell in every other form.",
+          "With **MaxDps** and your class module enabled, recommended spells glow on your bars. A gold badge shows which modifier to hold when the spell is on a hidden layer."
+        ]
+      },
+      {
+        "title": "Make the bars your own",
+        "items": [
+          "Choose a label color for each layer, adjust text size and outline, and change or hide key borders on minimal styles.",
+          "Your bars now update individual keys when cooldowns, range or usability change. Hidden bars skip range checks.",
+          "Find QuestTogether and its CurseForge link under **More Addons by Chev** in settings."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.15.0",
+    "welcome": "Belege Tasten für jede Gestalt und lass dir von MaxDps auch Zauber auf ausgeblendeten Ebenen zeigen.",
+    "sections": [
+      {
+        "title": "Tasten für jede Haltung",
+        "items": [
+          "Jede Haltung oder Gestalt kann auf jeder Ebene eigene Belegungen haben. Ändere etwa **Umschalt+F** nur in Katzengestalt. In allen anderen Gestalten bleibt der gewohnte Zauber.",
+          "Mit **MaxDps** und dem passenden Klassenmodul leuchten empfohlene Zauber auf der Leiste. Bei einer ausgeblendeten Ebene zeigt ein goldenes Symbol, welche Zusatztaste du halten musst."
+        ]
+      },
+      {
+        "title": "Leisten nach deinem Geschmack",
+        "items": [
+          "Wähle die Schriftfarbe pro Ebene und passe Größe und Umriss der Beschriftung an. Bei minimalistischen Stilen kannst du die Tastenränder ändern oder ausblenden.",
+          "Bei Änderungen an Abklingzeit, Reichweite oder Verfügbarkeit werden einzelne Tasten aktualisiert. Ausgeblendete Leisten überspringen die Reichweitenprüfung.",
+          "Unter **Weitere Addons von Chev** in den Einstellungen findest du QuestTogether und den Link zu CurseForge."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.15.0",
+    "welcome": "Personnalisez les raccourcis de chaque forme. MaxDps vous guide même si le sort conseillé se trouve sur une couche masquée.",
+    "sections": [
+      {
+        "title": "Des raccourcis par posture",
+        "items": [
+          "Chaque posture ou forme peut avoir ses propres raccourcis sur chaque couche. Changez par exemple **Maj+F** en forme de félin et gardez votre sort habituel dans les autres formes.",
+          "Activez **MaxDps** et le module de votre classe pour faire briller les sorts conseillés. Sur une couche masquée, un indicateur doré précise quelle touche maintenir."
+        ]
+      },
+      {
+        "title": "Des barres à votre goût",
+        "items": [
+          "Choisissez une couleur de texte par couche et réglez la taille et le contour des caractères. Les styles minimalistes permettent de modifier ou de masquer les bordures des touches.",
+          "Les changements de recharge, de portée ou de disponibilité actualisent les touches concernées. Les barres masquées ignorent les contrôles de portée.",
+          "Retrouvez QuestTogether et son lien CurseForge dans les paramètres sous **Autres addons de Chev**."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.15.0",
+    "welcome": "Personaliza los atajos de cada forma y deja que MaxDps te indique qué tecla usar incluso en una capa oculta.",
+    "sections": [
+      {
+        "title": "Atajos para cada actitud",
+        "items": [
+          "Puedes cambiar los atajos de cualquier capa según tu actitud o forma. Prueba a asignar otro hechizo a **Mayús+F** solo en forma felina.",
+          "Activa **MaxDps** y el módulo de tu clase para resaltar los hechizos recomendados. Si están en una capa oculta, un distintivo dorado indica qué modificador mantener pulsado."
+        ]
+      },
+      {
+        "title": "Barras a tu gusto",
+        "items": [
+          "Elige el color de las etiquetas por capa y ajusta el tamaño y el contorno del texto. En los estilos minimalistas también puedes cambiar u ocultar los bordes de las teclas.",
+          "Los cambios de reutilización, alcance o disponibilidad actualizan las teclas afectadas. Las barras ocultas omiten las comprobaciones de alcance.",
+          "En los ajustes, abre **Más addons de Chev** para ver QuestTogether y su enlace a CurseForge."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.15.0",
+    "welcome": "Configura atajos para cada forma y encuentra la tecla que recomienda MaxDps aunque esté en otra capa.",
+    "sections": [
+      {
+        "title": "Atajos para cada postura",
+        "items": [
+          "Puedes personalizar cualquier capa según la postura o la forma. Por ejemplo, asigna un hechizo a **Shift+F** en forma felina sin cambiar las demás formas.",
+          "Activa **MaxDps** y el módulo de tu clase para iluminar los hechizos sugeridos. Si el hechizo está en una capa oculta, una marca dorada te indica qué modificador mantener presionado."
+        ]
+      },
+      {
+        "title": "Personaliza tus barras",
+        "items": [
+          "Elige un color de texto por capa y ajusta el tamaño y el contorno de las letras. Con los estilos minimalistas puedes cambiar u ocultar los bordes de las teclas.",
+          "Cuando cambia el tiempo de reutilización, el alcance o la disponibilidad, se actualizan las teclas afectadas. Las barras ocultas omiten las comprobaciones de alcance.",
+          "En la configuración encontrarás QuestTogether y el enlace a CurseForge en **Más addons de Chev**."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.15.0",
+    "welcome": "Personalize os atalhos de cada forma e encontre a tecla sugerida pelo MaxDps mesmo em uma camada oculta.",
+    "sections": [
+      {
+        "title": "Atalhos por postura",
+        "items": [
+          "Cada postura ou forma pode ter atalhos próprios em qualquer camada. Mude **Shift+F** na Forma de Felino e mantenha o feitiço de sempre nas demais formas.",
+          "Ative o **MaxDps** e o módulo da sua classe para destacar os feitiços recomendados. Se a camada estiver oculta, um selo dourado indica qual tecla modificadora segurar."
+        ]
+      },
+      {
+        "title": "Barras do seu jeito",
+        "items": [
+          "Escolha a cor das legendas por camada e ajuste o tamanho e o contorno do texto. Nos estilos minimalistas, você pode alterar ou ocultar as bordas das teclas.",
+          "Mudanças de recarga, alcance e disponibilidade atualizam as teclas afetadas. Barras ocultas deixam de verificar o alcance.",
+          "Nas configurações, abra **Mais addons do Chev** para conhecer o QuestTogether e acessar o link do CurseForge."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.15.0",
+    "welcome": "Настройте сочетания клавиш для каждого облика. MaxDps подскажет, как применить заклинание даже со скрытого слоя.",
+    "sections": [
+      {
+        "title": "Клавиши для каждой стойки",
+        "items": [
+          "В каждой стойке или облике можно менять назначения на любом слое. Например, назначьте другое заклинание на **Shift+F** только в облике кошки.",
+          "Включите **MaxDps** и модуль своего класса, чтобы видеть подсветку рекомендуемых заклинаний. Если слой скрыт, золотой значок подскажет, какой модификатор зажать."
+        ]
+      },
+      {
+        "title": "Настройка панелей",
+        "items": [
+          "Выберите цвет подписей для каждого слоя, задайте размер и обводку текста. В минималистичных стилях можно изменить или скрыть рамки клавиш.",
+          "При изменении времени восстановления, дальности или доступности обновляются отдельные клавиши. Скрытые панели не проверяют дальность.",
+          "В разделе настроек **Другие аддоны Chev** вы найдёте QuestTogether и ссылку на CurseForge."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.15.0",
+    "welcome": "Personalizza le scorciatoie per ogni forma e segui i suggerimenti di MaxDps anche sui livelli nascosti.",
+    "sections": [
+      {
+        "title": "Scorciatoie per ogni postura",
+        "items": [
+          "Ogni postura o forma può avere scorciatoie diverse su qualsiasi livello. Cambia per esempio **Maiusc+F** in Forma Felina mantenendo la magia abituale nelle altre forme.",
+          "Attiva **MaxDps** e il modulo della tua classe per illuminare le magie consigliate. Se il livello è nascosto, un indicatore dorato mostra quale modificatore tenere premuto."
+        ]
+      },
+      {
+        "title": "Barre su misura",
+        "items": [
+          "Scegli il colore delle etichette per ogni livello e regola dimensioni e contorno del testo. Negli stili minimalisti puoi modificare o nascondere i bordi dei tasti.",
+          "Le variazioni di tempo di recupero, portata e disponibilità aggiornano i singoli tasti interessati. Le barre nascoste saltano i controlli della portata.",
+          "Nelle impostazioni, **Altri addon di Chev** presenta QuestTogether e il collegamento a CurseForge."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.15.0",
+    "welcome": "변신 형태마다 단축키를 지정하고 숨겨진 레이어에 있는 주문도 MaxDps 안내로 쉽게 찾아보세요.",
+    "sections": [
+      {
+        "title": "태세별 단축키",
+        "items": [
+          "모든 레이어에서 태세나 변신 형태별로 단축키를 바꿀 수 있습니다. 예를 들어 표범 변신 상태에서만 **Shift+F**에 다른 주문을 지정해 보세요.",
+          "**MaxDps**와 직업 모듈을 켜면 추천 주문이 있는 키가 빛납니다. 숨겨진 레이어에 있는 주문은 어떤 보조 키를 눌러야 하는지 금색 표시로 알려 줍니다."
+        ]
+      },
+      {
+        "title": "내 취향에 맞는 단축바",
+        "items": [
+          "레이어마다 글자 색상을 고르고 크기와 외곽선을 조절하세요. 미니멀 스타일에서는 키 테두리를 변경하거나 숨길 수 있습니다.",
+          "재사용 대기시간, 사거리, 사용 가능 여부가 바뀌면 해당 키를 개별적으로 갱신합니다. 숨겨진 단축바는 사거리를 확인하지 않습니다.",
+          "설정의 **Chev의 다른 애드온**에서 QuestTogether 소개와 CurseForge 링크를 확인하세요."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.15.0",
+    "welcome": "为不同形态设置专属快捷键。即使推荐法术在隐藏层，MaxDps 也能告诉你该按哪个键。",
+    "sections": [
+      {
+        "title": "按姿态设置快捷键",
+        "items": [
+          "每一层都能为不同姿态或形态单独设置快捷键。例如，只在猎豹形态下更改 **Shift+F**，其他形态仍会使用原来的法术。",
+          "启用 **MaxDps** 和对应职业模块后，推荐法术的按键会发光。如果法术位于隐藏层，金色标记会提示要按住哪个组合键。"
+        ]
+      },
+      {
+        "title": "自定义动作条",
+        "items": [
+          "每一层都可以单独选择标签颜色，还能调整字号和文字描边。极简风格下也可以更改或隐藏按键边框。",
+          "冷却时间、距离或可用状态变化时，会单独更新相关按键。隐藏的动作条会跳过距离检查。",
+          "在设置的 **Chev 的更多插件** 中可以查看 QuestTogether 的介绍和 CurseForge 链接。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.15.0",
+    "welcome": "為每種變形設定專屬快捷鍵。即使推薦法術位於隱藏的按鍵層，MaxDps 也能指引你。",
+    "sections": [
+      {
+        "title": "依姿態設定快捷鍵",
+        "items": [
+          "每一層都能依姿態或形態分別設定快捷鍵。例如，只在獵豹形態下更換 **Shift+F** 對應的法術，其他形態的設定維持不變。",
+          "啟用 **MaxDps** 和職業模組後，推薦法術的按鍵會發光。若法術位於隱藏層，金色標記會提示該按住哪個輔助鍵。"
+        ]
+      },
+      {
+        "title": "打造自己的快捷列",
+        "items": [
+          "每一層都能選擇不同的標籤顏色，並可調整字體大小與外框。使用極簡風格時，也能調整或隱藏按鍵邊框。",
+          "冷卻時間、距離或可用狀態改變時，會個別更新相關按鍵。隱藏的快捷列會略過距離檢查。",
+          "在設定的 **Chev 的其他插件** 中可以找到 QuestTogether 介紹和 CurseForge 連結。"
+        ]
+      }
+    ]
+  }
+}
