@@ -1032,6 +1032,13 @@ for _,device in ipairs(H.layoutOrder) do
         assert(p.index>0 and p.index<47 and #env.sounds==1 and cap.deck.point[4]==0)
         update(tick,.05,19)
         assert(p.landed and p.run.fractured and p.index==47 and not p.foil:IsShown())
+        if group.thumb and side=="right" then
+            -- The departing sleeve carries the small corner with it. The
+            -- final moving coil and the permanent one must meet exactly.
+            assert(cap.cuffFoot:IsVisible() and cap.cuffFoot.point[2]==cap.deck)
+            assert(math.abs(p.foil.point[5]-first.rollBody.point[5])<.001)
+            assert(math.abs(p.foil:GetHeight()-first.rollBody:GetHeight())<.001)
+        end
         assert(tip:IsVisible() and not cap.headerPaper:IsShown() and not cap.headerSealed)
         assert(cap.deck:GetAlpha()>0 and cap.deck:GetAlpha()<1 and cap.deck.point[5]==0)
         assert(not copy:IsShown() and mark:IsVisible() and mark:GetAlpha()==1)

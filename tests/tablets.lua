@@ -38,10 +38,39 @@ local function bottom(v,flavor)
     assert(a<b)
     return a,b,first,last
 end
+local function checkKeypadFoot(v,p,x,uv)
+    local u=v.units
+    if v.wrapped then
+        -- Eight transparent texels precede the coil in its 64-row cell.
+        local top=-v.rollBody.point[5]
+        assert(top+v.rollBody:GetHeight()*8/64<=(H.moldHeight(v.layout)-.04)*u,"gap above keypad roll")
+        assert(math.abs(top+v.rollBody:GetHeight()-H.deviceHeight(v.layout)*u)<.001)
+    end
+    if v.wrappedLeft then
+        assert(x<=v.cutLeft.point[4]+v.cutLeft:GetWidth(),"gap beside left wrapper")
+        -- At the bottom of the thick casting the bevel leaves transparent
+        -- columns before the first solid texel on each keypad atlas.
+        if not p.paperboard and p.artwork~="Smores" then
+            local solid=v.layout.hardware=="SamplerV2Pro" and 32 or 39
+            assert(uv*1024>=solid,v.layoutID.." "..p.id.." exposed corner inside sleeve")
+        end
+    else
+        assert(uv<.001,"lost the free left bevel")
+    end
+end
 local count=0
 for _,id in ipairs(H.layoutOrder) do
     H.changeDevice(id,"replace")
     local g=H.db.views[id]
+    if g.thumb then
+        env.setArtwork(H,"wrapped")
+        env.setWrapEnds(H,"left")
+        H.selectTheme("peanutbutter")
+        local v=view(g.widgets[1])
+        local p=H.ui.paletteFor(v.deck)
+        local x,_,uv=bottom(v,p.artwork)
+        checkKeypadFoot(v,p,x,uv)
+    end
     if H.layouts[id].rows then
         env.setArtwork(H,"unwrapped")
         H.selectTheme("peanutbuttercups")
@@ -67,6 +96,7 @@ for _,id in ipairs(H.layoutOrder) do
                 for i=1,g.thumb and 5 or 4 do
                     local v=view(i==5 and g.thumb or g.widgets[i])
                     local a,b,first,last=bottom(v,p.artwork)
+                    if g.thumb and i==1 then checkKeypadFoot(v,p,a,first) end
                     if v.layout.rows then
                         if mode=="unwrapped" then
                             local l=v.layout

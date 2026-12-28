@@ -134,6 +134,18 @@ for _,id in ipairs(H.layoutOrder) do
             H.replayWrapperPeels(v,{})
             assert(v.peeling.flavor==palette.artwork)
             checkCrown(v)
+            if g.thumb then
+                local stock=v.peeling.stock
+                local foot=stock.cuffFoot
+                local thick=not palette.paperboard and palette.artwork~="Smores"
+                assert((foot and foot:IsShown() or false)==thick, id.." "..palette.id.." temporary left cuff")
+                if thick then
+                    local solid=v.layout.hardware=="SamplerV2Pro" and 32 or 39
+                    assert(foot.point[2]==stock.leftAnchor and foot.texCoord[1]*1024>=solid)
+                    assert(foot.point[4]<=stock.shell.point[4]+stock.shell:GetWidth())
+                    close(foot:GetHeight()-foot.point[5],H.moldHeight(v.layout)*v.units)
+                end
+            end
             H.clearWrapperPeel(v)
             crowns=crowns+1
         end

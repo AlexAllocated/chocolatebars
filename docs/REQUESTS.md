@@ -2,6 +2,12 @@
 
 Updated December 28, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Tartarus wrapper corner · Unreleased
+
+- [x] Close the gap between the left sleeve, chocolate and foil on standalone and snapped keypads. Keep the exposed bevel after the sleeve breaks away and match the last moving foil frame to the resting roll.
+- [x] Checked 450 offline corner renders across 25 flavors and three scales, all 76 Lua suites and the private package.
+- [ ] Confirm the corner in game after a reload.
+
 ## ChocolateBars 1.15.0 · December 28, 2026
 
 - [x] Prepare the five updates below for release with matching in-game and Discord notes in all eleven languages.

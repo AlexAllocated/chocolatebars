@@ -758,10 +758,15 @@ function H.moldHeight(l)
     if l.family=="tartarus" then return l.height+(l.hardware=="SamplerV2Pro" and .41 or .22) end
     return l.height+.38
 end
-local rollHeight,rollOverlap=.42,.04
+local rollHeight=.42
+-- The keypad roll has transparent padding above the gold and the cast
+-- front edge ends slightly above the bottom of the tablet texture.
+function H.rollOverlap(layout)
+    return layout.family=="tartarus" and .10 or .04
+end
 function H.deviceHeight(layout,reserveFoil,mode)
     if not H.hasChocolateArtwork(mode) and not reserveFoil then return layout.height end
-    return H.moldHeight(layout)+(layout.mouse and 0 or rollHeight-rollOverlap)
+    return H.moldHeight(layout)+(layout.mouse and 0 or rollHeight-H.rollOverlap(layout))
 end
 local function region(tex,deck,x,y,w,h,units)
     tex:ClearAllPoints(); tex:SetPoint("TOPLEFT",deck,"TOPLEFT",x*units,-y*units)
@@ -1319,7 +1324,7 @@ local function placeFoilRoll(art)
     -- cell. Stretch the solid foil only, so it meets its left neighbor.
     art.rollBody:SetTexCoord(geometry=="RightJO" and 88/512 or .125,.875,0,.5)
     local start,finish=H.foilSpan(art,false)
-    local y,cap=H.moldHeight(l)-rollOverlap,.50
+    local y,cap=H.moldHeight(l)-H.rollOverlap(l),.50
     region(art.rollLeft,art.deck,start,y,cap,rollHeight,art.units)
     H.setFoilTip(art.rollLeft,false)
     H.setFoilTip(art.rollRight,true)

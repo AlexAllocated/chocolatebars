@@ -129,6 +129,15 @@ local function keyboardEnd(v,p,side,whole)
         end
     end
 end
+
+-- The exposed left bevel slopes inward beyond the sleeve on the thick
+-- keypads. Continue the solid face of the wall to the fold instead. The
+-- thinner cracker and paperboard already fit inside the sleeve.
+local function wrappedFoot(v,p)
+    return v.wrappedLeft and not v.layout.isThumb and not p.paperboard and p.artwork~="Smores"
+end
+local wallStart,wallInset=.39,.52
+
 local function project(v,p)
     local d,u,root=v.layout,v.units,v.deck
     local side=H.biteSide(v,p)
@@ -413,6 +422,12 @@ local function project(v,p)
         else
             face(x,0,r,last)
         end
+        -- Only change the front wall below the last key. Keep the same
+        -- vertical sampling for layered flavors and the original bottom edge.
+        if wrappedFoot(v,p) then
+            slice(x,last,wallInset,floor,wallStart,wallInset)
+            x=wallInset
+        end
         -- One projection across the entire group, including the thumb.
         -- Restarting the cast at every refill puts a shaded left corner
         -- directly against a bright middle. Keep the two outside bevels
@@ -436,7 +451,7 @@ local function project(v,p)
         local span=before+d.width+after
         local source=v.wallThumb and d.atlasWidth or joint
         local a,b=x,r
-        local inset=.52
+        local inset=wallInset
         if not v.joinLeft then
             a=inset
             slice(x,last,a,floor)
@@ -481,7 +496,16 @@ function H.printEdges(v,p,frame,tabletTop)
         local edge=sampler and d.width+H.samplerCuff or d.wrapWidth-.021
         local top=-H.wrapperHeaderHeight
         if v.wrappedLeft then
-            decoration("crimpLeft",v.leftAnchor or v.deck,x-.108,top,.48,H.moldHeight(d)-top,p.artwork.."GiltEnd",false,3)
+            local anchor=v.leftAnchor or v.deck
+            decoration("crimpLeft",anchor,x-.108,top,.48,H.moldHeight(d)-top,p.artwork.."GiltEnd",false,3)
+            if frame and sampler and wrappedFoot(v,p) then
+                -- The underlying tablet already has its exposed bevel during
+                -- a peel. Take this short return away with the temporary cuff.
+                local name,w,h,x0,y0=unpack(projection(d))
+                local a,b=H.samplerLeftJoin-.01,H.moldHeight(d)
+                local t=decoration("cuffFoot",anchor,a,b-.24,wallStart-a,.24,p.artwork.."Tablet"..name,false,0)
+                t:SetTexCoord((wallStart-x0)/w,(wallInset-x0)/w,(b-.24-y0)/h,(b-y0)/h)
+            end
         end
         if v.wrappedRight then
             decoration("crimpRight",v.rightAnchor or v.deck,edge-.372,top,.48,H.moldHeight(d)-top,p.artwork.."GiltEnd",true,3)

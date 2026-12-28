@@ -563,8 +563,10 @@ local function poseSampler(v,index)
         stop=stop+(width-p.biteInset-stop)*f*f*(3-2*f)
     end
     local d=.50*curl*v.units
-    local depth=.12*y^6
-    local rollTop=(-front+.16*curl-depth)*v.units
+    -- Settle the last turn at the resting roll's depth without stretching it.
+    local settle=y^6
+    local depth=.12*settle
+    local rollTop=(-front+.16*curl-(.16-H.rollOverlap(v.layout))*settle)*v.units
     for i,cap in ipairs(p.caps) do
         local right=i==2
         local kind=right and last or first
@@ -794,7 +796,7 @@ local function pose(v,index)
         -- The final atlas frame holds a .58-unit coil. Collapse just the
         -- last turn to the live .42-unit roll on the projected front edge.
         local newHeight=(h+.47)*(.42/.58)*v.units
-        local offset=(H.moldHeight(v.layout)+H.wrapperHeaderHeight-.04-(h-.16)*(.42/.58))*v.units
+        local offset=(H.moldHeight(v.layout)+H.wrapperHeaderHeight-H.rollOverlap(v.layout)-(h-.16)*(.42/.58))*v.units
         peel.foil:ClearAllPoints()
         peel.foil:SetPoint("TOPLEFT",peel.frame,"TOPLEFT",(peel.fitOffset or 0)*mix,-offset*mix)
         peel.foil:SetSize(peel.frame:GetWidth()*(1+((peel.fitScale or 1)-1)*mix),oldHeight+(newHeight-oldHeight)*mix)
