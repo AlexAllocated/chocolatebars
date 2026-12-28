@@ -887,6 +887,11 @@ local function buildGlobal()
         L("Choose when to show titles and buttons. Wrapped bars keep their paper. Arrange always shows titles."))
     E.hudOpacitySlider=slider(art,202,L("Global HUD opacity"),0,1,.01,function() return H.db.hudOpacity end,H.setHUDOpacity,
         L("Adjust all bars on this account. At 50%, a bar set to 80% appears at 40%. At 0%, clicks and keybindings still work. Global opacity applies from the first frame, even during unwrapping."))
+    ui.text(art,16,306,178,30,14,"ink",L("Style presets"))
+    E.presets=ui.button(art,202,306,256,30,"",function()
+        closePopup()
+        H.openStylePresets()
+    end,"quiet",L("Compare styles and apply a preset to your global appearance."))
     E.inactiveCues={}
     local cueY=46
     for _,id in ipairs(H.inactiveCueOrder) do
@@ -1805,6 +1810,8 @@ refresh=function(appearanceEdit)
         E.keyboardLayoutTitle:SetShown(layout.family=="keyboard")
         E.keyboardLayout:RefreshLabel()
         E.bg:RefreshLabel(); E.titleBars:RefreshLabel()
+        local _,styleName=H.matchStylePreset()
+        E.presets:Label(H.F("Change style ({1})",styleName))
         if E.globalSection=="buttons" then E.buttonOptions.refresh() end
         E.hudOpacitySlider()
         ui.toggle(E.enabled,H.db.enabled,true)

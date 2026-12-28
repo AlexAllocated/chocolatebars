@@ -53,27 +53,32 @@ function H.buttonLabel(style,layer)
     return style.layers[layer] or style
 end
 
-function H.buttonStyle(device)
-    local owner=device and H.db.views[device] or H.db
-    local style=styles[owner]
-    if not style then
-        style={layers={}}
-        for key in pairs(fields) do
-            style[key]=H.buttonChoice(device,key) or H.buttonChoice(nil,key)
-        end
-        style.borderRGB=rgb(style.borderColor)
-        style.labelRGB=rgb(style.labelColor)
-        -- Resolve each scope before falling back to its parent. In particular
-        -- a device-wide color can keep the whole device uniform.
-        local uniform=device and H.buttonChoice(device,"labelColor")
-        for layer=1,#H.layers do
-            local hex=H.buttonChoice(device,"labelColor",layer)
-            if device and not hex and not uniform then hex=H.buttonChoice(nil,"labelColor",layer) end
-            if hex then style.layers[layer]={labelColor=hex,labelRGB=rgb(hex)} end
-        end
-        styles[owner]=style
+-- Isolated samples use the same color conversion and layer projection as
+-- the HUD, without borrowing a device or writing to its cached style.
+function H.projectButtonStyle(choice)
+    local style={layers={}}
+    for key in pairs(fields) do style[key]=choice(key) end
+    style.borderRGB=rgb(style.borderColor)
+    style.labelRGB=rgb(style.labelColor)
+    for layer=1,#H.layers do
+        local hex=choice("labelColor",layer)
+        if hex then style.layers[layer]={labelColor=hex,labelRGB=rgb(hex)} end
     end
     return style
+end
+
+function H.buttonStyle(device)
+    local owner=device and H.db.views[device] or H.db
+    if not styles[owner] then
+        local uniform=device and H.buttonChoice(device,"labelColor")
+        styles[owner]=H.projectButtonStyle(function(key,layer)
+            local explicit=H.buttonChoice(device,key,layer)
+            -- A device-wide color takes precedence over Global's per-layer colors.
+            if explicit or not device or layer and uniform then return explicit end
+            return H.buttonChoice(nil,key,layer)
+        end)
+    end
+    return styles[owner]
 end
 
 H.registerFeature({

@@ -24,6 +24,7 @@
 Libs/libchev/libchev.lua
 Libs/libchev/Runtime.lua
 Libs/libchev/AddonShowcase.lua
+Libs/libchev/Presets.lua
 Libs/libchev/Debug.lua
 Libs/libchev/DebugWindow.lua
 Libs/libchev/DiagnosticWizard.lua
@@ -97,4 +98,6 @@ Features/HUD/Feature.lua
 Features/Editor/Feature.lua
 Features/Diagnostics/Feature.lua
 Features/ButtonAppearance/Feature.lua
+Features/Presets/View.lua
+Features/Presets/Feature.lua
 Core/Lifecycle.lua

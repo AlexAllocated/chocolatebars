@@ -2,6 +2,14 @@
 
 Updated December 28, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Shared first-run presets · 1.16.0 · December 28, 2026
+
+- [x] Use LibChev for preset cards, browsing, keyboard selection, matching and first-run dismissal in ChocolateBars and QuestTogether. Keep each addon's own settings and transaction rules.
+- [x] Present Classic, Unwrapped, Outlined and Minimal once on a new account. Wait for QuestTogether setup, loading screens and combat. Reopen from Global → Appearance → Style presets.
+- [x] Preview a common sample keyboard on Base, Shift and Ctrl. Preserve mappings, positions, devices, flavors and overrides. Show Custom after edits. Verified in the offline client in all eleven languages.
+- [x] Verified all 77 Lua suites, both QuestTogether packages and 44 offline first-run handoffs across editions, languages and load orders.
+- [ ] Confirm both windows in WoW.
+
 ## Tartarus wrapper corner · 1.15.1 · December 28, 2026
 
 - [x] Close the gap between the left sleeve, chocolate and foil on standalone and snapped keypads. Keep the exposed bevel after the sleeve breaks away and match the last moving foil frame to the resting roll.

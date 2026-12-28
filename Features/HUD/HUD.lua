@@ -33,7 +33,7 @@ local function font(parent,size,anchor,x,y)
     ui.paint(t,"SetTextColor","hudInk")
     return t
 end
-function H.makeTile(parent,secure,artDeck)
+function H.makeTile(parent,secure,artDeck,sampleStyle)
     local b = CreateFrame("Button",nil,parent,secure and "SecureActionButtonTemplate" or nil)
     if secure then H.initSecureButton(b) end
     -- An unpainted anchor lets every visual follow the moving deck while
@@ -53,6 +53,21 @@ function H.makeTile(parent,secure,artDeck)
     b.arrow=face:CreateTexture(nil,"ARTWORK"); b.arrow:SetTexture(media.."Directions"); b.arrow:Hide()
     b.icon = face:CreateTexture(nil,"ARTWORK")
     b.icon:SetTexCoord(.07,.93,.07,.93)
+    if sampleStyle then
+        -- The comparison grid only paints faces. No cooldowns, input hooks,
+        -- status bars, combat marks or enrollment in the live tile pool.
+        b.sampleStyle,b.keyRims,b.depressed=sampleStyle,{},false
+        b:EnableMouse(false)
+        b.pressedCap=b:CreateTexture(nil,"BACKGROUND")
+        b.pressedCap:Hide()
+        b.actionMask=face:CreateMaskTexture()
+        b.actionMask:SetAllPoints(b.icon)
+        b.icon:AddMaskTexture(b.actionMask)
+        b.arrow:AddMaskTexture(b.actionMask)
+        b.legend=font(face,11,"CENTER",0,1)
+        b.symbol=font(face,12,"CENTER",0,2)
+        return b
+    end
     for _,field in ipairs({"cd","recharge","lockout"}) do
         local cd = CreateFrame("Cooldown",nil,face,"CooldownFrameTemplate")
         cd:SetAllPoints(b.icon)
@@ -134,6 +149,7 @@ function H.refreshCurrentSpells()
 end
 
 local function buttonStyleFor(b)
+    if b.sampleStyle then return b.sampleStyle end
     if b.widget then return b.widget.deviceLive.buttonStyle end
     if b.previewDefaults then return H.buttonStyle() end
     return H.buttonStyle(H.db.layout)
@@ -165,7 +181,7 @@ local function placeSlotRim(b)
     if b.slotRim then
         tintSlotRim(b)
         b.rim:SetDrawLayer(outlined and "OVERLAY" or "BORDER",0)
-        b.keyRims[6]:SetDrawLayer(outlined and "OVERLAY" or "BORDER",-1)
+        if b.keyRims[6] then b.keyRims[6]:SetDrawLayer(outlined and "OVERLAY" or "BORDER",-1) end
     end
 end
 
@@ -222,17 +238,19 @@ local function fitActionFace(b)
     local mold=H.pieceMasks[flavor][b.key.mirror and 32 or b.piece]
     if b.rimFlavor~=mold or b.rimPressed~=b.depressed then
         local v=b.depressed and .5 or 0
-        for index,rim in ipairs(b.keyRims) do
+        for index,rim in pairs(b.keyRims) do
             if b.rimFlavor~=mold then rim:SetTexture(media..mold.."Rims.blp") end
             local u=(index==7 and b.slotCell or math.min(index-1,4))/8
             rim:SetTexCoord(u,u+.125,v,v+.5)
         end
-        if b.rimFlavor~=mold then
-            b.discovery:SetTexture(media..mold.."Rims.blp")
-            b.resourceFlash:SetTexture(media..mold.."Rims.blp")
+        if b.discovery then
+            if b.rimFlavor~=mold then
+                b.discovery:SetTexture(media..mold.."Rims.blp")
+                b.resourceFlash:SetTexture(media..mold.."Rims.blp")
+            end
+            b.resourceFlash:SetTexCoord(0,.125,v,v+.5)
+            b.discovery:SetTexCoord(.125,.25,v,v+.5)
         end
-        b.resourceFlash:SetTexCoord(0,.125,v,v+.5)
-        b.discovery:SetTexCoord(.125,.25,v,v+.5)
         if b.maxDpsHint then H.fitMaxDpsHint(b.maxDpsHint,mold,v) end
         b.rimFlavor,b.rimPressed=mold,b.depressed
     end
@@ -245,8 +263,10 @@ local function fitActionFace(b)
     if mask~=b.faceMaskName or palette~=b.facePalette then
         local path=media..mask
         b.actionMask:SetTexture(path,"CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
-        b.cd:SetSwipeTexture(path,unpack(palette.cooldownSwipe))
-        b.lockout:SetSwipeTexture(path,unpack(palette.lockoutSwipe))
+        if b.cd then
+            b.cd:SetSwipeTexture(path,unpack(palette.cooldownSwipe))
+            b.lockout:SetSwipeTexture(path,unpack(palette.lockoutSwipe))
+        end
         b.faceMaskName,b.facePalette=mask,palette
     end
     b.iconShape,b.iconExtent=shape,b.keyExtent
@@ -358,9 +378,11 @@ local function paintTileSurface(b,k,size,mode)
     -- and the outlined slot follow the molded center inside the rosette.
     pieceBounds(b,b.cap,b.face)
     pieceBounds(b,b.pressedCap,b.artSlot)
-    for _,rim in ipairs(b.keyRims) do pieceBounds(b,rim,b.bareKeyStyle=="outlined" and b.face or b.artSlot) end
-    pieceBounds(b,b.resourceFlash,b.artSlot)
-    pieceBounds(b,b.discovery,b.artSlot)
+    for _,rim in pairs(b.keyRims) do pieceBounds(b,rim,b.bareKeyStyle=="outlined" and b.face or b.artSlot) end
+    if b.discovery then
+        pieceBounds(b,b.resourceFlash,b.artSlot)
+        pieceBounds(b,b.discovery,b.artSlot)
+    end
     ui.setHardwareTexture(b.cap,"Pieces.blp","print")
     b.stickPlate=b.baked and k.sector and k.sector.span==1.25
     if b.stickPlate then
@@ -385,6 +407,25 @@ local function paintTileSurface(b,k,size,mode)
     if b.wheelTitle then b.wheelTitle:SetShown(showWheelTitle) end
 end
 
+local function sizeFeedback(b,size)
+    local markSize=math.min(13,math.max(8,b.keyExtent*.34))
+    b.quality:SetSize(markSize,markSize)
+    for _,mark in ipairs(b.feedbackMarks) do mark:SetSize(markSize,markSize) end
+    -- Font size is in local keycap units. The native countdown inherits the
+    -- view scale through its cooldown frame, including separate layer views.
+    local digitSize=math.max(6,math.floor(math.min(b.keyExtent-7,size-5)*.48+.5))
+    if not countdownFonts[digitSize] then
+        local name="HandCasterCountdown"..digitSize
+        CreateFont(name):SetFont(STANDARD_TEXT_FONT,digitSize,"OUTLINE")
+        countdownFonts[digitSize]=name
+    end
+    b.cd:SetCountdownFont(countdownFonts[digitSize]); b.lockout:SetCountdownFont(countdownFonts[digitSize])
+    if b.cd.GetCountdownFontString then
+        ui.paint(b.cd:GetCountdownFontString(),"SetTextColor","hudInk")
+        ui.paint(b.lockout:GetCountdownFontString(),"SetTextColor","warningInk")
+    end
+end
+
 function H.placeTile(b,deck,k,size,fixedLayer,artwork)
     if b.key~=k or b.fixedLayer~=fixedLayer then H.resetKeyPress(b) end
     b.key,b.fixedLayer,b.units=k,fixedLayer,size
@@ -402,22 +443,7 @@ function H.placeTile(b,deck,k,size,fixedLayer,artwork)
     -- outline and the loose cap still occupy the complete molded silhouette.
     b.cutOffset=(k.cut=="Slope" and .43 or k.cut and .34 or 0)*size
     if b.iconCut~=k.cut then b.iconCut=k.cut; b.iconExtent=nil end
-    local markSize=math.min(13,math.max(8,b.keyExtent*.34))
-    b.quality:SetSize(markSize,markSize)
-    for _,mark in ipairs(b.feedbackMarks) do mark:SetSize(markSize,markSize) end
-    -- Font size is in local keycap units. The native countdown inherits the
-    -- view scale through its cooldown frame, including separate layer views.
-    local digitSize=math.max(6,math.floor(math.min(b.keyExtent-7,size-5)*.48+.5))
-    if not countdownFonts[digitSize] then
-        local name="HandCasterCountdown"..digitSize
-        CreateFont(name):SetFont(STANDARD_TEXT_FONT,digitSize,"OUTLINE")
-        countdownFonts[digitSize]=name
-    end
-    b.cd:SetCountdownFont(countdownFonts[digitSize]); b.lockout:SetCountdownFont(countdownFonts[digitSize])
-    if b.cd.GetCountdownFontString then
-        ui.paint(b.cd:GetCountdownFontString(),"SetTextColor","hudInk")
-        ui.paint(b.lockout:GetCountdownFontString(),"SetTextColor","warningInk")
-    end
+    if b.cd then sizeFeedback(b,size) end
     b.legendSize=math.max(8,math.min(16,math.floor(b.keyExtent*(k.mouse and .33 or .38)+.5)))
     b.hotkeySize=math.max(7,math.min(9,math.floor(k.h*size*.32+.5)))
     paintTileSurface(b,k,size,artwork or b.widget and b.widget.artworkMode or H.db.barArtwork)
@@ -429,8 +455,10 @@ function H.placeTile(b,deck,k,size,fixedLayer,artwork)
     local directions={PADN=0,PADNE=1,PADE=2,PADSE=3,PADS=4,PADSW=5,PADW=6,PADNW=7,UP=0,RIGHT=2,DOWN=4,LEFT=6}
     b.dir=directions[k.id]
     H.setKeyDepressed(b,b.depressed)
-    b.count:ClearAllPoints()
-    b.count:SetPoint(b.wheel and "BOTTOMLEFT" or "BOTTOMRIGHT",b.wheel and 2 or -2-2*b.cutOffset,2)
+    if b.count then
+        b.count:ClearAllPoints()
+        b.count:SetPoint(b.wheel and "BOTTOMLEFT" or "BOTTOMRIGHT",b.wheel and 2 or -2-2*b.cutOffset,2)
+    end
     b:Show()
 end
 
@@ -542,7 +570,7 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
     b.rim:SetShown(selected or lit)
     -- The HUD uses its applied device, while previews use the edited device.
     -- Classify the visible cell again after a layer switch or a pickup.
-    local labels=b.widget and b.widget.deviceLive or H.db.views[b.cellDevice]
+    local labels=b.sampleStyle or b.widget and b.widget.deviceLive or H.db.views[b.cellDevice]
     b.cornerLegend=action~=nil or move~=nil or binding~=nil
     local showLabel=labels[b.cornerLegend and "mappedKeyLabels" or "emptyKeyLabels"]
     local direction
@@ -2260,7 +2288,7 @@ function H.setBarJoins(art,left,right)
     end
 end
 function H.deviceArt(deck,art,layout,units,settings)
-    art.deck,art.layout,art.layoutID,art.units=deck,layout,art.deviceLive and art.deviceLive.id or H.db.layout,units
+    art.deck,art.layout,art.layoutID,art.units=deck,layout,art.previewLayoutID or art.deviceLive and art.deviceLive.id or H.db.layout,units
     art.moldID=layout.artID or art.layoutID
     local half=layout.width/2
     for _,t in ipairs({art.shell,art.cutLeft}) do region(t,deck,0,0,half,layout.height,units) end

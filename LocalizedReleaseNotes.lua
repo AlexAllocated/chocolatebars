@@ -1198,6 +1198,96 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.16.0"] = {
+["enUS"] = {
+["version"] = "1.16.0",
+["welcome"] = "Try four looks for your bars, from a full chocolate wrapper to just your mapped actions.",
+["sections"] = {{
+["title"] = "Style presets",
+["items"] = {"New players can choose Classic, Unwrapped, Outlined or Minimal before the first unwrap. If you’re setting up QuestTogether too, its welcome window opens first.", "Open Global → Appearance → Style presets to compare Base, Shift and Ctrl. Outlined gives transparent slots thin borders and color-coded labels. Minimal hides empty slots during play.", "Updating keeps your current look. Applying a preset changes global appearance settings and keeps your flavor, mappings, bar positions and device overrides."},
+}},
+},
+["deDE"] = {
+["version"] = "1.16.0",
+["welcome"] = "Mit vier Stilvorlagen entscheidest du, wie viel Schokolade auf deinen Leisten zu sehen ist.",
+["sections"] = {{
+["title"] = "Stilvorlagen",
+["items"] = {"Beim ersten Start wählst du vor dem Auspacken zwischen Klassisch, Ausgepackt, Mit Kontur und Minimal. Richtest du auch QuestTogether ein, öffnet sich dessen Willkommensfenster zuerst.", "Unter Global → Aussehen → Stilvorlagen kannst du die Vorschau für die Grundebene, Umschalt und Strg vergleichen. Mit Kontur zeigt transparente Plätze mit dünnem Rand und farbigen Tastenbeschriftungen. Minimal blendet leere Plätze im Spiel aus.", "Beim Update bleibt dein bisheriges Aussehen erhalten. Eine Vorlage ändert die globalen Anzeigeoptionen. Sorte, Tastenbelegung, Leistenpositionen und eigene Einstellungen pro Gerät bleiben erhalten."},
+}},
+},
+["frFR"] = {
+["version"] = "1.16.0",
+["welcome"] = "Quatre styles au choix, de la tablette dans son emballage aux seules actions assignées.",
+["sections"] = {{
+["title"] = "Styles prédéfinis",
+["items"] = {"Au premier lancement, choisissez Classique, Sans emballage, Contours ou Minimaliste avant le déballage. Si vous configurez aussi QuestTogether, sa fenêtre de bienvenue s’ouvre en premier.", "Dans Général → Apparence → Styles prédéfinis, comparez les touches de base et celles avec Maj ou Ctrl. Contours affiche des cases transparentes avec une bordure fine et des raccourcis en couleur. Minimaliste masque les cases vides en jeu.", "La mise à jour conserve votre présentation actuelle. Un style agit sur l’apparence générale et préserve la saveur, les affectations, la position des barres et les réglages propres à chaque appareil."},
+}},
+},
+["esES"] = {
+["version"] = "1.16.0",
+["welcome"] = "Elige entre cuatro estilos, desde la tableta con envoltorio hasta una barra con solo las acciones asignadas.",
+["sections"] = {{
+["title"] = "Estilos predefinidos",
+["items"] = {"La primera vez puedes elegir Clásico, Sin envoltorio, Con bordes o Minimalista antes de abrir la tableta. Si también estás configurando QuestTogether, su bienvenida aparece primero.", "En Global → Apariencia → Estilos predefinidos puedes comparar la capa base con Mayús y Ctrl. Con bordes muestra casillas transparentes con un borde fino y atajos de distintos colores. Minimalista oculta las casillas vacías al jugar.", "Al actualizar se mantiene el aspecto actual. Aplicar un estilo cambia la apariencia global y conserva el sabor, las asignaciones, la posición de las barras y los ajustes propios de cada dispositivo."},
+}},
+},
+["esMX"] = {
+["version"] = "1.16.0",
+["welcome"] = "Prueba cuatro estilos para tus barras. Tú decides cuánto chocolate quieres ver mientras juegas.",
+["sections"] = {{
+["title"] = "Estilos predefinidos",
+["items"] = {"Antes de abrir tu primera barra, elige Clásico, Sin envoltorio, Con bordes o Minimalista. Si también vas a configurar QuestTogether, verás primero su ventana de bienvenida.", "En Global → Apariencia → Estilos predefinidos, compara las teclas de la capa base con las de Mayús y Ctrl. Con bordes usa casillas transparentes, bordes delgados y etiquetas de colores. Minimalista oculta las casillas vacías durante el juego.", "La actualización respeta tu estilo actual. Al aplicar otro estilo cambia la apariencia global. Se conservan el sabor, las asignaciones, la posición de las barras y los ajustes de cada dispositivo."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.16.0",
+["welcome"] = "Escolha entre quatro visuais, da barra com embalagem até uma versão só com as ações atribuídas.",
+["sections"] = {{
+["title"] = "Estilos predefinidos",
+["items"] = {"Na primeira vez, escolha Clássico, Sem embalagem, Contornos ou Minimalista antes de abrir a barra. Se você também estiver configurando o QuestTogether, a janela de boas-vindas dele aparece primeiro.", "Em Global → Aparência → Estilos predefinidos, compare a camada base com Shift e Ctrl. Contornos exibe espaços transparentes com bordas finas e atalhos em cores diferentes. Minimalista esconde os espaços vazios durante o jogo.", "A atualização mantém seu visual atual. Ao aplicar um estilo, você muda a aparência global sem perder o sabor escolhido, os atalhos, a posição das barras ou os ajustes de cada dispositivo."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.16.0",
+["welcome"] = "Выберите один из четырёх стилей. Можно оставить шоколадку в обёртке или показывать только назначенные действия.",
+["sections"] = {{
+["title"] = "Готовые стили",
+["items"] = {"При первом запуске до распаковки можно выбрать стиль «Классический», «Без обёртки», «С контуром» или «Минимализм». Если вы настраиваете и QuestTogether, сначала откроется его окно приветствия.", "В разделе «Общие» → «Внешний вид» → «Готовые стили» сравните основной слой со слоями Shift и Ctrl. Стиль «С контуром» добавляет прозрачным ячейкам тонкие рамки, а подписям клавиш — цвет слоя. «Минимализм» скрывает пустые ячейки во время игры.", "При обновлении оформление сохранится. Выбор стиля меняет общие настройки внешнего вида, сохраняя вкус шоколада, назначения клавиш, расположение панелей и отдельные настройки устройств."},
+}},
+},
+["itIT"] = {
+["version"] = "1.16.0",
+["welcome"] = "Prova quattro stili, dalla tavoletta ancora incartata alle sole azioni assegnate.",
+["sections"] = {{
+["title"] = "Stili predefiniti",
+["items"] = {"Al primo avvio scegli tra Classico, Senza incarto, Contorni e Minimale prima di scartare la tavoletta. Se stai configurando anche QuestTogether, vedrai prima la sua finestra di benvenuto.", "In Generali → Aspetto → Stili predefiniti confronta i tasti di base con quelli dei livelli Maiusc e Ctrl. Contorni mostra caselle trasparenti con bordi sottili ed etichette colorate. Minimale nasconde le caselle vuote durante il gioco.", "L’aggiornamento conserva il tuo aspetto attuale. Uno stile modifica le impostazioni generali dell’aspetto e mantiene il gusto scelto, le assegnazioni, la posizione delle barre e le personalizzazioni dei singoli dispositivi."},
+}},
+},
+["koKR"] = {
+["version"] = "1.16.0",
+["welcome"] = "포장된 초콜릿부터 지정한 행동만 보이는 간결한 바까지 네 가지 스타일을 만나 보세요.",
+["sections"] = {{
+["title"] = "스타일 프리셋",
+["items"] = {"처음 실행하면 포장을 뜯기 전에 클래식, 포장 없음, 테두리, 미니멀 중 하나를 고를 수 있습니다. QuestTogether도 처음 설정한다면 해당 애드온의 환영 창이 먼저 열립니다.", "공통 → 외형 → 스타일 프리셋에서 기본, Shift, Ctrl 레이어를 비교해 보세요. 테두리 스타일은 투명한 칸에 얇은 테두리를 두르고 레이어마다 단축키 색을 달리합니다. 미니멀 스타일은 플레이 중에 빈칸을 숨깁니다.", "업데이트해도 기존 모습은 그대로입니다. 프리셋을 적용하면 공통 외형 설정이 바뀌며 초콜릿 맛, 키 지정, 바 위치, 기기별로 따로 지정한 설정은 유지됩니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.16.0",
+["welcome"] = "从带包装的巧克力到只显示已绑定的动作，四种样式任你挑选。",
+["sections"] = {{
+["title"] = "样式预设",
+["items"] = {"首次使用时，可以在拆开包装前选择经典、无包装、描边或极简。如果你也在初次设置 QuestTogether，它的欢迎窗口会先打开。", "前往“全局 → 外观 → 样式预设”，对比基础层、Shift 层和 Ctrl 层。描边样式为透明按键槽加上细边框，并用不同颜色区分各层的快捷键。极简样式会在游戏中隐藏空槽。", "更新会保留当前外观。应用预设会更改全局外观设置，保留你选择的口味、按键映射、动作条位置和各设备的自定义设置。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.16.0",
+["welcome"] = "從包裝完整的巧克力到只顯示已指派的動作，四種樣式隨你挑選。",
+["sections"] = {{
+["title"] = "樣式預設",
+["items"] = {"第一次使用時，可以在拆開包裝前選擇經典、無包裝、外框或極簡。如果你也要初次設定 QuestTogether，會先看到它的歡迎視窗。", "在「全域性 → 外觀 → 樣式預設」比較基本層、Shift 層和 Ctrl 層。外框樣式會在透明按鍵格加上細框，並以不同顏色標示各層的快捷鍵。極簡樣式會在遊戲中隱藏空格。", "更新會保留目前的外觀。套用預設只會變更全域外觀設定，原本的口味、按鍵對應、快捷列位置和各裝置的個別設定都會保留。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",

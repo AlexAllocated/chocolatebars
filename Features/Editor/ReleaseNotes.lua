@@ -150,5 +150,6 @@ end
 
 function H.setNotesInWorld(value)
     H.hasLoggedIn=value
-    if value then H:InitializeReleaseNotes() else H:StopReleaseNotesWakeup() end
+    if value and not H.db.appearanceWelcomePending then H:InitializeReleaseNotes() else H:StopReleaseNotesWakeup() end
+    H.wakeStyleWelcome()
 end

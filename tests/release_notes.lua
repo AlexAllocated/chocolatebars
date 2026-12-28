@@ -1,4 +1,6 @@
-local account={}
+-- An existing install with no acknowledged notes. A fresh install sees
+-- the style chooser instead and is covered by presets.lua.
+local account={version=2}
 local function boot(db)
     local env=dofile("tests/runtime.lua")
     ChocolateBarsReleaseNotes=nil

@@ -173,9 +173,11 @@ local function onEvent(_,event,name,...)
         elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(true); H.refreshSpellBook(); H.refreshEditor()
         elseif event=="PLAYER_LEAVING_WORLD" then H.setNotesInWorld(false); H.finishWrapperPeels()
         elseif event=="PLAYER_REGEN_DISABLED" then
+            H.suspendStylePresets()
             H.finishWrapperPeels()
             H.refreshMappingPicker(event); H.setArranging(false); H.cancelCapture(); H.endEditing()
         elseif event=="PLAYER_REGEN_ENABLED" then
+            H.wakeStyleWelcome()
             H.refreshMouseoverCasting()
             H.refreshDropTargets(true)
             if H.pending then H.apply(); H.editor.notice=L("Combat ended. Settings applied."); H.refreshEditor() end
@@ -186,7 +188,11 @@ local function onEvent(_,event,name,...)
             local rosterChanged=H.refreshForms()
             if rosterChanged or event=="SPELLS_CHANGED" or event=="PLAYER_ENTERING_WORLD" then H.apply() end
             refreshSoon(true,true)
-            if event=="PLAYER_ENTERING_WORLD" then H.revealStartupBars(name); H.setNotesInWorld(true) end
+            if event=="PLAYER_ENTERING_WORLD" then
+                -- Let a new player choose before playing any wrapper sounds.
+                if not H.db.appearanceWelcomePending then H.revealStartupBars(name) end
+                H.setNotesInWorld(true)
+            end
         elseif event=="SPELL_TEXT_UPDATE" then
             if H.rankTextReady() then H.invalidateSpellRanks(); refreshRoutes() end
             H.refreshKeyTooltip(); H.ui.refreshHelp()

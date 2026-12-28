@@ -84,6 +84,9 @@ function H.openDB(account, character)
         or (character.version~=nil and character.version~=1) then
         return nil,L("Unknown settings version. ChocolateBars is paused.")
     end
+    -- Only a genuinely blank install gets setup. A missing flag on an old
+    -- account (including the first login on an alt) means leave it alone.
+    if not next(account) and not next(character) then account.appearanceWelcomePending=true end
     if not H.tartarusModels[account.tartarusModel] then account.tartarusModel=nil end
     account.keyboardLayout=H.useKeyboardLayout(account.keyboardLayout,tableAt(account,"views"))
     local previousLayout=account.layout
