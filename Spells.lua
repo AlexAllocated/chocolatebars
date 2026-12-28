@@ -4,17 +4,29 @@ local formSlots = {}
 H.stances={}
 H.stanceBySlot={}
 H.stanceNames={}
+H.stanceIcons={}
 
 local function baseSpell(id)
     return C_Spell.GetBaseSpell(id) or id
 end
 
+-- An active stance button can show the same cancel icon for every form.
+-- Keep the live texture on the key and use the spell's original art in titles.
+local function stanceBadge(id,base,buttonIcon,active)
+    local current,original=C_Spell.GetSpellTexture(id)
+    if H.public(original) and original and original>0 then return original end
+    if H.public(active) and not active and H.public(buttonIcon) and buttonIcon then return buttonIcon end
+    -- Spell data can briefly be unavailable during a roster refresh.
+    if H.stanceIcons[base] then return H.stanceIcons[base] end
+    if H.public(current) and current and H.public(buttonIcon) and current~=buttonIcon then return current end
+end
+
 -- The roster belongs to the character. Slot numbers can change when forms are
 -- learned or the specialization changes, so they never go into saved variables.
 function H.refreshForms()
-    local slots,stances,bySlot,names = {},{},{},{}
+    local slots,stances,bySlot,names,icons = {},{},{},{},{}
     for index = 1, GetNumShapeshiftForms() do
-        local _, _, _, id = GetShapeshiftFormInfo(index)
+        local icon, active, _, id = GetShapeshiftFormInfo(index)
         if H.public(id) and id and id > 0 then
             slots[id] = index
             local base = baseSpell(id)
@@ -23,11 +35,12 @@ function H.refreshForms()
             bySlot[index]=base
             if not names[base] then stances[#stances+1]={id=base,name=name} end
             names[base]=name
+            icons[base]=stanceBadge(id,base,icon,active)
         end
     end
     local prior = formSlots
     formSlots = slots
-    H.stances,H.stanceBySlot,H.stanceNames=stances,bySlot,names
+    H.stances,H.stanceBySlot,H.stanceNames,H.stanceIcons=stances,bySlot,names,icons
     for id, index in pairs(slots) do if index ~= prior[id] then return true end end
     for id in pairs(prior) do if not slots[id] then return true end end
     return false
@@ -39,7 +52,10 @@ function H.currentStance(bySlot)
 end
 
 function H.layerName(layer,stance)
-    return layer==1 and H.stanceNames[stance] or H.layers[layer].name
+    local form=H.stanceNames[stance]
+    if not form then return H.layers[layer].name end
+    if layer==1 then return form end
+    return H.layers[layer].name.." ("..form..")"
 end
 
 -- Tooltip ranks belong to the exact mapping. An override or another learned

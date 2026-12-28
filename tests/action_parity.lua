@@ -87,6 +87,34 @@ assert(select(2,H.nativeShortcut("F",1))=="ACTIONBUTTON3")
 H.record("F").temporarySlots={[1]=5}; assert(H.apply()); route("F","special","ACTIONBUTTON5")
 H.record("F").temporarySlots[1]=false; assert(H.apply()); assert(not route("F","special",nil):find("vehicleui",1,true))
 H.record("F").temporarySlots=nil; assert(H.apply())
+-- State drivers route held spells and commands by exact chord and form.
+-- Neither a scoped shortcut nor an explicit empty may leak to plain F.
+do
+    local cat,bear=3411,3412
+    local count,info=GetNumShapeshiftForms,GetShapeshiftFormInfo
+    function GetNumShapeshiftForms() return 2 end
+    function GetShapeshiftFormInfo(n) return n,false,true,n==1 and cat or bear end
+    env.event("UPDATE_SHAPESHIFT_FORMS")
+    assert(H.assignNative("F",2,"TOGGLEBACKPACK",0))
+    assert(H.assignNative("F",2,"TOGGLEWORLDMAP",cat))
+    assert(H.assignAbility("F",2,{kind="spell",id=42},bear))
+    assert(H.assignAbility("F",3,{kind="spell",id=42},0))
+    assert(H.assignAbility("F",3,false,bear))
+    env.combat=true
+    assert(route("SHIFT-F","base","TOGGLEBACKPACK"):find("[form:1] form1",1,true))
+    route("SHIFT-F","form1","TOGGLEWORLDMAP")
+    route("SHIFT-F","form2","MULTIACTIONBAR7BUTTON2")
+    route("CTRL-F","base","MULTIACTIONBAR7BUTTON2")
+    route("CTRL-F","form2",nil)
+    route("F","base","MULTIACTIONBAR7BUTTON2")
+    env.combat=false
+    for n=2,3 do
+        assert(H.put("F",n,nil,cat) and H.put("F",n,nil,bear))
+        H.resetLayer(H.record("F"),n)
+    end
+    GetNumShapeshiftForms,GetShapeshiftFormInfo=count,info
+    env.event("UPDATE_SHAPESHIFT_FORMS")
+end
 local function tile(id)
     local view=next(H.editMode.handles)
     for _,b in ipairs(view.tiles) do if b.key.id==id then return b end end

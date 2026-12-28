@@ -45,7 +45,7 @@ end
 local slotActions={}
 function H.displayCellAction(record,layer,stance)
     local action=H.cellAction(record,layer,stance)
-    if action or (record and layer==1 and record.stances and record.stances[stance]==false) then return action end
+    if action then return action end
     local _,_,slot=H.slotRoute(H.cellBinding(record,layer,stance))
     if slot then
         local occupied=C_ActionBar.HasAction(slot)
@@ -151,8 +151,10 @@ function H.prepareNativeSlots(plan,layout,records)
     for _,key in ipairs(layout and layout.keys or {}) do
         local r=records[key.id]
         if r then
-            for n=1,#H.layers do collectHeld(r[n]) end
-            for _,a in pairs(r.stances or {}) do collectHeld(a) end
+            for n=1,#H.layers do
+                collectHeld(r[n])
+                for _,a in pairs(H.stanceActions(r,n) or {}) do collectHeld(a) end
+            end
         end
     end
     local owned=H.heldSlotOwnership()
@@ -246,7 +248,11 @@ function H.routeKey(index,b)
     local base=heldCommand(b.action) or b.baseCommand
     local forms={}
     for slot,id in pairs(H.stanceBySlot) do
-        if b.stances and b.stances[id]~=nil then forms[#forms+1]={slot=slot,command=heldCommand(b.stances[id])} end
+        local variant=b.stances and b.stances[id]
+        if variant~=nil then
+            local command=variant and variant.kind=="binding" and variant.id or heldCommand(variant)
+            forms[#forms+1]={slot=slot,command=command}
+        end
     end
     if not RegisterStateDriver or (not temp and not base and #forms==0) then return end
     local owner=owners[index]

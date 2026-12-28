@@ -62,7 +62,7 @@ for _,list in ipairs({H.layoutOrder,H.mouseOrder}) do
         if H.layouts[id].mouse then
             assert(e.keyTitle:GetText()=="Key 1" and e.mappingTitle:GetText()=="All layers")
         else
-            e.layer=2;H.refreshEditor();check(id,false)
+            e.layer=2;H.refreshEditor();check(id,true)
         end
         click(e.deviceTab)
         assert(e.page=="device" and e.widgetIndex==1 and e.studio.root:IsVisible())

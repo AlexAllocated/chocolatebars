@@ -56,7 +56,7 @@ local types={
 }
 
 local categoryHelp={
-    spell=L("Browse active spells learned by this character. Select a spell to cast it from the chosen key, layer and Base stance."),
+    spell=L("Browse active spells learned by this character. Select a spell for this key, layer and stance."),
     macro=L("Macros with the same name can be used if they are on different tabs in WoW. Rename duplicates on the same tab."),
     item=L("Browse items currently in your backpack and equipped bags. Assign an item here to use it from the chosen key while you have it in your inventory."),
     binding=L("Assign a command on this device. WoW keeps both saved shortcuts."),
@@ -77,8 +77,7 @@ local function optionHelp(button)
     end
     if E.inputError then return E.inputError end
     if E.mappingType.id=="binding" then
-        local effect=E.mappingTarget.layer==1 and L("This replaces the Base assignment and all stance overrides for this control.") or L("This replaces the ChocolateBars assignment on the selected layer.")
-        return H.F("Use {1} on this device. {2}",row.name, effect)
+        return H.F("Use {1} on this device. {2}",row.name,E.mappingTarget.label)
     end
     return H.F("{1} from {2}. Your WoW shortcut stays saved.",resultHelp[row.kind or E.mappingType.id] or row.name, E.mappingTarget.label)
 end
@@ -129,9 +128,7 @@ local function selectType(t)
     if t.id=="binding" then
         local _,why=H.nativeMappingInput(target.id,target.layer)
         E.inputError=why
-        local stances=target.layer==1 and H.record(target.id).stances
-        hint=why or (stances and next(stances) and L("Replaces Base and its stance overrides on this device.")
-            or L("Assign a command on this device. WoW keeps both saved shortcuts."))
+        hint=why or L("Assign a command on this device. WoW keeps both saved shortcuts.")
     elseif t.id=="collection" then hint=L("Pets, outfits, mounts, toys, sets and flyouts")
     elseif t.id=="macro" then hint=L("Account and character macros")
     elseif t.id=="item" then hint=L("Items in your backpack and equipped bags")
@@ -157,7 +154,7 @@ local function assign(row)
     if target.layout~=H.db.layout then E.picker:Hide(); return end
     local ok,why
     if t.id=="binding" then
-        ok,why=H.assignNative(target.id,target.layer,row.id)
+        ok,why=H.assignNative(target.id,target.layer,row.id,target.stance)
     elseif t.id=="collection" and not H.collectionAction(row.kind,row.id) then
         why=L("This action cannot be mapped to a ChocolateBars key.")
     elseif t.id=="macro" and not H.macro(row.id,row.scope) then why=L("This macro was renamed, removed or has a duplicate name.")

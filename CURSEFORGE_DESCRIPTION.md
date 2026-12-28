@@ -74,7 +74,7 @@ Here are four layouts captured in Thunder Bluff in WoW Forever. Open the [full s
 
 Put **Rejuvenation** on your default **F**. Shift into **Bear Form** and put **Maul** there. Now F is Maul in Bear, and every other form still shows the Rejuvenation it inherited from Base. Change the default to **Regrowth** later and those forms pick up Regrowth automatically. Bear keeps Maul until you remove its override, at which point it picks up Regrowth too.
 
-You can edit a form under **Key mappings**, see which bar and stance you're editing, or leave a key empty for just that stance. Your modifier layers stay the same as you shapeshift. Mappings belong to your character. Where WoW supports specializations or talent loadouts, you can share one setup, give each spec or build its own keys, or follow WoW's loadout sharing setting.
+You can edit a form under **Key mappings**, see which bar and stance you're editing, or leave a key empty for just that stance. Every modifier layer works the same way. Set **Shift+F** on **Default Shift**, then choose **Cat Form** to change Shift+F just for your cat. Plain F and the other layers keep their assignments. Mappings belong to your character. Where WoW supports specializations or talent loadouts, you can share one setup, give each spec or build its own keys, or follow WoW's loadout sharing setting.
 
 ## What your keys tell you in combat
 

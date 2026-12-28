@@ -65,6 +65,8 @@ With a V2 Pro, import the bundled file as a new Synapse 4 profile. Check which t
 
 7. Run `lua5.1 tests/keyboard_movement_drag.lua` and `lua5.1 tests/shortcut_routes.lua`. With Q and E bound to turn and A and D bound to strafe in WoW, drag **E → D** in Arrange and **Q → A** in Key mappings on **Base**. Press Escape after each drop. Check A and D turn normally and strafe while holding the right mouse button. Assign spells on Q and E, switch to the V2 Pro layout and back, and reload. Verify the keypad kept its mappings. Restore all four keys individually.
 8. Assign a spell over a linked action slot in one form. Verify clicks and key presses use the spell in that form and the linked slot in other forms. Repeat with **Leave empty in this stance** and confirm the key does nothing in that form.
+9. Run `lua5.1 tests/stance_layers.lua`. In game, set **Shift+F** on **Default Shift**, override it in **Cat Form**, then update the default. Check **Bear Form** picks up the change and **Cat Form** keeps its override. Check the HUD and hotkey in combat, including a separate resting Shift bar and a Ctrl+Shift override. Remove the Cat override and reload. Verify Shift+F follows the updated default and plain F is unchanged.
+10. Run `/reload` in **Bear Form** with Bear and Cat mapped. Check that the title shows the bear artwork while its key shows the active effect. Switch to **Cat Form** while holding Shift and confirm the title switches to the cat artwork and the active effect moves to the Cat key.
 
 ## Offline checks
 
@@ -82,6 +84,12 @@ A second offline check runs ChocolateBars buttons through Blizzard's exported se
 4. Put two same-named macros on different WoW tabs with different icons. Assign both, swap their keys, rename one, then reload. Try a same-tab duplicate and verify no ambiguous name executes. Check a conditional target, an inventory slot and a cast sequence.
 5. Test a Blizzard action without an independent identity. Cancel the proposed link, then accept. Verify the original slot stays intact. Replace and clear its contents, change devices and switch talent loadouts. No other spell should use that cleared slot for held casting. Repeat with an outdated confirmation and during a combat transition.
 6. Hover a spell, a pet spell and a flyout in the spellbook. Check visible key outlines, hidden-layer placement and the temporary highlight on a new drop. Compare a held spell on a modifier change, a vehicle page change, mouseover, self and focus cast. Check the resource flash and game-mode overlays on a client that enables them. Inspect the Lua error log for blocked actions.
+
+## MaxDps rotation highlights
+
+Run `lua5.1 tests/maxdps.lua` for the standalone simulation. To exercise the upstream scan and glow routines, pass a local path to MaxDps 11.4.6 or 11.4.7 `Buttons.lua` as the first argument and `forever` or `retail` as the second. This uses simulated client APIs, class suggestions and glow library calls.
+
+In game, enable MaxDps and a supported class module. Map an attack only on ChocolateBars, then use a training dummy with the Blizzard bars hidden. Check the recommendation on a keyboard, mouse and Tartarus. Move the spell between layers or forms while it remains recommended. Check the original key clears, both visible copies can glow and no settings preview lights up. Try standard and custom glows, cooldown-only mode, a rescan and disabling each addon separately. Confirm the secure clicks and hotkeys still work.
 
 ## Verify the 0.2 interaction changes
 

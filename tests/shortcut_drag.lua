@@ -117,7 +117,7 @@ start("C"); drop("J"); assert(not H.isDraggingAbility())
 assert(not H.record("C")[1] and H.record("J")[1].id==810)
 assert(key("C").displayBinding=="TOGGLECURRENCY"); cursor(nil); keys("TOGGLECURRENCY","C")
 -- Escape, same-key drops, protected movement, click-only, a changed binding
--- set, changed alternate and stance conflicts must never modify the source.
+-- set and changed alternate must never modify the source.
 local writes=env.nativeWrites
 start("Z"); assert(not key("Z").arrow:IsShown())
 escape(); cursor(nil)
@@ -132,9 +132,12 @@ start("Z"); drop("N")
 start("Z"); env.bindingSet=2; drop("Y"); env.bindingSet=1
 start("Z"); env.movementBindings.TOGGLEWORLDMAP[2]="F4"; drop("Y")
 env.movementBindings.TOGGLEWORLDMAP[2]=nil
-H.record("H").stances={[42]={kind="spell",id=812}}
-start("Z"); drop("H"); assert(H.record("H").stances[42].id==812)
 assert(writes==env.nativeWrites); keys("TOGGLEWORLDMAP","Z")
+-- Moving a default shortcut leaves form-specific mappings intact.
+H.record("H").stances={[42]={kind="spell",id=812}}
+start("Z"); drop("H"); keys("TOGGLEWORLDMAP","H")
+start("H"); drop("Z"); keys("TOGGLEWORLDMAP","Z")
+assert(H.record("H").stances[42].id==812 and writes==env.nativeWrites)
 -- A failed rebuild rolls back both commands, including a displaced spell.
 env.failSave=true; env.rejectKey="G"
 local originalApply=H.apply

@@ -1,6 +1,24 @@
 # ChocolateBars request checklist
 
-Updated December 26, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 27, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## MaxDps rotation highlights · Local changes
+
+- [x] Register the abilities shown on ChocolateBars HUD keys with MaxDps. Follow changes to modifier layers, stances, devices, slots and dragged actions. Leave keybindings and settings previews alone.
+- [x] Tested MaxDps 11.4.6 and 11.4.7 button discovery and overlay code in simulated Forever and Retail clients. Checked standard glows, custom glow calls, cooldown-only mode, rescans, duplicate assignments, cleanup and error isolation.
+- [x] Verified Lua 5.1 syntax, 73 Lua suites, locale catalogs, the shared library and a 2,120-file private package. Repeated seven suites, both clients’ secure template tests and both MaxDps versions against the extracted package.
+- [ ] Verify rotation suggestions and cooldowns in game with MaxDps and a class module.
+- [ ] Publish a release containing MaxDps support.
+
+## Stance overrides on every layer · Local changes
+
+- [x] Let each stance inherit each of the eight layers independently. Preserve existing Base assignments, allow per-form shortcuts and explicit blanks, and restore inheritance one key or one layer at a time.
+- [x] Use the displayed layer and form for the HUD, settings, drag and drop, and secure clicks. Keep physical hotkeys on their exact chord and preserve fixed controls and protected movement.
+- [x] Show one foil-framed stance icon per snapped group. Put the form name on Base when it fits, keep modifier titles short, and retain full names on hover and in Key mappings. Reduce wrapped title text from 15 to 13 and keep unwrapped titles at 12.
+- [x] Use the form’s original spell icon in the title, including when logging in already shifted. Keep the live in-use icon on the mapped key.
+- [x] Verified Lua 5.1 syntax, 73 Lua suites, 804 UI messages in ten translated catalogs, LibChev 1.6.0 and 2,120 files in a private build. Repeated seven suites and both clients’ secure button tests using the packaged code. Simulated login in Bear Form, missing spell data and form changes in combat.
+- [ ] Verify the new form and modifier combinations, stance icons and title spacing in game on Forever and Retail.
+- [ ] Publish a release containing these changes.
 
 ## ChocolateBars 1.14.0 · December 26, 2026
 

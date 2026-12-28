@@ -179,6 +179,20 @@ function H.canReplaceMovement(key,source)
     return key and key.replaceMovement and not (explicit and not explicit.utility)
 end
 
+local function resolveStances(record,source,layer)
+    local cells=H.stanceActions(source,layer)
+    if not cells then return end
+    for stance,variant in pairs(cells) do
+        if H.stanceNames[stance] then
+            local context=variant and variant.kind=="binding" and variant.context
+            if context then contexts[context]=contextActive(context) end
+            if not context or contexts[context] then
+                H.writeStance(record,layer,stance,H.effectiveSpellAction(variant))
+            end
+        end
+    end
+end
+
 -- A finger assignment can override movement locally. Keep the native route
 -- in every stance that does not have its own mapping.
 function H.resolveRecords(layout,inputs,saved,deviceID)
@@ -202,33 +216,27 @@ function H.resolveRecords(layout,inputs,saved,deviceID)
             elseif base~=nil then
                 record.shortcuts[1],base=nil,nil
             end
+            if source and not fixed and (not move or record.canReplaceMove) then
+                resolveStances(record,source,1)
+            end
             if move and record.canReplaceMove and source then
                 if (source.replacedMovementInput and source.replacedMovementInput==inputs[id]) or source[1] then
                     record.emptyMovement=not source[1] and source.replacedMovementInput==inputs[id]
                     move=nil
-                elseif source.stances then
-                    for form in pairs(source.stances) do
-                        if H.stanceNames[form] then record.inheritedMove=move; move=nil; break end
-                    end
+                elseif record.stances then
+                    record.inheritedMove=move
+                    move=nil
                 end
                 record.move=move
             end
             if not move and source and H.moves[source.move] and H.moves[source.move].utility then record.utility=source.move end
             records[id]=record
-            if source then
-                for n=1,fixed and 1 or #H.layers do
-                    if n~=1 or not move then record[n]=H.effectiveSpellAction(source[n]) end
-                end
-                if not fixed and not key.fixedThumb and not move and source.stances then
-                    for stance,variant in pairs(source.stances) do
-                        if H.stanceNames[stance] then
-                            record.stances=record.stances or {}
-                            record.stances[stance]=H.effectiveSpellAction(variant)
-                            if variant or record.inheritedMove or base~=nil or record.utility or (native and native[1]) then
-                                record.hasStanceAction=true
-                            end
-                        end
-                    end
+            if source and not move then record[1]=H.effectiveSpellAction(source[1]) end
+            -- Base movement protection must not suppress Shift+W, etc.
+            if source and not fixed then
+                for n=2,#H.layers do
+                    record[n]=H.effectiveSpellAction(source[n])
+                    resolveStances(record,source,n)
                 end
             end
         end
@@ -237,8 +245,7 @@ function H.resolveRecords(layout,inputs,saved,deviceID)
 end
 
 
--- A stance-specific route owns the Base chord even where the stance has an
--- intentionally empty action. Do not advertise a native command on that route.
+-- Only the unmodified input can carry protected movement.
 function H.cellMovement(record,layer,stance)
     if not record or (layer~=1 and not record.fixedThumb) then return end
     if record.move then return record.move end
@@ -247,8 +254,15 @@ end
 
 function H.cellBinding(record,layer,stance)
     if record and record.fixedThumb then layer=1 end
-    if not record or record[layer] or (layer==1 and (record.move or record.inheritedMove)) then return end
-    if layer==1 and record.stances and record.stances[stance]~=nil then return end
+    if not record then return end
+    if stance and stance~=0 then
+        local override=H.savedCellValue(record,layer,stance)
+        if override~=nil then
+            if override and override.kind=="binding" then return override.id end
+            return
+        end
+    end
+    if record[layer] or (layer==1 and (record.move or record.inheritedMove)) then return end
     if record.shortcuts and record.shortcuts[layer]~=nil then return record.shortcuts[layer] or nil end
     local command=(layer==1 and record.utility) or (record.native and record.native[layer])
     local move=H.moves[command]

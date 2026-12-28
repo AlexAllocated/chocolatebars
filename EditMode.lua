@@ -279,13 +279,14 @@ local function positionDevice(deviceID,saveFallback,centers)
     for _,v in pairs(byID) do
         if not v.leftBar and not v.refillNeighbor then fitGroup(v,w,h,centers) end
     end
+    local base=ordered[1] and byID[ordered[1].id]
     for _,v in pairs(byID) do
         local extra=rightOverhang(v)
         if v.root.SetClampRectInsets then v.root:SetClampRectInsets(-leftOverhang(v),extra,-extraTitle(v),v.foilOverhang) end
         v.root:SetClampedToScreen(not (v.leftBar or v.rightBar or v.thumbAttached))
         v.root:SetScale(v.barScale); anchor(v,v.barX,v.barY)
         H.setBarJoins(v,v.leftBar or v.refillNeighbor,v.rightBar or v.thumbNeighbor)
-        if v.displayLayer and v.layout.family=="tartarus" then H.refreshThumbCaption(v) end
+        H.refreshGroupCaption(v,base)
         if saveFallback and v.dockParent then
             local p=placement(v.settings,true)
             p.x,p.y=v.barX/w,v.barY/h

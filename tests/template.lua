@@ -227,6 +227,37 @@ for _,edge in ipairs({true,false}) do
     end
 end
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
+-- The same key has eight defaults, two independent form pages and an
+-- explicit empty. Switch forms without rebuilding any protected attributes.
+do
+    for n=2,#H.layers do
+        if n>2 then assert(H.put("F",n,{kind="spell",id=7000+n})) end
+        assert(H.put("F",n,{kind="spell",id=7200+n},3402))
+    end
+    assert(H.put("F",2,false,3401))
+    assert(H.apply())
+    env.combat=true
+    for _,edge in ipairs({true,false}) do
+        keydown=edge
+        for n=2,#H.layers do
+            env.mods=n-1; env.event("MODIFIER_STATE_CHANGED")
+            for slot=0,2 do
+                env.stanceSlot=slot; env.event("UPDATE_SHAPESHIFT_FORM")
+                local expected=slot==1 and 7200+n or n==2 and 7001 or 7000+n
+                if slot==2 and n==2 then expected=nil end
+                assert((hud.displayAction and hud.displayAction.id)==expected)
+                verify(env.overrides[H.layers[n].prefix:upper().."F"].target,true,expected and "spell",expected)
+                verify(hud,false,expected and "spell",expected)
+            end
+        end
+    end
+    env.combat=false
+    for n=2,#H.layers do
+        if n>2 then assert(H.put("F",n,nil)) end
+        assert(H.put("F",n,nil,3402))
+    end
+    assert(H.put("F",2,nil,3401))
+end
 env.stanceSlot=1; env.widgetLayout(H,true); assert(H.apply())
 env.mods=1; env.event("MODIFIER_STATE_CHANGED")
 verify(tile("F",1),false,"item","item:77")
@@ -248,6 +279,8 @@ local group=H.viewSettings(H.db.layout)
 H.toggleWidgetLayer(group,group.widgets[2],3)
 assert(H.put("F",3,{kind="spell",id=7301}))
 assert(H.put("F",5,{kind="spell",id=7501}))
+assert(H.put("F",2,{kind="item",id=82},3402))
+assert(H.put("F",3,{kind="spell",id=8301},3402))
 assert(H.apply())
 env.combat=true
 for n=1,#H.layers do
@@ -259,9 +292,11 @@ for n=1,#H.layers do
     if baseShown==1 then verify(primary,false,"item","item:77")
     elseif baseShown==5 then verify(primary,false,"spell",7501)
     else verify(primary,false,nil) end
-    verify(side,false,"spell",secondaryShown==3 and 7301 or 7001)
+    if secondaryShown==3 then verify(side,false,"spell",8301)
+    else verify(side,false,"item","item:82") end
 end
 env.combat=false; env.mods=1
+assert(H.put("F",2,nil,3402) and H.put("F",3,nil,3402))
 assert(H.put("F",1,{kind="spell",id=3401},3402)); assert(H.apply())
 local prior=selections
 click(tile("F",1),false)
@@ -466,7 +501,22 @@ wipe(edges); verify(key,false); assert(#edges==0)
 env.stanceSlot=0; env.event("UPDATE_SHAPESHIFT_FORM"); clickSlot(1)
 env.combat=false
 assert(H.put("1",1,nil,3401) and H.put("1",1,nil,3402) and H.apply())
-print("Verified form-specific spells and empty keys over inherited action slots.")
+-- Shift+1 has its own native slot. A form can replace that slot or link
+-- to a different one without stealing the unmodified key.
+assert(H.put("1",2,{kind="spell",id=7011},3402))
+assert(H.assignNative("1",2,"ACTIONBUTTON1",3401))
+key=H.hudAnchor("1",2)
+key.GetID=function() return 0 end; key.CalculateAction=SecureActionButtonMixin.CalculateAction
+env.combat=true; env.mods=1; env.stanceSlot=1; env.event("UPDATE_SHAPESHIFT_FORM")
+wipe(edges); verify(key,false,"spell",7011); assert(#edges==0)
+verify(env.overrides["SHIFT-1"].target,true,"spell",7011)
+env.stanceSlot=2; env.event("UPDATE_SHAPESHIFT_FORM")
+clickSlot(1)
+env.combat=false; env.stanceSlot=0; env.mods=0
+assert(H.put("1",2,nil,3401) and H.put("1",2,nil,3402) and H.apply())
+assert(not env.overrides["SHIFT-1"])
+key=H.hudAnchor("1",1)
+print("Verified form-specific spells, shortcuts and empty keys over inherited action slots.")
 -- The same physical button can change pages while a player is holding it.
 main:SetAttribute("pressAndHoldAction",true)
 env.combat=true; wipe(edges)

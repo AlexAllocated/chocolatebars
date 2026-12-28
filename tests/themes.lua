@@ -120,8 +120,8 @@ for i,palette in ipairs(ui.themeOrder) do
             sameColor(view.settingsButton.icon.tint,wrapped and palette.wrapperInk or palette.hudInk)
             assert(view.rail:IsShown()~=wrapped and view.arrange.rail:IsShown()~=wrapped)
             local expected=wrapped and not useGameFace and ui.media.."Fonts\\"..fonts[palette.lettering] or STANDARD_TEXT_FONT
-            assert(view.title.fontFile==expected and view.title.fontSize==(wrapped and 15 or 12))
-            assert(E.previewCaption.fontFile==expected)
+            assert(view.title.fontFile==expected and view.title.fontSize==(wrapped and 13 or 12))
+            assert(E.previewCaption.fontFile==expected and E.previewCaption.fontSize==view.title.fontSize)
             if wrapped then
                 sameColor(view.title.textColor,palette.wrapperInk)
                 for channel=1,3 do

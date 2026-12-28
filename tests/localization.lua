@@ -58,6 +58,12 @@ local function exercise(locale)
         end
         error("Missing menu choice "..label.." for "..locale)
     end
+    H.openEditor("Y",2)
+    choose(E.stanceChoice,H.stanceNames[stance])
+    assert(E.selectedAction.id==812 and E.dropHint:GetText()==H.F("Uses default {1}",H.layers[2].name))
+    choose(E.stanceChoice,H.F("Default {1}",H.layers[2].name))
+    assert(H.editorStance()==0)
+    click(E.globalTab)
     assert(E.keyboardLayout:IsShown() and E.keyboardLayoutTitle:GetText()==H.L("Keyboard layout"))
     assert(E.controlTab.caption:GetText()==H.L("Key mappings"))
     assert(H.L("a player macro named X")=="a player macro named X")

@@ -159,7 +159,7 @@ assert(H.record("F")[2].id==812)
 assert(not H.transfer("G",1,"W",1,"move",bear,cat))
 assert(not H.put("W",1,{kind="spell",id=820},cat))
 H.setArranging(false)
-E.layer=2; H.refreshEditor(); assert(not E.stanceChoice:IsShown())
+E.layer=2; H.refreshEditor(); assert(E.stanceChoice:IsShown() and E.selectedAction.id==812)
 E.layer=1
 H.openEditor("G",1); menu(E.stanceChoice,"Bear Form")
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")

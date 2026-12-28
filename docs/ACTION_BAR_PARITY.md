@@ -26,7 +26,7 @@ A player should be able to take anything they can place on a normal Blizzard act
 | Action | Current behavior | What still needs attention |
 | --- | --- | --- |
 | Learned spells and ranks | Direct drops, key and mouse activation, rank text, upgrades, overrides and a searchable picker. | Compare rank selection and temporary overrides during talent swaps on both clients. |
-| Forms and stances | Uses native stance buttons when accessible. Base mappings inherit or override by form. Explicit empty overrides are supported. | Exercise learned and removed forms during a session, including forms with temporary pages. |
+| Forms and stances | Uses native stance buttons when accessible. Each of the eight layers has its own defaults and per-form overrides. Explicit empty overrides are supported. | Exercise learned and removed forms during a session, including forms with temporary pages. |
 | Held, empowered and assisted spells | Reuses a matching fixed slot or prepares a free, unbound secondary slot for actions requiring native execution. Cleanup tracks ownership. | A full set of secondary bars can prevent native hold behavior. Test down, release and interruption with and without space. Never evict a player action. |
 | Items, toys and equipment | Item use, count, cooldown, equip action, learned toy detection, equipped check and profession quality. | Compare item-specific use restrictions and items with distinct bonuses sharing a base ID. A saved item ID cannot identify an individual copy. |
 | Equipment sets | Saves the set ID, resolves its current name for the secure action and displays equipped state. | Check a partially equipped set, missing items, rename and deletion. Keep gear swaps distinct from wardrobe changes. |

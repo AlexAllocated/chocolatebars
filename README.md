@@ -1,6 +1,6 @@
 # ChocolateBars
 
-ChocolateBars replaces WoW’s action bars with on-screen layouts for your keyboard, Tartarus keypad and mouse. Drag abilities onto keys, hold modifiers to switch layers, and customize your base keys for each stance.
+ChocolateBars replaces WoW’s action bars with on-screen layouts for your keyboard, Tartarus keypad and mouse. Drag abilities onto keys, hold modifiers to switch layers, and customize any layer for each stance.
 
 By default, the full keyboard has four rows of ten keys, exactly the two [half keyboards](docs/gallery/keyboard-layouts.jpg) side by side. Each hand shows four rows of five. On QWERTY the right hand includes semicolon, comma, period and slash. All three views share assignments for the keys they display.
 
@@ -62,13 +62,13 @@ The mouse’s **Wheel and extras** option adds three wheel controls and two extr
 
 In **Key mappings**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for companion pets, transmog outfits, mounts, toys, equipment sets and spell flyouts. The toy list follows your Toy Box filters. A command such as Autorun follows the same device and character mapping settings as a spell. WoW keeps both of its saved shortcuts.
 
-You can also drop a spell, bag item, uniquely named macro, flyout, equipment set, toy, mount, Pet Journal companion, or saved transmog outfit onto the HUD or the Settings diagram. A companion stays on its key when you rename it. You can also map **Show Equipped Gear** to take off your transmog outfit. Dropping or choosing a different ability over a mapped ability puts the previous ability on your cursor. Click another key to place the carried ability. Replacing an inherited stance spell puts it on your cursor and leaves Default Base intact. Press Escape to discard what you’re carrying. If the key showed a shortcut, you can place that shortcut on a different key too.
+You can also drop a spell, bag item, uniquely named macro, flyout, equipment set, toy, mount, Pet Journal companion, or saved transmog outfit onto the HUD or the Settings diagram. A companion stays on its key when you rename it. You can also map **Show Equipped Gear** to take off your transmog outfit. Dropping or choosing a different ability over a mapped ability puts the previous ability on your cursor. Click another key to place the carried ability. Replacing an inherited stance spell puts it on your cursor and leaves that layer’s default intact. Press Escape to discard what you’re carrying. If the key showed a shortcut, you can place that shortcut on a different key too.
 
 ## Move and click WoW shortcuts
 
 Unlock **Arrange** or open **Key mappings**. Drag a shortcut such as **Backpack** to another key. The icon replaces your pointer while you drag. Center it over the destination and release. Hold Shift as you drop on a bar that switches layers to bind the Shift version. The move applies to this device. For a permanent change to your WoW shortcuts, open **WoW → Options → Keybindings**.
 
-To turn with **A** and **D**, select **Base** on the keyboard. If WoW has Turn Left and Turn Right on **Q** and **E**, drag **Q → A** and press Escape to dismiss Strafe Left. Drag **E → D** and press Escape again. You can put spells on Q and E now. Your Tartarus mappings and WoW’s saved bindings stay intact. To undo the moves, choose **Options → Restore inherited binding** on all four keys.
+To turn with **A** and **D**, select **Base** on the keyboard. If you have a stance menu, choose **Default Base**. If WoW has Turn Left and Turn Right on **Q** and **E**, drag **Q → A** and press Escape to dismiss Strafe Left. Drag **E → D** and press Escape again. You can put spells on Q and E now. Your Tartarus mappings and WoW’s saved bindings stay intact. To undo the moves, choose **Options → Restore inherited binding** on all four keys.
 
 On the V2 Pro, try dropping a spell onto **08**. If **W** normally moves you forward, **Move Forward** goes onto your cursor. Click **11** to move it there. Removing the spell now leaves **08** empty on the pad. If you press Escape instead of placing **Move Forward**, removing the spell brings movement back.
 
@@ -117,15 +117,23 @@ Under **Key mappings → Mapping scope**, choose **Shared**, **Per specializatio
 
 Combat indicators take their colors from the flavor currently displayed. Corners and a star mark a proc. Side lights pulse while an attack repeats. A check marks an active toggle. A queued action such as Maul has an outline around the whole key. A drop signals a resource shortage, an exclamation mark signals an out-of-range target, and a slash marks an unusable action. Lockouts show a padlock and a tinted cooldown swipe and follow Blizzard's cooldown-number setting. Casts, channels, empowered spells, interruptions and pending ground-target placement have distinct key feedback. On clients with Assisted Combat, the recommendation follows Blizzard’s Assisted Highlight setting and the single-button assistant displays the recommended spell.
 
+**MaxDps.** Enable [MaxDps Rotation Helper](https://www.curseforge.com/wow/addons/maxdps-rotation-helper) and the module for your class. When MaxDps recommends a spell, its glow appears on every ChocolateBars key currently showing that spell. A separate Shift bar can show the recommendation while you’re on Base. If one bar switches layers, hold Shift to reveal its Shift keys. Choose the glow style and colors in MaxDps.
+
 Held casting uses Blizzard’s key-down and key-up handling. For an empowered spell, a supported single-button assistant, or spells with **Press and Hold Casting** enabled, ChocolateBars reuses a matching fixed secondary-bar slot or fills an empty one. An occupied slot stays intact. If every secondary slot is occupied, the key keeps its direct cast and its tooltip explains the held-casting limit. ChocolateBars releases its own matching slots when the active configuration stops using them.
 
 During a vehicle, possession or override page, assigned keys that replaced main-bar shortcuts dispatch their temporary slots. The unmodified number row has the usual slot order. For a custom or older mapping, select the key and choose **Options → Vehicle / possession slot**. A flight path with only an exit button keeps your normal mappings.
 
-## Assign a stance-specific Base key
+## Customize a layer for a stance or form
 
-Enter a learned stance or form, release your modifiers, and drop an ability onto a Base key outside combat. For example, put an ability on **F** in Bear Form. Leaving Bear Form restores the default **F** assignment. Shift+F and the other modifier layers are shared across stances.
+Every form starts with the same eight layers. For example, you can give **Shift+F** a different spell in Cat Form while leaving **F**, **Ctrl+F** and **Shift+F** in Bear Form alone.
 
-In **Key mappings**, select **Base** and open the stance dropdown beside it. Choose a learned form to edit it directly, **Default Base** to edit what forms inherit, or **Follow current stance** to edit the form you enter. **Options → Remove stance override** restores the current Default Base ability for that key, as does dragging the override away in Arrange. **Leave empty in this stance** hides the Base ability for that form. Stance changes take effect on HUD clicks and keyboard presses during combat.
+1. Open **Key mappings**, choose **Shift**, then choose **Default Shift** in the stance menu. Assign a spell to **F**. Every form that inherits Shift+F now uses it.
+2. Keep **Shift** selected and choose **Cat Form**. The key says **Uses default Shift**. Assign a different spell or WoW shortcut. **Key mappings** shows **Shift (Cat Form)** while you edit this combination.
+3. To undo it, choose **Options → Remove stance override**. The key follows the current Shift default and any later changes. **Leave empty in this stance** keeps Shift+F blank in Cat Form even if the default changes.
+
+On the HUD, snapped bars show the form icon and name once on Base. The other titles stay **Shift**, **Ctrl** and **Alt**. A standalone modifier or a group without Base shows the icon beside the first modifier. If a form name is too long, the icon appears beside **Base**. Hover a title to see its full name.
+
+**Follow current stance** switches the editor as you change form. You can also drop an ability onto the layer shown on the HUD while in that form outside combat. The same rules apply to Base and combined modifiers such as Ctrl+Shift. **Reset stance on Shift** restores just that form’s Shift layer for the device family. Mouse and thumb controls set to **All layers** keep one shared mapping. Enable modifier following on those devices to edit their layers by form.
 
 ## Configure the HUD
 
@@ -241,6 +249,8 @@ lua5.1 tests/queued_spells.lua
 lua5.1 tests/arrange.lua
 lua5.1 tests/spellbook.lua
 lua5.1 tests/stances.lua
+lua5.1 tests/stance_layers.lua
+lua5.1 tests/maxdps.lua
 lua5.1 tests/edit_profiles.lua
 lua5.1 tests/cooldown_numbers.lua
 python3 scripts/package.py

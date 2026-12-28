@@ -156,14 +156,15 @@ end
 local castHeader
 -- Native action buttons use their explicit actionpage or the current main page.
 -- Read that same secure attribute at click time, including combat transitions.
-function H.prepareSlotClick(tile,prefix,index,command)
+function H.prepareSlotClick(tile,prefix,index,command,suffix)
+    suffix=suffix or "1"
     local route,button,slot=H.slotRoute(command)
     local ref=route and (route.main and "main" or route.name)
     if button and ref~="main" then castHeader:SetFrameRef(ref,button) end
-    tile:SetAttribute(prefix.."hc-linked1",ref)
-    tile:SetAttribute(prefix.."hc-index1",route and route.paged and route.index or nil)
-    tile:SetAttribute(prefix.."hc-slot1",route and not route.paged and slot or nil)
-    tile:SetAttribute(prefix.."hc-temp1",index)
+    tile:SetAttribute(prefix.."hc-linked"..suffix,ref)
+    tile:SetAttribute(prefix.."hc-index"..suffix,route and route.paged and route.index or nil)
+    tile:SetAttribute(prefix.."hc-slot"..suffix,route and not route.paged and slot or nil)
+    tile:SetAttribute(prefix.."hc-temp"..suffix,index)
     if index or route then
         tile:SetAttribute("hc-has-slot",true)
         tile:SetAttribute("hc-native-casts",true)
@@ -182,9 +183,16 @@ end
 -- cast a spell or item directly. Resolve that payload after selecting its
 -- form and let the secure click handler use the hovered unit for this click.
 local selectCast=[[
+    -- A HUD tile may show its home layer while another bar owns the
+    -- physical modifier. Use the same prefix routing as the default cast.
+    local rule
+    if self:GetAttribute("hc-widget") then
+        rule=self:GetEffectiveAttribute("hc-stance","LeftButton")
+    else
+        rule=self:GetAttribute("*hc-stance1")
+    end
     if button=="MiddleButton" then
-        local rule=self:GetAttribute("hc-stance-rule")
-        if rule and self:GetEffectiveAttribute("hc-base","LeftButton") then
+        if rule then
             local name=SecureCmdOptionParse(rule)
             if name and name~="" then return name.."Auto" end
         end
@@ -203,21 +211,17 @@ local selectCast=[[
         end
     end
     local form
-    local rule=self:GetAttribute("hc-stance-rule")
-    if rule and (not self:GetAttribute("hc-widget") or self:GetEffectiveAttribute("hc-base",button)) then
+    if rule then
         local name=SecureCmdOptionParse(rule)
         if name and name~="" then form=name end
     end
     if self:GetAttribute("hc-has-slot") then
-        local ref=self:GetEffectiveAttribute("hc-linked",button)
-        local index=self:GetEffectiveAttribute("hc-index",button)
-        local slot=self:GetEffectiveAttribute("hc-slot",button)
+        local ref=self:GetEffectiveAttribute("hc-linked",form or button)
+        local index=self:GetEffectiveAttribute("hc-index",form or button)
+        local slot=self:GetEffectiveAttribute("hc-slot",form or button)
         local temporary=self:GetEffectiveAttribute("hc-temp",button)
         if temporary and SecureCmdOptionParse("[vehicleui][overridebar][possessbar][shapeshift][bonusbar:5] yes")=="yes" then
             ref,index,slot="main",temporary,nil
-        elseif form then
-            -- An inherited slot only applies outside explicit form overrides.
-            ref=nil
         end
         if ref then
             if ref=="main" then
@@ -267,24 +271,36 @@ local selectCast=[[
     return button
 ]]
 local clearMouseover=[[self:SetAttribute("unit",nil)]]
-function H.setStanceActions(button,stances)
-    local prior=button.hcStances
+function H.setStanceActions(button,stances,prefix)
+    prefix=prefix or "*"
+    local prior=button.hcStances and button.hcStances[prefix]
     if not stances and not prior then return end
-    for id in pairs(prior or {}) do
-        if not stances or stances[id]==nil then H.setAction(button,"*",nil,"-HCForm"..id) end
+    for id,old in pairs(prior or {}) do
+        local suffix="-HCForm"..id
+        if not stances or stances[id]==nil then H.setAction(button,prefix,nil,suffix) end
+        if old and old.kind=="binding" and H.isNativeSlotBinding(old.id) then
+            H.prepareSlotClick(button,prefix,nil,nil,suffix)
+        end
     end
     local conditions={}
     if stances then
         for slot,id in pairs(H.stanceBySlot) do
-            if stances[id]~=nil then
+            local action=stances[id]
+            if action~=nil then
                 local name="HCForm"..id
-                H.setAction(button,"*",stances[id] or nil,"-"..name)
+                local command
+                if action and action.kind=="binding" then
+                    command,action=action.id,nil
+                    if H.isNativeSlotBinding(command) then H.prepareSlotClick(button,prefix,nil,command,"-"..name) end
+                end
+                H.setAction(button,prefix,action or nil,"-"..name,command)
                 conditions[#conditions+1]="[form:"..slot.."] "..name
             end
         end
     end
-    button:SetAttribute("hc-stance-rule",#conditions>0 and table.concat(conditions,"; ") or nil)
-    button.hcStances=stances
+    button:SetAttribute(prefix.."hc-stance1",#conditions>0 and table.concat(conditions,"; ") or nil)
+    button.hcStances=button.hcStances or {}
+    button.hcStances[prefix]=stances
 end
 function H.initSecureButton(b)
     if not castHeader then

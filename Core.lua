@@ -138,6 +138,7 @@ local function onEvent(_,event,name,...)
         H.setPeelLoadingScreen(event=="LOADING_SCREEN_ENABLED")
         H.setNotesLoadingScreen(event=="LOADING_SCREEN_ENABLED")
     elseif event=="ADDON_LOADED" then
+        if name=="MaxDps" and H.started then H.refreshHUD() end
         if name=="Blizzard_PlayerSpells" and H.started then H.attachSpellBook() end
         if name=="Blizzard_EditMode" and H.started then H.attachEditManager() end
         if name=="Blizzard_ActionBar" and H.started then H.refreshForms(); H.apply() end

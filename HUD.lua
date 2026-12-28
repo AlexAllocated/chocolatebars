@@ -582,7 +582,7 @@ local function tooltip(b,owner)
     local a=b.displayAction
     local dropping=owner and (H.isDraggingAbility() or GetCursorInfo()~=nil)
     local protected=b.displayModifier or b.key.pair
-        or (b.displayMove and not b.canReplaceMove and not H.keyboardMovement(b.key.id,H.draggedCommand()))
+        or (b.displayMove and not b.canReplaceMove and (b.displayStance~=0 or not H.keyboardMovement(b.key.id,H.draggedCommand())))
     if dropping then b.rim:SetShown(not protected)
     elseif owner and not b.displayModifier then b.rim:Hide() end
     local subtext=H.keySpellSubtext(b)
@@ -626,7 +626,7 @@ local function tooltip(b,owner)
         if not protected and b.widget.routes[1]==1 and layer~=1 then ui.tooltipLine(L("Release modifiers to drop on Base."),"hudMuted") end
     else
         local hint=b.displayModifier and H.F("Hold to select the {1} layer.",b.legend:GetText())
-            or b.displayMove and not b.canReplaceMove and H.keyboardKeyIDs[b.key.id] and L("Drag to remap movement")
+            or b.displayMove and not b.canReplaceMove and b.displayStance==0 and H.keyboardKeyIDs[b.key.id] and L("Drag to remap movement")
             or b.displayMove and not b.canReplaceMove and L("Movement protected. Right-click to edit.")
             or (b.displayMove or b.displayBinding) and L("An ability temporarily overrides this shortcut. WoW keeps your binding.")
             or L("Drop an action here. Right-click to edit.")
@@ -726,11 +726,11 @@ local titleFaces={
 local locale=GetLocale and GetLocale()
 local useGameFace=locale=="ruRU" or locale=="koKR" or locale=="zhCN" or locale=="zhTW"
 
-function H.fitWrapperTitle(title,name,room,wrapped)
+function H.fitWrapperTitle(title,name,room,wrapped,shortName)
     local palette=ui.paletteFor(title)
     local face=wrapped and not useGameFace and titleFaces[palette.lettering] or STANDARD_TEXT_FONT
     if title.wrapperFace~=face or title.onPaper~=wrapped then
-        title:SetFont(face,wrapped and 15 or 12,wrapped and "" or "OUTLINE")
+        title:SetFont(face,wrapped and 13 or 12,wrapped and "" or "OUTLINE")
         title:SetShadowOffset(1,-1)
         title.wrapperFace,title.onPaper=face,wrapped
     end
@@ -742,6 +742,7 @@ function H.fitWrapperTitle(title,name,room,wrapped)
     end
     title:SetWidth(0); title:SetText(name)
     local available=math.max(1,room)
+    if shortName and title:GetStringWidth()>available then title:SetText(shortName) end
     if wrapped or title:GetStringWidth()>available then
         title:SetWidth(math.min(math.ceil(title:GetStringWidth()),available))
     end
@@ -813,6 +814,24 @@ titleWatcher:Hide()
 function H.refreshTitleBars()
     titleWatcher:SetShown(not H.arranging and H.live and H.live.enabled and H.live.titleBars=="hover")
     refreshTitleVisibility()
+end
+
+-- Use the same foil and stamped rim as the title controls. The portrait
+-- stays on the cosmetic header so it follows title visibility and peels.
+local function makeStanceBadge(v,header)
+    local icon=header:CreateTexture(nil,"ARTWORK")
+    local mask=header:CreateMaskTexture()
+    mask:SetTexture("Interface\\CharacterFrame\\TempPortraitAlphaMask","CLAMPTOBLACKADDITIVE","CLAMPTOBLACKADDITIVE")
+    mask:SetAllPoints(icon)
+    icon:AddMaskTexture(mask)
+    icon:SetTexCoord(.07,.93,.07,.93)
+    icon:SetPoint("RIGHT",v.title,"LEFT",-4,0)
+    local rim=header:CreateTexture(nil,"OVERLAY")
+    rim:SetPoint("CENTER",icon,"CENTER")
+    rim:SetTexture(media.."WrapperSeal")
+    ui.paint(rim,"SetVertexColor","foilColor")
+    icon:Hide(); rim:Hide()
+    v.stanceIcon,v.stanceRim=icon,rim
 end
 
 local function styleCaption(v)
@@ -891,6 +910,24 @@ local function styleCaption(v)
     local toolsLeft=lockX*u-2.5*buttonWidth-2*gap
     local room=(hideTools and right*u-5 or toolsLeft-2)-textX-inset
     local label=v.isThumb and room<84 and L("Thumb") or v.layerLabel or L("Base")
+    -- Keep the full form and modifier together in the tooltip and editor.
+    -- The HUD identifies the form once per connected group.
+    if not v.isThumb and v.displayLayer and v.displayLayer>1 then label=H.layers[v.displayLayer].name end
+    local diameter=on and 18 or 16
+    local badge=v.stanceLead==true and v.stanceTexture~=nil
+    if badge and v.isThumb then
+        -- A detached thumb can have less than a full key of title space.
+        H.fitWrapperTitle(title,label,math.huge,on)
+        badge=room>=diameter+4+title:GetStringWidth()
+    end
+    local badgeWidth=badge and diameter+4 or 0
+    v.stanceIcon:SetShown(badge); v.stanceRim:SetShown(badge)
+    if badge then
+        v.stanceIcon:SetTexture(v.stanceTexture)
+        v.stanceIcon:SetSize(diameter,diameter)
+        v.stanceRim:SetSize(diameter+4,diameter+4)
+        room=room-badgeWidth
+    end
     if v.thumbAttached then
         -- Borrow a little of the connected bar's unused title band on
         -- compact keypads. Avoid truncating the thumb title to an ellipsis.
@@ -925,10 +962,12 @@ local function styleCaption(v)
     v.hoverArea:SetPoint("TOPLEFT",v.root,"TOPLEFT",math.min(0,left*u),0)
     v.hoverArea:SetPoint("BOTTOMRIGHT",v.root,"BOTTOMRIGHT",math.max(0,(right-l.width)*u),0)
     local inkY=on and (H.wrapperHeaderHeight-.36)*u-center or 0
-    title:SetPoint("LEFT",header,"LEFT",textX-left*u+inset,inkY)
-    H.fitWrapperTitle(title,label,room,on)
+    title:SetPoint("LEFT",header,"LEFT",textX-left*u+inset+badgeWidth,inkY)
+    local shortName=badge and not v.isThumb and v.displayLayer==1 and H.layers[1].name
+    H.fitWrapperTitle(title,label,room,on,shortName)
     local active=v.activeCaption==true
     v.foilTab:SetShown(foil and active)
+    v.printMark:SetPoint("RIGHT",title,"LEFT",-2-badgeWidth,0)
     v.printMark:SetShown(mark)
     v.underline:SetShown(mark and active)
     if foil then
@@ -951,7 +990,14 @@ local function styleCaption(v)
     ui.paint(title,"SetTextColor",titleInk)
 end
 
-H.refreshThumbCaption=styleCaption
+-- Snap previews can move Base or split off a whole set of modifiers
+-- without changing any of the displayed layers.
+function H.refreshGroupCaption(v,base)
+    local lead=v==base or (not v.leftBar and not v.refillNeighbor and (not base or base.dockRoot~=v.dockRoot))
+    local changed=v.stanceLead~=lead
+    v.stanceLead=lead
+    if v.displayLayer and (changed or v.layout.family=="tartarus") then styleCaption(v) end
+end
 
 local function headerTears(art)
     local left,right=art.leftBar or art.refillNeighbor,art.rightBar or art.thumbNeighbor
@@ -2104,7 +2150,7 @@ function H.prepareUnwrapStock(v,peel)
         end
         stock.caption:SetPoint("LEFT",stock.deck,"TOPLEFT",((l.seam or 0)+.14)*u,.54*u)
         local layer=v.previewLayer or (v.settings and H.widgetHome(H.viewSettings(v.layoutID),v.settings)) or 1
-        local name=l.isThumb and L("Thumb bar") or H.layerName(layer,layer==1 and H.currentStance() or 0)
+        local name=l.isThumb and L("Thumb bar") or H.layerName(layer,H.currentStance())
         H.fitWrapperTitle(stock.caption,name,l.dockPitch*u,true)
         ui.paint(stock.caption,"SetTextColor","wrapperInk")
         stock.caption:Show()
@@ -2347,6 +2393,7 @@ local function makeView()
     v.rail = texture(header,"BACKGROUND","rail")
     v.title = font(header,12,"LEFT",8,0)
     v.title:SetJustifyH("LEFT"); v.title:SetWordWrap(false)
+    makeStanceBadge(v,header)
     v.barOutline=CreateFrame("Frame",nil,deck)
     v.barOutline:SetAllPoints(deck); v.barOutline:EnableMouse(false)
     v.barOutline:SetFrameLevel(deck:GetFrameLevel()+8)
@@ -2360,7 +2407,6 @@ local function makeView()
     v.foilTab:SetTexture(media.."LayerCues"); v.foilTab:SetTexCoord(0,.5,0,1); v.foilTab:SetSize(17,22)
     v.printMark=header:CreateTexture(nil,"OVERLAY")
     v.printMark:SetTexture(media.."LayerCues"); v.printMark:SetSize(9,9)
-    v.printMark:SetPoint("RIGHT",v.title,"LEFT",-2,0)
     v.underline=header:CreateTexture(nil,"ARTWORK")
     v.underline:SetHeight(1.5); v.underline:SetPoint("TOPLEFT",v.title,"BOTTOMLEFT",0,-1)
     -- Keep glyphs legible if a sliding contour passes beneath the controls.
@@ -2478,6 +2524,7 @@ function H.setCarriedCell(cell)
     for _,b in ipairs(allTiles) do
         if matchesCell(b,changed) then drawCell(b,true) end
     end
+    H.syncMaxDps(views)
 end
 
 function H.paintCell(b,record,action,selected,lit,force)
@@ -2678,14 +2725,15 @@ function H.refreshHUD(force)
             ui.showDeviceLayer(v.root,v.isThumb and not v.deviceLive.thumbFollow and 0 or layer)
             local restyle=previous~=v.artworkMode
             if restyle then placeHems(v) end
-            local stance=not v.isThumb and not v.deviceLive.fixed and layer==1 and currentStance or 0
+            local stance=not v.deviceLive.fixed and (not v.isThumb or v.deviceLive.thumbFollow) and currentStance or 0
             if v.isThumb or layer==active or v.deviceLive.fixed then
                 pressed[v]=layer
             end
             local label=v.isThumb and L("Thumb bar") or v.deviceLive.fixed and L("All layers") or H.layerName(layer,stance)
             local multiple=not v.isThumb and v.deviceLive.multipleBars
-            local captionChanged=restyle or v.layerLabel~=label or v.multipleBars~=multiple
-            v.layerLabel,v.multipleBars=label,multiple
+            local icon=H.stanceIcons[stance]
+            local captionChanged=restyle or v.layerLabel~=label or v.multipleBars~=multiple or v.stanceTexture~=icon
+            v.layerLabel,v.multipleBars,v.stanceTexture=label,multiple,icon
             paintBarFocus(v,active,captionChanged)
             for i=1,#v.layout.keys do
                 local b=v.tiles[i]
@@ -2706,6 +2754,7 @@ function H.refreshHUD(force)
     H.refreshHUDPeels()
     syncFocusIndicators()
     H.trackPressedViews(pressed,active)
+    H.syncMaxDps(views)
     if force then H.refreshKeyTooltip() end
 end
 function H.hudAnchor(id,layer,deviceID)
@@ -2788,9 +2837,10 @@ local function setupView(v,layout,group,s,index,home,pressInputs,device)
         b:SetAttribute("hc-has-slot",nil)
         for n,layer in ipairs(H.layers) do
             local shown=k.pair and 1 or v.routes[n]
-            b:SetAttribute(layer.prefix.."hc-base1",shown==1)
+            local stances=H.stanceActions(r,shown)
+            H.setStanceActions(b,stances,layer.prefix)
             local token=device.inputs[k.id]
-            local owned=r[shown] or (shown==1 and r.hasStanceAction)
+            local owned=r[shown] or stances
             local index=owned and H.specialIndex(token and H.layers[shown].prefix:upper()..token,r.temporarySlots and r.temporarySlots[shown])
             b.temporaryIndices[shown]=index
             local command=H.cellBinding(r,shown)
@@ -2798,7 +2848,6 @@ local function setupView(v,layout,group,s,index,home,pressInputs,device)
             H.setAction(b,layer.prefix,r[shown],nil,command)
         end
         b:SetAttribute("hc-widget",true)
-        H.setStanceActions(b,home==1 and r.stances or nil)
         H.placeTile(b,deck,k,unit)
     end
     for i=#layout.keys+1,#v.tiles do v.tiles[i]:Hide() end
@@ -2816,10 +2865,11 @@ function H.forEachMappedHUDAction(visit)
                 action=H.displayCellAction(record,layer,0)
             end
             if action then visit(action) end
-        end
-        if record.stances then
-            for _,action in pairs(record.stances) do
-                if action then visit(action) end -- false explicitly clears this stance.
+            for stance,variant in pairs(H.stanceActions(record,layer) or {}) do
+                if variant then
+                    local mapped=H.displayCellAction(record,layer,stance)
+                    if mapped then visit(mapped) end
+                end
             end
         end
     end
@@ -2851,6 +2901,7 @@ function H.hideHUD()
     H.trackPressedViews({})
     wipe(rangeTiles)
     for _,v in ipairs(views) do v.root:Hide() end
+    H.syncMaxDps(views)
     syncHUDOpacity()
 end
 -- Snapped decks share a baseline for the chosen artwork and title style.

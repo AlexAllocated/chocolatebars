@@ -25,8 +25,8 @@ local scopeHelp={
     blizzard=L("Follow the talent loadout's Use Shared Action Bars choice. Shared loadouts use the specialization's mappings. A loadout with its own action bars gets its own ChocolateBars assignments."),
 }
 local transferHelp={
-    copy=L("Pick an empty key or a stance key that inherits Default Base, then choose Apply copy. Both keys will have the source ability."),
-    move=L("Pick an empty key or a stance key that inherits Default Base, then choose Apply move. Moving a stance override away restores Default Base on its source key."),
+    copy=L("Pick an empty key or one that inherits its layer default, then choose Apply copy."),
+    move=L("Pick an empty key or one that inherits its layer default, then choose Apply move. Moving an override restores the default."),
     swap=L("Pick a destination key and layer, then choose Apply swap. The source ability moves there. If you replace a mapped ability, its ability goes on your cursor. Click another key to place it or press Escape to discard it."),
 }
 local inputHelp=L("Capture the physical key, wheel direction or extra mouse button that WoW receives for this control. The captured input applies across its modifier layers and is shared across characters for this device family.")
@@ -83,12 +83,13 @@ local function saved(ok,why)
     say(ok and H.changed() or why); refresh()
 end
 function H.editorStance()
-    if E.layer~=1 or E.fingerLayer or H.fixedInput(H.layouts[H.db.layout].byID[E.id]) then return 0 end
+    if E.fingerLayer or H.fixedInput(H.layouts[H.db.layout].byID[E.id]) then return 0 end
     if E.stance and E.stance~=0 and not H.stanceNames[E.stance] then E.stance=nil end
     return E.stance or H.currentStance()
 end
-local function drop(id)
-    local ok,msg=H.receiveCursor(id,E.layer,H.editorStance())
+local function drop(tile)
+    local id=tile.key.id
+    local ok,msg=H.receiveCursor(id,tile.fixedLayer,tile.displayStance)
     if ok then selected(id) end
     say(msg); refresh()
 end
@@ -339,12 +340,12 @@ local function stanceMenu(b)
         E.stance=id; E.confirm=nil; say(""); refresh()
     end
     local items={{L("Follow current stance"),function() selectStance(nil) end,E.stance==nil,
-        help=L("Edit the Base mappings for the stance or form you are currently in. The editor follows you when you change form.")},
-        {L("Default Base"),function() selectStance(0) end,E.stance==0,
-        help=L("Edit the Base abilities used outside a stance and inherited by any stance without its own assignment for that key.")}}
+        help=L("Switch the editor to your current stance whenever you change form.")},
+        {H.F("Default {1}",H.layers[E.layer].name),function() selectStance(0) end,E.stance==0,
+        help=L("Edit the defaults for this layer. Each stance inherits them until you override a key.")}}
     for _,form in ipairs(H.stances) do
         items[#items+1]={form.name,function() selectStance(form.id) end,E.stance==form.id,
-            help=H.F("Edit Base overrides for {1} without entering that stance. Unedited keys inherit Default Base. Modifier layers are shared across stances.",form.name)}
+            help=H.F("Edit this layer for {1} without changing form.",form.name)}
     end
     menu(b,items)
 end
@@ -375,7 +376,7 @@ local function clearGroup(kind,stance)
             for _,key in ipairs(device.keys) do
                 local r=key.fixedThumb==H.layouts[H.db.layout].byID[E.id].fixedThumb and records[key.id]
                 if r and stance~=0 then
-                    if r.stances then r.stances[stance]=nil end
+                    H.writeStance(r,E.layer,stance,nil)
                 elseif r then H.resetLayer(r,E.layer) end
             end
         else inputs[E.id]=nil; records[E.id]=nil end
@@ -446,16 +447,18 @@ local function more(b)
         end
     end
     if stance~=0 then
-        local override=record.stances and record.stances[stance]
+        local override=H.savedCellValue(record,E.layer,stance)
         if override~=nil then
             items[#items+1]={L("Remove stance override"),function()
-                local _,msg=H.assignAbility(E.id,1,nil,stance); say(msg); refresh()
-            end,help=L("Restore the ability on Default Base for this key. The stance follows future changes to Default Base. If Base is empty, the key becomes empty.")}
+                local _,msg=H.assignAbility(E.id,E.layer,nil,stance); say(msg); refresh()
+            end,help=L("Use this layer’s default for the key again, including future changes.")}
         end
-        if record[1] and override~=false then
+        local resolved=E.drop.cellRecord
+        if override~=false and (override or record[E.layer] or H.cellBinding(resolved,E.layer,0)
+            or (resolved and resolved.canReplaceMove and H.cellMovement(resolved,E.layer,0))) then
             items[#items+1]={L("Leave empty in this stance"),function()
-                local _,msg=H.assignAbility(E.id,1,false,stance); say(msg); refresh()
-            end,help=L("Hide the Default Base ability on this key in the selected stance. Remove the stance override to use Default Base again.")}
+                local _,msg=H.assignAbility(E.id,E.layer,false,stance); say(msg); refresh()
+            end,help=L("Keep this key empty only on the selected layer and stance.")}
         end
     end
     local layout=H.current()
@@ -467,8 +470,8 @@ local function more(b)
     end
     items[#items+1]={L("Reset this control"),function() clearGroup("control",stance) end,
         help=L("Choose twice to clear this control's assignments on every layer and stance in the current mapping scope, and remove any custom keyboard input. Other controls keep their assignments.")}
-    items[#items+1]={E.fingerLayer and L("Clear thumb mappings") or stance~=0 and L("Reset this stance to Base") or L("Clear this layer"),function() clearGroup("layer",stance) end,
-        help=E.fingerLayer and L("Choose twice to clear the thumb buttons and joystick assignments. Finger keys keep their mappings.") or stance~=0 and L("Choose twice to remove all overrides for this stance in the current device family and mapping scope. Its keys will inherit Default Base again.")
+    items[#items+1]={E.fingerLayer and L("Clear thumb mappings") or stance~=0 and H.F("Reset stance on {1}",H.layers[E.layer].name) or L("Clear this layer"),function() clearGroup("layer",stance) end,
+        help=E.fingerLayer and L("Choose twice to clear the thumb buttons and joystick assignments. Finger keys keep their mappings.") or stance~=0 and L("Choose twice to restore this layer’s defaults for this stance across the device family. Other layers keep their overrides.")
             or L("Choose twice to clear this layer's assignments across the current device family and mapping scope. For a keyboard, this includes both halves. Separate stance overrides are kept.")}
     menu(b,items)
 end
@@ -526,9 +529,12 @@ local function makeCapture()
     c:Hide()
 end
 
-local function reservedHelp(modifier,move,fixed,replaceMove,id)
+local function reservedHelp(modifier,move,fixed,replaceMove,id,stance)
     if modifier then return H.F("{1} selects modifier layers across the device. Bind a different physical input to assign abilities to this control.",modifier) end
     if move and replaceMove then return L("An ability temporarily overrides this shortcut. WoW keeps your binding.") end
+    if move and H.keyboardKeyIDs[id] and stance and stance~=0 then
+        return H.F("Switch to {1} to remap movement.",H.F("Default {1}",H.layers[1].name))
+    end
     if move and H.keyboardKeyIDs[id] then return H.F("{1} is protected on Base. Drag it to another key or drop a movement command here. Move or clear it before assigning an ability.",move[2]) end
     if move and fixed then return H.F("{1} is protected on the thumb bar with every modifier. Change movement in WoW Keybindings.",move[2]) end
     if move then return H.F("{1} is protected on Base. Select a modifier layer to assign an ability to this key, or change the movement shortcut in WoW Keybindings.",move[2]) end
@@ -538,7 +544,7 @@ local function keyHelp(key)
     local display=a and H.actionLabel(a) or move and move[2] or key.displayBinding and GetBindingName(key.displayBinding) or L("Empty")
     local subtext=H.keySpellSubtext(key)
     if subtext then display=display.." ("..subtext..")" end
-    local detail=key.key.pair and H.diagonalHelp or reservedHelp(H.modKeys[key.input],move,key.key.fixedThumb,key.canReplaceMove,key.key.id)
+    local detail=key.key.pair and H.diagonalHelp or reservedHelp(H.modKeys[key.input],move,H.fixedInput(key.key),key.canReplaceMove,key.key.id,key.displayStance)
     if H.draggableShortcut(key) then
         local help=L("Drag to move this shortcut on this device. Right-click off the bar to leave the key empty.")
         detail=help.." "..(detail or L("An ability temporarily overrides this shortcut. WoW keeps your binding."))
@@ -580,7 +586,7 @@ local function updateCanvas(layout,inputs,records,stance)
     local group=H.viewSettings(H.db.layout)
     local barIndex=H.barIndexForLayer(group,fingerLayer)
     local bar=group.widgets[barIndex]
-    local fingerStance=E.fingerLayer and fingerLayer==1 and (E.stance or H.currentStance()) or stance
+    local fingerStance=E.fingerLayer and (E.stance or H.currentStance()) or stance
     local label=layout.mouse and not group.follow and L("All layers") or H.layerName(fingerLayer,fingerStance)
     if barIndex and #group.widgets>1 then
         local owner=H.widgetName(barIndex)
@@ -624,11 +630,11 @@ local function updateCanvas(layout,inputs,records,stance)
             b.editingGrid=true
             b:SetScript("OnClick",function(self)
                 if H.dropAbilityOn(self) then return end
-                if H.hasDropPayload() then drop(self.key.id) else selected(self.key.id); refresh() end
+                if H.hasDropPayload() then drop(self) else selected(self.key.id); refresh() end
             end)
             H.registerDragTarget(b,b)
             b:SetScript("OnReceiveDrag",function(self)
-                if not H.dropAbilityOn(self) and H.hasDropPayload() then drop(self.key.id) end
+                if not H.dropAbilityOn(self) and H.hasDropPayload() then drop(self) end
             end)
             ui.help(b,function(key) return ui.controlName(key.key,H.layouts[H.db.layout].family) end,keyHelp)
             b:RegisterForDrag("LeftButton")
@@ -1222,14 +1228,14 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
         H.fitWrapperTitle(E.previewThumbTitle,L("Thumb bar"),84,true)
     end
     local shown=layer or (bar and H.widgetHome(H.viewSettings(H.db.layout),bar)) or 1
-    local stance=shown==1 and H.currentStance() or 0
+    local stance=not H.fixedInput(layout.keys[1]) and H.currentStance() or 0
     E.previewCaption:SetShown(head>0)
     local inset=((layout.seam or .30)+(E.previewArt.tornLeft and 1.05 or .14))*36
     anchor(E.previewCaption,deck,inset,-head+3,180,20)
     local printWidth=(E.previewArt.wrappedRight and layout.wrapWidth or (layout.seam or 0)+(layout.dockPitch or layout.width))*36
     H.fitWrapperTitle(E.previewCaption,H.layerName(shown,stance),printWidth-inset-(E.previewArt.tornRight and 36 or 8),head>0)
     paintKeys(inputs,records,layout.keys,deck,E.previewKeys,shown,stance,art.artworkMode)
-    if attached then paintKeys(inputs,records,layout.thumbBar.keys,thumbDeck,E.previewThumbKeys,H.db.views[H.db.layout].thumbFollow and shown or 1,0,E.previewThumb.artworkMode) end
+    if attached then paintKeys(inputs,records,layout.thumbBar.keys,thumbDeck,E.previewThumbKeys,H.db.views[H.db.layout].thumbFollow and shown or 1,H.db.views[H.db.layout].thumbFollow and stance or 0,E.previewThumb.artworkMode) end
     previewTitles(E.previewBox:IsMouseOver())
     H.refreshWrapperPeel(art,appearanceEdit)
 end
@@ -1550,7 +1556,7 @@ local function build(panel)
     ui.helpLabel(E.layerLabel,E.layerChoice)
     E.stanceLabel=ui.text(selectors,556,0,148,18,12,"accent",L("Stance"))
     E.stanceChoice=ui.button(selectors,556,20,148,30,"",stanceMenu,"dropdown")
-    ui.help(E.stanceChoice,L("Stance"),L("Choose the Base assignments to edit for this character. Follow the current form, edit Default Base, or select a learned stance. Modifier layers use the same assignments in every stance."))
+    ui.help(E.stanceChoice,L("Stance"),L("Choose a stance to override individual keys on this layer. Other keys follow the layer default."))
     ui.helpLabel(E.stanceLabel,E.stanceChoice)
     E.assigned=ui.text(root,16,465,212,28,12,"accent")
     E.controls=CreateFrame("Frame",nil,root); anchor(E.controls,root,20,124,680,322)
@@ -1577,7 +1583,7 @@ local function build(panel)
     H.registerDragTarget(E.drop,E.drop)
     H.registerDragSurface(E.drop)
     E.drop:SetScript("OnReceiveDrag",function(self)
-        if not H.dropAbilityOn(self) and H.hasDropPayload() then drop(E.id) end
+        if not H.dropAbilityOn(self) and H.hasDropPayload() then drop(E.drop) end
     end)
     E.drop:RegisterForDrag("LeftButton")
     E.drop:SetScript("OnDragStart",function()
@@ -1593,7 +1599,7 @@ local function build(panel)
     end)
     E.drop:SetScript("OnClick",function(self)
         if H.dropAbilityOn(self) then return end
-        if H.hasDropPayload() then drop(E.id)
+        if H.hasDropPayload() then drop(E.drop)
         elseif E.assignmentBlock then say(E.assignmentBlock)
         else H.openMappingPicker() end
     end)
@@ -1706,9 +1712,9 @@ refresh=function(appearanceEdit)
     end
     E.studio.root:Hide()
     local stance=H.editorStance()
-    local chooseStance=E.tab=="controls" and not H.fixedInput(k) and not k.fixedThumb and E.layer==1 and #H.stances>0
+    local chooseStance=E.tab=="controls" and not H.fixedInput(k) and #H.stances>0
     E.stanceChoice:SetShown(chooseStance); E.stanceLabel:SetShown(chooseStance)
-    E.stanceChoice:Label(H.stanceNames[stance] or L("Default Base"))
+    E.stanceChoice:Label(H.stanceNames[stance] or H.F("Default {1}",H.layers[E.layer].name))
     local used=0
     for _,key in ipairs(layout.keys) do local r=resolved[key.id]; if r and (H.cellMovement(r,E.layer,stance) or H.cellAction(r,E.layer,stance) or H.cellBinding(r,E.layer,stance)) then used=used+1 end end
     E.assigned:SetText(H.F("{1} / {2} assigned",used, #layout.keys))
@@ -1718,26 +1724,33 @@ refresh=function(appearanceEdit)
         local a=H.displayCellAction(r,E.layer,stance)
         local move=H.moves[H.cellMovement(r,E.layer,stance)]
         E.drop.key,E.drop.fixedLayer,E.drop.displayStance=k,E.layer,stance
-        E.selectedAction=a
+        E.selectedAction,E.drop.cellRecord=a,r
         local binding=H.cellBinding(r,E.layer,stance)
         local modifier=H.modKeys[inputs[k.id]]
         local replaceMove=r and r.canReplaceMove
         local reserved=k.pair or modifier or (move and not replaceMove)
-        E.assignmentBlock=k.pair and H.diagonalHelp or reservedHelp(modifier,move,k.fixedThumb,replaceMove,k.id)
+        E.assignmentBlock=k.pair and H.diagonalHelp or reservedHelp(modifier,move,H.fixedInput(k),replaceMove,k.id,stance)
         local name=ui.controlName(k,layout.family)
         E.keyTitle:SetText(name==k.label and H.F("Key {1}",name) or name)
         E.choose:SetEnabled(not reserved)
-        E.drop:SetEnabled(not reserved or (move and H.keyboardKeyIDs[k.id]) or false)
+        E.drop:SetEnabled(not reserved or (move and stance==0 and H.keyboardKeyIDs[k.id]) or false)
         ui.fitLine(E.keyTitle,17,true)
         E.dropName:SetText(a and H.actionLabel(a) or move and move[2] or binding and GetBindingName(binding) or modifier and L("Modifier") or k.pair and L("Thumbstick diagonal") or L("Drop an ability"))
         local hint=H.fixedInput(k) and L("Shared by all layers and stances") or a and H.layers[E.layer].name or L("From your bar or spellbook")
         if r and not a and r.shortcuts and r.shortcuts[E.layer]==false then hint=L("Empty on this device") end
         if stance~=0 then
-            local variant=r and r.stances and r.stances[stance]
-            hint=variant==false and L("Empty in this stance") or variant and L("Stance override") or L("Uses default Base")
+            local variant=H.savedCellValue(r,E.layer,stance)
+            hint=variant==false and L("Empty in this stance") or variant and L("Stance override") or H.F("Uses default {1}",H.layers[E.layer].name)
         end
         ui.fitLine(E.dropName,14)
-        E.dropHint:SetText(k.pair and L("Both arrow directions together") or move and (replaceMove and L("Drop to replace movement") or H.keyboardKeyIDs[k.id] and L("Drag to remap movement") or L("Movement protected")) or (a and a.kind=="native") and L("Linked to WoW action bar") or binding and L("Drop to replace shortcut") or modifier and L("All modifier layers") or hint)
+        if k.pair then hint=L("Both arrow directions together")
+        elseif modifier then hint=L("All modifier layers")
+        elseif move then
+            hint=replaceMove and L("Drop to replace movement")
+                or stance==0 and H.keyboardKeyIDs[k.id] and L("Drag to remap movement") or L("Movement protected")
+        elseif stance==0 and a and a.kind=="native" then hint=L("Linked to WoW action bar")
+        elseif stance==0 and binding then hint=L("Drop to replace shortcut") end
+        E.dropHint:SetText(hint)
         ui.fitLine(E.dropHint,11)
         if move and move.direction then
             E.dropIcon:SetTexture(ui.media.."Directions"); ui.setDirection(E.dropIcon,move.direction,"secondary")

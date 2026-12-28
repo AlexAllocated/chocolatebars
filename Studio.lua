@@ -238,7 +238,7 @@ local function drawPreview(s,d,g,inputs,records,reason,topY)
         local isThumb=n==0
         n=v.previewLayer
         H.updateJoinedWrapper(v)
-        local stance=n==1 and H.currentStance() or 0
+        local stance=(not d.mouse or g.follow) and (not isThumb or g.thumbFollow) and H.currentStance() or 0
         v.titleLabel:SetShown(v.paperHeader and true or false)
         local px=((shape.seam or .14)+(v.tornLeft and 1.1 or .10))*36
         position(v.titleLabel,v.root,px,3-head*36,shape.width*36-px,22)

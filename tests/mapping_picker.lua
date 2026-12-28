@@ -77,8 +77,9 @@ choose("R",1,4); press(search("move forward"))
 assert(keys("MOVEFORWARD")=="W UP" and H.live.records.R.move=="MOVEFORWARD" and env.overrides.R.move=="MOVEFORWARD")
 H.openEditor("R",1); assert(E.choose.enabled and E.drop.enabled)
 H.record("K")[1]={kind="spell",id=812}; H.record("K").stances={[42]={kind="spell",id=810}}
-choose("K",1,4); assert(E.pickerHint:GetText():find("stance overrides",1,true))
-press(search("Currency")); assert(not H.record("K").stances and not H.record("K")[1] and env.overrides.K.move=="TOGGLECURRENCY")
+-- Editing the layer default preserves even overrides for an unavailable form.
+choose("K",1,4)
+press(search("Currency")); assert(H.record("K").stances[42].id==810 and not H.record("K")[1] and env.overrides.K.move=="TOGGLECURRENCY")
 -- An inactive contextual mapping leaves the normal device route usable.
 choose("K",1,4); press(search("HOUSING_TOGGLEEDITOR"))
 assert(keys("HOUSING_TOGGLEEDITOR")=="" and env.overrides.K.move=="TOGGLECURRENCY")
@@ -99,4 +100,4 @@ H.openEditor("K4",1); assert(not E.drop.enabled); press(E.more)
 for _,b in ipairs(E.menuRows) do if b:IsShown() and b.caption:GetText()=="Restore inherited binding" then press(b); break end end
 assert(E.choose.enabled and not H.record("K4").move)
 choose("K4",1,3); env.combat=true; env.event("PLAYER_REGEN_DISABLED"); assert(not E.picker:IsShown())
-print("Passed the four mapping categories, inventory and macro refresh, device shortcuts, unchanged binding sets, stance replacement, context isolation and fixed Tartarus inputs.")
+print("Passed the four mapping categories, inventory and macro refresh, device shortcuts, unchanged binding sets, stance preservation, context isolation and fixed Tartarus inputs.")

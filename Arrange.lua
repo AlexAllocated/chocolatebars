@@ -352,7 +352,7 @@ function H.startAbilityDrag(tile)
     if not from.action then
         local command=H.draggableShortcut(tile)
         if not command then return end
-        from.action=H.shortcutAt(from.id,from.layer,command)
+        from.action=H.shortcutAt(from.id,from.layer,command,from.stance)
         if not from.action then return end
     elseif from.action.kind=="native" then
         from.slot,from.command=from.action.id,tile.displayBinding
@@ -379,7 +379,8 @@ function H.dropAbilityOn(tile,releaseLayer)
     if not shortcut and not currentSource(from) then return true end
     local layout=H.current()
     local layer=tile.fixedLayer or tile.widget.routes[releaseLayer or H.layerNow()]
-    local stance=layer==1 and (tile.fixedLayer and tile.displayStance or H.currentStance()) or 0
+    local stance=tile.fixedLayer and tile.displayStance or H.currentStance()
+    layer,stance=H.mappingPage(tile.key.id,layer,stance)
     if from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
     local ok,why
     if shortcut then

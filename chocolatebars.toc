@@ -49,6 +49,7 @@ PetActions.lua
 Collections.lua
 NativeRoutes.lua
 CombatFeedback.lua
+MaxDps.lua
 ShortcutClicks.lua
 Actions.lua
 Spells.lua

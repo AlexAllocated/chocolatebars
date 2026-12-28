@@ -407,9 +407,11 @@ function H.forEachSavedAction(visit)
     local function bankActions(banks)
         for _,records in pairs(banks or {}) do
             for _,record in pairs(records) do
-                for n=1,#H.layers do if record[n] then visit(record[n]) end end
+                for n=1,#H.layers do
+                    if record[n] then visit(record[n]) end
+                    for _,action in pairs(H.stanceActions(record,n) or {}) do if action then visit(action) end end
+                end
                 if record.underMovement then visit(record.underMovement) end
-                for _,action in pairs(record.stances or {}) do if action then visit(action) end end
             end
         end
     end
@@ -419,38 +421,58 @@ end
 function H.mappingPage(id,layer,stance)
     local key=H.layouts[H.db.layout].byID[id]
     if H.fixedInput(key) then return 1,0 end
-    if key and key.fixedThumb then return layer,0 end
     return layer,stance
 end
 function H.record(id)
     local _,_,records = H.current()
     return tableAt(records,id)
 end
--- A missing stance entry inherits Default Base. False explicitly leaves
--- the stance key empty, even when Base has a mapping.
+-- Keep existing Base saves intact. Modifier overrides are sparse and use
+-- the same stable form spell IDs, never the current stance bar slot.
+function H.stanceActions(record,layer)
+    if not record then return end
+    if layer==1 then return record.stances end
+    return record.layerStances and record.layerStances[layer]
+end
+function H.writeStance(record,layer,stance,value)
+    local cells=H.stanceActions(record,layer)
+    if not cells then
+        if value==nil then return end
+        cells=layer==1 and tableAt(record,"stances") or tableAt(tableAt(record,"layerStances"),layer)
+    end
+    cells[stance]=value
+    if layer~=1 and value==nil and not next(cells) then
+        record.layerStances[layer]=nil
+        if not next(record.layerStances) then record.layerStances=nil end
+    end
+end
+-- Missing means inherit this exact layer. False means intentionally empty.
 function H.savedCellValue(record,layer,stance)
     if not record then return end
-    if layer==1 and stance and stance~=0 then
-        return record.stances and record.stances[stance]
+    if stance and stance~=0 then
+        local cells=H.stanceActions(record,layer)
+        return cells and cells[stance]
     end
     return record[layer]
 end
 function H.cellAction(record,layer,stance)
-    if record and record.fixedThumb then return record[1] end
+    if not record then return end
+    if record.fixedThumb then return record[1] end
     local saved=H.savedCellValue(record,layer,stance)
-    if saved~=nil then return saved or nil end -- false explicitly empties the key
-    return record and record[layer]
+    if saved==nil then return record[layer] end
+    if saved and saved.kind~="binding" then return saved end
 end
--- Dragging away an inherited ability hides it in that stance. Vacating an
--- override instead removes its entry, revealing the current Default Base.
+-- Moving an inherited ability hides it only here. Moving an override
+-- restores the current default for this layer.
 function H.vacatedCellValue(record,layer,stance)
-    if record and layer==1 and stance and stance~=0 and record[1]
+    if record and stance and stance~=0 and record[layer]
         and H.savedCellValue(record,layer,stance)==nil then return false end
     return nil
 end
-local function hasStanceAction(record)
-    if record and record.stances then
-        for stance,action in pairs(record.stances) do
+local function hasStanceAction(record,layer)
+    local cells=H.stanceActions(record,layer)
+    if cells then
+        for stance,action in pairs(cells) do
             if action and H.stanceNames[stance] then return true end
         end
     end
@@ -458,9 +480,11 @@ local function hasStanceAction(record)
 end
 function H.hasActions(record)
     if record then
-        for n = 1,8 do if record[n] then return true end end
+        for n=1,#H.layers do
+            if record[n] or hasStanceAction(record,n) then return true end
+        end
     end
-    return hasStanceAction(record)
+    return false
 end
 -- Physical inputs are shared across the full keyboard, hand views and presets.
 -- Include saved keys that are only visible in another arrangement.
@@ -545,6 +569,15 @@ function H.map(id,input)
         for _,command in pairs(H.record(id).shortcuts or {}) do
             if H.continuousWheel(input,H.moves[command] and command,id) then return nil,L("Held movement needs a key or button with a release event.") end
         end
+        if input=="MOUSEWHEELUP" or input=="MOUSEWHEELDOWN" then
+            for n=1,#H.layers do
+                for _,a in pairs(H.stanceActions(records[id],n) or {}) do
+                    if a and a.kind=="binding" and H.moves[a.id] and H.continuousWheel(input,a.id,id) then
+                        return nil,L("Held movement needs a key or button with a release event.")
+                    end
+                end
+            end
+        end
         local mod = H.modKeys[input]
         if mod and (H.hasActions(records[id]) or H.hasShortcuts(records[id]) or H.record(id).move) then return nil,L("Clear assignments before choosing a modifier input.") end
         if not mod then
@@ -576,20 +609,17 @@ function H.put(id,layer,action,stance)
         local ok, why = H.canAssign(layout, inputs, records, id, layer)
         if not ok then return nil, why end
     end
-    local scoped=layer==1 and stance and stance~=0
+    local scoped=stance and stance~=0
     if scoped and not H.stanceNames[stance] then return nil,L("This stance is no longer available.") end
     if action==false and not scoped then return nil,L("Only a stance can hide an inherited ability.") end
     local record=tableAt(records,id)
-    -- Retire the old empty finger override when the player edits Base.
-    if layer==1 then record.replacedMovementInput=nil end
-    if action and layer==1 and H.moves[record.move] and H.moves[record.move].utility then record.move=nil end
     if scoped then
-        if action~=nil then
-            tableAt(record,"stances")[stance]=action
-        elseif record.stances then
-            record.stances[stance]=nil
-        end
+        H.writeStance(record,layer,stance,action)
     else
+        if layer==1 then
+            record.replacedMovementInput=nil
+            if action and H.moves[record.move] and H.moves[record.move].utility then record.move=nil end
+        end
         record[layer]=action
     end
     return true
@@ -602,7 +632,7 @@ function H.setMovement(id,command)
     local token=H.controlInput(layout,inputs,id)
     if H.continuousWheel(token,command,id) then return nil,L("Held movement needs a key or button with a release event.") end
     if command then
-        if (not layout.byID[id].fixedThumb and hasStanceAction(r)) or H.modKeys[token] then return nil,L("Clear stance abilities or choose a non-modifier input first.") end
+        if (not H.fixedInput(layout.byID[id]) and hasStanceAction(r,1)) or H.modKeys[token] then return nil,L("Clear stance abilities or choose a non-modifier input first.") end
         if r[1] then return nil,L("Clear the ability on Base before assigning movement.") end
     end
     r.replacedMovementInput=nil
@@ -618,8 +648,7 @@ function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked)
     end
     fromLayer,fromStance=H.mappingPage(from,fromLayer,fromStance)
     toLayer,toStance=H.mappingPage(to,toLayer,toStance)
-    fromStance=fromLayer==1 and fromStance or 0
-    toStance=toLayer==1 and toStance or 0
+    fromStance,toStance=fromStance or 0,toStance or 0
     if (fromStance~=0 and not H.stanceNames[fromStance]) or (toStance~=0 and not H.stanceNames[toStance]) then
         return nil,L("This stance is no longer available.")
     end
@@ -650,21 +679,23 @@ function H.bindingPlan(layout,inputs,records)
             local hasActions=H.hasActions(r)
             for n,layer in ipairs(H.layers) do
                 local page=r.fixedThumb and 1 or n
-                local move=page==1 and (r.move or (not r[1] and not r.hasStanceAction and r.utility)) or nil
+                local stances=H.stanceActions(r,page)
+                local move=page==1 and (r.move or (not r[1] and not stances and r.utility)) or nil
                 local nativeCommand=native and native[n]
                 local shortcut=r.shortcuts and r.shortcuts[page]
-                local explicit=shortcut~=nil and not r[page] and not (page==1 and r.hasStanceAction)
+                local explicit=shortcut~=nil and not r[page] and not stances
                 if explicit then move=shortcut or nil
                 elseif r.fixedThumb and not move and not r[1] then move=native and native[1] end
                 -- Leave empty movement chords to WoW. Ordinary ability keys
                 -- still consume their empty layers so Base casts cannot leak through.
-                local bindAbility=(hasActions or r.hasStanceAction) and not move and (r[page] or (page==1 and r.hasStanceAction) or (not r.move and not r.inheritedMove and not nativeCommand))
+                local bindAbility=not move and (r[page] or stances
+                    or (hasActions and not r.move and not r.inheritedMove and not nativeCommand))
                 if explicit or (move and move~=nativeCommand) or bindAbility or (r.emptyMovement and (page==1 or not nativeCommand)) then
                     plan[#plan+1]={
                         key=layer.prefix:upper()..token,id=k.id,layer=n,move=move,explicit=explicit,action=r[page],
-                        baseCommand=page==1 and (r.inheritedMove or (r.hasStanceAction and H.cellBinding(r,1,0))) or nil,
+                        baseCommand=stances and ((page==1 and r.inheritedMove) or H.cellBinding(r,page,0)) or nil,
                         temporaryKey=r.fixedThumb and token or nil,temporarySlot=r.temporarySlots and r.temporarySlots[page],
-                        stances=page==1 and r.stances or nil,
+                        stances=stances,
                     }
                 end
             end
