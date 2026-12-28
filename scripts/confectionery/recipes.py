@@ -147,13 +147,18 @@ def ice_sandwich(x,y,w,h,cut,scale,standard):
         top=z>.225
         press=1 if down else 0
         d=inset+(.038 if down and top else -.018 if down and idx==2 else 0)
-        if idx==4 and not cut:
-            path=dieset["rounded"](x+w*d,y+h*(d-.084+.068*press),w*(1-2*d),h*(1-2*d),.079)
-        elif cut:
-            path=[(u,v+(.03*h if down and top else 0)) for u,v in standard(d)]
+        lip=.167 if top else .018 if idx==2 else 0
+        offset=.068*press if top else 0
+        if cut:
+            # Fit the shoulder and slope dies into the same shortened wafer
+            # as the other keys. Leave the full footprint for the filling.
+            start=y+d*scale
+            height=h-2*d*scale
+            path=[(u,v+h*(offset-lip*(v-start)/height)) for u,v in standard(d)]
+        elif idx==4:
+            path=dieset["rounded"](x+w*d,y+h*(d-.084+offset),w*(1-2*d),h*(1-2*d),.079)
         else:
-            lip=.167 if top else .018 if idx==2 else 0
-            path=dieset["rounded"](x+w*d,y+h*(d+(.068*press if top else 0)),w*(1-2*d),h*(1-2*d-lip),min(.123,.15*min(w,h)))
+            path=dieset["rounded"](x+w*d,y+h*(d+offset),w*(1-2*d),h*(1-2*d-lip),min(.123,.15*min(w,h)))
         if down:z-=min(.102,max(0,z-.074)*.68)
         rings.append((path,z*scale,idx))
     lid=loft("Vanilla ice cream sandwich",rings,[sole,wall,filling,facet,facet])

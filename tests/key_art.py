@@ -235,6 +235,16 @@ def check_ice_cream_press():
             assert min(image.getpixel((64,115))[:3])>180
             assert (min(image.getpixel((64,9))[:3])>180)==bool(pose)
 
+    # The Tartarus Pro shoulder (23) and slope (27) have their own molds.
+    # Sample both the straight front and the diagonal in the Keycaps atlas.
+    with Image.open(ROOT/"Media"/"IceCreamPieces.blp") as pieces:
+        for key,cell in ((23,3),(27,5)):
+            for pose,top in (("raised",0),("pressed",256)):
+                for x in (24,60,94):
+                    column = [pieces.getpixel((64*cell+x,top+y)) for y in range(26,64)]
+                    cream = sum(min(r,g,b)>160 and a>200 for r,g,b,a in column)
+                    assert cream>=4,(key,pose,x,"missing vanilla edge",cream)
+
 
 def check_marshmallow_press():
     # Count the light toasted band across the front of each loose sandwich cap.
