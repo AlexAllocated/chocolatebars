@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.17.0
 
 - Unwrap Ice Cream Sandwich, our 26th flavor, to find vanilla ice cream between chocolate wafers. Press a key to squeeze a little filling out the sides.
 - The three swatches beside each flavor show the chocolate, wrapper and accent colors.

@@ -1,6 +1,13 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.17.0", entries={
+        "Unwrap Ice Cream Sandwich, our 26th flavor, to find vanilla ice cream between chocolate wafers. Press a key to squeeze a little filling out the sides.",
+        "The three swatches beside each flavor show the chocolate, wrapper and accent colors.",
+        "Open Global → Appearance → Style presets to compare all four styles. Try a device, flavor and layer in the preview without changing your bars.",
+        "Keycaps shows just the chocolate keys on a transparent background. If you used Minimal, your bars keep their Actions only look and the picker shows Custom.",
+        "Tartarus stick directions now show arrows without extra text. If you map a direction to a different key, its label still appears.",
+    }},
     {version="1.16.0", entries={
         "New players can choose Classic, Unwrapped, Outlined or Minimal before the first unwrap. If you’re setting up QuestTogether too, its welcome window opens first.",
         "Open Global → Appearance → Style presets to compare Base, Shift and Ctrl. Outlined gives transparent slots thin borders and color-coded labels. Minimal hides empty slots during play.",
