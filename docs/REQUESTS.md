@@ -5,14 +5,14 @@ Updated December 28, 2026. Checked items describe work present in the developmen
 ## ChocolateBars 1.15.0 · December 28, 2026
 
 - [x] Prepare the five updates below for release with matching in-game and Discord notes in all eleven languages.
-- [ ] Verify GitHub publication, CurseForge submission and Discord delivery.
+- [x] Verified 2,139 files in the installable ZIP. Repeated the stance layer, MaxDps, button appearance and showcase checks from packaged code in the offline client. Exercised the showcase in all eleven languages.
+- [x] Published [ChocolateBars 1.15.0](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.15.0) for Retail and Forever. CurseForge accepted [file 10669196](https://www.curseforge.com/wow/addons/chocolatebars/files/10669196) for review. The GitHub and submitted checksums matched the verified ZIP. Discord confirmed all eleven announcements.
 
 ## More Addons by Chev · 1.15.0
 
 - [x] Show QuestTogether under Global and on the Blizzard Settings launcher. Share the localized card layout and CurseForge link selection with QuestTogether through LibChev.
 - [x] Exercise load detection, unavailable APIs, cancellation, copy selection, pending settings and combat in offline tests across all 11 locales.
 - [ ] Check the card and copy shortcut in game.
-- [ ] Publish only on request.
 
 ## Button appearance · 1.15.0
 
@@ -23,7 +23,6 @@ Updated December 28, 2026. Checked items describe work present in the developmen
 - [x] Exercise the controls in English and all ten translations. Check the default and customized layouts across 4,550 snapped combinations each, including angled and mirrored keys. Verify 914 key poses and all 85 existing rim sheets. The new border weights use spare cells with no increase in unpacked texture size.
 - [x] Pass the full offline release checks. Verify the private ZIP and run button, label and secure dispatch checks from the extracted package with Retail and Forever template fixtures. Border textures add about 161 KiB compressed.
 - [ ] Check the controls and WoW color picker in game, including a device override and a reload.
-- [ ] Publish only on request.
 
 ## Shared reactive runtime · 1.15.0
 
@@ -31,7 +30,6 @@ Updated December 28, 2026. Checked items describe work present in the developmen
 - [x] Separate active and staged configuration, coalesce HUD event families, gate range checks by visible assignments and retire overrides on disable.
 - [x] Include per-feature measurements in anonymous diagnostics. Add the architecture guard, scaffold and a shared-VM exercise at 60 and 144 FPS.
 - [ ] Confirm secure actions, movement, stance inheritance, MaxDps glows, combat staging and native restoration during live gameplay.
-- [ ] Publish only under a separate release request.
 
 ## MaxDps rotation highlights · 1.15.0
 
@@ -43,7 +41,6 @@ Updated December 28, 2026. Checked items describe work present in the developmen
 - [x] Tested MaxDps 11.4.6 and 11.4.7 button discovery and overlay code in simulated Forever and Retail clients. Checked standard glows, custom glow calls, cooldown-only mode, rescans, duplicate assignments, cleanup and error isolation.
 - [x] Verified Lua 5.1 syntax, 73 Lua suites, locale catalogs, the shared library and a 2,120-file private package. Repeated seven suites, both clients’ secure template tests and both MaxDps versions against the extracted package.
 - [ ] Verify rotation suggestions and cooldowns in game with MaxDps and a class module.
-- [ ] Publish a release containing MaxDps support.
 
 ## Stance overrides on every layer · 1.15.0
 
@@ -53,7 +50,6 @@ Updated December 28, 2026. Checked items describe work present in the developmen
 - [x] Use the form’s original spell icon in the title, including when logging in already shifted. Keep the live in-use icon on the mapped key.
 - [x] Verified Lua 5.1 syntax, 73 Lua suites, 804 UI messages in ten translated catalogs, LibChev 1.6.0 and 2,120 files in a private build. Repeated seven suites and both clients’ secure button tests using the packaged code. Simulated login in Bear Form, missing spell data and form changes in combat.
 - [ ] Verify the new form and modifier combinations, stance icons and title spacing in game on Forever and Retail.
-- [ ] Publish a release containing these changes.
 
 ## ChocolateBars 1.14.0 · December 26, 2026
 
