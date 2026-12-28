@@ -1108,6 +1108,96 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.15.1"] = {
+["enUS"] = {
+["version"] = "1.15.1",
+["welcome"] = "The wrapper now fits snugly around the bottom left corner of your Tartarus bar.",
+["sections"] = {{
+["title"] = "Tartarus bars",
+["items"] = {"Closed the small gap between the wrapper and the chocolate on both standalone and snapped bars. The foil roll now settles flush against the bottom edge as the bar unwraps."},
+}},
+},
+["deDE"] = {
+["version"] = "1.15.1",
+["welcome"] = "Die Verpackung sitzt jetzt auch an der unteren linken Ecke deiner Tartarus-Leiste passgenau.",
+["sections"] = {{
+["title"] = "Tartarus-Leisten",
+["items"] = {"Bei einzelnen und zusammengesetzten Leisten ist die kleine Lücke zwischen Verpackung und Schokolade verschwunden. Beim Auspacken schließt die Folienrolle jetzt bündig mit der Unterkante ab."},
+}},
+},
+["frFR"] = {
+["version"] = "1.15.1",
+["welcome"] = "L’emballage épouse désormais le coin inférieur gauche de votre barre Tartarus.",
+["sections"] = {{
+["title"] = "Barres Tartarus",
+["items"] = {"Le petit espace entre l’emballage et le chocolat a disparu, que la barre soit seule ou accolée à d’autres. À la fin du déballage, le rouleau de papier alu vient se caler contre le bord inférieur."},
+}},
+},
+["esES"] = {
+["version"] = "1.15.1",
+["welcome"] = "El envoltorio ahora se ajusta mejor a la esquina inferior izquierda de tu barra Tartarus.",
+["sections"] = {{
+["title"] = "Barras Tartarus",
+["items"] = {"Hemos eliminado el pequeño hueco entre el envoltorio y el chocolate, tanto en las barras sueltas como en las unidas. Al terminar de desenvolver la barra, el rollo de papel de aluminio queda pegado al borde inferior."},
+}},
+},
+["esMX"] = {
+["version"] = "1.15.1",
+["welcome"] = "La envoltura ahora se ajusta mejor a la esquina inferior izquierda de tu barra Tartarus.",
+["sections"] = {{
+["title"] = "Barras Tartarus",
+["items"] = {"Ya no queda un espacio entre la envoltura y el chocolate, tanto si usas una barra sola como si unes varias. Al desenvolver la barra, el rollo de papel aluminio queda justo contra el borde inferior."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.15.1",
+["welcome"] = "A embalagem agora se encaixa melhor no canto inferior esquerdo da sua barra Tartarus.",
+["sections"] = {{
+["title"] = "Barras Tartarus",
+["items"] = {"Eliminamos a pequena abertura entre a embalagem e o chocolate nas barras avulsas e nas que ficam encaixadas umas nas outras. Ao desembalar a barra, o rolo de papel-alumínio agora fica bem rente à borda inferior."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.15.1",
+["welcome"] = "Обёртка теперь плотно прилегает к левому нижнему углу панели Tartarus.",
+["sections"] = {{
+["title"] = "Панели Tartarus",
+["items"] = {"Убрали небольшой зазор между обёрткой и шоколадом на отдельных и состыкованных панелях. В конце анимации распаковки рулон фольги теперь вплотную прилегает к нижнему краю панели."},
+}},
+},
+["itIT"] = {
+["version"] = "1.15.1",
+["welcome"] = "L’incarto ora aderisce meglio all’angolo in basso a sinistra della barra Tartarus.",
+["sections"] = {{
+["title"] = "Barre Tartarus",
+["items"] = {"Abbiamo eliminato il piccolo spazio tra l’incarto e il cioccolato sia sulle barre singole che su quelle agganciate. Quando finisci di scartare la barretta, il rotolo di stagnola resta a filo del bordo inferiore."},
+}},
+},
+["koKR"] = {
+["version"] = "1.15.1",
+["welcome"] = "이제 포장지가 Tartarus 단축바의 왼쪽 아래 모서리에 꼭 맞습니다.",
+["sections"] = {{
+["title"] = "Tartarus 단축바",
+["items"] = {"단축바를 따로 쓰거나 여러 개 붙여 쓸 때 포장지와 초콜릿 사이에 보이던 작은 틈을 없앴습니다. 포장지가 벗겨지면 돌돌 말린 은박지가 단축바 아래쪽 가장자리에 딱 붙습니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.15.1",
+["welcome"] = "现在，包装纸能更贴合 Tartarus 动作条的左下角了。",
+["sections"] = {{
+["title"] = "Tartarus 动作条",
+["items"] = {"无论是单独使用还是拼接使用，包装纸和巧克力之间都不会再露出小缝隙。拆开包装后，卷起的锡纸会紧贴动作条底边。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.15.1",
+["welcome"] = "現在包裝紙會更貼合 Tartarus 快捷列的左下角。",
+["sections"] = {{
+["title"] = "Tartarus 快捷列",
+["items"] = {"無論是單獨使用快捷列，還是將多個快捷列拼在一起，包裝紙和巧克力之間都不會再出現小縫隙。拆開包裝後，捲起的鋁箔紙會緊貼快捷列下緣。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",

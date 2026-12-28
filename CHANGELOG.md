@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Closed the small gap between the wrapper and the chocolate on both standalone and snapped bars. The foil roll now settles flush against the bottom edge as the bar unwraps.
+
 ## 1.15.0
 
 - Give each stance or form its own shortcuts on any layer. For example, change **Shift+F** in Cat Form and keep your usual spell in every other form.
