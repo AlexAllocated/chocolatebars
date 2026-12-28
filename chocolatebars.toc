@@ -70,6 +70,8 @@ UI/Themes/WrapperBrands.lua
 UI/Components/Confectionery.lua
 UI/Components/WrapperPeel.lua
 Features/HUD/HUD.lua
+Native/ButtonColor.lua
+Features/ButtonAppearance/View.lua
 Features/Editor/Studio.lua
 Features/Editor/Editor.lua
 Features/Editor/Picker.lua
@@ -91,4 +93,5 @@ Features/Layout/Feature.lua
 Features/HUD/Feature.lua
 Features/Editor/Feature.lua
 Features/Diagnostics/Feature.lua
+Features/ButtonAppearance/Feature.lua
 Core/Lifecycle.lua

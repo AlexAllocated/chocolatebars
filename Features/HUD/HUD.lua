@@ -133,19 +133,37 @@ function H.refreshCurrentSpells()
     H.refreshKeyTooltip(true)
 end
 
--- Outlined slots share their perimeter with selection and combat feedback.
+local function buttonStyleFor(b)
+    if b.widget then return b.widget.deviceLive.buttonStyle end
+    if b.previewDefaults then return H.buttonStyle() end
+    return H.buttonStyle(H.db.layout)
+end
+
+-- Cell four is the original shaded rim. The three solid weights occupy the
+-- last cells of the same die, leaving selection and combat feedback intact.
+local function tintSlotRim(b)
+    local style=b.buttonStyle
+    local width=style.borderWidth or (b.bareKeyStyle=="outlined" and 2 or 0)
+    b.showSlotRim=not b.baked and width>0
+    b.slotCell=(style.borderWidth or style.borderColor) and (4+width) or 4
+    ui.paint(b.slotRim,"SetVertexColor","hudMuted",style.borderRGB)
+    if b.rimFlavor then
+        local u,v=b.slotCell/8,b.depressed and .5 or 0
+        b.slotRim:SetTexCoord(u,u+.125,v,v+.5)
+    end
+end
+
 local function placeSlotRim(b)
     local outlined=b.bareKeyStyle=="outlined"
-    if outlined and not b.slotRim then
+    if not b.baked and not b.slotRim then
         local rim=b.face:CreateTexture(nil,"OVERLAY",nil,-2)
         rim:SetAllPoints(b.face)
-        ui.paint(rim,"SetVertexColor","hudMuted")
         b.slotRim=rim
         b.keyRims[7]=rim
         b.rimFlavor=nil
     end
     if b.slotRim then
-        b.slotRim:SetShown(outlined)
+        tintSlotRim(b)
         b.rim:SetDrawLayer(outlined and "OVERLAY" or "BORDER",0)
         b.keyRims[6]:SetDrawLayer(outlined and "OVERLAY" or "BORDER",-1)
     end
@@ -206,7 +224,7 @@ local function fitActionFace(b)
         local v=b.depressed and .5 or 0
         for index,rim in ipairs(b.keyRims) do
             if b.rimFlavor~=mold then rim:SetTexture(media..mold.."Rims.blp") end
-            local u=math.min(index-1,4)/8 -- Selection, hover and the resting outline share the fifth cell.
+            local u=(index==7 and b.slotCell or math.min(index-1,4))/8
             rim:SetTexCoord(u,u+.125,v,v+.5)
         end
         if b.rimFlavor~=mold then
@@ -250,6 +268,7 @@ local function updateKeySurface(tile)
     tile.cap:SetShown(grid and (not tile.baked or tile.key.extra==true) and not tile.depressed)
     tile.pressedCap:SetShown(grid and tile.depressed)
     local showLabel=grid or tile.bareKeyStyle=="outlined" or tile.hasKeyContent or tile.depressed
+    if tile.slotRim then tile.slotRim:SetShown(tile.showSlotRim and showLabel) end
     tile.legend:SetShown(showLabel and tile.showKeyLegend)
     tile.symbol:SetShown(showLabel)
 end
@@ -321,11 +340,13 @@ local function pieceBounds(b,texture,parent)
 end
 
 local function paintTileSurface(b,k,size,mode)
+    b.buttonStyle=buttonStyleFor(b)
     b.baked=H.hasChocolateArtwork(mode)
     b.bareKeyStyle=not b.baked and (mode=="outlined" or mode=="actions") and mode or nil
     placeSlotRim(b)
     b.band=ui.keyBand(k.id,k.row)
-    ui.paint(b.symbol,"SetTextColor",b.bareKeyStyle and "hotkeyInk" or b.band and "lightKeySecondary" or "keySecondary")
+    b.symbolRole=b.bareKeyStyle and "hotkeyInk" or b.band and "lightKeySecondary" or "keySecondary"
+    ui.paint(b.symbol,"SetTextColor",b.symbolRole)
     b.wheel=k.id=="WU" or k.id=="WC" or k.id=="WD"
     if b.wheel then b.legendSize=math.max(8,math.min(12,math.floor(size*.26))) end
     b.piece,b.piecePalette=pieceCell(k),nil
@@ -412,40 +433,73 @@ function H.placeTile(b,deck,k,size,fixedLayer,artwork)
     b:Show()
 end
 
-local function printFont(text,size,plain,hotkey)
-    if text.printSize==size and text.plainPrint==plain and text.hotkeyFont==hotkey then return end
+local function labelFor(b,style)
+    -- Fixed Tartarus direction pairs always use Base, even if the other
+    -- thumb buttons follow modifiers. Previewing the default ignores Base.
+    if b.previewDefaultColor then return style end
+    return H.buttonLabel(style,b.key.pair and 1 or b.displayLayer)
+end
+
+local outlines={[0]="",[1]="OUTLINE",[2]="THICKOUTLINE"}
+local function printFont(text,size,plain,hotkey,bold,outline)
+    local flags=outlines[outline] or ((plain or bold) and "" or "OUTLINE")
+    local face=bold and media.."Fonts\\DejaVuSans-Bold.ttf" or hotkey and hotkeyFace or STANDARD_TEXT_FONT
+    if text.printSize==size and text.printFace==face and text.printFlags==flags and text.plainPrint==plain then return end
     if text.originalShadowX==nil then text.originalShadowX,text.originalShadowY=text:GetShadowOffset() end
-    if plain or hotkey then text:SetShadowOffset(0,0)
+    if bold then text:SetShadowOffset(.7,-1)
+    elseif plain or hotkey then text:SetShadowOffset(0,0)
     else text:SetShadowOffset(text.originalShadowX,text.originalShadowY) end
-    text:SetFont(hotkey and hotkeyFace or STANDARD_TEXT_FONT,size,plain and "" or "OUTLINE")
-    text.printSize,text.plainPrint,text.hotkeyFont=size,plain,hotkey
+    text:SetFont(face,size,flags)
+    text.printSize,text.printFace,text.printFlags,text.plainPrint=size,face,flags,plain
 end
 
 local function updateKeyFonts(b)
     if not b.legendSize then return end
     fitActionFace(b)
     local palette=ui.paletteFor(b)
-    if b.bareKeyStyle=="outlined" then
-        printFont(b.legend,b.hotkeySize,false,true)
-    elseif b.wheel then
-        printFont(b.legend,b.legendSize,false)
-    elseif b.cornerLegend then
-        printFont(b.legend,b.hotkeySize,false,true)
-    else
-        local plain=not b.bareKeyStyle and palette.plainPrint
-        if not b.bareKeyStyle and #b.key.label<=2 then
-            local t=b.legend
-            if t.printSize~=-b.legendSize then
-                if t.originalShadowX==nil then t.originalShadowX,t.originalShadowY=t:GetShadowOffset() end
-                t:SetFont(media.."Fonts\\DejaVuSans-Bold.ttf",b.legendSize,"")
-                t:SetShadowOffset(.7,-1)
-                t.printSize=-b.legendSize
-            end
-        else
-            printFont(b.legend,b.legendSize+(plain and 1 or 0),plain)
+    local style=b.buttonStyle
+    local hotkey=b.bareKeyStyle=="outlined" or (not b.wheel and b.cornerLegend)
+    local plain=not b.bareKeyStyle and palette.plainPrint
+    local bold=not hotkey and not b.wheel and not b.bareKeyStyle and #b.key.label<=2
+    local base=hotkey and b.hotkeySize or b.legendSize
+    if not hotkey and not b.wheel and not bold and plain then base=base+1 end
+    local size=style.labelSize and math.floor(base*style.labelSize/100+.5) or base
+    local t=b.legend
+    printFont(t,size,not hotkey and not b.wheel and plain,hotkey,bold,style.labelOutline)
+    -- Keep enlarged chords inside their key without shortening the binding.
+    if size>base and t.GetUnboundedStringWidth then
+        local width=t:GetUnboundedStringWidth()
+        local room=b.slotWidth-4-b.cutOffset*.55
+        if width>room then
+            printFont(t,math.max(base,math.floor(size*room/width)),not hotkey and not b.wheel and plain,hotkey,bold,style.labelOutline)
         end
     end
-    printFont(b.symbol,12,not b.bareKeyStyle and palette.plainPrint)
+    -- The empty Tartarus wheel shows its F-key inside the cap, separate
+    -- from the gesture caption. Movement glyphs use the theme as usual.
+    local wheelLabel=b.wheel and not b.cornerLegend and b.bareKeyStyle~="outlined"
+    if b.wheel then ui.paint(b.symbol,"SetTextColor",b.symbolRole,wheelLabel and labelFor(b,style).labelRGB) end
+    local symbolSize=wheelLabel and style.labelSize and math.floor(12*style.labelSize/100+.5) or 12
+    printFont(b.symbol,symbolSize,plain,nil,nil,wheelLabel and style.labelOutline)
+end
+
+function H.refreshButtonStyles()
+    for _,b in ipairs(allTiles) do
+        if b.legendRole and b:IsVisible() then
+            local style,prior=buttonStyleFor(b),b.buttonStyle
+            if style~=prior then
+                b.buttonStyle=style
+                if not b.baked and (prior.borderWidth~=style.borderWidth or prior.borderColor~=style.borderColor) then
+                    tintSlotRim(b)
+                    updateKeySurface(b)
+                end
+                local label=labelFor(b,style)
+                local recolor=labelFor(b,prior).labelColor~=label.labelColor
+                if recolor then ui.paint(b.legend,"SetTextColor",b.legendRole,label.labelRGB) end
+                if prior.labelSize~=style.labelSize or prior.labelOutline~=style.labelOutline or
+                    (b.wheel and recolor) then updateKeyFonts(b) end
+            end
+        end
+    end
 end
 
 function H.refreshKeyFonts()
@@ -525,7 +579,8 @@ function H.styleTile(b,action,command,selected,lit,binding,replaceMove)
         b.legend:SetPoint("CENTER",-b.cutOffset,1)
         legendRole=selected and keyAccent or (b.band and "lightKeyInk" or "keyInk")
     end
-    ui.paint(b.legend,"SetTextColor",b.bareKeyStyle and "hotkeyInk" or legendRole)
+    b.legendRole=b.bareKeyStyle and "hotkeyInk" or legendRole
+    ui.paint(b.legend,"SetTextColor",b.legendRole,labelFor(b,b.buttonStyle).labelRGB)
     updateKeyFonts(b)
     b.symbol:SetText(move and not direction and move[3] or showLabel and not outlined and b.wheel and not b.cornerLegend and b.key.profileInput or "")
 end

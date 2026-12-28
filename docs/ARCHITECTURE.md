@@ -7,6 +7,7 @@ Start with the [feature guide](FEATURES.md) and [performance review](PERFORMANCE
 | Owner | Input and retained state | Result |
 | --- | --- | --- |
 | Devices | Account preferences, character profiles, desired layouts and the active snapshot | Commit choices at the secure boundary and publish the active enabled flag |
+| ButtonAppearance | Account defaults and sparse device choices | Resolve label colors by displayed layer within each device, with device defaults taking priority over Global layer colors. Keep size, outline and borders shared across layers. Coalesce slider and color changes for visible keys and previews. |
 | Assignments | Control identity, layers, stances, macro and action changes | Resolve the effective mapping and signal changed actions |
 | Bindings | Routes, held keys and installed overrides | Rebuild only at the safe boundary and release native overrides on disable |
 | Layout | Device geometry, Edit Mode and profile changes | Reconcile the selected layout and preserve snapped and detached coordinates |

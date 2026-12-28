@@ -304,11 +304,14 @@ function ui.paletteFor(region)
     return groupFor(region).palette
 end
 
-function ui.paint(region,method,role)
+function ui.paint(region,method,role,custom)
     local group=groupFor(region)
     if not group.colors[method] then group.colors[method]={} end
+    -- Explicit button colors stay fixed across flavor changes. Resetting a
+    -- color registers the palette role again on the next paint.
+    if custom then role=nil end
     group.colors[method][region]=role
-    region[method](region,unpack(group.palette[role]))
+    region[method](region,unpack(custom or group.palette[role]))
 end
 
 function ui.tintHardware(texture,role)

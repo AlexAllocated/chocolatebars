@@ -162,15 +162,19 @@ local function following(device,id,field)
     H.db.layout=device
     local group=H.db.views[device]
     group[field]=false; assert(H.apply())
+    assert(H.setButtonChoice(device,"labelColor","00FFFF",1))
+    assert(H.setButtonChoice(device,"labelColor","FFFF00",2))
     assert(H.put(id,2,spell(826),cat) and H.record(id)[1].id==826)
     assert(not tile(id).widget.stanceIcon:IsShown())
     group[field]=true; assert(H.apply())
     assert(H.assignAbility(id,2,spell(827),cat)); layer(2)
     assert(tile(id).displayAction.id==827 and not value(id,2,bear))
+    assert(tile(id).legend.textColor[1]==1 and tile(id).legend.textColor[3]==0)
     assert(tile(id).widget.stanceIcon:IsShown()==(field=="follow"))
     H.openEditor(id,2); assert(E.stanceChoice:IsVisible() and E.selectedAction.id==827)
     group[field]=false; assert(H.apply())
     assert(tile(id).displayAction.id==826)
+    assert(tile(id).legend.textColor[1]==0 and tile(id).legend.textColor[3]==1)
 end
 following("tartarus","K20","thumbFollow")
 following(H.mouseOrder[1],"M1","follow")
@@ -192,6 +196,18 @@ end
 attach(group.widgets[1],group.widgets[2],-1)
 assert(H.apply())
 local base,shift,ctrl,alt=tile("F",1).widget,tile("F",2).widget,tile("F",3).widget,tile("F",5).widget
+-- The same physical key may be visible on several bars. A modifier,
+-- a stance switch and a theme refresh must leave the other legends alone.
+for n,hex in ipairs({"FFFFFF","FFFF00","00FFFF","FF00FF"}) do
+    assert(H.setButtonChoice("left","labelColor",hex,n))
+end
+local function checkColor(n,r,g,b)
+    local key=tile("F",n)
+    assert(key.displayLayer==n and key.legend.textColor[1]==r and key.legend.textColor[2]==g and key.legend.textColor[3]==b)
+end
+layer(3)
+H.selectTheme("cherry")
+checkColor(1,1,1,1);checkColor(2,1,1,0);checkColor(3,0,1,1)
 assert(base.dockRoot==shift and base.stanceIcon:IsVisible() and base.stanceRim:IsVisible())
 assert(base.title:GetText()=="Cat Form" and base.title.fontSize==13)
 for v,label in pairs({[shift]="Shift",[ctrl]="Ctrl",[alt]="Alt"}) do
@@ -208,6 +224,7 @@ assert(not base.stanceIcon:IsVisible() and not base.stanceRim:IsVisible())
 H.setBarTitleVisible(base,true)
 env.combat=true; env.event("PLAYER_REGEN_DISABLED")
 form(2); layer(4)
+checkColor(4,1,0,1);checkColor(2,1,1,0);checkColor(3,0,1,1)
 assert(base.title:GetText()=="Ctrl+Shift" and base.stanceIcon:GetTexture()==icons[bear])
 layer(5)
 assert(base.title:GetText()=="Bear Form" and alt.title:GetText()=="Alt" and not alt.stanceIcon:IsShown())

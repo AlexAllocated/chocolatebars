@@ -172,6 +172,7 @@ function H.openDB(account, character)
     account.version,character.version=2,1
     H.db, H.char = account, character
     H.initDevices(account)
+    H.loadButtonStyles(account)
     H.scopedAssignments,H.scopeKey=nil,nil
     H.selectTheme(H.sharedFlavor())
     return account,character

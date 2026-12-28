@@ -106,6 +106,16 @@ Remove the current pick from your favorites and ChocolateBars picks another favo
 
 Choose **Global → Appearance → Bar artwork** to change all bars that inherit the global style. **Left wrapped** is the default for every device. Choose **Right wrapped** to move the paper to the right, or **Both ends wrapped** to keep it on both sides. On a snapped row, the selected paper stays on the outside ends. **Unwrapped** keeps the chocolate and themed keys. **Keycaps only** leaves individual molded pieces on a transparent bar. **Outlined slots** traces the same flavor shape around spells and empty slots. Every slot keeps its keybinding label. **Actions only** shows mapped icons on a transparent bar. Empty slots reappear while you arrange or place an ability.
 
+Under **Global → Button appearance**, scale the key labels from 75% to 150%, choose a label color and set the text outline to **Automatic**, **Off**, **Regular** or **Thick**. For bright spell icons, try a thick outline at 125%. Long key combinations can use a smaller size to stay on the key. The cooldown and stack numbers keep their usual size.
+
+In **Minimal styles**, set the border thickness to **Off**, **Thin**, **Regular** or **Thick** and choose its color. Only **Outlined slots** starts with borders. To add borders to **Keycaps only** or **Actions only**, move the slider above **Off**. Empty keys in **Actions only** still stay hidden during play. Each border follows the key shape, including when you press it.
+
+Next to **Label color**, pick **Default** for a shared color or choose one of the eight layers. The swatches in the menu show each layer’s current color. For example, use white for **Base**, yellow for **Shift** and cyan for **Ctrl**. Each modifier combination has its own choice. **Ctrl+Shift** uses the default until you give it a color.
+
+Each bar uses the color of its displayed layer. A separate Shift bar keeps its color while you hold Ctrl. Shift in Cat Form and Shift in Bear Form share the same color, even when their abilities differ.
+
+To change one device, open **Devices**, select it and click **Button appearance** beside **Mapped keys**. A device’s own layer color takes priority, followed by its **Default** color, the Global color for that layer, then the Global default. The reset arrow clears only the selected override. To restore the flavor’s original colors, clear any layer overrides and reset the default. Canceling the color picker restores your previous choice.
+
 Use **Global → Appearance → Default flavor** to choose the chocolate. To give Shift a different flavor, select its bar, choose **Shift layer** under **Editing**, then pick a flavor. Choose **Inherit from** in the same menu to follow that bar again.
 
 In **Global → Appearance → Title bars**, choose **Show on hover** to reveal the layer names and buttons when you point at any part of a snapped group. **Hide always** hides the layer name and controls during play. Wrapped bars keep their top strip of paper, including during the peel. You can still open Settings with `/chocolatebars`, switch Arrange on or off with `/chocolatebars arrange`, and move bars in WoW Edit Mode.

@@ -1,6 +1,7 @@
 -- Exercise the actual HUD, including a flavor swap on a held key and the
 -- two joins in a snapped Tartarus group, without asking WoW to cast anything.
 local env=dofile("tests/runtime.lua")
+local custom=arg[1]=="custom"
 local H={}
 for path in io.lines("chocolatebars.toc") do
     if path:match("%.lua$") then assert(loadfile(path))("chocolatebars",H) end
@@ -92,10 +93,18 @@ local function check(v,p,mode)
         if k.sector then assert(b.stickSize>b:GetWidth() and b.cap:GetWidth()==b.stickSize) end
         H.setKeyDepressed(b,false)
         assert(b.cap:IsShown()==(mode=="keycaps" or k.extra==true and b.baked))
-        assert((b.slotRim and b.slotRim:IsShown() or false)==(mode=="outlined"))
+        local visible=mode=="outlined" or custom and (mode=="keycaps" or mode=="actions" and b.hasKeyContent)
+        assert((b.slotRim and b.slotRim:IsShown() or false)==not not visible)
+        if custom then
+            assert(b.legend.outline=="THICKOUTLINE" and b.legend.textColor[1]==1 and b.legend.textColor[2]==0)
+        end
         for n=1,2 do
             assert(b.cd.swipeTexture==b.actionMask.tex and b.lockout.swipeTexture==b.actionMask.tex)
             assert(b.rim.tex==H.ui.media..die.."Rims.blp" and b.rim.texCoord[3]==(n-1)/2)
+            if custom and not b.baked then
+                assert(b.slotRim.tex==b.rim.tex and b.slotRim.texCoord[1]==.625 and b.slotRim.texCoord[3]==(n-1)/2)
+                assert(b.slotRim.tint[1]==0 and b.slotRim.tint[3]==0)
+            end
             if mode=="outlined" then
                 assert(b.faceMaskName==die..(n==1 and ".blp" or "Down.blp"))
                 assert(b.icon:GetWidth()==(b.stickSize or b:GetWidth()))
@@ -121,7 +130,9 @@ local function tools(v)
 end
 local function exercise(id,variant)
     local extended=variant and (id=="ansi" or id=="right")
-    assert(H.openDB({layout=id,views={[id]={extendedKeys=extended}},barArtwork="unwrapped",wrapperAnimations=false,titleBars="always"},{}))
+    local buttons=custom and {borderWidth=1,borderColor="000000",labelColor="FF0000",labelOutline=2,labelSize=125} or nil
+    assert(H.openDB({layout=id,views={[id]={extendedKeys=extended}},barArtwork="unwrapped",wrapperAnimations=false,
+        titleBars="always",buttonAppearance=buttons},{}))
     local g=H.viewSettings(id)
     if H.layouts[id].mouse then g.follow=true;g.extras=variant;g.mirror=variant end
     if H.layouts[id].compact then g.wheel=not variant end

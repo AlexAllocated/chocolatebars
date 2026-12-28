@@ -233,6 +233,15 @@ local function menu(button,items,columns,overrideHeading)
         end
         if b.check then b.check:SetShown(checked and item[3] or false) end
         local actionWidth=flavorControl(b,item)
+        if item.swatch then
+            if not b.colorChip then
+                b.colorChip=b:CreateTexture(nil,"ARTWORK")
+                b.colorChip:SetSize(14,14); b.colorChip:SetPoint("RIGHT",-10,0)
+            end
+            b.colorChip:SetColorTexture(unpack(item.swatch))
+            actionWidth=actionWidth+22
+        end
+        if b.colorChip then b.colorChip:SetShown(item.swatch~=nil) end
         local inset=checked and 25 or 6
         b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",inset,0)
         b.caption:SetPoint("BOTTOMRIGHT",(item.palette and -52 or -6)-actionWidth,item.detail and 16 or 0)
@@ -695,12 +704,13 @@ local function slider(f,y,title,min,max,step,get,set,help,options)
     local minimum=options and options.minimum
     local x,width=controlBounds(f)
     local readout=75
-    local size=f.cueEdge and 12 or 14
-    local label=ui.text(f,x,y,width-readout-8,21,size,f.cueEdge and "muted" or "ink",title)
-    if f.cueEdge then ui.fitLine(label,size) end
+    local compact=f.cueEdge or options and options.compact
+    local size=compact and 12 or 14
+    local label=ui.text(f,x,y,width-readout-8,21,size,compact and "muted" or "ink",title)
+    if compact then ui.fitLine(label,size) end
     local value=ui.text(f,x+width-readout,y,readout,21,13,"accent","","RIGHT")
     local s=CreateFrame("Slider",nil,f)
-    s:SetPoint("TOPLEFT",x,-y-(f.cueEdge and 19 or 25)); s:SetSize(width,17); s:SetOrientation("HORIZONTAL")
+    s:SetPoint("TOPLEFT",x,-y-(compact and 19 or 25)); s:SetSize(width,17); s:SetOrientation("HORIZONTAL")
     s:SetMinMaxValues(min,max); s:SetValueStep(step); s:SetObeyStepOnDrag(true)
     ui.rect(s,0,7,width,2,"line"):SetAlpha(.65)
     local fill=ui.rect(s,0,7,1,2,"accent","BORDER")
@@ -709,7 +719,7 @@ local function slider(f,y,title,min,max,step,get,set,help,options)
     local function paint(v)
         local progress=math.max(0,math.min(1,(v-min)/(max-min)))
         fill:SetWidth(7+(width-14)*progress)
-        value:SetText(("%d%%"):format(math.floor(v*100+.5)))
+        value:SetText(options and options.format and options.format(v) or ("%d%%"):format(math.floor(v*100+.5)))
     end
     -- Keep the whole track on the same scale as the neighboring sliders,
     -- but stop both the thumb and the saved value at the allowed minimum.
@@ -743,7 +753,7 @@ local function slider(f,y,title,min,max,step,get,set,help,options)
         local v=get()
         s:SetValue(v); paint(v)
         E.syncSliders=false
-    end
+    end,s
 end
 local function scopeMenu(button)
     local rows={}
@@ -813,6 +823,7 @@ local function buildGlobal()
     E.globalPages={}; E.sectionButtons={}
     local sections={
         {"appearance",L("Appearance"),L("Choose the default flavor and artwork for your bars, adjust visibility and activity cues, and set animation and sound preferences.")},
+        {"buttons",L("Button appearance"),H.buttonAppearanceHelp},
         {"cues",L("Layer activity"),L("Choose how active and inactive layers look when you have multiple bars.")},
         {"actions",L("Action bars"),L("Control ChocolateBars, Blizzard action bars and spell rank upgrades.")},
         {"effects",L("Animation and sound"),L("Adjust wrapper peels, sounds and their volumes.")},
@@ -828,10 +839,11 @@ local function buildGlobal()
         ui.heading(page,16,2,detailWidth,31,title)
         ui.rect(page,16,40,detailWidth,1,"line"):SetAlpha(.32)
     end
-    E.troubleshoot=ui.button(E.global,16,186,sidebarWidth,28,L("Troubleshoot"),function()
+    E.buttonOptions=H.buildButtonOptions(E.globalPages.buttons,16,50,detailWidth,false,slider,menu)
+    E.troubleshoot=ui.button(E.global,16,216,sidebarWidth,28,L("Troubleshoot"),function()
         closePopup(); H.openDiagnosticWizard()
     end,"section",L("Check your setup and prepare an anonymous report. Nothing is sent automatically."))
-    E.globalStyle=CreateFrame("Frame",nil,E.global); anchor(E.globalStyle,E.global,16,222,sidebarWidth,166)
+    E.globalStyle=CreateFrame("Frame",nil,E.global); anchor(E.globalStyle,E.global,16,252,sidebarWidth,136)
     local art,effects,general,cues=E.globalPages.appearance,E.globalPages.effects,E.globalPages.actions,E.globalPages.cues
     E.patchNotes=ui.button(E.body,578,466,126,26,L("Patch notes"),function() H.openReleaseNotes() end,"quiet",
         L("Read the latest ChocolateBars update, browse earlier releases and choose whether major or minor updates open at login."))
@@ -950,7 +962,7 @@ local function chooseBar(index,layer,page)
 end
 local function styleContext()
     local id=H.db.layout
-    if E.page=="device" then return nil,nil,id end
+    if E.page=="device" or E.page=="buttons" then return nil,nil,id end
     if E.page=="thumb" then
         local g=H.db.views[id]
         if not g.thumbFollow then E.styleLayer=nil end
@@ -1128,11 +1140,14 @@ local function buildStyle(d)
     E.flavorRow=styleField(L("Flavor"),"theme")
     E.artworkRow=styleField(L("Bar artwork"),"artwork")
 end
-local function paintKeys(inputs,records,keys,parent,pool,keyLayer,keyStance,mode)
+local function paintKeys(inputs,records,keys,parent,pool,keyLayer,keyStance,mode,defaults)
     for i,k in ipairs(keys) do
         local b=pool[i]
         if not b then b=H.makeTile(parent,false); b:EnableMouse(false); pool[i]=b end
         local r=records[k.id]
+        b.previewDefaults=defaults
+        local options=E.page=="buttons" and E.studio.buttonOptions or (defaults and E.globalSection=="buttons" and E.buttonOptions)
+        b.previewDefaultColor=options and not options.layer
         b.input=inputs[k.id]; b.displayLayer=keyLayer; b.displayStance=keyStance
         H.placeTile(b,parent,k,36,keyLayer,mode)
         H.paintCell(b,r,H.displayCellAction(r,keyLayer,keyStance),false,false,true)
@@ -1227,15 +1242,16 @@ local function refreshStyle(layout,inputs,records,appearanceEdit)
         anchor(E.previewThumbTitle,thumbDeck,4,-H.wrapperHeaderHeight*36+3,84,20)
         H.fitWrapperTitle(E.previewThumbTitle,L("Thumb bar"),84,true)
     end
-    local shown=layer or (bar and H.widgetHome(H.viewSettings(H.db.layout),bar)) or 1
+    local sample=not bar and E.globalSection=="buttons" and E.buttonOptions.layer
+    local shown=sample or layer or (bar and H.widgetHome(H.viewSettings(H.db.layout),bar)) or 1
     local stance=not H.fixedInput(layout.keys[1]) and H.currentStance() or 0
     E.previewCaption:SetShown(head>0)
     local inset=((layout.seam or .30)+(E.previewArt.tornLeft and 1.05 or .14))*36
     anchor(E.previewCaption,deck,inset,-head+3,180,20)
     local printWidth=(E.previewArt.wrappedRight and layout.wrapWidth or (layout.seam or 0)+(layout.dockPitch or layout.width))*36
     H.fitWrapperTitle(E.previewCaption,H.layerName(shown,stance),printWidth-inset-(E.previewArt.tornRight and 36 or 8),head>0)
-    paintKeys(inputs,records,layout.keys,deck,E.previewKeys,shown,stance,art.artworkMode)
-    if attached then paintKeys(inputs,records,layout.thumbBar.keys,thumbDeck,E.previewThumbKeys,H.db.views[H.db.layout].thumbFollow and shown or 1,H.db.views[H.db.layout].thumbFollow and stance or 0,E.previewThumb.artworkMode) end
+    paintKeys(inputs,records,layout.keys,deck,E.previewKeys,shown,stance,art.artworkMode,not bar)
+    if attached then paintKeys(inputs,records,layout.thumbBar.keys,thumbDeck,E.previewThumbKeys,H.db.views[H.db.layout].thumbFollow and shown or 1,H.db.views[H.db.layout].thumbFollow and stance or 0,E.previewThumb.artworkMode,not bar) end
     previewTitles(E.previewBox:IsMouseOver())
     H.refreshWrapperPeel(art,appearanceEdit)
 end
@@ -1399,13 +1415,14 @@ local function buildWidgets()
     end,"dropdown",L("Choose the layer shown while another bar owns the active modifier combination. Mouse clicks and drops use the layer shown."))
     ui.helpLabel(label,E.widgetHome)
     E.viewSliders=CreateFrame("Frame",nil,layout); anchor(E.viewSliders,layout,0,177,470,95)
-    E.widgetSliders={slider(E.viewSliders,0,L("Bar size"),H.minViewScale,H.maxViewScale,H.viewScaleStep,
+    local syncScale=slider(E.viewSliders,0,L("Bar size"),H.minViewScale,H.maxViewScale,H.viewScaleStep,
         function() local w=selectedWidget(); return H.viewScale(w) end,
         function(v) local w=selectedWidget(); H.setViewScale(w,v) end,
-        L("Scale the bar, its icons, key labels and cooldowns in the active Edit Mode profile. Snapped bars resize together.")),
-        slider(E.viewSliders,49,L("Bar opacity"),.3,1,.05,function() local w=selectedWidget(); return w.opacity end,
+        L("Scale the bar, its icons, key labels and cooldowns in the active Edit Mode profile. Snapped bars resize together."))
+    local syncOpacity=slider(E.viewSliders,49,L("Bar opacity"),.3,1,.05,function() local w=selectedWidget(); return w.opacity end,
         function(v) local w=selectedWidget(); w.opacity=v; H.applyAppearance() end,
-        L("Adjust this bar on every layer. Global HUD opacity also applies. Inactive keys can fade further. This setting takes effect after unwrapping."))}
+        L("Adjust this bar on every layer. Global HUD opacity also applies. Inactive keys can fade further. This setting takes effect after unwrapping."))
+    E.widgetSliders={syncScale,syncOpacity}
     E.widgetMove=ui.button(layout,14,280,218,30,L("Move in Edit Mode"),function() local w=selectedWidget(); H.openEditMode(w) end,"primary",
         L("Open the current Edit Mode profile and select this bar. Drag to move it or snap it to another bar. Size and position are saved with the profile."))
     ui.button(layout,238,280,218,30,L("Reset bar positions"),function() H.resetEditPositions(); saved(true) end,nil,
@@ -1638,7 +1655,7 @@ local function build(panel)
     ui.help(E.message,"ChocolateBars",function() return E.notice~="" and E.notice or nil end)
     buildGlobal(); buildWidgets(); makeCapture()
     E.studio=H.buildStudio(root,{
-        menu=menu,close=closePopup,tab=selectTab,saved=saved,paintKeys=paintKeys,
+        menu=menu,close=closePopup,tab=selectTab,saved=saved,paintKeys=paintKeys,slider=slider,
         artworks=appearanceChoices,styleMenu=styleMenu,styleInfo=styleInfo,
         deviceMenu=deviceMenu,name=deviceLabel,
         modifierHelp=modifierHelp,mouseHelp=mouseHelp,deviceHelp=deviceHelp,
@@ -1689,7 +1706,7 @@ refresh=function(appearanceEdit)
     local layout,inputs,records=H.current(nil,not E.page and E.tab=="global" and H.db.barArtwork or nil)
     -- A mouse with every live layer pinned to a minimal style has a
     -- compact hit area. Its parent can still preview a full box.
-    if layout.mini and (E.page=="device" or not E.page and E.tab=="bars" and E.barPage=="style") then
+    if layout.mini and (E.page=="device" or E.page=="buttons" or not E.page and E.tab=="bars" and E.barPage=="style") then
         local bar,layer=styleContext()
         layout=H.current(nil,H.presentation(H.db.layout,bar,layer))
     end
@@ -1782,6 +1799,7 @@ refresh=function(appearanceEdit)
         E.keyboardLayoutTitle:SetShown(layout.family=="keyboard")
         E.keyboardLayout:RefreshLabel()
         E.bg:RefreshLabel(); E.titleBars:RefreshLabel()
+        if E.globalSection=="buttons" then E.buttonOptions.refresh() end
         E.hudOpacitySlider()
         ui.toggle(E.enabled,H.db.enabled,true)
         ui.toggle(E.rankUpgrade,H.db.autoUpgradeRanks,true)

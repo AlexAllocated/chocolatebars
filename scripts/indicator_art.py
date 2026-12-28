@@ -28,9 +28,9 @@ def slot_mask(faces):
     return image
 
 
-def rim_atlas(poses):
-    # Two rows (released and held), with five cells per row in
-    # use. All cues use the same measured silhouette in key coordinates.
+def rim_atlas(poses, *, slot_borders=False):
+    # Released and held. The first five cells are the existing feedback art.
+    # The shared dies use the last three for tintable, inward-only strokes.
     cell = 64
     size = cell * 3
     atlas = Image.new("RGBA", (8 * cell, 2 * cell))
@@ -55,7 +55,7 @@ def rim_atlas(poses):
                     distance[i] = min(distance[i], distance[i-step]+1, distance[j]+1,
                                       distance[j-step]+diagonal, distance[j+step]+diagonal)
         left,top,right,bottom = mask.getbbox()
-        tiles = [Image.new("RGBA",(size,size)) for _ in range(5)]
+        tiles = [Image.new("RGBA",(size,size)) for _ in range(8 if slot_borders else 5)]
         pens = [ImageDraw.Draw(tile) for tile in tiles]
         for y in range(top,bottom):
             ny = 2*(y-top)/(bottom-top)-1
@@ -68,6 +68,12 @@ def rim_atlas(poses):
                 pens[0].point((x,y), fill="white" if 3 < depth <= 11 else INK)
                 if depth <= 12:
                     pens[4].point((x,y), fill="white" if 3 < depth <= 8 else INK)
+                if slot_borders and 2 < depth <= 13:
+                    pens[7].point((x,y), fill="white")
+                    if depth <= 9:
+                        pens[6].point((x,y), fill="white")
+                    if depth <= 5.5:
+                        pens[5].point((x,y), fill="white")
                 # Partial strokes follow the local curve. They occupy the inner
                 # side of the bright queue ring when multiple states coincide.
                 if 10 < depth <= 20:
@@ -80,7 +86,12 @@ def rim_atlas(poses):
         for i, tile in enumerate(tiles):
             tile = tile.resize((cell,cell),Image.Resampling.LANCZOS)
             # Discard the faint ringing from downsampling around transparent art.
-            tile.putalpha(tile.getchannel("A").point(lambda a: 0 if a < 4 else a))
+            alpha = tile.getchannel("A").point(lambda a: 0 if a < 4 else a)
+            if i >= 5:
+                # A constant white field keeps filtered edges tintable even
+                # across transparent pixels and compresses well in the ZIP.
+                tile = Image.new("RGBA", tile.size, "white")
+            tile.putalpha(alpha)
             atlas.paste(tile,(i*cell,row*cell))
     return atlas
 

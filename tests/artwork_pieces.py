@@ -55,11 +55,17 @@ for line in catalog.splitlines():
                 # The two angled keys span the entire control, even on a heart or cup theme.
                 assert alpha.getpixel((117,8))>180 and alpha.getpixel((117,60))<30,(flavor,i)
             rims=image(die+'Rims').getchannel('A')
-            rim=rims.crop((256,row*64,320,row*64+64))
-            assert rim.getbbox() and rim.getextrema()[1]>200
             footprint=alpha.resize((64,64)).point(lambda a:255 if a>48 else 0)
-            outside=ImageChops.subtract(rim,footprint)
-            assert ImageStat.Stat(outside).sum[0]<.045*ImageStat.Stat(rim).sum[0],(flavor,i,die)
+            previous=0
+            for column in range(4,8):
+                rim=rims.crop((column*64,row*64,(column+1)*64,row*64+64))
+                assert rim.getbbox() and rim.getextrema()[1]>200
+                outside=ImageChops.subtract(rim,footprint)
+                area=ImageStat.Stat(rim).sum[0]
+                assert ImageStat.Stat(outside).sum[0]<.045*area,(flavor,i,die,column)
+                if column>=5:
+                    assert area>previous,(flavor,i,die,column)
+                    previous=area
             poses+=1
         assert ImageChops.difference(*samples).convert('RGB').getbbox(),(flavor,i,'missing press')
 print(f'Checked {poses} poses, {len(recipes)} flavors and {len(molds)} distinct outlines and cooldown masks.')

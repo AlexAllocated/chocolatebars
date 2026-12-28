@@ -126,7 +126,7 @@ local function tree(s,d,g,fixed)
         local art=choice(a.artworks,mode=="wrapped" and side or mode)
         local open=id==H.db.layout and page~="add"
         local summary=profile.disabled and L("Disabled") or layout.mouse and not profile.follow and L("All layers") or H.F("Bars  {1}",#profile.widgets)
-        add(id,a.name(id),function() s.selectDevice(id) end,open and page=="device",summary.."  /  "..(art or ""),deviceIcon(layout),a.deviceHelp)
+        add(id,a.name(id),function() s.selectDevice(id) end,open and (page=="device" or page=="buttons"),summary.."  /  "..(art or ""),deviceIcon(layout),a.deviceHelp)
         if open then
             selected=#items
             for i,w in ipairs(g.widgets) do
@@ -180,7 +180,7 @@ local function drawPreview(s,d,g,inputs,records,reason,topY)
     if d.refill then width=width+2*H.samplerCuff end
     -- Give the preview the space left by this device's controls. Keep
     -- actions and replay on the same edge even as the device changes.
-    local bottomY=d.mouse and 464 or 506
+    local bottomY=H.editor.page=="buttons" and 558 or d.mouse and 464 or 506
     position(s.stage,s.root,322,topY,552,bottomY-topY)
     local scale=math.min((s.stage:GetWidth()-62)/width,(s.stage:GetHeight()-24)/(d.mouse and (d.extras and 9.5 or 8.1) or head+height+.55))/36
     s.stage:Show()
@@ -191,6 +191,13 @@ local function drawPreview(s,d,g,inputs,records,reason,topY)
         if not d.mouse or not g.follow then break end
     end
     if attached then entries[2]={d.thumbBar,g.thumb,0} end
+    local selected=H.editor.page=="buttons" and s.buttonOptions.layer
+    if selected then
+        -- For a layered mouse, show the color on the bar owning the chord.
+        for _,entry in ipairs(entries) do
+            if entry[3]~=0 and (not d.mouse or H.ownsLayer(g,entry[2],selected)) then entry[3]=selected end
+        end
+    end
     local frames=s.frames
     for i=1,#entries do
         if not frames[i] then
@@ -208,6 +215,7 @@ local function drawPreview(s,d,g,inputs,records,reason,topY)
         else
             local shape,w,n=unpack(entries[i])
             if n==0 and H.editor.page=="thumb" then n=H.editor.styleLayer or 0 end
+            if n==0 and selected and g.thumbFollow then n=selected end
             local deck=v.root
             if v.layout~=shape or v.settings~=w or v.previewLayer~=n then H.clearWrapperPeel(v) end
             v.settings,v.previewLayer=w,n
@@ -215,7 +223,7 @@ local function drawPreview(s,d,g,inputs,records,reason,topY)
             -- Show the selected device's defaults on the lead sample even
             -- if its first real bar has a pinned style. Other samples keep
             -- their individual finishes in the multi-mouse preview.
-            v.previewDeviceDefaults=H.editor.page=="device" and (i==1 or shape.isThumb)
+            v.previewDeviceDefaults=(H.editor.page=="device" or H.editor.page=="buttons") and (i==1 or shape.isThumb)
             v.leftBar=d.mouse and frames[i-1] or nil
             v.rightBar=d.mouse and i<count and frames[i+1] or nil
             v.thumbNeighbor=attached and i==1 and frames[2] or nil
@@ -289,7 +297,9 @@ local function toggle(s,id,y,str,value,fn,help)
     status(s,id,748,y,value,fn,help)
 end
 local function keyLabels(s,g,y)
-    row(s,"labels",y,L("Key labels"))
+    button(s,"buttonAppearance",322,y,228,35,L("Button appearance"),function() s.go("buttons") end,
+        "Dark",nil,nil,"Caret",H.buttonAppearanceHelp)
+    rule(s,"labels",322,y+40,552)
     local function choice(field,x,caption,help)
         local on=g[field]
         button(s,field,x,y,151,35,caption,function()
@@ -499,8 +509,15 @@ function H.buildStudio(parent,api)
         local pools={s.buttons,s.labels,s.rules}
         for _,pool in ipairs(pools) do for _,item in pairs(pool) do item.used=false end end
         tree(s,d,g,fixed)
-        if e.page~="device" and e.page~="thumb" then stop() end
-        if e.page=="addBar" then addBar(s,g)
+        if e.page~="device" and e.page~="thumb" and e.page~="buttons" then stop() end
+        if s.buttonOptions then s.buttonOptions.root:SetShown(e.page=="buttons") end
+        if e.page=="buttons" then
+            heading(s,true,L("Button appearance"))
+            button(s,"done",714,75,160,34,L("Back"),function() s.go("device") end,"Dark",nil,nil,nil,api.deviceHelp)
+            s.buttonOptions=s.buttonOptions or H.buildButtonOptions(root,322,129,552,true,api.slider,api.menu)
+            s.buttonOptions.refresh()
+            drawPreview(s,d,g,inputs,records,reason,411)
+        elseif e.page=="addBar" then addBar(s,g)
         elseif e.page=="add" then add(s)
         else device(s,d,g,inputs,records,reason) end
         for _,pool in ipairs(pools) do for _,item in pairs(pool) do if not item.used then item:Hide() end end end

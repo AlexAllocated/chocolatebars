@@ -12,6 +12,10 @@ Run `lua5.1 tests/extended_keys.lua` and `lua5.1 tests/settings_center.lua`. In 
 
 ## Molded bars and device settings
 
+Run `lua5.1 tests/button_appearance.lua` and `lua5.1 tests/artwork_parity.lua custom`. In **Global → Button appearance**, try thin black borders and larger labels with a thick outline. Verify the result in **Outlined slots** and **Keycaps only**, including the pressed Tartarus wedges. Check **Actions only** leaves empty keys hidden. Override one device, cancel a color edit, then reset just that field and verify it follows Global again. Check the other device and both settings previews. Repeat after a reload.
+
+Set white Base, yellow Shift and cyan Ctrl under **Label color**. Test a switching bar and a snapped group, including Cat Form. Check that Ctrl+Shift follows Default until explicitly set. Override Shift on one device, verify the correct preview, then reset Shift without affecting Ctrl. Use `lua5.1 tests/stance_layers.lua` for stance and snapped HUD coverage and `lua5.1 tests/key_labels.lua` for Tartarus wheel labels.
+
 Run `lua5.1 tests/artwork_parity.lua` and `python3 tests/artwork_pieces.py`. Snap two V2 Pro bars and a thumb bar together. Check for a continuous title background and a single set of controls. Compare the lower edge in Cherry and Neapolitan, then attach and detach the thumb bar. Check that the light falls off only at exposed ends and that the grooves reach the torn wrapper. Repeat with the classic wheel hidden. Check the title strip across two boxed mice. Compare Unwrapped and Keycaps only while pressing 1, 23, 27, 28 and a diagonal stick direction. Try Chocolate Cherry Float, Peanut Butter Cups and Neapolitan. Check the cap edges, row colors and icon positions. In Outlined slots, compare the slot and cooldown silhouette. In Actions only, verify that releasing a key leaves no cap behind.
 
 Run `lua5.1 tests/shortcut_clicks.lua`. With QuestTogether enabled and Arrange locked, click Party Quest Log twice outside combat. The first click should open the log and the second should close it. Verify the physical shortcut still works.

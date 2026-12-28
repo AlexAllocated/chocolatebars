@@ -30,7 +30,7 @@ def mold_catalog():
                 if not mold:
                     mold='Die'+flavor+str(i)
                     molds[mold]=poses
-                    blp(out/(mold+'Rims.blp'),rim_atlas(poses))
+                    blp(out/(mold+'Rims.blp'),rim_atlas(poses,slot_borders=True))
                     for suffix,a in zip(('','Down'),poses):
                         mask=Image.new('RGBA',a.size,'white')
                         mask.putalpha(a)

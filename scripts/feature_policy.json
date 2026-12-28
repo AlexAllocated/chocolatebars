@@ -156,6 +156,7 @@
   },
   "states": {
     "bindingOwner": "Bindings",
+    "buttonAppearance": "ButtonAppearance",
     "db": "Devices",
     "live": "Devices",
     "nativeBindings": "Bindings",

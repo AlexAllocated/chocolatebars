@@ -1,8 +1,12 @@
 local _, H = ...
 H.registerFeature({
-    name = "HUD", depends = { "Layout", "Devices", "Spells", "Assignments" },
+    name = "HUD", depends = { "Layout", "Devices", "Spells", "Assignments", "ButtonAppearance" },
     start = function(f)
         local enabled=f:Select("Devices","enabled")
+        f:On("ButtonAppearance","style",function()
+            H.commitButtonStyles()
+            H.refreshButtonStyles()
+        end)
         local function checkRange()
             if not enabled() or not H.hasRangeTargets() then return end
             H.refreshRange()

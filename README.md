@@ -167,6 +167,10 @@ Use **Global** for defaults, **Devices** to add or change hardware, **Bars** to 
 
 Your keyboard, keypad and mouse can stay visible together. Each remembers its own bar groups and layer assignments. Your active Blizzard Edit Mode layout determines which devices are enabled and where their bars sit. **Global → Appearance → Global HUD opacity** adjusts all bars across characters and devices. Each bar also has its own opacity setting.
 
+Open **Global → Button appearance** to change key label size, color and text outline. Minimal styles also have a border thickness slider and a color picker. The border follows the shape of each flavor. To override a single setting, select **Devices → Button appearance** on that device. Click the reset arrow beside the setting to follow Global again.
+
+Next to **Label color**, choose **Default** for a shared color or pick a layer. For example, make **Base** white, **Shift** yellow and **Ctrl** cyan. Each bar keeps the color of the layer it shows, even in a different stance.
+
 Under **Global → Layer activity**, **Opacity fade** dims just the inactive keys. Set **Inactive key opacity** between 10% and 100% to adjust their icons, labels and cooldowns. The title, wrapper, foil and chocolate base keep their usual opacity. **Matte finish** softens the color and shine of the inactive chocolate and wrapper. On snapped bars, either effect slides with the active layer, even with the foil tab, outline and glow turned off.
 
 Turn on **Bar outline** or **Bar glow** to highlight the active bar in its foil color. Both slide between snapped bars and continue under the torn paper on wrapped keyboards and keypads. The glow stays at a steady brightness. **Glow intensity** starts at 50% and **Outline strength** starts at 100%. Each setting keeps its value when you switch the effect off.

@@ -2,7 +2,18 @@
 
 Updated December 27, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Shared reactive runtime · Local changes
+## Button appearance · Unreleased
+
+- [x] Support separate label colors for Base and each of the seven modifier combinations in Global and Devices. Preview the chosen layer and preserve its color across stances and snapped bars.
+- [x] Add label size, color and text outline across all artwork styles. Keep cooldowns and stack counts independent.
+- [x] Offer thin, regular, thick or hidden borders on minimal styles. Follow each flavor’s pressed and released shapes. Preserve the original appearance until a player makes a choice.
+- [x] Add Global defaults, device overrides, individual resets, live previews and color-picker cancellation. Keep combat edits staged.
+- [x] Exercise the controls in English and all ten translations. Check the default and customized layouts across 4,550 snapped combinations each, including angled and mirrored keys. Verify 914 key poses and all 85 existing rim sheets. The new border weights use spare cells with no increase in unpacked texture size.
+- [x] Pass the full offline release checks. Verify the private ZIP and run button, label and secure dispatch checks from the extracted package with Retail and Forever template fixtures. Border textures add about 161 KiB compressed.
+- [ ] Check the controls and WoW color picker in game, including a device override and a reload.
+- [ ] Publish only on request.
+
+## Shared reactive runtime · Unreleased
 
 - [x] Preserve MaxDps and stance work as the baseline. Move features and tooling to the shared structure and vendor the same LibChev revision as QuestTogether.
 - [x] Separate active and staged configuration, coalesce HUD event families, gate range checks by visible assignments and retire overrides on disable.
@@ -10,7 +21,7 @@ Updated December 27, 2026. Checked items describe work present in the developmen
 - [ ] Confirm secure actions, movement, stance inheritance, MaxDps glows, combat staging and native restoration during live gameplay.
 - [ ] Publish only under a separate release request.
 
-## MaxDps rotation highlights · Local changes
+## MaxDps rotation highlights · Unreleased
 
 - [x] Register the abilities shown on ChocolateBars HUD keys with MaxDps. Follow changes to modifier layers, stances, devices, slots and dragged actions. Leave keybindings and settings previews alone.
 - [x] Tested MaxDps 11.4.6 and 11.4.7 button discovery and overlay code in simulated Forever and Retail clients. Checked standard glows, custom glow calls, cooldown-only mode, rescans, duplicate assignments, cleanup and error isolation.
@@ -18,7 +29,7 @@ Updated December 27, 2026. Checked items describe work present in the developmen
 - [ ] Verify rotation suggestions and cooldowns in game with MaxDps and a class module.
 - [ ] Publish a release containing MaxDps support.
 
-## Stance overrides on every layer · Local changes
+## Stance overrides on every layer · Unreleased
 
 - [x] Let each stance inherit each of the eight layers independently. Preserve existing Base assignments, allow per-form shortcuts and explicit blanks, and restore inheritance one key or one layer at a time.
 - [x] Use the displayed layer and form for the HUD, settings, drag and drop, and secure clicks. Keep physical hotkeys on their exact chord and preserve fixed controls and protected movement.

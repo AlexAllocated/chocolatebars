@@ -238,6 +238,13 @@ function H.setDeviceGeometry(device)
     H.live.headroom,H.live.multipleBars=device.headroom,device.multipleBars
 end
 
+-- Cosmetic edits can update the active projection without rebuilding routes.
+function H.commitButtonStyles()
+    if not H.live then return end
+    if InCombatLockdown() then H.pending=true; return end
+    for id,device in pairs(H.live.devices) do device.buttonStyle=H.buttonStyle(id) end
+end
+
 function H.prepareDevices()
     local db=H.db
     local live={stanceBySlot=H.stanceBySlot,enabled=false,titleBars=db.titleBars,devices={},order={},conflicts={}}
@@ -252,7 +259,7 @@ function H.prepareDevices()
         local group=db.views[id]
         local view={id=id,layout=layout,inputs=inputs,records=records,claims={},barArtwork=artwork,wrapSide=side,footprint=footprint,
             bites=db.bites,disabled=group.disabled, fixed=layout.mouse and not group.follow,thumbFollow=group.thumbFollow,
-            mappedKeyLabels=group.mappedKeyLabels,emptyKeyLabels=group.emptyKeyLabels}
+            buttonStyle=H.buttonStyle(id),mappedKeyLabels=group.mappedKeyLabels,emptyKeyLabels=group.emptyKeyLabels}
         live.devices[id]=view
         live.order[#live.order+1]=id
         if db.enabled and not view.disabled then
