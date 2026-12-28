@@ -128,6 +128,9 @@ local function onEvent(_,event,name,...)
         HandCasterDB,HandCasterCharacterDB=a,c
         if IsLoggedIn() then start() end
     elseif event=="PLAYER_LOGIN" then start()
+    elseif event=="PLAYER_LOGOUT" then
+        H.started=false
+        H.stopRuntime()
     elseif H.started then
         if H.spellEvent and H.spellEvent(event) then return
         elseif H.castEvents[event] then H.onCastEvent(event,name,...); return
@@ -199,7 +202,7 @@ local function onEvent(_,event,name,...)
     end
 end
 frame:SetScript("OnEvent",onEvent)
-for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","LOADING_SCREEN_ENABLED","LOADING_SCREEN_DISABLED","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
+for _,event in ipairs({"ADDON_LOADED","PLAYER_LOGIN","PLAYER_LOGOUT","LOADING_SCREEN_ENABLED","LOADING_SCREEN_DISABLED","PLAYER_REGEN_DISABLED","PLAYER_REGEN_ENABLED",
     "EDIT_MODE_LAYOUTS_UPDATED","UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED","PLAYER_SPECIALIZATION_CHANGED","CURSOR_CHANGED","MODIFIER_STATE_CHANGED","UPDATE_BINDINGS","UPDATE_MACROS","SPELLS_CHANGED","LEARNED_SPELL_IN_SKILL_LINE","SPELL_DATA_LOAD_RESULT","SPELL_TEXT_UPDATE","SPELL_UPDATE_COOLDOWN","ACTIONBAR_UPDATE_COOLDOWN","SPELL_UPDATE_CHARGES",
     "UPDATE_SHAPESHIFT_FORM","UPDATE_SHAPESHIFT_FORMS","ACTIONBAR_UPDATE_STATE","CURRENT_SPELL_CAST_CHANGED","SPELL_UPDATE_ICON",
     "SPELL_UPDATE_USABLE","ACTIONBAR_UPDATE_USABLE","BAG_UPDATE_DELAYED","BAG_UPDATE_COOLDOWN","PLAYER_TARGET_CHANGED",

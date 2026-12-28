@@ -2,6 +2,14 @@
 
 Updated December 27, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Shared reactive runtime · Local changes
+
+- [x] Preserve MaxDps and stance work as the baseline. Move features and tooling to the shared structure and vendor the same LibChev revision as QuestTogether.
+- [x] Separate active and staged configuration, coalesce HUD event families, gate range checks by visible assignments and retire overrides on disable.
+- [x] Include per-feature measurements in anonymous diagnostics. Add the architecture guard, scaffold and a shared-VM exercise at 60 and 144 FPS.
+- [ ] Confirm secure actions, movement, stance inheritance, MaxDps glows, combat staging and native restoration during live gameplay.
+- [ ] Publish only under a separate release request.
+
 ## MaxDps rotation highlights · Local changes
 
 - [x] Register the abilities shown on ChocolateBars HUD keys with MaxDps. Follow changes to modifier layers, stances, devices, slots and dragged actions. Leave keybindings and settings previews alone.

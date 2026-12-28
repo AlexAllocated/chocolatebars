@@ -1,4 +1,27 @@
-# Architecture
+# ChocolateBars architecture
+
+Start with the [feature guide](FEATURES.md) and [performance review](PERFORMANCE.md). Each `Features/<Name>/Feature.lua` registers one owner. Read the entry first to see its dependencies, topics, deadlines and cleanup. `Core/Bootstrap.lua` owns the addon namespace. `Core/Lifecycle.lua` handles native inputs and keeps secure installation synchronous. `Core/Runtime.lua` drives one embedded LibChev scheduler using the earliest outstanding deadline. The host invalidates stale native timer callbacks and sleeps with an empty queue.
+
+## From input to paint
+
+| Owner | Input and retained state | Result |
+| --- | --- | --- |
+| Devices | Account preferences, character profiles, desired layouts and the active snapshot | Commit choices at the secure boundary and publish the active enabled flag |
+| Assignments | Control identity, layers, stances, macro and action changes | Resolve the effective mapping and signal changed actions |
+| Bindings | Routes, held keys and installed overrides | Rebuild only at the safe boundary and release native overrides on disable |
+| Layout | Device geometry, Edit Mode and profile changes | Reconcile the selected layout and preserve snapped and detached coordinates |
+| Spells | Spell metadata, ranks and native combat notifications | Publish cooldown, usability, pet, item and lockout changes independently |
+| HUD | Active assignments, visible devices and feedback | Update assigned controls, schedule range only when needed and retire transient feedback |
+| Editor | Visible editors, pickers and drag sessions | Coalesce settings and spellbook refreshes and cancel stale work |
+| Diagnostics | Wizard session and runtime counters | Export aggregate technical evidence without control labels or player identity |
+
+A setter updates desired settings. Combat changes keep the current bindings and secure projection until `PLAYER_REGEN_ENABLED`. Install or retire bindings synchronously and publish the result only after that transition. Failed application releases overrides and hides the HUD. On logout, stop the runtime and retire pending effects.
+
+For a spell event the lifecycle handler calls `H.spellEvent`. The Spells owner invalidates one topic. LibChev coalesces repeated signals before the next drain. The HUD checks active configuration, visits assigned display tiles and updates the relevant state. Native events that identify a slot can update range for that slot directly. Layer changes rebuild the active assignment index. Input feedback and active dragging stay immediate.
+
+Use `H.defer(owner, key, delay, fn)` for replaceable deadlines and `f:At` to keep the earliest. Effects and subscriptions retire with their feature. External callbacks require explicit cleanup. `scripts/check_features.py` and `scripts/feature_policy.json` define the enforceable boundaries, including the exceptions for native input and animation work.
+
+## Device and action contracts
 
 A physical control has a stable family-scoped ID, label and dimensions in layout units. Each keyboard preset defines four staggered rows of ten controls. Full keyboards snap at ten key widths, half keyboards at five. The left hand takes columns 1–5 of each row and the right takes 6–10. Both use the same 20-key mold, pressed textures, wrapper edges and peel geometry. The device ID selects the cover illustration and saved view. Shared keys keep the same ID in the combined and single-hand views. Features/Devices/Layouts.lua also registers the Tartarus V2 as its own device family. The V2 and Pro use one fixed input map matching their model-specific Synapse downloads. Keyboard input captures still take precedence for the ANSI and half-keyboard views, and a cleared keyboard input stays click-only. Paired diagonals share their adjacent directions. The 22 finger and wheel controls render once per assigned bar. The optional thumb bar starts on Base and can follow modifiers independently of the finger bars. Paired diagonals stay fixed. The V2 Pro uses a separate input map for 27 finger keys and its thumb controls. Edit Mode stores the thumb display mode and preferred host separately from key ownership. The sampler baker reads the same key rectangles as the HUD, applies the selected confection to the wheel and thumb cup, and prints the approved flavor art on the peel.
 
