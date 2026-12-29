@@ -7,6 +7,7 @@ Updated December 29, 2026. Checked items describe work present in the developmen
 - [x] Treat the wardrobe’s clear spell as Show Equipped Gear when dropped directly or moved through a Blizzard action slot. Repair existing spell mappings on login, including inactive loadouts and stance layers.
 - [x] Reproduced the spell drop failure offline. Verified the repair, direct drops and Blizzard slot round trips in the private ZIP. All 77 Lua suites passed, and the packaged actions used the clear handler in both exported client templates.
 - [x] Confirmed in Forever by the player. The existing key cleared the equipped outfit after reload without remapping.
+- [x] Published [ChocolateBars 1.17.1](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.17.1) for Retail and Forever. The [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10696565) matched the tested ZIP and GitHub release by SHA-256. Verified upgrades from 1.17.0 and read back the Discord announcements in all 11 languages.
 
 ## Ice Cream Sandwich · 1.17.0 · December 28, 2026
 
