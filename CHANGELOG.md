@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.17.1
 
 - Drag Clear Current Transmogrifications from the transmog window onto a key. Press it to show the original appearance of your equipped gear.
 - Existing shortcuts are fixed automatically when you log in. You can keep the same key.

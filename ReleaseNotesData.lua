@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.17.1", entries={
+        "Drag Clear Current Transmogrifications from the transmog window onto a key. Press it to show the original appearance of your equipped gear.",
+        "Existing shortcuts are fixed automatically when you log in. You can keep the same key.",
+    }},
     {version="1.17.0", entries={
         "Unwrap Ice Cream Sandwich, our 26th flavor, to find vanilla ice cream between chocolate wafers. Press a key to squeeze a little filling out the sides.",
         "The three swatches beside each flavor show the chocolate, wrapper and accent colors.",
