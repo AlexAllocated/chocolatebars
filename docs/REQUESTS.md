@@ -2,6 +2,11 @@
 
 Updated December 29, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Device transfers and placement · 1.18.0 · December 29, 2026
+
+- [x] Published [ChocolateBars 1.18.0](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.18.0) for Retail and Forever. The public [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10715521) and GitHub asset matched the tested ZIP by SHA-256. Read back all 11 localized Discord announcements and verified their content.
+- [x] Tested the extracted ZIP offline with 13 targeted suites, 910 device swaps, tip rotation in all 11 languages and both client templates. Simulated a 1.17.1 upgrade in all 11 languages and verified the new notes and saved actions.
+
 ## Keep device placement when swapping · 1.18.0
 
 - [x] Keep the list entry’s center and scale on **Change device** in the current Edit Mode profile. Leave Add, Remove, selecting an existing device and mouse plate changes independent.
@@ -22,7 +27,8 @@ Updated December 29, 2026. Checked items describe work present in the developmen
 - [x] Add a ChocolateBars tip for copying actions across devices in Arrange mode. Verify rotation, navigation and existing tip history in all eleven languages.
 - [x] Require a tip review for new ChocolateBars and QuestTogether releases. Save the outcome with the deployment and reuse it on retries.
 - [x] Verified both packages and tested both release paths offline, including a missing decision and a retry. All 79 ChocolateBars Lua suites and 2,141 QuestTogether routine cases passed.
-- [ ] Confirm the new tip in WoW and the review step on the next authorized releases.
+- [x] Recorded the updated tips in the successful 1.18.0 release. Pushed the [QuestTogether release checks](https://github.com/AlexAllocated/QuestTogether/commit/cf333636f273ff55412a7877d70103e79cb9688c) after all 69 deployment and release tests passed.
+- [ ] Confirm the copy tip in WoW and the review step on the next QuestTogether release.
 
 ## Middle-click to copy · 1.18.0
 
