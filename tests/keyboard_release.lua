@@ -48,10 +48,17 @@ local function choose(button,id)
     click(option)
     assert(H.db.layout==id and H.live.layout==H.layouts[id])
 end
-click(E.globalTab); choose(E.device,"left"); checkBottomCenter()
+-- An implicit replacement via the single-device dropdown preserves the
+-- current size and position, including the earlier scale adjustment.
+local priorX,priorY=base.barX,base.barY
+local function checkSwapped()
+    assert(base.root:IsShown() and base.barScale==1)
+    assert(math.abs(base.barX-priorX)<.001 and math.abs(base.barY-priorY)<.001)
+end
+click(E.globalTab); choose(E.device,"left"); checkSwapped()
 click(E.globalTab)
 assert(E.palm==nil)
-click(E.globalTab); choose(E.device,"right"); checkBottomCenter()
+click(E.globalTab); choose(E.device,"right"); checkSwapped()
 -- Each wrapped right cuff continues the stripe phase of its keyboard.
 H.selectTheme("peppermintbark")
 for _,id in ipairs({"ansi","left","right"}) do

@@ -1501,6 +1501,129 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.18.0"] = {
+["enUS"] = {
+["version"] = "1.18.0",
+["welcome"] = "Want the same spell on your keyboard and keypad? Copy it with the middle mouse button.",
+["sections"] = {{
+["title"] = "Move or copy actions",
+["items"] = {"Out of combat, unlock the padlock and drag a spell or shortcut from one device to another to move it.", "To keep the original, drag with the middle mouse button. You can also middle-click the action, then left-click its destination."},
+}, {
+["title"] = "Switch devices",
+["items"] = {"The Change device button preserves the center and scale of your snapped bars in the current Edit Mode layout. Larger bars move inward or shrink only as needed to fit the screen.", "Two devices can save different actions for the same key combination. The first enabled device in the list with an action assigned to that combination takes priority."},
+}},
+},
+["deDE"] = {
+["version"] = "1.18.0",
+["welcome"] = "Du willst denselben Zauber auf Tastatur und Keypad nutzen? Kopiere ihn mit der mittleren Maustaste.",
+["sections"] = {{
+["title"] = "Aktionen verschieben oder kopieren",
+["items"] = {"Öffne außerhalb des Kampfes das Schloss und ziehe einen Zauber oder einen Kurzbefehl von einem Gerät aufs andere.", "Zum Kopieren ziehst du die Aktion mit der mittleren Maustaste. Du kannst sie auch mit der mittleren Maustaste anklicken und dann mit der linken auf die Zieltaste klicken."},
+}, {
+["title"] = "Gerät wechseln",
+["items"] = {"Mit „Gerät wechseln“ behalten verbundene Leisten im aktuellen Layout des Bearbeitungsmodus ihren gemeinsamen Mittelpunkt und ihre Größe. Nur wenn der Platz nicht reicht, werden sie verschoben oder verkleinert.", "Du kannst dieselbe Tastenkombination auf zwei Geräten unterschiedlich belegen. Vorrang hat das erste aktivierte Gerät in der Liste, auf dem diese Kombination belegt ist."},
+}},
+},
+["frFR"] = {
+["version"] = "1.18.0",
+["welcome"] = "Envie de retrouver le même sort sur votre clavier et votre pavé de jeu ? Copiez-le avec le bouton du milieu de la souris.",
+["sections"] = {{
+["title"] = "Déplacer ou copier des actions",
+["items"] = {"Hors combat, ouvrez le cadenas puis faites glisser un sort ou un raccourci d’un appareil à l’autre pour le déplacer.", "Pour garder l’original, faites glisser l’action avec le bouton du milieu. Vous pouvez aussi faire un clic du milieu sur l’action, puis un clic gauche sur la touche de destination."},
+}, {
+["title"] = "Changer d’appareil",
+["items"] = {"Avec « Changer d’appareil », les barres aimantées gardent le même centre et la même échelle dans l’agencement actuel du mode Édition. Elles ne sont décalées ou réduites que si elles dépassent de l’écran.", "Vous pouvez associer des actions différentes à la même combinaison de touches sur deux appareils. Le premier appareil activé de la liste qui utilise cette combinaison a la priorité."},
+}},
+},
+["esES"] = {
+["version"] = "1.18.0",
+["welcome"] = "¿Quieres usar el mismo hechizo en dos dispositivos? Cópialo con el botón central del ratón.",
+["sections"] = {{
+["title"] = "Mover o copiar acciones",
+["items"] = {"Fuera de combate, abre el candado y arrastra un hechizo o un acceso directo de un dispositivo a otro para moverlo.", "Para conservar el original, arrastra la acción con el botón central. También puedes hacer clic con ese botón en la acción y luego con el izquierdo en la tecla de destino."},
+}, {
+["title"] = "Cambiar dispositivo",
+["items"] = {"Al usar «Cambiar dispositivo», las barras unidas mantienen su centro y su escala en el diseño actual del modo de edición. Solo se desplazan o reducen lo necesario para que quepan en la pantalla.", "Puedes asignar acciones distintas a la misma combinación de teclas en dos dispositivos. Tiene prioridad el primer dispositivo habilitado de la lista que tenga esa combinación asignada."},
+}},
+},
+["esMX"] = {
+["version"] = "1.18.0",
+["welcome"] = "¿Quieres usar el mismo hechizo en dos dispositivos? Cópialo con el botón central del mouse.",
+["sections"] = {{
+["title"] = "Mover o copiar acciones",
+["items"] = {"Cuando estés fuera de combate, abre el candado y arrastra un hechizo o un acceso directo de un dispositivo a otro para moverlo.", "Para dejar el original en su lugar, arrastra la acción con el botón central. También puedes hacer clic con el botón central en la acción y luego hacer clic izquierdo en la tecla de destino."},
+}, {
+["title"] = "Cambiar dispositivo",
+["items"] = {"Con «Cambiar dispositivo», las barras unidas conservan su centro y su escala en el diseño actual del modo de edición. Solo se mueven o reducen lo necesario para que quepan en la pantalla.", "Puedes asignar acciones diferentes a una misma combinación de teclas en dos dispositivos. Tiene prioridad el primer dispositivo habilitado de la lista que tenga una acción asignada a esa combinación."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.18.0",
+["welcome"] = "Quer usar o mesmo feitiço em dois dispositivos? Copie com o botão do meio do mouse.",
+["sections"] = {{
+["title"] = "Mover ou copiar ações",
+["items"] = {"Fora de combate, abra o cadeado e arraste um feitiço ou atalho de um dispositivo para outro para movê-lo.", "Para manter o original, arraste a ação com o botão do meio. Você também pode clicar na ação com o botão do meio e depois na tecla de destino com o botão esquerdo."},
+}, {
+["title"] = "Trocar dispositivo",
+["items"] = {"Ao usar “Trocar dispositivo”, as barras encaixadas mantêm o centro e a escala no layout atual do Modo de Edição. Elas só mudam de posição ou diminuem de tamanho se for preciso para caber na tela.", "Você pode atribuir ações diferentes à mesma combinação de teclas em dois dispositivos. Tem prioridade o primeiro dispositivo ativo da lista que tiver uma ação atribuída a essa combinação."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.18.0",
+["welcome"] = "Хотите использовать одно заклинание на двух устройствах? Скопируйте его средней кнопкой мыши.",
+["sections"] = {{
+["title"] = "Перенос и копирование действий",
+["items"] = {"Вне боя откройте замок и перетащите заклинание или команду с одного устройства на другое.", "Чтобы оставить оригинал на месте, перетащите действие средней кнопкой мыши. Можно также нажать средней кнопкой на действие, а затем левой на нужную клавишу."},
+}, {
+["title"] = "Смена устройства",
+["items"] = {"При выборе «Сменить устройство» соединённые панели сохраняют общий центр и масштаб в текущем макете режима редактирования. Панели сдвигаются или уменьшаются лишь настолько, чтобы поместиться на экране.", "На двух устройствах одной комбинации клавиш можно назначить разные действия. Приоритет у первого включённого устройства в списке, на котором эта комбинация занята."},
+}},
+},
+["itIT"] = {
+["version"] = "1.18.0",
+["welcome"] = "Vuoi usare lo stesso incantesimo su due dispositivi? Copialo con il pulsante centrale del mouse.",
+["sections"] = {{
+["title"] = "Sposta o copia le azioni",
+["items"] = {"Quando sei fuori dal combattimento, apri il lucchetto e trascina un incantesimo o una scorciatoia da un dispositivo all’altro per spostarlo.", "Per conservare l’originale, trascina l’azione con il pulsante centrale. Puoi anche fare clic sull’azione con il pulsante centrale e poi sul tasto di destinazione con il sinistro."},
+}, {
+["title"] = "Cambia dispositivo",
+["items"] = {"Con «Cambia dispositivo» le barre agganciate mantengono lo stesso centro e la stessa scala nella configurazione attuale della modalità di modifica. Si spostano o si riducono solo quanto basta per rientrare nello schermo.", "Puoi assegnare azioni diverse alla stessa combinazione di tasti su due dispositivi. Ha la precedenza il primo dispositivo attivo nell’elenco a cui è assegnata quella combinazione."},
+}},
+},
+["koKR"] = {
+["version"] = "1.18.0",
+["welcome"] = "키보드와 키패드에서 같은 주문을 쓰고 싶다면 마우스 가운데 버튼으로 복사해 보세요.",
+["sections"] = {{
+["title"] = "행동 이동 및 복사",
+["items"] = {"전투 중이 아닐 때 자물쇠를 풀고 주문이나 단축 명령을 다른 장치로 끌어 옮기세요.", "원래 자리에 행동을 남겨 두려면 마우스 가운데 버튼으로 끌어다 놓으세요. 행동을 가운데 버튼으로 클릭한 다음 복사할 위치를 왼쪽 버튼으로 클릭해도 됩니다."},
+}, {
+["title"] = "장치 변경",
+["items"] = {"‘장치 변경’을 사용하면 현재 편집 모드 레이아웃에서 서로 붙인 바의 중심 위치와 배율이 유지됩니다. 화면을 벗어날 때만 필요한 만큼 이동하거나 축소됩니다.", "두 장치에 같은 키 조합으로 서로 다른 행동을 지정할 수 있습니다. 해당 조합에 행동이 지정된 활성 장치 중 목록에서 가장 위에 있는 장치가 우선합니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.18.0",
+["welcome"] = "想在键盘和游戏小键盘上使用同一个法术？用鼠标中键就能复制。",
+["sections"] = {{
+["title"] = "移动或复制动作",
+["items"] = {"在非战斗状态下，点击挂锁解锁，再将法术或快捷指令从一个设备拖到另一个设备，即可移动。", "想保留原来的动作，可以用鼠标中键拖动，也可以先用中键点击动作，再用左键点击目标按键。"},
+}, {
+["title"] = "更换设备",
+["items"] = {"使用“更换设备”时，当前编辑模式布局中吸附在一起的动作条会保留整体中心位置和缩放比例。只有超出屏幕时，才会按需移动或缩小。", "两个设备可以为同一组合键分别设置不同的动作。已启用且为该组合键设置了动作的设备中，列表里排在最前面的设备优先。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.18.0",
+["welcome"] = "想在鍵盤和遊戲小鍵盤上使用同一個法術嗎？用滑鼠中鍵就能複製。",
+["sections"] = {{
+["title"] = "移動或複製動作",
+["items"] = {"離開戰鬥後，點擊鎖頭解除鎖定，再將法術或快捷指令從一個裝置拖曳到另一個裝置即可移動。", "若想保留原本的動作，可以用滑鼠中鍵拖曳，也可以先用中鍵點選動作，再用左鍵點選要放置的按鍵。"},
+}, {
+["title"] = "更換裝置",
+["items"] = {"使用「更換裝置」時，目前編輯模式配置中相連的快捷列會保留整組的中心位置和縮放比例。只有超出畫面時，才會視需要移動或縮小。", "兩個裝置可以為同一組快捷鍵指定不同的動作。在已啟用且有為這組快捷鍵指定動作的裝置中，清單裡排在最前面的裝置優先。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",

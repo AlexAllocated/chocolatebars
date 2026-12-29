@@ -83,7 +83,14 @@ local visible=0
 for _,item in ipairs(E.menuRows) do if item:IsVisible() then visible=visible+1 end end
 assert(visible==2,"The selector should list only the two active devices")
 choose(H.layouts.ansi.name)
-assert(not H.map("F","NUMPAD1"))
+-- Capturing a shared input is allowed between banks, never twice in one.
+assert(H.map("F","NUMPAD1") and H.put("F",1,{kind="spell",id=703}) and H.apply())
+assert(not H.map("G","NUMPAD1"))
+assert(env.overrides.NUMPAD1.target.attrs["*spell1"]==703)
+assert(env.overrides["SHIFT-NUMPAD1"].target.attrs["*spell1"]==702)
+assert(H.live.devices.mouse12.records.M1[1].id==701)
+assert(H.put("F",1,nil) and H.map("F",nil) and H.apply())
+assert(env.overrides.NUMPAD1.target.attrs["*spell1"]==701)
 click(E.devices); choose("Add device"); choose("Tartarus V2")
 local thumb=view("tartarus",true)
 assert(thumb.routes[2]==1)

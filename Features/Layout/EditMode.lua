@@ -171,11 +171,81 @@ function edit.captureCenters()
     return centers
 end
 
+-- A snapped group has one position, even when Base is attached to a
+-- different anchor. Match independent groups by their first shared layer.
+local function deviceAnchors(id)
+    local group=H.viewSettings(id)
+    local fixed=H.layouts[id].mouse and not group.follow
+    local anchors={}
+    for layer=1,fixed and 1 or #H.layers do
+        local bar=H.barForLayer(group,layer)
+        if bar then anchors[layer]=fixed and bar or scaleOwner(bar) end
+    end
+    if group.thumb and H.thumbMode(id)=="detached" then anchors.thumb=group.thumb end
+    return anchors
+end
+
+function edit.replaceDevice(previous,replacement)
+    local centers=edit.captureCenters()
+    local before,after=deviceAnchors(previous),deviceAnchors(replacement)
+    local used={}
+    local function exchange(layer)
+        local a,b=before[layer],after[layer]
+        if not a or not b or used[a] or used[b] then return end
+        used[a],used[b]=true,true
+        local source,target=placement(a,true),placement(b,true)
+        -- Exchange only the placement in this profile. Leave each device's
+        -- docking links, thumb mode and bar settings with its own widgets.
+        local center=centers and centers[source]
+        source.x,target.x=target.x,source.x
+        source.y,target.y=target.y,source.y
+        source.scale,target.scale=target.scale,source.scale
+        source.centerOnSwap,target.centerOnSwap=target.centerOnSwap,source.centerOnSwap
+        if center then
+            -- The new footprint is only known after layout, possibly after
+            -- combat. Save the normalized group center until that first fit.
+            target.x,target.y=center.x/UIParent:GetWidth(),center.y/UIParent:GetHeight()
+            target.centerOnSwap=true
+        end
+    end
+    for layer=1,#H.layers do exchange(layer) end
+    exchange("thumb")
+end
+
+-- Use the same center as the alignment guides, but keep the visible foil
+-- and wrapper crimps inside the screen when fitting a replacement.
+local function fitReplacement(first,p,w,h)
+    local l,t,r,b=alignmentBounds(first)
+    local x,y=(l+r)/2,(t+b)/2
+    local outerLeft,_,outerRight,outerBottom=groupBounds(first,true)
+    l,r=math.min(l,outerLeft),math.max(r,outerRight)
+    b,t=math.min(b,outerBottom),t+extraTitle(first)*first.barScale
+
+    -- Keep the chosen scale unless moving alone cannot fit the new group.
+    local fit=math.min(w/(r-l),h/(t-b))
+    if fit<1 then p.scale=math.max(H.minViewScale,math.floor(p.scale*fit*100)/100) end
+    local factor=p.scale/first.barScale
+    local cx=clamp(p.x*w,(x-l)*factor,w-(r-x)*factor)
+    local cy=clamp(p.y*h,(y-b)*factor,h-(t-y)*factor)
+    local bar=first
+    while bar do
+        bar.barX=cx+(bar.barX-x)*factor
+        bar.barY=cy+(bar.barY-y)*factor
+        bar.barScale=p.scale
+        bar=bar.rightBar or bar.thumbNeighbor
+    end
+    -- Persist the actual anchor, so subsequent refreshes and reloads are inert.
+    local owner=first.dockRoot
+    p.x,p.y,p.centerOnSwap=owner.barX/w,owner.barY/h,nil
+    owner.savedX,owner.savedY=p.x,p.y
+end
+
 -- Resolve attachments first, then move the entire group once. Use the grid's
 -- center, so the decorative roll and temporary Arrange title cannot shift it.
 local function fitGroup(first,w,h,centers)
     local owner=first.dockRoot
     local p=owner.anchorRecord
+    if p.centerOnSwap then return fitReplacement(first,p,w,h) end
     local old=centers and centers[p]
     local l,t,r,b=alignmentBounds(first)
     -- Compare extents relative to the anchor. A normal refresh must not
@@ -316,12 +386,12 @@ function H.resetEditPositions()
     local settings=H.viewSettings(H.db.layout)
     if settings.thumb then
         local p=placement(settings.thumb,true)
-        p.x,p.y,p.thumbMode,p.dockTo,p.dockSide=.76,.24,nil,nil,nil
+        p.x,p.y,p.thumbMode,p.dockTo,p.dockSide,p.centerOnSwap=.76,.24,nil,nil,nil,nil
     end
     for _,w in ipairs(settings.widgets) do
         local p=placement(w,true)
         p.x,p.y=H.defaultPosition(w.slot)
-        p.dockTo,p.dockSide=nil,nil
+        p.dockTo,p.dockSide,p.centerOnSwap=nil,nil,nil
     end
 end
 local function unselect()

@@ -677,7 +677,8 @@ local function tooltip(b,owner)
     local dropping=owner and (H.isDraggingAbility() or GetCursorInfo()~=nil)
     local protected=b.displayModifier or b.key.pair
         or (b.displayMove and not b.canReplaceMove and (b.displayStance~=0 or not H.keyboardMovement(b.key.id,H.draggedCommand())))
-    if dropping then b.rim:SetShown(not protected)
+    local problem=dropping and H.copyDropProblem(b)
+    if dropping then b.rim:SetShown(not protected and not problem)
     elseif owner and not b.displayModifier then b.rim:Hide() end
     local subtext=H.keySpellSubtext(b)
     if b.nativeSlot and C_ActionBar.HasAction(b.nativeSlot) then GameTooltip:SetAction(b.nativeSlot)
@@ -704,6 +705,7 @@ local function tooltip(b,owner)
         ui.tooltipLine(L("Held casting needs a free slot on a Blizzard secondary action bar."),"hudMuted",true)
     end
     if b.key.pair then ui.tooltipLine(H.diagonalHelp,"hudMuted",true)
+    elseif problem then ui.tooltipLine(problem,"error",true)
     elseif dropping then
         local layer=b.displayLayer or b.widget.routes[H.layerNow()]
         local layerName=b.key.fixedThumb and L("Thumb bar") or H.layerName(layer,b.displayStance)
@@ -729,11 +731,14 @@ local function tooltip(b,owner)
     if not dropping and not H.arranging then
         local hint=H.shortcutHint(b)
         if hint then ui.tooltipLine(hint,"hudMuted",true) end
-    elseif H.arranging and not dropping and H.draggableShortcut(b) then
-        ui.tooltipLine(L("Drag to move this shortcut on this device. Right-click off the bar to leave the key empty."),"hudMuted",true)
-    end
-    if H.arranging and not dropping and a and not b.displayMove then
-        ui.tooltipLine(L("Drag to move. Lock the bars to cast by clicking."), "hudMuted")
+    elseif H.arranging and not dropping then
+        if H.draggableShortcut(b) then
+            ui.tooltipLine(L("Drag to move this shortcut. Right-click off the bar to leave the key empty."),"hudMuted",true)
+            ui.tooltipLine(L("Middle-click to pick up a copy."),"hudMuted",true)
+        elseif a and not b.displayMove then
+            ui.tooltipLine(L("Drag to move. Lock the bars to cast by clicking."),"hudMuted",true)
+            ui.tooltipLine(L("Middle-click to pick up a copy."),"hudMuted",true)
+        end
     end
     GameTooltip:Show()
 end
@@ -2543,7 +2548,7 @@ local function makeView()
         H.openEditor(nil,bar.displayLayer,bar.settings)
     end)
     ui.help(arrange,function() return H.arranging and L("Finish arranging") or L("Arrange abilities") end,function()
-        if H.arranging then return L("Drag an ability to move it. A replaced ability goes on your cursor. Click the open padlock to resume mouse casting now, or let the bars lock 30 seconds after your last edit. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately.") end
+        if H.arranging then return L("Middle-click to pick up a copy.").." "..L("Drag an ability to move it. A replaced ability goes on your cursor. Click the open padlock to resume mouse casting now, or let the bars lock 30 seconds after your last edit. Drag off a layer and right-click to remove the ability. Press Escape to cancel a drag. Changes are saved immediately.") end
         return L("Click the closed padlock outside combat and Edit Mode. Mouse casting pauses until you lock the bars or 30 seconds pass without an edit.").." "..H.arrangeHint()
     end)
     arrange:SetScript("OnClick",function() H.setArranging(not H.arranging) end)
@@ -2582,8 +2587,8 @@ function H.findOnBars(kind,id)
     searchKind,searchID=kind,id
     for _,b in ipairs(allTiles) do if b.widget then showDiscovery(b) end end
 end
-function H.markPlacement(id,layer,stance)
-    local b=H.hudAnchor(id,layer)
+function H.markPlacement(id,layer,stance,deviceID)
+    local b=H.hudAnchor(id,layer,deviceID)
     if not b or not b.displayAction or b.displayLayer~=layer or (stance or 0)~=(b.displayStance or 0) then return end
     local mark={action=b.displayAction,layer=layer}
     b.justPlaced=mark
@@ -2931,13 +2936,20 @@ local function setupView(v,layout,group,s,index,home,pressInputs,device)
             target:SetAllPoints(b); target:SetFrameLevel(b.recharge:GetFrameLevel()+5)
             H.registerDragTarget(target,b)
             H.watchKeyClicks(target,b)
-            target:RegisterForClicks("LeftButtonUp","RightButtonUp")
-            target:RegisterForDrag("LeftButton")
-            target:SetScript("OnDragStart",function() if H.arranging then H.startAbilityDrag(b) end end)
+            target:RegisterForClicks("LeftButtonUp","RightButtonUp","MiddleButtonUp")
+            -- Blizzard treats a ping receiver without a pingable target as
+            -- blocking UI. Only the editing overlay owns this attribute.
+            target:SetAttribute("ping-receiver",true)
+            target:RegisterForDrag("LeftButton","MiddleButton")
+            target:SetScript("OnDragStart",function(_,button)
+                if not H.arranging then return end
+                if button=="MiddleButton" then H.copyAbility(b) else H.startAbilityDrag(b) end
+            end)
             target:SetScript("OnDragStop",H.finishAbilityDrag)
             target:SetScript("OnReceiveDrag",place)
             target:SetScript("OnClick",function(_,button)
-                if button=="RightButton" then
+                if button=="MiddleButton" then H.copyAbility(b)
+                elseif button=="RightButton" then
                     if H.isDraggingAbility() then H.cancelAbilityDrag()
                     elseif not GetCursorInfo() then H.focusDevice(v.layoutID); H.openEditor(b.key.id,v.routes[H.layerNow()]) end
                 else place() end

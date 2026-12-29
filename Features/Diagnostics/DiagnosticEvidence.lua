@@ -159,7 +159,7 @@ local function issue(key,v)
     elseif key=="keys" then
         if not tonumber(v.installed) or not tonumber(v.expected) then return "unknown",retry end
         if v.expected~=v.installed then return "failed",retry end
-        if (tonumber(v.conflicts) or 0)>0 then return "warning",L("Two devices use the same input. Change one binding or disable a device.") end
+        if (tonumber(v.conflicts) or 0)>0 then return "warning",L("Two devices share a key. The first enabled device with a mapping for it takes priority.") end
         if v.awaitingCursor=="true" then return "warning",L("Finish moving the action or press Escape, then try again.") end
         if v.arranging=="true" then return "warning",L("Unlock the padlock to move spells. Lock it again to cast by clicking.") end
     elseif key=="layers" then

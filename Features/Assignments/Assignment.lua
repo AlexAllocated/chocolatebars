@@ -89,12 +89,13 @@ local function applyEdit()
 end
 
 -- One transaction for both ends of a drag. WoW's binding sets are read-only.
-function H.commitAssignments(ids,edit)
-    local _,inputs,records=H.current()
+function H.commitAssignments(ids,edit,devices)
     H.refreshNativeBindings()
     local backups={}
-    for _,id in ipairs(ids) do
-        backups[id]={record=records[id] and CopyTable(records[id]),input=inputs[id]}
+    for i,id in ipairs(ids) do
+        local _,inputs,records=H.current(devices and devices[i])
+        -- Control names can repeat across banks (e.g. M1 on two mice).
+        backups[i]={records=records,inputs=inputs,record=records[id] and CopyTable(records[id]),input=inputs[id]}
     end
     local ok,why=edit()
     if not ok then return nil,why end
@@ -102,7 +103,10 @@ function H.commitAssignments(ids,edit)
     ok,why=applyEdit()
     if not ok then
         H.debug:Append(why or L("Assignment failed"),"BINDINGS")
-        for id,backup in pairs(backups) do records[id]=backup.record; inputs[id]=backup.input end
+        for i,backup in ipairs(backups) do
+            local id=ids[i]
+            backup.records[id],backup.inputs[id]=backup.record,backup.input
+        end
         H.refreshNativeBindings(); H.apply()
         return nil,why
     end
@@ -110,17 +114,17 @@ function H.commitAssignments(ids,edit)
     return true,L("Saved.")
 end
 
-function H.assignAbility(id,layer,action,stance)
-    layer,stance=H.mappingPage(id,layer,stance)
-    return H.commitAssignments({id},function() return H.put(id,layer,action,stance) end)
+function H.assignAbility(id,layer,action,stance,deviceID)
+    layer,stance=H.mappingPage(id,layer,stance,deviceID)
+    return H.commitAssignments({id},function() return H.put(id,layer,action,stance,deviceID) end,{deviceID})
 end
 
 local lastDrop
-local function carryReplacement(control,layer,stance,previous)
+local function carryReplacement(control,layer,stance,previous,deviceID)
     H.carryDisplacedAbility(previous)
     -- A receive-drag and click for the same release must not swap it back.
     local notice=H.F("Place {1} on another key, or press Escape.",H.actionLabel(previous))
-    local drop={control=control,layer=layer,stance=stance,action=previous,notice=notice}
+    local drop={deviceID=deviceID or H.db.layout,control=control,layer=layer,stance=stance,action=previous,notice=notice}
     lastDrop=drop
     H.defer("Assignments","drop",0,function() if lastDrop==drop then lastDrop=nil end end)
     return true,notice
@@ -128,11 +132,11 @@ end
 
 -- Resolve the source again at drop time. A page, binding or macro may have
 -- changed since pickup. Never put the transient slot number in saved mappings.
-function H.linkedCell(id,layer,stance)
-    layer,stance=H.mappingPage(id,layer,stance)
-    local layout,inputs,saved=H.current()
+function H.linkedCell(id,layer,stance,deviceID)
+    layer,stance=H.mappingPage(id,layer,stance,deviceID)
+    local layout,inputs,saved=H.current(deviceID)
     inputs=H.effectiveInputs(layout,inputs,saved)
-    local record=H.resolveRecords(layout,inputs,saved)[id]
+    local record=H.resolveRecords(layout,inputs,saved,deviceID)[id]
     local action=H.displayCellAction(record,layer,stance)
     if not action or action.kind~="native" then return end
     local command=H.cellBinding(record,layer,stance)
@@ -140,21 +144,22 @@ function H.linkedCell(id,layer,stance)
 end
 
 -- Drag only the visible route, never a saved command hidden underneath it.
-function H.shortcutAt(id,layer,expected,stance)
-    local layout,inputs,records=H.current()
+function H.shortcutAt(id,layer,expected,stance,deviceID)
+    local layout,inputs,records=H.current(deviceID)
     if not layout.byID[id] or not H.layers[layer] then return end
-    layer,stance=H.mappingPage(id,layer,stance)
+    layer,stance=H.mappingPage(id,layer,stance,deviceID)
     inputs=H.effectiveInputs(layout,inputs,records)
     local token=inputs[id]
     if not token or H.modKeys[token] then return end
-    local r=H.resolveRecords(layout,inputs,records)[id]
+    local r=H.resolveRecords(layout,inputs,records,deviceID)[id]
     local move=H.cellMovement(r,layer,stance)
     if move and not r.canReplaceMove and stance and stance~=0 then return end
     local command=H.cellBinding(r,layer,stance) or (move and (r.canReplaceMove or H.keyboardMovement(id,move)) and move)
     if not command or (expected and command~=expected) then return end
     local context=H.shortcutContext(command)
     return {kind="binding",id=command,stance=stance or 0,key=H.layers[layer].prefix:upper()..token,
-        keys=H.commandKeys(command,context),context=context,set=GetCurrentBindingSet(),layout=layout,records=records}
+        keys=H.commandKeys(command,context),context=context,set=GetCurrentBindingSet(),
+        deviceID=deviceID or H.db.layout,layout=layout,records=records}
 end
 
 -- Picking up movement is independent of accepting an ability drop.
@@ -168,7 +173,10 @@ function H.draggableShortcut(tile)
 end
 
 function H.shortcutUnchanged(action,id,layer)
-    local layout,inputs,records=H.current()
+    -- A displaced shortcut can be carried on to a third device. Its
+    -- covered cell still belongs to the device where it was picked up.
+    if id and action.deviceID~=H.db.layout then return false end
+    local layout,inputs,records=H.current(action.deviceID)
     if action.layout~=layout or action.records~=records or GetCurrentBindingSet()~=action.set
         or H.shortcutContext(action.id)~=action.context then return false end
     if action.context and not (C_KeyBindings.IsBindingContextActive and C_KeyBindings.IsBindingContextActive(action.context)) then return false end
@@ -193,8 +201,8 @@ function H.shortcutUnchanged(action,id,layer)
     return current and current.key==action.key and H.nativeMappingInput(id,layer,action.id)
 end
 
-local function setShortcut(id,layer,command,context,visibleShortcut)
-    local record=H.record(id)
+local function setShortcut(id,layer,command,context,visibleShortcut,deviceID)
+    local record=H.record(id,deviceID)
     -- WoW may have acquired a protected movement key after a spell was
     -- saved here. Move only the visible arrow and retain the dormant spell
     -- for Restore inherited binding, even across a reload.
@@ -209,15 +217,15 @@ end
 
 -- A form shortcut uses the same sparse cell as an ability. Only the command
 -- and optional binding context belong in saved data, never the drag payload.
-local function vacateShortcut(id,layer,stance,context)
+local function vacateShortcut(id,layer,stance,context,deviceID)
     if stance and stance~=0 then
-        local record=H.record(id)
+        local record=H.record(id,deviceID)
         local replacement
         if H.savedCellValue(record,layer,stance)==nil then replacement=false end
         H.writeStance(record,layer,stance,replacement)
         return true
     end
-    return setShortcut(id,layer,false,context)
+    return setShortcut(id,layer,false,context,nil,deviceID)
 end
 
 function H.clearShortcut(id,layer,shortcut)
@@ -248,23 +256,23 @@ function H.unbindLinkedCell(id,layer,stance)
     return H.clearShortcut(id,layer,H.shortcutAt(id,layer,command,stance))
 end
 
-local function displacedShortcut(id,layer,stance)
-    local shortcut=H.shortcutAt(id,layer,nil,stance)
+local function displacedShortcut(id,layer,stance,deviceID)
+    local shortcut=H.shortcutAt(id,layer,nil,stance,deviceID)
     if not shortcut then return end
     -- An empty slot or a page switch has no visible icon to pick up.
-    if H.isActionBarSlotOrPage(shortcut.id) and not H.linkedCell(id,layer,stance) then return end
+    if H.isActionBarSlotOrPage(shortcut.id) and not H.linkedCell(id,layer,stance,deviceID) then return end
     return shortcut
 end
 
-local function coveredShortcut(id,layer,stance,action)
+local function coveredShortcut(id,layer,stance,action,deviceID)
     if stance and stance~=0 then
         -- Inherited shortcuts are still on the default layer. Only hand
         -- back a command that would otherwise be lost from this form.
-        local saved=H.savedCellValue(H.record(id),layer,stance)
-        if saved and saved.kind=="binding" then return displacedShortcut(id,layer,stance) end
+        local saved=H.savedCellValue(H.record(id,deviceID),layer,stance)
+        if saved and saved.kind=="binding" then return displacedShortcut(id,layer,stance,deviceID) end
         return
     end
-    local shortcut=displacedShortcut(id,layer,stance)
+    local shortcut=displacedShortcut(id,layer,stance,deviceID)
     if shortcut then
         -- Escape leaves the original fallback intact. Suppress it only
         -- once the shortcut has actually been relocated to a second key.
@@ -273,46 +281,47 @@ local function coveredShortcut(id,layer,stance,action)
     end
 end
 
-function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance)
-    fromLayer,fromStance=H.mappingPage(from,fromLayer,fromStance)
-    toLayer,toStance=H.mappingPage(to,toLayer,toStance)
+function H.transferAbility(from,fromLayer,to,toLayer,kind,fromStance,toStance,fromDevice,toDevice)
+    fromLayer,fromStance=H.mappingPage(from,fromLayer,fromStance,fromDevice)
+    toLayer,toStance=H.mappingPage(to,toLayer,toStance,toDevice)
     fromStance,toStance=fromStance or 0,toStance or 0
-    if from==to and fromLayer==toLayer and fromStance==toStance then return true,L("Saved.") end
-    local _,_,records=H.current()
+    local _,_,records=H.current(fromDevice)
+    local _,_,dest=H.current(toDevice)
+    if records==dest and from==to and fromLayer==toLayer and fromStance==toStance then return true,L("Saved.") end
     local linked
     if not H.cellAction(records[from],fromLayer,fromStance) then
-        local slot=H.linkedCell(from,fromLayer,fromStance)
+        local slot=H.linkedCell(from,fromLayer,fromStance,fromDevice)
         if slot then
             linked=H.slotAssignment(slot.id)
             if not linked then return nil,L("This WoW action can be used from its slot but cannot be saved as a ChocolateBars mapping.") end
         end
     end
-    local previous=H.cellAction(records[to],toLayer,toStance)
+    local previous=H.cellAction(dest[to],toLayer,toStance)
     if not previous and kind=="swap" then
-        previous=coveredShortcut(to,toLayer,toStance,linked or H.cellAction(records[from],fromLayer,fromStance))
+        previous=coveredShortcut(to,toLayer,toStance,linked or H.cellAction(records[from],fromLayer,fromStance),toDevice)
     end
     if previous then
         if InCombatLockdown() then return nil,L("Swap abilities after combat.") end
         if GetCursorInfo() or H.isDraggingAbility() then return nil,L("Place or cancel the ability on your cursor first.") end
     end
-    local remove=linked and kind~="copy" and H.shortcutAt(from,fromLayer,nil,fromStance)
+    local remove=linked and kind~="copy" and H.shortcutAt(from,fromLayer,nil,fromStance,fromDevice)
     if remove and InCombatLockdown() then return nil,L("Change the WoW shortcut after combat.") end
     local ok,why=H.commitAssignments({from,to},function()
-        local moved,reason=H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked)
+        local moved,reason=H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked,fromDevice,toDevice)
         if moved and remove then
-            return vacateShortcut(from,fromLayer,fromStance,remove.context)
+            return vacateShortcut(from,fromLayer,fromStance,remove.context,fromDevice)
         end
         return moved,reason
-    end)
-    if ok then H.markPlacement(to,toLayer,toStance) end
-    if ok and previous then return carryReplacement(to,toLayer,toStance,previous) end
+    end,{fromDevice,toDevice})
+    if ok then H.markPlacement(to,toLayer,toStance,toDevice) end
+    if ok and previous then return carryReplacement(to,toLayer,toStance,previous,toDevice) end
     return ok,why
 end
 
-function H.nativeMappingInput(id,layer,command)
-    local layout,inputs,records=H.current()
+function H.nativeMappingInput(id,layer,command,deviceID)
+    local layout,inputs,records=H.current(deviceID)
     if not layout.byID[id] or not H.layers[layer] then return nil,L("Unknown control or layer.") end
-    local ok,why=H.canAssign(layout,inputs,records,id,layer,command)
+    local ok,why=H.canAssign(layout,inputs,records,id,layer,deviceID,command)
     if not ok then return nil,why end
     local token=H.controlInput(layout,inputs,id)
     if token==nil and layout.family=="keyboard" then token=id end
@@ -320,8 +329,8 @@ function H.nativeMappingInput(id,layer,command)
     return token
 end
 
-local function checkCommand(id,layer,command)
-    local token,why=H.nativeMappingInput(id,layer,command)
+local function checkCommand(id,layer,command,deviceID)
+    local token,why=H.nativeMappingInput(id,layer,command,deviceID)
     if not token then return nil,why end
     if H.continuousWheel(token,H.moves[command] and command,id) then return nil,L("Held movement needs a key or button with a release event.") end
     return token
@@ -343,21 +352,28 @@ function H.assignNative(id,layer,command,stance)
     end)
 end
 
-function H.moveShortcut(shortcut,id,layer,stance,from,fromLayer)
+function H.moveShortcut(shortcut,id,layer,stance,from,fromLayer,toDevice)
     if InCombatLockdown() then return nil,L("Change the WoW shortcut after combat.") end
     H.refreshNativeBindings()
     if not H.shortcutUnchanged(shortcut,from,fromLayer) then
         return nil,L("The WoW shortcut changed. Try the assignment again.")
     end
-    local layout,_,records=H.current()
+    local layout,_,records=H.current(toDevice)
     if not layout.byID[id] or not H.layers[layer] then return nil,L("Unknown control or layer.") end
-    layer,stance=H.mappingPage(id,layer,stance)
+    layer,stance=H.mappingPage(id,layer,stance,toDevice)
     local record=records[id]
     stance=stance or 0
-    local token,why=checkCommand(id,layer,shortcut.id)
+    local token,why=checkCommand(id,layer,shortcut.id,toDevice)
     if not token then return nil,why end
+    -- When moving a local shortcut to the same input on another device,
+    -- remove the original without leaving a blank override on that input.
+    local original=from and shortcut.records[from]
+    local release=original and shortcut.records~=records and shortcut.stance==0 and stance==0 and not shortcut.context
+        and H.layers[layer].prefix:upper()..token==shortcut.key
+        and original.shortcuts and original.shortcuts[fromLayer]==shortcut.id
+        and not original[fromLayer] and not (H.nativeBindings[token] and H.nativeBindings[token][fromLayer])
     local previous=H.cellAction(record,layer,stance)
-    local displaced=displacedShortcut(id,layer,stance)
+    local displaced=displacedShortcut(id,layer,stance,toDevice)
     local same=displaced and displaced.id==shortcut.id
     if same and (not from and not shortcut.covered or displaced.key==shortcut.key) then
         if not from then H.cancelAbilityDrag() end
@@ -372,34 +388,38 @@ function H.moveShortcut(shortcut,id,layer,stance,from,fromLayer)
     local source=from or (covered and covered.id)
     local ok,msg=H.commitAssignments({id,source},function()
         if not same and stance~=0 then
-            local placed,why=H.put(id,layer,{kind="binding",id=shortcut.id,context=shortcut.context},stance)
+            local placed,why=H.put(id,layer,{kind="binding",id=shortcut.id,context=shortcut.context},stance,toDevice)
             if not placed then return nil,why end
         end
-        if from then
+        if release then
+            H.writeShortcut(original,fromLayer,nil)
+        elseif from then
             vacateShortcut(from,H.mappingPage(from,fromLayer),shortcut.stance,shortcut.context)
         elseif covered then
-            H.writeShortcut(records[source],covered.layer,false,shortcut.context)
+            H.writeShortcut(shortcut.records[source],covered.layer,false,shortcut.context)
         end
         if same or stance~=0 then return true end
-        return setShortcut(id,layer,shortcut.id,shortcut.context,displaced)
-    end)
+        return setShortcut(id,layer,shortcut.id,shortcut.context,displaced,toDevice)
+    end,{toDevice,shortcut.deviceID})
     if not ok then return nil,msg end
     if not from then H.cancelAbilityDrag() end
-    if not same and (previous or displaced) then return carryReplacement(id,layer,stance,previous or displaced) end
+    if not same and (previous or displaced) then return carryReplacement(id,layer,stance,previous or displaced,toDevice) end
     return ok,msg
 end
 
-function H.placeAbility(control,layer,action,stance,fromCursor)
-    layer,stance=H.mappingPage(control,layer,stance)
+function H.placeAbility(control,layer,action,stance,fromCursor,deviceID)
+    deviceID=deviceID or H.db.layout
+    layer,stance=H.mappingPage(control,layer,stance,deviceID)
     if InCombatLockdown() then return nil,L("Place abilities after combat.") end
     if not fromCursor and (GetCursorInfo() or H.isDraggingAbility()) then
         return nil,L("Place or cancel the ability on your cursor first.")
     end
-    local layout,_,records=H.current()
+    local layout,_,records=H.current(deviceID)
     local previous=H.cellAction(records[control],layer,stance)
-    local shortcut=not previous and coveredShortcut(control,layer,stance,action)
-    local carryingReplacement=fromCursor and H.displacedAbility(H.cursorPayload())
-    local ok,why=H.assignAbility(control,layer,action,stance)
+    local shortcut=not previous and coveredShortcut(control,layer,stance,action,deviceID)
+    local carryingReplacement,copyOf
+    if fromCursor then carryingReplacement,copyOf=H.displacedAbility(H.cursorPayload()) end
+    local ok,why=H.assignAbility(control,layer,action,stance,deviceID)
     if not ok then return nil,why end
 
     if fromCursor then
@@ -410,17 +430,30 @@ function H.placeAbility(control,layer,action,stance,fromCursor)
         end
         pickup=nil
     end
-    H.markPlacement(control,layer,stance)
-    if shortcut then return carryReplacement(control,layer,stance,shortcut) end
+    H.markPlacement(control,layer,stance,deviceID)
+    if shortcut then return carryReplacement(control,layer,stance,shortcut,deviceID) end
     local oldAction,newAction=H.effectiveSpellAction(previous),H.effectiveSpellAction(action)
-    if oldAction and (carryingReplacement or not H.sameMapping(oldAction,newAction)) then
-        return carryReplacement(control,layer,stance,previous)
+    if oldAction and ((carryingReplacement and not copyOf) or not H.sameMapping(oldAction,newAction)) then
+        return carryReplacement(control,layer,stance,previous,deviceID)
     end
-    local input=H.live and H.live.inputs[control]
+    local view=H.live and H.live.devices[deviceID]
+    local input=view and view.inputs[control]
     if input then
         return true,H.F("{1} assigned to {2}{3}{4}.",H.actionLabel(action), H.layers[layer].prefix:upper(), input, (stance~=0 and (H.F(" in {1}",H.stanceNames[stance])) or ""))
     end
     return true,H.actionLabel(action).." / "..layout.byID[control].label.." / "..H.layerName(layer,stance)
+end
+
+-- A copy belongs to the receiving device, even if the source is still
+-- selected. Clicking the same cell in either keyboard view cancels it.
+function H.placeCopy(control,layer,stance,action,source,deviceID)
+    local _,_,records=H.current(deviceID)
+    if source.records==records and source.id==control and source.layer==layer and source.stance==stance then
+        H.cancelAbilityDrag()
+        return true,H.actionLabel(action)
+    end
+    if action.kind=="binding" then return H.moveShortcut(action,control,layer,stance,nil,nil,deviceID) end
+    return H.placeAbility(control,layer,action,stance,true,deviceID)
 end
 
 -- Unknown actions stay on the user's original Blizzard button. A fixed
@@ -469,14 +502,17 @@ function H.receiveCursor(control,layer,stance)
     if InCombatLockdown() then return nil,L("Drop actions after combat.") end
     local cursor=H.cursorPayload()
     local source=pickup and H.sameCursorPayload(pickup.cursor,cursor) and pickup
-    local carried=not source and H.displacedAbility(cursor)
+    local carried,copyOf
+    if not source then carried,copyOf=H.displacedAbility(cursor) end
     if not carried and not cursor then return nil,L("Pick up a spell, item, or macro first.") end
     local layout,inputs,records=H.current()
     if not layout.byID[control] or not H.layers[layer] then return nil,L("Select a visible control first.") end
     stance=stance or H.currentStance()
     if stance~=0 and not H.stanceNames[stance] then return nil,L("This stance is no longer available.") end
     if carried then
-        if lastDrop and lastDrop.action==carried and lastDrop.control==control and lastDrop.layer==layer and lastDrop.stance==stance then
+        if copyOf then return H.placeCopy(control,layer,stance,carried,copyOf,H.db.layout) end
+        if lastDrop and lastDrop.action==carried and lastDrop.deviceID==H.db.layout
+            and lastDrop.control==control and lastDrop.layer==layer and lastDrop.stance==stance then
             return true,lastDrop.notice
         end
         if carried.kind=="binding" then return H.moveShortcut(carried,control,layer,stance) end

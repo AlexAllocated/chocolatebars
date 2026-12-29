@@ -2,6 +2,45 @@
 
 Updated December 29, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Keep device placement when swapping · 1.18.0
+
+- [x] Keep the list entry’s center and scale on **Change device** in the current Edit Mode profile. Leave Add, Remove, selecting an existing device and mouse plate changes independent.
+- [x] Center a snapped row as a unit, including its attached thumb bar. Carry over matching detached groups separately. Keep the replacement’s bindings, snap links, thumb mode and artwork.
+- [x] Shift the replacement only as far as necessary to fit the screen. Reduce scale only if the group cannot fit at its current size, respecting the minimum.
+- [x] Offline checks passed for the four-bar V2 Pro to left keyboard swap at 80%, profile isolation, reload, deferred changes, and all 182 ordered device pairs in five artwork modes. All 80 Lua suites passed.
+- [ ] Verify the swap and return in WoW.
+
+## Shared inputs across devices · 1.18.0
+
+- [x] Allow different devices to save different actions for the same keystroke, including drag, copy, shortcuts, items and input capture. Keep duplicate input protection within a single device bank.
+- [x] Route each key combination to the first enabled device with an assignment for it. Selecting a device to edit does not change priority. Explain shared inputs in the keypad help and diagnostics in all eleven languages.
+- [x] Tested keyboard Alt+S alongside V2 Pro Alt+14 offline, including a transmog copy, a bag item, disabling and re-enabling the keyboard and preserving both mappings.
+- [ ] Verify different assignments on an overlapping input in WoW.
+
+## Player tips at release time · 1.18.0
+
+- [x] Add a ChocolateBars tip for copying actions across devices in Arrange mode. Verify rotation, navigation and existing tip history in all eleven languages.
+- [x] Require a tip review for new ChocolateBars and QuestTogether releases. Save the outcome with the deployment and reuse it on retries.
+- [x] Verified both packages and tested both release paths offline, including a missing decision and a retry. All 79 ChocolateBars Lua suites and 2,141 QuestTogether routine cases passed.
+- [ ] Confirm the new tip in WoW and the review step on the next authorized releases.
+
+## Middle-click to copy · 1.18.0
+
+- [x] In Arrange, middle-click a mapped button to pick up a copy and left-click to place it. Keep the original visible and usable. Preserve ordinary drag moves and pet autocast outside Arrange.
+- [x] Explain the gesture on the HUD in all 11 languages. Test copying Show Equipped Gear from the keyboard to Tartarus V2 Pro, changing Edit Mode layouts, modifier and form routing, shortcuts, pet abilities, Blizzard slots, cancellation and failed drops offline.
+- [x] All 79 Lua suites passed. Repeated the five affected suites from the private ZIP. Confirmed normal middle-click autocast in the exported Retail and Forever button handlers.
+- [x] Support middle-drag as well as middle-click then left-click. Block the ping wheel on the slot editing surface without changing the player's bindings.
+- [x] Keep copied assignments independent and let players retry on another key if a protected destination rejects the copy.
+- [x] **Seen in game** in Forever. The player confirmed a keyboard-to-Tartarus copy worked without the ping wheel opening.
+
+## Move mappings between devices · 1.18.0
+
+- [x] Let players drag abilities and shortcuts between their keyboard, keypad and mouse in Arrange mode. Use the destination's own layer and form rules. Keep fixed buttons on Base and preserve WoW keybindings.
+- [x] Keep Copy, Move and Swap pending when selecting another added device in Key mappings. Cancel if the source mapping changed.
+- [x] Exercise moves in both directions, identical button names, shared keyboard views, input conflicts, occupied targets, canceled drags and recovery from a failed update in the offline client.
+- [x] All 78 Lua suites passed. Repeated the device, Arrange and Blizzard bar transfer tests from the private package.
+- [ ] Verify a transfer between two devices in WoW.
+
 ## Clear Current Transmogrifications · 1.17.1
 
 - [x] Treat the wardrobe’s clear spell as Show Equipped Gear when dropped directly or moved through a Blizzard action slot. Repair existing spell mappings on login, including inactive loadouts and stance layers.

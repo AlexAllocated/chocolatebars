@@ -11,7 +11,7 @@ import announce
 import bump_version
 import curseforge_upload as cf
 import validate_release
-from deploy import DEFAULT_REPOSITORY, check_origin, git, job_lock, release_tag
+from deploy import DEFAULT_REPOSITORY, TIP_REVIEW, check_origin, check_tip_review, git, job_lock, release_tag
 
 
 def gh(root, *args):
@@ -95,7 +95,9 @@ def main():
     parser.add_argument("--channel",default="stable"); parser.add_argument("--reuse-notes",action="store_true")
     parser.add_argument("--check",action="store_true"); parser.add_argument("--python",default=sys.executable)
     parser.add_argument("--lua51",default="lua5.1"); parser.add_argument("--branch",default="main")
+    parser.add_argument("--tip-review", **TIP_REVIEW)
     args=parser.parse_args()
+    check_tip_review(args)
     root,tag,notes=prepare(args)
     announce.verify_notes(root, tag[1:], notes)
     if args.check: return

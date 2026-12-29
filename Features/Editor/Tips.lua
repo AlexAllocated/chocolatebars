@@ -7,6 +7,7 @@ local function catalog()
     return {
         {id="edit", actions={"controls"}, text=L("Out of combat, right-click a key on your bar to edit its mapping.")},
         {id="unlock", actions={"actions"}, text=L("Unlock the padlock to move spells. Lock it again to cast by clicking.")},
+        {id="copy", actions={"controls"}, text=L("Want the same action on two devices? Unlock the padlock, middle-click the original key, then left-click where you want the copy.")},
         {id="modifiers", actions={"bars"}, text=L("Hold Shift, Ctrl or Alt to switch layers. You can combine them for up to eight layers on one bar.")},
         {id="resting", actions={"bars"}, text=L("Want Shift to stay visible? Give it a bar of its own and set Shift as its resting layer.")},
         {id="snap", actions={"actions"}, text=L("Unlock your bars and drag one title to the end of another bar to snap them together.")},

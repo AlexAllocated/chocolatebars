@@ -41,7 +41,7 @@ function methods:SetAttribute(k,v) writable(self); self.attrs[k]=v end
 function methods:GetAttribute(k) return self.attrs[k] end
 function methods:SetFrameRef(k,v) self.refs=self.refs or {}; self.refs[k]=v end
 function methods:GetFrameRef(k) return self.refs and self.refs[k] end
-function methods:RegisterForDrag(button) writable(self); self.dragButton=button end
+function methods:RegisterForDrag(...) writable(self); self.dragButton=...; self.dragButtons={...} end
 function methods:RegisterForClicks(...) writable(self); self.clicks={...} end
 function methods:CreateMaskTexture() return frame("MaskTexture",nil,self) end
 function methods:AddMaskTexture(mask)

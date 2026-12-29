@@ -422,13 +422,14 @@ function H.forEachSavedAction(visit)
     bankActions(H.char.assignments)
     for _,banks in pairs(H.char.scopes or {}) do bankActions(banks) end
 end
-function H.mappingPage(id,layer,stance)
-    local key=H.layouts[H.db.layout].byID[id]
-    if H.fixedInput(key) then return 1,0 end
+function H.mappingPage(id,layer,stance,deviceID)
+    local layout=H.layouts[deviceID or H.db.layout]
+    local key=(layout.expanded or layout).byID[id]
+    if H.fixedInput(key,layout,deviceID) then return 1,0 end
     return layer,stance
 end
-function H.record(id)
-    local _,_,records = H.current()
+function H.record(id,deviceID)
+    local _,_,records = H.current(deviceID)
     return tableAt(records,id)
 end
 -- Keep existing Base saves intact. Modifier overrides are sparse and use
@@ -535,7 +536,22 @@ function H.effectiveInputs(layout, configured, records)
     return inputs
 end
 
-function H.canAssign(layout, inputs, records, id, layer, command)
+local function writeCell(record,layer,action,stance)
+    if stance and stance~=0 then
+        H.writeStance(record,layer,stance,action)
+    else
+        if layer==1 then
+            record.replacedMovementInput=nil
+            if action and H.moves[record.move] and H.moves[record.move].utility then record.move=nil end
+        end
+        record[layer]=action
+    end
+    return true
+end
+
+-- Validate within this device's mapping bank. A different device can
+-- intentionally use the same input, even for a completely different action.
+function H.canAssign(layout,inputs,records,id,layer,deviceID,command)
     local key=layout.byID[id]
     if layout.refill and not key then return nil,L("Enable the Tartarus wheel to map this control.") end
     if key and key.pair then return nil,H.diagonalHelp end
@@ -546,13 +562,7 @@ function H.canAssign(layout, inputs, records, id, layer, command)
         token=id
     end
     if H.modKeys[token] then return nil,L("This control is reserved for modifiers.") end
-    layer=H.mappingPage(id,layer)
-    local claimLayer=layer
-    -- A fixed control consumes every chord, including a Shift-only assignment
-    -- on another device when its Base key is empty.
-    if H.fixedInput(key) then claimLayer=nil end
-    local owner=H.otherClaim(layout,token,claimLayer)
-    if owner then return nil,conflictMessage(token,owner) end
+    if H.fixedInput(key,layout,deviceID) then layer=1 end
     local move=layer==1 and H.baseMovement(records[id],token)
     if move and not H.canReplaceMovement(key,records[id]) and not H.keyboardMovement(id,command) then
         return nil,H.F("{1} is protected on {2}.",H.moves[move][2], H.layers[layer].name)
@@ -585,8 +595,6 @@ function H.map(id,input)
         local mod = H.modKeys[input]
         if mod and (H.hasActions(records[id]) or H.hasShortcuts(records[id]) or H.record(id).move) then return nil,L("Clear assignments before choosing a modifier input.") end
         if not mod then
-            local conflict=H.otherClaim(layout,input)
-            if conflict then return nil,conflictMessage(input,conflict) end
             local effective = H.effectiveInputs(layout, inputs, records)
             local owner = inputOwner(effective, input, id)
             if owner then
@@ -604,29 +612,19 @@ function H.map(id,input)
     H.refreshNativeBindings()
     return true
 end
-function H.put(id,layer,action,stance)
-    local layout,inputs,records = H.current()
+function H.put(id,layer,action,stance,deviceID)
+    local layout,inputs,records = H.current(deviceID)
     local device=H.familyLayouts[layout.bank or layout.family]
     if not device.byID[id] or not H.layers[layer] then return nil,L("Unknown control or layer.") end
-    layer,stance=H.mappingPage(id,layer,stance)
+    layer,stance=H.mappingPage(id,layer,stance,deviceID)
     if action then
-        local ok, why = H.canAssign(layout, inputs, records, id, layer)
+        local ok, why = H.canAssign(layout,inputs,records,id,layer,deviceID)
         if not ok then return nil, why end
     end
     local scoped=stance and stance~=0
     if scoped and not H.stanceNames[stance] then return nil,L("This stance is no longer available.") end
     if action==false and not scoped then return nil,L("Only a stance can hide an inherited ability.") end
-    local record=tableAt(records,id)
-    if scoped then
-        H.writeStance(record,layer,stance,action)
-    else
-        if layer==1 then
-            record.replacedMovementInput=nil
-            if action and H.moves[record.move] and H.moves[record.move].utility then record.move=nil end
-        end
-        record[layer]=action
-    end
-    return true
+    return writeCell(tableAt(records,id),layer,action,stance)
 end
 function H.setMovement(id,command)
     local layout,inputs,records=H.current()
@@ -644,32 +642,34 @@ function H.setMovement(id,command)
     r.move = command
     return true
 end
-function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked)
-    local layout,inputs,records=H.current()
-    local device=H.familyLayouts[layout.bank or layout.family]
-    if not device.byID[from] or not device.byID[to] or not H.layers[fromLayer] or not H.layers[toLayer] then
+function H.transfer(from,fromLayer,to,toLayer,kind,fromStance,toStance,linked,fromDevice,toDevice)
+    local layout,inputs,records=H.current(fromDevice)
+    local target,_,dest=H.current(toDevice)
+    local bank=layout.bank or layout.family
+    if not H.familyLayouts[bank].byID[from] or not H.familyLayouts[target.bank or target.family].byID[to]
+        or not H.layers[fromLayer] or not H.layers[toLayer] then
         return nil,L("Unknown source or destination.")
     end
-    fromLayer,fromStance=H.mappingPage(from,fromLayer,fromStance)
-    toLayer,toStance=H.mappingPage(to,toLayer,toStance)
+    fromLayer,fromStance=H.mappingPage(from,fromLayer,fromStance,fromDevice)
+    toLayer,toStance=H.mappingPage(to,toLayer,toStance,toDevice)
     fromStance,toStance=fromStance or 0,toStance or 0
     if (fromStance~=0 and not H.stanceNames[fromStance]) or (toStance~=0 and not H.stanceNames[toStance]) then
         return nil,L("This stance is no longer available.")
     end
-    if from == to and fromLayer == toLayer and fromStance==toStance then return true end
+    if records==dest and from == to and fromLayer == toLayer and fromStance==toStance then return true end
     local a=linked or H.cellAction(records[from],fromLayer,fromStance)
     if not a then return nil,L("The source cell is empty.") end
-    if kind~="swap" and H.savedCellValue(records[to],toLayer,toStance) then
+    if kind~="swap" and H.savedCellValue(dest[to],toLayer,toStance) then
         return nil,L("The destination is occupied. Choose Swap or clear it first.")
     end
     if kind == "swap" then
-        local ok, why = H.canAssign(layout, inputs, records, from, fromLayer)
+        local ok, why = H.canAssign(layout,inputs,records,from,fromLayer,fromDevice)
         if not ok then return nil, why end
     end
     local replacement=H.vacatedCellValue(records[from],fromLayer,fromStance)
-    local ok, why = H.put(to,toLayer,a,toStance)
+    local ok, why = H.put(to,toLayer,a,toStance,toDevice)
     if not ok then return nil,why end
-    if kind ~= "copy" and not linked then return H.put(from,fromLayer,replacement,fromStance) end
+    if kind ~= "copy" and not linked then return H.put(from,fromLayer,replacement,fromStance,fromDevice) end
     return true
 end
 

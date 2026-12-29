@@ -47,6 +47,20 @@ local f=key("F")
 assert(f.petAuto==true and f.autoMark:IsShown() and f.icon.tex==502 and f.farMark:GetAlpha()==1)
 assert(f.attrs.macrotext3=="/petautocasttoggle Spell 504")
 assert(H.keyIndicatorText(f):find("Middle%-click"))
+-- Only the Arrange overlay owns copy. The secure middle-click stays
+-- bound to autocast in play, and the tooltip describes the active gesture.
+H.copyAbility(f); assert(not H.isDraggingAbility())
+H.setArranging(true)
+assert(not H.keyIndicatorText(f):find("toggle autocast",1,true))
+f.dropTarget.scripts.OnClick(f.dropTarget,"MiddleButton")
+assert(H.isDraggingAbility() and f.displayAction and f.petAuto)
+local dest=key("T").dropTarget
+dest.scripts.OnClick(dest,"LeftButton")
+assert(H.record("T")[1].id==504 and H.record("F")[1]==bite)
+H.setArranging(false)
+assert(not f.dropTarget:IsShown() and f.attrs.macrotext3=="/petautocasttoggle Spell 504")
+assert(H.keyIndicatorText(f):find("toggle autocast",1,true))
+assert(H.assignAbility("T",1,nil))
 env.advanceTimers(2) -- Allow the independent placement highlight to finish.
 env.hooks.UpdateOnBarHighlightMarksByPetAction(901)
 assert(f.discovery:IsShown()); env.hooks.ClearOnBarHighlightMarks(); assert(not f.discovery:IsShown())

@@ -31,12 +31,13 @@ local account=HandCasterDB
 assert(account.showStartupTips and account.hintPool and #env.messages==1)
 assert(handler and not H:ScheduleStartupHint())
 local rows=H:GetHintCatalog()
-assert(#rows>=20)
+assert(#rows>=21)
 local expected={}
 for _,row in ipairs(rows) do
     assert(row.text~="" and not expected[row.id] and not row.text:find("|H",1,true))
     expected[row.id]=H:FormatHintEntry(row)
 end
+assert(expected.copy and expected.copy:find("|Hchocolatebarstip:controls|h",1,true))
 local prefix="|TInterface\\AddOns\\chocolatebars\\Media\\TipIcon:14:14:0:0|t |cffffd100"..H.L("Tip:").."|r"
 for i=1,#rows do
     if i>1 then SlashCmdList.HANDCASTER(i%2==0 and " TIP " or "hint") end
@@ -46,6 +47,9 @@ for i=1,#rows do
     expected[last]=nil
 end
 assert(not next(expected))
+-- An existing player who has seen the previous catalog gets the new tip before a refill.
+account.hintPool.seen.copy=nil
+assert(H:ShowHint() and account.hintPool.last=="copy" and account.hintPool.seen.unlock)
 local last=account.hintPool.last
 assert(H:ShowHint() and account.hintPool.last~=last)
 local e=H.editor

@@ -63,18 +63,39 @@ local function pickUp(action)
     end
 end
 
-local function currentSource(from)
+-- Drags and the Key mappings menu both retain the source even when the
+-- player selects a destination on another device or modifier layer.
+function H.transferSource(id,layer,stance,action,command)
+    if not action then return end
     local _,_,records=H.current()
-    if InCombatLockdown() or H.db.layout~=from.layout or records~=from.records then return false end
+    local from={layout=H.db.layout,records=records,id=id,layer=layer,stance=stance or 0,action=action}
+    if action.kind=="native" then
+        from.slot,from.command=action.id,command
+        from.action=H.slotAssignment(from.slot)
+        if not from.command or not from.action then return end
+    elseif action.kind~="binding" then
+        from.savedAction=H.cellAction(records[id],layer,stance)
+        if not from.savedAction then return end
+    end
+    return from
+end
+
+function H.transferSourceUnchanged(from)
+    local _,_,records=H.current(from.layout)
+    if records~=from.records then return false end
     if from.action.kind=="binding" then return H.shortcutUnchanged(from.action,from.id,from.layer) end
     if from.slot then
-        local slot,command=H.linkedCell(from.id,from.layer,from.stance)
+        local slot,command=H.linkedCell(from.id,from.layer,from.stance,from.layout)
         if not slot or slot.id~=from.slot or command~=from.command then return false end
         local current=H.slotAssignment(slot.id)
         return H.sameMapping(current,from.action)
     end
     local saved=H.cellAction(records[from.id],from.layer,from.stance)
     return saved==from.savedAction and H.sameMapping(H.effectiveSpellAction(saved),from.action)
+end
+
+local function currentSource(from)
+    return not InCombatLockdown() and H.db.layout==from.layout and H.transferSourceUnchanged(from)
 end
 
 function H.draggedCommand()
@@ -86,11 +107,11 @@ end
 function H.isDraggingAbility()
     return drag~=nil
 end
--- A displaced mapping has no source key. Its saved identity matters when
--- the client supplies a mount spell or cannot pick up a missing macro.
+-- Displaced mappings and copies have no source to vacate. Preserve their
+-- saved identity even when the client supplies a different cursor or none.
 function H.displacedAbility(cursor)
     if drag and not drag.id and (H.sameCursorPayload(drag.cursor,cursor) or (not drag.cursor and not cursor)) then
-        return drag.action
+        return drag.action,drag.copyOf
     end
 end
 function H.hasDropPayload()
@@ -253,10 +274,11 @@ function H.dropOnBlizzardButton(button)
     local from=drag
     if not from or not from.cursor or nativeDropInProgress or InCombatLockdown() or not button:IsVisible()
         or not H.sameCursorPayload(from.cursor,H.cursorPayload()) or (from.id and not currentSource(from)) then return end
+    from.dropAttempted=true
     if justDropped and justDropped.button==button and justDropped.carry==from then return end
     local slot=button.action
     if not H.public(slot) or type(slot)~="number" or slot<1 then return end
-    if from.slot==slot then H.cancelAbilityDrag(); return end
+    if from.slot==slot or (from.copyOf and from.copyOf.slot==slot) then H.cancelAbilityDrag(); return end
 
     local expected=from.nativeAction or from.action
     local previous=H.slotAssignment(slot)
@@ -342,54 +364,85 @@ function H.carryDisplacedAbility(action)
     beginCarry({action=action})
 end
 
-function H.startAbilityDrag(tile)
+local function pickupSource(tile)
     if drag or InCombatLockdown() or GetCursorInfo() or not tile.key then return end
     if tile.widget then H.focusDevice(tile.widget.layoutID) end
-    local _,_,records=H.current()
-    local from={layout=H.db.layout,records=records,id=tile.key.id,layer=tile.displayLayer,stance=tile.displayStance or 0,action=tile.displayAction}
-    if not from.action then
+    local action=tile.displayAction
+    if not action then
         local command=H.draggableShortcut(tile)
         if not command then return end
-        from.action=H.shortcutAt(from.id,from.layer,command,from.stance)
-        if not from.action then return end
-    elseif from.action.kind=="native" then
-        from.slot,from.command=from.action.id,tile.displayBinding
-        from.action=H.slotAssignment(from.slot)
-        if not from.command or not from.action then return end
-    else
-        from.savedAction=H.cellAction(records[from.id],from.layer,from.stance)
-        if not from.savedAction then return end
+        action=H.shortcutAt(tile.key.id,tile.displayLayer,command,tile.displayStance or 0)
     end
-    if currentSource(from) then beginCarry(from) end
+    local from=H.transferSource(tile.key.id,tile.displayLayer,tile.displayStance,action,tile.displayBinding)
+    if from and currentSource(from) then return from end
+end
+
+function H.startAbilityDrag(tile)
+    local from=pickupSource(tile)
+    if from then beginCarry(from) end
+end
+
+function H.copyAbility(tile)
+    if not H.arranging then return end
+    local from=pickupSource(tile)
+    if not from then return end
+    -- Only a move carries an id. A copy never hides the key or removes
+    -- its mapping, even on a world right-click or a Blizzard bar drop.
+    -- Shortcut descriptors retain their binding context and bank identity.
+    local action=from.action
+    if action.kind~="binding" then action=CopyTable(from.savedAction or action) end
+    beginCarry({action=action,copyOf=from})
+    H.feedback(H.F("Place {1} on another key, or press Escape.",H.actionLabel(action)),true)
+end
+
+function H.copyDropProblem(tile)
+    if not drag or not drag.copyOf then return end
+    local device=tile.widget.layoutID
+    local layout,inputs,records=H.current(device)
+    local layer=tile.widget.routes[H.layerNow()]
+    local _,why=H.canAssign(layout,inputs,records,tile.key.id,layer,device,H.draggedCommand())
+    return why
 end
 
 function H.dropAbilityOn(tile,releaseLayer)
-    if not drag or not drag.id then return false end
+    if not drag or not (drag.id or drag.copyOf) then return false end
     local from,cursor=drag,H.cursorPayload()
-    H.cancelAbilityDrag()
+    from.dropAttempted=true
+    if from.id then H.cancelAbilityDrag() end
     if (from.cursor or cursor) and not H.sameCursorPayload(from.cursor,cursor) then return true end
-    if not tile or not tile:IsVisible() then return true end
-    if tile.widget and from.layout~=tile.widget.layoutID then
-        H.feedback(L("Choose a key on the same device."),false)
+    if not tile or not tile:IsVisible() or InCombatLockdown() then return true end
+    -- Resolve the actual drop target before changing anything. Editor focus
+    -- and the native cursor do not identify the destination of a copy.
+    local device=tile.widget and tile.widget.layoutID or tile.cellDevice or H.db.layout
+    local layout,_,records=H.current(device)
+    local layer=tile.fixedLayer or tile.widget.routes[releaseLayer or H.layerNow()]
+    local stance=tile.fixedLayer and tile.displayStance or H.currentStance()
+    layer,stance=H.mappingPage(tile.key.id,layer,stance,device)
+    if from.copyOf then
+        local ok,why=H.placeCopy(tile.key.id,layer,stance,from.action,from.copyOf,device)
+        if ok then H.refreshEditor() end
+        H.feedback(why,ok)
         return true
     end
     local shortcut=from.action.kind=="binding"
-    if not shortcut and not currentSource(from) then return true end
-    local layout=H.current()
-    local layer=tile.fixedLayer or tile.widget.routes[releaseLayer or H.layerNow()]
-    local stance=tile.fixedLayer and tile.displayStance or H.currentStance()
-    layer,stance=H.mappingPage(tile.key.id,layer,stance)
-    if from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
+    if not shortcut and not currentSource(from) then
+        H.feedback(L("The source mapping changed. Start the transfer again."),false)
+        return true
+    end
+    if records==from.records and from.id==tile.key.id and from.layer==layer and from.stance==stance then return true end
     local ok,why
     if shortcut then
-        ok,why=H.moveShortcut(from.action,tile.key.id,layer,stance,from.id,from.layer)
+        ok,why=H.moveShortcut(from.action,tile.key.id,layer,stance,from.id,from.layer,device)
     else
-        ok,why=H.transferAbility(from.id,from.layer,tile.key.id,layer,"swap",from.stance,stance)
+        ok,why=H.transferAbility(from.id,from.layer,tile.key.id,layer,"swap",from.stance,stance,from.layout,device)
     end
     if ok then
         if not shortcut and not H.isDraggingAbility() then
-            local function cell(id,n,form) return H.layerName(n,form).." "..layout.byID[id].label end
-            why=H.F("Moved {1} to {2}.",cell(from.id,from.layer,from.stance), cell(tile.key.id,layer,stance))
+            local function cell(view,id,n,form)
+                local prefix=from.layout~=device and (H.deviceName(view).." / ") or ""
+                return prefix..H.layerName(n,form).." "..view.byID[id].label
+            end
+            why=H.F("Moved {1} to {2}.",cell(H.current(),from.id,from.layer,from.stance),cell(layout,tile.key.id,layer,stance))
         end
         H.refreshEditor()
     end
@@ -398,11 +451,12 @@ function H.dropAbilityOn(tile,releaseLayer)
 end
 
 function H.finishAbilityDrag()
-    if not drag or not drag.id then return end
+    if not drag or not (drag.id or drag.copyOf) then return end
     local released,layer=drag,H.layerNow()
-    -- OnReceiveDrag can arrive first. Only act on the topmost target once.
+    -- A rejected copy stays on the cursor. Only fall back if no target
+    -- handled this release, regardless of the order of the two events.
     H.defer("Editor",{},0,function()
-        if drag~=released then return end
+        if drag~=released or released.dropAttempted then return end
         local frame=GetMouseFoci()[1]
         if targets[frame] then H.dropAbilityOn(targets[frame],layer); return end
         for button,target in pairs(nativeTargets) do
@@ -443,6 +497,6 @@ function H.setArranging(enabled)
     end
     if enabled then
         local move=H.arrangeHint()
-        H.feedback(H.F("{1} Drag an ability to move it. Replaced abilities go on your cursor.",move),true)
+        H.feedback(H.F("{1} Drag to move. Middle-click to copy.",move),true)
     end
 end

@@ -43,13 +43,16 @@ assert(#v2.widgets==2 and #pro.widgets==1 and pos["tartarus:2"] and not pos["tar
 assert(H.setThumbMode("hidden"))
 H.openEditor("K1",1); click(E.widgetTab); click(E.wheelToggle)
 assert(pro.wheel and not v2.wheel and H.live.layout.byID.WU)
+local proCenter=H.editMode.captureCenters()[pos["tartarusPro:1"]]
 selectModel("V2")
 assert(H.thumbMode()=="detached" and not H.live.layout.byID.WU and H.record("K20")[1].id==810)
-assert(pos["tartarus:1"].x==.35 and H.char.positions.Solo["tartarus:1"].scale==.65)
+local v2Center=H.editMode.captureCenters()[pos["tartarus:1"]]
+assert(math.abs(v2Center.x-proCenter.x)<.001 and math.abs(v2Center.y-proCenter.y)<.001)
+assert(pos["tartarus:1"].scale==.85 and H.char.positions.Solo["tartarus:1"].scale==.65)
 selectModel("Pro")
 assert(H.thumbMode()=="hidden" and H.live.layout.byID.WU and H.record("K20")[1].id==810)
 assert(H.openDB(CopyTable(H.db),CopyTable(H.char)) and H.apply())
-assert(not H.db.positions.Raid["tartarusPro:2"] and H.db.positions.Raid["tartarusPro:1"].x==.52)
+assert(not H.db.positions.Raid["tartarusPro:2"] and math.abs(H.db.positions.Raid["tartarusPro:1"].x-.52)<.00001)
 assert(H.char.positions.Solo["tartarusPro:1"].scale==.92)
 selectModel("V2 Pro")
 assert(H.db.layout=="tartarusV2Pro" and not E.wheelToggle:IsVisible())

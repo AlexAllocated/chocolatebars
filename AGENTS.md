@@ -10,6 +10,10 @@ Run the Lua checks, syntax validation and private packaging script before delive
 
 Maintain the user’s ChocolateBars request checklist in docs/REQUESTS.md when a request, decision, or delivery status changes. Distinguish local implementation, live client verification, and public release.
 
+## Player tips before publication
+
+Before every release, including patches and prereleases, compare the actual changes since the previous release with `Features/Editor/Tips.lua`. Look for useful shortcuts, easily missed options and advice that has gone stale. Add or revise tips where useful, preserve existing IDs, localize all eleven languages and test the rotation. Skip filler. Follow `docs/RELEASING.md` to record the review with `--tip-review updated` or `--tip-review unchanged`. Explain the decision briefly in the release handoff.
+
 ## Building reactive features
 
 - Start with `docs/FEATURES.md`. Use `python3 scripts/new_feature.py Name --depends Owner` for a new feature. Keep its entry in `Features/Name/Feature.lua` and declare direct dependencies there. Add only the state, selector, effect or view files it actually needs. Register them in the TOC.

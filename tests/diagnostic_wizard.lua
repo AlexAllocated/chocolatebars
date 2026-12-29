@@ -126,7 +126,7 @@ click(f.close)
 assert(H.debug:ShowDiagnostics())
 H.live.conflicts[private]=private
 run(f,3,3)
-assert(f.rows[2].info:GetText()==H.L("Two devices use the same input. Change one binding or disable a device."))
+assert(f.rows[2].info:GetText()==H.L("Two devices share a key. The first enabled device with a mapping for it takes priority."))
 assert(copy(f):find("check.keys=warning",1,true))
 H.live.conflicts[private]=nil
 click(f.close)

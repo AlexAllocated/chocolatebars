@@ -210,6 +210,8 @@ function H.changeDevice(id,operation)
             end
         else
             replacePlate=H.layouts[H.db.layout].mouse and H.layouts[id].mouse
+            -- Side plates already follow the same widgets and placement IDs.
+            if not replacePlate then H.editMode.replaceDevice(H.db.layout,id) end
             list[current or 1]=id
         end
     end
@@ -227,11 +229,12 @@ function H.fixedInput(key,layout,deviceID)
 end
 
 
--- Resolve every active profile before touching secure frames. The device order
--- is stable across settings changes. Empty layer guards never win over casts.
+-- Resolve shared keystrokes only when installing overrides. The first
+-- enabled device with an assignment wins. Fallbacks and empty layer guards
+-- must never mask a later device's action.
 local function score(entry)
-    if entry.move and H.moves[entry.move] and not H.moves[entry.move].utility then return 4 end
-    if entry.action or entry.stances or (entry.explicit and entry.move) then return 3 end
+    local move=entry.move and H.moves[entry.move]
+    if entry.action or entry.stances or (entry.explicit and entry.move) or (move and not move.utility) then return 3 end
     return entry.move and 2 or 1
 end
 function H.setDeviceGeometry(device)
@@ -243,6 +246,21 @@ function H.commitButtonStyles()
     if not H.live then return end
     if InCombatLockdown() then H.pending=true; return end
     for id,device in pairs(H.live.devices) do device.buttonStyle=H.buttonStyle(id) end
+end
+
+-- Identical copies share the override without raising a diagnostic warning.
+local function sameAction(a,b)
+    return a==b or (a and b and a.context==b.context and H.sameMapping(a,b))
+end
+local function sameRoute(a,b)
+    if not b or a.move~=b.move or a.baseCommand~=b.baseCommand or not sameAction(a.action,b.action) then return false end
+    if a.stances==b.stances then return true end
+    if not a.stances or not b.stances then return false end
+    for form,action in pairs(a.stances) do
+        if not sameAction(action,b.stances[form]) then return false end
+    end
+    for form in pairs(b.stances) do if a.stances[form]==nil then return false end end
+    return true
 end
 
 function H.prepareDevices()
@@ -257,7 +275,7 @@ function H.prepareDevices()
         local records=H.resolveRecords(layout,inputs,saved,id)
         local artwork,side=H.presentation(id)
         local group=db.views[id]
-        local view={id=id,layout=layout,inputs=inputs,records=records,claims={},barArtwork=artwork,wrapSide=side,footprint=footprint,
+        local view={id=id,layout=layout,inputs=inputs,records=records,barArtwork=artwork,wrapSide=side,footprint=footprint,
             bites=db.bites,disabled=group.disabled, fixed=layout.mouse and not group.follow,thumbFollow=group.thumbFollow,
             buttonStyle=H.buttonStyle(id),mappedKeyLabels=group.mappedKeyLabels,emptyKeyLabels=group.emptyKeyLabels}
         live.devices[id]=view
@@ -271,23 +289,13 @@ function H.prepareDevices()
             end
             for _,entry in ipairs(H.bindingPlan(layout,inputs,records)) do
                 entry.device,entry.token=id,inputs[entry.id]
-                -- Only a route for this exact chord can block another device.
-                -- A mirrored WoW shortcut and a guard against Base leaking
-                -- through an empty modifier layer are not assignments.
-                if entry.explicit or entry.move or entry.action or entry.stances
-                    or (entry.layer==1 and records[entry.id].emptyMovement) then
-                    local layers=view.claims[entry.token] or {}
-                    layers[entry.layer]=true
-                    view.claims[entry.token]=layers
-                end
                 local slot=claimed[entry.key]
                 local old=slot and plan[slot]
                 if not old then
                     plan[#plan+1]=entry; claimed[entry.key]=#plan
                 elseif score(old)<score(entry) then
                     plan[slot]=entry
-                elseif score(old)>=3 and score(entry)>=3 and
-                    (old.action~=entry.action or old.move~=entry.move or old.stances~=entry.stances) then
+                elseif score(old)>=3 and score(entry)>=3 and not sameRoute(old,entry) then
                     live.conflicts[entry.key]=old.device
                 end
             end
@@ -301,16 +309,3 @@ function H.prepareDevices()
     H.prepareNativeSlots(plan,live.enabled and {keys=all},slots)
     return live,plan
 end
-
-function H.otherClaim(layout,token,layer)
-    if not token or not H.live or not H.live.devices then return end
-    local family=layout.bank or layout.family
-    for _,id in ipairs(H.activeDevices()) do
-        local d=H.live.devices[id]
-        if d and not d.disabled and id~=H.db.layout and (d.layout.bank or d.layout.family)~=family then
-            local layers=d.claims[token]
-            if layers and (not layer or layers[layer]) then return H.deviceName(d.layout) end
-        end
-    end
-end
-

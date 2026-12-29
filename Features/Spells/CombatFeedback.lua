@@ -166,7 +166,7 @@ function H.keyIndicatorText(b)
     if b.outfitLocked then lines[#lines+1]=L("Outfit locked") end
     if b.petAuto~=nil then
         lines[#lines+1]=b.petAuto and L("Autocast on") or L("Autocast off")
-        if b.petActionID and type(b.petActionID)=="number" then lines[#lines+1]=L("Middle-click to toggle autocast") end
+        if not H.arranging and type(b.petActionID)=="number" then lines[#lines+1]=L("Middle-click to toggle autocast") end
     end
     for _,entry in ipairs(restrictions) do
         local active=lit(b[entry[1]])

@@ -26,7 +26,9 @@ If you used the HandCaster development build, quit WoW before upgrading. In each
 
 ## Play with more than one device
 
-Open ChocolateBars and choose **Devices → Add device**. For example, keep your keyboard on screen and add **Naga / MMO 12** beside it. Select a device to edit it. Use the **Enabled** switch to temporarily hide the device and release its bindings. Each device has its own bars, layers, artwork and positions. Use **Change device** to switch between a keyboard, keypad and mouse. Use **Side buttons** to switch mouse plates. **Remove device** takes it off the HUD and keeps its settings for next time.
+Open ChocolateBars and choose **Devices → Add device**. For example, keep your keyboard on screen and add **Naga / MMO 12** beside it. Select a device to edit it. Use the **Enabled** switch to temporarily hide the device and release its bindings. Each device has its own bars, layers, artwork and positions. Use **Change device** to switch between a keyboard, keypad and mouse while keeping the group’s center and scale in this Edit Mode layout. A larger replacement moves inward if needed to fit the screen. Use **Side buttons** to switch mouse plates. **Remove device** takes it off the HUD and keeps its settings for next time.
+
+Different devices can have different actions for the same key combination. For example, **Alt+14** on the Tartarus V2 Pro sends **Alt+S**. If you also map **Alt+S** on your keyboard, the first enabled device in the list with an assignment for that combination gets the keypress. Both mappings stay saved.
 
 ### Switch between a keypad and a keyboard
 

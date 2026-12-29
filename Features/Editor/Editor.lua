@@ -252,8 +252,12 @@ local function pickDevice(id,operation)
         refresh()
         return
     end
+    -- Switching between existing devices chooses a destination. Replacing
+    -- or removing a device still cancels any pending transfer.
+    local pending
+    if not operation and E.tab=="controls" and #H.activeDevices()>1 then pending=E.transfer end
     if not H.changeDevice(id,operation) then return end
-    E.transfer=nil; E.widgetIndex=1; E.styleLayer=nil
+    E.transfer=pending; E.widgetIndex=1; E.styleLayer=nil
     if E.page then E.page="device"; E.studio.focus=true end
     selected(H.current().keys[1].id)
     saved(true)
@@ -352,7 +356,10 @@ local transferLabels={
     swap={action=L("Swap assignment"),apply=L("Apply swap"),cancel=L("Cancel swap")},
 }
 local function startTransfer(kind)
-    E.transfer={kind=kind,id=E.id,layer=E.layer,stance=H.editorStance()}
+    local stance=H.editorStance()
+    E.transfer=H.transferSource(E.id,E.layer,stance,E.selectedAction,H.cellBinding(E.drop.cellRecord,E.layer,stance))
+    if not E.transfer then say(L("The source mapping changed. Start the transfer again.")); return end
+    E.transfer.kind=kind
     say(H.F("Select the destination key and layer, then choose {1}.",transferLabels[kind].apply)); refresh()
 end
 local function clearGroup(kind,stance)
@@ -543,7 +550,7 @@ local function keyHelp(key)
     if subtext then display=display.." ("..subtext..")" end
     local detail=key.key.pair and H.diagonalHelp or reservedHelp(H.modKeys[key.input],move,H.fixedInput(key.key),key.canReplaceMove,key.key.id,key.displayStance)
     if H.draggableShortcut(key) then
-        local help=L("Drag to move this shortcut on this device. Right-click off the bar to leave the key empty.")
+        local help=L("Drag to move this shortcut. Right-click off the bar to leave the key empty.")
         detail=help.." "..(detail or L("An ability temporarily overrides this shortcut. WoW keeps your binding."))
     elseif not detail then
         detail=a and L("Drag to move this ability. If you replace a mapped ability, click another key to place the ability now on your cursor. Right-click off the layer to remove a dragged ability.")
@@ -1623,8 +1630,14 @@ local function build(panel)
     E.choose=ui.button(E.inspector,14,116,256,32,L("Choose Mapping"),function()
         if E.transfer then
             local t=E.transfer
-            if t.id==E.id and t.layer==E.layer and t.stance==H.editorStance() then say(L("Select a different destination.")); return end
-            local ok,why=H.transferAbility(t.id,t.layer,E.id,E.layer,t.kind,t.stance,H.editorStance())
+            local _,_,dest=H.current()
+            if not H.transferSourceUnchanged(t) then
+                E.transfer=nil; say(L("The source mapping changed. Start the transfer again.")); refresh(); return
+            end
+            if t.records==dest and t.id==E.id and t.layer==E.layer and t.stance==H.editorStance() then
+                say(L("Select a different destination.")); return
+            end
+            local ok,why=H.transferAbility(t.id,t.layer,E.id,E.layer,t.kind,t.stance,H.editorStance(),t.layout,H.db.layout)
             if ok then E.transfer=nil end
             say(why); refresh()
         else H.openMappingPicker() end
@@ -1642,7 +1655,7 @@ local function build(panel)
         return InCombatLockdown() and H.F("{1} Capture is available after combat.",inputHelp) or inputHelp
     end)
     ui.help(E.inputInfo,L("Physical input"),function()
-        return H.current().refill and L("The keyboard and keypad save separate mappings. If both send this input, WoW treats them as the same key while both devices are enabled.") or inputHelp
+        return H.current().refill and L("Your keyboard and keypad keep separate mappings. If both use the same key combination, the first enabled device with a mapping for it takes priority.") or inputHelp
     end)
     E.message=CreateFrame("Frame",nil,root)
     anchor(E.message,root,16,465,552,28)
@@ -1737,7 +1750,7 @@ refresh=function(appearanceEdit)
         local r=resolved[k.id]
         local a=H.displayCellAction(r,E.layer,stance)
         local move=H.moves[H.cellMovement(r,E.layer,stance)]
-        E.drop.key,E.drop.fixedLayer,E.drop.displayStance=k,E.layer,stance
+        E.drop.key,E.drop.fixedLayer,E.drop.displayStance,E.drop.cellDevice=k,E.layer,stance,H.db.layout
         E.selectedAction,E.drop.cellRecord=a,r
         local binding=H.cellBinding(r,E.layer,stance)
         local modifier=H.modKeys[inputs[k.id]]
