@@ -1,6 +1,12 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.18.0", entries={
+        "Out of combat, unlock the padlock and drag a spell or shortcut from one device to another to move it.",
+        "To keep the original, drag with the middle mouse button. You can also middle-click the action, then left-click its destination.",
+        "The Change device button preserves the center and scale of your snapped bars in the current Edit Mode layout. Larger bars move inward or shrink only as needed to fit the screen.",
+        "Two devices can save different actions for the same key combination. The first enabled device in the list with an action assigned to that combination takes priority.",
+    }},
     {version="1.17.1", entries={
         "Drag Clear Current Transmogrifications from the transmog window onto a key. Press it to show the original appearance of your equipped gear.",
         "Existing shortcuts are fixed automatically when you log in. You can keep the same key.",

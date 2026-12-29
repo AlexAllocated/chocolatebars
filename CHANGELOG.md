@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.18.0
 
 - Out of combat, unlock the padlock and drag a spell or shortcut from one device to another to move it.
 - To keep the original, drag with the middle mouse button. You can also middle-click the action, then left-click its destination.
