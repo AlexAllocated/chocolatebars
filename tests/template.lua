@@ -604,7 +604,7 @@ do
     H.setAction(button,"",{kind="battlepet",id=pet})
     H.setAction(button,"shift-",{kind="outfit",id=0})
     H.setAction(button,"shift-",{kind="outfit",id=87})
-    H.setAction(button,"ctrl-",{kind="outfit",id=0})
+    H.setAction(button,"ctrl-",assert(H.specialAssignment("spell",17)))
     H.setAction(button,"alt-",{kind="outfit",id=32})
     for _,edge in ipairs({true,false}) do
         keydown=edge

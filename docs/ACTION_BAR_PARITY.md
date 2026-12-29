@@ -16,8 +16,8 @@ A player should be able to take anything they can place on a normal Blizzard act
 
 ## Changes in this pass
 
-- **Confirmed in Forever by the player.** Dragging an individual companion from the Pet Journal and a saved transmog outfit onto two keys worked, as did activating both.
-- **Verified offline.** Pet identity survives a rename. Outfit identity survives a change in its wardrobe index. Show Equipped Gear has its own clear action. Replacements go to the cursor. Both action types can be picked up again and moved to a simulated Blizzard bar and back. The picker searches companion nicknames and species. An entry removed between selection and assignment cannot take a key.
+- **Confirmed in Forever by the player.** A previously mapped Clear Current Transmogrifications key worked after reload without remapping. Dragging an individual companion from the Pet Journal and a saved transmog outfit onto two keys worked, as did activating both.
+- **Verified offline.** Pet identity survives a rename. Outfit identity survives a change in its wardrobe index. Show Equipped Gear uses the same clear action for outfit zero and for the wardrobe’s Clear Current Transmogrifications spell. Existing spell mappings are corrected at login. Replacements go to the cursor. Both action types can be picked up again and moved to a simulated Blizzard bar and back. The picker searches companion nicknames and species. An entry removed between selection and assignment cannot take a key.
 - **Verified offline.** Items and item macros show equipped status and profession quality where WoW supplies it. Linked item slots use WoW’s quality, equipped state and effect spell. Linked repeat attacks follow the underlying slot. Unavailable companions can show WoW’s explanation in the tooltip.
 - **Verified offline.** In Arrange, a drag from empty space moves a whole group, including an attached thumb bar. Pull an attached title away to separate it. Dragging a key still moves its action. Blizzard Edit Mode keeps its own drag controls.
 

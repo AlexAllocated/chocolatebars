@@ -1,6 +1,12 @@
 # ChocolateBars request checklist
 
-Updated December 28, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 29, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Clear Current Transmogrifications · 1.17.1
+
+- [x] Treat the wardrobe’s clear spell as Show Equipped Gear when dropped directly or moved through a Blizzard action slot. Repair existing spell mappings on login, including inactive loadouts and stance layers.
+- [x] Reproduced the spell drop failure offline. Verified the repair, direct drops and Blizzard slot round trips in the private ZIP. All 77 Lua suites passed, and the packaged actions used the clear handler in both exported client templates.
+- [x] Confirmed in Forever by the player. The existing key cleared the equipped outfit after reload without remapping.
 
 ## Ice Cream Sandwich · 1.17.0 · December 28, 2026
 

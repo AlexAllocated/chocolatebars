@@ -16,13 +16,19 @@ C_PetJournal={
     PickupPet=function(id) carry("battlepet",id) end,
     GetSummonBattlePetCooldown=function() return 88,2,1 end,
 }
-Constants={TransmogOutfitDataConsts={CLEAR_TRANSMOG_OUTFIT_MANUAL_SPELL_ID=13,EQUIP_TRANSMOG_OUTFIT_MANUAL_SPELL_ID=14}}
+local clearSpell=1247917
+Constants={TransmogOutfitDataConsts={CLEAR_TRANSMOG_OUTFIT_MANUAL_SPELL_ID=clearSpell,EQUIP_TRANSMOG_OUTFIT_MANUAL_SPELL_ID=14}}
 TRANSMOG_SHOW_EQUIPPED_GEAR="Show Equipped Gear"
 C_TransmogOutfitInfo={
     GetOutfitInfo=function(id) if id==47 then return outfit end end,
     GetOutfitsInfo=function() return {outfit} end,
     GetActiveOutfitID=function() return equipped end,
-    PickupOutfit=function(id) carry("outfit",id) end,
+    PickupOutfit=function(id)
+        -- Show Equipped Gear uses PickupOutfit(0) but can yield a spell cursor.
+        if id~=0 then return carry("outfit",id) end
+        env.cursor={"spell",0,0,clearSpell}
+        env.event("CURSOR_CHANGED")
+    end,
 }
 local bar=CreateFrame("Frame","MultiBarBottomLeft",UIParent)
 local native=CreateFrame("Button","MultiBarBottomLeftButton1",bar)
@@ -33,6 +39,11 @@ native.OnReceiveDrag=function(self)
     if slot.kind=="battlepet" then slot.kind="summonpet" end
     env.event("CURSOR_CHANGED")
 end
+local old={kind="spell",id=clearSpell}
+local scoped={kind="spell",id=clearSpell}
+local ordinary={kind="spell",id=14}
+HandCasterCharacterDB={assignments={keyboard={T={[1]=old,[2]=ordinary}}},
+    scopes={inactive={keyboard={T={layerStances={[3]={[5]=scoped}}}}}}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="ansi"; H.db.blizzardBarMode="show"; env.widgetLayout(H,false); assert(H.apply())
 local function hud(id) return assert(H.hudAnchor(id,1)) end
@@ -42,6 +53,20 @@ local function drop(id)
 end
 local function saved(id) return H.record(id)[1] end
 local function attrs(key) return env.overrides[key].target.attrs end
+
+-- A wardrobe drag and a previously saved spell must both use the outfit
+-- handler on keyboard and mouse. The shared equip cooldown is not a clear.
+C_TransmogOutfitInfo.PickupOutfit(0); drop("B")
+local function checkClear(key)
+    assert(saved(key).kind=="outfit" and saved(key).id==0,key)
+    assert(attrs(key)["*type1"]=="outfit" and attrs(key)["*action1"]=="clear")
+    assert(hud(key).attrs.type1=="outfit" and hud(key).attrs.action1=="clear")
+end
+checkClear("B"); checkClear("T")
+assert(scoped.kind=="outfit" and scoped.id==0)
+assert(ordinary.kind=="spell" and ordinary.id==14)
+assert(not H.specialAssignment("spell",14))
+assert(not env.cursor)
 
 -- A real HUD drop saves the specific companion and updates in place on rename.
 carry("battlepet",second); drop("F")
@@ -96,13 +121,15 @@ pets[second]=old; env.event("PET_JOURNAL_LIST_UPDATE")
 assert(firstRow.option.id==second)
 firstRow.scripts.OnClick(firstRow); assert(saved("R").id==second)
 H.setArranging(true)
-for _,key in ipairs({"F","G"}) do
+for _,key in ipairs({"F","G","B"}) do
     local action=saved(key)
     local target=hud(key).dropTarget; target.scripts.OnDragStart(target)
-    assert(env.cursor[1]==action.kind and env.cursor[2]==action.id)
+    if key=="B" then assert(env.cursor[1]=="spell" and env.cursor[4]==clearSpell)
+    else assert(env.cursor[1]==action.kind and env.cursor[2]==action.id) end
     H.dropOnBlizzardButton(native)
     assert(not saved(key) and not env.cursor and H.slotAssignment(61).id==action.id)
     PickupAction(61); drop(key)
     assert(saved(key).kind==action.kind and saved(key).id==action.id and not env.slots[61] and not env.cursor)
 end
+checkClear("B")
 print("Passed Pet Journal and transmog drops, identities, picker, swaps, combat deferral and Blizzard round trips.")

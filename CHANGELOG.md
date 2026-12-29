@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Drag Clear Current Transmogrifications from the transmog window onto a key. Press it to show the original appearance of your equipped gear.
+- Existing shortcuts are fixed automatically when you log in. You can keep the same key.
+
 ## 1.17.0
 
 - Unwrap Ice Cream Sandwich, our 26th flavor, to find vanilla ice cream between chocolate wafers. Press a key to squeeze a little filling out the sides.

@@ -20,6 +20,7 @@ end
 function H.specialAssignment(kind,id)
     if (kind=="mount" or kind=="summonmount") and id==0 then return special("favorite") end
     if kind=="spell" and id then
+        if id==H.clearOutfitSpellID() then return {kind="outfit",id=0} end
         for _,key in ipairs(specials) do
             if specialSpell(key)==id then return special(key) end
         end
@@ -78,8 +79,7 @@ local function outfitInfo(id)
     if not C_TransmogOutfitInfo or type(id)~="number" or id<0 or id~=math.floor(id) then return end
     if id==0 then
         -- The wardrobe's "Show Equipped Gear" button is a separate action.
-        local data=Constants and Constants.TransmogOutfitDataConsts
-        local spell=data and data.CLEAR_TRANSMOG_OUTFIT_MANUAL_SPELL_ID
+        local spell=H.clearOutfitSpellID()
         if spell then return {name=TRANSMOG_SHOW_EQUIPPED_GEAR or C_Spell.GetSpellName(spell),icon=C_Spell.GetSpellTexture(spell)} end
     elseif C_TransmogOutfitInfo.GetOutfitInfo then
         local info=C_TransmogOutfitInfo.GetOutfitInfo(id)

@@ -78,6 +78,14 @@ function H.isTemporaryPage()
     return SecureCmdOptionParse and SecureCmdOptionParse(special.."normal")=="special"
 end
 
+-- The wardrobe picks up outfit 0, but the cursor and action slots can
+-- expose the spell used for its icon and tooltip instead.
+function H.clearOutfitSpellID()
+    local data=Constants and Constants.TransmogOutfitDataConsts
+    local id=data and data.CLEAR_TRANSMOG_OUTFIT_MANUAL_SPELL_ID
+    if C_TransmogOutfitInfo and type(id)=="number" and id>0 then return id end
+end
+
 -- Index only present, fixed-page Blizzard buttons. Reuse an exact spell match
 -- first. Only empty slots can become backing storage for a held spell.
 local slots,bySpell={},{}

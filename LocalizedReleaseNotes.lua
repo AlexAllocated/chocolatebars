@@ -1411,6 +1411,96 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.17.1"] = {
+["enUS"] = {
+["version"] = "1.17.1",
+["welcome"] = "Your transmog shortcut works again.",
+["sections"] = {{
+["title"] = "Clear Current Transmogrifications",
+["items"] = {"Drag Clear Current Transmogrifications from the transmog window onto a key. Press it to show the original appearance of your equipped gear.", "Existing shortcuts are fixed automatically when you log in. You can keep the same key."},
+}},
+},
+["deDE"] = {
+["version"] = "1.17.1",
+["welcome"] = "Deine Taste zum Entfernen von Transmogrifikationen funktioniert wieder.",
+["sections"] = {{
+["title"] = "Transmogrifikationen entfernen",
+["items"] = {"Zieh die Aktion zum Entfernen der aktuellen Transmogrifikationen aus dem Transmogrifikationsfenster auf eine Taste. Ein Tastendruck zeigt dir wieder das ursprüngliche Aussehen deiner angelegten Ausrüstung.", "Bereits belegte Tasten werden beim Einloggen automatisch korrigiert. Du musst sie nicht neu belegen."},
+}},
+},
+["frFR"] = {
+["version"] = "1.17.1",
+["welcome"] = "Votre raccourci pour retirer les transmogrifications fonctionne à nouveau.",
+["sections"] = {{
+["title"] = "Retirer les transmogrifications",
+["items"] = {"Faites glisser l’action qui retire les transmogrifications en cours depuis la fenêtre de transmogrification sur une touche. Appuyez dessus pour redonner à votre équipement son apparence d’origine.", "Si vous aviez déjà attribué cette action à une touche, le raccourci sera corrigé automatiquement à la connexion."},
+}},
+},
+["esES"] = {
+["version"] = "1.17.1",
+["welcome"] = "Ya puedes volver a quitar las transfiguraciones con una tecla.",
+["sections"] = {{
+["title"] = "Quitar las transfiguraciones",
+["items"] = {"Arrastra la acción de quitar las transfiguraciones actuales desde la ventana de transfiguración hasta una tecla. Al pulsarla, volverás a ver el aspecto original del equipo que llevas puesto.", "Si ya habías asignado esa acción a una tecla, se corregirá automáticamente al iniciar sesión."},
+}},
+},
+["esMX"] = {
+["version"] = "1.17.1",
+["welcome"] = "Ya puedes volver a quitar las transfiguraciones con una tecla.",
+["sections"] = {{
+["title"] = "Quitar transfiguraciones",
+["items"] = {"Arrastra la acción para quitar las transfiguraciones actuales desde la ventana de transfiguración hasta una tecla. Al presionarla, tu equipo volverá a lucir su aspecto original.", "Si ya tenías una tecla asignada, el atajo se corregirá automáticamente al iniciar sesión."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.17.1",
+["welcome"] = "Seu atalho para remover transmogrificações voltou a funcionar.",
+["sections"] = {{
+["title"] = "Remover transmogrificações",
+["items"] = {"Na janela de transmogrificação, arraste a ação de remover as transmogrificações atuais para uma tecla. Pressione a tecla para ver a aparência original dos itens equipados.", "Se você já tinha um atalho para essa ação, ele será corrigido automaticamente ao entrar no jogo."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.17.1",
+["welcome"] = "Клавиша для снятия трансмогрификации снова работает.",
+["sections"] = {{
+["title"] = "Снятие трансмогрификации",
+["items"] = {"Перетащите действие для снятия текущей трансмогрификации из окна трансмогрификации на клавишу. Нажмите её, чтобы вернуть надетым предметам исходный вид.", "Если вы уже назначили эту команду на клавишу, при входе в игру привязка исправится автоматически."},
+}},
+},
+["itIT"] = {
+["version"] = "1.17.1",
+["welcome"] = "Il tasto per rimuovere le trasmogrificazioni funziona di nuovo.",
+["sections"] = {{
+["title"] = "Rimuovere le trasmogrificazioni",
+["items"] = {"Trascina l’azione che rimuove le trasmogrificazioni attuali dalla finestra di trasmogrificazione su un tasto. Premilo per ripristinare l’aspetto originale degli oggetti equipaggiati.", "Se avevi già assegnato l’azione a un tasto, l’associazione verrà corretta automaticamente all’accesso."},
+}},
+},
+["koKR"] = {
+["version"] = "1.17.1",
+["welcome"] = "형상변환 해제 단축키가 다시 작동합니다.",
+["sections"] = {{
+["title"] = "현재 형상변환 해제",
+["items"] = {"형상변환 창에서 현재 형상변환을 해제하는 아이콘을 원하는 키로 끌어 놓으세요. 해당 키를 누르면 착용 중인 장비가 원래 모습으로 돌아갑니다.", "이미 지정한 단축키는 로그인할 때 자동으로 수정됩니다. 다시 설정할 필요가 없습니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.17.1",
+["welcome"] = "清除幻化的快捷键可以正常使用了。",
+["sections"] = {{
+["title"] = "清除当前幻化",
+["items"] = {"将幻化窗口中清除当前幻化的图标拖到按键上。按下该键，即可让身上的装备恢复原本的外观。", "如果之前已经绑定了这个操作，登录时会自动修复，无需重新绑定。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.17.1",
+["welcome"] = "解除塑形的快捷鍵又能正常使用了。",
+["sections"] = {{
+["title"] = "解除目前的塑形",
+["items"] = {"將塑形視窗中解除目前塑形的圖示拖曳到按鍵上。按下該鍵，就能讓身上的裝備恢復原本的外觀。", "如果先前已設定這個快捷鍵，登入時會自動修正，不必重新設定。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",
