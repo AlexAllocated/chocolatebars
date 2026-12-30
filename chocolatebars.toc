@@ -100,4 +100,7 @@ Features/Diagnostics/Feature.lua
 Features/ButtonAppearance/Feature.lua
 Features/Presets/View.lua
 Features/Presets/Feature.lua
+Native/FlavorEvents.lua
+Features/FlavorRerolls/Feature.lua
+Features/FlavorRerolls/View.lua
 Core/Lifecycle.lua

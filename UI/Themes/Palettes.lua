@@ -192,8 +192,8 @@ end
 local defaultPalette = ui.themes.chocolate
 ui.palette = defaultPalette
 
-local randomChoice={id="random",name=L("Random flavor"),description=L("Pick from all flavors at login or reload. All bars and layers set to Random flavor share that pick.")}
-local favoriteChoice={id="randomFavorite",name=L("Random favorite"),description=L("Pick from your favorites at login or reload. All bars and layers set to Random favorite share that pick.")}
+local randomChoice={id="random",name=L("Random flavor"),description=L("All bars and layers set to Random flavor share one pick. Choose when to reroll in Global > Appearance.")}
+local favoriteChoice={id="randomFavorite",name=L("Random favorite"),description=L("All bars and layers set to Random favorite share one of your favorites. Choose when to reroll in Global > Appearance.")}
 local favorites={}
 local sessionFlavor,sessionFavorite
 ui.flavorChoices={randomChoice}
@@ -220,6 +220,10 @@ function H.loadFlavorFavorites(account)
     updateFavorites(saved)
     if #favorites==0 or account.favoriteOnLoad~=true then account.favoriteOnLoad=nil end
     sessionFlavor,sessionFavorite=nil,nil
+    if not account.rerollTriggers.login then
+        sessionFlavor=ui.themes[account.lastRandomFlavor]
+        if saved[account.lastRandomFavorite] then sessionFavorite=ui.themes[account.lastRandomFavorite] end
+    end
 end
 
 function ui.isFlavorChoice(id)
@@ -253,6 +257,8 @@ function ui.flavorPalette(id)
     sessionFlavor=sessionFlavor or draw(ui.themeOrder,"lastRandomFlavor")
     return sessionFlavor
 end
+
+function ui.canRerollFavorite() return #favorites>1 end
 
 function ui.rerollTip(choice)
     if choice==randomChoice then return L("Roll a new flavor") end
@@ -439,6 +445,26 @@ function H.selectTheme(id)
     H.db.favoriteOnLoad=id==favoriteChoice.id or nil
     H.db.theme=H.db.favoriteOnLoad and ui.palette.id or id
     refreshThemes()
+    if H.flavorRerolls then H.flavorRerolls.sync() end
+end
+
+-- Change the two session picks together. The normal theme repaint runs
+-- once, preserving all inheritance and the shared peel clock.
+function H.rollSessionFlavors(all,marked)
+    local changed=false
+    if all then
+        sessionFlavor=draw(ui.themeOrder,"lastRandomFlavor",sessionFlavor)
+        changed=true
+    end
+    if marked and #favorites>1 then
+        sessionFavorite=draw(favorites,"lastRandomFavorite",sessionFavorite)
+        changed=true
+    end
+    if changed then
+        H.selectTheme(H.sharedFlavor())
+        H.refreshEditor("style")
+    end
+    return changed
 end
 
 function H.toggleFlavorFavorite(id)
@@ -458,6 +484,7 @@ function H.toggleFlavorFavorite(id)
         H.selectTheme(H.sharedFlavor())
         H.refreshEditor("style")
     end
+    if H.flavorRerolls then H.flavorRerolls.sync() end
     return saved[id]==true
 end
 
@@ -467,6 +494,7 @@ function H.setFlavor(bar,layer,value,id)
     if not (bar or layer or id) then H.selectTheme(value); return end
     H.writeStyle(bar,layer,id,"theme","flavors",value)
     refreshThemes()
+    if H.flavorRerolls then H.flavorRerolls.sync() end
 end
 
 function H.rerollFlavor(value,bar,layer,id)
@@ -487,6 +515,7 @@ function H.rerollFlavor(value,bar,layer,id)
     -- Even a local roll can change the shared palette and QuestTogether's
     -- resolved favorite. Repaint all consumers once, including the preview.
     H.selectTheme(value)
+    if H.flavorRerolls then H.flavorRerolls.manual() end
     H.refreshEditor("style")
 end
 

@@ -203,9 +203,11 @@ ChocolateBars uses Blizzard’s **Options → Action Bars → Show Numbers for C
 
 Under **Global → Appearance**, choose a **Default flavor**. Milk Chocolate with its red wrapper is the default. The other flavors are Dark Chocolate, White Chocolate, Peanut Butter Cups, Peanut Butter Chocolate, Cookies & Cream, Caramel Chocolate, Mint Chocolate, Chocolate Orange, Chocolate Cherry Float, S'mores, Honeycomb Crunch, Ruby Chocolate, Pistachio Praline, Chocolate Wafer, Birthday Cake, Red Velvet, Ube White Chocolate, Chocolate-Dipped Pretzel, Neapolitan, Espresso Truffle, Peppermint Bark, Toasted Coconut, Brownie, Macadamia, and Ice Cream Sandwich. The default applies to every bar and layer that inherits it. A layer with its own flavor keeps it when moved to another bar or device.
 
-Click the heart beside any flavor in Settings or the HUD candy menu to save it across characters. **Random flavor** picks from the full list at login or reload. Once you save a favorite, **Random favorite** appears just below it and picks only from the flavors you marked.
+Click the heart beside any flavor in Settings or the HUD candy menu to save it across characters. **Random flavor** picks from the full list. Once you save a favorite, **Random favorite** appears just below it and picks only from the flavors you marked.
 
-Click the die beside either random option to roll again without closing the menu. The new pick applies to every bar and layer using that option. You need at least two favorites to roll a different favorite.
+With either random option in use, open **Global → Appearance → Reroll flavor**. By default you get a fresh pick at login or reload, on entering a rested area, dungeon or raid, on leveling up, and on returning from AFK. During play, automatic rolls wait at least 15 minutes between picks. Choose additional triggers, set a timer or clear all the checkmarks for manual rolls only.
+
+Click the die beside either random option to roll immediately without closing the menu. This restarts the wait. The new pick applies to every bar and layer using that option. You need at least two favorites to roll a different favorite.
 
 ChocolateBars hides Blizzard action bars 1–8 by default. In **Global → Action bars → Blizzard action bars**, **Hide main bar** keeps your enabled extra bars visible, and **Show all bars** follows WoW’s settings for every bar. Disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 

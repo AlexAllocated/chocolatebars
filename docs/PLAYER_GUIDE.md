@@ -112,9 +112,16 @@ The **Flavor** dropdown shows the effective flavor and where it comes from. Choo
 
 Click the candy beside the settings gear to change the shared flavor. The three swatches beside a flavor show its chocolate, wrapper and accent colors, in that order. The same swatches appear in Settings and the preset previews. Click the heart beside a flavor here or in Settings to add or remove it from your favorites. The picker stays open so you can choose several. All your characters and devices share the list.
 
-**Random flavor** picks from all 26 flavors. Save at least one favorite and **Random favorite** appears right below it. Each option makes its own pick at login or `/reload`. Bars and layers using the same option share that pick. A bar pinned to Espresso stays Espresso.
+**Random flavor** picks from all 26 flavors. Save at least one favorite and **Random favorite** appears right below it. Bars and layers using the same option share one pick. A bar pinned to Espresso stays Espresso.
 
-Click the die beside either random option to roll again without closing the menu. The new pick applies to every bar and layer using that option. You need at least two favorites to roll a different favorite.
+Choose **Global → Appearance → Reroll flavor** when either random option is in use. These choices apply to both pools. Click as many entries as you like, then click outside the list.
+
+- **Login or reload** starts each session with new picks. Turn this off to keep your last picks, including across characters.
+- Entering a rested area, entering a dungeon or raid, leveling up and returning from AFK are on by default. You can also select leaving a dungeon or raid, using a Hearthstone, finishing a flight path, switching specializations or eating.
+- For regular changes, choose **Every 30 minutes** or **Every 60 minutes**. The timer starts when enabled and restarts after a roll. Clear every entry for **Manual only**.
+- **Minimum time between rerolls** defaults to 15 minutes. Events during that wait are skipped. A longer minimum also extends the timer. Set it to **Off** to allow every trigger. Eligible changes during combat or loading happen together once you’re back in play. Your animation and bite preferences still apply.
+
+Click the die beside either random option to roll immediately without closing the menu. This restarts the wait. The new pick applies to every bar and layer using that option. You need at least two favorites to roll a different favorite.
 
 Remove the current pick from your favorites and ChocolateBars picks another favorite. Remove the last heart and anything set to **Random favorite** keeps that flavor as a fixed choice.
 

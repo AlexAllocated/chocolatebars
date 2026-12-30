@@ -18,6 +18,8 @@ local function specialization()
     return GetActiveTalentGroup and GetActiveTalentGroup()
 end
 
+H.currentSpecialization=specialization
+
 function H.nativeSlotScope()
     local spec=specialization()
     local config=spec and C_ClassTalents and C_ClassTalents.GetLastSelectedSavedConfigID and C_ClassTalents.GetLastSelectedSavedConfigID(spec)

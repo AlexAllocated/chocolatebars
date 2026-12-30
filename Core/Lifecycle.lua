@@ -48,6 +48,7 @@ function H.apply()
         H.refreshEditor("device")
     end
     if H.publishActive then H.publishActive(ok and H.live and H.live.enabled or false) end
+    if H.flavorRerolls then H.flavorRerolls.sync() end
     H.refreshSpellBook()
     return ok,why
 end

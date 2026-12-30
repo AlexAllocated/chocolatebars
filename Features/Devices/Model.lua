@@ -134,6 +134,7 @@ function H.openDB(account, character)
     -- Finger and thumb assignments keep their physical IDs when upgrading a preview.
     -- Previous custom inputs no longer participate in binding discovery.
     wipe(account.inputs.tartarus)
+    H.loadRerollSettings(account)
     H.loadFlavorFavorites(account)
     local layerThemes=tableAt(account,"layerThemes")
     for layer,id in pairs(layerThemes) do

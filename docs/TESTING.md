@@ -1,5 +1,11 @@
 # Testing ChocolateBars
 
+## Automatic flavor changes
+
+Run `lua5.1 tests/flavor_rerolls.lua` with an optional client locale and `lua5.1 tests/flavor_picker.lua` for manual rolls. On Retail and Forever, use two snapped bars set to Random flavor, a layer set to Random favorite with two hearts, and a fixed bar. Open **Global → Appearance → Reroll flavor**. Turn the minimum off and step into an inn. Check the matching covers open together and the fixed bar stays put. Turn off login and reload to check the picks persist.
+
+Test each optional trigger by itself. Try a regular Hearthstone and a cosmetic one, a taxi landing, a meal and a drink, and a specialization change. Check a dungeon transition across the loading screen and a level gained during combat. A burst of events should produce a single reveal after combat. Restore the 15-minute minimum, try the die twice, and verify an immediate inn visit keeps the new flavor.
+
 ## Troubleshooting wizard
 
 Run `lua5.1 tests/diagnostics.lua`, `lua5.1 tests/diagnostic_wizard.lua` and `python3 tests/locale_catalogs.py`. Pass a locale such as `frFR` as the first argument to the wizard test to exercise another catalog.

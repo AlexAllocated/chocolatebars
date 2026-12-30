@@ -151,7 +151,7 @@ local function showMenu(state,host,widthLimit,dismiss,button,items,columns,overr
     -- coordinates before fitting multi-column and bottom-edge menus.
     local ratio=button:GetEffectiveScale()/host:GetEffectiveScale()
     local buttonWidth=button:GetWidth()*ratio
-    local width=button.field=="theme" and 280 or overrideHeading and math.max(218,buttonWidth) or 218
+    local width=button.field=="theme" and 280 or button.field=="reroll" and buttonWidth or overrideHeading and math.max(218,buttonWidth) or 218
     local total=width*columns
     box:SetSize(total,h)
     local left,origin=button:GetLeft(),host:GetLeft()
@@ -865,6 +865,10 @@ local function buildGlobal()
     end,L("Show a tip in chat when you log in. You can always type /chocolatebars tip for another."))
     E.nextTip=ui.button(general,16,295,detailWidth,30,L("Show another tip"),function() H:ShowHint() end,"quiet",
         L("Print another ChocolateBars tip in your chat window. Only you can see it."))
+    E.rerolls=H.buildRerollOptions(art,menu,slider)
+    E.appearanceOptions=CreateFrame("Frame",nil,art)
+    E.appearanceOptions:SetSize(art:GetWidth(),336)
+    art=E.appearanceOptions
     E.bg=modeRow(art,102,L("Bar artwork"),appearanceChoices,selectedArtwork,selectArtwork,
         L("Devices inherit this artwork unless you choose a different style on a device, bar or layer."))
     E.bg.field="artwork"
@@ -1807,6 +1811,9 @@ refresh=function(appearanceEdit)
         end
         E.stylePane:Show()
         refreshStyle(layout,inputs,resolved,appearanceEdit)
+        if E.globalSection=="appearance" then
+            anchor(E.appearanceOptions,E.globalPages.appearance,0,E.rerolls:Refresh() and 59 or 0)
+        end
         E.keyboardLayout:SetShown(layout.family=="keyboard")
         E.keyboardLayoutTitle:SetShown(layout.family=="keyboard")
         E.keyboardLayout:RefreshLabel()

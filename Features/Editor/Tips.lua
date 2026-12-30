@@ -18,6 +18,7 @@ local function catalog()
         {id="move", actions={"controls"}, text=L("Want a spell on a movement key? Drag its movement command to another key on the Base layer first.")},
         {id="candy", actions={"appearance"}, text=L("Click the candy on a bar to change the shared flavor.")},
         {id="favorites", actions={"appearance"}, text=L("Mark two flavors with hearts, then roll the die beside Random favorite to switch between them.")},
+        {id="reroll", actions={"appearance"}, text=L("Want a new flavor when you eat? Choose a random flavor, then select Eat food under Global > Appearance > Reroll flavor.")},
         {id="layer", actions={"bars"}, text=L("Give a single layer its own flavor to spot it at a glance.")},
         {id="crunch", actions={"effects"}, text=L("Want a quieter bite? Turn down the crunch without changing the wrapper volume.")},
         {id="hover", text=L("Hover over a key to find out what its dots, stars and other marks mean.")},
