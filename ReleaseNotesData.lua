@@ -1,6 +1,12 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.19.0", entries={
+        "Select Random flavor or Random favorite, then open Global → Appearance → Reroll flavor. Leveling up is on by default. You can also choose Eat food or a 30- or 60-minute timer.",
+        "Turn off Login or reload to keep your last picks between sessions. Bars and layers using the same random option share a flavor. Fixed choices stay put.",
+        "Automatic rolls are at least 15 minutes apart by default. Click the die to roll immediately and restart the wait.",
+        "If a change is due during combat or a loading screen, it waits until you’re back in play. Multiple pending changes roll together.",
+    }},
     {version="1.18.0", entries={
         "Out of combat, unlock the padlock and drag a spell or shortcut from one device to another to move it.",
         "To keep the original, drag with the middle mouse button. You can also middle-click the action, then left-click its destination.",

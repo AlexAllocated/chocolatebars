@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.19.0
 
 - Select Random flavor or Random favorite, then open Global → Appearance → Reroll flavor. Leveling up is on by default. You can also choose Eat food or a 30- or 60-minute timer.
 - Turn off Login or reload to keep your last picks between sessions. Bars and layers using the same random option share a flavor. Fixed choices stay put.
