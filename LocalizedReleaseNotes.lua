@@ -1624,6 +1624,129 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.19.0"] = {
+["enUS"] = {
+["version"] = "1.19.0",
+["welcome"] = "Want a new flavor when you level up or stop for a snack? You can now choose when ChocolateBars rolls the dice.",
+["sections"] = {{
+["title"] = "Choose when to change flavors",
+["items"] = {"Select Random flavor or Random favorite, then open Global → Appearance → Reroll flavor. Leveling up is on by default. You can also choose Eat food or a 30- or 60-minute timer.", "Turn off Login or reload to keep your last picks between sessions. Bars and layers using the same random option share a flavor. Fixed choices stay put."},
+}, {
+["title"] = "Control the timing",
+["items"] = {"Automatic rolls are at least 15 minutes apart by default. Click the die to roll immediately and restart the wait.", "If a change is due during combat or a loading screen, it waits until you’re back in play. Multiple pending changes roll together."},
+}},
+},
+["deDE"] = {
+["version"] = "1.19.0",
+["welcome"] = "Eine neue Sorte beim Stufenaufstieg oder nach einem Happen zu essen? Du entscheidest, wann neu gewürfelt wird.",
+["sections"] = {{
+["title"] = "Auslöser auswählen",
+["items"] = {"Wähle „Zufällige Sorte“ oder „Zufälliger Favorit“ und öffne Global → Aussehen → Sorte neu auslosen. Der Stufenaufstieg ist schon aktiviert. Du kannst auch „Essen“ oder ein Intervall von 30 oder 60 Minuten wählen.", "Deaktiviere „Anmelden oder neu laden“, um die letzte Auswahl zu behalten. Leisten und Ebenen mit derselben Zufallsoption teilen sich eine Sorte. Fest gewählte Sorten bleiben erhalten."},
+}, {
+["title"] = "Abstand zwischen den Würfen",
+["items"] = {"Standardmäßig liegen zwischen zwei automatischen Würfen mindestens 15 Minuten. Mit einem Klick auf den Würfel würfelst du sofort neu und die Wartezeit beginnt von vorn.", "Fällige Wechsel während eines Kampfes oder Ladebildschirms werden anschließend in einem Wurf zusammengefasst."},
+}},
+},
+["frFR"] = {
+["version"] = "1.19.0",
+["welcome"] = "Envie d’un nouveau parfum à chaque niveau gagné ou à l’heure du repas ? À vous de choisir quand lancer le dé.",
+["sections"] = {{
+["title"] = "Choisir les occasions",
+["items"] = {"Sélectionnez « Parfum aléatoire » ou « Favori aléatoire », puis ouvrez Général → Apparence → Changer de parfum. Le gain de niveau est déjà coché. Vous pouvez aussi choisir « Prise d’un repas » ou un tirage toutes les 30 ou 60 minutes.", "Décochez « Connexion ou rechargement » pour retrouver vos derniers parfums. Les barres et les calques qui utilisent la même option aléatoire partagent le même tirage. Les parfums fixes restent en place."},
+}, {
+["title"] = "Régler la fréquence",
+["items"] = {"Par défaut, deux tirages automatiques sont espacés d’au moins 15 minutes. Cliquez sur le dé pour relancer le tirage immédiatement et remettre le délai à zéro.", "Les changements en attente pendant un combat ou un chargement sont regroupés en un seul tirage à la reprise du jeu."},
+}},
+},
+["esES"] = {
+["version"] = "1.19.0",
+["welcome"] = "¿Te apetece cambiar de sabor al subir de nivel o al parar a comer? Tú decides cuándo se tira el dado.",
+["sections"] = {{
+["title"] = "Cuándo cambiar de sabor",
+["items"] = {"Elige «Sabor aleatorio» o «Favorito aleatorio» y abre Global → Apariencia → Sortear otro sabor. Subir de nivel ya está activado. También puedes marcar «Comer» o programar un sorteo cada 30 o 60 minutos.", "Desmarca «Iniciar sesión o recargar» para conservar los últimos sabores. Las barras y capas con la misma opción aleatoria comparten el resultado. Los sabores fijos se mantienen."},
+}, {
+["title"] = "Tiempo entre sorteos",
+["items"] = {"Por defecto, transcurren al menos 15 minutos entre sorteos automáticos. Haz clic en el dado para volver a tirar al instante y reiniciar la espera.", "Si coinciden varios cambios durante un combate o una pantalla de carga, se hace un solo sorteo al volver al juego."},
+}},
+},
+["esMX"] = {
+["version"] = "1.19.0",
+["welcome"] = "¿Quieres estrenar sabor cuando subes de nivel o te sientas a comer? Ahora puedes elegir cuándo lanzar el dado.",
+["sections"] = {{
+["title"] = "Elige cuándo cambiar",
+["items"] = {"Selecciona «Sabor aleatorio» o «Favorito aleatorio» y ve a Global → Apariencia → Sortear otro sabor. Subir de nivel viene activado. También puedes elegir «Comer» o un intervalo de 30 o 60 minutos.", "Desactiva «Iniciar sesión o recargar» para conservar tus últimos sabores entre sesiones. Las barras y las capas que usen la misma opción aleatoria comparten el sabor. Los sabores fijos no cambian."},
+}, {
+["title"] = "Ajusta la espera",
+["items"] = {"De forma predeterminada, pasan al menos 15 minutos entre sorteos automáticos. Haz clic en el dado para lanzar de nuevo en ese momento y reiniciar la espera.", "Los cambios pendientes durante el combate o una pantalla de carga se resuelven en un solo sorteo cuando regresas al juego."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.19.0",
+["welcome"] = "Que tal mudar de sabor ao subir de nível ou fazer uma pausa para comer? Agora você escolhe quando rolar o dado.",
+["sections"] = {{
+["title"] = "Escolha os momentos",
+["items"] = {"Selecione “Sabor aleatório” ou “Favorito aleatório” e abra Global → Aparência → Sortear outro sabor. A mudança ao subir de nível já vem ativada. Você também pode marcar “Comer” ou programar sorteios a cada 30 ou 60 minutos.", "Desmarque “Entrar no jogo ou recarregar” para manter os últimos sabores entre sessões. Barras e camadas com a mesma opção aleatória compartilham o sabor sorteado. Os sabores fixos continuam iguais."},
+}, {
+["title"] = "Ajuste o intervalo",
+["items"] = {"Por padrão, o intervalo mínimo entre sorteios automáticos é de 15 minutos. Clique no dado para sortear na hora e reiniciar a espera.", "Se houver mudanças pendentes durante o combate ou uma tela de carregamento, todas entram em um único sorteio quando você volta a jogar."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.19.0",
+["welcome"] = "Хочется сменить вкус при получении уровня или во время перекуса? Теперь вы решаете, когда бросать кубик.",
+["sections"] = {{
+["title"] = "Когда менять вкус",
+["items"] = {"Выберите «Случайный вкус» или «Случайный из избранного» и откройте Общие → Внешний вид → Смена вкуса. Смена при получении уровня уже включена. Можно также отметить «Приём пищи» или задать интервал в 30 или 60 минут.", "Снимите флажок «Вход в игру или перезагрузка», чтобы сохранить последние вкусы между сеансами. Панели и слои с одинаковым режимом случайного выбора получают один и тот же вкус. Закреплённые вкусы не меняются."},
+}, {
+["title"] = "Интервал между бросками",
+["items"] = {"По умолчанию между автоматическими бросками проходит не менее 15 минут. Нажмите на кубик, чтобы сразу бросить его снова и начать отсчёт заново.", "Если во время боя или загрузки накопилось несколько смен вкуса, после возвращения в игру будет только один бросок."},
+}},
+},
+["itIT"] = {
+["version"] = "1.19.0",
+["welcome"] = "Un gusto nuovo quando sali di livello o ti fermi a mangiare? Ora scegli tu quando tirare il dado.",
+["sections"] = {{
+["title"] = "Quando cambiare gusto",
+["items"] = {"Scegli “Gusto casuale” o “Preferito casuale” e apri Generali → Aspetto → Estrai un altro gusto. Il passaggio di livello è già attivo. Puoi anche scegliere “Consumo di cibo” o impostare un intervallo di 30 o 60 minuti.", "Disattiva “Accesso o ricarica” per conservare gli ultimi gusti tra una sessione e l’altra. Le barre e i livelli con la stessa opzione casuale condividono il gusto estratto. I gusti fissi restano invariati."},
+}, {
+["title"] = "Intervallo tra le estrazioni",
+["items"] = {"Per impostazione predefinita passano almeno 15 minuti tra due estrazioni automatiche. Fai clic sul dado per ripetere subito l’estrazione e far ripartire l’attesa.", "Se durante un combattimento o un caricamento si accumulano più cambi di gusto, al rientro in gioco avviene una sola estrazione."},
+}},
+},
+["koKR"] = {
+["version"] = "1.19.0",
+["welcome"] = "레벨이 오르거나 간식을 먹을 때마다 새로운 맛을 즐기고 싶으신가요? 이제 언제 주사위를 굴릴지 정할 수 있습니다.",
+["sections"] = {{
+["title"] = "맛을 바꿀 때 선택하기",
+["items"] = {"‘무작위 맛’ 또는 ‘즐겨찾는 맛 중 무작위’를 선택한 다음 공통 → 외형 → 맛 다시 뽑기를 여세요. 레벨 업은 기본으로 선택되어 있습니다. ‘음식 먹기’를 추가하거나 30분 또는 60분마다 맛을 뽑을 수도 있습니다.", "‘접속 또는 UI 다시 불러오기’를 해제하면 다음에 접속할 때도 마지막 맛이 유지됩니다. 같은 무작위 옵션을 쓰는 바와 레이어에는 같은 맛이 적용됩니다. 직접 지정한 맛은 바뀌지 않습니다."},
+}, {
+["title"] = "뽑기 간격 조절하기",
+["items"] = {"자동으로 맛을 뽑는 최소 간격은 기본 15분입니다. 주사위를 클릭하면 즉시 다시 뽑고 대기 시간이 처음부터 시작됩니다.", "전투 중이거나 로딩 화면이 떠 있을 때 여러 번 조건을 충족해도 게임으로 돌아오면 한 번만 뽑습니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.19.0",
+["welcome"] = "想在升级时换个口味，或是吃东西时来点惊喜？现在可以自己决定什么时候掷骰子了。",
+["sections"] = {{
+["title"] = "选择换口味的时机",
+["items"] = {"选用“随机口味”或“随机收藏口味”后，打开全局 → 外观 → 重新随机口味。升级时更换口味默认开启。你还可以勾选“进食”，或设置每隔 30 或 60 分钟换一次。", "取消勾选“登录或重载界面”即可在下次登录时沿用上次抽到的口味。选用同一随机选项的动作条和按键层会共用同一种口味。固定口味保持不变。"},
+}, {
+["title"] = "调整间隔",
+["items"] = {"默认情况下，两次自动抽取至少相隔 15 分钟。点击骰子可以立即重抽，等待时间也会重新计算。", "战斗或加载期间触发的多次更换会合并，返回游戏后只抽一次。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.19.0",
+["welcome"] = "想在升級或坐下吃東西時換個口味嗎？現在可以自己決定何時擲骰子了。",
+["sections"] = {{
+["title"] = "選擇更換口味的時機",
+["items"] = {"選用「隨機口味」或「隨機挑選收藏口味」後，開啟全域性 → 外觀 → 重新抽選口味。升級時更換口味的選項預設已勾選。也可以選擇「進食」，或設定每隔 30 或 60 分鐘抽一次。", "取消勾選「登入或重新載入介面」，下次登入時就能保留上次抽到的口味。使用同一個隨機選項的快捷列和按鍵層會共用同一種口味。固定口味不受影響。"},
+}, {
+["title"] = "調整抽選間隔",
+["items"] = {"自動抽選的間隔預設至少為 15 分鐘。點選骰子就能立刻重抽，並重新計算等待時間。", "戰鬥中或載入畫面期間若有多次更換口味的機會，回到遊戲後只會抽一次。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",
