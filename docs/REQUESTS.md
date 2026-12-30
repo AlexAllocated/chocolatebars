@@ -2,13 +2,14 @@
 
 Updated December 30, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Automatic flavor rerolls · December 30, 2026
+## Automatic flavor rerolls · 1.19.0 · December 30, 2026
 
 - [x] Add a trigger checklist and a 0–60 minute minimum under **Global → Appearance** for both random options. Default to 15 minutes, login or reload, rested areas, dungeon or raid entry, leveling up and returning from AFK.
 - [x] Offer dungeon and raid exits, Hearthstones, flight arrivals, specialization changes, eating and a 30- or 60-minute timer. Keep the last valid picks when login is off.
 - [x] Share each pool’s pick across devices and layers. Keep fixed choices, favorites and animation preferences. Combine pending triggers across combat and loading. Let the die bypass and restart the wait.
 - [x] Added a localized tip about eating. Tested both pickers, synchronized peels, retained picks, timer cancellation, event bursts, independent runtimes and all eleven locales offline. All 81 Lua suites and artwork checks passed. Verified the private ZIP and ran the trigger and tip tests from the extracted package.
-- [ ] Check native events and animation timing in Retail and Forever. This change is local and unpublished.
+- [x] Published [ChocolateBars 1.19.0](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.19.0) and submitted [CurseForge file 10750607](https://www.curseforge.com/wow/addons/chocolatebars/files/10750607) for Retail and Forever. The GitHub SHA-256 digest and CurseForge submission receipt match the tested ZIP. Verified rerolls and tip rotation from that ZIP in all 11 locales and read back all 11 localized Discord announcements.
+- [ ] Check native events and animation timing in Retail and Forever.
 
 ## Device transfers and placement · 1.18.0 · December 29, 2026
 
