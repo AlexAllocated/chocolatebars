@@ -9,7 +9,8 @@ Updated December 31, 2026. Checked items describe work present in the developmen
 - [x] Send the approved cut ahead of written Discord notes on future major and minor releases. Test interrupted delivery, matching receipts, retries and duplicate prevention offline.
 - [x] Refresh the patch notes tip in all eleven locales to point to the gold Play button.
 - [x] Published [ChocolateBars 1.21.1](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.21.1) and submitted [CurseForge file 10762599](https://www.curseforge.com/wow/addons/chocolatebars/files/10762599) for Retail and Forever. The GitHub ZIP digest matches the validated build and submission receipt.
-- [x] Replayed the film from the unpacked release ZIP offline, checked tips and navigation in all eleven locales and read back all eleven Discord posts. The patch kept the existing film in game without announcing it again.
+- [x] Replayed the film from the unpacked release ZIP offline, checked tips and navigation in all eleven locales and read back all eleven Discord posts. The patch kept the existing film in game.
+- [x] Added the approved 39-second Buff Denied MP4 to all eleven existing Discord posts for 1.21.1 on request. Verified the original message IDs, localized text, links and both media streams. Discord stripped MP4 metadata. No duplicate posts were created.
 - [ ] Verify the new video upload step on the next public major or minor release.
 
 ## Release films · 1.21.0 · December 31, 2026
