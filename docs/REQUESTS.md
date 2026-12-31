@@ -2,7 +2,7 @@
 
 Updated December 31, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Release films · local development
+## Release films · 1.21.0 · December 31, 2026
 
 - [x] Add opt-in playback to the newest notes page, localized captions, pause, replay, mute and close. Keep older releases readable and packages free of desktop videos.
 - [x] Require a full script draft and Chev's approval before producing artwork, voices or animation. Review the finished MP4 separately.
@@ -14,9 +14,11 @@ Updated December 31, 2026. Checked items describe work present in the developmen
 - [x] Recast Gary as a gnome and the spellcaster as a night elf druid. Keep Burt human. Re-record Gary's three lines with a nasal, indignant delivery and keep the approved script and 39-second edit.
 - [x] Repaint the meadow, interview, magic, ghost and both office shots in a hand-painted fantasy style. Reduce Gary's pitch lift and soften his nasal tone.
 - [x] Install the approved 39-second short and put a clickable poster with a Play button above the latest patch notes.
+- [x] Published [ChocolateBars 1.21.0](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.21.0) for Retail and Forever. The [CurseForge download](https://www.curseforge.com/wow/addons/chocolatebars/files/10762203) and GitHub asset matched the tested ZIP. Read back all eleven Discord posts.
+- [x] Passed 83 Lua suites. Exercised the packaged poster, film, history, tips and inline rank badges in eleven locales. Ran the packaged rank tests and 248 dispatch scenarios with each exported Blizzard template.
 - [ ] Verify playback in game.
 
-## Quick spell ranks · local development
+## Quick spell ranks · 1.21.0 · December 31, 2026
 
 - [x] Right-click a mapped spell with Arrange locked. List learned ranks with available costs, star the mapped rank and let a left-click cast once in or out of combat.
 - [x] Right-click the same spell key again to close its rank menu, even in combat. Right-click another key for the same spell to move the menu there.
@@ -26,14 +28,14 @@ Updated December 31, 2026. Checked items describe work present in the developmen
 - [x] Match the rank number in spell tooltips, suggestions and the rank menu to the key badge, including flavor tint and the plain-number preference.
 - [x] Show estimated target levels in the menu and tooltips. Suggest a rank for a friendly player target while leaving the choice of cast to the player.
 - [x] Passed 82 Lua suites, syntax, architecture, localization and artwork checks. Verified the private package, then repeated rank tests, both exported Blizzard click handlers and tips in eleven languages from packaged code. Checked both badge colors across 26 flavors and the visibility toggle during simulated combat.
-- [ ] Check buff thresholds, wheel and right-click input, title clearance, ping behavior, combat casts and badge readability in game. Public release pending.
+- [ ] Check buff thresholds, wheel and right-click input, title clearance, ping behavior, combat casts and badge readability in game.
 
-## Persistent spell rank upgrades · local development
+## Persistent spell rank upgrades · 1.21.0 · December 31, 2026
 
 - [x] With **Auto-upgrade spell ranks** enabled, save the highest learned ranks on unpinned keys across the character’s devices, layers, stances and loadouts. Keep those upgrades when the player disables the option and maps a lower rank on one key.
 - [x] Preserve the casting fallback for retired ranks while opted out. Cover newly learned ranks, drag and drop, delayed spell data, combat deferral and reloading saved mappings in offline tests.
 - [x] Passed 82 Lua suites, syntax, architecture, locale and artwork checks. Verified the private ZIP and reran the rank workflow, tips in all eleven languages and both exported secure templates using the packaged code.
-- [ ] Verify a trainer upgrade and a deliberate lower-rank heal in game. Public release pending.
+- [ ] Verify a trainer upgrade and a deliberate lower-rank heal in game.
 
 ## Key mapping restrictions and confirmations · 1.20.0 · December 30, 2026
 
