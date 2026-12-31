@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.21.1
 
 - Type /chocolatebars notes and click the gold Play button above the notes.
 - Drag the timeline to rewind or skip ahead. Click CC to toggle subtitles, or drag the lower-right corner to resize the player.

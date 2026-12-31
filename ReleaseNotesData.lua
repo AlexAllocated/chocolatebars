@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.21.1", entries={
+        "Type /chocolatebars notes and click the gold Play button above the notes.",
+        "Drag the timeline to rewind or skip ahead. Click CC to toggle subtitles, or drag the lower-right corner to resize the player.",
+    }},
     {version="1.21.0", entries={
         "With the bar locked, right-click a spell with multiple learned ranks. Left-click a rank to cast it once, even in combat. The star marks your current rank.",
         "For supported buffs, target a friendly player to see a suggested rank. Level ranges are estimates. Gold marks your highest learned rank.",
