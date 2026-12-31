@@ -123,8 +123,8 @@ assert(H.put("F",1,{kind="spell",id=812},3411)); H.apply()
 menu(E.stanceChoice,H.stanceNames[3411]); menu(E.more); menu(E.stanceChoice,"Default Base")
 
 H.openEditor("W",1)
-assert(not E.choose:IsEnabled() and hover(E.choose):find("protected on Base",1,true))
-assert(hover(E.drop):find("protected on Base",1,true))
+assert(E.choose:IsEnabled() and hover(E.choose):find("Choose Mapping",1,true))
+assert(hover(E.drop):find("protected from drops",1,true))
 H.openEditor("F",1)
 click(E.mapping); walk(E.capture)
 E.capture.scripts.OnKeyDown(E.capture,"F8"); walk(E.capture)
@@ -160,7 +160,7 @@ local label
 for _,f in ipairs(env.all) do
     if f:GetParent()==E.scope:GetParent() and f.text=="Mapping scope" then label=f end
 end
-assert(label and label.mouseMotion and hover(label,E.scope):find("Shared is selected",1,true))
+assert(label and label.mouseMotion and hover(label,E.scope):find("Shared (this character) is selected",1,true))
 leave(label)
 hover(E.scope); GameTooltip:SetOwner(UIParent,"ANCHOR_RIGHT"); E.scope.scripts.OnLeave(E.scope)
 assert(GameTooltip:IsShown() and GameTooltip:GetOwner()==UIParent); GameTooltip:Hide()

@@ -15,7 +15,7 @@ local function catalog()
         {id="layouts", actions={"devices"}, text=L("Switching between a keypad and a keyboard? Save a separate Edit Mode layout for each.")},
         {id="power", actions={"devices"}, text=L("Choosing a device only changes which one you edit. Turn off any device you want to set aside.")},
         {id="extra", actions={"devices"}, text=L("The full and right-hand keyboards can show five extra keys. Turn them on in Devices.")},
-        {id="move", actions={"controls"}, text=L("Want a spell on a movement key? Drag its movement command to another key on the Base layer first.")},
+        {id="move", actions={"controls"}, text=L("Want to replace a keyboard movement command? On Base, use Choose Mapping and confirm the change.")},
         {id="candy", actions={"appearance"}, text=L("Click the candy on a bar to change the shared flavor.")},
         {id="favorites", actions={"appearance"}, text=L("Mark two flavors with hearts, then roll the die beside Random favorite to switch between them.")},
         {id="reroll", actions={"appearance"}, text=L("Want a new flavor when you eat? Choose a random flavor, then select Eat food under Global > Appearance > Reroll flavor.")},

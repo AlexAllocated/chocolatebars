@@ -115,7 +115,7 @@ Under **Bars → Thumb bar**, choose **Attached right**, **Detached**, or **Hidd
 
 **Macros and Blizzard slots.** Pick account and character macros separately, even if they share a name. Names must be unique within each WoW macro tab. For an action that needs a Blizzard slot, ChocolateBars can offer a live link when you drop it. The action stays on the Blizzard bar. Accepting the prompt makes your key follow that exact slot.
 
-Under **Key mappings → Mapping scope**, choose **Shared**, **Per specialization**, **Per talent loadout**, or **Follow WoW loadouts**. Shared is the default for existing and new characters. The first specialization starts with a copy of the shared mappings. Each new talent loadout starts with a copy of its specialization. Follow WoW lets talent loadouts configured to share action bars use their specialization's mappings. Keyboard inputs and Edit Mode positions are independent of this choice.
+Under **Key mappings → Mapping scope**, choose **Shared (this character)**, **Per specialization**, **Per talent loadout**, or **Follow WoW loadouts**. Shared is the default for existing and new characters. The first specialization starts with a copy of the shared mappings. Each new talent loadout starts with a copy of its specialization. Follow WoW lets talent loadouts configured to share action bars use their specialization's mappings. Keyboard inputs and Edit Mode positions are independent of this choice.
 
 Combat indicators take their colors from the flavor currently displayed. Corners and a star mark a proc. Side lights pulse while an attack repeats. A check marks an active toggle. A queued action such as Maul has an outline around the whole key. A drop signals a resource shortage, an exclamation mark signals an out-of-range target, and a slash marks an unusable action. Lockouts show a padlock and a tinted cooldown swipe and follow Blizzard's cooldown-number setting. Casts, channels, empowered spells, interruptions and pending ground-target placement have distinct key feedback. On clients with Assisted Combat, the recommendation follows Blizzard’s Assisted Highlight setting and the single-button assistant displays the recommended spell.
 
@@ -211,6 +211,8 @@ Click the die beside either random option to roll immediately without closing th
 
 ChocolateBars hides Blizzard action bars 1–8 by default. In **Global → Action bars → Blizzard action bars**, **Hide main bar** keeps your enabled extra bars visible, and **Show all bars** follows WoW’s settings for every bar. Disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
+To change **X** from **Sit / descend** to **Toggle Quest Log**, right-click X, select **Base** and use **Default Base** if a stance menu appears. Open **Choose Mapping → Key Bindings**, pick **Toggle Quest Log**, and confirm **Replace**. **Options → Restore inherited binding** brings back the original movement. Use **Unbind physical input** only if you want to disconnect that input across all characters and layers.
+
 On Base, ChocolateBars shows arrows for directional movement. Move or clear an inherited movement command before dropping an ability onto its keyboard key. On modifier layers, those keys accept abilities. They show a movement arrow for a command assigned to that exact combination. Hold **Shift**, then drop a spell onto **W** in the bar that shows Shift to bind Shift+W. Plain W still moves forward. Empty combinations on a movement key stay available to WoW.
 
 The spellbook checks all eight layers and every learned stance on the current ChocolateBars layout. A spell on Shift+F stays marked as mapped when you release Shift or remove the separate Shift bar. Visible Blizzard action buttons count too. A spell on a hidden Blizzard bar counts only if a ChocolateBars key links to that slot.
@@ -260,6 +262,7 @@ lua5.1 tests/device_shortcuts.lua
 lua5.1 tests/device_profiles.lua
 lua5.1 tests/native_bindings.lua
 lua5.1 tests/mapping_picker.lua
+lua5.1 tests/mapping_restrictions.lua
 lua5.1 tests/key_feedback.lua
 lua5.1 tests/queued_spells.lua
 lua5.1 tests/arrange.lua

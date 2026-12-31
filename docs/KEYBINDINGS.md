@@ -19,7 +19,7 @@ If you used these keys before 1.9.3, your saved actions return when you show the
 
 The layout is shared across characters and independent of the WoW interface language. For a regional punctuation key that sends a different input than the printed legend, select the key in **Key mappings → Bind input** and press it once. Tartarus follows its model’s Synapse profile.
 
-Dropping an ability on an unconfigured keyboard key binds its letter, number or punctuation key for the current character. A saved ability from an earlier build uses the same default after reload. Capture an input to customize the key, or choose **Clear input binding** to use its abilities by mouse only. If another ChocolateBars control already owns that input, rebind or clear it before assigning the ability.
+Dropping an ability on an unconfigured keyboard key binds its letter, number or punctuation key for the current character. A saved ability from an earlier build uses the same default after reload. Capture an input to customize the key, or choose **Unbind physical input** to use its abilities by mouse only. If another ChocolateBars control already owns that input, rebind or clear it before assigning the ability.
 
 The exact held combination selects Base, Shift, Ctrl, Ctrl+Shift, Alt, Alt+Shift, Alt+Ctrl or Alt+Ctrl+Shift. A mouse button configured by the device software to emit Shift participates exactly as a keyboard Shift event does. A captured modifier-only input is a layer indicator. Primary mouse clicks are reserved for interacting with WoW. The wheel and extra mouse buttons can be captured explicitly.
 
@@ -49,7 +49,9 @@ Use **Arrange** or the **Key mappings** diagram to drag a shortcut. Hold a modif
 
 On a keyboard, drag a Base movement arrow onto another arrow to replace it. For example, drag **E → D** to put Turn Right on D, then press Escape to dismiss Strafe Right. E is now free for a spell. To undo this move, choose **Restore inherited binding** separately on E and D. If a WoW movement key was hiding an older Base spell, restoring the key also restores that spell beneath its movement binding.
 
-Inherited keyboard movement rejects ordinary ability drops until you move or clear it. Thumb movement stays protected. Tartarus finger keys and explicit modified movement shortcuts can be reassigned. A Base key with stance overrides requires **Choose Mapping** before replacing all forms. The thumb bar keeps a single binding across modifiers.
+To replace an inherited keyboard movement command directly, select **Base** and, if available, **Default Base**. Open **Choose Mapping**, select a spell or command, then review the old and new assignments. **Replace** applies the change only to this device in the current character’s mapping scope. **Cancel** returns to your search. **Restore inherited binding** undoes the replacement.
+
+Ordinary ability drops onto inherited keyboard movement stay blocked. Thumb movement stays protected. Tartarus finger keys and explicit modified movement shortcuts can be reassigned. A Base key with stance overrides requires **Choose Mapping** before replacing all forms. The thumb bar keeps a single binding across modifiers.
 
 With Arrange locked, left-clicks use the shortcut on the displayed layer. Bags, maps and targeting are examples. Commands that need a held key, unknown commands and panels unavailable during combat show the required key on hover and click. Right-click still opens the mapping editor.
 

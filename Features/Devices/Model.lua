@@ -566,7 +566,7 @@ function H.canAssign(layout,inputs,records,id,layer,deviceID,command)
     if H.fixedInput(key,layout,deviceID) then layer=1 end
     local move=layer==1 and H.baseMovement(records[id],token)
     if move and not H.canReplaceMovement(key,records[id]) and not H.keyboardMovement(id,command) then
-        return nil,H.F("{1} is protected on {2}.",H.moves[move][2], H.layers[layer].name)
+        return nil,H.F("{1} is protected on {2}.",H.moves[move][2], H.layers[layer].name),move
     end
     return true
 end

@@ -63,6 +63,7 @@ function H.feedback(msg,ok)
 end
 local function closePopup()
     if E.popup then E.popup:Hide() end
+    if E.review then E.review:Hide() end
     if E.picker then E.picker:Hide() end
     if E.profileGuide then E.profileGuide:Hide() end
 end
@@ -77,7 +78,7 @@ local function selected(id)
     elseif E.fingerLayer then
         E.layer,E.fingerLayer=E.fingerLayer,nil
     end
-    E.id=id; E.confirm=nil; say("")
+    E.id=id; say("")
 end
 local function saved(ok,why)
     say(ok and H.changed() or why); refresh()
@@ -97,7 +98,7 @@ local function selectTab(tab)
     if tab~="controls" then E.mappingOrigin=nil end
     if E.page=="thumb" then E.styleLayer=nil end
     if tab=="devices" then E.studio.focus=true end
-    closePopup(); E.page=tab=="devices" and "device" or nil; E.tab=tab; E.confirm=nil; E.transfer=nil; say(""); refresh()
+    closePopup(); E.page=tab=="devices" and "device" or nil; E.tab=tab; E.transfer=nil; say(""); refresh()
 end
 
 local function goHome()
@@ -331,14 +332,14 @@ local function layerMenu(b)
     for n,l in ipairs(H.layers) do
         local gesture=n==1 and L("when no modifier is held") or (H.F("while holding {1}",l.name))
         local purpose=L("Select a control on the diagram to edit its assignment on this layer.")
-        items[#items+1]={l.name,function() E.layer=n; E.confirm=nil; say(""); refresh() end,n==E.layer,
+        items[#items+1]={l.name,function() E.layer=n; say(""); refresh() end,n==E.layer,
             help=H.F("This layer is active {1}. {2}",gesture, purpose)}
     end
     menu(b,items)
 end
 local function stanceMenu(b)
     local function selectStance(id)
-        E.stance=id; E.confirm=nil; say(""); refresh()
+        E.stance=id; say(""); refresh()
     end
     local items={{L("Follow current stance"),function() selectStance(nil) end,E.stance==nil,
         help=L("Switch the editor to your current stance whenever you change form.")},
@@ -363,9 +364,6 @@ local function startTransfer(kind)
     say(H.F("Select the destination key and layer, then choose {1}.",transferLabels[kind].apply)); refresh()
 end
 local function clearGroup(kind,stance)
-    local confirm=kind..":"..E.layer..":"..stance
-    if E.confirm~=confirm then E.confirm=confirm; say(L("Choose the same command again to confirm.")); return end
-    E.confirm=nil
     local layout,inputs,records=H.current()
     local cells={}
     local device=(layout.refill or layout.mouse) and layout or H.familyLayouts[layout.bank or layout.family]
@@ -465,30 +463,42 @@ local function more(b)
             end,help=L("Keep this key empty only on the selected layer and stance.")}
         end
     end
-    local layout=H.current()
-    if layout.family~="tartarus" then
-        items[#items+1]={L("Clear input binding"),function()
-            local _,msg=H.commitAssignments({E.id},function() return H.map(E.id,nil) end)
-            say(msg); refresh()
-        end,help=L("Clear the account-wide physical input for this control across its layers. Its abilities stay assigned and can be clicked on the HUD. Capture an input to use them from the device again.")}
+    local layout,inputs=H.current()
+    local control=E.keyTitle:GetText()
+    local scope=E.scope.caption:GetText()
+    local function review(label,target,help,apply)
+        items[#items+1]={label,function()
+            H.confirmMapping(label,target,help,label,apply)
+        end,help=help}
     end
-    items[#items+1]={L("Reset this control"),function() clearGroup("control",stance) end,
-        help=L("Choose twice to clear this control's assignments on every layer and stance in the current mapping scope, and remove any custom keyboard input. Other controls keep their assignments.")}
-    items[#items+1]={E.fingerLayer and L("Clear thumb mappings") or stance~=0 and H.F("Reset stance on {1}",H.layers[E.layer].name) or L("Clear this layer"),function() clearGroup("layer",stance) end,
-        help=E.fingerLayer and L("Choose twice to clear the thumb buttons and joystick assignments. Finger keys keep their mappings.") or stance~=0 and L("Choose twice to restore this layer’s defaults for this stance across the device family. Other layers keep their overrides.")
-            or L("Choose twice to clear this layer's assignments across the current device family and mapping scope. For a keyboard, this includes both halves. Separate stance overrides are kept.")}
+    if layout.family~="tartarus" and (inputs[E.id] or (layout.family=="keyboard" and inputs[E.id]==nil)) then
+        review(L("Unbind physical input"),control.."  /  "..(inputs[E.id] or E.id),
+            L("Disconnect this input across all characters and layers. Abilities stay clickable. To replace a shortcut instead, use Choose Mapping."),function()
+                local _,msg=H.commitAssignments({E.id},function() return H.map(E.id,nil) end)
+                say(msg); refresh()
+            end)
+    end
+    review(L("Reset this control"),control.."  /  "..scope,
+        L("Clear this control on every layer and stance in this scope. Its physical input also resets for all characters."),
+        function() clearGroup("control",stance) end)
+    local label=E.fingerLayer and L("Clear thumb mappings") or stance~=0 and H.F("Reset stance on {1}",H.layers[E.layer].name) or L("Clear this layer")
+    local help=E.fingerLayer and L("Clear all thumb buttons and joystick assignments. Finger keys keep their mappings.")
+        or stance~=0 and L("Restore this layer’s defaults for this stance across the device family. Other layers keep their overrides.")
+        or L("Clear this layer across the device family, including both halves of a keyboard. Keep stance overrides.")
+    review(label,H.layerName(E.layer,stance).."  /  "..scope,help,function() clearGroup("layer",stance) end)
     menu(b,items)
 end
 
 local function cancelCapture()
     E.afterCapture=nil
-    if E.capture then E.capture:EnableKeyboard(false); E.capture:Hide() end
+    if E.capture then E.capture.target=nil; E.capture:EnableKeyboard(false); E.capture:Hide() end
 end
 H.cancelCapture=cancelCapture
 local function capture()
     if H.current().family=="tartarus" then return end
     if InCombatLockdown() then say(L("Capture an input after combat.")); return end
     closePopup()
+    E.capture.target=H.mappingSelection()
     E.proposal=nil
     E.captureTitle:SetText(L("Press the physical input"))
     E.captureHint:SetText(L("Use a key, wheel direction, or extra mouse button."))
@@ -504,7 +514,7 @@ local function propose(token)
     E.proposal=token:upper()
     E.capture:EnableKeyboard(false)
     E.captureTitle:SetText(E.proposal)
-    E.captureHint:SetText(H.F("Use this input for {1}?",ui.controlName(H.layouts[H.db.layout].byID[E.id],H.layouts[H.db.layout].family)))
+    E.captureHint:SetText(H.F("Use this input for {1} across all characters and layers?",ui.controlName(H.layouts[H.db.layout].byID[E.id],H.layouts[H.db.layout].family)))
     E.confirmInput:Show(); E.retry:Show()
 end
 local function makeCapture()
@@ -517,6 +527,8 @@ local function makeCapture()
     ui.button(card,16,121,98,32,L("Cancel"),cancelCapture,"quiet",L("Close input capture and keep the previous physical input. The proposed key takes effect only after you choose Use this input."))
     E.retry=ui.button(card,121,121,108,32,L("Try again"),capture,nil,L("Discard the proposed signal and listen for another key, wheel direction or extra mouse button for this same control."))
     E.confirmInput=ui.button(card,236,121,150,32,L("Use this input"),function()
+        H.checkMappingDialogs()
+        if not c:IsShown() or InCombatLockdown() then return end
         local ok,why=H.map(E.id,E.proposal)
         if ok then
             local after=E.afterCapture
@@ -539,7 +551,7 @@ local function reservedHelp(modifier,move,fixed,replaceMove,id,stance)
     if move and H.keyboardKeyIDs[id] and stance and stance~=0 then
         return H.F("Switch to {1} to remap movement.",H.F("Default {1}",H.layers[1].name))
     end
-    if move and H.keyboardKeyIDs[id] then return H.F("{1} is protected on Base. Drag it to another key or drop a movement command here. Move or clear it before assigning an ability.",move[2]) end
+    if move and H.keyboardKeyIDs[id] then return H.F("{1} is protected from drops. Drag it to another key or use Choose Mapping to replace it.",move[2]) end
     if move and fixed then return H.F("{1} is protected on the thumb bar with every modifier. Change movement in WoW Keybindings.",move[2]) end
     if move then return H.F("{1} is protected on Base. Select a modifier layer to assign an ability to this key, or change the movement shortcut in WoW Keybindings.",move[2]) end
 end
@@ -664,6 +676,7 @@ local function updateCanvas(layout,inputs,records,stance)
         anchor(E.keyTitle,E.inspector,16,6,182,28)
         anchor(E.more,E.inspector,211,7,92,26)
         anchor(E.drop,E.inspector,16,39,287,59)
+        anchor(E.mappingHint,E.inspector,316,6,171,40)
         anchor(E.choose,E.inspector,316,50,171,35)
         anchor(E.inputInfo,E.inspector,500,20,164,22)
         anchor(E.mapping,E.inspector,500,50,164,35)
@@ -673,8 +686,9 @@ local function updateCanvas(layout,inputs,records,stance)
         anchor(E.more,E.inspector,164,15,86,28)
         anchor(E.drop,E.inspector,16,58,234,76)
         anchor(E.choose,E.inspector,16,147,234,35)
-        anchor(E.inputInfo,E.inspector,16,210,234,21)
-        anchor(E.mapping,E.inspector,16,239,234,34)
+        anchor(E.mappingHint,E.inspector,16,185,234,36)
+        anchor(E.inputInfo,E.inspector,16,225,234,21)
+        anchor(E.mapping,E.inspector,16,249,234,34)
     end
     E.inputLabel:SetWidth(E.inputInfo:GetWidth())
     local size=wide and 34 or 40
@@ -1553,7 +1567,7 @@ local function build(panel)
         -- them. The ChocolateBars logo always leads to Global.
         local origin=E.mappingOrigin
         if origin and origin.layout==H.db.layout then
-            E.mappingOrigin=nil; E.transfer=nil; E.confirm=nil
+            E.mappingOrigin=nil; E.transfer=nil
             E.studio.go(origin.page,origin.index,origin.layer)
         else
             selectTab("devices")
@@ -1577,7 +1591,14 @@ local function build(panel)
     ui.helpLabel(E.scopeLabel,E.scope)
     E.layerLabel=ui.text(selectors,416,0,128,18,12,"accent",L("Layer"))
     E.layerChoice=ui.button(selectors,416,20,128,30,"",layerMenu,"dropdown")
-    ui.help(E.layerChoice,L("Layer"),L("Choose the modifier combination to edit. Base uses the unmodified input. For example, assigning Shift+F changes what F does while Shift is held."))
+    ui.help(E.layerChoice,L("Layer"),function()
+        if not E.layerChoice:IsEnabled() then
+            local key=H.current().byID[E.id]
+            if key and key.pair then return H.diagonalHelp end
+            return (key and key.mouse and L("Follow modifiers") or L("Thumb follows modifiers")).." — "..modifierHelp
+        end
+        return L("Choose the modifier combination to edit. Base uses the unmodified input. For example, assigning Shift+F changes what F does while Shift is held.")
+    end)
     ui.helpLabel(E.layerLabel,E.layerChoice)
     E.stanceLabel=ui.text(selectors,556,0,148,18,12,"accent",L("Stance"))
     E.stanceChoice=ui.button(selectors,556,20,148,30,"",stanceMenu,"dropdown")
@@ -1625,7 +1646,7 @@ local function build(panel)
     E.drop:SetScript("OnClick",function(self)
         if H.dropAbilityOn(self) then return end
         if H.hasDropPayload() then drop(E.drop)
-        elseif E.assignmentBlock then say(E.assignmentBlock)
+        elseif not E.choose:IsEnabled() then say(E.assignmentBlock)
         else H.openMappingPicker() end
     end)
     E.dropIcon=ui.image(E.drop,"Mark",8,8,36,36)
@@ -1646,11 +1667,13 @@ local function build(panel)
             say(why); refresh()
         else H.openMappingPicker() end
     end,"primary",function()
+        if InCombatLockdown() then return L("Open Choose Mapping after combat to assign a spell, macro, bag item, collection action or WoW key binding.") end
         if E.assignmentBlock then return E.assignmentBlock end
         if E.transfer then return transferHelp[E.transfer.kind] end
-        if InCombatLockdown() then return L("Open Choose Mapping after combat to assign a spell, macro, bag item, collection action or WoW key binding.") end
         return H.F("Browse spells, macros, bag items, collection actions and WoW key bindings for the selected key and layer. {1}",replaceHelp)
     end)
+    E.mappingHint=ui.text(E.inspector,16,185,234,36,11,"accent","","CENTER")
+    E.mappingHint:SetWordWrap(true)
     E.inputInfo=CreateFrame("Frame",nil,E.inspector)
     E.inputInfo:SetMouseMotionEnabled(true)
     E.inputLabel=ui.text(E.inputInfo,0,0,255,19,12,"muted",L("Physical input"))
@@ -1714,8 +1737,21 @@ local function refreshShell(layout)
     ui.fitLine(E.profileHint,12)
 end
 
+-- Combat can begin while a player is browsing. Update just the inspector
+-- without rebuilding the keyboard or changing any live input routes.
+function H.refreshMappingAccess()
+    if not editorVisible() or not E.ready or E.tab~="controls" then return end
+    local combat=InCombatLockdown()
+    local hint=combat and L("Choose a mapping after combat.") or E.mappingReason
+    E.mappingHint:SetText(hint or "")
+    E.mappingHint:SetShown(hint~=nil)
+    E.choose:SetEnabled(not combat and E.canChoose)
+    E.mapping:SetEnabled(not combat)
+end
+
 refresh=function(appearanceEdit)
     if not E.ready or not E.panel:IsShown() then return end
+    H.checkMappingDialogs()
     if E.tab=="controls" or E.tab=="bars" and E.barPage=="layout" then H.clearWrapperPeel(E.previewArt) end
     local layout,inputs,records=H.current(nil,not E.page and E.tab=="global" and H.db.barArtwork or nil)
     -- A mouse with every live layer pinned to a minimal style has a
@@ -1732,6 +1768,7 @@ refresh=function(appearanceEdit)
     if H.fixedInput(k) then E.layer=1 end
     E.scope:Label(H.scopeNames[H.char.mappingScope or "shared"])
     E.layerChoice:Label(H.fixedInput(k) and (k.mouse and L("All layers") or L("Thumb (all layers)")) or H.layers[E.layer].name); E.layerChoice:SetEnabled(not H.fixedInput(k))
+    local configured=inputs
     inputs=H.effectiveInputs(layout,inputs,records)
     local resolved=H.resolveRecords(layout,inputs,records)
     if E.page then
@@ -1759,12 +1796,28 @@ refresh=function(appearanceEdit)
         local binding=H.cellBinding(r,E.layer,stance)
         local modifier=H.modKeys[inputs[k.id]]
         local replaceMove=r and r.canReplaceMove
-        local reserved=k.pair or modifier or (move and not replaceMove)
-        E.assignmentBlock=k.pair and H.diagonalHelp or reservedHelp(modifier,move,H.fixedInput(k),replaceMove,k.id,stance)
+        local allowed,why,protected=H.canAssign(layout,configured,records,k.id,E.layer)
+        local keyboardMove=stance==0 and H.keyboardMovement(k.id,protected)
+        local hintText
+        if k.pair then hintText=L("Map the two directions separately.")
+        elseif modifier then hintText=L("Rebind the modifier first.")
+        elseif keyboardMove then
+            hintText=E.transfer and L("Move or clear this shortcut first.") or L("Replacing movement requires confirmation.")
+        elseif protected and H.keyboardKeyIDs[k.id] then
+            hintText=H.F("Switch to {1} to remap movement.",H.F("Default {1}",H.layers[1].name))
+        elseif protected then hintText=L("Change movement in WoW Keybindings.")
+        elseif not allowed then hintText=L("Rebind to an unused input.")
+        elseif inputs[k.id]==false or (layout.mouse and not inputs[k.id]) then
+            hintText=L("Click only. Bind input for shortcuts.")
+        end
+        E.mappingReason=hintText
+        E.assignmentBlock=k.pair and H.diagonalHelp or reservedHelp(modifier,move,H.fixedInput(k),replaceMove,k.id,stance) or why
+        if keyboardMove and E.transfer then E.assignmentBlock=hintText end
         local name=ui.controlName(k,layout.family)
         E.keyTitle:SetText(name==k.label and H.F("Key {1}",name) or name)
-        E.choose:SetEnabled(not reserved)
-        E.drop:SetEnabled(not reserved or (move and stance==0 and H.keyboardKeyIDs[k.id]) or false)
+        E.canChoose=not not (allowed or (keyboardMove and not E.transfer))
+        H.refreshMappingAccess()
+        E.drop:SetEnabled(not not (allowed or keyboardMove))
         ui.fitLine(E.keyTitle,17,true)
         E.dropName:SetText(a and H.actionLabel(a) or move and move[2] or binding and GetBindingName(binding) or modifier and L("Modifier") or k.pair and L("Thumbstick diagonal") or L("Drop an ability"))
         local hint=H.fixedInput(k) and L("Shared by all layers and stances") or a and H.layers[E.layer].name or L("From your bar or spellbook")

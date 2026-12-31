@@ -27,7 +27,7 @@ assert(E.choose.enabled and E.drop.enabled and not E.mapping:IsShown())
 assert(E.inputLabel:GetText():find("W",1,true))
 E.more.scripts.OnClick(E.more)
 for _,row in ipairs(E.menuRows) do
-    if row:IsVisible() then assert(row.caption:GetText()~="Clear input binding") end
+    if row:IsVisible() then assert(row.caption:GetText()~="Unbind physical input") end
 end
 assert(not H.map("K7","F9") and not H.map("K7",nil) and H.live.inputs.K7=="W")
 env.cursor={"spell",0,0,810}; E.drop.scripts.OnReceiveDrag(E.drop)

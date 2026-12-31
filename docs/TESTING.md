@@ -1,5 +1,11 @@
 # Testing ChocolateBars
 
+## Keyboard movement and input restrictions
+
+Run `lua5.1 tests/mapping_restrictions.lua` with an optional locale. On Retail and Forever, use a character whose X inherits Sit / descend. In **Key mappings**, select **Base** and **Default Base** if shown. Check that a spell drop stays blocked. Select **Choose Mapping → Key Bindings → Toggle Quest Log**. Cancel once and check the search and movement. Confirm once and verify X opens the log. Test a second shortcut without a movement prompt, then use **Restore inherited binding**.
+
+Check the account-wide warning for **Unbind physical input**. On a test profile, confirm it, search for a shortcut, and use **Bind input** to restore X. Verify the search survives. Cancel **Reset this control** and **Clear this layer** and check that assignments survive. Check all messages on both the full keyboard and a half keyboard.
+
 ## Automatic flavor changes
 
 Run `lua5.1 tests/flavor_rerolls.lua` with an optional client locale and `lua5.1 tests/flavor_picker.lua` for manual rolls. On Retail and Forever, use two snapped bars set to Random flavor, a layer set to Random favorite with two hearts, and a fixed bar. Open **Global → Appearance → Reroll flavor**. Turn the minimum off and step into an inn. Check the matching covers open together and the fixed bar stays put. Turn off login and reload to check the picks persist.

@@ -175,6 +175,13 @@ function H.canReplaceMovement(key,source)
     -- After a move, the local command (or explicit empty) takes priority
     -- over the saved WoW binding. In particular a vacated key is reusable.
     if key and H.keyboardKeyIDs[key.id] and source and source.shortcuts and source.shortcuts[1]~=nil then return true end
+    -- A confirmed contextual shortcut only replaces movement while that
+    -- context is active. Keep following WoW outside it.
+    if key and H.keyboardKeyIDs[key.id] and source and source.contextShortcuts then
+        for context,routes in pairs(source.contextShortcuts) do
+            if routes[1]~=nil and contextActive(context) then return true end
+        end
+    end
     local explicit=source and H.moves[source.move]
     return key and key.replaceMovement and not (explicit and not explicit.utility)
 end

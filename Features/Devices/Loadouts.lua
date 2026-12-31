@@ -1,7 +1,7 @@
 local _, H = ...
 local L=H.L
 
-H.scopeNames={shared=L("Shared"),spec=L("Per specialization"),loadout=L("Per talent loadout"),blizzard=L("Follow WoW loadouts")}
+H.scopeNames={shared=L("Shared (this character)"),spec=L("Per specialization"),loadout=L("Per talent loadout"),blizzard=L("Follow WoW loadouts")}
 
 local function specialization()
     if PlayerUtil and PlayerUtil.GetCurrentSpecID then
@@ -60,11 +60,10 @@ function H.selectMappingScope()
     end
     if H.scopeKey~=key or H.scopedAssignments~=source then
         H.scopeKey,H.scopedAssignments=key,source
-        if H.editor and H.editor.picker then H.editor.picker:Hide() end
+        if H.closeEditorPopups then H.closeEditorPopups() end
         if H.arranging then H.setArranging(false) end
         if H.editor then
-            H.editor.transfer,H.editor.confirm=nil,nil
-            if H.editor.popup then H.editor.popup:Hide() end
+            H.editor.transfer=nil
         end
         if H.cancelCapture then H.cancelCapture() end
         if H.cancelAbilityDrag then H.cancelAbilityDrag() end

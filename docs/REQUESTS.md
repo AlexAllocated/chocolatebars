@@ -2,6 +2,14 @@
 
 Updated December 30, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Key mapping restrictions and confirmations · local development
+
+- [x] Allow deliberate replacement of inherited keyboard movement from **Choose Mapping** on Default Base. Show both commands before committing and keep ordinary drops protected. Support undo through **Restore inherited binding**.
+- [x] Explain restrictions at the control or in the picker. Show the scope of shared assignments and account-wide inputs. Preserve the search through input capture and replace repeat clicks with explicit confirmations for reset, layer clearing and physical unbinding.
+- [x] Reproduced the two X workflows offline in all eleven languages. Covered cancel, undo, form and scope changes, combat, failed apply, duplicate inputs, wheel restrictions and disabled thumbstick directions.
+- [x] All 82 Lua suites, syntax, feature checks, locale and artwork tests passed. Verified the private ZIP, tested the extracted mapping workflow and tips in all eleven languages, and checked both exported client templates and Edit Mode profile cancellation.
+- [ ] Verify on a live client and publish in a future release.
+
 ## Automatic flavor rerolls · 1.19.0 · December 30, 2026
 
 - [x] Add a trigger checklist and a 0–60 minute minimum under **Global → Appearance** for both random options. Default to 15 minutes, login or reload, rested areas, dungeon or raid entry, leveling up and returning from AFK.

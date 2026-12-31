@@ -4,6 +4,74 @@ local E,ui=H.editor,H.ui
 local pageSize=6
 local lower=strlower or string.lower
 
+-- Popups are scoped to the selection they describe, even when the
+-- character changes form, loadout or Edit Mode profile behind them.
+function H.mappingSelection()
+    local layout,inputs,records=H.current()
+    local k=layout.byID[E.id]
+    local stance=H.editorStance()
+    local layer=H.fixedInput(k) and (layout.mouse and L("All layers") or L("Thumb (all layers)")) or H.layerName(E.layer,stance)
+    return {id=E.id,layer=E.layer,stance=stance,layout=H.db.layout,records=records,tab=E.tab,
+        profile=H.editProfiles.group(),input=inputs[E.id],label=ui.controlName(k,layout.family).." / "..layer}
+end
+
+local function current(target)
+    local layout,inputs,records=H.current()
+    return target and E.tab==target.tab and target.layout==H.db.layout and target.records==records
+        and target.id==E.id and layout.byID[E.id] and target.input==inputs[E.id]
+        and target.layer==E.layer and target.stance==H.editorStance() and target.profile==H.editProfiles.group()
+end
+
+local function dismissReview()
+    if E.review then E.review:Hide() end
+end
+
+function H.checkMappingDialogs()
+    if E.review and E.review:IsShown() and not current(E.review.target) then dismissReview() end
+    if E.picker and E.picker:IsShown() and not current(E.mappingTarget) then E.picker:Hide() end
+    if E.capture and E.capture:IsShown() and not current(E.capture.target) then H.cancelCapture() end
+end
+
+local function buildReview()
+    local f=CreateFrame("Frame",nil,E.body); E.review=f
+    f:SetAllPoints(); f:SetFrameLevel(E.body:GetFrameLevel()+65); f:EnableMouse(true)
+    ui.rect(f,0,0,E.body:GetWidth(),E.body:GetHeight(),"scrim")
+    local card=ui.dialog(f,466,226)
+    f.title=ui.heading(card,18,5,430,36,"")
+    f.context=ui.text(card,18,54,430,24,13,"accent")
+    f.message=ui.text(card,18,80,430,84,13,"ink")
+    f.message:SetWordWrap(true)
+    f.cancel=ui.button(card,18,175,158,34,L("Cancel"),dismissReview,"quiet",L("Keep the current mapping."))
+    f.accept=ui.button(card,184,175,264,34,"",function()
+        local apply,target=f.apply,f.target
+        dismissReview()
+        if apply and not InCombatLockdown() and current(target) then apply() end
+    end,"primary",function() return f.message:GetText() end)
+    f:SetScript("OnHide",function()
+        f.apply,f.target=nil,nil
+        if E.picker and E.picker:IsVisible() then E.search:SetFocus() end
+    end)
+    f:SetScript("OnKeyDown",function(self,key)
+        if InCombatLockdown() then return end
+        self:SetPropagateKeyboardInput(key~="ESCAPE")
+        if key=="ESCAPE" then dismissReview() end
+    end)
+    f:EnableKeyboard(true)
+end
+
+function H.confirmMapping(title,context,message,accept,apply)
+    if InCombatLockdown() then H.feedback(L("Choose a mapping after combat."),false); return end
+    if not E.review then buildReview() end
+    if E.picker and E.picker:IsVisible() then E.search:ClearFocus() end
+    local f=E.review
+    f.target,f.apply=H.mappingSelection(),apply
+    f.title:SetText(title); ui.fitLine(f.title,18,true)
+    f.context:SetText(context); ui.fitLine(f.context,13)
+    f.message:SetText(message)
+    f.accept:Label(accept)
+    f:Show()
+end
+
 local function bagItems()
     local rows,seen={},{}
     local last=NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS
@@ -71,11 +139,12 @@ local resultHelp={
 local function optionHelp(button)
     local row=button.option
     if not row then return end
+    if row.reason then return row.reason end
     if row.disabled then
         if E.mappingType.id=="macro" then return L("Multiple macros have this name. Rename one in the WoW macro editor so ChocolateBars can run the one you choose.") end
         return L("This is a custom binding. Assign its shortcut directly in WoW Keybindings.")
     end
-    if E.inputError then return E.inputError end
+    if E.inputError then return E.pickerHint:GetText() end
     if E.mappingType.id=="binding" then
         return H.F("Use {1} on this device. {2}",row.name,E.mappingTarget.label)
     end
@@ -97,8 +166,12 @@ local function update()
         if row then
             if E.mappingType.id=="binding" then H.showBindingIcon(b.icon,row.id,"secondary")
             else ui.paint(b.icon,"SetVertexColor","white"); b.icon:SetTexture(row.icon or 134400); b.icon:SetTexCoord(.07,.93,.07,.93) end
-            b.name:SetText(row.name); b.detail:SetText(row.detail)
-            b:SetEnabled(not row.disabled and not E.inputError)
+            local wheel=E.mappingType.id=="binding" and H.moves[row.id]
+                and H.continuousWheel(E.bindingInput,row.id,E.mappingTarget.id)
+            row.reason=wheel and L("Held movement needs a key or button with a release event.") or nil
+            b.name:SetText(row.name); b.detail:SetText(wheel and L("Needs a key or button") or row.detail)
+            ui.fitLine(b.detail,12)
+            b:SetEnabled(not row.disabled and not row.reason and not E.inputError)
         end
     end
     E.previous:SetEnabled(E.mappingPage>1); E.next:SetEnabled(E.mappingPage<pages)
@@ -119,41 +192,53 @@ local function reload()
     update()
 end
 
-local function selectType(t)
+local function selectType(t,query)
     E.mappingType=t; E.mappingPage=1
     for i,tab in ipairs(E.mappingTabs) do tab:Tone(types[i]==t) end
-    E.inputError=nil
+    E.bindingInput,E.inputError=nil,nil
     local target=E.mappingTarget
     local hint=""
     if t.id=="binding" then
-        local _,why=H.nativeMappingInput(target.id,target.layer)
-        E.inputError=why
-        hint=why or L("Assign a command on this device. WoW keeps both saved shortcuts.")
+        E.bindingInput,E.inputError=H.nativeMappingInput(target.id,target.layer,target.movement and target.movement.id)
+        hint=E.inputError or L("Assign a command on this device. WoW keeps both saved shortcuts.")
     elseif t.id=="collection" then hint=L("Pets, outfits, mounts, toys, sets and flyouts")
     elseif t.id=="macro" then hint=L("Account and character macros")
     elseif t.id=="item" then hint=L("Items in your backpack and equipped bags")
     else hint=L("Active spells learned by this character") end
     local layout,configured,records=H.current()
     local inputs=H.effectiveInputs(layout,configured,records)
-    local canCapture=t.id=="binding" and E.inputError and not inputs[target.id] and
-        (layout.mouse or (layout.family=="keyboard" and inputs[target.id]==false))
+    local canCapture=E.inputError and not inputs[target.id] and (layout.mouse or layout.family=="keyboard")
     E.bindInput:SetShown(not not canCapture)
-    if canCapture then hint=L("Capture the physical input for this shortcut.") end
+    if canCapture and (layout.mouse or inputs[target.id]==false) then
+        hint=L("Shortcuts need a physical input. Choose Bind input.")
+    elseif target.movement and not E.inputError then
+        hint=H.F("You’ll confirm before replacing {1}.",H.moves[target.movement.id][2])
+    end
     E.pickerHint:SetWidth(canCapture and 421 or 544)
     E.pickerHint:SetText(hint)
-    ui.fitLine(E.pickerHint,12)
+    ui.paint(E.pickerHint,"SetTextColor",(E.inputError or target.movement) and "accent" or "muted")
+    E.pickerHint:SetWordWrap(true)
     E.placeholder:SetText(t.search)
-    E.catalog={}; E.search:SetText(""); E.placeholder:Show()
+    E.catalog={}; E.search:SetText(query or ""); E.placeholder:SetShown(not query or query=="")
     reload(); E.search:SetFocus()
 end
 
-local function assign(row)
-    if not row or row.disabled or E.inputError then return end
-    if InCombatLockdown() then E.picker:Hide(); return end
+local function assign(row,confirmed)
+    if not row or row.disabled or row.reason or E.inputError or not E.picker:IsVisible()
+        or (E.review and E.review:IsShown()) then return end
+    if InCombatLockdown() or not current(E.mappingTarget) then E.picker:Hide(); return end
     local target,t=E.mappingTarget,E.mappingType
-    if target.layout~=H.db.layout then E.picker:Hide(); return end
+    if target.movement and not confirmed then
+        local name=H.moves[target.movement.id][2]
+        H.confirmMapping(L("Replace movement?"),target.label.."  /  "..E.scope.caption:GetText(),
+            H.F("Replace {1} with {2} on this device? WoW keeps your saved shortcuts. To undo, choose Restore inherited binding.",name,row.name),
+            L("Replace"),function()
+                if E.mappingTarget==target and E.mappingType==t then assign(row,true) end
+            end)
+        return
+    end
     local ok,why
-    if t.id=="binding" then
+    if t.id=="binding" and not target.movement then
         ok,why=H.assignNative(target.id,target.layer,row.id,target.stance)
     elseif t.id=="collection" and not H.collectionAction(row.kind,row.id) then
         why=L("This action cannot be mapped to a ChocolateBars key.")
@@ -164,7 +249,11 @@ local function assign(row)
             for _,item in ipairs(bagItems()) do if item.id==row.id then carried=true; break end end
             if not carried then why=L("This item is no longer in your bags.") end
         end
-        if not why then ok,why=H.placeAbility(target.id,target.layer,{kind=row.kind or t.id,id=row.id,scope=row.scope},target.stance) end
+        if not why then
+            local action={kind=row.kind or t.id,id=row.id,scope=row.scope}
+            if target.movement then ok,why=H.replaceKeyboardMovement(target.id,target.movement,action)
+            else ok,why=H.placeAbility(target.id,target.layer,action,target.stance) end
+        end
     end
     if ok then
         E.picker:Hide()
@@ -172,6 +261,7 @@ local function assign(row)
         H.refreshEditor()
     else
         reload(); E.pickerHint:SetText(why or L("Could not save the mapping."))
+        ui.paint(E.pickerHint,"SetTextColor","error")
     end
 end
 
@@ -187,10 +277,11 @@ local function build()
     for i,t in ipairs(types) do
         E.mappingTabs[i]=ui.button(card,16+(i-1)*110,52,106,30,t.name,function() selectType(t) end,"tab",categoryHelp[t.id])
     end
-    E.pickerHint=ui.text(card,16,84,544,25,12,"muted")
+    E.pickerHint=ui.text(card,16,82,544,29,12,"muted")
     E.bindInput=ui.button(card,448,84,112,24,L("Bind input"),function()
-        H.captureForMapping(function() H.openMappingPicker("binding") end)
-    end,"quiet",L("Capture the key, wheel or mouse button for this control so WoW can bind the selected layer to a command. Confirm the input to return to Key Bindings."))
+        local query=E.search:GetText()
+        H.captureForMapping(function() H.openMappingPicker("binding",query) end)
+    end,"primary",L("Capture the key, wheel or mouse button for this control so WoW can bind the selected layer to a command. Confirm the input to return to Key Bindings."))
     local field=ui.box(card,16,111,544,32,"surface")
     ui.image(field,"StudioField.blp",0,0,544,32,"BORDER")
     E.search=CreateFrame("EditBox",nil,field); E.search:SetAutoFocus(false)
@@ -222,18 +313,22 @@ local function build()
     E.next=ui.button(card,464,419,96,28,L("Next"),function() E.mappingPage=E.mappingPage+1; update() end,nil,function(self)
         return self:IsEnabled() and L("Show the next page of results for this category and search. Your selected key stays the same.") or L("There are no more pages of matches. Change the search or category to see other mappings.")
     end)
-    f:SetScript("OnHide",function() E.search:ClearFocus() end)
+    f:SetScript("OnHide",function() dismissReview(); E.search:ClearFocus() end)
 end
 
-function H.openMappingPicker(kind)
+function H.openMappingPicker(kind,query)
     if InCombatLockdown() then E.notice=L("Choose a mapping after combat."); H.refreshEditor(); return end
     if not E.picker then build() end
-    local layout=H.layouts[H.db.layout]
-    local stance=H.editorStance()
-    local label=ui.controlName(layout.byID[E.id],layout.family).." / "..(H.fixedInput(layout.byID[E.id]) and (layout.mouse and L("All layers") or L("Thumb (all layers)")) or H.layerName(E.layer,stance))
-    E.mappingTarget={id=E.id,layer=E.layer,stance=stance,layout=H.db.layout,label=label}
-    E.pickerTitle:SetText(label); E.picker:Show()
-    selectType(kind=="binding" and types[4] or types[1])
+    local target=H.mappingSelection()
+    local layout,inputs,records=H.current()
+    local _,_,protected=H.canAssign(layout,inputs,records,target.id,target.layer)
+    if target.stance==0 and H.keyboardMovement(target.id,protected) then
+        target.movement=H.shortcutAt(target.id,target.layer,protected,0)
+    end
+    E.mappingTarget=target
+    E.pickerTitle:SetText(target.label); ui.fitLine(E.pickerTitle,14)
+    E.picker:Show()
+    selectType(kind=="binding" and types[4] or types[1],query)
 end
 
 local events={BAG_UPDATE_DELAYED="item",GET_ITEM_INFO_RECEIVED="item",UPDATE_MACROS="macro",
@@ -241,7 +336,23 @@ local events={BAG_UPDATE_DELAYED="item",GET_ITEM_INFO_RECEIVED="item",UPDATE_MAC
     EQUIPMENT_SETS_CHANGED="collection",SPELL_FLYOUT_UPDATE="collection",TOYS_UPDATED="collection",NEW_TOY_ADDED="collection",NEW_MOUNT_ADDED="collection",
     UPDATE_BINDINGS="binding",SPELLS_CHANGED="spell",UPDATE_SHAPESHIFT_FORMS="spell"}
 function H.refreshMappingPicker(event)
+    if event=="PLAYER_REGEN_ENABLED" then H.refreshMappingAccess(); return end
+    if event=="PLAYER_REGEN_DISABLED" then
+        H.refreshMappingAccess()
+        dismissReview()
+        if E.picker then E.picker:Hide() end
+        return
+    end
     if not E.picker or not E.picker:IsVisible() then return end
-    if event=="PLAYER_REGEN_DISABLED" then E.picker:Hide(); return end
+    if event=="UPDATE_BINDINGS" then
+        local target=E.mappingTarget
+        local layout,inputs,records=H.current()
+        local _,_,protected=H.canAssign(layout,inputs,records,target.id,target.layer)
+        if protected~=(target.movement and target.movement.id) or
+            (target.movement and not H.shortcutUnchanged(target.movement,target.id,target.layer)) then
+            E.picker:Hide(); H.feedback(L("The WoW shortcut changed. Try the assignment again."),false)
+            return
+        end
+    end
     if E.mappingType.id==events[event] then reload() end
 end

@@ -336,6 +336,34 @@ local function checkCommand(id,layer,command,deviceID)
     return token
 end
 
+-- Only the mapping picker can explicitly replace a protected keyboard
+-- command. Drops, transfers and ordinary writes still go through canAssign.
+function H.replaceKeyboardMovement(id,shortcut,action)
+    if InCombatLockdown() then return nil,L("Choose a mapping after combat.") end
+    if GetCursorInfo() or H.isDraggingAbility() then return nil,L("Place or cancel the ability on your cursor first.") end
+    H.refreshNativeBindings()
+    local layout,inputs,records=H.current()
+    local _,_,protected=H.canAssign(layout,inputs,records,id,1)
+    if not shortcut or shortcut.stance~=0 or not H.keyboardMovement(id,protected)
+        or protected~=shortcut.id or not H.shortcutUnchanged(shortcut,id,1) then
+        return nil,L("The WoW shortcut changed. Try the assignment again.")
+    end
+    local command=action.kind=="binding" and action.id
+    if command and H.continuousWheel(shortcut.key,H.moves[command] and command,id) then
+        return nil,L("Held movement needs a key or button with a release event.")
+    end
+    -- Do the equivalent of Leave empty + assign in one commit. Keep any
+    -- dormant Base ability for Restore inherited binding.
+    local ok,why=H.commitAssignments({id},function()
+        local context=command and H.shortcutContext(command)
+        setShortcut(id,1,command or false,context,true)
+        if not command then H.record(id)[1]=action end
+        return true
+    end)
+    if ok then H.markPlacement(id,1,0) end
+    return ok,why
+end
+
 function H.assignNative(id,layer,command,stance)
     if InCombatLockdown() then return nil,L("Choose a mapping after combat.") end
     layer,stance=H.mappingPage(id,layer,stance)
