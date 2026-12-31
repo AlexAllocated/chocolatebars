@@ -464,12 +464,13 @@ local film = {
 ["cues"]={{0,"Broadcast"}},
 ["duration"]=39,
 ["fps"]=30,
+["hasSubtitles"]=true,
 ["height"]=1024,
 ["joins"]={4,4,4,12,8,8,8,12,12,12,12,36,16,16,16,24,20,20,20,24,24,24,24,36,28,28,28,36,32,32,32,36,36,36,36,39,39,39},
 ["version"]="1.21.0",
 ["width"]=2048
 }
-film.scene = function(sprite, caption, t)
+film.scene = function(sprite, caption, t, subtitlesEnabled)
 -- Downrank & Associates • 1994 local cable buy. All cuts on the studio master.
 local min,max,sin,pi=math.min, math.max, math.sin, math.pi
 local ivory,gold,mint,black="FFFCED","FFDE82","ABFFD1","070515"
@@ -499,6 +500,7 @@ local function plate(key,x,y,w,size,alpha)
     typeface(key,x,y-1,size,w-24,ivory,alpha)
 end
 local function subtitle(id)
+    if subtitlesEnabled == false then return end
     sprite("black",480,489,880,53,.89)
     caption(id,480,489,26,849,ivory)
 end

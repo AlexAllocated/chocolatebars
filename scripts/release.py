@@ -39,6 +39,7 @@ def prepare(args):
         if git(root,"rev-parse",tag+"^{commit}")!=git(root,"rev-parse","HEAD"):
             raise ValueError("Release tag does not point at this checkout.")
         release_film.check(root, tag)
+        release_film.discord_movie(root, tag)
         log=(root/"CHANGELOG.md").read_text()
     match=re.search(r"^## "+re.escape(tag[1:])+r"\s*\n(.*?)(?=^## |\Z)",log,re.S|re.M)
     if not match or not match[1].strip():
@@ -126,7 +127,7 @@ def main():
         notes_file=output/"notes.md"; notes_file.write_text(notes+"\n")
         publish_github(root,tag,args.branch,notes_file,archive,digest)
         cf.publish([package],tag,commit,notes,output,client,versions)
-        announce.announce(api, plans, tag, output)
+        announce.announce(api, plans, tag, output, root=root)
 
 
 if __name__=="__main__":

@@ -28,7 +28,7 @@ files = [toc, *(root / line for line in lines if line and not line.startswith("#
          *sorted((root / "Media/Fonts").glob("*.ttf")), *sorted((root / "Media/Fonts").glob("*-LICENSE.txt")),
          root / "profiles/ChocolateBars-Tartarus-V2.synapse4", root / "profiles/ChocolateBars-Tartarus-Pro.synapse4",
          root / "profiles/ChocolateBars-Tartarus-V2-Pro.synapse4", root / "profiles/README.md",
-         root / "Libs/libchev/LICENSE", root / "Libs/libchev/manifest.json",
+         root / "Libs/libchev/VideoChrome.blp", root / "Libs/libchev/LICENSE", root / "Libs/libchev/manifest.json",
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
 files.extend(root / name for name in release_film.media_names(lambda name: (root / name).read_bytes()))
 parser = argparse.ArgumentParser(description=__doc__)

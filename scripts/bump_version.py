@@ -21,6 +21,7 @@ def plan(bump, channel, reuse=False):
         serial = int(match[5]) + 1 if match[4] == channel else 1
         version += "-" + channel + "." + str(serial)
     release_film.check(Path.cwd(), version)
+    release_film.discord_movie(Path.cwd(), version)
     log = Path("CHANGELOG.md").read_text()
     if re.search(r"^## Unreleased\s*\n(?=\s*\S)", log, re.M):
         log = log.replace("## Unreleased", "## " + version, 1)

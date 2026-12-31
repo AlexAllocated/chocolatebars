@@ -27,6 +27,7 @@ local function plate(key,x,y,w,size,alpha)
     typeface(key,x,y-1,size,w-24,ivory,alpha)
 end
 local function subtitle(id)
+    if subtitlesEnabled == false then return end
     sprite("black",480,489,880,53,.89)
     caption(id,480,489,26,849,ivory)
 end

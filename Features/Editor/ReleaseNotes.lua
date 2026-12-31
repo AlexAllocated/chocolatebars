@@ -135,7 +135,7 @@ function H:RenderReleaseNotesWindow()
     window.filmVersion=watch and page.version or nil
     window.invite:Hide()
     if watch and not window.watch then
-        window.watch=H:CreateReleaseFilmPoster(window.content,width-68,ui.media,ui.media.."ReleasePlay.tga",function()
+        window.watch=H:CreateReleaseFilmPoster(window.content,width-68,ui.media,nil,function()
             if window.filmVersion and window:IsVisible() and H:CanPresentReleaseNotes() then
                 H.LibChev.PlayReleaseFilm(window,window.filmVersion,H.patchNotesPolicy.locale(H))
             end

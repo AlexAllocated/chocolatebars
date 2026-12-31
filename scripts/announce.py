@@ -1,6 +1,7 @@
 """Publish the packaged patch notes to each ChocolateBars changelog channel."""
 from datetime import datetime, timezone
 import hashlib
+import release_film
 import json
 import math
 import os
@@ -83,7 +84,7 @@ class API:
     def __init__(self, credential, *, transport=fetch, sleep=time.sleep, clock=time.monotonic):
         self.token, self.transport, self.sleep, self.clock = credential, transport, sleep, clock
 
-    def request(self, path, method="GET", payload=None):
+    def request(self, path, method="GET", payload=None, *, files=None):
         if not path.startswith("/") or path.startswith("//"):
             raise ChangelogError("invalid Discord API path")
         headers = {"Authorization": "Bot " + self.token, "User-Agent": "ChocolateBars-release-notes",
@@ -92,6 +93,10 @@ class API:
         if payload is not None:
             headers["Content-Type"] = "application/json"
             body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        if files:
+            if method != "POST" or not payload or not re.fullmatch(r"/channels/[0-9]+/messages", path):
+                raise ChangelogError("attachments require a Discord message POST")
+            headers["Content-Type"], body = release_film.movie_form(body, files)
         deadline = self.clock() + 120
         for attempt in range(MAX_ATTEMPTS):
             if self.clock() >= deadline:
@@ -344,11 +349,16 @@ def prepare(root, archive, tag, markdown):
     return api, plans
 
 
-def announce(api, plans, tag, output):
+def announce(api, plans, tag, output, *, root):
     receipts = {}
+    targets = {locale: channel for locale, (channel, _) in plans.items()}
+    histories = {locale: read_history(api, channel) for locale, channel in targets.items()}
+    markers = {locale: posted_markers(histories[locale], payloads, DEFAULT_REPOSITORY, tag, locale)
+               for locale, (_, payloads) in plans.items()}
+    movies = release_film.post_discord_movies(root, tag, "ChocolateBars", api, EXPECTED_BOT_ID,
+                                             targets, histories, {k for k, v in markers.items() if v})
     for locale, (channel_id, payloads) in plans.items():
-        history = read_history(api, channel_id)
-        found = posted_markers(history, payloads, DEFAULT_REPOSITORY, tag, locale)
+        history, found = histories[locale], markers[locale]
         ids = []
         for payload in payloads:
             marker = payload["embeds"][-1]["footer"]["text"]
@@ -360,5 +370,7 @@ def announce(api, plans, tag, output):
                 raise ChangelogError("Discord did not confirm " + locale)
             ids.append(snowflake(message["id"]))
         receipts[locale] = {"channel": channel_id, "messages": ids}
+        if locale in movies:
+            receipts[locale]["film"] = movies[locale]
         save(output / "discord.json", {"tag": tag, "guild": EXPECTED_GUILD_ID, "locales": receipts})
         print(f"{locale}: https://discord.com/channels/{EXPECTED_GUILD_ID}/{channel_id}/{ids[0]}", flush=True)

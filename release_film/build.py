@@ -129,4 +129,4 @@ shutil.copy(src/"Broadcast.ogg",dest)
 shutil.copy(src/"scene.lua",out)
 captions=json.loads((src/"captions.json").read_text())
 (out/"film.json").write_text(json.dumps(dict(version="1.21.0",duration=39,fps=30,atlas=atlas,
-    cues=[[0,"Broadcast"]],resumable=True,captions=captions),ensure_ascii=False))
+    cues=[[0,"Broadcast"]],resumable=True,hasSubtitles=True,captions=captions),ensure_ascii=False))
