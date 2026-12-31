@@ -55,6 +55,11 @@ H.ui.surfaceFrame=function(frame,color)
 end
 local hudKey=tile("K6",1)
 hudKey.scripts.OnClick(hudKey,"RightButton",false)
+assert(not resizedDuringBuild and not panel:IsShown())
+H.setArranging(true)
+assert(hudKey.dropTarget:IsVisible())
+hudKey.dropTarget.scripts.OnClick(hudKey.dropTarget,"RightButton")
+H.setArranging(false)
 H.ui.surfaceFrame=surfaceFrame
 assert(resizedDuringBuild and H.editor.id=="K6" and H.editor.layer==1)
 local body,firstKey=H.editor.body,H.editor.keys[1]

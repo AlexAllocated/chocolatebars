@@ -104,6 +104,7 @@ local function secureValue(a,button,suffix)
     if a.kind=="spell" then
         local slot=H.nativeSpellSlot(a.id)
         if slot then return "action","action",slot end
+        if a.pinnedRank then return "spell","spell",a.id end
         return H.spellDispatch(a.id)
     end
     if a.kind=="slot" and type(a.id)=="number" and a.id>0 and a.id==math.floor(a.id) then return "action","action",a.id end
@@ -130,13 +131,21 @@ function H.setAction(button,prefix,a,suffix,command)
     if not values then values={}; button.handCasterActions=values end
     local old=values[prefix..suffix]
     local toggle=a and a.kind=="petaction" and H.petToggle(a.id) or nil
-    if toggle or (old and old.toggle) then
+    -- Only live HUD keys launch a rank menu. The Arrange overlay handles
+    -- editing separately. Keep pet autocast on its own middle-click route.
+    local ranks=button.widget and a and a.kind=="spell" and H.rankLauncher(button,a.id,prefix..suffix) or nil
+    if toggle~=(old and old.toggle) then
         local auto=suffix=="1" and "3" or suffix.."Auto"
         button:SetAttribute(prefix.."type"..auto,toggle and "macro" or "")
         button:SetAttribute(prefix.."macrotext"..auto,toggle)
     end
+    if ranks~=(old and old.ranks) then
+        local rank=suffix=="1" and "2" or suffix.."Ranks"
+        button:SetAttribute(prefix.."type"..rank,ranks and "click" or "")
+        button:SetAttribute(prefix.."clickbutton"..rank,ranks)
+    end
     local hold=kind=="action" and a and a.kind=="spell" and C_Spell.IsPressHoldReleaseSpell and C_Spell.IsPressHoldReleaseSpell(C_Spell.GetOverrideSpell(a.id) or a.id)
-    if old and old.kind==kind and old.attribute==attribute and old.value==value and old.hold==hold and old.toggle==toggle then return end
+    if old and old.kind==kind and old.attribute==attribute and old.value==value and old.hold==hold and old.toggle==toggle and old.ranks==ranks then return end
     if old and old.attribute and old.attribute~=attribute then button:SetAttribute(prefix..old.attribute..suffix,nil) end
     button:SetAttribute(prefix.."type"..suffix,kind or "")
     if attribute then button:SetAttribute(prefix..attribute..suffix,value) end
@@ -147,7 +156,7 @@ function H.setAction(button,prefix,a,suffix,command)
         button:SetAttribute(prefix.."checkmouseovercast"..suffix,kind=="action")
         button:SetAttribute("hc-native-casts",true)
     end
-    values[prefix..suffix]={kind=kind,attribute=attribute,value=value,hold=hold,toggle=toggle}
+    values[prefix..suffix]={kind=kind,attribute=attribute,value=value,hold=hold,toggle=toggle,ranks=ranks}
 end
 -- Virtual button suffixes let Blizzard dispatch the complete action (including
 -- a native stance-button click). The secure wrapper chooses a preloaded suffix
@@ -190,10 +199,14 @@ local selectCast=[[
     else
         rule=self:GetAttribute("*hc-stance1")
     end
-    if button=="MiddleButton" then
+    if button=="MiddleButton" or (button=="RightButton" and self:GetAttribute("hc-widget")) then
+        if self:GetAttribute("hc-has-slot") and self:GetEffectiveAttribute("hc-temp","LeftButton")
+            and SecureCmdOptionParse("[vehicleui][overridebar][possessbar][shapeshift][bonusbar:5] yes")=="yes" then
+            return "HCIgnore"
+        end
         if rule then
             local name=SecureCmdOptionParse(rule)
-            if name and name~="" then return name.."Auto" end
+            if name and name~="" then return name..(button=="RightButton" and "Ranks" or "Auto") end
         end
         return
     end

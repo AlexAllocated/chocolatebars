@@ -1,6 +1,39 @@
 # ChocolateBars request checklist
 
-Updated December 30, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated December 31, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Release films · local development
+
+- [x] Add opt-in playback to the newest notes page, localized captions, pause, replay, mute and close. Keep older releases readable and packages free of desktop videos.
+- [x] Require a full script draft and Chev's approval before producing artwork, voices or animation. Review the finished MP4 separately.
+- [x] Approve the 1.21 *Buff Denied* script with Gary's testimonial, the one-cast demonstration and the request for a rez.
+- [x] Render the revised commercial with four ElevenLabs voices and captions in all eleven locales.
+- [x] Draft the extended ending where Gary asks for a full-rank rez and comments on the druid's mana.
+- [x] Get approval for the extended script before recording Gary or rendering the new cut.
+- [x] Record Gary’s new ending, time three captions in each locale and render the 39-second preview.
+- [x] Recast Gary as a gnome and the spellcaster as a night elf druid. Keep Burt human. Re-record Gary's three lines with a nasal, indignant delivery and keep the approved script and 39-second edit.
+- [x] Repaint the meadow, interview, magic, ghost and both office shots in a hand-painted fantasy style. Reduce Gary's pitch lift and soften his nasal tone.
+- [x] Install the approved 39-second short and put a clickable poster with a Play button above the latest patch notes.
+- [ ] Verify playback in game.
+
+## Quick spell ranks · local development
+
+- [x] Right-click a mapped spell with Arrange locked. List learned ranks with available costs, star the mapped rank and let a left-click cast once in or out of combat.
+- [x] Right-click the same spell key again to close its rank menu, even in combat. Right-click another key for the same spell to move the menu there.
+- [x] Keep the menu in the dialog layer above the bar artwork and clear the title on the top row. Right-click edits a key only in Arrange. Spell ranks no longer need the middle button used for WoW pings.
+- [x] Outside combat, right-click a lower rank to pin it, right-click it again to unpin, or drag a rank onto another control. Scroll over a spell to step through ranks. The highest rank clears the pin and respects the account setting.
+- [x] Add numbered, pointed badges to the existing key indicators. Use each flavor’s colors, fill the highest rank in gold and let players hide the badges under **Global → Action bars**.
+- [x] Match the rank number in spell tooltips, suggestions and the rank menu to the key badge, including flavor tint and the plain-number preference.
+- [x] Show estimated target levels in the menu and tooltips. Suggest a rank for a friendly player target while leaving the choice of cast to the player.
+- [x] Passed 82 Lua suites, syntax, architecture, localization and artwork checks. Verified the private package, then repeated rank tests, both exported Blizzard click handlers and tips in eleven languages from packaged code. Checked both badge colors across 26 flavors and the visibility toggle during simulated combat.
+- [ ] Check buff thresholds, wheel and right-click input, title clearance, ping behavior, combat casts and badge readability in game. Public release pending.
+
+## Persistent spell rank upgrades · local development
+
+- [x] With **Auto-upgrade spell ranks** enabled, save the highest learned ranks on unpinned keys across the character’s devices, layers, stances and loadouts. Keep those upgrades when the player disables the option and maps a lower rank on one key.
+- [x] Preserve the casting fallback for retired ranks while opted out. Cover newly learned ranks, drag and drop, delayed spell data, combat deferral and reloading saved mappings in offline tests.
+- [x] Passed 82 Lua suites, syntax, architecture, locale and artwork checks. Verified the private ZIP and reran the rank workflow, tips in all eleven languages and both exported secure templates using the packaged code.
+- [ ] Verify a trainer upgrade and a deliberate lower-rank heal in game. Public release pending.
 
 ## Key mapping restrictions and confirmations · 1.20.0 · December 30, 2026
 
@@ -716,7 +749,7 @@ The steady glow update above supersedes the original pulse controls and intensit
 ## Spell rank upgrades · version 1.3.5
 
 - [x] Use the highest learned rank when WoW retires the mapped rank, including existing Demoralizing Roar keys.
-- [x] Add **General → Auto-upgrade spell ranks**, enabled by default. Turning it off restores the originally mapped rank wherever WoW still allows it.
+- [x] Add **General → Auto-upgrade spell ranks**, enabled by default. In 1.3.5, turning it off restored the originally mapped rank. The persistent upgrades change above supersedes that behavior.
 - [x] Cover keyboard and mouse casts, modifier and stance mappings, rank tooltips, dragging, trainer events and delayed spell data in offline regression checks.
 - [ ] Confirm casting on the player's WoW Forever character.
 - [x] Published 1.3.5 for Retail and Forever and announced it in Discord. All 34 Lua suites and the artwork checks passed. The Demoralizing Roar regression also passed through Blizzard's exported secure casting code. GitHub and the CurseForge CDN both delivered the same verified ZIP. [GitHub](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.3.5) · [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10256818) · [Discord](https://discord.com/channels/1553951084941156502/1553981217039187978/1581427197904683160)

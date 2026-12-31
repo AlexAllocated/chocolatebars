@@ -59,7 +59,7 @@ The mouse’s **Wheel and extras** option adds three wheel controls and two extr
 ## Assign your first spell
 
 1. In a keyboard view, drop a spell from your spellbook onto **F** outside combat. Press **F** to cast it. To move an ability from a Blizzard action bar, choose **Global → Action bars → Blizzard action bars → Show all bars** first. Release any bar-unlock modifier before dropping onto the Base layer.
-2. To use a different input from the one printed on a key, right-click the HUD key, choose **Bind input** in Settings and press the new input.
+2. To use a different input from the one printed on a key, unlock **Arrange**, right-click the HUD key, choose **Bind input** in Settings and press the new input.
 3. Select **Shift** in the layer menu and assign a second ability. Hold Shift in gameplay to see that assignment. A mouse programmed to emit Shift works the same way.
 
 In **Key mappings**, select a key and layer, then open **Choose Mapping**. Search **Spells** for learned active spells, **Macros** for account and character macros, **Bag Items** for items you carry, **Key Bindings** for WoW commands, or **Collections** for companion pets, transmog outfits, mounts, toys, equipment sets and spell flyouts. The toy list follows your Toy Box filters. A command such as Autorun follows the same device and character mapping settings as a spell. WoW keeps both of its saved shortcuts.
@@ -74,7 +74,7 @@ To turn with **A** and **D**, select **Base** on the keyboard. If you have a sta
 
 On the V2 Pro, try dropping a spell onto **08**. If **W** normally moves you forward, **Move Forward** goes onto your cursor. Click **11** to move it there. Removing the spell now leaves **08** empty on the pad. If you press Escape instead of placing **Move Forward**, removing the spell brings movement back.
 
-To leave a key empty, drag its shortcut off the bar and right-click. You can also right-click the key and choose **Options → Leave empty on this device**. Choose **Restore inherited binding** to reset that key and layer to WoW’s current binding. Moving a linked Blizzard action also leaves its old key empty on this device. **Copy** keeps the source key active.
+To leave a key empty, drag its shortcut off the bar and right-click. With **Arrange** unlocked, you can also right-click the key and choose **Options → Leave empty on this device**. Choose **Restore inherited binding** to reset that key and layer to WoW’s current binding. Moving a linked Blizzard action also leaves its old key empty on this device. **Copy** keeps the source key active.
 
 Lock the bars to use shortcuts by left-clicking. Hover to see whether the shortcut is clickable. For commands that require a key, such as moving forward, the tooltip and click reminder show which key to press.
 
@@ -109,7 +109,9 @@ Under **Bars → Thumb bar**, choose **Attached right**, **Detached**, or **Hidd
 
 ## Action behavior and loadouts
 
-**Combat pets.** Use **Choose Mapping** and open **Collections** to find your pet’s spells and orders. You can also drag them from the spellbook or pet bar. A spell stays on its key when you rearrange the pet bar, and dims if your current pet lacks it. Middle-click a key marked **A** to toggle autocast. Right-click opens the editor. For a key that follows a numbered pet button, use **Key Bindings**.
+**Spell ranks.** With **Arrange** locked, right-click a spell with multiple learned ranks. Left-click a rank to cast it once, even in combat. Outside combat, right-click a rank to pin it or scroll over the spell on your bar. Returning to the highest rank clears the pin.
+
+**Combat pets.** Use **Choose Mapping** and open **Collections** to find your pet’s spells and orders. You can also drag them from the spellbook or pet bar. A spell stays on its key when you rearrange the pet bar, and dims if your current pet lacks it. Middle-click a key marked **A** to toggle autocast. Unlock **Arrange** and right-click to edit the key. For a key that follows a numbered pet button, use **Key Bindings**.
 
 **Collections and flyouts.** Where the client supports them, the random pet, random favorite mount and flight style buttons appear with the other collection actions. Open a flyout to check each spell’s cooldown or drag a spell out to its own key. Hover spells in the spellbook to highlight their visible keys.
 
@@ -211,7 +213,7 @@ Click the die beside either random option to roll immediately without closing th
 
 ChocolateBars hides Blizzard action bars 1–8 by default. In **Global → Action bars → Blizzard action bars**, **Hide main bar** keeps your enabled extra bars visible, and **Show all bars** follows WoW’s settings for every bar. Disabling the HUD restores Blizzard’s own visibility settings. Vehicle, possession, pet, stance, and extra-action controls remain available.
 
-To change **X** from **Sit / descend** to **Toggle Quest Log**, right-click X, select **Base** and use **Default Base** if a stance menu appears. Open **Choose Mapping → Key Bindings**, pick **Toggle Quest Log**, and confirm **Replace**. **Options → Restore inherited binding** brings back the original movement. Use **Unbind physical input** only if you want to disconnect that input across all characters and layers.
+To change **X** from **Sit / descend** to **Toggle Quest Log**, unlock **Arrange**, right-click X, select **Base** and use **Default Base** if a stance menu appears. Open **Choose Mapping → Key Bindings**, pick **Toggle Quest Log**, and confirm **Replace**. **Options → Restore inherited binding** brings back the original movement. Use **Unbind physical input** only if you want to disconnect that input across all characters and layers.
 
 On Base, ChocolateBars shows arrows for directional movement. Move or clear an inherited movement command before dropping an ability onto its keyboard key. On modifier layers, those keys accept abilities. They show a movement arrow for a command assigned to that exact combination. Hold **Shift**, then drop a spell onto **W** in the bar that shows Shift to bind Shift+W. Plain W still moves forward. Empty combinations on a movement key stay available to WoW.
 

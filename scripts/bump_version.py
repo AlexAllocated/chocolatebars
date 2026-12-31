@@ -1,5 +1,6 @@
 """Prepare reviewed notes, update the TOC, and tag a local release."""
 import argparse
+import release_film
 import json
 import re
 import subprocess
@@ -19,6 +20,7 @@ def plan(bump, channel, reuse=False):
     if channel != "stable":
         serial = int(match[5]) + 1 if match[4] == channel else 1
         version += "-" + channel + "." + str(serial)
+    release_film.check(Path.cwd(), version)
     log = Path("CHANGELOG.md").read_text()
     if re.search(r"^## Unreleased\s*\n(?=\s*\S)", log, re.M):
         log = log.replace("## Unreleased", "## " + version, 1)

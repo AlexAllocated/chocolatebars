@@ -89,8 +89,9 @@ local function rankNumber(text)
 end
 
 local byName,byID
+local rankMenus={}
 local choices,awaiting,missingText={},{},{}
-local dirty,autoUpgrade=true,nil
+local dirty,autoUpgrade,savedRevision=true,nil,nil
 
 function H.invalidateSpellRanks()
     dirty=true
@@ -98,8 +99,8 @@ end
 
 -- Commit the rank preference and spellbook generation with the secure routes.
 function H.syncSpellRanks()
-    if dirty then byName,byID=nil,nil; wipe(missingText) end
-    if dirty or autoUpgrade~=H.db.autoUpgradeRanks then wipe(choices) end
+    if dirty then byName,byID=nil,nil; wipe(missingText); wipe(rankMenus) end
+    if dirty or autoUpgrade~=H.db.autoUpgradeRanks then wipe(choices); savedRevision=nil end
     dirty,autoUpgrade=false,H.db.autoUpgradeRanks
 end
 
@@ -114,15 +115,15 @@ end
 
 local function spellRank(id,info)
     local text=info and info.subName
-    if not text or text=="" then text=C_Spell.GetSpellSubtext(id) end
-    if not text or text=="" then
+    if not H.public(text) or not text or text=="" then text=C_Spell.GetSpellSubtext(id) end
+    if not H.public(text) or not text or text=="" then
         missingText[id]=true
         if C_Spell.IsSpellDataCached and not C_Spell.IsSpellDataCached(id) and not awaiting[id] then
             awaiting[id]=true
             C_Spell.RequestLoadSpellData(id)
         end
     end
-    return rankNumber(text)
+    if H.public(text) then return rankNumber(text),text end
 end
 
 function H.rankDataLoaded(id,success)
@@ -139,6 +140,43 @@ function H.rankTextReady()
             if rankNumber(text) then return true end
         end
     end
+end
+
+-- Only exact, learned player-book entries qualify. A name with two
+-- different IDs at one rank is ambiguous and cannot be pinned safely.
+local function descending(a,b) return a.level>b.level end
+function H.spellRankMenu(id)
+    if not H.public(id) or not id then return end
+    if not byID then
+        if InCombatLockdown() then return end
+        indexSpellBook()
+    end
+    local original=byID[id]
+    if not original then return end
+    local name=original.name or C_Spell.GetSpellName(id)
+    local family=byName[name]
+    if not family or #family<2 then return end
+    local menu=rankMenus[name]
+    if menu==nil and not InCombatLockdown() then
+        local seen={}
+        menu={name=name,ids={}}
+        local known=C_SpellBook.IsSpellKnown
+        for _,info in ipairs(family) do
+            local other=info.spellID
+            local level,label=spellRank(other,info)
+            if level and level>=1 and level<=32 and (not known or known(other,Enum.SpellBookSpellBank.Player)) then
+                if seen[level] then menu=false; break end
+                seen[level]=true
+                menu[#menu+1]={id=other,level=level,label=label}
+            end
+        end
+        if menu and #menu>=2 then
+            table.sort(menu,descending)
+            for i,rank in ipairs(menu) do menu.ids[rank.id]=i end
+        else menu=false end
+        rankMenus[name]=menu
+    end
+    if menu and menu.ids[id] then return menu end
 end
 
 local function upgradedSpell(id)
@@ -166,16 +204,31 @@ local function upgradedSpell(id)
     if bestID then return {kind="spell",id=bestID} end
 end
 
--- Project the saved selection onto the live bar. Disabling optional upgrades
--- restores that exact selection if it still exists in the player's book.
+-- Resolve the secure plan first. Retired ranks still need a live fallback
+-- when the player has opted out of changing their saved spell ranks.
 function H.effectiveSpellAction(action)
     if not action or action.kind~="spell" or autoUpgrade==nil then return action end
+    -- A pin survives missing spell data. If WoW actually retires that
+    -- rank, keep the existing live fallback without rewriting the pin.
+    if action.pinnedRank then
+        if not byID and not InCombatLockdown() then indexSpellBook() end
+        if not byID or (byID[action.id] and (not C_SpellBook.IsSpellKnown
+            or C_SpellBook.IsSpellKnown(action.id,Enum.SpellBookSpellBank.Player))) then return action end
+    end
     local choice=choices[action.id]
     if choice==nil and not InCombatLockdown() then
         choice=upgradedSpell(action.id) or false
         choices[action.id]=choice
     end
     return choice or action
+end
+
+-- Only persist after a successful out-of-combat apply. A new spellbook,
+-- a preference change or a spell edit invalidates the previous pass.
+function H.commitSpellRanks()
+    if autoUpgrade and H.db.enabled and not InCombatLockdown() then
+        savedRevision=H.upgradeSavedSpells(H.effectiveSpellAction,savedRevision)
+    end
 end
 
 function H.spellDispatch(id)
@@ -185,6 +238,11 @@ function H.spellDispatch(id)
     if button and not button:HasAccessConstraints() and not button:HasAnyForbiddenAspects(Enum.ForbiddenAspect.ScriptedInput) then
         return "click", "clickbutton", button
     end
+
+    -- Two retained ranks can resolve to the same base. In that case a
+    -- qualified base name could cast the wrong rank on an unpinned key.
+    local menu=base~=id and H.spellRankMenu(id)
+    if menu and menu.ids[base] then return "spell","spell",id end
 
     -- Let WoW resolve replacements at keypress, even during combat. Use the ID
     -- when the localized name and rank cannot identify the assigned spell.
@@ -203,6 +261,10 @@ end
 function H.spellAppearance(id)
     local base = baseSpell(id)
     local current = C_Spell.GetOverrideSpell(base) or id
+    if H.public(current) and current~=id then
+        local menu=H.spellRankMenu(id)
+        if menu and menu.ids[current] then current=id end
+    end
     local icon, _, conditional = C_Spell.GetSpellTexture(current)
     local slot = formSlots[id] or formSlots[base]
     if slot then

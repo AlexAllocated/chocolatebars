@@ -19,6 +19,7 @@ H.registerFeature({
             else f:Cancel("range") end
         end
         f:On("Devices","enabled",H.updateRangeSchedule)
+        f:On("Devices","showRankBadges",H.refreshRankBadges)
         f:On("Assignments","actions",function()
             if enabled() then H.refreshHUD(true); H.refreshFlyouts() end
         end)

@@ -77,6 +77,7 @@ local function bounded(value,limit,default)
     return math.max(0,math.min(limit,value))
 end
 
+local spellEdits=0
 function H.openDB(account, character)
     account = type(account) == "table" and account or {}
     character = type(character) == "table" and character or {}
@@ -92,6 +93,7 @@ function H.openDB(account, character)
     local previousLayout=account.layout
     if not H.layouts[previousLayout] then account.layout=H.layoutOrder[1] end
     if type(account.autoUpgradeRanks)~="boolean" then account.autoUpgradeRanks=true end
+    if type(account.showRankBadges)~="boolean" then account.showRankBadges=true end
     if account.arrangeMode~="abilities" then account.arrangeMode="both" end
     if account.enabled == nil then account.enabled = true end
     if type(account.showStartupTips)~="boolean" then account.showStartupTips=true end
@@ -175,6 +177,7 @@ function H.openDB(account, character)
     account.mode,account.tartarusWheel=nil,nil
     account.version,character.version=2,1
     H.db, H.char = account, character
+    spellEdits=spellEdits+1
     H.initDevices(account)
     H.loadButtonStyles(account)
     H.scopedAssignments,H.scopeKey=nil,nil
@@ -413,15 +416,35 @@ function H.forEachSavedAction(visit)
         for _,records in pairs(banks or {}) do
             for _,record in pairs(records) do
                 for n=1,#H.layers do
-                    if record[n] then visit(record[n]) end
-                    for _,action in pairs(H.stanceActions(record,n) or {}) do if action then visit(action) end end
+                    if record[n] then visit(record[n],record,n) end
+                    local cells=H.stanceActions(record,n)
+                    if cells then
+                        for stance,action in pairs(cells) do
+                            if action then visit(action,cells,stance) end
+                        end
+                    end
                 end
-                if record.underMovement then visit(record.underMovement) end
+                if record.underMovement then visit(record.underMovement,record,"underMovement") end
             end
         end
     end
     bankActions(H.char.assignments)
     for _,banks in pairs(H.char.scopes or {}) do bankActions(banks) end
+end
+-- A spellbook change can update hidden devices and loadouts as well.
+-- Leave live, dragged and cached actions intact by replacing the saved cell.
+function H.upgradeSavedSpells(resolve,revision)
+    if revision==spellEdits then return revision end
+    H.forEachSavedAction(function(action,cells,key)
+        if action.kind~="spell" or action.pinnedRank then return end
+        local upgraded=resolve(action)
+        if upgraded.id~=action.id then
+            local saved=CopyTable(action)
+            saved.id=upgraded.id
+            cells[key]=saved
+        end
+    end)
+    return spellEdits
 end
 function H.mappingPage(id,layer,stance,deviceID)
     local layout=H.layouts[deviceID or H.db.layout]
@@ -538,6 +561,7 @@ function H.effectiveInputs(layout, configured, records)
 end
 
 local function writeCell(record,layer,action,stance)
+    if action and action.kind=="spell" then spellEdits=spellEdits+1 end
     if stance and stance~=0 then
         H.writeStance(record,layer,stance,action)
     else

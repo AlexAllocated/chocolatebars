@@ -204,29 +204,37 @@ end
 
 -- Build flyout children while unlocked. The toggle and dismiss paths only
 -- show/hide preconfigured secure frames, including when opened in combat.
-local panels,manager={},nil
+local panels,manager,visible={},nil,nil
 local toggle=[[
     local panel=self:GetFrameRef("panel")
     local anchor=self:GetFrameRef("anchor")
-    local previous=openPanel
-    if previous then previous:Hide() end
-    openPanel=nil
-    if previous==panel and panel:GetParent()==anchor then return end
-    panel:SetParent(anchor)
+    -- A restricted GetPoint can omit the relative frame. Remember the key
+    -- that opened this shared panel instead of inferring it from geometry.
+    if openPanel then
+        local closing=openPanel==panel and openAnchor==anchor and panel:IsShown()
+        openPanel:Hide()
+        openPanel,openAnchor=nil,nil
+        if closing then return end
+    end
+    -- Stay above the flattened HUD artwork. Match the key's scale without
+    -- inheriting its render layer, alpha or clipping.
     panel:ClearAllPoints()
     local screen=self:GetFrameRef("screen")
+    local scale=anchor:GetEffectiveScale()/screen:GetEffectiveScale()
+    panel:SetScale(scale)
+    local gap=2+(anchor:GetAttribute("hc-flyout-inset") or 0)
     local below=false
-    if anchor.GetRect and screen then
+    if anchor.GetRect then
         local left,bottom,width,height=anchor:GetRect()
         if bottom and height then
-            local top=screen:GetHeight()*screen:GetEffectiveScale()/anchor:GetEffectiveScale()
-            below=bottom+height+panel:GetHeight()+2>top and bottom>=panel:GetHeight()+2
+            local top=screen:GetHeight()/scale
+            below=bottom+height+panel:GetHeight()+gap>top and bottom>=panel:GetHeight()+2
         end
     end
     if below then panel:SetPoint("TOPLEFT",anchor,"BOTTOMLEFT",0,-2)
-    else panel:SetPoint("BOTTOMLEFT",anchor,"TOPLEFT",0,2) end
+    else panel:SetPoint("BOTTOMLEFT",anchor,"TOPLEFT",0,gap) end
     panel:Show()
-    openPanel=panel
+    openPanel,openAnchor=panel,anchor
 ]]
 local function refreshChild(b)
     local id=b.spellID
@@ -252,10 +260,10 @@ local function refreshPanel(panel)
     for _,b in ipairs(panel.cells) do if b:IsShown() then refreshChild(b) end end
 end
 function H.hasOpenFlyout()
-    for _,panel in pairs(panels) do if panel:IsVisible() then return true end end
+    return visible and visible:IsVisible()
 end
 function H.refreshFlyouts()
-    for _,panel in pairs(panels) do if panel:IsVisible() then refreshPanel(panel) end end
+    if visible and not visible.menu then refreshPanel(visible) end
 end
 local function dragChild(b)
     if InCombatLockdown() or GetCursorInfo() or H.isDraggingAbility() then return end
@@ -263,20 +271,46 @@ local function dragChild(b)
     if GetCursorInfo() then H.closeFlyouts() end
 end
 
-local function panelFor(id)
-    local info=C_Flyout and C_Flyout.GetFlyoutInfo(id)
-    if not info or not info.isKnown then return end
+function H.openRankPanel()
+    if visible and visible.menu then return visible end
+end
+
+function H.flyoutPanel(id,onOpen)
     manager=manager or CreateFrame("Frame",nil,UIParent,"SecureHandlerBaseTemplate")
     local panel=panels[id]
     if not panel then
         panel=CreateFrame("Frame",nil,UIParent,"SecureHandlerBaseTemplate")
         panel:SetFrameStrata("DIALOG"); panel:SetClampedToScreen(true); panel:Hide()
         panel.cells={}; panels[id]=panel
+        panel:SetScript("OnHide",function(panel)
+            if visible==panel then visible=nil end
+            panel.source,panel.anchor=nil,nil
+        end)
         panel:SetScript("OnShow",function(panel)
+            visible=panel
+            local _,anchor=panel:GetPoint(1)
+            panel.anchor=anchor
+            if onOpen then return onOpen(panel) end
             refreshPanel(panel)
             if H.updateRangeSchedule then H.updateRangeSchedule() end
         end)
     end
+    return panel
+end
+
+function H.dismissAfterFlyoutCast(b)
+    SecureHandlerWrapScript(b,"OnClick",manager,[[return button,button=="LeftButton" and not down]],[[
+        if message then
+            self:GetParent():Hide()
+            openPanel,openAnchor=nil,nil
+        end
+    ]])
+end
+
+local function panelFor(id)
+    local info=C_Flyout and C_Flyout.GetFlyoutInfo(id)
+    if not info or not info.isKnown then return end
+    local panel=H.flyoutPanel(id)
     if panel.generation==H.flyoutGeneration and panel.prepared then return panel end
     local count=0
     for index=1,info.numSlots do
@@ -303,7 +337,7 @@ local function panelFor(id)
                 b:SetScript("OnDragStart",dragChild)
                 b:SetScript("OnEnter",function(self) GameTooltip:SetOwner(self,"ANCHOR_RIGHT"); GameTooltip:SetSpellByID(self.spellID); GameTooltip:Show() end)
                 b:SetScript("OnLeave",function() GameTooltip:Hide() end)
-                SecureHandlerWrapScript(b,"OnClick",manager,[[return button,not down]],[[if message then self:GetParent():Hide(); openPanel=nil end]])
+                H.dismissAfterFlyoutCast(b)
                 panel.cells[count]=b
             end
             b.spellID=entry.overrideSpellID and entry.overrideSpellID>0 and entry.overrideSpellID or entry.spellID
@@ -320,7 +354,10 @@ end
 
 function H.flyoutLauncher(button,id,suffix)
     local panel=panelFor(id)
-    if not panel then return end
+    if panel then return "click","clickbutton",H.panelLauncher(button,panel,suffix) end
+end
+
+function H.panelLauncher(button,panel,suffix)
     button.flyoutLaunchers=button.flyoutLaunchers or {}
     local launcher=button.flyoutLaunchers[suffix]
     if not launcher then
@@ -333,10 +370,10 @@ function H.flyoutLauncher(button,id,suffix)
     end
     launcher:SetFrameRef("panel",panel)
     launcher:SetFrameRef("anchor",button.flyoutAnchor or button)
-    return "click","clickbutton",launcher
+    return launcher
 end
 function H.closeFlyouts()
     if not manager then return end
     for _,panel in pairs(panels) do panel:Hide() end
-    manager:Execute("openPanel=nil")
+    manager:Execute("openPanel,openAnchor=nil,nil")
 end

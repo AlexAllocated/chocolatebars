@@ -39,6 +39,7 @@ local function writable(f)
 end
 function methods:SetAttribute(k,v) writable(self); self.attrs[k]=v end
 function methods:GetAttribute(k) return self.attrs[k] end
+function methods:Execute(body) setfenv(assert(loadstring(body)),self.scope or {})() end
 function methods:SetFrameRef(k,v) self.refs=self.refs or {}; self.refs[k]=v end
 function methods:GetFrameRef(k) return self.refs and self.refs[k] end
 function methods:RegisterForDrag(...) writable(self); self.dragButton=...; self.dragButtons={...} end
@@ -131,6 +132,8 @@ end
 function methods:SetMotionScriptsWhileDisabled(value) self.motionWhileDisabled=value end
 function methods:SetMouseMotionEnabled(value) self.mouseMotion=value end
 function methods:IsEnabled() return self.enabled~=false end
+function methods:Enable() self:SetEnabled(true) end
+function methods:Disable() self:SetEnabled(false) end
 function methods:SetEnabled(v)
     local change=self.enabled~=v
     self.enabled=v
@@ -149,9 +152,12 @@ function methods:SetCooldownFromDurationObject(v) self.duration=v end
 function methods:Clear() self.duration=nil end
 for _,k in ipairs({"SetFont","SetTexCoord","SetColorTexture","SetTextColor","SetJustifyH","SetVertexColor",
     "SetStatusBarTexture","SetDesaturated","SetAllPoints","SetDrawSwipe","SetDrawEdge","SetHideCountdownNumbers","SetCooldown",
-    "EnableMouseWheel","SetHighlightTexture","SetClampedToScreen","SetFrameStrata",
+    "SetHighlightTexture","SetClampedToScreen",
     "SetBackdrop","SetBackdropColor","SetBackdropBorderColor","SetPropagateKeyboardInput"}) do methods[k]=noop end
+function methods:SetFrameStrata(value) self.strata=value end
+function methods:GetFrameStrata() return self.strata or self.parent and self.parent:GetFrameStrata() or "MEDIUM" end
 function methods:SetClampRectInsets(...) writable(self); self.clampInsets={...} end
+function methods:EnableMouseWheel(enabled) self.wheelEnabled=enabled end
 function methods:SetColorTexture(...) self.color={...} end
 function methods:SetTextColor(...) self.textColor={...} end
 function methods:SetShadowColor(...) self.shadowColor={...} end
@@ -425,7 +431,17 @@ local secret=setmetatable({},{__tostring=function() error("secret formatted") en
 issecretvalue=function(v) return rawequal(v,secret) end
 -- Execute the addon's secure pre-click body with simulated macro conditions.
 function SecureHandlerWrapScript(button,script,header,body,after)
-    assert(not env.combat and script=="OnClick" and not button.securePreClick)
+    assert(not env.combat and script=="OnClick")
+    if button.securePreClick or body:find('GetFrameRef("panel")',1,true) then
+        header.scope=header.scope or {}
+        local function compile(snippet)
+            if not snippet then return end
+            local fn=assert(loadstring("return function(self,button,down,message) "..snippet.." end"))()
+            setfenv(fn,header.scope); return fn
+        end
+        button.flyoutPre,button.flyoutPost=compile(body),compile(after)
+        return
+    end
     local scope={control=header,GetActionInfo=GetActionInfo,
         IsPressHoldReleaseSpell=function(id) return C_Spell.IsPressHoldReleaseSpell and C_Spell.IsPressHoldReleaseSpell(id) end,
         GetActionBarPage=function() return C_ActionBar.GetActionBarPage() end,SecureCmdOptionParse=function(rule)

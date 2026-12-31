@@ -1,7 +1,9 @@
 local addon,H=...
 local L=H.L
 local ui=H.ui
-local width,height=570,382
+local width=570
+-- Keep the reading area and footer stable when paging through older notes.
+local height=H.LibChev.releaseFilm and 656 or 382
 local window
 local loading=false
 
@@ -43,6 +45,7 @@ end
 
 function H:RenderDiscordSupportLink(url)
     if not window or not window:IsVisible() then return false end
+    window.version:SetWidth(width-310)
     window.invite:SetText(url)
     window.invite:Show(); window.invite:SetFocus(); window.invite:HighlightText()
     return window.invite:IsVisible()
@@ -80,7 +83,7 @@ local function createWindow()
     content:SetSize(width-68,1)
     scroll:SetScrollChild(content)
     local body=content:CreateFontString(nil,"OVERLAY","GameFontHighlight")
-    body:SetPoint("TOPLEFT"); body:SetWidth(width-68)
+    body:SetWidth(width-68)
     body:SetJustifyH("LEFT"); body:SetJustifyV("TOP"); body:SetWordWrap(true)
     body:SetFont(STANDARD_TEXT_FONT,15,""); body:SetSpacing(2)
     ui.paint(body,"SetTextColor","ink")
@@ -103,6 +106,7 @@ local function createWindow()
     invite:SetScript("OnEscapePressed",function(self) self:ClearFocus(); self:Hide() end)
     invite:SetScript("OnEnterPressed",function(self) self:ClearFocus(); self:Hide() end)
     invite:SetScript("OnMouseUp",function(self) self:HighlightText() end)
+    invite:SetScript("OnHide",function() frame.version:SetWidth(width-44) end)
     invite:Hide()
     frame.invite=invite
     table.insert(UISpecialFrames,name)
@@ -127,11 +131,28 @@ function H:RenderReleaseNotesWindow()
     window.index=browser.index
     window:SetScale(math.min(1,UIParent:GetWidth()/(width+16),UIParent:GetHeight()/(height+16)))
     window.version:SetText(H.F("Version {1}",page.displayVersion))
+    local watch=browser.index==1 and not browser.history and H.LibChev.ReleaseFilmLabel(page.version,H.patchNotesPolicy.locale(H))
+    window.filmVersion=watch and page.version or nil
     window.invite:Hide()
+    if watch and not window.watch then
+        window.watch=H:CreateReleaseFilmPoster(window.content,width-68,ui.media,ui.media.."ReleasePlay.tga",function()
+            if window.filmVersion and window:IsVisible() and H:CanPresentReleaseNotes() then
+                H.LibChev.PlayReleaseFilm(window,window.filmVersion,H.patchNotesPolicy.locale(H))
+            end
+        end)
+        window.watch:SetPoint("TOPLEFT")
+    end
+    if window.watch then
+        H.LibChev.CloseReleaseFilm()
+        window.watch:SetShown(not not watch)
+    end
+    local offset=watch and window.watch:GetHeight()+16 or 0
+    window.body:ClearAllPoints()
+    window.body:SetPoint("TOPLEFT",window.content,"TOPLEFT",0,-offset)
     -- Some WoW fonts lack the arrow used in the published settings paths.
     local body=table.concat(lines,"\n\n"):gsub("→",">")
     window.body:SetText((body:gsub("%*%*(.-)%*%*",color.."%1|r")))
-    window.content:SetHeight(math.max(1,math.ceil(window.body:GetStringHeight())+8))
+    window.content:SetHeight(math.max(1,offset+math.ceil(window.body:GetStringHeight())+8))
     window.scroll:SetVerticalScroll(0)
     window.older:SetEnabled(browser.index<#browser.entries)
     window.newer:SetEnabled(browser.index>1)

@@ -53,7 +53,7 @@ To replace an inherited keyboard movement command directly, select **Base** and,
 
 Ordinary ability drops onto inherited keyboard movement stay blocked. Thumb movement stays protected. Tartarus finger keys and explicit modified movement shortcuts can be reassigned. A Base key with stance overrides requires **Choose Mapping** before replacing all forms. The thumb bar keeps a single binding across modifiers.
 
-With Arrange locked, left-clicks use the shortcut on the displayed layer. Bags, maps and targeting are examples. Commands that need a held key, unknown commands and panels unavailable during combat show the required key on hover and click. Right-click still opens the mapping editor.
+With Arrange locked, left-clicks use the shortcut on the displayed layer. Bags, maps and targeting are examples. Commands that need a held key, unknown commands and panels unavailable during combat show the required key on hover and click. Unlock **Arrange** and right-click the key to open the mapping editor.
 
 Moving an action from a linked Blizzard slot leaves the slot and its WoW shortcuts intact. The source key becomes empty on this device. Use **Copy** to keep it active. Disabling the device or switching to a layout without it releases its overrides.
 

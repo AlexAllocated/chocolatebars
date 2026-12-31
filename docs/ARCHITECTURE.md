@@ -11,7 +11,7 @@ Start with the [feature guide](FEATURES.md) and [performance review](PERFORMANCE
 | Assignments | Control identity, layers, stances, macro and action changes | Resolve the effective mapping and signal changed actions |
 | Bindings | Routes, held keys and installed overrides | Rebuild only at the safe boundary and release native overrides on disable |
 | Layout | Device geometry, Edit Mode and profile changes | Reconcile the selected layout and preserve snapped and detached coordinates |
-| Spells | Spell metadata, ranks and native combat notifications | Publish cooldown, usability, pet, item and lockout changes independently |
+| Spells | Spell metadata, rank resolution and native combat notifications. After successful out-of-combat setup, Devices persists upgrades once per spellbook, setting or spell edit revision. | Publish cooldown, usability, pet, item and lockout changes independently |
 | HUD | Active assignments, visible devices and feedback | Update assigned controls, schedule range only when needed and retire transient feedback |
 | Editor | Visible editors, pickers and drag sessions | Coalesce settings and spellbook refreshes and cancel stale work |
 | Diagnostics | Wizard session and runtime counters | Export aggregate technical evidence without control labels or player identity |
@@ -43,3 +43,9 @@ The HUD installs ordinary drop targets above its secure buttons only while the p
 Blizzard Edit Mode notifications activate native selection frames for visible views. Drag updates run only for the selected view outside combat. Position and scale use the active layout identity. Positions are stored as normalized screen coordinates. A position-only entry inherits the previous view size. No Blizzard layout or registered system is modified. The startup layout continues to use pre-existing ChocolateBars positions until the player moves a view.
 
 Offline Blender artwork is baked from the actual Lua control geometry. The HUD draws the matching housing texture and puts live spell icons, control legends and cooldown bars over the baked keycaps. The editor and HUD use the same art and placements.
+
+## Spell rank choices
+
+Spells caches learned ranks by spellbook generation and rejects ambiguous families. Devices owns saved mappings, including the optional pinnedRank flag. The assignment transaction commits a change outside combat. Locked HUD keys use the secure right-click route for ranks. The Arrange overlay owns right-click editing. Flyouts stay on UIParent in the dialog layer and follow the anchor key’s scale so the bar artwork cannot cover them. Temporary casts use prebuilt secure flyout rows, each with an exact numeric spell ID. Releasing a modifier after opening the flyout cannot change the edit destination.
+
+HUD renders rank marks through the existing device palette and key indicator sizing. The badge preference signals a visibility-only update. Native spell and target adapters supply optional cost and level information. The Classic aura estimate uses the learned level minus ten, floored at one, through the level before a higher learned rank becomes preferable. This only influences display. Compare the [Classic emulator’s aura selection logic](https://github.com/cmangos/mangos-classic/blob/master/src/game/Spells/SpellMgr.cpp#L1082-L1086) as a reference for this heuristic. Blizzard’s client exposes the learned level and does not guarantee target eligibility.

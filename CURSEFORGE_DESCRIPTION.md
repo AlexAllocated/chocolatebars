@@ -20,7 +20,7 @@ Open **Settings → AddOns → ChocolateBars** or type **/chocolatebars**. Start
 
 If **1** already activates a spell on your Blizzard bar, that spell shows up on **1** right away. Outside combat, drag a spell from your spellbook or a visible Blizzard bar onto the key you want. Your directional movement keys show arrows and are protected on the base keyboard layer. You can still put an ability on **Shift+W** and use plain W to move forward.
 
-**Right-click a key** and select **Choose Mapping** to browse spells, macros, items, flyouts, mounts, toys, equipment sets and WoW shortcuts like Autorun. You can also drag a companion from the Pet Journal, a saved transmog outfit or a combat pet command onto a key. Use **Bind input** to change which input activates it.
+Unlock **Arrange**, **right-click a key** and select **Choose Mapping** to browse spells, macros, items, flyouts, mounts, toys, equipment sets and WoW shortcuts like Autorun. You can also drag a companion from the Pet Journal, a saved transmog outfit or a combat pet command onto a key. Use **Bind input** to change which input activates it.
 
 ## Pick a keyboard layout
 
@@ -81,7 +81,8 @@ You can edit a form under **Key mappings**, see which bar and stance you're edit
 - **Cooldowns, charges, and item counts** appear on the keys. Countdown numbers follow WoW's setting and scale with the bar. Hover a key to see what its indicators mean, including low resources, an out-of-range target, or a lockout.
 - **Queued attacks and procs** have distinct cues. Queue Maul and an outline stays around the key until your next swing. A proc adds a star and lights the corners. You'll also see active toggles, repeating attacks, casts, channels, and ground targeting. Supported clients can show empowered casts and Blizzard's Assisted Combat suggestion.
 - **Mouseover casting** follows your WoW settings. Hover a party frame and press your heal key to heal that player while keeping your current target.
-- **Spell ranks** upgrade as you learn them. If you keep a cheaper heal on purpose, turn off **Auto-upgrade spell ranks**. Spells whose old ranks WoW retires still advance.
+- **Quick spell ranks** let you right-click a spell with Arrange locked and cast a learned rank once. For friendly buffs, check the estimated target levels. Outside combat, scroll over the key or right-click a rank to keep it. Scroll back to the highest rank to unpin. You can hide rank badges in **Global → Action bars**.
+- **Auto-upgrade spell ranks** saves the highest learned rank on unpinned keys. Turning it off keeps previous upgrades. If WoW retires a rank, that key still tries to cast the highest rank you know.
 
 ChocolateBars hides Blizzard action bars 1–8 by default. Under **Global → Action bars**, choose **Hide main bar** to keep your extra bars, or **Show all bars** to use both setups. Vehicle and possession actions appear for the ride, and your usual abilities return afterward. Pet, stance, and extra-action controls stay available. The spellbook checks all eight layers, your stance overrides and visible Blizzard buttons for missing spells. If you put a heal on Shift+F, it stays marked as mapped when you release Shift.
 

@@ -136,6 +136,8 @@ for _, row in ipairs(presets) do
     -- The two bright inks are chosen for each confection's filling and wrapper.
     -- A warning keeps a warm bias and a resource cue a cool bias across flavors.
     p.queueInk,p.procInk=rgb(row.cues[1]),rgb(row.cues[2])
+    p.rankInk=mix(rgb("f5f0ff"),p.queueInk,.44)
+    p.rankMaxInk=mix(rgb("ffd24e"),p.procInk,.23)
     p.warningInk=mix(rgb("ff9785"),p.procInk,.35)
     p.resourceInk=mix(rgb("8ac6ff"),p.queueInk,.35)
     p.lowTint=mix(rgb("5286ff"),p.queueInk,.24)
@@ -435,6 +437,7 @@ local function refreshThemes()
     if H.updateWrapHems then H.updateWrapHems() end
     if H.refreshHUDPeels then H.refreshHUDPeels("style") end
     if changed and H.refreshKeyFonts then H.refreshKeyFonts() end
+    if changed and H.refreshRankPanel then H.refreshRankPanel() end
 end
 
 function H.selectTheme(id)

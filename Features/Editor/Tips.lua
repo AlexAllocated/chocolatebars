@@ -5,7 +5,7 @@ local linkType="chocolatebarstip"
 -- Keep IDs stable across translations, character changes and new tips.
 local function catalog()
     return {
-        {id="edit", actions={"controls"}, text=L("Out of combat, right-click a key on your bar to edit its mapping.")},
+        {id="edit", actions={"controls"}, text=L("Unlock the padlock, then right-click a key on your bar to edit its mapping.")},
         {id="unlock", actions={"actions"}, text=L("Unlock the padlock to move spells. Lock it again to cast by clicking.")},
         {id="copy", actions={"controls"}, text=L("Want the same action on two devices? Unlock the padlock, middle-click the original key, then left-click where you want the copy.")},
         {id="modifiers", actions={"bars"}, text=L("Hold Shift, Ctrl or Alt to switch layers. You can combine them for up to eight layers on one bar.")},
@@ -24,6 +24,7 @@ local function catalog()
         {id="hover", text=L("Hover over a key to find out what its dots, stars and other marks mean.")},
         {id="glow", actions={"cues"}, text=L("Use the glow to find your active bar, or dim the keys on inactive bars.")},
         {id="hud", actions={"actions"}, text=L("At zero HUD opacity your keys still work. Disable the HUD to release the bindings.")},
+        {id="spellRanks", actions={"actions"}, text=L("Want a cheaper heal? With Arrange off, right-click the spell to cast a rank once, or scroll over its icon to change the rank on that key.")},
         {id="slot", actions={"controls"}, text=L("A key linked to a Blizzard action slot follows whatever you put in that slot.")},
         {id="notes", actions={"notes"}, text=L("Missed an update? Type /chocolatebars notes to read the patch notes.")},
         {id="quiet", actions={"actions"}, text=L("Prefer a quiet login? Turn off startup tips. You can still type /chocolatebars tip anytime.")},

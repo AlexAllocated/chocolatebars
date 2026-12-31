@@ -360,6 +360,16 @@ function H.dropOnBlizzardButton(button)
     H.refreshEditor()
 end
 
+-- Copy a chosen rank using the normal cursor, cancellation and drop
+-- transaction. The flyout has no source cell to vacate.
+function H.carrySpellRank(id)
+    if drag or GetCursorInfo() or InCombatLockdown() then return end
+    local menu=H.spellRankMenu(id)
+    if not menu then return end
+    H.closeFlyouts()
+    beginCarry({action={kind="spell",id=id,pinnedRank=menu[1].id~=id or nil},copyOf={rank=id}})
+end
+
 function H.carryDisplacedAbility(action)
     beginCarry({action=action})
 end
@@ -482,6 +492,7 @@ function H.setArranging(enabled)
     end
     local changed=(H.arranging==true)~=enabled
     H.arranging=enabled
+    if enabled then H.closeFlyouts() end
     H.cancelAbilityDrag()
     H.resetArrangeTimeout()
     H.refreshDropTargets(true)

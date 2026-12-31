@@ -4,26 +4,6 @@ for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 
-local meta=getmetatable(UIParent)
-local original=meta.__index
-local methods={}
-meta.__index=function(f,k) return methods[k] or original(f,k) end
-function methods:SetFrameRef(k,v) self.refs=self.refs or {}; self.refs[k]=v end
-function methods:GetFrameRef(k) return self.refs and self.refs[k] end
-function methods:Execute(body) setfenv(assert(loadstring(body)),self.scope or {})() end
--- Run the actual popup snippets with a shared restricted environment per header.
-local wrap=SecureHandlerWrapScript
-function SecureHandlerWrapScript(b,script,header,before,after)
-    if b.securePreClick or before:find('GetFrameRef("panel")',1,true) then
-        header.scope=header.scope or {}
-        local function compile(snippet)
-            if not snippet then return end
-            local fn=assert(loadstring("return function(self,button,down,message) "..snippet.." end"))()
-            setfenv(fn,header.scope); return fn
-        end
-        b.flyoutPre,b.flyoutPost=compile(before),compile(after)
-    else wrap(b,script,header,before,after) end
-end
 C_Flyout={GetNumFlyouts=function() return 1 end,GetFlyoutID=function() return 90 end,
     GetFlyoutInfo=function(id) if id==90 then return {name="Portals",isKnown=true,numSlots=2} end end,
     GetFlyoutTexture=function() return 234 end,
@@ -52,7 +32,7 @@ local launch=target.attrs["*clickbutton1"]; assert(launch and launch.flyoutPre)
 local anchor=launch:GetFrameRef("anchor"); assert(anchor.key.id=="F" and anchor:IsVisible())
 local panel=launch:GetFrameRef("panel")
 env.combat=true
-launch:flyoutPre("LeftButton",false); assert(panel:IsShown() and panel:GetParent()==anchor)
+launch:flyoutPre("LeftButton",false); assert(panel:IsShown() and panel:GetParent()==UIParent and panel.anchor==anchor and panel:GetFrameStrata()=="DIALOG")
 assert(#panel.cells==1 and panel.cells[1].attrs["*spell1"]==42)
 launch:flyoutPre("LeftButton",false); assert(not panel:IsShown())
 launch:flyoutPre("LeftButton",false)
@@ -73,7 +53,7 @@ env.mods=2; env.event("MODIFIER_STATE_CHANGED")
 assert(ctrlAnchor.displayLayer==3)
 env.combat=true
 ctrlLaunch:flyoutPre("LeftButton",false)
-assert(panel:IsShown() and panel:GetParent()==ctrlAnchor)
+assert(panel:IsShown() and panel:GetParent()==UIParent and panel.anchor==ctrlAnchor)
 ctrlLaunch:flyoutPre("LeftButton",false)
 env.combat=false; env.mods=0; env.event("MODIFIER_STATE_CHANGED")
 local previous
@@ -146,6 +126,12 @@ env.combat=false; child.scripts.OnDragStart(child)
 assert(env.cursor[4]==42 and not panel:IsShown())
 ClearCursor()
 anchor.GetRect=function() return 50,5,32,32 end
+anchor:SetScale(.8)
+anchor:SetAttribute("hc-flyout-inset",26)
 launch:flyoutPre("LeftButton",false)
-assert(panel.point[1]=="BOTTOMLEFT" and panel.point[3]=="TOPLEFT")
+assert(panel:GetEffectiveScale()==anchor:GetEffectiveScale())
+assert(panel.point[1]=="BOTTOMLEFT" and panel.point[2]==anchor and panel.point[3]=="TOPLEFT" and panel.point[5]==28)
+local other=H.panelLauncher(ctrlAnchor,panel,"other")
+other:flyoutPre("LeftButton",false)
+assert(panel:IsVisible() and panel.anchor==ctrlAnchor and panel:GetEffectiveScale()==ctrlAnchor:GetEffectiveScale())
 print("Verified flyout child pickup, combat-safe dragging, cooldowns and both screen edges.")

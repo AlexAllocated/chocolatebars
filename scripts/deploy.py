@@ -381,6 +381,10 @@ def start(args):
             else:
                 tag = args.tag
             commit, tag_object = tag_identity(root, tag)
+            # Historical tags predate films. Check the exact snapshot about to be queued.
+            if git(root, "ls-tree", "--name-only", commit, "--", "Libs/libchev/ReleaseFilm.lua"):
+                import release_film
+                release_film.check(root, tag, ref=commit)
             identifier = tag + "-" + commit[:12]
             job = base / identifier
             if job.exists():
@@ -562,6 +566,8 @@ def worker(job):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     choice = parser.add_mutually_exclusive_group(required=True)
+    choice.add_argument("--film-preview", action="store_true", help="render the next short for review only")
+    choice.add_argument("--approve-film", metavar="REVIEW_ID", help="install a specifically approved local preview only")
     choice.add_argument("--bump", choices=("major", "minor", "patch"))
     choice.add_argument("--tag", help="adopt an existing tag without bumping")
     choice.add_argument("--status", nargs="?", const="latest", metavar="JOB")
@@ -587,6 +593,9 @@ def main(argv=None):
             raise DeployError("--check requires --bump or --tag")
         if args.receipt and not (args.tag or args.resume):
             raise DeployError("--receipt requires --tag or --resume")
+        if args.film_preview or args.approve_film is not None:
+            command = ["preview"] if args.film_preview else ["approve", args.approve_film]
+            return subprocess.run([sys.executable, "scripts/release_film.py", *command], cwd=args.root).returncode
         if args.tag:
             args.tag = release_tag(args.tag)
         if args.worker:

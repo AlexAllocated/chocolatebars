@@ -30,12 +30,37 @@ UIParent:Show(); tick(env)
 local frame=assert(ChocolateBarsReleaseNotes)
 assert(frame:IsVisible() and account.releaseNotesSeenVersion==version)
 assert(frame.index==1 and frame.body.text:find(version,1,true))
+local film,play=H.LibChev.releaseFilm,H.LibChev.PlayReleaseFilm
+local played
+H.LibChev.releaseFilm=film and film.version==version and film or {version=version}
+H.LibChev.PlayReleaseFilm=function(parent,target,locale)
+    assert(parent==frame and target==version and locale=="enUS")
+    played=true
+end
+assert(H:OpenReleaseNotes(false))
+assert(frame.watch:IsVisible() and not played)
+assert(frame.watch:GetParent()==frame.content and frame.watch:GetWidth()==frame.body:GetWidth())
+assert(frame.body.point[5]==-frame.watch:GetHeight()-16 and frame.watch:GetHeight()>250)
+assert(frame.content:GetHeight()>=frame.watch:GetHeight()+frame.body:GetStringHeight())
+env.combat=true; frame.watch.scripts.OnClick(); assert(not played); env.combat=false
+frame.watch.scripts.OnClick()
+assert(played)
+frame.discord.scripts.OnClick()
+assert(frame.watch:IsVisible() and frame.invite:IsVisible())
+frame.invite:Hide()
+assert(frame.watch:IsVisible())
 frame.discord.scripts.OnClick()
 assert(frame.invite:IsVisible() and frame.invite.highlightedText=="https://discord.gg/g47e846uTW")
 assert(frame.scroll.scrollChild==frame.content and frame.content:GetHeight()>=frame.body:GetStringHeight())
 assert(not frame.newer:IsEnabled() and frame.older:IsEnabled())
 frame.older.scripts.OnClick(); assert(frame.index==2 and frame.version.text=="Version "..H.releaseNotesBrowser.entries[2].displayVersion)
 frame.newer.scripts.OnClick(); assert(frame.index==1 and account.releaseNotesSeenVersion==version)
+assert(frame.watch:IsVisible())
+frame.older.scripts.OnClick()
+assert(not frame.watch:IsVisible() and frame.body.point[5]==0)
+played=false; frame.watch.scripts.OnClick(); assert(not played)
+H.LibChev.releaseFilm,H.LibChev.PlayReleaseFilm=film,play
+frame.newer.scripts.OnClick()
 -- The standard in-game font renders Unicode path arrows as missing glyphs.
 local originalLocale=GetLocale
 for locale in pairs(H.localizedPatchNotes["1.6.0"]) do

@@ -1,10 +1,10 @@
 """Bake the borders and badges that identify combat states on a whole key."""
 from io import BytesIO
-from math import exp
+from math import cos, exp, sin, tau
 from pathlib import Path
 import subprocess
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 MEDIA = Path(__file__).resolve().parents[1] / "Media"
 INK = "#080808"  # Dark keyline under the neutral art that WoW tints per layer.
@@ -227,7 +227,50 @@ def bar_glow_relief():
     return atlas
 
 
+def rank_marks():
+    """White foil on a dark center. The key's own palette supplies the tint."""
+    size = 256
+    atlas = Image.new("RGBA", (512, 512))
+    # Keep the digits in the same texture as the outline. Both then stay
+    # centered when WoW rounds a scaled key to a physical pixel.
+    fonts = [ImageFont.truetype(str(MEDIA / "Fonts" / "DejaVuSans-Bold.ttf"), n) for n in (121, 87)]
+    for cell in range(64):
+        high = cell >= 32
+        points = cell % 32 + 1
+        disk = Image.new("RGBA", (size, size))
+        draw = ImageDraw.Draw(disk)
+
+        def circle(radius, color):
+            draw.ellipse((128-radius, 128-radius, 127+radius, 127+radius), fill=color)
+
+        def rays(length, base, color):
+            half = min(.46, 2.8 / points)
+
+            def point(angle, radius):
+                return (128 + radius * sin(angle), 128 - radius * cos(angle))
+
+            for i in range(points):
+                angle = tau * i / points
+                draw.polygon([point(angle-half, base), point(angle, length),
+                              point(angle+half, base)], fill=color)
+
+        rays(126, 92, INK)
+        circle(94, INK)
+        rays(115, 81, "white")
+        circle(84, "white")
+        if not high:
+            circle(68, INK)
+        font = fonts[points >= 10]
+        digit = str(points)
+        left, top, right, bottom = draw.textbbox((0, 0), digit, font=font)
+        draw.text((128-(left+right)//2, 128-(top+bottom)//2), digit, font=font,
+                  fill=INK if high else "white")
+        atlas.paste(disk.resize((64, 64), Image.Resampling.LANCZOS), (64*(cell%8), 64*(cell//8)))
+    return atlas
+
+
 def bake(outlines):
+    rank_marks().save(MEDIA / "RankMarks.tga")
     bar_glow_relief().save(MEDIA / "BarGlowRelief.tga")
     bar_glow().save(MEDIA / "BarGlow.tga")
     for flavor, poses in outlines.items():

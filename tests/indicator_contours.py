@@ -6,11 +6,11 @@ from PIL import Image
 
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "scripts"))
-from indicator_art import bar_glow, bar_glow_relief
+from indicator_art import bar_glow, bar_glow_relief, rank_marks
 from focus_art import layouts, mouse_layouts
 
 
-for name, bake in (("BarGlow", bar_glow), ("BarGlowRelief", bar_glow_relief)):
+for name, bake in (("RankMarks", rank_marks), ("BarGlow", bar_glow), ("BarGlowRelief", bar_glow_relief)):
     with Image.open(root / "Media" / (name + ".tga")) as actual:
         assert actual.tobytes() == bake().tobytes(), "Rebake " + name
         if name == "BarGlow":

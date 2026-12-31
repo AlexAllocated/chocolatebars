@@ -37,6 +37,7 @@ for _,row in ipairs(rows) do
     assert(row.text~="" and not expected[row.id] and not row.text:find("|H",1,true))
     expected[row.id]=H:FormatHintEntry(row)
 end
+assert(expected.spellRanks and expected.spellRanks:find("|Hchocolatebarstip:actions|h",1,true))
 assert(expected.copy and expected.copy:find("|Hchocolatebarstip:controls|h",1,true))
 local prefix="|TInterface\\AddOns\\chocolatebars\\Media\\TipIcon:14:14:0:0|t |cffffd100"..H.L("Tip:").."|r"
 for i=1,#rows do

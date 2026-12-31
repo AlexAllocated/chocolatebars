@@ -560,6 +560,73 @@ for _,edge in ipairs({true,false}) do
 end
 print("Verified repaired Demoralizing Roar casts Rank 2 through Blizzard mouse and keyboard dispatch on either click edge.")
 
+-- Right-click uses the exported click delegate. A rank row must dispatch
+-- by exact ID even if the client resolves a spell name to a different rank.
+do
+    C_SpellBook.GetSpellBookSkillLineInfo=function() return {name="Druid",itemIndexOffset=0,numSpellBookItems=2} end
+    C_SpellBook.GetSpellBookItemInfo=function(i)
+        return {itemType=Enum.SpellBookItemType.Spell,spellID=i==1 and 99 or 1735,name=roarName,subName="Rank "..i}
+    end
+    C_SpellBook.IsSpellKnown=function(id) return id==99 or id==1735 end
+    H.db.autoUpgradeRanks=true
+    assert(H.put("V",1,{kind="spell",id=1735},forms[1]))
+    assert(H.put("V",1,{kind="item",id=77},forms[2]))
+    env.event("SPELLS_CHANGED")
+    local tile=H.hudAnchor("V",1)
+    local launch=assert(tile.attrs.clickbutton2)
+    local formLaunch=assert(tile.attrs["clickbutton-HCForm"..forms[1].."Ranks"])
+    for _,delegate in ipairs({launch,formLaunch}) do
+        function delegate:HasAccessConstraints() return false end
+        function delegate:HasAnyForbiddenAspects() return false end
+        function delegate:Click(button) self:flyoutPre(button,false) end
+    end
+    local panel=launch:GetFrameRef("panel")
+    local row=panel.cells[2]
+    env.combat=true
+    for _,edge in ipairs({true,false}) do
+        keydown=edge
+        local prior=#results
+        for _,down in ipairs({true,false}) do env.dispatch(tile,"MiddleButton",down,false,true) end
+        assert(not panel:IsVisible() and #results==prior)
+        for _,down in ipairs({true,false}) do env.dispatch(tile,"RightButton",down,false,true) end
+        assert(panel:IsVisible() and panel.anchor==tile and #results==prior)
+        -- A secure GetPoint can lose the relative frame. Dismissal must
+        -- still recognize the same key and leave its assignment untouched.
+        local getPoint=panel.GetPoint
+        panel.GetPoint=function() return nil end
+        for _,down in ipairs({true,false}) do env.dispatch(tile,"RightButton",down,false,true) end
+        panel.GetPoint=getPoint
+        assert(not panel:IsShown() and not H.openRankPanel() and #results==prior, "second right-click should close ranks")
+        for _,down in ipairs({true,false}) do env.dispatch(tile,"RightButton",down,false,true) end
+        assert(panel:IsVisible() and panel.source.key=="V" and #results==prior)
+        for _,down in ipairs({true,false}) do
+            local button,message=row:flyoutPre("LeftButton",down)
+            env.dispatch(row,button,down,false,true)
+            row:flyoutPost(button,down,message)
+        end
+        assert(not panel:IsVisible() and #results==prior+1 and results[#results].id==99)
+        verify(tile,false,"spell",1735)
+        verify(env.overrides.V.target,true,"spell",1735)
+    end
+    -- A form with an item must never inherit the rank menu from Base.
+    for _,slot in ipairs({2,1}) do
+        env.stanceSlot=slot; env.event("UPDATE_SHAPESHIFT_FORM")
+        local prior=#results
+        for _,down in ipairs({true,false}) do env.dispatch(tile,"RightButton",down,false,true) end
+        assert(panel:IsVisible()==(slot==1) and #results==prior)
+    end
+    assert(panel.source.stance==forms[1])
+    for _,down in ipairs({true,false}) do env.dispatch(tile,"RightButton",down,false,true) end
+    assert(not panel:IsVisible())
+    env.stanceSlot=0; env.event("UPDATE_SHAPESHIFT_FORM")
+    env.combat=false
+    launch:Click("RightButton")
+    row.scripts.OnClick(row,"RightButton",false)
+    verify(tile,false,"spell",99)
+    verify(env.overrides.V.target,true,"spell",99)
+    print("Verified secure rank selection, exact one-off casts in combat, pinning and ordinary mouse and keyboard dispatch.")
+end
+
 -- A real click runs a preloaded target, focus or fixed macro exactly once,
 -- even in combat, and never dispatches through a stale modifier attribute.
 do

@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import announce
+import release_film
 import bump_version
 import curseforge_upload as cf
 import validate_release
@@ -37,6 +38,7 @@ def prepare(args):
             raise ValueError("Version and release tag differ.")
         if git(root,"rev-parse",tag+"^{commit}")!=git(root,"rev-parse","HEAD"):
             raise ValueError("Release tag does not point at this checkout.")
+        release_film.check(root, tag)
         log=(root/"CHANGELOG.md").read_text()
     match=re.search(r"^## "+re.escape(tag[1:])+r"\s*\n(.*?)(?=^## |\Z)",log,re.S|re.M)
     if not match or not match[1].strip():

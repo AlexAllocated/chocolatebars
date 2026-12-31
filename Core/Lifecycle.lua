@@ -25,6 +25,7 @@ local function apply()
     H.rebind(layout,H.live.inputs,H.live.records,H.live.enabled,plan)
     H.watchBlizzardBars()
     H.setBlizzardBarMode(H.live.enabled and H.db.blizzardBarMode or "show")
+    H.commitSpellRanks()
 end
 function H.apply()
     if not H.db then return end
@@ -174,11 +175,13 @@ local function onEvent(_,event,name,...)
         elseif event=="MODIFIER_STATE_CHANGED" then H.refreshHUD(true); H.refreshSpellBook(); H.refreshEditor()
         elseif event=="PLAYER_LEAVING_WORLD" then H.setNotesInWorld(false); H.finishWrapperPeels()
         elseif event=="PLAYER_REGEN_DISABLED" then
+            H.refreshKeyTooltip(true)
             H.suspendStylePresets()
             H.finishWrapperPeels()
             H.refreshMappingPicker(event); H.setArranging(false); H.cancelCapture(); H.endEditing()
         elseif event=="PLAYER_REGEN_ENABLED" then
             H.wakeStyleWelcome()
+            H.refreshKeyTooltip(true)
             H.refreshMouseoverCasting()
             H.refreshDropTargets(true)
             if H.pending then H.apply(); H.editor.notice=L("Combat ended. Settings applied."); H.refreshEditor() end
@@ -198,9 +201,11 @@ local function onEvent(_,event,name,...)
             if H.rankTextReady() then H.invalidateSpellRanks(); refreshRoutes() end
             H.refreshKeyTooltip(); H.ui.refreshHelp()
         elseif event=="CURRENT_SPELL_CAST_CHANGED" then H.refreshCurrentSpells()
-        elseif event=="LEVEL_LINKED_LEVEL_CHANGED" or event=="PARTY_SYNC_STATE_CHANGED" then refreshSoon(true,true)
+        elseif event=="LEVEL_LINKED_LEVEL_CHANGED" or event=="PARTY_SYNC_STATE_CHANGED" then
+            H.refreshRankPanel(true); refreshSoon(true,true)
         elseif event=="ACTIONBAR_UPDATE_STATE" or event=="SPELL_UPDATE_ICON" or event=="PLAYER_TARGET_CHANGED"
             or event=="UPDATE_MOUSEOVER_UNIT" or event=="PLAYER_EQUIPMENT_CHANGED" then
+            if event=="PLAYER_TARGET_CHANGED" then H.refreshRankPanel() end
             refreshSoon(true)
         elseif event=="UPDATE_MACROS" then
             H.signal("Assignments","macros")

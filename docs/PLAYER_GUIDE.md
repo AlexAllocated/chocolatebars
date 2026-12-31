@@ -40,7 +40,7 @@ Compare the [three keyboard sizes](gallery/1.9.3/keyboard-layouts.jpg), [five ke
 
 ## Choose what a key does
 
-Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The search looks in the selected category. Right-clicking a HUD key opens its settings directly.
+Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The search looks in the selected category. For a shortcut, unlock **Arrange** and right-click a HUD key to open its settings.
 
 | Mapping | One way to use it |
 | --- | --- |
@@ -48,7 +48,7 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 | Macro | Select an account or character macro. Matching names work across the two WoW tabs. Rename duplicates within the same tab first. |
 | Bag item | Put a potion or Hearthstone somewhere you can reach. The key follows the item and can show its count. A check marks equipped gear. Crafted items and reagents can show their quality badge. |
 | Mount or toy | Give a utility layer a favorite mount or toy. **Collections** lists owned entries. The toy list follows your Toy Box filters. |
-| Combat pet | Drag a pet spell or order onto a key, or choose it under **Collections**. Middle-click a spell marked **A** to switch autocast on or off. Hover it to check the current state. Right-click still opens the editor. |
+| Combat pet | Drag a pet spell or order onto a key, or choose it under **Collections**. Middle-click a spell marked **A** to switch autocast on or off. Hover it to check the current state. Unlock **Arrange** to edit the key with a right-click. |
 | Companion pet | Drag an individual companion from the Pet Journal or search **Collections** by its nickname or species. Renaming it keeps your shortcut. Choose the random pet action to use favorites when you have them. |
 | Transmog outfit | Drag a saved outfit onto a key to toggle it. Map **Show Equipped Gear** to return to your gear’s appearance. **Collections** also lists your outfits. |
 | Spell flyout | Put a learned flyout on one key, then open it to choose a spell. Check cooldowns before casting or drag a spell out onto its own key outside combat. |
@@ -57,7 +57,19 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 | Movement | Drag keyboard movement commands between Base keys. To replace one directly, use **Choose Mapping** and confirm the change. If a form is active, select **Default Base** first. Tartarus thumb movement stays protected. A spell on a Tartarus finger key can override movement while that device is enabled. Shift+W can hold a spell while plain W still moves forward. An empty modified movement combination stays available to WoW. |
 | A different physical input | Choose **Bind input** to capture another key, the wheel or an extra mouse button. A mouse button programmed to emit Shift switches layers like keyboard Shift. Physical inputs are account-wide. Character abilities are saved separately. |
 
-**Want X to open your quest log?** Right-click X on the keyboard and select **Base**. If you see a stance menu, select **Default Base**. Open **Choose Mapping → Key Bindings** and pick **Toggle Quest Log**. If X currently inherits **Sit / descend**, review the change and select **Replace**. WoW keeps the original bindings for X and L. **Options → Restore inherited binding** brings back movement on X.
+**Watch the demonstration.** Out of combat, open `/chocolatebars notes` and press Play on the poster above the latest notes.
+
+**Need a lower rank just once?** With Arrange locked, right-click the spell on your bar. The menu lists the ranks you know, highest first. The star marks your current mapping. Hover for a tooltip and left-click to cast once, even in combat. Right-click the key again to close the menu.
+
+**Want to keep a cheaper heal?** Outside combat, scroll down over the spell to pin a lower rank to that key. Scroll up to the highest rank to remove the pin. You can also right-click a lower rank in the menu to pin it, right-click the pinned rank to release it, or drag a rank to another key. Inherited stance mappings share the original key. Existing stance overrides stay separate.
+
+**Buffing a lower-level player?** Select them and hover over the spell. For helpful spells with suitable data, ChocolateBars suggests a rank. A label like **Rank 3 (~Lv 10–19)** estimates the levels where that rank is a good choice. At 20 the next rank may be preferable. Lower ranks can still work on higher-level targets. The estimate cannot account for every spell or server rule.
+
+**Prefer a cleaner bar?** Under **Global → Action bars**, turn off **Show spell rank badges**. The number and points on each badge show the rank, and a solid gold badge marks the highest learned rank. Spell tooltips and the rank menu use the same badges. Turning them off restores plain numbers and keeps all rank controls available.
+
+**Auto-upgrade spell ranks** saves learned upgrades across your unpinned keys, layers, stances and loadouts. It applies to each character as you play them. Turning it off keeps previous upgrades. If WoW retires a rank, ChocolateBars still tries to cast the highest rank you know.
+
+**Want X to open your quest log?** Unlock **Arrange**, right-click X on the keyboard and select **Base**. If you see a stance menu, select **Default Base**. Open **Choose Mapping → Key Bindings** and pick **Toggle Quest Log**. If X currently inherits **Sit / descend**, review the change and select **Replace**. WoW keeps the original bindings for X and L. **Options → Restore inherited binding** brings back movement on X.
 
 **Which pet action should I pick?** Choose Follow to keep that order wherever it sits on the pet bar. Choose a specific pet spell to keep that spell when you rearrange the pet bar. If a different pet lacks the spell, the key dims until it becomes available again. Choose a numbered pet button in **Key Bindings** if you want the key to follow a particular slot.
 
@@ -78,7 +90,7 @@ Open **Key mappings**, pick a layer and key, then open **Choose Mapping**. The s
 - **Edit without dragging.** The Settings diagram accepts drops too. **Options** provides copy, move, swap, remove and reset operations. To move a spell between devices, choose **Options → Move assignment** in **Key mappings**, switch **Input device**, select an empty key and click **Apply move**.
 - **Move the turn keys.** If Q and E turn and A and D strafe, drag **Q → A** and press Escape, then drag **E → D** and press Escape. Each Escape dismisses the displaced strafe shortcut. You can use Q and E for spells. Choose **Options → Restore inherited binding** on all four keys to undo the moves.
 - **Move a shortcut.** Drop a spell onto a visible shortcut and click another key to place the displaced command there. Removing that spell now leaves the old key empty. Pressing Escape before placing the shortcut keeps it under the spell.
-- **Restore a native command.** Right-click the key, select its layer and choose **Options → Restore inherited binding**. To silence the shortcut on this device instead, choose **Leave empty on this device**. If an older version already removed the shortcut, restore it once in **Blizzard Keybindings**. Your Tartarus spells stay mapped.
+- **Restore a native command.** Unlock **Arrange**, right-click the key, select its layer and choose **Options → Restore inherited binding**. To silence the shortcut on this device instead, choose **Leave empty on this device**. If an older version already removed the shortcut, restore it once in **Blizzard Keybindings**. Your Tartarus spells stay mapped.
 - **Keep abilities clickable only.** **Options → Unbind physical input** disconnects the input for this device family across characters and layers. To use shortcuts again, select **Bind input**, press the key and confirm. The picker returns to your search.
 - **Reset a key.** **Options → Reset this control** clears that control’s assignments for all layers and stances in the selected scope. It also restores the default physical input across characters. Review the confirmation before proceeding.
 

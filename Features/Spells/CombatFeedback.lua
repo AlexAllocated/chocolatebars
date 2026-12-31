@@ -51,6 +51,12 @@ function H.addCombatFeedback(b,legend)
     b.quality=legend:CreateTexture(nil,"ARTWORK")
     b.quality:SetPoint("TOPLEFT",slot,"TOPLEFT",1,-1)
     b.quality:Hide()
+    -- Share the item quality position. Party Sync and proc cues sit above
+    -- both the seal and digit, including when the proc state is secret.
+    b.rankMark=legend:CreateTexture(nil,"ARTWORK")
+    b.rankMark:SetTexture(H.ui.media.."RankMarks")
+    b.rankMark:SetPoint("TOPLEFT",slot,"TOPLEFT",-1,1)
+    b.rankMark:Hide()
     b.proc=layer()
     local procRim=rim(b.proc,"procInk")
     mark(b.proc,1,"TOPLEFT",1,-1)
@@ -111,9 +117,26 @@ local function cooling(region)
         and start+duration>GetTime()*1000
 end
 
--- Read the same marks that are painted on the hovered key. Retail can keep
--- a region's alpha or cooldown secret even while the player can see it.
+-- Both the indicator and inline spell labels use the same 8x8 atlas.
+function H.rankBadge(rank,highest)
+    return rank.level-1+(highest and 32 or 0),highest and "rankMaxInk" or "rankInk"
+end
+
+local function rankStatus(b,a)
+    local menu=a and a.kind=="spell" and H.spellRankMenu(a.id) or nil
+    local index=menu and menu.ids[a.id]
+    if menu==b.rankMenu and index==b.rankIndex then return end
+    b.rankMenu,b.rankIndex=menu,index
+    if index then
+        local cell,role=H.rankBadge(menu[index],index==1)
+        b.rankMark:SetTexCoord((cell%8)/8,(cell%8+1)/8,math.floor(cell/8)/8,(math.floor(cell/8)+1)/8)
+        H.ui.paint(b.rankMark,"SetVertexColor",role)
+    end
+    b.rankMark:SetShown(index~=nil and H.db.showRankBadges)
+end
+
 function H.paintActionStatus(b,a)
+    rankStatus(b,a)
     local slot=b.nativeSlot
     local outfit=a and a.kind=="outfit" and a.id
     if slot then
@@ -159,9 +182,19 @@ function H.paintActionStatus(b,a)
     if b.petAuto~=nil then H.ui.paint(b.autoMark,"SetTextColor",b.petAuto and "queueInk" or "hudMuted") end
 end
 
+-- Read the same marks that are painted on the hovered key. Retail can keep
+-- a region's alpha or cooldown secret even while the player can see it.
 function H.keyIndicatorText(b)
     if not b.displayAction then return b.depressed and L("Key held down") or nil end
     local lines={}
+    if b.rankMenu then
+        if b.displayAction.pinnedRank then lines[#lines+1]=L("Pinned rank")
+        elseif b.rankMenu[1].id==b.displayAction.id then lines[#lines+1]=L("Highest learned rank") end
+        if b.widget and not H.arranging then
+            lines[#lines+1]=L("Right-click to choose a rank")
+            if not InCombatLockdown() then lines[#lines+1]=L("Scroll to change rank. Scroll to the top to unpin") end
+        end
+    end
     if b.levelLocked then lines[#lines+1]=L("Locked by Party Sync") end
     if b.outfitLocked then lines[#lines+1]=L("Outfit locked") end
     if b.petAuto~=nil then

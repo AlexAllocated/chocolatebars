@@ -134,6 +134,14 @@ function H.makeTile(parent,secure,artDeck,sampleStyle)
     return b
 end
 
+function H.refreshRankBadges()
+    for _,tile in ipairs(allTiles) do
+        if tile.rankMenu then tile.rankMark:SetShown(H.db.showRankBadges) end
+    end
+    H.refreshRankPanel()
+    H.refreshKeyTooltip()
+end
+
 function H.refreshCombatFeedback()
     for _,tile in ipairs(allTiles) do
         if (tile.displaySpellID or tile.effectSpellID or tile.flyoutID) and tile:IsVisible() then H.combatFeedback(tile) end
@@ -411,6 +419,8 @@ end
 local function sizeFeedback(b,size)
     local markSize=math.min(13,math.max(8,b.keyExtent*.34))
     b.quality:SetSize(markSize,markSize)
+    local seal=math.floor(markSize*1.6+.5)
+    b.rankMark:SetSize(seal,seal)
     for _,mark in ipairs(b.feedbackMarks) do mark:SetSize(markSize,markSize) end
     -- Font size is in local keycap units. The native countdown inherits the
     -- view scale through its cooldown frame, including separate layer views.
@@ -672,6 +682,9 @@ end
 local function tooltip(b,owner)
     if not b.key then return end
     hoveredKey=owner or b
+    if b.widget then
+        b.face:EnableMouseWheel(not owner and not H.arranging and not InCombatLockdown() and b.rankMenu~=nil)
+    end
     GameTooltip:SetOwner(hoveredKey,"ANCHOR_RIGHT")
     local a=b.displayAction
     local dropping=owner and (H.isDraggingAbility() or GetCursorInfo()~=nil)
@@ -694,7 +707,7 @@ local function tooltip(b,owner)
     if a and a.kind=="slot" then ui.tooltipLine(H.F("Linked to {1}",H.F("WoW action slot {1}",a.id)),"hudMuted",true) end
     if a and a.kind=="native" and b.displayBinding then ui.tooltipLine(H.F("Linked to {1}",GetBindingName(b.displayBinding)),"hudMuted",true) end
     if a and a.kind=="macro" and (b.displaySpellID or b.displayItemID) then ui.tooltipLine(a.id,"hudMuted") end
-    if subtext then
+    if subtext and not H.rankTooltip(b.rankMenu,a and a.id,b) then
         -- Some clients already put the rank to the right of the spell name.
         local header=GameTooltipTextRight1
         local nativeText=header and header:IsShown() and header:GetText()
@@ -722,11 +735,11 @@ local function tooltip(b,owner)
         if not protected and b.widget.routes[1]==1 and layer~=1 then ui.tooltipLine(L("Release modifiers to drop on Base."),"hudMuted") end
     else
         local hint=b.displayModifier and H.F("Hold to select the {1} layer.",b.legend:GetText())
-            or b.displayMove and not b.canReplaceMove and b.displayStance==0 and H.keyboardKeyIDs[b.key.id] and L("Drag to remap movement")
-            or b.displayMove and not b.canReplaceMove and L("Movement protected. Right-click to edit.")
+            or H.arranging and b.displayMove and not b.canReplaceMove and b.displayStance==0 and H.keyboardKeyIDs[b.key.id] and L("Drag to remap movement")
+            or b.displayMove and not b.canReplaceMove and (H.arranging and L("Movement protected. Right-click to edit.") or L("Movement protected"))
             or (b.displayMove or b.displayBinding) and L("An ability temporarily overrides this shortcut. WoW keeps your binding.")
-            or L("Drop an action here. Right-click to edit.")
-        ui.tooltipLine(hint,"hudAccent")
+            or not a and (H.arranging and L("Drop an action here. Right-click to edit.") or L("Empty"))
+        if hint then ui.tooltipLine(hint,"hudAccent") end
     end
     if not dropping and not H.arranging then
         local hint=H.shortcutHint(b)
@@ -2920,11 +2933,13 @@ local function setupView(v,layout,group,s,index,home,pressInputs,device)
         local b=v.tiles[i]
         if not b then
             b=H.makeTile(v.inputPlane,true,deck)
+            b.face:SetScript("OnMouseWheel",function(_,delta) H.scrollSpellRank(b,delta) end)
+            b.face:EnableMouseWheel(false)
             b:SetScript("OnEnter",function(self) tooltip(self) end)
-            b:SetScript("OnLeave",function() GameTooltip:Hide() end)
+            b:SetScript("OnLeave",function(self) self.face:EnableMouseWheel(false); GameTooltip:Hide() end)
+            b:HookScript("OnHide",function(self) self.face:EnableMouseWheel(false) end)
             b:HookScript("OnClick",function(self,button,down)
-                if button=="RightButton" and not down then if not InCombatLockdown() then H.focusDevice(v.layoutID) end; H.openEditor(self.key.id,v.routes[H.layerNow()])
-                elseif button=="LeftButton" then H.clickShortcut(self,down) end
+                if button=="LeftButton" then H.clickShortcut(self,down) end
             end)
             local function place()
                 if H.dropAbilityOn(b) then return end
@@ -2951,7 +2966,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs,device)
                 if button=="MiddleButton" then H.copyAbility(b)
                 elseif button=="RightButton" then
                     if H.isDraggingAbility() then H.cancelAbilityDrag()
-                    elseif not GetCursorInfo() then H.focusDevice(v.layoutID); H.openEditor(b.key.id,v.routes[H.layerNow()]) end
+                    elseif H.arranging and not GetCursorInfo() then H.focusDevice(v.layoutID); H.openEditor(b.key.id,v.routes[H.layerNow()]) end
                 else place() end
             end)
             target:SetScript("OnEnter",dropTooltip)
@@ -2978,6 +2993,11 @@ local function setupView(v,layout,group,s,index,home,pressInputs,device)
             H.setAction(b,layer.prefix,r[shown],nil,command)
         end
         b:SetAttribute("hc-widget",true)
+        if b.flyoutLaunchers then
+            -- The first key row can start a fraction of a key below the title.
+            local inset=k.y<1 and headroom>0 and headroom+k.y*unit or nil
+            b:SetAttribute("hc-flyout-inset",inset)
+        end
         H.placeTile(b,deck,k,unit)
     end
     for i=#layout.keys+1,#v.tiles do v.tiles[i]:Hide() end
