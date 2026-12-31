@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Type /chocolatebars notes and click the gold Play button above the notes.
+- Drag the timeline to rewind or skip ahead. Click CC to toggle subtitles, or drag the lower-right corner to resize the player.
+
 ## 1.21.0
 
 - With the bar locked, right-click a spell with multiple learned ranks. Left-click a rank to cast it once, even in combat. The star marks your current rank.

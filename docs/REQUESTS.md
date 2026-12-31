@@ -2,11 +2,12 @@
 
 Updated December 31, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
-## Shared player and announcements · development checkout
+## Shared player and announcements · 1.21.1
 
 - [x] Use the same LibChev controls as QuestTogether's showcase for Buff Denied. Keep the poster silent until clicked. Support seeking, captions, pause, replay and mute.
 - [x] Approve the unchanged 39-second MP4 with the new player. Verify both linked ChocolateBars installs and test the unpacked addon offline in eleven locales.
 - [x] Send the approved cut ahead of written Discord notes on future major and minor releases. Test interrupted delivery, matching receipts, retries and duplicate prevention offline.
+- [x] Refresh the patch notes tip in all eleven locales to point to the gold Play button.
 - [ ] Confirm the new controls visually in WoW and verify the video posts during the next public minor or major release. The original 1.21.0 download and existing announcements are unchanged.
 
 ## Release films · 1.21.0 · December 31, 2026

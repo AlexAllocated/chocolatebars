@@ -26,7 +26,7 @@ local function catalog()
         {id="hud", actions={"actions"}, text=L("At zero HUD opacity your keys still work. Disable the HUD to release the bindings.")},
         {id="spellRanks", actions={"actions"}, text=L("Want a cheaper heal? With Arrange off, right-click the spell to cast a rank once, or scroll over its icon to change the rank on that key.")},
         {id="slot", actions={"controls"}, text=L("A key linked to a Blizzard action slot follows whatever you put in that slot.")},
-        {id="notes", actions={"notes"}, text=L("Missed an update? Type /chocolatebars notes to read the patch notes.")},
+        {id="notes", actions={"notes"}, text=L("Type /chocolatebars notes to read the patch notes. When a video is available, click the gold Play button to watch it.")},
         {id="quiet", actions={"actions"}, text=L("Prefer a quiet login? Turn off startup tips. You can still type /chocolatebars tip anytime.")},
     }
 end
