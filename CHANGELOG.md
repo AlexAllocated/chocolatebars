@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.20.0
 
 - Right-click X on the Base layer and open Choose Mapping → Key Bindings. Pick Toggle Quest Log and confirm to replace Sit / descend. If a stance is active, select Default Base first.
 - Accidental spell drops still leave movement intact. To undo a replacement, use Options → Restore inherited binding. WoW keeps your saved shortcuts.
