@@ -1,6 +1,13 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.21.0", entries={
+        "With the bar locked, right-click a spell with multiple learned ranks. Left-click a rank to cast it once, even in combat. The star marks your current rank.",
+        "For supported buffs, target a friendly player to see a suggested rank. Level ranges are estimates. Gold marks your highest learned rank.",
+        "Outside combat, scroll over the spell or right-click a lower rank in the menu to pin it. Choose the highest rank to clear the pin.",
+        "Auto-upgrade now saves learned upgrades on unpinned keys. Turning it off keeps those upgrades. Turn off spell rank badges under Global → Action bars to see plain numbers in tooltips.",
+        "Open /chocolatebars notes and press Play above the notes to watch Buff Denied.",
+    }},
     {version="1.20.0", entries={
         "Right-click X on the Base layer and open Choose Mapping → Key Bindings. Pick Toggle Quest Log and confirm to replace Sit / descend. If a stance is active, select Default Base first.",
         "Accidental spell drops still leave movement intact. To undo a replacement, use Options → Restore inherited binding. WoW keeps your saved shortcuts.",

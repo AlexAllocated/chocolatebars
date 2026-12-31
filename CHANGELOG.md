@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.21.0
 
 - With the bar locked, right-click a spell with multiple learned ranks. Left-click a rank to cast it once, even in combat. The star marks your current rank.
 - For supported buffs, target a friendly player to see a suggested rank. Level ranges are estimates. Gold marks your highest learned rank.
