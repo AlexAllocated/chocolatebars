@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Right-click X on the Base layer and open Choose Mapping → Key Bindings. Pick Toggle Quest Log and confirm to replace Sit / descend. If a stance is active, select Default Base first.
+- Accidental spell drops still leave movement intact. To undo a replacement, use Options → Restore inherited binding. WoW keeps your saved shortcuts.
+- The Key mappings tab explains why a choice is unavailable. If a shortcut needs a physical input, use Bind input to assign one and return to your search.
+- Shared applies to this character. Resetting a control, clearing a layer and unbinding an input now ask for confirmation. Unbind physical input affects all characters and layers.
+
 ## 1.19.0
 
 - Select Random flavor or Random favorite, then open Global → Appearance → Reroll flavor. Leveling up is on by default. You can also choose Eat food or a 30- or 60-minute timer.

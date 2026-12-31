@@ -1,0 +1,222 @@
+{
+  "enUS": {
+    "version": "1.20.0",
+    "welcome": "You can now replace a movement key directly. ChocolateBars shows what will change before you confirm.",
+    "sections": [
+      {
+        "title": "Change a movement key",
+        "items": [
+          "Right-click X on the Base layer and open Choose Mapping → Key Bindings. Pick Toggle Quest Log and confirm to replace Sit / descend. If a stance is active, select Default Base first.",
+          "Accidental spell drops still leave movement intact. To undo a replacement, use Options → Restore inherited binding. WoW keeps your saved shortcuts."
+        ]
+      },
+      {
+        "title": "Know what will change",
+        "items": [
+          "The Key mappings tab explains why a choice is unavailable. If a shortcut needs a physical input, use Bind input to assign one and return to your search.",
+          "Shared applies to this character. Resetting a control, clearing a layer and unbinding an input now ask for confirmation. Unbind physical input affects all characters and layers."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.20.0",
+    "welcome": "Du kannst Bewegungstasten jetzt direkt neu belegen. Vor dem Bestätigen siehst du, was sich ändert.",
+    "sections": [
+      {
+        "title": "Bewegungstaste neu belegen",
+        "items": [
+          "Klicke auf der Basisebene mit der rechten Maustaste auf X und öffne „Belegung wählen → Tastenbelegung“. Wähle das Öffnen des Questlogs und bestätige, um „Sitzen / Sinken“ zu ersetzen. Bei aktiver Haltung wähle zuerst „Standard für Basis“.",
+          "Versehentlich abgelegte Zauber ersetzen die Bewegung nicht. Mit „Optionen → Geerbte Belegung wiederherstellen“ machst du die Änderung rückgängig. WoW behält deine Tastenkürzel."
+        ]
+      },
+      {
+        "title": "Klarere Hinweise",
+        "items": [
+          "Bei gesperrten Belegungen siehst du jetzt den Grund. Fehlt eine Eingabe für einen Befehl, klicke auf „Taste zuweisen“. Danach kehrst du zu deiner Suche zurück.",
+          "„Gemeinsam“ gilt für diesen Charakter. Bevor du eine Taste zurücksetzt, eine Ebene leerst oder eine Eingabe löst, erscheint eine Bestätigung. „Eingabe lösen“ betrifft alle Charaktere und Ebenen."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.20.0",
+    "welcome": "Vous pouvez désormais réaffecter directement une touche de déplacement. ChocolateBars vous montre les changements avant confirmation.",
+    "sections": [
+      {
+        "title": "Changer une touche de déplacement",
+        "items": [
+          "Sur le calque de base, faites un clic droit sur X et ouvrez « Choisir une affectation → Raccourcis ». Choisissez le journal des quêtes et confirmez pour remplacer « S’asseoir / Descendre ». Si une posture est active, sélectionnez d’abord « Base par défaut ».",
+          "Un sort déposé par erreur ne remplace pas le déplacement. Pour annuler, choisissez « Options → Rétablir le raccourci hérité ». WoW conserve vos raccourcis."
+        ]
+      },
+      {
+        "title": "Des indications plus claires",
+        "items": [
+          "Lorsqu’une option est indisponible, la raison s’affiche. Si un raccourci nécessite une touche, cliquez sur « Associer une touche ». Vous retrouverez ensuite votre recherche.",
+          "« Partagé » concerne ce personnage. Une confirmation précède la réinitialisation d’une commande, l’effacement d’un calque ou la dissociation d’une entrée. « Délier l’entrée physique » touche tous les personnages et calques."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.20.0",
+    "welcome": "Ya puedes cambiar directamente una tecla de movimiento. ChocolateBars te muestra qué cambiará antes de confirmar.",
+    "sections": [
+      {
+        "title": "Cambiar una tecla de movimiento",
+        "items": [
+          "En la capa base, haz clic derecho en X y abre «Elegir asignación → Teclas asignadas». Elige el diario de misiones y confirma para sustituir «Sentarse / Descender». Si tienes una postura activa, elige primero «Base por defecto».",
+          "Si sueltas un hechizo por error, el movimiento se conserva. Para deshacer el cambio, usa «Opciones → Restaurar asignación heredada». WoW conserva tus atajos."
+        ]
+      },
+      {
+        "title": "Avisos más claros",
+        "items": [
+          "Ahora puedes ver por qué una opción no está disponible. Si un atajo necesita una entrada física, usa «Vincular tecla». Volverás a los resultados de tu búsqueda.",
+          "«Compartido» se aplica a este personaje. Ahora se pide confirmación al restablecer un control, borrar una capa o desvincular una entrada. «Desvincular entrada física» afecta a todos los personajes y capas."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.20.0",
+    "welcome": "Ya puedes cambiar directamente una tecla de movimiento. ChocolateBars te muestra qué va a cambiar antes de confirmar.",
+    "sections": [
+      {
+        "title": "Cambiar una tecla de movimiento",
+        "items": [
+          "En la capa base, haz clic derecho en X y abre «Elegir asignación → Teclas asignadas». Elige el registro de misiones y confirma para reemplazar «Sentarse / Descender». Si tienes una postura activa, selecciona primero «Base predeterminado».",
+          "Si sueltas un hechizo por accidente, se conserva el movimiento. Para deshacer el cambio, usa «Opciones → Restaurar asignación heredada». WoW conserva tus accesos directos."
+        ]
+      },
+      {
+        "title": "Avisos más claros",
+        "items": [
+          "Ahora puedes ver por qué una opción no está disponible. Si un acceso directo requiere una entrada física, usa «Vincular tecla». Después volverás a tu búsqueda.",
+          "«Compartido» se aplica a este personaje. Ahora se pide confirmación al restablecer un control, borrar una capa o desvincular una entrada. «Desvincular entrada física» afecta a todos los personajes y capas."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.20.0",
+    "welcome": "Agora você pode trocar uma tecla de movimento diretamente. O ChocolateBars mostra o que vai mudar antes da confirmação.",
+    "sections": [
+      {
+        "title": "Troque uma tecla de movimento",
+        "items": [
+          "Na camada base, clique com o botão direito em X e abra “Escolher atribuição → Teclas de atalho”. Escolha o registro de missões e confirme para substituir “Sentar / Descer”. Se uma postura estiver ativa, selecione “Base padrão” primeiro.",
+          "Soltar um feitiço por engano mantém o movimento. Para desfazer a troca, use “Opções → Restaurar atalho herdado”. O WoW mantém seus atalhos."
+        ]
+      },
+      {
+        "title": "Avisos mais claros",
+        "items": [
+          "Agora você vê por que uma opção está indisponível. Se um atalho precisar de uma entrada física, use “Vincular tecla”. Depois você volta à sua busca.",
+          "“Comum ao personagem” vale para o personagem atual. Redefinir um controle, limpar uma camada e desvincular uma entrada agora exigem confirmação. “Desvincular entrada física” afeta todos os personagens e camadas."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.20.0",
+    "welcome": "Теперь можно сразу заменить команду движения на клавиатуре. Перед подтверждением ChocolateBars покажет, что изменится.",
+    "sections": [
+      {
+        "title": "Как заменить команду движения",
+        "items": [
+          "На базовом слое нажмите правой кнопкой на X и откройте «Выбрать назначение → Назначение клавиш». Выберите журнал заданий и подтвердите замену команды «Сесть / опуститься». Если активна стойка, сначала выберите «Базовый по умолчанию».",
+          "Если случайно перетащить заклинание на клавишу движения, команда сохранится. Для отмены выберите «Варианты → Вернуть унаследованную привязку». WoW сохраняет ваши сочетания клавиш."
+        ]
+      },
+      {
+        "title": "Подсказки и подтверждения",
+        "items": [
+          "Если вариант недоступен, рядом указана причина. Если для команды нужна физическая клавиша, нажмите «Назначить клавишу». После назначения вы вернётесь к результатам поиска.",
+          "Общие настройки действуют в пределах одного персонажа. Сброс кнопки, очистка слоя и отвязка клавиши теперь требуют подтверждения. «Отвязать кнопку» действует на всех персонажей и все слои."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.20.0",
+    "welcome": "Ora puoi riassegnare direttamente un tasto di movimento. ChocolateBars mostra cosa cambierà prima della conferma.",
+    "sections": [
+      {
+        "title": "Cambia un tasto di movimento",
+        "items": [
+          "Sul livello base, clicca con il tasto destro su X e apri «Scegli assegnazione → Tasti assegnati». Seleziona il registro missioni e conferma per sostituire «Siediti / Scendi». Se hai un assetto attivo, seleziona prima «Base predefinito».",
+          "Se trascini un incantesimo per sbaglio, il movimento rimane assegnato. Per annullare la modifica, usa «Opzioni → Ripristina comando ereditato». WoW conserva i tuoi comandi."
+        ]
+      },
+      {
+        "title": "Indicazioni più chiare",
+        "items": [
+          "Ora puoi vedere perché una scelta non è disponibile. Se un comando richiede un input fisico, usa «Associa un tasto». Tornerai ai risultati della ricerca.",
+          "«Condivisa» vale per questo personaggio. Ora è richiesta la conferma per ripristinare un controllo, cancellare un livello o scollegare un input. «Scollega input fisico» si applica a tutti i personaggi e i livelli."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.20.0",
+    "welcome": "이제 키보드 이동 명령을 바로 교체할 수 있습니다. 확인하기 전에 ChocolateBars에서 변경 내용을 보여 줍니다.",
+    "sections": [
+      {
+        "title": "이동 키 변경",
+        "items": [
+          "기본 레이어에서 X를 우클릭하고 ‘지정할 행동 선택 → 단축키 설정’을 여세요. 퀘스트 목록 열기/닫기를 선택하고 확인하면 ‘앉기 / 하강’이 교체됩니다. 태세가 활성화되어 있다면 먼저 ‘기본 기본값’을 선택하세요.",
+          "실수로 주문을 끌어 놓아도 이동 명령은 유지됩니다. 되돌리려면 ‘옵션 → 상속한 단축키 복원’을 선택하세요. WoW에 저장한 단축키는 그대로 남습니다."
+        ]
+      },
+      {
+        "title": "더 명확한 안내",
+        "items": [
+          "선택할 수 없는 항목에는 이유가 표시됩니다. 단축키에 물리 입력이 필요하면 ‘입력 지정’을 누르세요. 입력을 지정하면 검색 결과로 돌아갑니다.",
+          "‘공유’는 현재 캐릭터에 적용됩니다. 이제 버튼 초기화, 레이어 지우기, 입력 해제 전에 확인을 요청합니다. ‘물리 입력 해제’는 모든 캐릭터와 레이어에 적용됩니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.20.0",
+    "welcome": "现在可以直接替换键盘上的移动命令了。确认前，ChocolateBars 会显示将要更改的内容。",
+    "sections": [
+      {
+        "title": "更改移动键",
+        "items": [
+          "在基础图层右键点击 X，打开“选择映射 → 按键设置”。选中切换任务日志的命令并确认，即可替换“坐下／下降”。如果当前启用了姿态，请先选择“基础 默认设置”。",
+          "误将法术拖到移动键上时，移动命令会保留。要撤销更改，请选择“备选方案 → 恢复继承的按键绑定”。魔兽世界中保存的快捷键保持不变。"
+        ]
+      },
+      {
+        "title": "更清楚的提示",
+        "items": [
+          "无法选择某个选项时，界面会说明原因。如果快捷键需要实体输入，请点击“绑定按键”。绑定后会返回之前的搜索结果。",
+          "“共享”仅适用于当前角色。重置控件、清除图层或解除按键绑定前，系统都会要求确认。“解除实体按键绑定”会影响所有角色和图层。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.20.0",
+    "welcome": "現在可以直接替換鍵盤上的移動指令了。確認前，ChocolateBars 會顯示即將變更的內容。",
+    "sections": [
+      {
+        "title": "變更移動鍵",
+        "items": [
+          "在基礎圖層以滑鼠右鍵點選 X，開啟「選擇按鍵指派 → 按鍵設定」。選取切換任務日誌的指令並確認，即可替換「坐下／下降」。若目前已啟用姿態，請先選擇「基礎 預設值」。",
+          "不小心將法術拖到移動鍵上時，移動指令會保留。若要復原，請選擇「備選方案 → 還原繼承的按鍵設定」。魔獸世界中儲存的快捷鍵會維持原樣。"
+        ]
+      },
+      {
+        "title": "更清楚的提示",
+        "items": [
+          "選項無法使用時，介面會說明原因。若快捷鍵需要實體輸入，請點選「繫結按鍵」。完成後會回到先前的搜尋結果。",
+          "「共享」僅適用於目前角色。重設控制元件、清除圖層或解除按鍵繫結前，系統都會要求確認。「解除實體按鍵繫結」會影響所有角色和圖層。"
+        ]
+      }
+    ]
+  }
+}
