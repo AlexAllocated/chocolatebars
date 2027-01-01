@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="450" viewBox="0 0 1440 450">
+<title>Snow</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g id="snow-road">
+<path fill="#fffdf5" d="M0 0H1440V810H0z"/>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M-20 199l153-39-120 83 71-21-84 103M85 38l554-44-320 33 349 1-219 10 361-8-80 40L880 63l-248 65 71 0m498-61 135-23-91 57 198-24-159 66 146-2-94 41 135-10" stroke="#d4ecf7" stroke-width="46"/>
+<path d="M0 373l86-107 14-10 92 58 120-95 77 67 47-45 44 30m56-34 93-74 72 56 149-108 129 151m139 38 162-103 55 49 69-37" stroke="#8bb4cc" stroke-width="4"/>
+<path d="M637 203l43 59-80-18M91 285l22 22 -12-24 32 22M1286 220l50 58-80-40 34 38-31-13" stroke="#c8e2f3" stroke-width="12"/>
+<path d="M-28 428l52-22 170-30 66 5m116-9q257-61 374-4l117 4m390-36q91 6 202 46M16 594l108-19M497 742l192-8m96-248 39-9M1283 621l70 4m-1-17 56-7M289 536l151-39M1204 413l159 45m-119-18 93 21" stroke="#96b6cb" stroke-width="4"/>
+<path d="M487 405l121-14-57 19m-460 64 83-11m289 45-66 18m889 236 68 1M29 698l92-10" stroke="#c9e0e7" stroke-width="9"/>
+</g>
+</g>
+</svg>

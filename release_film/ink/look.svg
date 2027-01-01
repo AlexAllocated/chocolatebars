@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="68" viewBox="0 0 160 68">
+<title>Really?</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g fill="#cbaae6" stroke-linecap="round"><path d="M5 15L62 23 60 58 12 53ZM91 20L156 12 144 55 91 56Z"/><g fill="#fffefa" stroke="#201f2c" stroke-width="4.8"><path d="M12 27q37-8 42 2c11 33-45 33-42-2M100 29q41-16 44-4c0 32-43 35-44 4Z"/><path d="M36 36v2m86-5v1" stroke-width="12"/></g></g>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="570" height="710" viewBox="0 0 570 710">
+<title>Druid</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g transform="translate(28 23)"><g id="the-druid" fill="none" stroke="#201f2c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<!-- shoes -->
+<path d="M213 486l-11 87-5 76 3 2-22-1-38 8M281 513l12 46 15 90 47-3 17 4"/>
+<path d="M149 662l53-6m108-1 48 1" stroke="#201f2c" stroke-width="4"/>
+<!-- elf hair -->
+<path d="M306 239l28 92 4-136 26 160-6-120 23 138 2-90 16 96" stroke="#358370" stroke-width="17"/>
+<path d="M309 254l29 97 19-23 27 47-2-37 31 47q-38-129-51-216"/>
+<!-- cloak -->
+<path d="M231 304l3 105 33-120-13 147 29-108-9 138 23-112 21 150-98-4 88-29-126 2 71-35-62 12 26-81-11 43 0-84m4 101-31 98 89-22-30 25 76-12" stroke="#65974e" stroke-width="24"/>
+<path d="M219 287L150 519l94 2 114-13-68-228m-130 247 76-4m97-20 22 11M204 308l21 7 22 57 30-61 17-9"/>
+<path d="M188 416l122-10m-127 23 136-10M218 418l21-22 17 19-22 23z" stroke-width="5"/>
+<path d="M215 443l-6 44m36-34 2 58m46-62 16 39" stroke-width="3.5"/>
+<path d="M149 514l-6 14m130-27 17 1m-91-2-28 1"/>
+<path d="M298 326 62 65 34 21-7 81M386 491l-10 12m12-8 3 21m0-23 13 9"/>
+
+<path d="M142 174L-4 93l96 97 50 28M343 182L509 81 358 229" fill="#cbaae6" stroke="none"/>
+<path d="M155 177L-9 90q75 99 147 126M346 174L515 72q-78 102-168 149M71 160l51 36m259-8 53-38"/>
+<path d="M126 185l37-70 126-11 66 40-7 101-54 49-90 6-58-47z" fill="#cbaae6" stroke="none"/>
+<path d="M136 164c-14 44 11 116 71 128 70 24 150-22 144-99l-5-24m-200 70 11 26 32 22m108-4 31-15 13-24" />
+<!-- top knot -->
+<path stroke="#349b85" stroke-width="20" d="M234 97l46-75-26 63 45-61-8 29 38-37-12 24 54-13-12 15 42 17-17-22 53 28M115 164L179 94l-33 59 57-61-10 48 61-62-26 69 51-65-13 63 51-43-14 40 56-18-29 63 24-46" />
+<path d="M107 184q15-116 136-103 27-142 208-13l-93-14 36 39-80-38 4 38-48-13q95-2 95 112m-264-8 76-52-8 34 72-48-7 42 95-29-18 51 21-11 8 66"/>
+<path d="M134 117q39-46 111-33M249 60l34 20 11-15-34-15 7 3m102 97-13 17m-74-148 64-5" stroke-width="3.7"/>
+<!-- thousand-yard stare -->
+<path fill="#fffef8" d="M154 193l44 7c7 29-45 43-43-7m90 8 46-7q-14 63-46 6" stroke-width="4.6"/>
+<path d="M165 208l1 3m91 2 3 2" stroke-width="11"/>
+<path d="M200 181L43 143m188 36 173-56" stroke-width="6.8"/>
+<path d="M216 202l-12 35 19-4m-36 30 57-7" stroke-width="5"/>
+<!-- one leafy shoulder -->
+<path fill="#9ec43c" d="M303 291q36-29 95 13l-33 6 27 22-38 1 9 26q-51-10-60-68zM205 291q-26-23-74 12l23 4-15 20 45-7z"/>
+<path d="M312 298l37 18-7-11m-159-8-21 4" stroke-width="3.6"/>
+</g></g>
+</svg>

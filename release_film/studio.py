@@ -1,4 +1,4 @@
-"""Studio takes for the 1990s local cable spot. No network calls at build/deploy time.
+"""Studio takes for the Just a Couple Friends spot. No network calls at build/deploy time.
 Re-record individual performances deliberately with studio.py <take> in the private audio workspace.
 """
 from pathlib import Path
@@ -11,21 +11,24 @@ import sys
 import urllib.error
 import urllib.request
 
-STUDIO = Path(__file__).resolve().parents[1] / ".local/film-review/rank-law"
+STUDIO = Path(__file__).resolve().parents[1] / ".local/film-review/friends"
 VOICES = dict(host="pNInz6obpgDQGcFmaJgB", gary="N2lVS1w4EtoT3dr4eOWO",
               burt="cjVigY5qzO86Huf0OWal", legal="onwK4e9ZLuTAKqWW03F9")
 ROOT = Path(__file__).resolve().parents[1]
 # Each performance is drawn from the reviewed dialogue. Only delivery tags and
 # pronunciation hints live here. Changing a line also changes its local take ID.
 CUES = [
-    ("hook", "Announcer", "host", "[grave, dramatic]"),
-    ("complaint", "Gary", "gary", "[raspy high nasal cartoon gnome voice, very theatrical] [indignant, complaining rapidly]"),
-    ("burt", "Burt", "burt", "[confident, upbeat TV announcer]"),
-    ("oneCast", "Burt", "burt", "[energetic, clear, brisk infomercial host]"),
-    ("thanks", "Gary", "gary", "[raspy high nasal cartoon gnome voice, delighted]"),
-    ("sell", "Announcer", "host", "[enthusiastic TV announcer]"),
-    ("terms", "Disclaimer", "legal", "[rapid fire legal disclaimer, very fast]"),
-    ("rez", "Gary", "gary", "[raspy high nasal cartoon gnome voice, very theatrical] [awkwardly, apologetic]"),
+    ("please", "Gary", "gary", "[raspy high nasal cartoon gnome voice, hopeful, brightly]"),
+    ("intro", "Narrator", "burt", "[confident warm television announcer, completely matter of fact]"),
+    ("suggest", "Narrator", "burt", "[friendly television announcer, brisk and clear]"),
+    ("once", "Narrator", "burt", "[upbeat television announcer, clear]"),
+    ("friends", "Gary", "gary", "[same raspy high nasal cartoon gnome voice, eagerly, as if it's a tiny favor]"),
+    ("pin", "Narrator", "burt", "[dryly, deadpan]"),
+    ("keys", "Narrator", "burt", "[confident commercial announcer, playful timing]"),
+    ("wheel", "Narrator", "burt", "[crisp friendly television announcer, measured]"),
+    ("clear", "Narrator", "burt", "[upbeat television announcer, clear]"),
+    ("thorns", "Gary", "gary", "[raspy high nasal cartoon gnome voice, hopeful, innocently asking]"),
+    ("logo", "Narrator", "burt", "[resonant, warm television announcer, punchy tagline]"),
 ]
 
 def lines():
@@ -37,12 +40,13 @@ def lines():
         if who != speaker:
             raise ValueError(f"Wrong speaker for {name}")
         line = (line.replace("ChocolateBars","Chocolate Bars")
-                    .replace("He said it was too hard!", "[mocking, voice cracks with outrage] He said it was TOO HARD!")
-                    .replace("significantly smaller", "significantly [emphasizes] SMALLER")
-                    .replace("Full rank please.", "[pause] [in the same high-pitched squeaky voice, politely insisting] Full rank please.")
-                    .replace("You have plenty of mana.", "[squeaky, smugly] You have plenty of mana.")
-                    .replace("we go LOWER!", "[shouts triumphantly] we go LOWER!"))
+                    .replace("Right. Outside","Right. [short pause] [brisk, instructive] Outside")
+                    .replace("V. And V.", "Vee. [pause] And Vee.")
+                    .replace("Press V ", "Press Vee "))
         result[name] = (actor,direction+" "+line)
+    # A single read keeps the three short requests in the same register.
+    result['garyAll'] = ('gary', '[raspy nasal male gnome, bright, excited, slightly pushy] ' +
+        ' [pause] '.join(text for who,text in dialogue if who == 'Gary'))
     return result
 
 LINES = lines()

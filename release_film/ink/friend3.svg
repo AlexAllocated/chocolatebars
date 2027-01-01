@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="222" height="293" viewBox="0 0 222 293">
+<title>Gnome 3</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g transform="translate(27 22)"><g id="ludicrous-mohawk" fill="none" stroke="#201f2c" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M53 153l-6 82-32 6m94-80 2 76 25 5"/>
+<path d="M45 193l73-31-6 28-62-14" stroke="#ec6751" stroke-width="22"/>
+<path d="M44 145l-5 62 94-7-20-67M34 160l-18 31m107-31 23 27 5 11"/>
+<path d="M40 154C-7 122 20 68 58 66q63-10 73 41l31-10-29 25q-27 58-95 30" fill="#ffcf95"/>
+<path d="M58 72L31 22l51 38-9-51 15 49 40-36-32 43 42-17-23 30" stroke="#71bd7b" stroke-width="14"/>
+<path d="M52 78L21 14l41 34 4-48 21 46 52-34-26 41 36-15-32 48M59 72l29-3 27 16"/>
+<path d="M44 111l1-3m45 2 1-1" stroke-width="11"/>
+<path d="M29 97l26-3m26 7 18-9M40 120q-33-6-37 3-3 17 31 10m15 7q10 7 34-1m-20 5 2 9 11-3-1-8" stroke-width="4"/>
+</g></g>
+</svg>

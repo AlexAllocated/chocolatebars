@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Type /chocolatebars notes and click the gold Play button to watch Just a Couple Friends.
+- See how to cast a lower rank once, pin a rank or change ranks with the mouse wheel.
+
 ## 1.21.1
 
 - Type /chocolatebars notes and click the gold Play button above the notes.
@@ -11,7 +16,7 @@
 - For supported buffs, target a friendly player to see a suggested rank. Level ranges are estimates. Gold marks your highest learned rank.
 - Outside combat, scroll over the spell or right-click a lower rank in the menu to pin it. Choose the highest rank to clear the pin.
 - Auto-upgrade now saves learned upgrades on unpinned keys. Turning it off keeps those upgrades. Turn off spell rank badges under Global → Action bars to see plain numbers in tooltips.
-- Open /chocolatebars notes and press Play above the notes to watch Buff Denied.
+- Open /chocolatebars notes and press Play above the notes to watch Just a Couple Friends.
 
 ## 1.20.0
 

@@ -1,6 +1,19 @@
 # ChocolateBars request checklist
 
-Updated December 31, 2026. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated January 1, 2027. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Gameplay demonstration · 1.21
+
+- [x] Published the approved [Buff Denied](https://youtu.be/oovKsyrHlSI) cut on ChevCast. The original is now unlisted and links to the new version.
+- [x] Draft *Just a Couple Friends* around a continuous simulated game view and the real ChocolateBars interface. Rehearsed the suggested rank, one-time cast binding, pin, wheel and return to gold against the Lua harness offline.
+- [x] Drive key feedback, the actual flyout, row tooltips, badge changes and the wheel through the TOC-loaded HUD. Rehearsed 18 states in each of 26 flavors from the privately packaged 1.21.1 ZIP offline. Verified 264 distinct ChocolateBars textures and identical Mint Chocolate traces from the checkout and package. WoW spell outcomes are simulated.
+- [x] Revise the art direction for *Just a Couple Friends*. Use deliberately clumsy hand-authored SVG scenery, characters and spell effects alongside the precise ChocolateBars HUD. Keep the dialogue and timing.
+- [x] Draw separate SVG style samples at Chev's request. Chev prefers the rougher marker lines on Gary, the druid and the gnome queue. Keep the real ChocolateBars controls sharp.
+- [x] Record Chev's approval of the script and rough drawings. Make a 52-second review cut with fresh ElevenLabs performances, original music and effects, and the three gestures on the Mint Chocolate keyboard.
+- [x] Check the actual review file, its audio, and the key demonstration frames offline. Replayed all 1,560 frames in the shared player harness with eleven subtitle catalogs. Matched all 19 ChocolateBars textures used by this cut to the private 1.21.1 package.
+- [x] Install the approved [Just a Couple Friends](https://youtu.be/m4S_6eKz-hg) cut in the shared player and publish it on ChevCast. Retain the original YouTube URL for existing links.
+- [x] Replace the attached movie in all eleven localized 1.21.1 Discord posts in place. Verify each video and audio stream against the approved MP4. Update the film title in the 1.21.0 and 1.21.1 notes.
+- [ ] Verify playback in a live WoW client.
 
 ## Shared player and announcements · 1.21.1
 

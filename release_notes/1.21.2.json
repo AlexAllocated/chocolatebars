@@ -1,0 +1,145 @@
+{
+  "enUS": {
+    "version": "1.21.2",
+    "welcome": "Gary just needs a buff. So do a few of his friends.",
+    "sections": [
+      {
+        "title": "New spell rank demo",
+        "items": [
+          "Type /chocolatebars notes and click the gold Play button to watch Just a Couple Friends.",
+          "See how to cast a lower rank once, pin a rank or change ranks with the mouse wheel."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.21.2",
+    "welcome": "Gary braucht nur einen Buff. Ein paar seiner Freunde auch.",
+    "sections": [
+      {
+        "title": "Neues Video zu Zauberrängen",
+        "items": [
+          "Gib /chocolatebars notes ein und klicke auf die goldene Wiedergabetaste, um Just a Couple Friends anzusehen.",
+          "So wirkst du einmalig einen niedrigeren Rang, legst einen Rang fest oder wechselst ihn mit dem Mausrad."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.21.2",
+    "welcome": "Gary a juste besoin d’un bonus. Quelques amis aussi.",
+    "sections": [
+      {
+        "title": "Nouvelle démo des rangs de sorts",
+        "items": [
+          "Tapez /chocolatebars notes et cliquez sur le bouton de lecture doré pour regarder Just a Couple Friends.",
+          "Découvrez comment lancer un sort de rang inférieur une seule fois, épingler un rang ou changer de rang avec la molette."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.21.2",
+    "welcome": "Gary solo necesita un beneficio. Y unos cuantos amigos suyos también.",
+    "sections": [
+      {
+        "title": "Nueva demostración de los rangos de hechizos",
+        "items": [
+          "Escribe /chocolatebars notes y pulsa el botón dorado de reproducción para ver Just a Couple Friends.",
+          "Aprende a lanzar un hechizo de rango inferior una sola vez, fijar un rango o cambiarlo con la rueda del ratón."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.21.2",
+    "welcome": "Gary solo necesita un beneficio. Y unos cuantos amigos suyos también.",
+    "sections": [
+      {
+        "title": "Nueva demostración de los rangos de hechizos",
+        "items": [
+          "Escribe /chocolatebars notes y haz clic en el botón dorado de reproducción para ver Just a Couple Friends.",
+          "Descubre cómo lanzar un hechizo de rango inferior una sola vez, fijar un rango o cambiarlo con la rueda del mouse."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.21.2",
+    "welcome": "Gary só precisa de um bônus. Alguns amigos dele também.",
+    "sections": [
+      {
+        "title": "Novo vídeo sobre graus de feitiços",
+        "items": [
+          "Digite /chocolatebars notes e clique no botão dourado de reprodução para assistir a Just a Couple Friends.",
+          "Veja como lançar um feitiço de grau inferior uma única vez, fixar um grau ou trocar de grau com a roda do mouse."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.21.2",
+    "welcome": "Гэри нужен всего один положительный эффект. И ещё паре его друзей тоже.",
+    "sections": [
+      {
+        "title": "Новый ролик об уровнях заклинаний",
+        "items": [
+          "Введите /chocolatebars notes и нажмите золотую кнопку воспроизведения, чтобы посмотреть Just a Couple Friends.",
+          "Узнайте, как один раз применить заклинание более низкого уровня, закрепить уровень или сменить его колёсиком мыши."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.21.2",
+    "welcome": "A Gary serve solo un beneficio. Anche a qualche suo amico.",
+    "sections": [
+      {
+        "title": "Nuovo video sui gradi degli incantesimi",
+        "items": [
+          "Digita /chocolatebars notes e clicca sul pulsante di riproduzione dorato per guardare Just a Couple Friends.",
+          "Scopri come lanciare un incantesimo di grado inferiore una volta sola, fissare un grado o cambiarlo con la rotellina del mouse."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.21.2",
+    "welcome": "게리에게는 강화 효과 하나면 충분합니다. 친구 몇 명도 마찬가지랍니다.",
+    "sections": [
+      {
+        "title": "새 주문 등급 시연 영상",
+        "items": [
+          "/chocolatebars notes 명령어를 입력하고 금색 재생 버튼을 눌러 Just a Couple Friends를 시청하세요.",
+          "낮은 등급의 주문을 한 번만 시전하거나, 등급을 고정하거나, 마우스 휠로 등급을 바꾸는 방법을 알아보세요."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.21.2",
+    "welcome": "加里只想要个增益效果。他的几个朋友也想要。",
+    "sections": [
+      {
+        "title": "全新法术等级演示",
+        "items": [
+          "输入 /chocolatebars notes，点击金色播放按钮观看《Just a Couple Friends》。",
+          "看看如何只施放一次低等级法术、固定法术等级，或用鼠标滚轮切换等级。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.21.2",
+    "welcome": "蓋瑞只想要個增益效果。他的幾位朋友也想要。",
+    "sections": [
+      {
+        "title": "全新法術等級示範影片",
+        "items": [
+          "輸入 /chocolatebars notes，點擊金色播放按鈕觀看《Just a Couple Friends》。",
+          "看看如何只施放一次低等級法術、固定法術等級，或用滑鼠滾輪切換等級。"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="196" height="246" viewBox="0 0 196 246">
+<title>Gnome 4</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g transform="translate(27 22)"><g id="one-strand" fill="none" stroke="#201f2c" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round">
+<path d="M68 88l-6 83-20 25-16-6m36-20 16 24 25-2M33 155l43-26 24 18m-68 6-9 3"/>
+<path d="M37 103C-5 57 26 17 63 21c24-9 60 11 51 48-6 37-39 50-79 33" fill="#ffdaa5"/>
+<path d="M67 22q-9-11 17-20m-15 21 21-9m22 38 24-9-20 25-6-1"/>
+<path d="M36 48v5m40-3 2 2" stroke-width="11"/>
+<path d="M57 73L34 89 6 79 27 99 57 85 84 96l18-9-26-3z" stroke="#956045" stroke-width="14"/>
+<path d="M47 70l-45 5q10 42 53 12 41 18 56-3L51 69m-1-9q-30 17 2 12"/>
+</g></g>
+</svg>

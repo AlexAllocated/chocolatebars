@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="160" height="170" viewBox="0 0 160 170">
+<title>Wave</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g transform="translate(36 -120)" fill="none" stroke="#201f2c" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.6"><path d="M114 196l-26 15-25 6-44-42M22 182l-19-7m15 2-10-17m12 17 1-23m1 25 12-14"/><path stroke-width="3" d="M-3 154l-8-6m11-4-8-13m40 14 10-15m-5 21 19-12"/></g>
+</svg>

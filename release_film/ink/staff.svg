@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="365" height="605" viewBox="0 0 365 605">
+<title>Stick</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g transform="translate(125 -85)"><g id="the-druid" fill="none" stroke="#201f2c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M213 321l-57 74-91-18"/><!-- stick -->
+<path d="M56 640l-1-99 5-72-2-212 25-39" stroke="#936137" stroke-width="13"/>
+<path d="M48 656l4-213-1-137-2-55-24-44 34 28 24-39 3 30-23 48 5 139-7 118 5 121-19 2" stroke-width="4.8"/>
+<path d="M50 248l-31-14M62 583v-63m-3-135 0-145" stroke-width="2.6"/>
+<path d="M27 210L2 180m55 39-6-50" stroke="#9dc63e" stroke-width="18"/>
+<path d="M29 211Q-6 209-9 159q40 15 38 48m23 16c-22-24-18-39 1-69q24 26 2 66l4 17" stroke-width="4.5"/>
+<path d="M36 206l13 28m-7 209q5-22 26-9 16 13-7 21-27 5-18-18" fill="#c8a9e8"/>
+<!-- face --></g></g>
+</svg>

@@ -10,7 +10,7 @@ H.releaseNotes = {
         "For supported buffs, target a friendly player to see a suggested rank. Level ranges are estimates. Gold marks your highest learned rank.",
         "Outside combat, scroll over the spell or right-click a lower rank in the menu to pin it. Choose the highest rank to clear the pin.",
         "Auto-upgrade now saves learned upgrades on unpinned keys. Turning it off keeps those upgrades. Turn off spell rank badges under Global → Action bars to see plain numbers in tooltips.",
-        "Open /chocolatebars notes and press Play above the notes to watch Buff Denied.",
+        "Open /chocolatebars notes and press Play above the notes to watch Just a Couple Friends.",
     }},
     {version="1.20.0", entries={
         "Right-click X on the Base layer and open Choose Mapping → Key Bindings. Pick Toggle Quest Log and confirm to replace Sit / descend. If a stance is active, select Default Base first.",

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="410" height="370" viewBox="0 0 410 370">
+<title>Kharanos</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g transform="translate(9 80)"><g id="wonky-inn" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path stroke="#98acb5" d="M247 22q-34-22-5-52t-18-39m27 73q-10-13 4-18" stroke-width="7"/>
+<path stroke="#bd8c63" stroke-width="28" d="M50 161l2 86 29-60 4 61 31-88 35 100 17-93 18 93 21-109 32 64 28-54 24 64-12-68 43 115-12-90"/>
+<path stroke="#d36742" stroke-width="27" d="M33 153l68-91 46 45-7-35 26 72 32-53 95-3 17 26-111 9 140 17"/>
+<path stroke="#ffcb43" stroke-width="20" d="M56 225l40-48-8 49m177-12 13-29 2 29"/>
+<g stroke="#434153" stroke-width="7">
+<path d="M41 151l2 108 160 8 115 7 7-140M3 165L109 31l86 131-33-3-56-86L21 168l-11-5"/>
+<path d="M106 30l157 20 77 89-153 19 11 102M226 40l1-38 25-2 2 47M70 78l33-47 162 18 27 50-69-7-38 11-28-20-45-29-32 36z" fill="#fffdf4"/>
+<path d="M118 261l-5-60c5-37 47-37 48-5l6 70M57 181l32-5 5 52-40-4zM255 176l35 4-6 46-34-9zM45 202h42m-16-20-2 49m182-31 27 0m-4-16-3 35"/>
+<path d="M103 133l43 18-44 3zm200 26 66-3-3 16m-17-10 4 15m-21 4 52 3 1 37-60 8z" fill="#865445"/>
+<path d="M345 194l1 20 15-2v-22l-17 2m20 0q19 9-2 14" stroke="#ffedaf" stroke-width="4"/>
+<path d="M169 271l164 6m-246-211-37 44M15 194l-1 16m205-34 10-3m-13 47 21-5" stroke-width="4"/>
+</g></g></g>
+</svg>

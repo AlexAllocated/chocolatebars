@@ -1,4 +1,4 @@
-"""The Downrank spot. Original local-cable score, effects and dialogue mix.
+"""Just a Couple Friends. Original local-cable score, effects and dialogue mix.
 Offline studio source. The reviewed stereo master is the only build input.
 Uses the commercial studio's FluidSynth, TimGM6mb, NumPy, SciPy, SoundFile and FFmpeg.
 """
@@ -13,8 +13,7 @@ from scipy import signal, ndimage
 from studio import STUDIO, take_path
 
 RATE = 44100
-DURATION = 39
-GHOST_CUT = 32.98
+DURATION = 52
 GARY_PITCH = 1.105  # Just under two semitones, with the original delivery intact.
 N = RATE*DURATION
 rng = np.random.default_rng(121)
@@ -25,58 +24,56 @@ def note(t,c,k,d,v):
         events.extend([(round(t*RATE),1,c,key,v),(round((t+d)*RATE),0,c,key,0)])
 
 def band():
-    # A plaintive piano under the testimonial, then the legal office fanfare.
-    for start,bass,tops in [(0,38,[57,62,65,69]),(1.80,34,[58,62,65,69]),(3.12,33,[57,61,64,67]),(4.77,38,[53,57,62,65])]:
-        note(start,1,bass,1.58,85)
-        note(start,2,bass+12,1.2,53)
-        note(start,0,tops,.95,65)
-        note(start,3,tops,1.48,45)
-    for t,k in [(0,77),(.74,76),(1.85,74),(2.73,72),(3.18,73),(4.75,74),(5.8,69),(6.9,65),(8.22,62)]:
-        note(t,0,k,1,73)
-    note(8.52,3,[50,57,65,69],1.8,46)
-    note(9.57,0,[49,57,64],1.21,62)
-    note(10.71,4,81,.56,60)
-    note(11.42,9,48,.08,82)
-    note(11.54,9,45,.1,93)
-    note(11.65,9,41,.1,102)
-    # The law office fanfare jumps into a major key and a bouncy 120 BPM demonstration.
-    def groove(t,root,chord,i):
-        note(t,9,49 if not i else 46,.24,80 if not i else 49)
-        for j in range(8):
-            note(t+j*.25,9,42,.081,71 if j%2==0 else 45)
-        for k in [0,1,.76 if i%2 else 1.75]: note(t+k,9,36,.15,106)
-        for k in [.5,1.5]:
-            note(t+k,9,38,.11,107)
-            note(t+k+.007,9,39,.11,70)
-        for dt,v,d in [(0,0,.31),(.38,12,.09),(.74,7,.18),(1,0,.28),(1.37,12,.1),(1.75,7,.17)]:
-            note(t+dt,5,root+v,d,102)
-        note(t,3,chord,1.74,46)
-        for dt in [0,.75,1.37,1.75]:
-            note(t+dt,6,chord,.14,76)
-            note(t+dt+.014,7,[x+12 for x in chord[1:]],.12,68)
-    changes=[(36,(55,60,64,67)),(40,(55,59,62,67)),(41,(57,60,64,69)),
-             (43,(55,59,62,65)),(41,(57,60,65,69)),(43,(55,59,62,65))]
-    for i,(b,c) in enumerate(changes):
-        groove(11.78+2*i,b,c,i)
-    for t,k,d in [(11.78,67,.3),(12.14,72,.25),(12.52,76,.4),(13.52,74,.13),(13.77,71,.3),
-                  (15.75,69,.2),(16.12,72,.19),(16.51,77,.4),(17.54,74,.16),(17.76,71,.22),
-                  (19.78,67,.14),(20.05,72,.19),(20.3,76,.4),(22.54,74,.19),(22.81,79,.5)]:
-        note(t,8,[k-12,k],d,75)
-    note(23.51,9,49,.3,90)
-    note(23.53,3,(60,64,67,72),1.12,94)
-    for j,k in enumerate([60,64,67,72,76,79,84,88,91,96]):note(23.48+j*.055,4,k,.5,70)
-    # The product shot modulates up a whole step.
-    for i,(b,c) in enumerate([(38,(57,62,66,69)),(33,(57,61,64,67))]):
-        groove(24.8+2*i,b,c,i)
-    for dt,k,d in [(0,69,.2),(.24,73,.19),(.49,74,.55),(1.87,76,.22),(2.2,73,.22),
-                   (2.5,69,.29),(3.2,73,.25),(3.5,76,.27),(3.77,78,.23),(4,74,1.25)]:
-        note(24.8+dt,8,[k,k-12],d,89)
-    note(28.81,9,49,.25,102)
-    for ch in [3,6,8]:note(28.81,ch,[50,57,62,66,69],3.95,79)
-    note(28.81,5,38,1.31,102)
-    for j,k in enumerate([81,78,76,74,69,66,62]):note(28.82+j*.09,4,k,.3,71)
-    for j,k in enumerate([66,69,74,78,81,86,90,93]):note(31.84+j*.12,4,k,.25,64)
-
+    """Original jingle for the spot. Pizzicato, clarinet and a tiny rhythm section."""
+    # Leave a hole for the error sound and the deadpan response to the queue.
+    for t,p in [(.10,79),(.35,83),(.86,86),(1.21,90)]:
+        note(t,4,p,.16,78)
+    note(.1,3,(55,62,71),1.47,67)
+    note(1.2,2,43,.35,88)
+    note(2.35,0,48,.18,62)
+    for i,p in enumerate([67,69,70,71,74,78]):
+        note(3.56+.22*i,1,p,.13,73+i*3)
+    # Two-second phrases. Accent the offbeats and trade parts, leaving
+    # the middle of the mix open for narration.
+    chords=[(31,[59,62,64,67]),(35,[57,62,66,69]),(36,[55,59,64,67]),(38,[57,60,64,66]),
+            (40,[55,59,62,67]),(33,[55,60,64,69]),(38,[57,60,62,66]),(31,[59,62,67,71])]
+    def groove(t,index,bright):
+        bass,ch=chords[index%8]
+        for dt,p,vel in [(0,0,96),(.385,12,71),(.98,7,89),(1.55,12,82),(1.78,7,68)]:
+            note(t+dt,5,bass+p,.18,vel)
+        for dt in [.22,.72,1.35,1.72]:
+            note(t+dt,1,ch,.12,68 if bright else 63)
+        for dt in [0,.87,1.47]:
+            note(t+dt,6,ch[:-1],.22,61)
+        for n in range(8):
+            note(t+.25*n,9,42 if n!=7 else 46,.078,48 if n%2 else 64)
+        for dt in [0,.95,1.35]:note(t+dt,9,36,.14,84)
+        for dt in [.5,1.5]:
+            note(t+dt,9,37,.13,91)
+            if bright:note(t+dt+.014,9,39,.05,62)
+        if index%2==0:note(t,3,ch,1.3,43)
+        fills=[[71,74,76],[69,66,64],[67,71,76],[74,72,69],[67,71,67],[72,71,67],[66,69,78],[71,67,62]]
+        for n,p in enumerate(fills[index%8]):
+            note(t+1.23+n*.22,4 if bright else 0,p,.14,64 if n!=2 else 81)
+    for i in range(7):groove(4.04+2*i,i,False)
+    # Each new arrival gets one less instrument.
+    for i,p in enumerate([60,64,67,71,74,79]):
+        t=19.14+i*.443
+        note(t,1,p,.13,91)
+        if i<4:note(t,2,p-24,.16,86)
+        if i<2:note(t,9,37,.12,75)
+    note(21.8,8,43,.25,108)
+    for i in range(11):groove(24.04+2*i,i+2,True)
+    # Stop on Gary, then resolve the jingle into the brand sting.
+    for i,p in enumerate([62,67,71,74]):
+        note(48.64+i*.134,1,p,.16,97)
+    for t,c,r in [(49.18,[55,59,62,67],31),(50.13,[55,60,64,69],36),(51.03,[55,59,62,67,74],31)]:
+        note(t,0,c,.46,93)
+        note(t,3,c,.63,58)
+        note(t,5,r,.39,94)
+        note(t,4,c[-1]+12,.26,72)
+        note(t,9,36,.1,94)
+    note(51.03,9,49,.24,74)
 def render():
     lib=C.CDLL(find_library("fluidsynth"))
     P,I=C.c_void_p,C.c_int
@@ -91,7 +88,7 @@ def render():
     try:
         font=bind("fluid_synth_sfload",I,P,C.c_char_p,I)(s,b"/usr/share/sounds/sf2/TimGM6mb.sf2",1)
         assert font>=0
-        for ch,pg in enumerate([0,48,42,89,10,33,4,28,61,0]):
+        for ch,pg in enumerate([0,45,42,48,11,32,4,28,70,0]):
             assert bind("fluid_synth_program_select",I,P,I,I,I,I)(s,ch,font,128 if ch==9 else 0,pg)==0
             for p,v in [(7,108),(10,[58,60,75,64,72,64,47,82,66,64][ch]),(91,24),(93,6)]:
                 bind("fluid_synth_cc",I,P,I,I,I)(s,ch,p,v)
@@ -142,33 +139,31 @@ def take(name,t,a,b,tempo,pitch=1):
         raise ValueError(f"Invalid or silent take: {name}")
     x=x*.142/np.sqrt(np.mean(x*x))
     add(voice,t,x)
-    if name in ["burt","sell","hook"]:
+    if name == "logo":
         add(voice,t+.046,filtered(x,3800),.083,-.35)
         add(voice,t+.082,filtered(x,3500),.044,.4)
     print(name,round(t,2),round(t+len(x)/RATE,2))
 
 def dialogue():
-    take("hook",.09,.04,5.28,1.14)
-    take("complaint",4.81,.13,6.19,1.30,GARY_PITCH)
-    take("complaint",9.59,6.59,9.42,1.34,GARY_PITCH)
-    take("burt",11.93,.12,5.49,1.15)
-    take("oneCast",16.83,.03,6.40,.98)
-    take("thanks",23.58,.025,1.12,1.27,GARY_PITCH)
-    take("sell",24.82,0,4.69,1.11)
-    take("terms",29.15,.04,2.57,1.50)
-    take("terms",30.83,2.84,5.96,1.52)
-    # Keep a half beat after the question, then a short pause before the aside.
-    take("rez",33.46,.15,2.51,1.16,GARY_PITCH)
-    take("rez",35.75,3.53,4.95,1.10,GARY_PITCH)
-    take("rez",37.16,5.27,7.26,1.18,GARY_PITCH)
-
+    take("garyAll",.08,.34,1.34,1.01,GARY_PITCH)
+    take("intro",1.16,.13,4,1.042)
+    take("suggest",5,.1,8.39,1.058)
+    take("once",12.98,0,5.10,1.056)
+    take("garyAll",18.06,2.14,4.21,1,GARY_PITCH)
+    take("pin",22.16,0,1.9,1)
+    take("pin",24.04,3.54,9.51,1.12)
+    take("keys",29.52,.11,1.56,1)
+    take("keys",31.16,2.86,4,1.08)
+    take("wheel",32.36,0,1.15,1.02)
+    take("wheel",33.39,1.55,4.94,1.1)
+    take("wheel",36.43,5.33,7.71,.99)
+    take("wheel",38.89,8.28,10.29,1.04)
+    take("clear",40.95,0,2.35,1.06)
+    take("clear",43.21,2.54,5,1)
+    take("garyAll",46.14,5.03,6.56,1.02,GARY_PITCH)
+    take("logo",48.53,0,3.50,1.045)
 def times(length):
     return np.arange(round(length*RATE))/RATE
-def hammer(t,g=1):
-    u=times(.45)
-    hit=sum(np.sin(2*np.pi*f*u)*np.exp(-k*u) for f,k in [(117,19),(349,30),(522,45),(830,52),(1550,90)])
-    hit+=filtered(rng.normal(size=len(u)),6600)*np.exp(-60*u)
-    for shift,amp in [(0,.2),(.076,.052),(.149,.021)]:add(fx,t+shift,hit,g*amp)
 def swish(t,g=.11):
     u=times(.34)
     x=filtered(rng.normal(size=len(u)),4100)
@@ -177,41 +172,39 @@ def chime(t,base,g):
     u=times(.65)
     add(fx,t,(np.sin(2*np.pi*base*u)+.6*np.sin(2*np.pi*base*1.503*u)+.29*np.sin(2*np.pi*base*2.6*u))*np.exp(-9*u),g)
 def effects():
-    for t in [1.37,4.43,11.5,16.48,24.51,27.95]:
-        swish(t)
-    for t,g in [(1.76,1),(11.78,.95),(15.32,.5),(28.77,.85)]:
-        hammer(t,g)
-    # Failed rank four cast, two mouse clicks, then the rank one buff.
-    for t,f in [(1.77,184),(1.91,138)]:
-        chime(t,f,.068)
-    chime(15.59,1550,.084)
-    chime(16.8,923,.116)
-    for t in [17.51,19.46]: hammer(t,.4)
-    for t,f in [(19.55,783),(19.68,1046),(19.81,1318),(22.17,1568)]: chime(t,f,.07)
-    add(fx,0,filtered(rng.normal(size=N),6100),.0019)
+    def click(t,s,low):
+        u=times(.095)
+        x=filtered(rng.normal(size=len(u)),5200)
+        add(fx,t,(x+.95*np.sin(2*np.pi*u*low))*np.exp(-116*u),s,-.12)
+        add(fx,t+.066,(x+.65*np.sin(2*np.pi*u*low*2))*np.exp(-160*u),s*.6,.22)
+    for t in [.62,5.39,13.36,25.48,28.58,45.95,48.17]:click(t,.102,1340)
+    for t in [2.47,30.32,31.60,37.12,38.75]:click(t,.155,620)
+    for t in [36.65,38.04,41.56,42.19]:click(t,.082,1050)
+    for t,f in [(2.49,244),(2.63,161),(28.6,688),(28.7,1033),(42.21,1240),(42.34,1653)]:chime(t,f,.062)
+    for t in [13.36,30.32,31.60,37.12,38.75]:
+        swish(t,.075)
+        for i,f in enumerate([784,988,1175,1568]):
+            chime(t+.06+.09*i,f,.058-i*.006)
+    for t in [5.34,19.41,23.57,25.4,44.08,48.13,48.96]:
+        swish(t,.053)
 
 def finish():
     band()
     music=render()
     dialogue()
     effects()
-    # Hold the original 36-second master reference as the silent tag changes length.
-    music=.075*music/np.sqrt(np.mean(music[:36*RATE]**2))
+    music=.062*music/np.sqrt(np.mean(music**2))
     side=ndimage.maximum_filter1d(abs(voice[:,0]),int(RATE*.2))
     duck=ndimage.uniform_filter1d(np.clip(side*4,0,1),int(RATE*.12))
-    bed=fx+music*(1-.49*duck[:,None])
-    # Leave Gary's last line completely dry, including a breath of silence on the cut.
-    cut=round(GHOST_CUT*RATE)
-    bed[cut-256:cut]*=np.linspace(1,0,256)[:,None]
-    bed[cut:]=0
+    bed=fx+music*(1-.56*duck[:,None])
     mix=voice+bed
     mix=filtered(filtered(mix,46,"highpass"),14800)
-    mix=np.tanh(mix*1.24)*.898
+    mix=np.tanh(mix*1.18)*.89
     mix[-8000:]*=np.linspace(1,0,8000)[:,None]
     if not np.isfinite(mix).all():
         raise ValueError("Non-finite samples in master")
     sf.write(STUDIO/"mix.wav",mix,RATE)
     subprocess.run(["ffmpeg","-nostdin","-loglevel","error","-y","-i",str(STUDIO/"mix.wav"),
-                    "-c:a","libvorbis","-q:a","4",str(Path(__file__).with_name("Broadcast.ogg"))],check=True)
+                    "-c:a","libvorbis","-q:a","3",str(Path(__file__).with_name("Broadcast.ogg"))],check=True)
 if __name__=="__main__":
     finish()

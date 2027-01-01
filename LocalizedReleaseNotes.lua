@@ -1879,7 +1879,7 @@ H.localizedPatchNotes = {
 ["items"] = {"With the bar locked, right-click a spell with multiple learned ranks. Left-click a rank to cast it once, even in combat. The star marks your current rank.", "For supported buffs, target a friendly player to see a suggested rank. Level ranges are estimates. Gold marks your highest learned rank."},
 }, {
 ["title"] = "Change what’s on your key",
-["items"] = {"Outside combat, scroll over the spell or right-click a lower rank in the menu to pin it. Choose the highest rank to clear the pin.", "Auto-upgrade now saves learned upgrades on unpinned keys. Turning it off keeps those upgrades. Turn off spell rank badges under Global → Action bars to see plain numbers in tooltips.", "Open /chocolatebars notes and press Play above the notes to watch Buff Denied."},
+["items"] = {"Outside combat, scroll over the spell or right-click a lower rank in the menu to pin it. Choose the highest rank to clear the pin.", "Auto-upgrade now saves learned upgrades on unpinned keys. Turning it off keeps those upgrades. Turn off spell rank badges under Global → Action bars to see plain numbers in tooltips.", "Open /chocolatebars notes and press Play above the notes to watch Just a Couple Friends."},
 }},
 },
 ["deDE"] = {
@@ -1890,7 +1890,7 @@ H.localizedPatchNotes = {
 ["items"] = {"Klicke bei gesperrter Leiste mit rechts auf einen Zauber, von dem du mehrere Ränge kennst. Ein Linksklick wirkt den gewählten Rang einmal, auch im Kampf. Der Stern zeigt den belegten Rang.", "Nimm einen befreundeten Spieler ins Ziel, um bei unterstützten Stärkungszaubern einen Vorschlag zu sehen. Die Stufenbereiche sind Schätzwerte. Gold kennzeichnet den höchsten erlernten Rang."},
 }, {
 ["title"] = "Tastenbelegung ändern",
-["items"] = {"Scrolle außerhalb des Kampfes über dem Zauber oder klicke im Menü mit rechts auf einen niedrigeren Rang, um ihn festzulegen. Der höchste Rang hebt die Festlegung auf.", "Automatische Aufwertungen werden für Tasten ohne festen Rang gespeichert und bleiben beim Abschalten erhalten. Deaktiviere unter Global → Aktionsleisten die Rangabzeichen für einfache Zahlen in den Tooltips.", "Öffne /chocolatebars notes und klicke über den Patchnotes auf Wiedergabe, um Buff Denied anzusehen."},
+["items"] = {"Scrolle außerhalb des Kampfes über dem Zauber oder klicke im Menü mit rechts auf einen niedrigeren Rang, um ihn festzulegen. Der höchste Rang hebt die Festlegung auf.", "Automatische Aufwertungen werden für Tasten ohne festen Rang gespeichert und bleiben beim Abschalten erhalten. Deaktiviere unter Global → Aktionsleisten die Rangabzeichen für einfache Zahlen in den Tooltips.", "Öffne /chocolatebars notes und klicke über den Patchnotes auf Wiedergabe, um Just a Couple Friends anzusehen."},
 }},
 },
 ["frFR"] = {
@@ -1901,7 +1901,7 @@ H.localizedPatchNotes = {
 ["items"] = {"Quand la barre est verrouillée, faites un clic droit sur un sort dont vous connaissez plusieurs rangs. Un clic gauche sur un rang le lance une fois, même en combat. L’étoile indique le rang affecté.", "Ciblez un joueur allié pour voir le rang conseillé pour les améliorations compatibles. Les plages de niveaux sont indicatives. L’or signale le rang le plus élevé appris."},
 }, {
 ["title"] = "Modifier la touche",
-["items"] = {"Hors combat, utilisez la molette sur le sort ou faites un clic droit sur un rang inférieur dans le menu pour l’épingler. Choisissez le rang le plus élevé pour le détacher.", "La mise à niveau automatique enregistre les nouveaux rangs sur les touches sans rang épinglé. Ils restent en place si vous la désactivez. Désactivez les badges de rang dans Global → Barres d’action pour afficher des chiffres simples dans les infobulles.", "Ouvrez /chocolatebars notes et cliquez sur Lecture au-dessus des notes pour voir Buff Denied."},
+["items"] = {"Hors combat, utilisez la molette sur le sort ou faites un clic droit sur un rang inférieur dans le menu pour l’épingler. Choisissez le rang le plus élevé pour le détacher.", "La mise à niveau automatique enregistre les nouveaux rangs sur les touches sans rang épinglé. Ils restent en place si vous la désactivez. Désactivez les badges de rang dans Global → Barres d’action pour afficher des chiffres simples dans les infobulles.", "Ouvrez /chocolatebars notes et cliquez sur Lecture au-dessus des notes pour voir Just a Couple Friends."},
 }},
 },
 ["esES"] = {
@@ -1912,7 +1912,7 @@ H.localizedPatchNotes = {
 ["items"] = {"Con la barra bloqueada, haz clic derecho en un hechizo del que conozcas varios rangos. Haz clic izquierdo en un rango para lanzarlo una vez, incluso en combate. La estrella marca el rango asignado.", "Selecciona a un jugador aliado para ver el rango sugerido en los beneficios compatibles. Los intervalos de nivel son orientativos. El dorado indica el rango más alto aprendido."},
 }, {
 ["title"] = "Cambia el rango asignado",
-["items"] = {"Fuera de combate, usa la rueda sobre el hechizo o haz clic derecho en un rango inferior del menú para fijarlo. Elige el más alto para quitar la fijación.", "La mejora automática guarda los nuevos rangos en las teclas sin rango fijo. Al desactivarla se conservan las mejoras. Desactiva las insignias de rango en Global → Barras de acción para ver números sencillos en las descripciones.", "Abre /chocolatebars notes y pulsa Reproducir sobre las notas para ver Buff Denied."},
+["items"] = {"Fuera de combate, usa la rueda sobre el hechizo o haz clic derecho en un rango inferior del menú para fijarlo. Elige el más alto para quitar la fijación.", "La mejora automática guarda los nuevos rangos en las teclas sin rango fijo. Al desactivarla se conservan las mejoras. Desactiva las insignias de rango en Global → Barras de acción para ver números sencillos en las descripciones.", "Abre /chocolatebars notes y pulsa Reproducir sobre las notas para ver Just a Couple Friends."},
 }},
 },
 ["esMX"] = {
@@ -1923,7 +1923,7 @@ H.localizedPatchNotes = {
 ["items"] = {"Con la barra bloqueada, haz clic derecho en un hechizo del que hayas aprendido varios rangos. Haz clic izquierdo en un rango para lanzarlo una vez, incluso en combate. La estrella señala el rango asignado.", "Selecciona a un jugador aliado para ver el rango sugerido en los beneficios compatibles. Los intervalos de nivel son aproximados. El dorado indica el rango más alto que aprendiste."},
 }, {
 ["title"] = "Cambia el rango asignado",
-["items"] = {"Fuera de combate, gira la rueda sobre el hechizo o haz clic derecho en un rango menor del menú para fijarlo. Elige el más alto para dejar de fijarlo.", "La mejora automática guarda los rangos nuevos en las teclas sin rango fijo. Si la desactivas, conservas las mejoras. Desactiva las insignias de rango en Global → Barras de acción para ver números simples en las descripciones.", "Abre /chocolatebars notes y pulsa Reproducir arriba de las notas para ver Buff Denied."},
+["items"] = {"Fuera de combate, gira la rueda sobre el hechizo o haz clic derecho en un rango menor del menú para fijarlo. Elige el más alto para dejar de fijarlo.", "La mejora automática guarda los rangos nuevos en las teclas sin rango fijo. Si la desactivas, conservas las mejoras. Desactiva las insignias de rango en Global → Barras de acción para ver números simples en las descripciones.", "Abre /chocolatebars notes y pulsa Reproducir arriba de las notas para ver Just a Couple Friends."},
 }},
 },
 ["ptBR"] = {
@@ -1934,7 +1934,7 @@ H.localizedPatchNotes = {
 ["items"] = {"Com a barra travada, clique com o botão direito em um feitiço com vários graus aprendidos. Clique com o botão esquerdo em um grau para lançá-lo uma vez, mesmo em combate. A estrela marca o grau atribuído.", "Selecione um jogador aliado para ver o grau sugerido nas melhorias compatíveis. As faixas de nível são estimativas. O dourado indica o maior grau aprendido."},
 }, {
 ["title"] = "Mude o grau da tecla",
-["items"] = {"Fora de combate, use a roda do mouse sobre o feitiço ou clique com o botão direito em um grau menor no menu para fixá-lo. Escolha o maior grau para desafixar.", "A melhoria automática salva os novos graus nas teclas sem grau fixado. Desativá-la mantém as melhorias. Desative os distintivos de grau em Global → Barras de ação para ver números simples nas dicas.", "Abra /chocolatebars notes e clique em Reproduzir acima das notas para assistir a Buff Denied."},
+["items"] = {"Fora de combate, use a roda do mouse sobre o feitiço ou clique com o botão direito em um grau menor no menu para fixá-lo. Escolha o maior grau para desafixar.", "A melhoria automática salva os novos graus nas teclas sem grau fixado. Desativá-la mantém as melhorias. Desative os distintivos de grau em Global → Barras de ação para ver números simples nas dicas.", "Abra /chocolatebars notes e clique em Reproduzir acima das notas para assistir a Just a Couple Friends."},
 }},
 },
 ["itIT"] = {
@@ -1945,7 +1945,7 @@ H.localizedPatchNotes = {
 ["items"] = {"Con la barra bloccata, fai clic destro su un incantesimo di cui conosci più gradi. Fai clic sinistro su un grado per lanciarlo una volta, anche in combattimento. La stella indica il grado assegnato.", "Seleziona un giocatore alleato per vedere il grado suggerito per i potenziamenti supportati. Gli intervalli di livello sono indicativi. L’oro contrassegna il grado più alto appreso."},
 }, {
 ["title"] = "Cambia il grado assegnato",
-["items"] = {"Fuori dal combattimento, usa la rotellina sull’incantesimo o fai clic destro su un grado inferiore nel menu per fissarlo. Scegli il grado più alto per rimuovere il vincolo.", "L’aggiornamento automatico salva i nuovi gradi sui tasti senza grado fisso. Disattivandolo mantieni gli aggiornamenti. Disattiva i distintivi dei gradi in Globale → Barre delle azioni per vedere numeri semplici nei suggerimenti.", "Apri /chocolatebars notes e premi Riproduci sopra le note per guardare Buff Denied."},
+["items"] = {"Fuori dal combattimento, usa la rotellina sull’incantesimo o fai clic destro su un grado inferiore nel menu per fissarlo. Scegli il grado più alto per rimuovere il vincolo.", "L’aggiornamento automatico salva i nuovi gradi sui tasti senza grado fisso. Disattivandolo mantieni gli aggiornamenti. Disattiva i distintivi dei gradi in Globale → Barre delle azioni per vedere numeri semplici nei suggerimenti.", "Apri /chocolatebars notes e premi Riproduci sopra le note per guardare Just a Couple Friends."},
 }},
 },
 ["ruRU"] = {
@@ -1956,7 +1956,7 @@ H.localizedPatchNotes = {
 ["items"] = {"Заблокируйте панель и щёлкните правой кнопкой по заклинанию, у которого изучено несколько уровней. Щёлкните левой кнопкой по нужному уровню для разового применения даже в бою. Звезда отмечает назначенный уровень.", "Выберите дружественного игрока, чтобы увидеть подсказку для поддерживаемых усилений. Диапазоны уровней цели приблизительны. Золотом выделен высший изученный уровень заклинания."},
 }, {
 ["title"] = "Изменение назначения",
-["items"] = {"Вне боя прокрутите колесо над заклинанием или щёлкните правой кнопкой по более низкому уровню в меню, чтобы закрепить его. Выбор высшего уровня снимает закрепление.", "Автообновление сохраняет изученные улучшения на клавишах без закреплённого уровня. При его отключении улучшения сохраняются. Чтобы видеть обычные числа в подсказках, отключите значки уровней в разделе «Общие → Панели команд».", "Откройте /chocolatebars notes и нажмите кнопку воспроизведения над заметками, чтобы посмотреть Buff Denied."},
+["items"] = {"Вне боя прокрутите колесо над заклинанием или щёлкните правой кнопкой по более низкому уровню в меню, чтобы закрепить его. Выбор высшего уровня снимает закрепление.", "Автообновление сохраняет изученные улучшения на клавишах без закреплённого уровня. При его отключении улучшения сохраняются. Чтобы видеть обычные числа в подсказках, отключите значки уровней в разделе «Общие → Панели команд».", "Откройте /chocolatebars notes и нажмите кнопку воспроизведения над заметками, чтобы посмотреть Just a Couple Friends."},
 }},
 },
 ["koKR"] = {
@@ -1967,7 +1967,7 @@ H.localizedPatchNotes = {
 ["items"] = {"행동 단축바를 잠근 상태에서 여러 레벨을 배운 주문을 우클릭하세요. 원하는 레벨을 좌클릭하면 전투 중에도 한 번만 시전합니다. 별은 현재 지정된 레벨을 나타냅니다.", "아군 플레이어를 대상으로 선택하면 지원되는 강화 주문에 추천 레벨이 표시됩니다. 대상 레벨 범위는 추정치입니다. 배운 최고 레벨은 금색으로 표시됩니다."},
 }, {
 ["title"] = "단축키에 지정된 레벨 변경",
-["items"] = {"전투 중이 아닐 때 주문 위에서 휠을 돌리거나 메뉴에서 낮은 레벨을 우클릭해 고정하세요. 최고 레벨을 선택하면 고정이 풀립니다.", "자동 업그레이드는 레벨을 고정하지 않은 단축키에 새로 배운 레벨을 저장합니다. 기능을 꺼도 업그레이드는 유지됩니다. 전체 설정 → 행동 단축바에서 주문 레벨 배지를 끄면 툴팁에 일반 숫자가 표시됩니다.", "/chocolatebars notes를 열고 패치 노트 위의 재생 버튼을 눌러 Buff Denied를 시청하세요."},
+["items"] = {"전투 중이 아닐 때 주문 위에서 휠을 돌리거나 메뉴에서 낮은 레벨을 우클릭해 고정하세요. 최고 레벨을 선택하면 고정이 풀립니다.", "자동 업그레이드는 레벨을 고정하지 않은 단축키에 새로 배운 레벨을 저장합니다. 기능을 꺼도 업그레이드는 유지됩니다. 전체 설정 → 행동 단축바에서 주문 레벨 배지를 끄면 툴팁에 일반 숫자가 표시됩니다.", "/chocolatebars notes를 열고 패치 노트 위의 재생 버튼을 눌러 Just a Couple Friends를 시청하세요."},
 }},
 },
 ["zhCN"] = {
@@ -1978,7 +1978,7 @@ H.localizedPatchNotes = {
 ["items"] = {"锁定动作条后，右键点击已学会多个等级的法术。左键点击某个等级即可施放一次，战斗中也能使用。星标表示当前按键绑定的等级。", "选中友方玩家后，部分增益法术会显示推荐等级。目标等级范围仅供参考。金色表示已学会的最高等级。"},
 }, {
 ["title"] = "更改按键绑定的等级",
-["items"] = {"脱离战斗后，在法术上滚动鼠标滚轮，或右键点击菜单中的较低等级即可固定。选择最高等级即可取消固定。", "自动升级会将新学会的等级保存到未固定等级的按键上。关闭此功能后，已升级的按键保持不变。在全局 → 动作条中关闭法术等级徽章，鼠标提示就会显示普通数字。", "输入 /chocolatebars notes，点击更新说明上方的播放按钮即可观看 Buff Denied。"},
+["items"] = {"脱离战斗后，在法术上滚动鼠标滚轮，或右键点击菜单中的较低等级即可固定。选择最高等级即可取消固定。", "自动升级会将新学会的等级保存到未固定等级的按键上。关闭此功能后，已升级的按键保持不变。在全局 → 动作条中关闭法术等级徽章，鼠标提示就会显示普通数字。", "输入 /chocolatebars notes，点击更新说明上方的播放按钮即可观看 Just a Couple Friends。"},
 }},
 },
 ["zhTW"] = {
@@ -1989,14 +1989,14 @@ H.localizedPatchNotes = {
 ["items"] = {"鎖定快捷列後，右鍵點選已學會多個等級的法術。左鍵點選某個等級即可施放一次，戰鬥中也能使用。星號代表目前指派給按鍵的等級。", "選取友方玩家後，部分增益法術會顯示建議等級。目標等級範圍僅供參考。金色代表已學會的最高等級。"},
 }, {
 ["title"] = "變更按鍵的法術等級",
-["items"] = {"離開戰鬥後，在法術上捲動滑鼠滾輪，或右鍵點選選單中的較低等級即可固定。選擇最高等級即可解除固定。", "自動升級會將新學會的等級儲存到未固定等級的按鍵上。關閉這項功能後，已升級的按鍵會維持原樣。在全域 → 快捷列中關閉法術等級徽章，滑鼠提示就會顯示一般數字。", "輸入 /chocolatebars notes，按下更新說明上方的播放按鈕即可觀看 Buff Denied。"},
+["items"] = {"離開戰鬥後，在法術上捲動滑鼠滾輪，或右鍵點選選單中的較低等級即可固定。選擇最高等級即可解除固定。", "自動升級會將新學會的等級儲存到未固定等級的按鍵上。關閉這項功能後，已升級的按鍵會維持原樣。在全域 → 快捷列中關閉法術等級徽章，滑鼠提示就會顯示一般數字。", "輸入 /chocolatebars notes，按下更新說明上方的播放按鈕即可觀看 Just a Couple Friends。"},
 }},
 },
 },
 ["1.21.1"] = {
 ["enUS"] = {
 ["version"] = "1.21.1",
-["welcome"] = "Missed a moment in Buff Denied? You can now jump straight to it.",
+["welcome"] = "Missed a moment in Just a Couple Friends? You can now jump straight to it.",
 ["sections"] = {{
 ["title"] = "Video controls",
 ["items"] = {"Type /chocolatebars notes and click the gold Play button above the notes.", "Drag the timeline to rewind or skip ahead. Click CC to toggle subtitles, or drag the lower-right corner to resize the player."},
@@ -2004,7 +2004,7 @@ H.localizedPatchNotes = {
 },
 ["deDE"] = {
 ["version"] = "1.21.1",
-["welcome"] = "Eine Szene in Buff Denied verpasst? Jetzt kannst du direkt zur gewünschten Stelle springen.",
+["welcome"] = "Eine Szene in Just a Couple Friends verpasst? Jetzt kannst du direkt zur gewünschten Stelle springen.",
 ["sections"] = {{
 ["title"] = "Videosteuerung",
 ["items"] = {"Gib /chocolatebars notes ein und klicke über den Patchnotes auf die goldene Wiedergabetaste.", "Ziehe den Regler auf der Zeitleiste vor oder zurück. Mit CC blendest du die Untertitel ein oder aus. Ziehe an der unteren rechten Ecke, um das Fenster zu vergrößern oder zu verkleinern."},
@@ -2012,7 +2012,7 @@ H.localizedPatchNotes = {
 },
 ["frFR"] = {
 ["version"] = "1.21.1",
-["welcome"] = "Une scène de Buff Denied vous a échappé ? Vous pouvez maintenant la revoir sans tout reprendre depuis le début.",
+["welcome"] = "Une scène de Just a Couple Friends vous a échappé ? Vous pouvez maintenant la revoir sans tout reprendre depuis le début.",
 ["sections"] = {{
 ["title"] = "Commandes vidéo",
 ["items"] = {"Tapez /chocolatebars notes puis cliquez sur le bouton de lecture doré au-dessus des notes de mise à jour.", "Faites glisser le curseur pour avancer ou reculer. Cliquez sur CC pour afficher ou masquer les sous-titres. Faites glisser le coin inférieur droit pour redimensionner le lecteur."},
@@ -2020,7 +2020,7 @@ H.localizedPatchNotes = {
 },
 ["esES"] = {
 ["version"] = "1.21.1",
-["welcome"] = "¿Te has perdido una escena de Buff Denied? Ahora puedes volver directamente a ella.",
+["welcome"] = "¿Te has perdido una escena de Just a Couple Friends? Ahora puedes volver directamente a ella.",
 ["sections"] = {{
 ["title"] = "Controles de vídeo",
 ["items"] = {"Escribe /chocolatebars notes y pulsa el botón dorado de reproducción que hay encima de las notas del parche.", "Arrastra el control de la barra de progreso para avanzar o retroceder. Pulsa CC para mostrar u ocultar los subtítulos. Ajusta el tamaño del reproductor arrastrando la esquina inferior derecha."},
@@ -2028,7 +2028,7 @@ H.localizedPatchNotes = {
 },
 ["esMX"] = {
 ["version"] = "1.21.1",
-["welcome"] = "¿Te perdiste una parte de Buff Denied? Ahora puedes volver a verla sin empezar desde el principio.",
+["welcome"] = "¿Te perdiste una parte de Just a Couple Friends? Ahora puedes volver a verla sin empezar desde el principio.",
 ["sections"] = {{
 ["title"] = "Controles de video",
 ["items"] = {"Escribe /chocolatebars notes y haz clic en el botón dorado de reproducción que aparece arriba de las notas del parche.", "Arrastra el indicador de la barra de progreso para avanzar o retroceder. Haz clic en CC para activar o desactivar los subtítulos, o arrastra la esquina inferior derecha para cambiar el tamaño del reproductor."},
@@ -2036,7 +2036,7 @@ H.localizedPatchNotes = {
 },
 ["ptBR"] = {
 ["version"] = "1.21.1",
-["welcome"] = "Perdeu uma cena de Buff Denied? Agora dá para voltar direto ao trecho que você quer rever.",
+["welcome"] = "Perdeu uma cena de Just a Couple Friends? Agora dá para voltar direto ao trecho que você quer rever.",
 ["sections"] = {{
 ["title"] = "Controles de vídeo",
 ["items"] = {"Digite /chocolatebars notes e clique no botão dourado de reprodução acima das notas do patch.", "Arraste o marcador na barra de progresso para avançar ou voltar. Clique em CC para mostrar ou ocultar as legendas. Para ajustar o tamanho do player, arraste o canto inferior direito."},
@@ -2044,7 +2044,7 @@ H.localizedPatchNotes = {
 },
 ["ruRU"] = {
 ["version"] = "1.21.1",
-["welcome"] = "Пропустили момент в Buff Denied? Теперь можно сразу перейти к нужной сцене.",
+["welcome"] = "Пропустили момент в Just a Couple Friends? Теперь можно сразу перейти к нужной сцене.",
 ["sections"] = {{
 ["title"] = "Управление видео",
 ["items"] = {"Введите /chocolatebars notes и нажмите золотую кнопку воспроизведения над описанием обновления.", "Перетащите бегунок, чтобы перемотать ролик вперёд или назад. Кнопка CC включает и отключает субтитры. Чтобы изменить размер окна, потяните за правый нижний угол."},
@@ -2052,7 +2052,7 @@ H.localizedPatchNotes = {
 },
 ["itIT"] = {
 ["version"] = "1.21.1",
-["welcome"] = "Hai perso una scena di Buff Denied? Ora puoi tornare subito al punto che ti interessa.",
+["welcome"] = "Hai perso una scena di Just a Couple Friends? Ora puoi tornare subito al punto che ti interessa.",
 ["sections"] = {{
 ["title"] = "Controlli video",
 ["items"] = {"Digita /chocolatebars notes e fai clic sul pulsante di riproduzione dorato sopra le note della patch.", "Trascina il cursore sulla barra di avanzamento per andare avanti o indietro. Fai clic su CC per mostrare o nascondere i sottotitoli. Trascina l’angolo in basso a destra per ridimensionare il lettore."},
@@ -2060,7 +2060,7 @@ H.localizedPatchNotes = {
 },
 ["koKR"] = {
 ["version"] = "1.21.1",
-["welcome"] = "Buff Denied에서 놓친 장면이 있나요? 이제 원하는 부분으로 바로 이동할 수 있습니다.",
+["welcome"] = "Just a Couple Friends에서 놓친 장면이 있나요? 이제 원하는 부분으로 바로 이동할 수 있습니다.",
 ["sections"] = {{
 ["title"] = "동영상 재생 기능",
 ["items"] = {"/chocolatebars notes를 입력한 다음 패치 노트 위에 있는 금색 재생 버튼을 클릭하세요.", "재생 막대의 손잡이를 끌어 앞뒤로 이동하세요. CC를 클릭하면 자막을 켜거나 끌 수 있습니다. 오른쪽 아래 모서리를 끌면 플레이어 크기가 바뀝니다."},
@@ -2068,7 +2068,7 @@ H.localizedPatchNotes = {
 },
 ["zhCN"] = {
 ["version"] = "1.21.1",
-["welcome"] = "错过了《Buff Denied》里的某个镜头？现在可以直接跳到想看的片段了。",
+["welcome"] = "错过了《Just a Couple Friends》里的某个镜头？现在可以直接跳到想看的片段了。",
 ["sections"] = {{
 ["title"] = "视频播放控制",
 ["items"] = {"输入 /chocolatebars notes，点击补丁说明上方的金色播放按钮。", "拖动进度条即可快进或后退。点击 CC 可开关字幕，拖动右下角可调整播放器大小。"},
@@ -2076,10 +2076,100 @@ H.localizedPatchNotes = {
 },
 ["zhTW"] = {
 ["version"] = "1.21.1",
-["welcome"] = "錯過了《Buff Denied》的某個鏡頭嗎？現在可以直接跳到想重看的片段。",
+["welcome"] = "錯過了《Just a Couple Friends》的某個鏡頭嗎？現在可以直接跳到想重看的片段。",
 ["sections"] = {{
 ["title"] = "影片播放控制",
 ["items"] = {"輸入 /chocolatebars notes，點選更新說明上方的金色播放按鈕。", "拖曳進度條即可快轉或倒帶。點選 CC 可顯示或隱藏字幕，拖曳右下角則可調整播放器大小。"},
+}},
+},
+},
+["1.21.2"] = {
+["enUS"] = {
+["version"] = "1.21.2",
+["welcome"] = "Gary just needs a buff. So do a few of his friends.",
+["sections"] = {{
+["title"] = "New spell rank demo",
+["items"] = {"Type /chocolatebars notes and click the gold Play button to watch Just a Couple Friends.", "See how to cast a lower rank once, pin a rank or change ranks with the mouse wheel."},
+}},
+},
+["deDE"] = {
+["version"] = "1.21.2",
+["welcome"] = "Gary braucht nur einen Buff. Ein paar seiner Freunde auch.",
+["sections"] = {{
+["title"] = "Neues Video zu Zauberrängen",
+["items"] = {"Gib /chocolatebars notes ein und klicke auf die goldene Wiedergabetaste, um Just a Couple Friends anzusehen.", "So wirkst du einmalig einen niedrigeren Rang, legst einen Rang fest oder wechselst ihn mit dem Mausrad."},
+}},
+},
+["frFR"] = {
+["version"] = "1.21.2",
+["welcome"] = "Gary a juste besoin d’un bonus. Quelques amis aussi.",
+["sections"] = {{
+["title"] = "Nouvelle démo des rangs de sorts",
+["items"] = {"Tapez /chocolatebars notes et cliquez sur le bouton de lecture doré pour regarder Just a Couple Friends.", "Découvrez comment lancer un sort de rang inférieur une seule fois, épingler un rang ou changer de rang avec la molette."},
+}},
+},
+["esES"] = {
+["version"] = "1.21.2",
+["welcome"] = "Gary solo necesita un beneficio. Y unos cuantos amigos suyos también.",
+["sections"] = {{
+["title"] = "Nueva demostración de los rangos de hechizos",
+["items"] = {"Escribe /chocolatebars notes y pulsa el botón dorado de reproducción para ver Just a Couple Friends.", "Aprende a lanzar un hechizo de rango inferior una sola vez, fijar un rango o cambiarlo con la rueda del ratón."},
+}},
+},
+["esMX"] = {
+["version"] = "1.21.2",
+["welcome"] = "Gary solo necesita un beneficio. Y unos cuantos amigos suyos también.",
+["sections"] = {{
+["title"] = "Nueva demostración de los rangos de hechizos",
+["items"] = {"Escribe /chocolatebars notes y haz clic en el botón dorado de reproducción para ver Just a Couple Friends.", "Descubre cómo lanzar un hechizo de rango inferior una sola vez, fijar un rango o cambiarlo con la rueda del mouse."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.21.2",
+["welcome"] = "Gary só precisa de um bônus. Alguns amigos dele também.",
+["sections"] = {{
+["title"] = "Novo vídeo sobre graus de feitiços",
+["items"] = {"Digite /chocolatebars notes e clique no botão dourado de reprodução para assistir a Just a Couple Friends.", "Veja como lançar um feitiço de grau inferior uma única vez, fixar um grau ou trocar de grau com a roda do mouse."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.21.2",
+["welcome"] = "Гэри нужен всего один положительный эффект. И ещё паре его друзей тоже.",
+["sections"] = {{
+["title"] = "Новый ролик об уровнях заклинаний",
+["items"] = {"Введите /chocolatebars notes и нажмите золотую кнопку воспроизведения, чтобы посмотреть Just a Couple Friends.", "Узнайте, как один раз применить заклинание более низкого уровня, закрепить уровень или сменить его колёсиком мыши."},
+}},
+},
+["itIT"] = {
+["version"] = "1.21.2",
+["welcome"] = "A Gary serve solo un beneficio. Anche a qualche suo amico.",
+["sections"] = {{
+["title"] = "Nuovo video sui gradi degli incantesimi",
+["items"] = {"Digita /chocolatebars notes e clicca sul pulsante di riproduzione dorato per guardare Just a Couple Friends.", "Scopri come lanciare un incantesimo di grado inferiore una volta sola, fissare un grado o cambiarlo con la rotellina del mouse."},
+}},
+},
+["koKR"] = {
+["version"] = "1.21.2",
+["welcome"] = "게리에게는 강화 효과 하나면 충분합니다. 친구 몇 명도 마찬가지랍니다.",
+["sections"] = {{
+["title"] = "새 주문 등급 시연 영상",
+["items"] = {"/chocolatebars notes 명령어를 입력하고 금색 재생 버튼을 눌러 Just a Couple Friends를 시청하세요.", "낮은 등급의 주문을 한 번만 시전하거나, 등급을 고정하거나, 마우스 휠로 등급을 바꾸는 방법을 알아보세요."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.21.2",
+["welcome"] = "加里只想要个增益效果。他的几个朋友也想要。",
+["sections"] = {{
+["title"] = "全新法术等级演示",
+["items"] = {"输入 /chocolatebars notes，点击金色播放按钮观看《Just a Couple Friends》。", "看看如何只施放一次低等级法术、固定法术等级，或用鼠标滚轮切换等级。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.21.2",
+["welcome"] = "蓋瑞只想要個增益效果。他的幾位朋友也想要。",
+["sections"] = {{
+["title"] = "全新法術等級示範影片",
+["items"] = {"輸入 /chocolatebars notes，點擊金色播放按鈕觀看《Just a Couple Friends》。", "看看如何只施放一次低等級法術、固定法術等級，或用滑鼠滾輪切換等級。"},
 }},
 },
 },

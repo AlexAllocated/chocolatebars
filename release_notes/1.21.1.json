@@ -1,7 +1,7 @@
 {
   "enUS": {
     "version": "1.21.1",
-    "welcome": "Missed a moment in Buff Denied? You can now jump straight to it.",
+    "welcome": "Missed a moment in Just a Couple Friends? You can now jump straight to it.",
     "sections": [
       {
         "title": "Video controls",
@@ -14,7 +14,7 @@
   },
   "deDE": {
     "version": "1.21.1",
-    "welcome": "Eine Szene in Buff Denied verpasst? Jetzt kannst du direkt zur gewünschten Stelle springen.",
+    "welcome": "Eine Szene in Just a Couple Friends verpasst? Jetzt kannst du direkt zur gewünschten Stelle springen.",
     "sections": [
       {
         "title": "Videosteuerung",
@@ -27,7 +27,7 @@
   },
   "frFR": {
     "version": "1.21.1",
-    "welcome": "Une scène de Buff Denied vous a échappé ? Vous pouvez maintenant la revoir sans tout reprendre depuis le début.",
+    "welcome": "Une scène de Just a Couple Friends vous a échappé ? Vous pouvez maintenant la revoir sans tout reprendre depuis le début.",
     "sections": [
       {
         "title": "Commandes vidéo",
@@ -40,7 +40,7 @@
   },
   "esES": {
     "version": "1.21.1",
-    "welcome": "¿Te has perdido una escena de Buff Denied? Ahora puedes volver directamente a ella.",
+    "welcome": "¿Te has perdido una escena de Just a Couple Friends? Ahora puedes volver directamente a ella.",
     "sections": [
       {
         "title": "Controles de vídeo",
@@ -53,7 +53,7 @@
   },
   "esMX": {
     "version": "1.21.1",
-    "welcome": "¿Te perdiste una parte de Buff Denied? Ahora puedes volver a verla sin empezar desde el principio.",
+    "welcome": "¿Te perdiste una parte de Just a Couple Friends? Ahora puedes volver a verla sin empezar desde el principio.",
     "sections": [
       {
         "title": "Controles de video",
@@ -66,7 +66,7 @@
   },
   "ptBR": {
     "version": "1.21.1",
-    "welcome": "Perdeu uma cena de Buff Denied? Agora dá para voltar direto ao trecho que você quer rever.",
+    "welcome": "Perdeu uma cena de Just a Couple Friends? Agora dá para voltar direto ao trecho que você quer rever.",
     "sections": [
       {
         "title": "Controles de vídeo",
@@ -79,7 +79,7 @@
   },
   "ruRU": {
     "version": "1.21.1",
-    "welcome": "Пропустили момент в Buff Denied? Теперь можно сразу перейти к нужной сцене.",
+    "welcome": "Пропустили момент в Just a Couple Friends? Теперь можно сразу перейти к нужной сцене.",
     "sections": [
       {
         "title": "Управление видео",
@@ -92,7 +92,7 @@
   },
   "itIT": {
     "version": "1.21.1",
-    "welcome": "Hai perso una scena di Buff Denied? Ora puoi tornare subito al punto che ti interessa.",
+    "welcome": "Hai perso una scena di Just a Couple Friends? Ora puoi tornare subito al punto che ti interessa.",
     "sections": [
       {
         "title": "Controlli video",
@@ -105,7 +105,7 @@
   },
   "koKR": {
     "version": "1.21.1",
-    "welcome": "Buff Denied에서 놓친 장면이 있나요? 이제 원하는 부분으로 바로 이동할 수 있습니다.",
+    "welcome": "Just a Couple Friends에서 놓친 장면이 있나요? 이제 원하는 부분으로 바로 이동할 수 있습니다.",
     "sections": [
       {
         "title": "동영상 재생 기능",
@@ -118,7 +118,7 @@
   },
   "zhCN": {
     "version": "1.21.1",
-    "welcome": "错过了《Buff Denied》里的某个镜头？现在可以直接跳到想看的片段了。",
+    "welcome": "错过了《Just a Couple Friends》里的某个镜头？现在可以直接跳到想看的片段了。",
     "sections": [
       {
         "title": "视频播放控制",
@@ -131,7 +131,7 @@
   },
   "zhTW": {
     "version": "1.21.1",
-    "welcome": "錯過了《Buff Denied》的某個鏡頭嗎？現在可以直接跳到想重看的片段。",
+    "welcome": "錯過了《Just a Couple Friends》的某個鏡頭嗎？現在可以直接跳到想重看的片段。",
     "sections": [
       {
         "title": "影片播放控制",

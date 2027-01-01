@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="154" height="171" viewBox="0 0 154 171">
+<title>Gnome 6</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g transform="translate(27 22)"><g id="beard-with-feet" fill="none" stroke="#201f2c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M29 76l-9 43-21-3m60-35 7 36 26-2"/>
+<path d="M0 5l26 63 1-49 17 65 5-60 12 39L85 6" stroke="#f99130" stroke-width="18"/>
+<path d="M-9 1l13 68 15-4 19 38 24-18 34-88-55 19L-8 0M18 21l15 34m35-29-12 35"/>
+</g></g>
+</svg>

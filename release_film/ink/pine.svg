@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="220" height="285" viewBox="0 0 220 285">
+<title>Pines</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g transform="translate(-14 -175)"><g stroke-linejoin="round" stroke-linecap="round" stroke-width="4" fill="none" stroke="#394645">
+<path d="M63 397l50-151-3 92 32-63-66 99 67-58-4 54-81 11m121-11 6-40-29 45 51-11-26 13m1155-116-13 40 69-105-42 102 59-64-9 84-33-40 1 70-46-42 15 27-37-3 93 3" stroke="#88aba1" stroke-width="18"/>
+<path d="M98 437l8-63m-64 17 28-62-14 1 36-58-19 8 41-91 40 93-15-4 19 42-19-3 25 60-127 16m143 13 14-68M165 359l16-20-10 3 28-61 4 45 24 42-60 1m1201-209-39 91 22-13-46 63 30-5-51 60 155-5-40-60 24 2-35-62 18 18-48-96m-1 199 2 52"/>
+</g>
+</g>
+</svg>

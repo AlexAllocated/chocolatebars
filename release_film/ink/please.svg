@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="610" height="230" viewBox="0 0 610 230">
+<title>Buff please?</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g fill="none" stroke="#201f2c" stroke-width="6.7" stroke-linecap="round" stroke-linejoin="round">
+<path d="M27 64 Q39 16 139 20L359 9 Q465 10 534 12 Q588 16 588 80 Q594 159 539 163 L273 165 L213 223 224 164 93 168Q3 166 29 56" stroke-width="5" fill="#fffef5"/>
+<path stroke-width="2.3" d="M43 152L88 170M210 220l6-40M373 9l75-4"/>
+<g transform="translate(67 56) rotate(-2)">
+<path d="M4 60L2 3Q66-5 11 29Q71 43 5 60M50 26Q47 97 76 30L77 61M100 67l-3-42q-1-26 24-21M87 37l27-3M139 62L137 16Q134 1 159 4m-35 33l33-5"/>
+<g transform="translate(203 7)"><g transform="scale(2.04)" stroke-width="3.1"><path transform="translate(0 1) rotate(1)" d="M2 11L2 41M2 19Q13 6 16 16T2 27"/><path transform="translate(23 0) rotate(-2)" d="M4 0L1 30"/><path transform="translate(33 0) rotate(4)" d="M2 23L16 19Q11 5 4 15T5 30L15 28"/><path transform="translate(54 -1) rotate(-1)" d="M15 14Q1 7 1 26Q4 37 15 19L16 31M15 13l-1 8"/><path transform="translate(76 1) rotate(0)" d="M15 13Q4 8 1 18Q29 28 2 30"/><path transform="translate(95 -1) rotate(3)" d="M2 23L16 19Q11 5 4 15T5 30L15 28"/><path transform="translate(116 0) rotate(-3)" d="M1 7C4-5 22 0 18 9L9 18L10 23M10 32L11 32"/></g></g>
+</g></g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="158" height="208" viewBox="0 0 158 208">
+<title>Gnome 5</title>
+<defs>
+<style>
+.ink{stroke:#292439;stroke-linecap:round;stroke-linejoin:round;stroke-width:5.4;fill:none}
+.thin{stroke-width:3.1}
+.pen{stroke-width:2.1}
+.dye{stroke:none}
+</style>
+
+</defs>
+<g transform="translate(27 22)"><g id="almost" fill="none" stroke="#201f2c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+<path d="M38 95L28 152 6 156M64 102l13 53h19"/>
+<path d="M14 41L33 94l9-49 12 62 7-48 21 21 7-38" stroke="#d88450" stroke-width="21"/>
+<path d="M5 26L0 55l32 71 40-14 28-70L87 4 32-1 6 20M5 38l17 1 15-13 16 18 28-6 15 10"/>
+<path d="M25 14v2m30-1v3" stroke-width="10"/>
+</g></g>
+</svg>
