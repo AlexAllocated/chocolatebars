@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.21.2
 
 - Type /chocolatebars notes and click the gold Play button to watch Just a Couple Friends.
 - See how to cast a lower rank once, pin a rank or change ranks with the mouse wheel.

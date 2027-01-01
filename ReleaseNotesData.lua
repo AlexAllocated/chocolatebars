@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.21.2", entries={
+        "Type /chocolatebars notes and click the gold Play button to watch Just a Couple Friends.",
+        "See how to cast a lower rank once, pin a rank or change ranks with the mouse wheel.",
+    }},
     {version="1.21.1", entries={
         "Type /chocolatebars notes and click the gold Play button above the notes.",
         "Drag the timeline to rewind or skip ahead. Click CC to toggle subtitles, or drag the lower-right corner to resize the player.",
