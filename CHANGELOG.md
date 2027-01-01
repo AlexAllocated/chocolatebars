@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.21.3
 
 - The active bar now glows silver to match the foil on Peanut Butter Cups.
 - Open More Addons by Chev and press Play on the QuestTogether card to watch a 91-second introduction. You can watch without installing QuestTogether.

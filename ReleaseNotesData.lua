@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.21.3", entries={
+        "The active bar now glows silver to match the foil on Peanut Butter Cups.",
+        "Open More Addons by Chev and press Play on the QuestTogether card to watch a 91-second introduction. You can watch without installing QuestTogether.",
+    }},
     {version="1.21.2", entries={
         "Type /chocolatebars notes and click the gold Play button to watch Just a Couple Friends.",
         "See how to cast a lower rank once, pin a rank or change ranks with the mouse wheel.",
