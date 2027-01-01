@@ -101,6 +101,12 @@ for i,id in ipairs(order) do
 end
 assert(entries.peanutbuttercups and entries.peanutbutter)
 assert(ui.themes.peanutbutter.artwork=="PeanutButter" and ui.themes.peanutbuttercups.artwork=="PeanutCups")
+local cups=ui.themes.peanutbuttercups
+assert(cups.wrapperColor[1]>cups.wrapperColor[2], "Cups keeps its orange wrapper")
+for _,silver in ipairs({cups.foilColor,cups.highlight,cups.hudAccent}) do
+    assert(silver[1]>.7 and silver[1]<silver[2] and silver[2]<silver[3] and silver[3]-silver[1]<.15,
+        "Cups foil and active highlights should be cool silver")
+end
 H.setFlavor(second,nil,"mint")
 H.selectLayerTheme(2,"espresso")
 H.openGlobalSettings()

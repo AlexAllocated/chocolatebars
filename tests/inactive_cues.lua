@@ -687,7 +687,7 @@ for _,device in ipairs(H.layoutOrder) do
             checkPair(true)
             local cups=captureEdges(shift)
             for _,t in ipairs({shift.rollBody,shift.foilTab,shift.barOutline.ink[1],shift.barGlow.lights[1],shift.barGlow.fill[1]}) do
-                for i,c in ipairs({245,142,54}) do near(t.tint[i],c/255) end
+                for i,c in ipairs(H.ui.themes.peanutbuttercups.foilColor) do near(t.tint[i],c) end
             end
             checkOutlineHeight(shift,cups[true])
             hold(0); checkPerimeter(base)

@@ -2,6 +2,10 @@
 
 Updated January 1, 2027. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## Peanut Butter Cups
+
+- [x] Give the active highlight, foil, and printed trim a cool silver finish. Keep the orange wrapper and the separate Peanut Butter Chocolate flavor.
+
 ## QuestTogether showcase
 
 - [x] Add **Play 1:31** to the QuestTogether card in **More Addons by Chev**. Bundle the short separately from the current release film. Support play, pause, seeking, replay, mute and optional English subtitles through LibChev.
