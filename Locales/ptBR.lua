@@ -88,6 +88,7 @@ H.strings={
     ["Keep defaults"]="Manter o padrão",
     ["More Addons by Chev"]="Mais addons do Chev",
     ["Loaded"]="Carregado",
+    ["Watch a short QuestTogether demo with English audio and optional English subtitles. You can watch even if QuestTogether isn't installed."]="Assista a uma breve demonstração do QuestTogether com áudio em inglês e legendas opcionais em inglês. Não é preciso instalar o QuestTogether.",
     ["Select the link, then press Ctrl+C or Command+C to copy it."]="Selecione o link e pressione Ctrl+C ou Cmd+C para copiar.",
     ["Choose ChocolateBars in QuestTogether's theme settings to match your favorite flavor."]="Escolha o tema ChocolateBars no QuestTogether para usar seu sabor favorito.",
     ["Explore QuestTogether and get the CurseForge link."]="Conheça o QuestTogether e pegue o link do CurseForge.",

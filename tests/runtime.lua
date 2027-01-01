@@ -123,6 +123,7 @@ function methods:StartMoving() assert(self.movable); self.moving=true end
 function methods:StopMovingOrSizing() self.moving=false end
 function methods:SetMovable(value) self.movable=value end
 function methods:SetTexture(v) self.tex=v end
+function methods:SetRotation(v) self.rotation=v end
 function methods:IsObjectLoaded() return not self.loading end
 function methods:SetBlendMode(v) self.blendMode=v end
 function methods:SetAlphaFromBoolean(v,on,off)

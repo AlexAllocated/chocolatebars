@@ -2,6 +2,13 @@
 
 Updated January 1, 2027. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## QuestTogether showcase
+
+- [x] Add **Play 1:31** to the QuestTogether card in **More Addons by Chev**. Bundle the short separately from the current release film. Support play, pause, seeking, replay, mute and optional English subtitles through LibChev.
+- [x] Publish [Everybody Got the Quest?](https://youtu.be/QlVQlHJT1ZM) on ChevCast with the corrected music cues, illustrated thumbnail and timed English captions. Unlist the first upload.
+- [x] Verify the card offline in all eleven locales with and without QuestTogether, walk all 2,730 frames and compare the audio against the corrected master.
+- [ ] Confirm the player and audio in live WoW. The local checkout includes the film for the next ChocolateBars release.
+
 ## Gameplay demonstration · 1.21
 
 - [x] Published the approved [Buff Denied](https://youtu.be/oovKsyrHlSI) cut on ChevCast. The original is now unlisted and links to the new version.

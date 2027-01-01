@@ -88,6 +88,7 @@ H.strings={
     ["Keep defaults"]="기본값 유지",
     ["More Addons by Chev"]="Chev의 다른 애드온",
     ["Loaded"]="로드됨",
+    ["Watch a short QuestTogether demo with English audio and optional English subtitles. You can watch even if QuestTogether isn't installed."]="QuestTogether의 짧은 시연 영상을 시청합니다. 영어 음성에 영어 자막을 켤 수 있습니다. QuestTogether를 설치하지 않아도 볼 수 있습니다.",
     ["Select the link, then press Ctrl+C or Command+C to copy it."]="링크를 선택하고 Ctrl+C 또는 Command+C로 복사하세요.",
     ["Choose ChocolateBars in QuestTogether's theme settings to match your favorite flavor."]="QuestTogether 테마에서 ChocolateBars를 선택하면 좋아하는 맛으로 꾸밀 수 있어요.",
     ["Explore QuestTogether and get the CurseForge link."]="QuestTogether 소개와 CurseForge 링크를 확인하세요.",

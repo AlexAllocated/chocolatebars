@@ -88,6 +88,7 @@ H.strings={
     ["Keep defaults"]="保留默认设置",
     ["More Addons by Chev"]="Chev 的更多插件",
     ["Loaded"]="已加载",
+    ["Watch a short QuestTogether demo with English audio and optional English subtitles. You can watch even if QuestTogether isn't installed."]="观看 QuestTogether 的简短演示。视频使用英语配音，可开启英文字幕。无需安装 QuestTogether 即可观看。",
     ["Select the link, then press Ctrl+C or Command+C to copy it."]="选中链接，按 Ctrl+C 或 Command+C 复制。",
     ["Choose ChocolateBars in QuestTogether's theme settings to match your favorite flavor."]="在 QuestTogether 的主题设置中选择 ChocolateBars，即可使用你喜欢的口味。",
     ["Explore QuestTogether and get the CurseForge link."]="了解 QuestTogether 并获取 CurseForge 链接。",

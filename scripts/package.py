@@ -31,6 +31,11 @@ files = [toc, *(root / line for line in lines if line and not line.startswith("#
          root / "Libs/libchev/VideoChrome.blp", root / "Libs/libchev/LICENSE", root / "Libs/libchev/manifest.json",
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
 files.extend(root / name for name in release_film.media_names(lambda name: (root / name).read_bytes()))
+# The evergreen More Addons film is independent of the current patch notes.
+showcase = root / "Media/QuestTogether"
+files.append(showcase / "Master.ogg")
+files.extend(showcase / f"Join{i}.ogg" for i in range(1, 91))
+files.extend(showcase / f"Scene{i}.blp" for i in range(1, 7))
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--output-dir", type=Path, default=root / "dist")
 dest = parser.parse_args().output_dir / f"ChocolateBars-{version}.zip"

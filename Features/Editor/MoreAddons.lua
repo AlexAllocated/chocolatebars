@@ -31,9 +31,23 @@ local function build(page)
         },
     })
     local bottom=54+card:Layout(16,54,442)
-    card.copy=ui.button(page,16,bottom+10,442,32,L("Copy CurseForge URL"),function()
+    local translate=H.LibChev.VideoTranslator(H.patchNotesPolicy.locale(H))
+    card.watch=ui.button(page,16,bottom+10,178,32,translate("Play").."  1:31",function()
+        card:ClearFocus()
+        H.playQuestTogetherFilm(page)
+    end,"primary",L("Watch a short QuestTogether demo with English audio and optional English subtitles. You can watch even if QuestTogether isn't installed."))
+    local play=card.watch:CreateTexture(nil,"OVERLAY")
+    play:SetTexture(H.LibChev.videoChrome)
+    play:SetTexCoord(0,68/256,186/256,254/256)
+    play:SetPoint("LEFT",card.watch,"LEFT",6,0)
+    play:SetSize(24,24)
+    card.watch.caption:ClearAllPoints()
+    card.watch.caption:SetPoint("TOPLEFT",32,0)
+    card.watch.caption:SetPoint("BOTTOMRIGHT",-6,0)
+    ui.fitLine(card.watch.caption,13)
+    card.copy=ui.button(page,202,bottom+10,256,32,L("Copy CurseForge URL"),function()
         card:SelectLink()
-    end,"primary",hint)
+    end,nil,hint)
     ui.help(link,"CurseForge",hint)
     return card
 end
@@ -45,6 +59,7 @@ function H.setupMoreAddonsPage(page)
         page.card:Refresh()
     end)
     page:SetScript("OnHide",function()
+        if page.player then page.player.frame:Hide() end
         if page.card then page.card:ClearFocus() end
     end)
 end

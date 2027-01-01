@@ -223,7 +223,9 @@ A keyboard ability uses the key's own letter or digit unless you capture a diffe
 
 ## More Addons by Chev
 
-Open **Global → More Addons by Chev** in ChocolateBars or use the same button under **Settings → AddOns → ChocolateBars**. You can preview QuestTogether without installing it. To visit its CurseForge page, select **Copy CurseForge URL**, press Ctrl+C or Command+C, then paste the link in your browser. If QuestTogether is loaded, type `/qt pql` to compare quests with your party.
+Open **Global → More Addons by Chev** in ChocolateBars or use the same button under **Settings → AddOns → ChocolateBars**. On the QuestTogether card, choose **Play 1:31** to watch [Everybody Got the Quest?](https://youtu.be/QlVQlHJT1ZM) in game. The demo works without QuestTogether installed. Choose **CC** for English subtitles.
+
+To visit its CurseForge page, select **Copy CurseForge URL**, press Ctrl+C or Command+C, then paste the link in your browser. If QuestTogether is loaded, type `/qt pql` to compare quests with your party.
 
 ## Troubleshooting
 

@@ -81,6 +81,9 @@ Features/HUD/HUD.lua
 Native/ButtonColor.lua
 Features/ButtonAppearance/View.lua
 Features/Editor/Studio.lua
+Native/ShowcaseAudio.lua
+QuestTogetherFilmData.lua
+Features/Editor/QuestTogetherFilm.lua
 Features/Editor/MoreAddons.lua
 Features/Editor/Editor.lua
 Features/Editor/Picker.lua

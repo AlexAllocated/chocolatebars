@@ -186,4 +186,6 @@ On a Caramel Tartarus refill, try each sleeve orientation. The lower left and up
 
 ## More Addons by Chev
 
+Run `lua5.1 tests/quest_together_film.lua` for the full 91-second timeline, artwork, seek joins and silent playback. In game, choose **Play 1:31**. Check the first battle downbeat at 0:08, Gary's missing quest at 0:45 and the three objective counts at 1:03. Toggle CC, scrub, mute, resume and replay. Switch tabs or close the editor during playback. Check that the audio stops and that reopening the card doesn't start playback. Verify that the patch notes still play ChocolateBars' own release film.
+
 Run `lua5.1 tests/more_addons.lua` with an optional locale. In game, open the card from both Global and Blizzard Settings. Verify the QuestTogether icon, three rows, link selection, tab changes and Escape with a keyboard and a Tartarus. Try it with QuestTogether disabled, then loaded. Only the latter should display `/qt pql`. The shipped `Media/QuestTogetherIcon.tga` comes from the QuestTogether repository at the same path. Keep the copy in sync when the scroll artwork changes.
