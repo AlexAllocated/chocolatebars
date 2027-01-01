@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- The active bar now glows silver to match the foil on Peanut Butter Cups.
+- Open More Addons by Chev and press Play on the QuestTogether card to watch a 91-second introduction. You can watch without installing QuestTogether.
+
 ## 1.21.2
 
 - Type /chocolatebars notes and click the gold Play button to watch Just a Couple Friends.

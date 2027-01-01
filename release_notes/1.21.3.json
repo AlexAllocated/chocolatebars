@@ -1,0 +1,145 @@
+{
+  "enUS": {
+    "version": "1.21.3",
+    "welcome": "Peanut Butter Cups keeps its orange wrapper and gets a silver trim.",
+    "sections": [
+      {
+        "title": "A new look and a short film",
+        "items": [
+          "The active bar now glows silver to match the foil on Peanut Butter Cups.",
+          "Open More Addons by Chev and press Play on the QuestTogether card to watch a 91-second introduction. You can watch without installing QuestTogether."
+        ]
+      }
+    ]
+  },
+  "deDE": {
+    "version": "1.21.3",
+    "welcome": "Die orangefarbene Verpackung der Erdnussbutter-Cups hat jetzt einen silbernen Rand.",
+    "sections": [
+      {
+        "title": "Silberfolie und ein Kurzfilm",
+        "items": [
+          "Bei den Erdnussbutter-Cups leuchtet die aktive Leiste jetzt silbern, passend zur Folie.",
+          "Unter „Weitere Addons von Chev“ kannst du auf der QuestTogether-Karte ein 91 Sekunden langes Einführungsvideo starten. Dafür musst du QuestTogether nicht installieren."
+        ]
+      }
+    ]
+  },
+  "frFR": {
+    "version": "1.21.3",
+    "welcome": "Les coupelles au beurre de cacahuète gardent leur emballage orange, désormais bordé d’argent.",
+    "sections": [
+      {
+        "title": "Des reflets argentés et un court métrage",
+        "items": [
+          "Avec cette saveur, la barre active s’illumine en argent, comme le papier métallisé.",
+          "Dans « Autres addons de Chev », lancez la vidéo de présentation sur la fiche de QuestTogether. Elle dure 1 min 31 et vous pouvez la regarder sans installer QuestTogether."
+        ]
+      }
+    ]
+  },
+  "esES": {
+    "version": "1.21.3",
+    "welcome": "Las tartaletas de crema de cacahuete estrenan un ribete plateado en su envoltorio naranja.",
+    "sections": [
+      {
+        "title": "Brillo plateado y un corto",
+        "items": [
+          "Con este sabor, el brillo de la barra activa ahora es plateado, a juego con el papel de aluminio.",
+          "En «Más addons de Chev», pulsa el botón de reproducción de la ficha de QuestTogether para ver una presentación de 1 min y 31 s. No hace falta instalar QuestTogether."
+        ]
+      }
+    ]
+  },
+  "esMX": {
+    "version": "1.21.3",
+    "welcome": "Las copitas de crema de cacahuate conservan su envoltura naranja, ahora con un borde plateado.",
+    "sections": [
+      {
+        "title": "Un toque de plata y un video",
+        "items": [
+          "Al elegir este sabor, la barra activa brilla en el mismo tono plateado que el papel aluminio.",
+          "Abre «Más addons de Chev» y reproduce el video de la tarjeta de QuestTogether. En 91 segundos verás cómo funciona sin tener que instalarlo."
+        ]
+      }
+    ]
+  },
+  "ptBR": {
+    "version": "1.21.3",
+    "welcome": "Os copinhos de pasta de amendoim ganharam uma borda prateada na embalagem laranja.",
+    "sections": [
+      {
+        "title": "Brilho prateado e um curta",
+        "items": [
+          "Nesse sabor, a barra ativa agora tem um brilho prateado que combina com o papel-alumínio.",
+          "Em “Mais addons do Chev”, aperte o botão de reprodução no cartão do QuestTogether para assistir à apresentação de 1 min e 31 s. Não é preciso instalar o QuestTogether."
+        ]
+      }
+    ]
+  },
+  "ruRU": {
+    "version": "1.21.3",
+    "welcome": "У оранжевой обёртки корзиночек с арахисовой пастой появилась серебристая окантовка.",
+    "sections": [
+      {
+        "title": "Серебристая фольга и короткий ролик",
+        "items": [
+          "Если выбрать «Корзиночки с арахисовой пастой», активная панель теперь подсвечивается серебристым цветом в тон фольге.",
+          "Откройте «Другие аддоны Chev» и запустите ролик на карточке QuestTogether. Познакомиться с аддоном можно за 1 минуту 31 секунду, даже если он не установлен."
+        ]
+      }
+    ]
+  },
+  "itIT": {
+    "version": "1.21.3",
+    "welcome": "L’incarto arancione dei cestini al burro d’arachidi ora ha un bordo argentato.",
+    "sections": [
+      {
+        "title": "Riflessi d’argento e un cortometraggio",
+        "items": [
+          "Con questo gusto, la barra attiva si illumina d’argento come la stagnola.",
+          "Apri «Altri addon di Chev» e avvia il video nella scheda di QuestTogether. La presentazione dura 1 minuto e 31 secondi e puoi guardarla anche senza installare QuestTogether."
+        ]
+      }
+    ]
+  },
+  "koKR": {
+    "version": "1.21.3",
+    "welcome": "피넛버터 컵의 주황색 포장지에 은빛 테두리를 더했습니다.",
+    "sections": [
+      {
+        "title": "은빛 강조 효과와 짧은 소개 영상",
+        "items": [
+          "피넛버터 컵을 선택하면 활성 단축바가 포장 은박과 같은 은빛으로 빛납니다.",
+          "‘Chev의 다른 애드온’에서 QuestTogether 카드의 재생 버튼을 누르면 1분 31초 분량의 소개 영상을 볼 수 있습니다. QuestTogether를 설치하지 않아도 됩니다."
+        ]
+      }
+    ]
+  },
+  "zhCN": {
+    "version": "1.21.3",
+    "welcome": "花生酱巧克力杯依然采用橙色包装，边缘添了一圈银色。",
+    "sections": [
+      {
+        "title": "银色高亮与介绍短片",
+        "items": [
+          "选择花生酱巧克力杯后，当前动作条会泛起与锡纸相衬的银光。",
+          "打开“Chev 的更多插件”，点击 QuestTogether 卡片上的播放按钮，即可观看 1 分 31 秒的介绍短片，无需安装 QuestTogether。"
+        ]
+      }
+    ]
+  },
+  "zhTW": {
+    "version": "1.21.3",
+    "welcome": "花生醬巧克力杯保留了橘色包裝，邊緣多了一圈銀色滾邊。",
+    "sections": [
+      {
+        "title": "銀色光暈與介紹短片",
+        "items": [
+          "選用花生醬巧克力杯時，使用中的快捷列會泛出和包裝鋁箔相襯的銀光。",
+          "在「Chev 的其他插件」中按下 QuestTogether 卡片上的播放鈕，就能觀看長度為 1 分 31 秒的介紹短片，無須安裝 QuestTogether。"
+        ]
+      }
+    ]
+  }
+}
