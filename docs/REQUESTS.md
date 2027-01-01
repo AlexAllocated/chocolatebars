@@ -2,6 +2,10 @@
 
 Updated January 1, 2027. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
 
+## [1.21.3](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.21.3) · January 1, 2027
+
+- [x] **Published** the silver Peanut Butter Cups trim and QuestTogether showcase on GitHub. Verified the ZIP digest and all eleven localized Discord announcements. CurseForge accepted file 10793388 for Retail and Forever for review.
+
 ## Peanut Butter Cups
 
 - [x] Give the active highlight, foil, and printed trim a cool silver finish. Keep the orange wrapper and the separate Peanut Butter Chocolate flavor.
@@ -11,7 +15,7 @@ Updated January 1, 2027. Checked items describe work present in the development 
 - [x] Add **Play 1:31** to the QuestTogether card in **More Addons by Chev**. Bundle the short separately from the current release film. Support play, pause, seeking, replay, mute and optional English subtitles through LibChev.
 - [x] Publish [Everybody Got the Quest?](https://youtu.be/QlVQlHJT1ZM) on ChevCast with the corrected music cues, illustrated thumbnail and timed English captions. Unlist the first upload.
 - [x] Verify the card offline in all eleven locales with and without QuestTogether, walk all 2,730 frames and compare the audio against the corrected master.
-- [ ] Confirm the player and audio in live WoW. The local checkout includes the film for the next ChocolateBars release.
+- [ ] Confirm the player and audio in live WoW.
 
 ## Gameplay demonstration · 1.21
 
