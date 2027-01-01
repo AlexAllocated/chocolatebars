@@ -13,6 +13,8 @@ Updated January 1, 2027. Checked items describe work present in the development 
 - [x] Check the actual review file, its audio, and the key demonstration frames offline. Replayed all 1,560 frames in the shared player harness with eleven subtitle catalogs. Matched all 19 ChocolateBars textures used by this cut to the private 1.21.1 package.
 - [x] Install the approved [Just a Couple Friends](https://youtu.be/m4S_6eKz-hg) cut in the shared player and publish it on ChevCast. Retain the original YouTube URL for existing links.
 - [x] Replace the attached movie in all eleven localized 1.21.1 Discord posts in place. Verify each video and audio stream against the approved MP4. Update the film title in the 1.21.0 and 1.21.1 notes.
+- [x] **Published** [1.21.2](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.21.2) for Forever and Retail. The [CurseForge file](https://www.curseforge.com/wow/addons/chocolatebars/files/10791445) downloaded from its public CDN and the GitHub release asset both match the tested ZIP (SHA-256 `0bfd1a350b84dfb35eb69d9ec6c43cefa24071485b4453d869fc809a19f0f5ea`). Read back all eleven localized announcements. The patch adds no duplicate video posts.
+- [x] Checked both game links and the unpacked 1.21.2 ZIP. Verified the 57 approved files and all 19 HUD textures. The offline test opened `/chocolatebars notes`, clicked Play and ran all 1,560 frames in each of eleven languages.
 - [ ] Verify playback in a live WoW client.
 
 ## Shared player and announcements · 1.21.1
