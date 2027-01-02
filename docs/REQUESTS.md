@@ -8,7 +8,7 @@ Updated January 2, 2027. Checked items describe work present in the development 
 - [x] Keep Fern’s mouth closed during Gary’s off-screen “Yep!” after the mushroom question. Verified the local film timeline and the corrected video.
 - [x] Move the ChocolateBars renderer into LibChev. Compare all sprite transforms, sheet coordinates, colors and captions to the prior player. Run both reels and all seek points offline.
 - [ ] Verify the new portfolio inside WoW.
-- [ ] Publish the portfolio and shortcuts in 1.21.4.
+- [x] Published the portfolio and shortcuts in [1.21.4](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.21.4). Verified the GitHub package, CurseForge submission and eleven localized Discord posts.
 
 ## Commands and saved settings
 
