@@ -13,7 +13,8 @@ Updated January 2, 2027. Checked items describe work present in the development 
 - [x] Apply the current global flavor to the settings cabinet, navigation, device editor, menus and dialogs. Preserve device-specific bar previews.
 - [x] Reveal the fullscreen reader through a luminous gold line over 350 ms. Reverse the effect in 220 ms on Close or Escape. Keep the reader at full size throughout. Respect reduced motion and leave tab changes instant.
 - [x] Play the introduction once before presets on a fresh account. Allow skipping, wait for QuestTogether setup and leave existing users alone.
-- [ ] Verify the fullscreen portfolio transitions, player controls and settings colors inside WoW.
+- [x] Published [1.21.5](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.21.5). Verified the GitHub ZIP, matching CurseForge submission and all eleven localized Discord posts. Offline tests covered both addon load orders, completing and skipping the intro, interrupted setup, reloads, alternate characters and older settings.
+- [ ] Verify first setup, fullscreen portfolio transitions, player controls and settings colors inside WoW.
 - [x] Published the portfolio and shortcuts in [1.21.4](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.21.4). Verified the GitHub package, CurseForge submission and eleven localized Discord posts.
 
 ## Commands and saved settings
