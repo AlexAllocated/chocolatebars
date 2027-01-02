@@ -22,9 +22,9 @@ local shortcuts={MOVEFORWARD={"W","UP"},MOVEBACKWARD={"S","DOWN"},STRAFELEFT={"A
 local controls={W="K8",A="K13",S="K14",D="K15",R="K10",F="K16"}
 env.movementBindings=CopyTable(shortcuts)
 -- A pre-upgrade device list and position-only character layout.
-HandCasterDB={layout=pad,devices={pad,"mouse12"},wrapperAnimations=false,
+ChocolateBarsDB={layout=pad,devices={pad,"mouse12"},wrapperAnimations=false,
     views={mouse12={disabled=true,widgets={{id="dynamic",x=.5,y=.7,scale=1,opacity=1}},owners={},nextID=1}},positions={Keypad={[pad..":dynamic"]={x=.33,y=.40,scale=.81}}}}
-HandCasterCharacterDB={positions={Keypad={[pad..":dynamic"]={x=.54,y=.41,scale=.92}}}}
+ChocolateBarsCharacterDB={positions={Keypad={[pad..":dynamic"]={x=.54,y=.41,scale=.92}}}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function switch(i,spec)
     raw.activeLayout=i

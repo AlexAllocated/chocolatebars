@@ -8,7 +8,7 @@ env.movementBindings={
     TURNLEFT={"A"}, STRAFERIGHT={"D"}, STRAFELEFT={"SHIFT-D"},
     JUMP={"SHIFT-CTRL-R"}, PITCHDOWN={"P"},
 }
-HandCasterDB={layout="tartarus"}
+ChocolateBarsDB={layout="tartarus"}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function layout(id) H.db.layout=id; assert(H.apply()); H.refreshEditor() end
 local function tile(id,layer)

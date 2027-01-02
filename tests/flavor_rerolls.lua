@@ -12,7 +12,7 @@ for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 local ui,event,advance=H.ui,env.event,env.advanceTimers
-HandCasterDB={layout="left",theme="random",favoriteFlavors={mint=true,ruby=true}}
+ChocolateBarsDB={layout="left",theme="random",favoriteFlavors={mint=true,ruby=true}}
 event("ADDON_LOADED","chocolatebars")
 event("PLAYER_LOGIN")
 local db,g=H.db,H.viewSettings("left")

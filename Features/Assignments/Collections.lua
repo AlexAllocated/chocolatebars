@@ -222,7 +222,7 @@ local toggle=[[
     local screen=self:GetFrameRef("screen")
     local scale=anchor:GetEffectiveScale()/screen:GetEffectiveScale()
     panel:SetScale(scale)
-    local gap=2+(anchor:GetAttribute("hc-flyout-inset") or 0)
+    local gap=2+(anchor:GetAttribute("cb-flyout-inset") or 0)
     local below=false
     if anchor.GetRect then
         local left,bottom,width,height=anchor:GetRect()

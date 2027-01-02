@@ -127,8 +127,8 @@ function H.setAction(button,prefix,a,suffix,command)
     suffix=suffix or "1"
     local kind,attribute,value = secureValue(a,button,prefix..suffix)
     if not a and command then kind,attribute,value=H.secureShortcut(command) end
-    local values=button.handCasterActions
-    if not values then values={}; button.handCasterActions=values end
+    local values=button.chocolateBarsActions
+    if not values then values={}; button.chocolateBarsActions=values end
     local old=values[prefix..suffix]
     local toggle=a and a.kind=="petaction" and H.petToggle(a.id) or nil
     -- Only live HUD keys launch a rank menu. The Arrange overlay handles
@@ -151,10 +151,10 @@ function H.setAction(button,prefix,a,suffix,command)
     if attribute then button:SetAttribute(prefix..attribute..suffix,value) end
     if kind=="action" or (old and old.kind=="action") then
 
-        button:SetAttribute(prefix.."hc-empower"..suffix,hold or false)
+        button:SetAttribute(prefix.."cb-empower"..suffix,hold or false)
         button:SetAttribute(prefix.."typerelease"..suffix,kind=="action" and "actionrelease" or "")
         button:SetAttribute(prefix.."checkmouseovercast"..suffix,kind=="action")
-        button:SetAttribute("hc-native-casts",true)
+        button:SetAttribute("cb-native-casts",true)
     end
     values[prefix..suffix]={kind=kind,attribute=attribute,value=value,hold=hold,toggle=toggle,ranks=ranks}
 end
@@ -169,22 +169,22 @@ function H.prepareSlotClick(tile,prefix,index,command,suffix)
     local route,button,slot=H.slotRoute(command)
     local ref=route and (route.main and "main" or route.name)
     if button and ref~="main" then castHeader:SetFrameRef(ref,button) end
-    tile:SetAttribute(prefix.."hc-linked"..suffix,ref)
-    tile:SetAttribute(prefix.."hc-index"..suffix,route and route.paged and route.index or nil)
-    tile:SetAttribute(prefix.."hc-slot"..suffix,route and not route.paged and slot or nil)
-    tile:SetAttribute(prefix.."hc-temp"..suffix,index)
+    tile:SetAttribute(prefix.."cb-linked"..suffix,ref)
+    tile:SetAttribute(prefix.."cb-index"..suffix,route and route.paged and route.index or nil)
+    tile:SetAttribute(prefix.."cb-slot"..suffix,route and not route.paged and slot or nil)
+    tile:SetAttribute(prefix.."cb-temp"..suffix,index)
     if index or route then
-        tile:SetAttribute("hc-has-slot",true)
-        tile:SetAttribute("hc-native-casts",true)
-        tile:SetAttribute("*type-HCBarSlot","action")
-        tile:SetAttribute("*typerelease-HCBarSlot","actionrelease")
-        tile:SetAttribute("*checkmouseovercast-HCBarSlot",true)
+        tile:SetAttribute("cb-has-slot",true)
+        tile:SetAttribute("cb-native-casts",true)
+        tile:SetAttribute("*type-CBBarSlot","action")
+        tile:SetAttribute("*typerelease-CBBarSlot","actionrelease")
+        tile:SetAttribute("*checkmouseovercast-CBBarSlot",true)
     end
 end
 function H.refreshMouseoverCasting()
     if not castHeader or InCombatLockdown() then return end
     local modifier=GetCVarBool("enableMouseoverCast") and GetModifiedClick("MOUSEOVERCAST") or nil
-    if modifier~=castHeader:GetAttribute("hc-mouseover") then castHeader:SetAttribute("hc-mouseover",modifier) end
+    if modifier~=castHeader:GetAttribute("cb-mouseover") then castHeader:SetAttribute("cb-mouseover",modifier) end
 end
 
 -- Blizzard's checkmouseovercast looks up an action-bar slot. These buttons
@@ -194,15 +194,15 @@ local selectCast=[[
     -- A HUD tile may show its home layer while another bar owns the
     -- physical modifier. Use the same prefix routing as the default cast.
     local rule
-    if self:GetAttribute("hc-widget") then
-        rule=self:GetEffectiveAttribute("hc-stance","LeftButton")
+    if self:GetAttribute("cb-widget") then
+        rule=self:GetEffectiveAttribute("cb-stance","LeftButton")
     else
-        rule=self:GetAttribute("*hc-stance1")
+        rule=self:GetAttribute("*cb-stance1")
     end
-    if button=="MiddleButton" or (button=="RightButton" and self:GetAttribute("hc-widget")) then
-        if self:GetAttribute("hc-has-slot") and self:GetEffectiveAttribute("hc-temp","LeftButton")
+    if button=="MiddleButton" or (button=="RightButton" and self:GetAttribute("cb-widget")) then
+        if self:GetAttribute("cb-has-slot") and self:GetEffectiveAttribute("cb-temp","LeftButton")
             and SecureCmdOptionParse("[vehicleui][overridebar][possessbar][shapeshift][bonusbar:5] yes")=="yes" then
-            return "HCIgnore"
+            return "CBIgnore"
         end
         if rule then
             local name=SecureCmdOptionParse(rule)
@@ -213,13 +213,13 @@ local selectCast=[[
     if button~="LeftButton" then return end
     -- Finish an empowered press on its original slot if a modifier, form
     -- or vehicle page changes before the release.
-    local pressed=self:GetAttribute("hc-held-slot")
+    local pressed=self:GetAttribute("cb-held-slot")
     if pressed then
-        self:SetAttribute("hc-held-slot",nil)
+        self:SetAttribute("cb-held-slot",nil)
         if not down then
-            self:SetAttribute("*action-HCRelease",pressed)
+            self:SetAttribute("*action-CBRelease",pressed)
             self:SetAttribute("pressAndHoldAction",true)
-            return "HCRelease"
+            return "CBRelease"
         end
     end
     local form
@@ -227,11 +227,11 @@ local selectCast=[[
         local name=SecureCmdOptionParse(rule)
         if name and name~="" then form=name end
     end
-    if self:GetAttribute("hc-has-slot") then
-        local ref=self:GetEffectiveAttribute("hc-linked",form or button)
-        local index=self:GetEffectiveAttribute("hc-index",form or button)
-        local slot=self:GetEffectiveAttribute("hc-slot",form or button)
-        local temporary=self:GetEffectiveAttribute("hc-temp",button)
+    if self:GetAttribute("cb-has-slot") then
+        local ref=self:GetEffectiveAttribute("cb-linked",form or button)
+        local index=self:GetEffectiveAttribute("cb-index",form or button)
+        local slot=self:GetEffectiveAttribute("cb-slot",form or button)
+        local temporary=self:GetEffectiveAttribute("cb-temp",button)
         if temporary and SecureCmdOptionParse("[vehicleui][overridebar][possessbar][shapeshift][bonusbar:5] yes")=="yes" then
             ref,index,slot="main",temporary,nil
         end
@@ -247,27 +247,27 @@ local selectCast=[[
                 slot=(page-1)*12+index
             end
             if not slot then return false end
-            self:SetAttribute("*action-HCBarSlot",slot)
+            self:SetAttribute("*action-CBBarSlot",slot)
             local hold=native:GetAttribute("pressAndHoldAction") or false
             self:SetAttribute("pressAndHoldAction",hold)
-            if down and hold then self:SetAttribute("hc-held-slot",slot) end
-            return "HCBarSlot"
+            if down and hold then self:SetAttribute("cb-held-slot",slot) end
+            return "CBBarSlot"
         end
     end
     if form then button=form end
-    if self:GetAttribute("hc-native-casts") then
-        local hold=self:GetEffectiveAttribute("hc-empower",button) or false
+    if self:GetAttribute("cb-native-casts") then
+        local hold=self:GetEffectiveAttribute("cb-empower",button) or false
         if self:GetEffectiveAttribute("type",button)=="action" then
             local slot=self:GetEffectiveAttribute("action",button)
             if slot and not hold and IsPressHoldReleaseSpell then
                 local kind,id=GetActionInfo(slot)
                 if kind=="spell" and id then hold=IsPressHoldReleaseSpell(id) end
             end
-            if down and hold then self:SetAttribute("hc-held-slot",slot) end
+            if down and hold then self:SetAttribute("cb-held-slot",slot) end
         end
         self:SetAttribute("pressAndHoldAction",hold or false)
     end
-    local modifier=control:GetAttribute("hc-mouseover")
+    local modifier=control:GetAttribute("cb-mouseover")
     if modifier and (modifier=="NONE" or IsModifiedClick("MOUSEOVERCAST")) and UnitExists("mouseover") then
         local kind=self:GetEffectiveAttribute("type",button)
         if kind=="spell" or kind=="item" then
@@ -285,10 +285,10 @@ local selectCast=[[
 local clearMouseover=[[self:SetAttribute("unit",nil)]]
 function H.setStanceActions(button,stances,prefix)
     prefix=prefix or "*"
-    local prior=button.hcStances and button.hcStances[prefix]
+    local prior=button.cbStances and button.cbStances[prefix]
     if not stances and not prior then return end
     for id,old in pairs(prior or {}) do
-        local suffix="-HCForm"..id
+        local suffix="-CBForm"..id
         if not stances or stances[id]==nil then H.setAction(button,prefix,nil,suffix) end
         if old and old.kind=="binding" and H.isNativeSlotBinding(old.id) then
             H.prepareSlotClick(button,prefix,nil,nil,suffix)
@@ -299,7 +299,7 @@ function H.setStanceActions(button,stances,prefix)
         for slot,id in pairs(H.stanceBySlot) do
             local action=stances[id]
             if action~=nil then
-                local name="HCForm"..id
+                local name="CBForm"..id
                 local command
                 if action and action.kind=="binding" then
                     command,action=action.id,nil
@@ -310,9 +310,9 @@ function H.setStanceActions(button,stances,prefix)
             end
         end
     end
-    button:SetAttribute(prefix.."hc-stance1",#conditions>0 and table.concat(conditions,"; ") or nil)
-    button.hcStances=button.hcStances or {}
-    button.hcStances[prefix]=stances
+    button:SetAttribute(prefix.."cb-stance1",#conditions>0 and table.concat(conditions,"; ") or nil)
+    button.cbStances=button.cbStances or {}
+    button.cbStances[prefix]=stances
 end
 function H.initSecureButton(b)
     if not castHeader then
@@ -321,8 +321,8 @@ function H.initSecureButton(b)
     end
     SecureHandlerWrapScript(b,"OnClick",castHeader,selectCast,clearMouseover)
     b:RegisterForClicks("AnyDown","AnyUp")
-    b:SetAttribute("*type-HCRelease","action")
-    b:SetAttribute("*typerelease-HCRelease","actionrelease")
+    b:SetAttribute("*type-CBRelease","action")
+    b:SetAttribute("*typerelease-CBRelease","actionrelease")
     b:SetAttribute("checkselfcast",true)
     b:SetAttribute("checkfocuscast",true)
 end

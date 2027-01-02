@@ -6,7 +6,7 @@ for f in io.lines("chocolatebars.toc") do
  if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end
  if f=="UI/Components/WrapperPeel.lua" then env.peelDriver=env.frames[#env.frames] end
 end
-HandCasterDB={layout=device,keyboardLayout="QWERTY",theme=arg[4] or "chocolate",tartarusModel=model,barArtwork="wrapped",wrapSide=arg[6] or "left",titleBars="always",wrapperAnimations=true}
+ChocolateBarsDB={layout=device,keyboardLayout="QWERTY",theme=arg[4] or "chocolate",tartarusModel=model,barArtwork="wrapped",wrapSide=arg[6] or "left",titleBars="always",wrapperAnimations=true}
 env.event("ADDON_LOADED","chocolatebars");env.event("PLAYER_LOGIN")
 assert(H.db.keyboardLayout=="QWERTY" and H.locale==locale)
 if device=="tartarus" then assert(H.db.tartarusModel==model) end

@@ -4,7 +4,7 @@ for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 env.movementBindings={MOVEFORWARD={"W","UP"}}
-HandCasterDB={layout="ansi"}
+ChocolateBarsDB={layout="ansi"}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function tick(dt)
     dt=dt or 1/30

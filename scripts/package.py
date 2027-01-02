@@ -1,6 +1,7 @@
 """Build and verify the installable zip from the runtime TOC."""
 import argparse
 import release_film
+from portfolio_media import portfolio_files
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -32,6 +33,7 @@ files = [toc, *(root / line for line in lines if line and not line.startswith("#
          root / "docs" / "TESTING.md", root / "docs" / "KEYBINDINGS.md"]
 files.extend(root / name for name in release_film.media_names(lambda name: (root / name).read_bytes()))
 # The evergreen More Addons film is independent of the current patch notes.
+files.extend(root / name for name in portfolio_files(lambda name: (root / name).read_bytes()))
 showcase = root / "Media/QuestTogether"
 files.append(showcase / "Master.ogg")
 files.extend(showcase / f"Join{i}.ogg" for i in range(1, 91))

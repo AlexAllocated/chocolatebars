@@ -1,7 +1,7 @@
 local env=dofile("tests/runtime.lua")
 local H={}
 for path in io.lines("chocolatebars.toc") do if path:match("%.lua$") then assert(loadfile(path))("chocolatebars",H) end end
-HandCasterDB={layout="left",keyboardLayout="QWERTY",theme="chocolate"}
+ChocolateBarsDB={layout="left",keyboardLayout="QWERTY",theme="chocolate"}
 env.event("ADDON_LOADED","chocolatebars");env.event("PLAYER_LOGIN")
 for _,id in ipairs(H.layoutOrder) do
  local l=H.layouts[id]

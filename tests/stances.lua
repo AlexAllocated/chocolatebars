@@ -183,7 +183,7 @@ H.openDB(account,character); assert(H.apply() and tile("G").displayAction.id==81
 H.db.layout="tartarus"; assert(H.apply())
 form(2); drop(tile("K1").dropTarget,812)
 assert(H.record("K1").stances[bear].id==812 and not H.record("K1")[1])
-assert(env.routedButton(env.overrides["1"].target,"LeftButton",false)=="HCForm"..bear)
+assert(env.routedButton(env.overrides["1"].target,"LeftButton",false)=="CBForm"..bear)
 form(0); assert(not tile("K1").displayAction and env.routedButton(env.overrides["1"].target,"LeftButton",false)=="LeftButton")
 -- A world right-click removes only the page from which the drag started,
 -- even when the player changes form while holding the native cursor.

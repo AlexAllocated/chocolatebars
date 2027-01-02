@@ -29,8 +29,8 @@ C_Spell.PickupSpell=function(id) env.cursor={"spell",0,0,id} end
 env.movementBindings={MOVEFORWARD={"W"},TOGGLEBACKPACK={"SHIFT-B"},TOGGLEWORLDMAP={"M"}}
 env.bindingLabels={TOGGLEBACKPACK="Backpack",TOGGLEWORLDMAP="World map"}
 local function spell(id) return {kind="spell",id=id} end
-HandCasterDB={layout="ansi",wrapperAnimations=false}
-HandCasterCharacterDB={assignments={keyboard={F={[1]=spell(810),[2]=spell(811),stances={[cat]=spell(812)}}}}}
+ChocolateBarsDB={layout="ansi",wrapperAnimations=false}
+ChocolateBarsCharacterDB={assignments={keyboard={F={[1]=spell(810),[2]=spell(811),stances={[cat]=spell(812)}}}}}
 env.stanceSlot=1
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.stanceIcons[bear]==icons[bear],"login in Bear Form needs the original bear badge")

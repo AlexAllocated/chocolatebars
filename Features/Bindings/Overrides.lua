@@ -2,7 +2,7 @@ local _,H=...
 local targets={}
 local function target(index)
     if not targets[index] then
-        local b = CreateFrame("Button","HandCasterInput"..index,UIParent,"SecureActionButtonTemplate")
+        local b = CreateFrame("Button","ChocolateBarsInput"..index,UIParent,"SecureActionButtonTemplate")
         b:SetSize(1,1)
         b:SetPoint("BOTTOMLEFT",UIParent,"BOTTOMLEFT",0,0)
         b:EnableMouse(false)

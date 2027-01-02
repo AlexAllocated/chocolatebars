@@ -5,10 +5,10 @@ for file in io.lines("chocolatebars.toc") do
 end
 env.nativeLayout={layoutName="Raid",layoutType=Enum.EditModeLayoutType.Account}
 env.movementBindings={MOVEFORWARD={"UP"},TOGGLEAUTORUN={"SHIFT-UP"}}
-HandCasterDB={layout="tartarus",inputs={tartarus={PADN="W",K20="F9",K1="F10"}}}
+ChocolateBarsDB={layout="tartarus",inputs={tartarus={PADN="W",K20="F9",K1="F10"}}}
 local spell={kind="spell",id=810}
 local old={kind="spell",id=812}
-HandCasterCharacterDB={assignments={tartarus={K20={[1]=spell,[2]=old,stances={[123]=old}}}}}
+ChocolateBarsCharacterDB={assignments={tartarus={K20={[1]=spell,[2]=old,stances={[123]=old}}}}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local group=H.viewSettings("tartarus")
 local function visible(settings)

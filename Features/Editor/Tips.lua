@@ -27,6 +27,7 @@ local function catalog()
         {id="spellRanks", actions={"actions"}, text=L("Want a cheaper heal? With Arrange off, right-click the spell to cast a rank once, or scroll over its icon to change the rank on that key.")},
         {id="slot", actions={"controls"}, text=L("A key linked to a Blizzard action slot follows whatever you put in that slot.")},
         {id="notes", actions={"notes"}, text=L("Type /chocolatebars notes to read the patch notes. When a video is available, click the gold Play button to watch it.")},
+        {id="alias", text=L("If another addon uses /cb, open settings with /chocolatebars instead.")},
         {id="quiet", actions={"actions"}, text=L("Prefer a quiet login? Turn off startup tips. You can still type /chocolatebars tip anytime.")},
     }
 end

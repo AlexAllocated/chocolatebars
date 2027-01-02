@@ -4,7 +4,7 @@ local H={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
-HandCasterDB={layout="left",wrapperAnimations=false,inactiveCues={outline=true,glow=true}}
+ChocolateBarsDB={layout="left",wrapperAnimations=false,inactiveCues={outline=true,glow=true}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local group=H.viewSettings("left")
 local second=H.addWidget("left")

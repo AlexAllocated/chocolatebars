@@ -6,7 +6,7 @@ for f in io.lines("chocolatebars.toc") do
     if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end
     if f=="UI/Components/WrapperPeel.lua" then env.driver=env.frames[#env.frames] end
 end
-HandCasterDB={layout="left",wrapperAnimations=false,barArtwork="unwrapped"}
+ChocolateBarsDB={layout="left",wrapperAnimations=false,barArtwork="unwrapped"}
 UIParent:SetSize(2800,1600)
 env.event("ADDON_LOADED","chocolatebars");env.event("PLAYER_LOGIN")
 local function view(w)

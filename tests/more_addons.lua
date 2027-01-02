@@ -23,23 +23,27 @@ env.combat=true
 click(E.launchMoreAddons)
 assert(SettingsPanel:IsShown() and not E.body)
 env.combat=false
+click(E.launchMoreAddons)
+local page=H.openMoreAddons()
+assert(ChocolateBarsAddonPortfolio==page and UISpecialFrames[#UISpecialFrames]=="ChocolateBarsAddonPortfolio")
+assert(not SettingsPanel:IsShown() and not E.body)
+page:Hide()
+Settings.OpenToCategory(E.category:GetID())
 click(E.launch)
-local page=E.globalPages.moreAddons
-assert(not page.card and not page:IsVisible())
 local button=E.sectionButtons.moreAddons
 assert(button.caption:GetText()==H.L("More Addons by Chev"))
 assert(-button.point[3]+button:GetHeight()<-E.troubleshoot.point[3])
-assert(-E.troubleshoot.point[3]+E.troubleshoot:GetHeight()<-E.globalStyle.point[5])
 click(button)
 local card=assert(page.card)
-assert(page:IsVisible() and button.selected and not card.status:IsShown())
-assert(card.title:GetText()=="QuestTogether" and card.icon.tex==H.ui.media.."QuestTogetherIcon.tga")
-assert(#card.rows==3 and -card.copy.point[3]+card.copy:GetHeight()<=page:GetHeight())
+assert(page:IsVisible() and card.buttons[2].status:IsShown() and not card.buttons[1].status:IsShown())
+assert(card.title:GetText()=="QuestTogether" and card.buttons[1].icon.tex==H.LibChev.portfolioMedia.."QuestTogether.tga")
+assert(#card.rows==5 and #card.buttons==3 and card.limit>0)
 assert(card.link:GetText()=="https://www.curseforge.com/wow/addons/questtogether")
 assert(card.copy.caption:GetText()==H.L("Copy CurseForge URL"))
 if locale~="enUS" then
     assert(button.caption:GetText()~="More Addons by Chev")
     assert(card.copy.caption:GetText()~="Copy CurseForge URL")
+    assert(card.lead:GetText()~=H.LibChev.Portfolio("enUS")[1].lead)
 end
 assert(not card.link.focused)
 click(card.copy)
@@ -48,7 +52,7 @@ card.link:SetText("edited")
 card.link.scripts.OnTextChanged(card.link,true)
 assert(card.link:GetText()=="https://www.curseforge.com/wow/addons/questtogether")
 assert(not page.player and card.watch:IsVisible())
-assert(card.watch.caption:GetText()==H.LibChev.VideoTranslator(locale)("Play").."  1:31")
+assert(card.playLabel:GetText()==H.LibChev.VideoTranslator(locale)("Play") and card.duration:GetText()=="1:31")
 local release=H.LibChev.releaseFilm
 click(card.watch)
 local player=assert(page.player)
@@ -76,27 +80,82 @@ assert(not player.frame:IsVisible() and not stage.scripts.OnUpdate and env.sound
 click(card.watch)
 assert(page.player==player and stage.position==0 and stage.scripts.OnUpdate)
 assert(H.LibChev.releaseFilm==release)
-click(E.sectionButtons.cues)
+click(card.buttons[3])
 assert(not stage.scripts.OnUpdate and not player.frame:IsShown() and env.sounds[#env.sounds].stopFade)
-assert(not page:IsVisible() and not card.link.focused)
+assert(not card.watch:IsVisible() and card.current.id=="NoPoizen" and card.art:IsVisible())
+assert(card.link:GetText()==H.LibChev.AddonURL("NoPoizen"))
+card.view.scripts.OnMouseWheel(card.view,-3)
+assert(card.view.scrollOffset==174)
+click(card.buttons[2])
+assert(card.watch:IsVisible() and card.view.scrollOffset==0 and card.duration:GetText()=="0:51")
+click(card.watch)
+assert(page.player~=player and page.player.stage.playing)
+page.player.stage.scripts.OnUpdate(page.player.stage,.1)
+assert(env.sounds[#env.sounds].path:find("CommercialScore.ogg",1,true))
+page:Hide()
+assert(not page.player.stage.playing and not card.link.focused)
 E.panel:Hide()
 local count=0
 C_AddOns={IsAddOnLoaded=function(name)
-    assert(name=="QuestTogether")
     count=count+1
-    return true
+    return name=="QuestTogether"
 end}
 Settings.OpenToCategory(E.category:GetID())
 click(E.launchMoreAddons)
-assert(not SettingsPanel:IsShown() and page:IsVisible() and card==page.card)
-assert(card.status:IsShown() and card.status:GetText():find("/qt pql",1,true))
+assert(not SettingsPanel:IsShown() and page:IsVisible() and card==page.card and card.current.id=="chocolatebars")
+assert(card.buttons[1].status:IsShown() and not card.buttons[3].status:IsShown())
+click(card.buttons[1])
+assert(card.command:GetText()=="/questtogether pql")
+local calls=count
 for _=1,5 do H.refreshEditor() end
-assert(count==1)
+assert(count==calls)
 click(card.watch)
-assert(page.player==player and stage.playing and count==1)
+assert(page.player==player and stage.playing and count==calls)
 player.shell.close.scripts.OnClick()
-click(E.sectionButtons.appearance)
 C_AddOns.IsAddOnLoaded=function() error("Cannot inspect addon") end
-click(button)
-assert(not card.status:IsShown() and card.copy:IsVisible())
-print("More Addons launcher, Global page, missing and loaded QT, selection and handoff passed in "..locale)
+H.openMoreAddons()
+assert(not card.buttons[1].status:IsShown() and card.copy:IsVisible())
+print("Portfolio navigation, localization, link, video replay and cleanup passed in "..locale)
+
+-- Exercise a growing catalog, including the last partial page and a short
+-- article following a longer one. Scrolling the picker must leave the reader alone.
+local lib=H.LibChev
+local original=lib.Portfolio
+function lib.Portfolio(lang)
+    local entries,here,browse=original(lang)
+    for n=4,9 do
+        local entry=original(lang)[3]
+        entry.id,entry.title="extra"..n,"Extra "..n
+        entry.rows={entry.rows[1]}
+        entries[n]=entry
+    end
+    return entries,here,browse
+end
+local window=lib.NewPortfolioWindow(UIParent,{
+    create=function(kind,parent) return CreateFrame(kind,nil,parent) end,
+    host="QuestTogether",locale=locale,media=lib.portfolioMedia,
+    title="Catalog",loaded="Loaded",copy="Copy",hint="Ctrl+C",
+    isLoaded=function() return false end,stop=function() end,play=function() end,
+})
+lib.Portfolio=original
+assert(not window:Open(12) and not window:IsVisible())
+assert(window:Open())
+local large=window.card
+assert(large.index==2 and large.first==1 and large.next:IsVisible() and not large.prev:IsVisible())
+large.view.scripts.OnMouseWheel(large.view,-1)
+local scroll=large.view.scrollOffset
+assert(scroll>0)
+click(large.next)
+assert(large.first==2 and large.view.scrollOffset==scroll and large.index==2)
+large.root.scripts.OnMouseWheel(large.root,-20)
+assert(large.first==6 and not large.next:IsVisible() and large.buttons[9]:IsVisible())
+click(large.buttons[9])
+assert(large.index==9 and not large.watch:IsShown() and not large.rows[2].tag:IsShown())
+assert(large.view.scrollOffset==0 and not large.rows[2].text:IsShown())
+window:Hide()
+assert(window:Open() and large.first==6 and large.index==9)
+click(large.prev)
+assert(large.first==5)
+assert(large:Select(1) and large.first==1 and large.rows[2].tag:IsShown() and large.watch:IsShown())
+window:Hide()
+print("Larger catalog paging and article switching passed.")

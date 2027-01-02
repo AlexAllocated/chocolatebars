@@ -12,7 +12,7 @@ assert(success and passed>=2 and failed==0)
 local original=H.debug.HandleCommand
 local command
 H.debug.HandleCommand=function(_,msg) command=msg;return true end
-SlashCmdList.HANDCASTER("diag"); assert(command=="diag")
+SlashCmdList.CHOCOLATEBARS("diag"); assert(command=="diag")
 H.debug.HandleCommand=original
 env.combat=true;assert(H.debug.policy.ui.restricted());env.combat=false
 Enum.AddOnRestrictionType={Encounter=1}; C_RestrictedActions={GetAddOnRestrictionState=function() return 1 end}

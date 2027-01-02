@@ -9,7 +9,7 @@ env.movementBindings={
     TURNLEFT={"Q","LEFT"},TURNRIGHT={"E","RIGHT"},STRAFELEFT={"A"},STRAFERIGHT={"D"},
     MOVEFORWARD={"W","UP"},TOGGLEBACKPACK={"SHIFT-E"},TOGGLEAUTORUN={"R"},
 }
-HandCasterDB={layout="left",wrapperAnimations=false}
+ChocolateBarsDB={layout="left",wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function native()
     assert(not env.nativeWrites and not next(env.savedBindings))

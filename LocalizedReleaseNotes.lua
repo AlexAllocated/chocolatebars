@@ -2263,6 +2263,96 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.21.4"] = {
+["enUS"] = {
+["version"] = "1.21.4",
+["welcome"] = "Browse QuestTogether, ChocolateBars and NoPoizen in one window. Watch both introductory videos without installing another addon.",
+["sections"] = {{
+["title"] = "Commands and videos",
+["items"] = {"If another addon uses /cb, open settings with /chocolatebars instead.", "Open More Addons by Chev in settings. Gary’s off-screen reply in the QuestTogether video now leaves Fern’s mouth still."},
+}},
+},
+["deDE"] = {
+["version"] = "1.21.4",
+["welcome"] = "Stöbere in einem Fenster durch QuestTogether, ChocolateBars und NoPoizen. Für die beiden Einführungsvideos brauchst du kein weiteres Addon.",
+["sections"] = {{
+["title"] = "Befehle und Videos",
+["items"] = {"Wenn ein anderes Addon /cb nutzt, öffne die Einstellungen mit /chocolatebars.", "Öffne „Weitere Addons von Chev“ in den Einstellungen. Wenn Gary im QuestTogether-Video aus dem Off antwortet, bewegt Fern den Mund jetzt nicht mehr."},
+}},
+},
+["esES"] = {
+["version"] = "1.21.4",
+["welcome"] = "Explora QuestTogether, ChocolateBars y NoPoizen desde una misma ventana y mira los dos vídeos de presentación sin instalar más addons.",
+["sections"] = {{
+["title"] = "Comandos y vídeos",
+["items"] = {"Si otro addon usa /cb, abre los ajustes con /chocolatebars.", "Abre «Más addons de Chev» en los ajustes. Fern ya no mueve la boca cuando Gary responde fuera de plano en el vídeo de QuestTogether."},
+}},
+},
+["esMX"] = {
+["version"] = "1.21.4",
+["welcome"] = "Explora QuestTogether, ChocolateBars y NoPoizen en una sola ventana. Puedes ver ambos videos de presentación sin instalar otros addons.",
+["sections"] = {{
+["title"] = "Comandos y videos",
+["items"] = {"Si otro addon usa /cb, abre la configuración con /chocolatebars.", "Abre «Más addons de Chev» en la configuración. Fern ya no mueve la boca cuando Gary contesta fuera de cámara en el video de QuestTogether."},
+}},
+},
+["frFR"] = {
+["version"] = "1.21.4",
+["welcome"] = "Découvrez QuestTogether, ChocolateBars et NoPoizen dans une seule fenêtre. Regardez les deux vidéos de présentation sans installer d’autre addon.",
+["sections"] = {{
+["title"] = "Commandes et vidéos",
+["items"] = {"Si un autre addon utilise /cb, ouvrez les réglages avec /chocolatebars.", "Ouvrez « Autres addons de Chev » dans les réglages. Dans la vidéo de QuestTogether, Fern ne bouge plus les lèvres quand Gary répond hors champ."},
+}},
+},
+["itIT"] = {
+["version"] = "1.21.4",
+["welcome"] = "Sfoglia QuestTogether, ChocolateBars e NoPoizen in una sola finestra. Puoi guardare entrambi i video di presentazione senza installare altri addon.",
+["sections"] = {{
+["title"] = "Comandi e video",
+["items"] = {"Se un altro addon usa /cb, apri le impostazioni con /chocolatebars.", "Apri «Altri addon di Chev» nelle impostazioni. Nel video di QuestTogether, Fern non muove più le labbra quando Gary risponde fuori campo."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.21.4",
+["welcome"] = "Conheça QuestTogether, ChocolateBars e NoPoizen em uma só janela. Assista aos dois vídeos de apresentação sem instalar outros addons.",
+["sections"] = {{
+["title"] = "Comandos e vídeos",
+["items"] = {"Se outro addon já usa /cb, abra as configurações com /chocolatebars.", "Abra “Mais addons de Chev” nas configurações. No vídeo do QuestTogether, Fern não mexe mais a boca quando Gary responde fora de cena."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.21.4",
+["welcome"] = "Теперь QuestTogether, ChocolateBars и NoPoizen можно посмотреть в одном окне. Для просмотра обоих роликов не нужно устанавливать другие аддоны.",
+["sections"] = {{
+["title"] = "Команды и видео",
+["items"] = {"Если команду /cb уже использует другой аддон, откройте настройки командой /chocolatebars.", "Откройте раздел «Другие аддоны Chev» в настройках. В ролике QuestTogether Ферн больше не шевелит губами, когда Гэри отвечает за кадром."},
+}},
+},
+["koKR"] = {
+["version"] = "1.21.4",
+["welcome"] = "QuestTogether, ChocolateBars, NoPoizen을 한 창에서 살펴보세요. 다른 애드온을 설치하지 않아도 두 소개 영상을 모두 볼 수 있습니다.",
+["sections"] = {{
+["title"] = "명령어와 동영상",
+["items"] = {"다른 애드온이 /cb 명령을 사용하면 /chocolatebars 명령으로 설정을 여세요.", "설정에서 ‘Chev의 다른 애드온’을 여세요. QuestTogether 영상에서 화면 밖의 게리가 대답할 때 펀이 더 이상 입을 움직이지 않습니다."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.21.4",
+["welcome"] = "在同一个窗口浏览 QuestTogether、ChocolateBars 和 NoPoizen。无需再安装其他插件，就能观看两部介绍视频。",
+["sections"] = {{
+["title"] = "命令和视频",
+["items"] = {"如果其他插件占用了 /cb，请用 /chocolatebars 打开设置。", "在设置中打开“Chev 的更多插件”。在 QuestTogether 视频里，画面外的加里回答时，画面中的弗恩不再跟着动嘴了。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.21.4",
+["welcome"] = "在同一個視窗瀏覽 QuestTogether、ChocolateBars 和 NoPoizen。不用再安裝其他插件就能觀看兩部介紹影片。",
+["sections"] = {{
+["title"] = "指令與影片",
+["items"] = {"若其他插件已使用 /cb，請輸入 /chocolatebars 開啟設定。", "在設定中開啟「Chev 的其他插件」。在 QuestTogether 影片中，蓋瑞在畫面外回答時，芬不會再跟著動嘴了。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",

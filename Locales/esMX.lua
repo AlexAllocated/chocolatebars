@@ -2,6 +2,7 @@ local _,H=...
 if H.locale~="esMX" then return end
 
 H.strings={
+    ["If another addon uses /cb, open settings with /chocolatebars instead."]="Si otro addon usa /cb, abre la configuración con /chocolatebars.",
     ["Show spell rank badges"]="Mostrar insignias de rango de hechizos",
     ["Show the rank on spells with multiple learned ranks. Hiding badges keeps rank tooltips, scrolling and the right-click menu."]="Muestra el rango de los hechizos con varios rangos aprendidos. Al ocultar las insignias se mantienen las descripciones, el cambio con la rueda del ratón y el menú del clic derecho.",
     ["{1} (~Lv {2})"]="{1} (~nivel {2})",

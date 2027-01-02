@@ -6,7 +6,7 @@ end
 UIParent:SetSize(2000,1200)
 UIParent:SetScale(.8)
 env.nativeLayout={layoutName="Alignment",layoutType=Enum.EditModeLayoutType.Account}
-HandCasterDB={layout="left",wrapperAnimations=false}
+ChocolateBarsDB={layout="left",wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local edit=H.editMode
 local function close(a,b) assert(math.abs(a-b)<.001,a.." ~= "..b) end

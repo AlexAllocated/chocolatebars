@@ -12,7 +12,7 @@ local raw={activeLayout=2,layouts={
 }}
 C_EditMode={GetLayouts=function() return raw end}
 UIParent:SetSize(2200,1300)
-HandCasterDB={layout="ansi",wrapperAnimations=false}
+ChocolateBarsDB={layout="ansi",wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars");env.event("PLAYER_LOGIN")
 local function change(id,op)
     assert(H.changeDevice(id,op) and H.apply())

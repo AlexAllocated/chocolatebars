@@ -7,8 +7,8 @@ local function login(config,alreadyLoggedIn)
         if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
         if file=="UI/Components/WrapperPeel.lua" then env.peelDriver=env.frames[#env.frames] end
     end
-    HandCasterDB=config
-    HandCasterCharacterDB=nil
+    ChocolateBarsDB=config
+    ChocolateBarsCharacterDB=nil
     env.event("ADDON_LOADED","chocolatebars")
     env.event("PLAYER_LOGIN")
     return env,H

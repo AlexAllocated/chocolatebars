@@ -3,8 +3,8 @@ local H={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
-HandCasterDB={layout="ansi",wrapperAnimations=false}
-HandCasterCharacterDB={assignments={keyboard={["3"]={[1]={kind="spell",id=810},[3]={kind="item",id=71}}}}}
+ChocolateBarsDB={layout="ansi",wrapperAnimations=false}
+ChocolateBarsCharacterDB={assignments={keyboard={["3"]={[1]={kind="spell",id=810},[3]={kind="item",id=71}}}}}
 local count,usable,low,far=0,false,false,false
 local queued,proc,locked,repeatSpell=false,false,false,false
 local secret=C_Item.GetItemCount(71)

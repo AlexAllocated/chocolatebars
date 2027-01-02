@@ -22,16 +22,16 @@ end
 local H=loadAddon()
 assert(version)
 C_AddOns={GetAddOnMetadata=function() return version end}
-HandCasterDB={wrapperAnimations=false,releaseNotesSeenVersion=version}
-HandCasterCharacterDB={welcomed=true}
+ChocolateBarsDB={wrapperAnimations=false,releaseNotesSeenVersion=version}
+ChocolateBarsCharacterDB={welcomed=true}
 env.event("ADDON_LOADED","chocolatebars")
 env.event("PLAYER_LOGIN")
 env.event("PLAYER_ENTERING_WORLD",true,false)
-local account=HandCasterDB
+local account=ChocolateBarsDB
 assert(account.showStartupTips and account.hintPool and #env.messages==1)
 assert(handler and not H:ScheduleStartupHint())
 local rows=H:GetHintCatalog()
-assert(#rows>=21)
+assert(#rows>=24)
 local expected={}
 for _,row in ipairs(rows) do
     assert(row.text~="" and not expected[row.id] and not row.text:find("|H",1,true))
@@ -41,7 +41,7 @@ assert(expected.spellRanks and expected.spellRanks:find("|Hchocolatebarstip:acti
 assert(expected.copy and expected.copy:find("|Hchocolatebarstip:controls|h",1,true))
 local prefix="|TInterface\\AddOns\\chocolatebars\\Media\\TipIcon:14:14:0:0|t |cffffd100"..H.L("Tip:").."|r"
 for i=1,#rows do
-    if i>1 then SlashCmdList.HANDCASTER(i%2==0 and " TIP " or "hint") end
+    if i>1 then SlashCmdList.CHOCOLATEBARS(i%2==0 and " TIP " or "hint") end
     local last=account.hintPool.last
     assert(env.messages[i]==expected[last],last)
     assert(env.messages[i]:sub(1,#prefix)==prefix)

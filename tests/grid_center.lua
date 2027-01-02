@@ -4,7 +4,7 @@ for f in io.lines("chocolatebars.toc") do
     if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end
 end
 env.nativeLayout={layoutName="Center",layoutType=Enum.EditModeLayoutType.Account}
-HandCasterDB={layout="left",wrapperAnimations=false}
+ChocolateBarsDB={layout="left",wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 env.editActive,env.snap=true,true
 EventRegistry.callbacks["EditMode.Enter"]()

@@ -302,7 +302,7 @@ local prior=selections
 click(tile("F",1),false)
 assert(selections==prior+1 and activeForm==3401)
 count=count+1
--- Press a HandCaster key while a different party member is under the cursor.
+-- Press a ChocolateBars key while a different party member is under the cursor.
 -- Feed the secure wrapper's unit into the client's spell/item dispatch, on
 -- both click edges and with changing dispositions during combat.
 local hovered="party2"
@@ -574,7 +574,7 @@ do
     env.event("SPELLS_CHANGED")
     local tile=H.hudAnchor("V",1)
     local launch=assert(tile.attrs.clickbutton2)
-    local formLaunch=assert(tile.attrs["clickbutton-HCForm"..forms[1].."Ranks"])
+    local formLaunch=assert(tile.attrs["clickbutton-CBForm"..forms[1].."Ranks"])
     for _,delegate in ipairs({launch,formLaunch}) do
         function delegate:HasAccessConstraints() return false end
         function delegate:HasAnyForbiddenAspects() return false end

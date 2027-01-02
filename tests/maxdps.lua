@@ -13,7 +13,7 @@ C_AssistedCombat={GetActionSpell=function() return 1229376 end,GetNextCastSpell=
 C_Spell.PickupSpell=function(id) env.cursor={"spell",0,0,id} end
 C_Item.GetItemSpell=function(id) if id==44 then return "Use",901 end end
 local function spell(id) return {kind="spell",id=id} end
-HandCasterDB={layout="left",wrapperAnimations=false}
+ChocolateBarsDB={layout="left",wrapperAnimations=false}
 env.slots[169]=spell(902)
 local dps={Spells={},SpellsGlowing={},db={global={highlightColor={r=.2,g=1,b=.6,a=1},enableCooldowns=true}}}
 local warnings=0

@@ -26,7 +26,7 @@ env.movementBindings={TOGGLEAUTORUN={"R"},MOVEFORWARD={"W"},MOVEBACKWARD={"S"}}
 local cat=3412
 function GetNumShapeshiftForms() return 1 end
 function GetShapeshiftFormInfo(slot) return 132115,env.stanceSlot==slot,true,cat end
-HandCasterDB={layout=keyboard,wrapperAnimations=false}
+ChocolateBarsDB={layout=keyboard,wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function switch(index)
     raw.activeLayout=index; env.event("EDIT_MODE_LAYOUTS_UPDATED")

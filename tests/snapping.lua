@@ -4,7 +4,7 @@ for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 env.nativeLayout={layoutName="Raid",layoutType=Enum.EditModeLayoutType.Account}
-HandCasterDB={layout="left"}
+ChocolateBarsDB={layout="left"}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function bars() return H.viewSettings(H.db.layout) end
 local function view(settings)

@@ -46,7 +46,7 @@ for _,save in ipairs({{version=1},{theme="chocolate"},{theme="unwrapped"},{theme
     assert((H.openDB(db,char).barArtwork=="wrapped")==wrapped)
 end
 env.movementBindings={MOVEFORWARD={"W"}}
-HandCasterDB={inactiveCues={matte=false,foil=false,fade=true}} -- Check each flavor at its original finish.
+ChocolateBarsDB={inactiveCues={matte=false,foil=false,fade=true}} -- Check each flavor at its original finish.
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.db.theme=="chocolate" and H.db.barArtwork=="wrapped")
 H.db.layout="ansi"; env.widgetLayout(H,true)

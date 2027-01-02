@@ -94,7 +94,7 @@ assert(H.arranging and key("F").dropTarget:IsShown())
 env.advanceTimers(1)
 assert(not H.arranging and not key("F").dropTarget:IsShown() and view().arrange.icon.texCoord[1]==0)
 
-SlashCmdList.HANDCASTER("arrange")
+SlashCmdList.CHOCOLATEBARS("arrange")
 env.advanceTimers(26)
 assert(H.assignAbility("V",1,ice))
 env.advanceTimers(29)

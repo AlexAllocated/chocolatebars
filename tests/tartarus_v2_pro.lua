@@ -9,10 +9,10 @@ local spell={kind="spell",id=810}
 local second={kind="spell",id=812}
 env.nativeLayout={layoutName="Raid",layoutType=Enum.EditModeLayoutType.Account}
 env.movementBindings={MOVEFORWARD={"UP"}}
-HandCasterDB={layout="tartarus",tartarusModel="Pro",tartarusWheel=false,wrapperAnimations=false,
+ChocolateBarsDB={layout="tartarus",tartarusModel="Pro",tartarusWheel=false,wrapperAnimations=false,
     mode="fixed",positions={Raid={["tartarus:1"]={x=.35,y=.26,scale=.85},
     ["tartarus:2"]={dockTo=1,dockSide=1},["tartarus:thumb"]={thumbMode="detached"}}}}
-HandCasterCharacterDB={positions={Solo={["tartarus:1"]={x=.4,y=.28,scale=.65}}},
+ChocolateBarsCharacterDB={positions={Solo={["tartarus:1"]={x=.4,y=.28,scale=.65}}},
     assignments={tartarus={K20={[1]=spell}}}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function visible(s)

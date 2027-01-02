@@ -100,7 +100,7 @@ local shift=key("F",2)
 assert(shift.attrs.type1=="macro" and shift.attrs.macrotext1=="/targetenemy")
 click(f); click(shift)
 assert(hover(f)=="Left-click to use this shortcut." and hover(shift)=="Left-click to use this shortcut.")
-assert(not H.secureShortcut("CLICK HandCasterInput1:LeftButton"))
+assert(not H.secureShortcut("CLICK ChocolateBarsInput1:LeftButton"))
 _G.SomeNumber=7
 assert(not H.secureShortcut("CLICK SomeNumber:LeftButton"))
 assert(H.secureShortcut("UNKNOWN_ADDON_BINDING")==nil)

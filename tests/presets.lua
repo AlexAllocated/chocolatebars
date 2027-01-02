@@ -1,7 +1,7 @@
 -- Two independent add-on sessions, using the real TOC and the normal editor.
 local function boot(account,character,locale)
     local env=dofile("tests/runtime.lua")
-    HandCasterDB,HandCasterCharacterDB=account,character
+    ChocolateBarsDB,ChocolateBarsCharacterDB=account,character
     ChocolateBarsReleaseNotes=nil
     GetLocale=function() return locale or "enUS" end
     local H={}

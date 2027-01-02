@@ -42,7 +42,7 @@ end
 local old={kind="spell",id=clearSpell}
 local scoped={kind="spell",id=clearSpell}
 local ordinary={kind="spell",id=14}
-HandCasterCharacterDB={assignments={keyboard={T={[1]=old,[2]=ordinary}}},
+ChocolateBarsCharacterDB={assignments={keyboard={T={[1]=old,[2]=ordinary}}},
     scopes={inactive={keyboard={T={layerStances={[3]={[5]=scoped}}}}}}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 H.db.layout="ansi"; H.db.blizzardBarMode="show"; env.widgetLayout(H,false); assert(H.apply())

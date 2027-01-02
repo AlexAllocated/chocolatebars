@@ -37,7 +37,7 @@ for preset,rows in pairs(expected) do
     end
 end
 UIParent:SetSize(3600,1600)
-HandCasterDB={layout="ansi",wrapperAnimations=false,inputs={keyboard={["-"]="-"}}}
+ChocolateBarsDB={layout="ansi",wrapperAnimations=false,inputs={keyboard={["-"]="-"}}}
 local stance=3411
 GetNumShapeshiftForms=function() return 1 end
 GetShapeshiftFormInfo=function() return stance,false,true,stance end
@@ -46,7 +46,7 @@ env.movementBindings.ACTIONBUTTON12={"="}
 env.event("ADDON_LOADED","chocolatebars")
 env.event("PLAYER_LOGIN")
 local prior={assignments={keyboard={["-"]={{kind="spell",id=810}}}}}
-assert(H.openDB(HandCasterDB,prior) and H.apply())
+assert(H.openDB(ChocolateBarsDB,prior) and H.apply())
 assert(not H.db.views.ansi.extendedKeys and not H.db.views.right.extendedKeys)
 assert(not H.live.records["-"] and not env.overrides["-"])
 H.openEditor()

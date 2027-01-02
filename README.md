@@ -22,8 +22,6 @@ The HUD and settings use your WoW client language. Choose your keyboard in the s
 
 Clone this repository into your client’s `Interface/AddOns/chocolatebars` folder. If you download the GitHub source zip, extract it and rename its top-level folder to `chocolatebars`. The installable zip built by `scripts/package.py` already has that folder name. In all three cases the manifest should be at `Interface/AddOns/chocolatebars/chocolatebars.toc`.
 
-If you used the HandCaster development build, quit WoW before upgrading. In each account and character `SavedVariables` folder under that client’s `WTF/Account`, copy `HandCaster.lua` to `chocolatebars.lua` if the destination is absent. Do the same for `HandCaster.lua.bak` if present. This carries over your mappings, appearance, and Edit Mode positions. Remove the old `Interface/AddOns/HandCaster` installation before starting WoW again.
-
 ## Play with more than one device
 
 Open ChocolateBars and choose **Devices → Add device**. For example, keep your keyboard on screen and add **Naga / MMO 12** beside it. Select a device to edit it. Use the **Enabled** switch to temporarily hide the device and release its bindings. Each device has its own bars, layers, artwork and positions. Use **Change device** to switch between a keyboard, keypad and mouse while keeping the group’s center and scale in this Edit Mode layout. A larger replacement moves inward if needed to fit the screen. Use **Side buttons** to switch mouse plates. **Remove device** takes it off the HUD and keeps its settings for next time.
@@ -147,7 +145,7 @@ On the HUD, snapped bars show the form icon and name once on Base. The other tit
 
 Hover a setting, dropdown option or slider label to see what it changes and where it is saved. Unavailable controls explain how to enable them.
 
-Open ChocolateBars settings with **/chocolatebars**. Existing **/handcaster** and **/hc** shortcuts still work when available. **/chocolatebars status** reports the client build, device, bar count and override count.
+Open ChocolateBars settings with **/chocolatebars**. Use **/cb** for any command when the shortcut is free. **/chocolatebars status** reports the client build, device, bar count and override count.
 
 Type **/chocolatebars tip** or **/chocolatebars hint** to see a tip in your chat window. Only you see it. Under **Global → Action bars**, use **Show another tip** or turn off **Startup tips** for all your characters. Tips rotate without repeating until you have seen the full set.
 
@@ -223,9 +221,9 @@ A keyboard ability uses the key's own letter or digit unless you capture a diffe
 
 ## More Addons by Chev
 
-Open **Global → More Addons by Chev** in ChocolateBars or use the same button under **Settings → AddOns → ChocolateBars**. On the QuestTogether card, choose **Play 1:31** to watch [Everybody Got the Quest?](https://youtu.be/QlVQlHJT1ZM) in game. The demo works without QuestTogether installed. Choose **CC** for English subtitles.
+Open **Global → More Addons by Chev** in ChocolateBars or use the same button under **Settings → AddOns → ChocolateBars**. Browse ChocolateBars, QuestTogether and NoPoizen without installing anything else. Select the thumbnail on ChocolateBars or QuestTogether to play its introductory video. On QuestTogether, **Play 1:31** starts [Everybody Got the Quest?](https://youtu.be/bTlFDTZgA7s). Choose **CC** for English subtitles.
 
-To visit its CurseForge page, select **Copy CurseForge URL**, press Ctrl+C or Command+C, then paste the link in your browser. If QuestTogether is loaded, type `/qt pql` to compare quests with your party.
+To visit the selected addon's CurseForge page, select **Copy CurseForge URL**, press Ctrl+C or Command+C, then paste the link in your browser.
 
 ## Troubleshooting
 

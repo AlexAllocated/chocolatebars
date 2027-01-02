@@ -12,7 +12,7 @@ slot.action=1
 env.slots[1]={kind="spell",id=812}
 env.movementBindings={TURNRIGHT={"E","RIGHT"},STRAFERIGHT={"D"},TOGGLEBACKPACK={"B","V"},
     TOGGLEWORLDMAP={"M"},ACTIONBUTTON1={"1"}}
-HandCasterDB={layout="ansi",wrapperAnimations=false}
+ChocolateBarsDB={layout="ansi",wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local spell={kind="spell",id=810}
 local function entry(key)

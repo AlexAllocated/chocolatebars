@@ -4,7 +4,7 @@ local account={version=2}
 local function boot(db)
     local env=dofile("tests/runtime.lua")
     ChocolateBarsReleaseNotes=nil
-    HandCasterDB,HandCasterCharacterDB=db,{}
+    ChocolateBarsDB,ChocolateBarsCharacterDB=db,{}
     -- Use the staged data and TOC. The release workflow bumps both together.
     local H,version={}
     for line in io.lines("chocolatebars.toc") do
@@ -83,11 +83,11 @@ account.releaseNotesSeenVersion=version:gsub("(%d+%.%d+%.)%d+","%10")
 H.setNotesInWorld(true); tick(env); assert(not ChocolateBarsReleaseNotes)
 account.releaseNotesSeenVersion="0.9.0"; account.showAutomaticReleaseNotes=false
 H.setNotesInWorld(true); tick(env); assert(not ChocolateBarsReleaseNotes)
-SlashCmdList.HANDCASTER("notes"); frame=assert(ChocolateBarsReleaseNotes)
+SlashCmdList.CHOCOLATEBARS("notes"); frame=assert(ChocolateBarsReleaseNotes)
 assert(frame:IsVisible() and account.releaseNotesSeenVersion==version)
 frame.automatic.scripts.OnClick(); assert(account.showAutomaticReleaseNotes)
 frame:Hide(); account.releaseNotesSeenVersion="99.3.0"
 H.setNotesInWorld(true); tick(env); assert(not frame:IsVisible())
-SlashCmdList.HANDCASTER("patchnotes"); assert(frame:IsVisible() and account.releaseNotesSeenVersion=="99.3.0")
-frame:Hide(); env.combat=true; SlashCmdList.HANDCASTER("notes"); assert(not frame:IsVisible())
+SlashCmdList.CHOCOLATEBARS("patchnotes"); assert(frame:IsVisible() and account.releaseNotesSeenVersion=="99.3.0")
+frame:Hide(); env.combat=true; SlashCmdList.CHOCOLATEBARS("notes"); assert(not frame:IsVisible())
 print("Verified account-wide release series, deferred login, history, opt-out, manual access and downgrade handling.")

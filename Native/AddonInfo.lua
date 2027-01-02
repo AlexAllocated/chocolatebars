@@ -1,4 +1,18 @@
 local _, H = ...
+
+-- The two scopes upgrade independently. An alt's first login may be much
+-- later than the account upgrade. Move the original tables before validation
+-- so even a newer, unsupported schema is retained if setup has to pause.
+function H.migrateSavedVariables()
+    local previous="HandCaster"
+    for _,suffix in ipairs({"DB","CharacterDB"}) do
+        local old,new=previous..suffix,"ChocolateBars"..suffix
+        if _G[new]==nil and type(_G[old])=="table" then
+            _G[new],_G[old]=_G[old],nil
+        end
+    end
+end
+
 -- A missing or disabled addon still has a working showcase.
 function H.isAddonLoaded(id)
     local query=C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded

@@ -3,7 +3,7 @@ local H={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
-HandCasterDB={layout="tartarus"}
+ChocolateBarsDB={layout="tartarus"}
 env.movementBindings={MOVEFORWARD={"W","UP"},MOVEBACKWARD={"S","DOWN"},
     TURNLEFT={"A","LEFT"},TURNRIGHT={"D","RIGHT"},JUMP={"SPACE"},ACTIONBUTTON1={"1"}}
 local bear=3411

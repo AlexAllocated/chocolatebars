@@ -54,7 +54,7 @@ function H.secureShortcut(command)
     local buttonName=command:match("^CLICK ([%w_]+):LeftButton$")
     local stance=command:match("^SHAPESHIFTBUTTON(%d+)$")
     if stance then buttonName="StanceButton"..stance end
-    if not buttonName or buttonName:match("^HandCasterInput%d+$") then return end
+    if not buttonName or buttonName:match("^ChocolateBarsInput%d+$") then return end
     local button=_G[buttonName]
     if type(button)=="table" and not (button.IsForbidden and button:IsForbidden())
         and button.IsObjectType and button:IsObjectType("Button")
@@ -137,7 +137,7 @@ end
 -- Return a handler, whether it must wait for combat to end, and its
 -- optional argument (or the receiver for a frame method).
 local function clickRoute(b,command)
-    local installed=b.handCasterActions and b.handCasterActions[H.layers[b.displayLayer].prefix.."1"]
+    local installed=b.chocolateBarsActions and b.chocolateBarsActions[H.layers[b.displayLayer].prefix.."1"]
     if installed and installed.kind then return "secure" end
     if questTogetherActions[command] and type(QuestTogether)=="table" and type(QuestTogether.HandleKeybinding)=="function" then
         return questTogetherShortcut,true,questTogetherActions[command]

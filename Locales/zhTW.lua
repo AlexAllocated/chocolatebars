@@ -2,6 +2,7 @@ local _,H=...
 if H.locale~="zhTW" then return end
 
 H.strings={
+    ["If another addon uses /cb, open settings with /chocolatebars instead."]="若其他插件已使用 /cb，請輸入 /chocolatebars 開啟設定。",
     ["Show spell rank badges"]="顯示法術等級徽章",
     ["Show the rank on spells with multiple learned ranks. Hiding badges keeps rank tooltips, scrolling and the right-click menu."]="在已學會多個等級的法術上顯示目前等級。隱藏徽章後仍可查看等級提示、捲動切換等級和使用右鍵選單。",
     ["{1} (~Lv {2})"]="{1}（約{2}級）",

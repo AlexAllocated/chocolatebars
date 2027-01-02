@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- If another addon uses /cb, open settings with /chocolatebars instead.
+- Open More Addons by Chev in settings. Gary’s off-screen reply in the QuestTogether video now leaves Fern’s mouth still.
+
 ## 1.21.3
 
 - The active bar now glows silver to match the foil on Peanut Butter Cups.
@@ -393,7 +398,7 @@
 
 ## 0.5.4-dev
 
-- The addon now installs in `Interface/AddOns/chocolatebars/`. See the README for transferring saved settings from the HandCaster development build.
+- The addon now installs in `Interface/AddOns/chocolatebars/`.
 
 ## 0.5.3-dev
 
@@ -461,7 +466,7 @@
 
 ## 0.3.3-dev
 
-- Added hover help throughout HandCaster Settings, Choose Mapping, input capture and Edit Mode. Tooltips explain scope, what each choice changes, and why a control is unavailable.
+- Added hover help throughout ChocolateBars Settings, Choose Mapping, input capture and Edit Mode. Tooltips explain scope, what each choice changes, and why a control is unavailable.
 
 ## 0.3.2-dev
 
@@ -513,7 +518,7 @@
 
 ## 0.2.18-dev
 
-- HandCaster spell and item keys respect WoW’s Mouseover Cast setting and modifier. Hover a party member and press a buff key to cast on them while keeping your current target.
+- ChocolateBars spell and item keys respect WoW’s Mouseover Cast setting and modifier. Hover a party member and press a buff key to cast on them while keeping your current target.
 
 ## 0.2.17-dev
 
@@ -527,7 +532,7 @@
 
 ## 0.2.15-dev
 
-- Light held keys on the active HUD layer, including empty keyboard keys, movement, abilities and captured Tartarus inputs. HandCaster wheel bindings flash briefly when triggered.
+- Light held keys on the active HUD layer, including empty keyboard keys, movement, abilities and captured Tartarus inputs. ChocolateBars wheel bindings flash briefly when triggered.
 
 ## 0.2.14-dev
 
@@ -535,7 +540,7 @@
 
 ## 0.2.13-dev
 
-- Move HUD views through Blizzard Edit Mode. Removed the header drag gesture and its lock toggle from Appearance. Clicking a device title opens HandCaster settings.
+- Move HUD views through Blizzard Edit Mode. Removed the header drag gesture and its lock toggle from Appearance. Clicking a device title opens ChocolateBars settings.
 
 ## 0.2.12-dev
 
@@ -554,7 +559,7 @@
 
 ## 0.2.9-dev
 
-- The Blizzard spellbook highlights eligible spells missing from the on-screen HandCaster layers and visible Blizzard action buttons. Hidden bars and inactive pages no longer suppress the glow.
+- The Blizzard spellbook highlights eligible spells missing from the on-screen ChocolateBars layers and visible Blizzard action buttons. Hidden bars and inactive pages no longer suppress the glow.
 
 ## 0.2.8-dev
 
@@ -567,12 +572,12 @@
 
 ## 0.2.6-dev
 
-- Hide Blizzard’s eight standard player action bars while HandCaster is enabled. Use Show Blizzard bars in Appearance to access them again.
+- Hide Blizzard’s eight standard player action bars while ChocolateBars is enabled. Use Show Blizzard bars in Appearance to access them again.
 - Resize the selected keyboard, Tartarus, or individual layer view in Edit Mode. Undo, the Appearance size slider, and layout changes use the same saved size.
 
 ## 0.2.5-dev
 
-- Fix a Lua error when Blizzard resizes the HandCaster settings panel during its first open.
+- Fix a Lua error when Blizzard resizes the ChocolateBars settings panel during its first open.
 
 ## 0.2.4-dev
 
@@ -594,8 +599,8 @@ Dropdowns and Edit Mode nudges now draw their arrows as textures. HUD and editor
 
 ## 0.2.0-dev
 
-- Drag spells from a Blizzard action bar directly onto the HUD. HandCaster copies the assignment and restores the original bar slot when the pickup emptied it.
-- Configure HandCaster inside the Blizzard AddOns settings page. Select a physical key, bind an input, drop an action, or search learned spells. Wide keyboard layouts use the full page width.
+- Drag spells from a Blizzard action bar directly onto the HUD. ChocolateBars copies the assignment and restores the original bar slot when the pickup emptied it.
+- Configure ChocolateBars inside the Blizzard AddOns settings page. Select a physical key, bind an input, drop an action, or search learned spells. Wide keyboard layouts use the full page width.
 - Move each HUD view in Blizzard Edit Mode. Drag the complete device, snap to the grid, nudge by one unit or undo a move. Positions can follow the active Blizzard layout.
 - Replace the flat HUD diagrams with original rendered hardware, including sculpted keys, a ribbed wheel, a directional rocker, an angled thumb actuator and a removable palm support.
 

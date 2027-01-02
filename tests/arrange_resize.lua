@@ -8,7 +8,7 @@ for f in io.lines("chocolatebars.toc") do
     if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end
 end
 env.nativeLayout={layoutName="Solo",layoutType=Enum.EditModeLayoutType.Account}
-HandCasterDB={layout="left",titleBars="hidden",wrapperAnimations=false,barArtwork="outlined"}
+ChocolateBarsDB={layout="left",titleBars="hidden",wrapperAnimations=false,barArtwork="outlined"}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function near(a,b) assert(math.abs(a-b)<.0001,tostring(a).." differs from "..tostring(b)) end
 local function view(settings)

@@ -426,7 +426,7 @@ local function sizeFeedback(b,size)
     -- view scale through its cooldown frame, including separate layer views.
     local digitSize=math.max(6,math.floor(math.min(b.keyExtent-7,size-5)*.48+.5))
     if not countdownFonts[digitSize] then
-        local name="HandCasterCountdown"..digitSize
+        local name="ChocolateBarsCountdown"..digitSize
         CreateFont(name):SetFont(STANDARD_TEXT_FONT,digitSize,"OUTLINE")
         countdownFonts[digitSize]=name
     end
@@ -2979,7 +2979,7 @@ local function setupView(v,layout,group,s,index,home,pressInputs,device)
         b.displayLayer=nil
         local r=device.records[k.id] or {}
         b.temporaryIndices={}
-        b:SetAttribute("hc-has-slot",nil)
+        b:SetAttribute("cb-has-slot",nil)
         for n,layer in ipairs(H.layers) do
             local shown=k.pair and 1 or v.routes[n]
             local stances=H.stanceActions(r,shown)
@@ -2992,11 +2992,11 @@ local function setupView(v,layout,group,s,index,home,pressInputs,device)
             H.prepareSlotClick(b,layer.prefix,index,command)
             H.setAction(b,layer.prefix,r[shown],nil,command)
         end
-        b:SetAttribute("hc-widget",true)
+        b:SetAttribute("cb-widget",true)
         if b.flyoutLaunchers then
             -- The first key row can start a fraction of a key below the title.
             local inset=k.y<1 and headroom>0 and headroom+k.y*unit or nil
-            b:SetAttribute("hc-flyout-inset",inset)
+            b:SetAttribute("cb-flyout-inset",inset)
         end
         H.placeTile(b,deck,k,unit)
     end

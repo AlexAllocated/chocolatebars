@@ -77,7 +77,7 @@ click(E.close); assert(not window:IsVisible() and not env.gameMenu)
 -- Neither chat commands nor direct HUD links should route via the category.
 Settings.OpenToCategory=function() error("An editor shortcut reopened Blizzard Settings") end
 UIParent:SetSize(1440,900)
-SlashCmdList.HANDCASTER(""); fit()
+SlashCmdList.CHOCOLATEBARS(""); fit()
 assert(E.body==body and E.globalTab.selected and window:IsVisible())
 UIParent:SetScale(.75)
 startDrag(window)
@@ -93,7 +93,7 @@ startDrag(E.home)
 assert(escape()==window and not window.scripts.OnUpdate)
 env.downKeys.LeftButton=nil
 UIParent:SetScale(1)
-SlashCmdList.HANDCASTER("")
+SlashCmdList.CHOCOLATEBARS("")
 startDrag(window)
 UIParent:SetSize(650,425)
 window.scripts.OnEvent(window,"DISPLAY_SIZE_CHANGED")

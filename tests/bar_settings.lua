@@ -158,7 +158,7 @@ click(first.settingsButton)
 assert(E.toastText:GetText():find("after combat",1,true))
 local key=first.tiles[1]
 key.scripts.OnClick(key,"RightButton",false)
-SlashCmdList.HANDCASTER("")
+SlashCmdList.CHOCOLATEBARS("")
 assert(not SettingsPanel:IsShown() and E.tab=="controls" and E.id=="F" and E.layer==3)
 SettingsPanel:Show() -- A different Blizzard Settings category is visible.
 click(first.settingsButton)

@@ -203,7 +203,7 @@ def bake_action_faces():
 
 def bake_devices(flavor,wrapped):
     prefix=flavor if wrapped else ("Unwrapped" if flavor=="Chocolate" else flavor+"Bare")
-    with tempfile.TemporaryDirectory(prefix="handcaster-render-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="chocolatebars-render-") as tmp:
         folder=Path(tmp)
         subprocess.run([os.environ.get("BLENDER","blender"),"-b","-t","12","--python-exit-code","1",
                         "--python",str(root/"scripts/render_hardware.py"),"--",str(folder),flavor,

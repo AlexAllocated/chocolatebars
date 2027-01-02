@@ -4,7 +4,7 @@ local H={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
-HandCasterDB={layout="ansi"};env.event("ADDON_LOADED","chocolatebars")
+ChocolateBarsDB={layout="ansi"};env.event("ADDON_LOADED","chocolatebars")
 env.event("PLAYER_LOGIN")
 env.event("PLAYER_ENTERING_WORLD",false,true); H.finishWrapperPeels();H.openEditor()
 local e=H.editor

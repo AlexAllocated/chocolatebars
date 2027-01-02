@@ -76,16 +76,9 @@ local function slash(msg)
     else H.openEditor() end
 end
 local function registerCommands()
-    SLASH_HANDCASTER1="/chocolatebars"
-    SLASH_HANDCASTER2="/handcaster"
-    local available=not hash_SlashCmdList or not hash_SlashCmdList["/HC"]
-    if available then
-        for k,v in pairs(_G) do
-            if type(k)=="string" and k:match("^SLASH_") and type(v)=="string" and v:lower()=="/hc" then available=false; break end
-        end
-    end
-    if available then SLASH_HANDCASTER3="/hc" end
-    SlashCmdList.HANDCASTER=slash
+    SLASH_CHOCOLATEBARS1="/chocolatebars"
+    if H.LibChev.IsSlashAliasAvailable("/cb") then SLASH_CHOCOLATEBARS2="/cb" end
+    SlashCmdList.CHOCOLATEBARS=slash
 end
 local function start()
     if not H.db or H.started then return end
@@ -125,9 +118,10 @@ local function onEvent(_,event,name,...)
         if name=="Blizzard_EditMode" and H.started then H.attachEditManager() end
         if name=="Blizzard_ActionBar" and H.started then H.refreshForms(); H.apply() end
         if name~=addon then return end
-        local a,c=H.openDB(HandCasterDB,HandCasterCharacterDB)
+        H.migrateSavedVariables()
+        local a,c=H.openDB(ChocolateBarsDB,ChocolateBarsCharacterDB)
         if not a then H.debug:Append(c,"STORAGE"); registerCommands(); message(c); return end
-        HandCasterDB,HandCasterCharacterDB=a,c
+        ChocolateBarsDB,ChocolateBarsCharacterDB=a,c
         if IsLoggedIn() then start() end
     elseif event=="PLAYER_LOGIN" then start()
     elseif event=="PLAYER_LOGOUT" then

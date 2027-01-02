@@ -127,7 +127,7 @@ assert(env.cursor[4]==42 and not panel:IsShown())
 ClearCursor()
 anchor.GetRect=function() return 50,5,32,32 end
 anchor:SetScale(.8)
-anchor:SetAttribute("hc-flyout-inset",26)
+anchor:SetAttribute("cb-flyout-inset",26)
 launch:flyoutPre("LeftButton",false)
 assert(panel:GetEffectiveScale()==anchor:GetEffectiveScale())
 assert(panel.point[1]=="BOTTOMLEFT" and panel.point[2]==anchor and panel.point[3]=="TOPLEFT" and panel.point[5]==28)

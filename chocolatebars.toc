@@ -18,14 +18,17 @@
 ## Version: 1.21.3
 ## X-License: GPL-3.0-only
 ## X-Curse-Project-ID: 1865047
-## SavedVariables: HandCasterDB
-## SavedVariablesPerCharacter: HandCasterCharacterDB
+## SavedVariables: ChocolateBarsDB
+## SavedVariablesPerCharacter: ChocolateBarsCharacterDB
 
 Libs/libchev/libchev.lua
 Libs/libchev/Runtime.lua
 Libs/libchev/AddonShowcase.lua
+Libs/libchev/PortfolioCatalog.lua
+Libs/libchev/PortfolioFilms.lua
 Libs/libchev/Presets.lua
 Libs/libchev/VideoPlayer.lua
+Libs/libchev/TiledFilm.lua
 Libs/libchev/ReleaseFilm.lua
 ReleaseFilmData.lua
 Libs/libchev/Debug.lua
@@ -81,9 +84,8 @@ Features/HUD/HUD.lua
 Native/ButtonColor.lua
 Features/ButtonAppearance/View.lua
 Features/Editor/Studio.lua
-Native/ShowcaseAudio.lua
 QuestTogetherFilmData.lua
-Features/Editor/QuestTogetherFilm.lua
+ChocolateBarsFilmData.lua
 Features/Editor/MoreAddons.lua
 Features/Editor/Editor.lua
 Features/Editor/Picker.lua

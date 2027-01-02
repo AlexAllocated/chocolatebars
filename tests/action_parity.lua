@@ -120,7 +120,7 @@ local function tile(id)
     for _,b in ipairs(view.tiles) do if b.key.id==id then return b end end
 end
 local f=tile("F")
-assert(f.attrs["action1"]==170 and f.attrs["typerelease1"]=="actionrelease" and f.attrs["hc-empower1"])
+assert(f.attrs["action1"]==170 and f.attrs["typerelease1"]=="actionrelease" and f.attrs["cb-empower1"])
 assert(f.proc.activeValue and f.assisted:IsShown() and not f.currentSpellBorder.activeValue)
 assert(f.lockout.duration==lock and f.cd.activeValue and f.recharge.activeValue and f.lockoutMark.activeValue)
 assert(f.icon.tint[2]==H.ui.paletteFor(f).lowTint[2])

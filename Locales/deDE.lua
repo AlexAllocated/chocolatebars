@@ -2,6 +2,7 @@ local _,H=...
 if H.locale~="deDE" then return end
 
 H.strings={
+    ["If another addon uses /cb, open settings with /chocolatebars instead."]="Wenn ein anderes Addon /cb nutzt, öffne die Einstellungen mit /chocolatebars.",
     ["Show spell rank badges"]="Zauberrangabzeichen anzeigen",
     ["Show the rank on spells with multiple learned ranks. Hiding badges keeps rank tooltips, scrolling and the right-click menu."]="Zeigt den Rang bei Zaubern mit mehreren erlernten Rängen. Auch ohne Abzeichen kannst du die Ranginfos lesen, scrollen und das Menü per Rechtsklick öffnen.",
     ["{1} (~Lv {2})"]="{1} (~Stufe {2})",

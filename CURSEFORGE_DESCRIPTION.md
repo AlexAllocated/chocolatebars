@@ -14,9 +14,11 @@ Use a keyboard, Tartarus and mouse together. Each device remembers its own bars,
 
 My wife Nikki and I used to arrange our Blizzard bars like the left half of a keyboard. We'd bind every slot to the key it looked like, then build the whole thing again for Shift. I loved being able to glance at a spell and know where to reach. I made ChocolateBars so we could keep playing that way and move a spell just by dragging it. The name was Nikki's idea. We were watching *Holiday Baking Championship* on the couch while I worked on the addon, and she pointed out that the little keyboard looked like a chocolate bar. She was right.
 
+Open **More Addons by Chev** in settings to browse ChocolateBars, QuestTogether and NoPoizen. Watch the introductory videos for ChocolateBars and QuestTogether or copy a CurseForge link without installing another addon.
+
 ## Set up your first keys
 
-Open **Settings → AddOns → ChocolateBars** or type **/chocolatebars**. Start with the full keyboard, or open **Devices** and select the keyboard to switch to a left-hand or right-hand layout. Use **Add device** to put a mouse or keypad alongside it.
+Open **Settings → AddOns → ChocolateBars** or type **/chocolatebars**. Use **/cb** for any command when the shortcut is free. Start with the full keyboard, or open **Devices** and select the keyboard to switch to a left-hand or right-hand layout. Use **Add device** to put a mouse or keypad alongside it.
 
 If **1** already activates a spell on your Blizzard bar, that spell shows up on **1** right away. Outside combat, drag a spell from your spellbook or a visible Blizzard bar onto the key you want. Your directional movement keys show arrows and are protected on the base keyboard layer. You can still put an ability on **Shift+W** and use plain W to move forward.
 

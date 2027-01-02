@@ -1,4 +1,4 @@
--- Minimal WoW interface for checking HandCaster's lifecycle and protected write boundary.
+-- Minimal WoW interface for checking ChocolateBars's lifecycle and protected write boundary.
 local env={frames={},overrides={},events={},messages={},timers={},mods=0,combat=false}
 env.all={}
 local noop=function() end
@@ -185,6 +185,8 @@ function methods:SetBackdropColor(...) self.backdropColor={...} end
 function methods:SetBackdropBorderColor(...) self.borderColor={...} end
 function methods:SetWordWrap(enabled) self.wordWrap=enabled end
 function methods:GetStringWidth() return #(self.text or "")*6 end
+function methods:GetValue() return self.value end
+function methods:SetTextInsets(...) self.textInsets={...} end
 function methods:SetValue(v) self.value=v; if self.scripts.OnValueChanged then self.scripts.OnValueChanged(self,v) end end
 function methods:GetLeft() return self.left end
 function methods:GetTop() return self.top end

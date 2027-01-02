@@ -8,7 +8,7 @@ end
 UIParent:SetSize(3200,1600)
 UIParent:SetScale(.78)
 env.nativeLayout={layoutName="Center",layoutType=Enum.EditModeLayoutType.Account}
-HandCasterDB={layout="left",wrapperAnimations=false}
+ChocolateBarsDB={layout="left",wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars")
 env.event("PLAYER_LOGIN")
 local function view(w)

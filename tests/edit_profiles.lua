@@ -13,7 +13,7 @@ local raid={layoutType=types.Account,layoutName="Raid"}
 local personal={layoutType=types.Character,layoutName="Raid"}
 local raw
 C_EditMode={GetLayouts=function() return raw end}
-HandCasterDB={layout="left",locked=false,positions={Raid={["left:dynamic"]={x=.42,y=.52}},
+ChocolateBarsDB={layout="left",locked=false,positions={Raid={["left:dynamic"]={x=.42,y=.52}},
     ["preset:1"]={["left:dynamic"]={x=.15,y=.25,scale=1.1}},
     [3]={["left:dynamic"]={x=.5,y=.24,scale=1}}}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")

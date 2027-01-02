@@ -7,7 +7,7 @@ for path in io.lines("chocolatebars.toc") do
     if path:match("%.lua$") then assert(loadfile(path))("chocolatebars",H) end
 end
 UIParent:SetSize(3200,1600)
-HandCasterDB={layout="left",wrapperAnimations=false}
+ChocolateBarsDB={layout="left",wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars")
 env.event("PLAYER_LOGIN")
 local function view(w)

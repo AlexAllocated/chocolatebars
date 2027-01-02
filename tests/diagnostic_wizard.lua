@@ -36,7 +36,7 @@ assert(E.troubleshoot.caption:GetText()==H.L("Troubleshoot"))
 assert(-E.troubleshoot.point[3]+E.troubleshoot:GetHeight()<-E.globalStyle.point[5])
 -- No collecting or opening a copy box during combat.
 env.combat=true
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 assert(not ChocolateBarsDiagnostics and env.messages[#env.messages]:find("/chocolatebars diag",1,true))
 env.combat=false
 local messages=#env.messages
@@ -112,7 +112,7 @@ H.apply,H.prepareDevices=apply,prepare
 -- A fresh snapshot precedes topic selection. Reopening the previous session
 -- must preserve its evidence despite changes to the current settings.
 H.db.hudOpacity=0
-SlashCmdList.HANDCASTER("  DIAGNOSTICS ")
+SlashCmdList.CHOCOLATEBARS("  DIAGNOSTICS ")
 assert(f.page=="choose" and f.rows[2].info:GetText()==H.L("Recommended"))
 click(f.actions[1])
 assert(copy(f)==report)
@@ -139,7 +139,7 @@ H.db.keyboardLayout=private
 H.db.titleBars=123456789
 H.db.barArtwork=C_Spell.GetSpellDisplayCount()
 sfx=C_Spell.GetSpellDisplayCount()
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 run(f,6,6)
 local bad=copy(f)
 for _,field in ipairs({"fault.keys=true","check.keys=unknown","check.layers=pass","version=unknown",
@@ -151,7 +151,7 @@ version,sfx="1.13.0","1"
 H.db.keyboardLayout,H.db.titleBars,H.db.barArtwork=db.keyboardLayout,db.titleBars,db.barArtwork
 -- Optional checks must never claim a partial run passed. Escape, the close
 -- button, a restriction transition and combat all stop work.
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 click(f.rows[6]);tick(f);click(f.actions[1])
 click(f.actions[2])
 assert(f.body:GetText():find(H.F("{1}/{2} complete",1,6),1,true))
@@ -160,14 +160,14 @@ click(f.actions[1])
 local partial=copy(f)
 assert(partial:find("reason=early") and partial:find("check.setup=pass",1,true) and partial:find("check.keys=skipped",1,true))
 click(f.close)
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 click(f.rows[6])
 env.combat=true
 env.event("PLAYER_REGEN_DISABLED")
 assert(not f:IsShown())
 tick(f)
 env.combat=false
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 click(f.actions[1])
 assert(copy(f):find("check.setup=skipped",1,true))
 Enum.AddOnRestrictionType={Encounter=1}
@@ -176,7 +176,7 @@ f.scripts.OnUpdate(f,.3)
 assert(not f:IsShown() and not f.box.focused and not H.openDiagnosticWizard())
 C_RestrictedActions=nil
 UIParent:SetSize(540,310)
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 assert(f:GetScale()<1)
 H.selectTheme("mint")
 tick(f)
@@ -185,31 +185,31 @@ click(f.close)
 UIParent:SetSize(1440,900)
 -- Distinguish a disabled device, a fixed mouse layer and a muted game.
 assert(H.changeDevice("mouse12","add") and H.apply())
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 run(f,4,3)
 assert(copy(f):find("check.layers=warning",1,true))
 click(f.close)
 H.setDeviceEnabled("mouse12",false)
 assert(H.apply())
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 run(f,1,2)
 assert(copy(f):find("check.devices=warning",1,true))
 click(f.close)
 sfx="0"
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 run(f,5,2)
 assert(copy(f):find("check.effects=warning",1,true))
 click(f.close)
 H.db.enabled=false
 assert(H.apply())
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 run(f,6,6)
 local off=copy(f)
 assert(off:find("check.setup=warning",1,true) and off:find("check.hud=skipped",1,true))
 click(f.close)
 -- Commands still work when setup failed and there are no settings to inspect.
 H.db,H.char,H.live=nil,nil,nil
-SlashCmdList.HANDCASTER("diag")
+SlashCmdList.CHOCOLATEBARS("diag")
 run(f,6,6)
 local unavailable=copy(f)
 assert(unavailable:find("check.setup=failed",1,true) and unavailable:find("check.devices=skipped",1,true))

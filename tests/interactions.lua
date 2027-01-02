@@ -2,7 +2,7 @@ local env=dofile("tests/runtime.lua")
 local H={}
 for f in io.lines("chocolatebars.toc") do if f:match("%.lua$") then assert(loadfile(f))("chocolatebars",H) end end
 env.nativeLayout={layoutName="Raid",layoutType=1}
-HandCasterDB={layout="tartarus"}
+ChocolateBarsDB={layout="tartarus"}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function tile(id,layer)
     for _,b in ipairs(env.frames) do
@@ -326,7 +326,7 @@ assert(not env.overrides.F and env.overrides.F9.target.attrs["*spell1"]==812)
 assert(H.map("F",nil)); assert(H.openDB(account,character)); assert(H.apply())
 assert(not env.overrides.F and not env.overrides.F9 and H.record("F")[1].id==812)
 
--- A HandCaster custom mapping wins over another control's automatic input.
+-- A ChocolateBars custom mapping wins over another control's automatic input.
 assert(H.map("G","F")); assert(H.put("G",1,{kind="spell",id=812}))
 account.inputs.keyboard.F=nil
 assert(H.apply()); assert(env.overrides.F.target.attrs["*spell1"]==812)

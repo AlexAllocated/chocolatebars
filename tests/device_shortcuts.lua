@@ -15,7 +15,7 @@ Enum.EditModePresetLayoutsMeta={NumValues=0}
 C_EditMode={GetLayouts=function() return raw end}
 EditModeManagerFrame.layoutInfo=raw
 env.movementBindings={MOVEFORWARD={"W","UP"},TOGGLEAUTORUN={"R","NUMLOCK"},TOGGLEBACKPACK={"SHIFT-W"}}
-HandCasterDB={layout=pad,wrapperAnimations=false}
+ChocolateBarsDB={layout=pad,wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local function switch(index)
     raw.activeLayout=index; env.event("EDIT_MODE_LAYOUTS_UPDATED")

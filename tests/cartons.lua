@@ -11,7 +11,7 @@ local function tick(driver,n)
         if driver.scripts.OnUpdate then driver.scripts.OnUpdate(driver,.05) end
     end
 end
-HandCasterDB={layout="mouse12",wrapSide="both",hudOpacity=.51,titleBars="hidden"}
+ChocolateBarsDB={layout="mouse12",wrapSide="both",hudOpacity=.51,titleBars="hidden"}
 env.event("ADDON_LOADED","chocolatebars")
 env.event("PLAYER_LOGIN")
 local group=H.db.views.mouse12

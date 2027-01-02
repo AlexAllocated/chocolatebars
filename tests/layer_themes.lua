@@ -69,7 +69,7 @@ local function checkView(v,id,name,wrapped)
     assert(b.legend.outline=="" and b.legend.fontFile:find("DejaVuSans%-Bold.ttf"))
 end
 env.movementBindings={MOVEFORWARD={"W"}}
-HandCasterDB={layout="ansi",mode="fixed",layerThemes={[3]="obsolete",[90]="ruby"},layerWrappers={[3]="wrong",[90]=false}}
+ChocolateBarsDB={layout="ansi",mode="fixed",layerThemes={[3]="obsolete",[90]="ruby"},layerWrappers={[3]="wrong",[90]=false}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(not next(H.db.layerThemes) and H.db.layerWrappers==nil)
 local spell={kind="spell",id=810}

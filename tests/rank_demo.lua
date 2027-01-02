@@ -66,8 +66,8 @@ function UnitIsPlayer(unit) return unit=="target" end
 function UnitCanAssist(source,unit) return source=="player" and unit=="target" end
 function UnitLevel() return targetLevel end
 
-HandCasterCharacterDB={assignments={keyboard=keyboard}}
-HandCasterDB={layout="left",barArtwork="wrapped",wrapSide="left",wrapperAnimations=false}
+ChocolateBarsCharacterDB={assignments={keyboard=keyboard}}
+ChocolateBarsDB={layout="left",barArtwork="wrapped",wrapSide="left",wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars")
 env.event("PLAYER_LOGIN")
 local flavor=arg[2] or "mint"

@@ -3,7 +3,7 @@ local H={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
-HandCasterDB={layout="left"}
+ChocolateBarsDB={layout="left"}
 env.nativeLayout={layoutName="Raid",layoutType=1}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 for n=1,8 do assert(H.put("F",n,{kind="spell",id=810+n})) end

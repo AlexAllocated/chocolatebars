@@ -16,7 +16,7 @@ env.movementBindings={SITORSTAND={"X"},TOGGLEQUESTLOG={"L"},TOGGLEBACKPACK={"B"}
 env.bindingLabels={SITORSTAND="Sit / descend",TOGGLEQUESTLOG="Toggle Quest Log",TOGGLEBACKPACK="Backpack"}
 env.bindingContexts={HOUSING_TOGGLEEDITOR="housing"}
 env.customBindings={CUSTOM_VOICE=true}
-HandCasterDB={layout="left",wrapperAnimations=false}
+ChocolateBarsDB={layout="left",wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local E=H.editor
 local function press(b)

@@ -4,7 +4,7 @@ for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
 -- A legacy account with an explicit idle opacity keeps its fade when upgraded.
-HandCasterDB={layout="left",inactive=.35,wrapperAnimations=false}
+ChocolateBarsDB={layout="left",inactive=.35,wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 local cues=H.db.inactiveCues
 assert(not cues.matte and cues.foil and not cues.print and cues.fade and not cues.outline and not cues.glow)

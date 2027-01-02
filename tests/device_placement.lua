@@ -14,7 +14,7 @@ C_EditMode={GetLayouts=function() return raw end}
 EditModeManagerFrame.layoutInfo=raw
 UIParent:SetScale(.78)
 UIParent:SetSize(2600,1400)
-HandCasterDB={layout=pad,wrapperAnimations=false,positions={Desk={
+ChocolateBarsDB={layout=pad,wrapperAnimations=false,positions={Desk={
     ["tartarusV2Pro:dynamic"]={x=.4,y=.26,scale=.8},["left:dynamic"]={x=.82,y=.67,scale=1.15},
 }}}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")

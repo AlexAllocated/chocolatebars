@@ -81,9 +81,10 @@ for _,case in ipairs({{"dynamic",true,false},{"fixed",true,true},{"fixed",false,
     check(H.openDB(account,{})); eq(account.barArtwork,case[3] and "keycaps" or "wrapped")
     eq(H.viewSettings("right").widgets[1].background,nil)
 end
-SLASH_OTHER1="/hc"
+SLASH_OTHER1="/Cb"
+SlashCmdList.OTHER=function() end
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
-check(H.hasChocolateArtwork()); check(SlashCmdList.HANDCASTER); eq(SLASH_HANDCASTER1,"/chocolatebars"); eq(SLASH_HANDCASTER2,"/handcaster"); eq(SLASH_HANDCASTER3,nil); eq(H.boundCount,0)
+check(H.hasChocolateArtwork()); check(SlashCmdList.CHOCOLATEBARS); eq(SLASH_CHOCOLATEBARS1,"/chocolatebars"); eq(SLASH_CHOCOLATEBARS2,nil); check(SlashCmdList.OTHER~=SlashCmdList.CHOCOLATEBARS); eq(H.boundCount,0)
 check(H.macro("Buff")); eq(H.macro("Buff").index,139)
 local a,b={kind="spell",id=42},{kind="spell",id=99}
 local item,macro={kind="item",id=44},{kind="macro",id="Buff"}
@@ -178,7 +179,7 @@ H.db.layout="tartarus"; check(not H.map("WU","MOUSEWHEELUP"))
 check(not H.setMovement("WU","MOVEFORWARD")); check(H.setMovement("WU","TOGGLEAUTORUN"))
 check(H.setMovement("PADN","MOVEFORWARD")); check(not H.map("PADN","MOUSEWHEELDOWN"))
 H.db.layout="left"
-local account,character=HandCasterDB,HandCasterCharacterDB
+local account,character=ChocolateBarsDB,ChocolateBarsCharacterDB
 check(H.openDB(account,{})); eq(H.db.inputs.keyboard.W,"MOUSEWHEELUP"); eq(H.record("W")[1],nil)
 check(H.openDB(account,character)); eq(H.record("W")[2].id,55)
 print(("Passed %d offline assertions, including geometry, bindings, editor, lifecycle and combat simulation."):format(count))

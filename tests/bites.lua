@@ -44,7 +44,7 @@ local function exercise(id)
         if file=="UI/Components/WrapperPeel.lua" then env.driver=env.frames[#env.frames] end
     end
     UIParent:SetSize(3800,1600)
-    HandCasterDB={layout=id,wrapperAnimations=false,barArtwork="wrapped",wrapSide="left",
+    ChocolateBarsDB={layout=id,wrapperAnimations=false,barArtwork="wrapped",wrapSide="left",
         inactiveCues={outline=true,glow=true}}
     env.event("ADDON_LOADED","chocolatebars")
     env.event("PLAYER_LOGIN")
@@ -274,7 +274,7 @@ local function standard(id)
         if file=="UI/Components/WrapperPeel.lua" then env.driver=env.frames[#env.frames] end
     end
     UIParent:SetSize(4200,1500)
-    HandCasterDB={layout=id,wrapperAnimations=false,wrapSide="left",barArtwork="wrapped",
+    ChocolateBarsDB={layout=id,wrapperAnimations=false,wrapSide="left",barArtwork="wrapped",
         inactiveCues={outline=true,glow=true}}
     env.event("ADDON_LOADED","chocolatebars");env.event("PLAYER_LOGIN")
     assert(H.db.bites)

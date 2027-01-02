@@ -38,13 +38,13 @@ C_Spell.PickupSpell=function(id) env.cursor={"spell",0,0,id} end
 local function spell(id) return {kind="spell",id=id} end
 
 -- Existing mappings with a retired rank, a deliberate downrank and a stance override.
-HandCasterCharacterDB={assignments={keyboard={
+ChocolateBarsCharacterDB={assignments={keyboard={
     F={[1]=spell(99),[2]=spell(5185),stances={[bear]=spell(5185)}},
     R={[1]=spell(9100)},T={[1]=spell(9200)},G={[1]={kind="macro",id="Heal"}},
 }}}
 local dormant={ [1]=spell(5185),underMovement=spell(5185),
     layerStances={[8]={[bear]=spell(5185),[9999]=false}} }
-HandCasterCharacterDB.scopes={["spec:2:config:3"]={mouse={M1=dormant}}}
+ChocolateBarsCharacterDB.scopes={["spec:2:config:3"]={mouse={M1=dormant}}}
 local oldSpell=dormant[1]
 env.event("ADDON_LOADED","chocolatebars")
 env.event("PLAYER_LOGIN")
@@ -203,11 +203,11 @@ end
 -- the same panel and switch its destination when opening from another key.
 assert(H.assignAbility("1",1,spell(9888),0))
 local topKey=assert(H.hudAnchor("1",1))
-assert(topKey.attrs["hc-flyout-inset"]==topKey.widget.deviceLive.headroom+topKey.key.y*topKey.units)
+assert(topKey.attrs["cb-flyout-inset"]==topKey.widget.deviceLive.headroom+topKey.key.y*topKey.units)
 local topLaunch=assert(topKey.attrs.clickbutton2)
 topLaunch:flyoutPre("RightButton",false)
 local topPanel=topLaunch:GetFrameRef("panel")
-assert(topPanel.point[5]==topKey.attrs["hc-flyout-inset"]+2 and topPanel.source.key=="1")
+assert(topPanel.point[5]==topKey.attrs["cb-flyout-inset"]+2 and topPanel.source.key=="1")
 local p=toggle()
 assert(p==topPanel and p.point[5]==2 and p.source.key=="V")
 assert(not healKey().attrs.clickbutton3 and not healKey().attrs.type3)

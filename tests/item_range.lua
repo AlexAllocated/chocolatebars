@@ -5,8 +5,8 @@ for file in io.lines("chocolatebars.toc") do
 end
 
 -- Start with saved mappings so the first HUD paint happens during login.
-HandCasterDB={layout="left"}
-HandCasterCharacterDB={assignments={keyboard={
+ChocolateBarsDB={layout="left"}
+ChocolateBarsCharacterDB={assignments={keyboard={
     F={{kind="item",id=71}}, G={{kind="toy",id=72}},
     R={{kind="macro",id="Buff"}}, T={{kind="item",id=73}},
 }}}

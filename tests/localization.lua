@@ -1,8 +1,8 @@
 -- Exercise the packaged UI in each locale, including regional keyboards on an English client.
 local function exercise(locale)
     local env=dofile("tests/runtime.lua")
-    HandCasterDB=nil
-    HandCasterCharacterDB=nil
+    ChocolateBarsDB=nil
+    ChocolateBarsCharacterDB=nil
     GetLocale=function() return locale end
     local stance=3411
     GetNumShapeshiftForms=function() return 1 end

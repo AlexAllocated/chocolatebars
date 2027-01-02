@@ -3,7 +3,7 @@ local H={}
 for file in io.lines("chocolatebars.toc") do
     if file:match("%.lua$") then assert(loadfile(file))("chocolatebars",H) end
 end
-HandCasterDB={layout="left",titleBars="old-value",wrapped=false}
+ChocolateBarsDB={layout="left",titleBars="old-value",wrapped=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.db.titleBars=="always" and H.live.titleBars=="always")
 local function view(settings)
@@ -145,8 +145,8 @@ assert(base.root:GetHeight()==reserved)
 env.combat=false; env.event("PLAYER_REGEN_ENABLED")
 H.finishWrapperPeels()
 assert(base.root:GetHeight()==base.deck:GetHeight())
-SlashCmdList.HANDCASTER("arrange"); assert(H.arranging and shift.arrange:IsVisible() and shift.titleDraggable)
-SlashCmdList.HANDCASTER("arrange"); assert(not H.arranging and not shift.header:IsVisible())
+SlashCmdList.CHOCOLATEBARS("arrange"); assert(H.arranging and shift.arrange:IsVisible() and shift.titleDraggable)
+SlashCmdList.CHOCOLATEBARS("arrange"); assert(not H.arranging and not shift.header:IsVisible())
 env.editActive=true; EventRegistry.callbacks["EditMode.Enter"]()
 assert(base.handle:IsVisible() and not base.header:IsVisible())
 env.editActive=false; EventRegistry.callbacks["EditMode.Exit"]()

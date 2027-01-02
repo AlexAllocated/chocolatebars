@@ -14,7 +14,7 @@ local bar=CreateFrame("Frame","MultiBarBottomLeft",UIParent)
 bar.actionButtons={CreateFrame("Button","MultiBarBottomLeftButton1",bar)}
 bar.actionButtons[1].action=61
 env.movementBindings={MOVEFORWARD={"W"},TOGGLEBACKPACK={"NUMPAD3"},TOGGLEAUTORUN={"R"},MULTIACTIONBAR1BUTTON1={"1"}}
-HandCasterDB={layout=keyboard,wrapperAnimations=false}
+ChocolateBarsDB={layout=keyboard,wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.changeDevice(mouse,"add") and H.changeDevice(pad,"add") and H.apply())
 H.setArranging(true)

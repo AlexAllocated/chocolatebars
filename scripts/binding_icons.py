@@ -1,4 +1,4 @@
-"""Draw HandCaster's binding pictograms in the order used by the Lua catalog."""
+"""Draw ChocolateBars's binding pictograms in the order used by the Lua catalog."""
 import subprocess
 from pathlib import Path
 from PIL import Image, ImageDraw
@@ -56,7 +56,7 @@ def draw_icon(paths):
     scale = 8
     im = Image.new("RGBA", (24*scale, 24*scale))
     draw = ImageDraw.Draw(im)
-    ink = "white"  # HandCaster applies the active theme to this atlas.
+    ink = "white"  # ChocolateBars applies the active theme to this atlas.
     for path in paths:
         op, *coords = path.split()
         points = [tuple(round(float(n)*scale) for n in xy.split(",")) for xy in coords]

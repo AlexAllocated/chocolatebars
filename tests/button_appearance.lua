@@ -9,7 +9,7 @@ local function instance()
     return H
 end
 local H=instance()
-HandCasterDB={layout="left",devices={"left","right"},barArtwork="outlined",wrapperAnimations=false}
+ChocolateBarsDB={layout="left",devices={"left","right"},barArtwork="outlined",wrapperAnimations=false}
 env.event("ADDON_LOADED","chocolatebars"); env.event("PLAYER_LOGIN")
 assert(H.put("F",1,{kind="spell",id=810}) and H.apply())
 H.openEditor()

@@ -1,6 +1,19 @@
 # ChocolateBars request checklist
 
-Updated January 1, 2027. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+Updated January 2, 2027. Checked items describe work present in the development checkout unless they explicitly say **published** or **seen in game**. The illustrated wrappers and the new sound controls are part of the 1.1.0 update.
+
+## Addon portfolio
+
+- [x] Both settings entry points open the full LibChev catalog. Include the current addon, lead with another, show detailed pages and let players watch the two introductory films without installing another addon. NoPoizen has a static introduction.
+- [x] Keep Fern’s mouth closed during Gary’s off-screen “Yep!” after the mushroom question. Verified the local film timeline and the corrected video.
+- [x] Move the ChocolateBars renderer into LibChev. Compare all sprite transforms, sheet coordinates, colors and captions to the prior player. Run both reels and all seek points offline.
+- [ ] Verify the new portfolio inside WoW.
+- [ ] Publish the portfolio and shortcuts in 1.21.4.
+
+## Commands and saved settings
+
+- [x] Open settings with **/chocolatebars** and **/cb**. Leave **/cb** alone if another command owns it. Both forms accept the same subcommands.
+- [x] Retire the development name and shortcuts. Migrate account settings and character mappings independently.
 
 ## [1.21.3](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.21.3) · January 1, 2027
 
@@ -13,7 +26,7 @@ Updated January 1, 2027. Checked items describe work present in the development 
 ## QuestTogether showcase
 
 - [x] Add **Play 1:31** to the QuestTogether card in **More Addons by Chev**. Bundle the short separately from the current release film. Support play, pause, seeking, replay, mute and optional English subtitles through LibChev.
-- [x] Publish [Everybody Got the Quest?](https://youtu.be/QlVQlHJT1ZM) on ChevCast with the corrected music cues, illustrated thumbnail and timed English captions. Unlist the first upload.
+- [x] Publish [Everybody Got the Quest?](https://youtu.be/bTlFDTZgA7s) on ChevCast with the corrected music cues, illustrated thumbnail and timed English captions. Unlist the first upload.
 - [x] Verify the card offline in all eleven locales with and without QuestTogether, walk all 2,730 frames and compare the audio against the corrected master.
 - [ ] Confirm the player and audio in live WoW.
 

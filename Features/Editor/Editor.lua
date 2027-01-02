@@ -828,7 +828,7 @@ local function modeRow(parent,y,label,choices,get,set,help)
     end
     return button,title
 end
-local moreAddonsHelp=L("Explore QuestTogether and get the CurseForge link.")
+local moreAddonsHelp=H.LibChev.PortfolioHint(H.locale)
 local function buildGlobal()
     E.globalPages={}; E.sectionButtons={}
     local sections={
@@ -843,16 +843,19 @@ local function buildGlobal()
     for i,section in ipairs(sections) do
         local id,title=section[1],section[2]
         local button=ui.button(E.global,16,top+(i-1)*step,sidebarWidth,height,title,function()
-            closePopup(); E.globalSection=id; refresh()
+            closePopup()
+            if id=="moreAddons" then H.openMoreAddons(); return end
+            E.globalSection=id; refresh()
         end,"section",section[3])
         E.sectionButtons[id]=button
-        local page=CreateFrame("Frame",nil,E.global); anchor(page,E.global,244,0,474,400)
-        E.globalPages[id]=page
-        ui.heading(page,16,2,detailWidth,31,title)
-        ui.rect(page,16,40,detailWidth,1,"line"):SetAlpha(.32)
+        if id~="moreAddons" then
+            local page=CreateFrame("Frame",nil,E.global); anchor(page,E.global,244,0,474,400)
+            E.globalPages[id]=page
+            ui.heading(page,16,2,detailWidth,31,title)
+            ui.rect(page,16,40,detailWidth,1,"line"):SetAlpha(.32)
+        end
     end
     E.buttonOptions=H.buildButtonOptions(E.globalPages.buttons,16,50,detailWidth,false,slider,menu)
-    H.setupMoreAddonsPage(E.globalPages.moreAddons)
     E.troubleshoot=ui.button(E.global,16,top+#sections*step,sidebarWidth,height,L("Troubleshoot"),function()
         closePopup(); H.openDiagnosticWizard()
     end,"section",L("Check your setup and prepare an anonymous report. Nothing is sent automatically."))
@@ -1995,6 +1998,7 @@ function H.openEditor(id,layer,bar)
     E.panel:Raise()
 end
 function H.openTipSettings(page)
+    if page=="moreAddons" then return H.openMoreAddons() end
     H.openEditor()
     if not editorVisible() then return false end
     if E.globalPages[page] then

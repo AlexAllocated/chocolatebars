@@ -11,10 +11,26 @@ local function exists(path)
 end
 local reel=H.questTogetherReel()
 assert(#reel.frames==2730 and #reel.captions==42)
+-- Fern's expression is the fifth sprite in this shot. Compare its atlas
+-- reference to the resting pose just before Gary answers from off screen.
+local function expression(i)
+    local first=4*13+1
+    return reel.frames[i+1]:sub(first,first+1)
+end
+local resting=expression(60*30)
+local speaking=false
+for i=math.ceil(58.19*30),60*30-1 do
+    if expression(i)~=resting then speaking=true end
+end
+assert(speaking,"Fern should speak during her question")
+for i=math.ceil(60.05*30),math.ceil(61.02*30)-1 do
+    assert(expression(i)==resting,"Fern mouths Gary's off-screen reply at frame "..i)
+end
 for i=1,90 do exists("Media/QuestTogether/Join"..i..".ogg") end
 exists("Media/QuestTogether/Master.ogg")
 local page=CreateFrame("Frame",nil,UIParent)
-H.playQuestTogetherFilm(page)
+local play=H.LibChev.PortfolioCinema(page,{screen=UIParent,questPath=H.ui.media.."QuestTogether\\",create=function(kind,parent) return CreateFrame(kind,nil,parent) end})
+page.player=play("QuestTogether")
 local player=page.player
 local stage=player.stage
 local before=#env.sounds
@@ -45,7 +61,7 @@ assert(#env.all==objects)
 player.frame:Hide()
 assert(not stage.scripts.OnUpdate and env.sounds[#env.sounds].stopFade)
 PlaySoundFile=nil
-H.playQuestTogetherFilm(page)
+page.player=play("QuestTogether")
 stage.scripts.OnUpdate(stage,92)
 assert(stage.ended and not stage.scripts.OnUpdate)
 print("Played 2,730 QuestTogether frames, all seek points and silent fallback without QT installed.")
