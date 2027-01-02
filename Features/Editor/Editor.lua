@@ -210,7 +210,7 @@ local function showMenu(state,host,widthLimit,dismiss,button,items,columns,overr
         local checked=button.field or button==E.devices
         if checked and not b.check then
             b.check=b:CreateTexture(nil,"OVERLAY")
-            b.check:SetTexture(ui.media.."StudioTick.blp")
+            ui.studioTexture(b.check,"Tick")
             b.check:SetSize(13,13); b.check:SetPoint("LEFT",7,0)
         end
         if b.check then b.check:SetShown(checked and item[3] or false) end
@@ -724,7 +724,7 @@ local function slider(f,y,title,min,max,step,get,set,help,options)
     ui.rect(s,0,7,width,2,"line"):SetAlpha(.65)
     local fill=ui.rect(s,0,7,1,2,"accent","BORDER")
     local thumb=s:CreateTexture(nil,"ARTWORK")
-    thumb:SetSize(14,17); thumb:SetTexture(ui.media.."StudioGold.blp"); s:SetThumbTexture(thumb)
+    thumb:SetSize(14,17); ui.studioTexture(thumb,"Gold"); s:SetThumbTexture(thumb)
     local function paint(v)
         local progress=math.max(0,math.min(1,(v-min)/(max-min)))
         fill:SetWidth(7+(width-14)*progress)
@@ -1427,7 +1427,7 @@ local function buildWidgets()
             if w==g.widgets[1] then return H.F("Layers without another bar appear here. Select {1} to return it to the Base bar.",layer.name) end
             return H.F("Select {1} to display it here. Deselect it to return it to the Base bar.",layer.name)
         end)
-        b.check=b:CreateTexture(nil,"ARTWORK"); b.check:SetTexture(ui.media.."StudioTick.blp")
+        b.check=b:CreateTexture(nil,"ARTWORK"); ui.studioTexture(b.check,"Tick")
         b.check:SetSize(13,13); b.check:SetPoint("LEFT",8,0)
         b.caption:ClearAllPoints(); b.caption:SetPoint("TOPLEFT",28,0); b.caption:SetPoint("BOTTOMRIGHT",-4,0); b.caption:SetJustifyH("LEFT")
         E.widgetLayers[n]=b

@@ -119,6 +119,7 @@ local function onEvent(_,event,name,...)
         if name=="Blizzard_ActionBar" and H.started then H.refreshForms(); H.apply() end
         if name~=addon then return end
         H.migrateSavedVariables()
+        H.captureStyleIntro(ChocolateBarsDB,ChocolateBarsCharacterDB)
         local a,c=H.openDB(ChocolateBarsDB,ChocolateBarsCharacterDB)
         if not a then H.debug:Append(c,"STORAGE"); registerCommands(); message(c); return end
         ChocolateBarsDB,ChocolateBarsCharacterDB=a,c

@@ -2,6 +2,7 @@ local _,H=...
 if H.locale~="frFR" then return end
 
 H.strings={
+    ["To replay the introduction, open More Addons by Chev in settings and select ChocolateBars."]="Pour revoir la vidéo de présentation, ouvrez « Autres addons de Chev » dans les réglages et choisissez ChocolateBars.",
     ["If another addon uses /cb, open settings with /chocolatebars instead."]="Si un autre addon utilise /cb, ouvrez les réglages avec /chocolatebars.",
     ["Show spell rank badges"]="Afficher les insignes de rang des sorts",
     ["Show the rank on spells with multiple learned ranks. Hiding badges keeps rank tooltips, scrolling and the right-click menu."]="Affiche le rang des sorts dont vous connaissez plusieurs rangs. Les infobulles et le changement de rang par molette ou clic droit restent disponibles sans les insignes.",

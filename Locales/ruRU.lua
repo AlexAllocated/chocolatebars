@@ -2,6 +2,7 @@ local _,H=...
 if H.locale~="ruRU" then return end
 
 H.strings={
+    ["To replay the introduction, open More Addons by Chev in settings and select ChocolateBars."]="Чтобы снова посмотреть вступительный ролик, откройте в настройках раздел «Другие аддоны Chev» и выберите ChocolateBars.",
     ["If another addon uses /cb, open settings with /chocolatebars instead."]="Если команду /cb уже использует другой аддон, откройте настройки командой /chocolatebars.",
     ["Show spell rank badges"]="Значки уровней заклинаний",
     ["Show the rank on spells with multiple learned ranks. Hiding badges keeps rank tooltips, scrolling and the right-click menu."]="Показывать уровень заклинаний, если изучено несколько уровней. Подсказки, прокрутка и меню по щелчку правой кнопкой мыши работают и без значков.",

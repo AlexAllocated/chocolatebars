@@ -3,6 +3,7 @@ local function boot(account,character,locale)
     local env=dofile("tests/runtime.lua")
     ChocolateBarsDB,ChocolateBarsCharacterDB=account,character
     ChocolateBarsReleaseNotes=nil
+    ChocolateBarsIntroduction=nil
     GetLocale=function() return locale or "enUS" end
     local H={}
     for file in io.lines("chocolatebars.toc") do
@@ -32,6 +33,24 @@ env.advanceTimers(1)
 assert(not H.editor.presetWindow)
 env.event("LOADING_SCREEN_DISABLED")
 env.advanceTimers(1)
+local function welcomeStage(env)
+    local frame=assert(ChocolateBarsIntroduction)
+    assert(frame:IsVisible() and UISpecialFrames[#UISpecialFrames]=="ChocolateBarsIntroduction")
+    for _,stage in ipairs(env.all) do
+        if stage.videoPlayer and stage.videoPlayer.frame==frame then
+            assert(stage.duration>50 and stage.duration<52 and stage.playing)
+            return stage
+        end
+    end
+    error("missing welcome player")
+end
+local stage=welcomeStage(env)
+assert(not H.editor.presetWindow and not ChocolateBarsReleaseNotes)
+stage.scripts.OnUpdate(stage,.01)
+env.now=env.now+55
+stage.scripts.OnUpdate(stage,55)
+assert(not ChocolateBarsIntroduction:IsShown() and not stage.playing)
+env.advanceTimers(.5)
 local f=assert(H.editor.presetWindow)
 assert(f:IsVisible() and f.selected=="classic" and H.matchStylePreset()=="classic")
 assert(#f.cards==4 and f.cards[1].id=="classic" and f.cards[2].id=="unwrapped")
@@ -151,7 +170,7 @@ H.stopRuntime()
 assert(not H.openStylePresets)
 H,env=boot(saved,{})
 env.advanceTimers(2)
-assert(not H.editor.presetWindow and H.matchStylePreset()=="outlined")
+assert(not ChocolateBarsIntroduction and not H.editor.presetWindow and H.matchStylePreset()=="outlined")
 H,env=boot({version=1,barArtwork="actions",showAutomaticReleaseNotes=false})
 env.advanceTimers(2)
 assert(not H.editor.presetWindow and not H.db.appearanceWelcomePending and H.db.barArtwork=="actions")
@@ -172,6 +191,11 @@ for _,locale in ipairs({"enUS","deDE","esES","esMX","frFR","itIT","koKR","ptBR",
     env.advanceTimers(.5); assert(not H.editor.presetWindow)
     QuestTogether=nil
     env.advanceTimers(.6)
+    assert(not H.editor.presetWindow)
+    local intro=welcomeStage(env)
+    ChocolateBarsIntroduction:Hide()
+    env.advanceTimers(.5)
+    assert(not intro.playing)
     f=assert(H.editor.presetWindow)
     click(f.cards[4])
     f.scripts.OnKeyDown(f,"ESCAPE")
@@ -189,3 +213,21 @@ for _,locale in ipairs({"enUS","deDE","esES","esMX","frFR","itIT","koKR","ptBR",
     H.stopRuntime()
 end
 print("Preset onboarding, preview isolation, editing, cancellation, combat, upgrades and 11 locales passed.")
+
+-- Pending setup is an independent persisted preference, not proof of a new installation.
+H,env=boot({version=2,appearanceWelcomePending=true},{})
+env.advanceTimers(1)
+assert(not ChocolateBarsIntroduction and H.editor.presetWindow:IsVisible())
+H,env=boot(nil,{version=1})
+env.advanceTimers(1)
+assert(not ChocolateBarsIntroduction)
+H,env=boot()
+env.advanceTimers(.5)
+local interrupted=welcomeStage(env)
+env.combat=true
+env.event("PLAYER_REGEN_DISABLED")
+assert(not interrupted.playing and not ChocolateBarsIntroduction:IsShown())
+env.combat=false
+env.event("PLAYER_REGEN_ENABLED")
+env.advanceTimers(.5)
+assert(H.editor.presetWindow:IsVisible() and not ChocolateBarsIntroduction:IsShown())

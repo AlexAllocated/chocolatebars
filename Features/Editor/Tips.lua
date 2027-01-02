@@ -28,6 +28,7 @@ local function catalog()
         {id="slot", actions={"controls"}, text=L("A key linked to a Blizzard action slot follows whatever you put in that slot.")},
         {id="notes", actions={"notes"}, text=L("Type /chocolatebars notes to read the patch notes. When a video is available, click the gold Play button to watch it.")},
         {id="alias", text=L("If another addon uses /cb, open settings with /chocolatebars instead.")},
+        {id="portfolio", actions={"portfolio"}, text=L("To replay the introduction, open More Addons by Chev in settings and select ChocolateBars.")},
         {id="quiet", actions={"actions"}, text=L("Prefer a quiet login? Turn off startup tips. You can still type /chocolatebars tip anytime.")},
     }
 end
@@ -52,6 +53,7 @@ local function navigation()
         controls=page("controls",L("Key mappings")),
         devices=page("devices",L("Devices")),
         bars=page("bars",L("Bars")),
+        portfolio={label=function() return L("More Addons by Chev") end,run=function() return H.openMoreAddons() end},
         notes={label=function() return L("Patch notes") end,run=function() H.openReleaseNotes() end},
     }
 end

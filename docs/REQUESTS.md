@@ -7,7 +7,13 @@ Updated January 2, 2027. Checked items describe work present in the development 
 - [x] Both settings entry points open the full LibChev catalog. Include the current addon, lead with another, show detailed pages and let players watch the two introductory films without installing another addon. NoPoizen has a static introduction.
 - [x] Keep Fern’s mouth closed during Gary’s off-screen “Yep!” after the mushroom question. Verified the local film timeline and the corrected video.
 - [x] Move the ChocolateBars renderer into LibChev. Compare all sprite transforms, sheet coordinates, colors and captions to the prior player. Run both reels and all seek points offline.
-- [ ] Verify the new portfolio inside WoW.
+- [x] Local fullscreen preview with addon tabs, a larger introduction, a scrollable feature list and persistent CurseForge controls.
+- [x] Use the transparent NoPoizen vial and the same localized loaded status for all three projects.
+- [x] Skin the shared video player with the current global flavor, including live changes during playback.
+- [x] Apply the current global flavor to the settings cabinet, navigation, device editor, menus and dialogs. Preserve device-specific bar previews.
+- [x] Reveal the fullscreen reader through a luminous gold line over 350 ms. Reverse the effect in 220 ms on Close or Escape. Keep the reader at full size throughout. Respect reduced motion and leave tab changes instant.
+- [x] Play the introduction once before presets on a fresh account. Allow skipping, wait for QuestTogether setup and leave existing users alone.
+- [ ] Verify the fullscreen portfolio transitions, player controls and settings colors inside WoW.
 - [x] Published the portfolio and shortcuts in [1.21.4](https://github.com/AlexAllocated/chocolatebars/releases/tag/v1.21.4). Verified the GitHub package, CurseForge submission and eleven localized Discord posts.
 
 ## Commands and saved settings

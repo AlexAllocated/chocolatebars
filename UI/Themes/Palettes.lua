@@ -174,6 +174,7 @@ for _, row in ipairs(presets) do
     p.quiet = mix(p.deep, p.surface, .23)
     p.scrim = translucent(rgb("0a0a0d"), .92)
     p.error = rgb("ffa085")
+    p.video = {frame=p.deep, button=p.surface, accent=p.accent, text=p.ink, muted=p.muted, track=p.line}
     ui.themes[p.id] = p
     ui.themeOrder[#ui.themeOrder+1] = p
 end
@@ -429,7 +430,13 @@ function ui.showDeviceLayer(root,layer)
     repaintDevice(group)
 end
 
+-- The player follows the shared session flavor, never a device or preview.
+local videoPalette
 local function refreshThemes()
+    if H.LibChev and H.LibChev.SetVideoSkin and videoPalette~=ui.palette then
+        H.LibChev.SetVideoSkin(ui.palette.video)
+        videoPalette=ui.palette
+    end
     local changed=repaint(global,ui.palette,H.db.barArtwork=="wrapped")
     for _,group in ipairs(devices) do
         changed=repaintDevice(group) or changed

@@ -2,6 +2,7 @@ local _,H=...
 if H.locale~="zhCN" then return end
 
 H.strings={
+    ["To replay the introduction, open More Addons by Chev in settings and select ChocolateBars."]="想重看介绍视频？在设置中打开“Chev 的更多插件”，选择 ChocolateBars 即可。",
     ["If another addon uses /cb, open settings with /chocolatebars instead."]="如果其他插件占用了 /cb，请用 /chocolatebars 打开设置。",
     ["Show spell rank badges"]="显示法术等级徽章",
     ["Show the rank on spells with multiple learned ranks. Hiding badges keeps rank tooltips, scrolling and the right-click menu."]="在已学会多个等级的法术上显示当前等级。隐藏徽章后仍可查看等级提示、滚动切换等级和使用右键菜单。",

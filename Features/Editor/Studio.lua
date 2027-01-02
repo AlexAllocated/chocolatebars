@@ -1,7 +1,6 @@
 -- Device tree, live preview and layer routing for the ChocolateBars settings window.
 local _,H=...
 local ui,L=H.ui,H.L
-local cream,gold,muted,coffee={1,.94,.83},{1,.84,.56},{.88,.75,.64},{.24,.12,.06}
 local order={1,2,3,5,4,6,7,8}
 local function position(o,p,x,y,w,h)
     o:ClearAllPoints(); o:SetPoint("TOPLEFT",p,"TOPLEFT",x,-y); o:SetSize(w,h)
@@ -13,14 +12,14 @@ local function panel(parent,x,y,w,h)
 end
 local function texture(p,name,x,y,w,h,layer)
     local t=p:CreateTexture(nil,layer or "BACKGROUND")
-    t:SetTexture(ui.media.."Studio"..name..".blp")
+    ui.studioTexture(t,name)
     ui.smoothTexture(t)
     position(t,p,x,y,w,h)
     return t
 end
 local function write(t,text,size,c,heading)
     t:SetText(text or "")
-    t:SetTextColor(unpack(c or cream))
+    ui.paint(t,"SetTextColor",c or "ink")
     ui.fitLine(t,size,heading)
 end
 local function text(p,x,y,w,h,s,size,color,align,title)
@@ -42,12 +41,13 @@ local function button(s,id,x,y,w,h,caption,fn,style,small,icon,mark,help)
         b:SetScript("OnClick",function(self) if self.run then self.run(self) end end)
         b:SetScript("OnEnter",function(self)
             if self:IsEnabled() then
-                if self.plate then self.bg:SetVertexColor(1,.9,.77)
-                else self.bg:SetTexture(ui.media.."StudioChoice.blp"); self.bg:Show() end
+                if self.plate=="Gold" then ui.paint(self.bg,"SetVertexColor","primaryHover")
+                else ui.studioTexture(self.bg,"Choice"); self.bg:Show() end
             end
         end)
         b:SetScript("OnLeave",function(self)
-            self.bg:SetShown(self.plate~=nil); self.bg:SetVertexColor(1,1,1)
+            self.bg:SetShown(self.plate~=nil)
+            if self.plate then ui.studioTexture(self.bg,self.plate) end
         end)
         ui.help(b,nil,function() if type(b.tip)=="function" then return b.tip() end return b.tip end)
         s.buttons[id]=b
@@ -56,28 +56,28 @@ local function button(s,id,x,y,w,h,caption,fn,style,small,icon,mark,help)
     b.tip=help; b.run=fn
     position(b,s.root,x,y,w,h)
     position(b.bg,b,0,0,w,h)
-    b.plate=style; b.bg:SetShown(style~=nil); b.bg:SetVertexColor(1,1,1)
-    if style then b.bg:SetTexture(ui.media.."Studio"..style..".blp") end
+    b.plate=style; b.bg:SetShown(style~=nil)
+    if style then ui.studioTexture(b.bg,style) end
     local pad=icon and 43 or 11
     local room=math.max(1,w-pad-(mark and 27 or 8))
     b.icon:SetShown(icon~=nil)
     if icon then
-        b.icon:SetTexture(ui.media.."Studio"..icon..".blp")
+        ui.studioTexture(b.icon,icon)
         position(b.icon,b,12,(h-21)/2,21,21)
     end
     b.mark:SetShown(mark~=nil)
     if mark then
-        b.mark:SetTexture(ui.media.."Studio"..mark..".blp")
+        ui.studioTexture(b.mark,mark)
         position(b.mark,b,w-25,(h-13)/2,13,13)
     end
     local line=small and h*.53 or h
     position(b.caption,b,pad,small and 2 or 0,room,line)
     b.caption:SetJustifyH((icon or small or mark) and "LEFT" or "CENTER")
-    write(b.caption,caption,15,style=="Gold" and coffee or style=="Dark" and gold or cream)
+    write(b.caption,caption,15,style=="Gold" and "onPrimary" or style=="Dark" and "accent" or "ink")
     b.hint:SetShown(small~=nil)
     if small then
         position(b.hint,b,pad,line-2,room,h-line-2)
-        write(b.hint,small,12,muted)
+        write(b.hint,small,12,"muted")
     end
     return b
 end
@@ -90,7 +90,7 @@ local function label(s,id,x,y,w,h,str,size,c,align,title)
 end
 local function rule(s,id,x,y,w,h)
     local t=s.rules[id]
-    if not t then t=s.root:CreateTexture(nil,"BORDER");t:SetColorTexture(.85,.61,.37,.24);s.rules[id]=t end
+    if not t then t=s.root:CreateTexture(nil,"BORDER");ui.paint(t,"SetColorTexture","line");t:SetAlpha(.55);s.rules[id]=t end
     position(t,s.root,x,y,w,h or 1);t:Show();t.used=true
 end
 local function deviceIcon(d)
@@ -113,7 +113,7 @@ end
 local function tree(s,d,g,fixed)
     local a=s.api
     local page=H.editor.page
-    label(s,"devices",21,149,95,38,L("Devices"),15,gold)
+    label(s,"devices",21,149,95,38,L("Devices"),15,"accent")
     button(s,"add",119,152,161,33,"+ "..L("Add device"),function() s.go("add") end,page=="add" and "Chosen" or "Dark",nil,nil,nil,a.deviceHelp)
     local items={}
     local function add(id,caption,fn,active,hint,icon,tip)
@@ -261,7 +261,7 @@ local function drawPreview(s,d,g,inputs,records,reason,topY)
         for i=2,s.count do H.carton(frames[i],"replay") end
     end,"Dark",nil,nil,nil,H.editor.previewReplay.helpText)
     b.helpTitle=H.editor.previewReplay.helpTitle
-    b.icon:Show(); b.icon:SetTexture(ui.media.."StudioReplay.blp");position(b.icon,b,9,8,20,20)
+    b.icon:Show(); ui.studioTexture(b.icon,"Replay");position(b.icon,b,9,8,20,20)
     b:SetFrameLevel(s.stage:GetFrameLevel()+24)
 end
 
@@ -311,7 +311,7 @@ local function keyLabels(s,g,y)
     choice("emptyKeyLabels",723,L("Empty keys"),L("Show the key label when the current layer has no action on that key."))
 end
 local function heading(s,compact,name)
-    label(s,"title",322,72,compact and 340 or 418,39,name,23,cream,nil,true)
+    label(s,"title",322,72,compact and 340 or 418,39,name,23,"ink",nil,true)
     rule(s,"title",322,120,552)
 end
 local function styleField(s,art,x,y,width,small)
@@ -321,8 +321,8 @@ local function styleField(s,art,x,y,width,small)
     b.field=art and "artwork" or "theme"
 end
 local function stylePair(s)
-    label(s,"flavor",322,132,268,22,L("Flavor"),14,gold)
-    label(s,"art",606,132,268,22,L("Bar artwork"),14,gold)
+    label(s,"flavor",322,132,268,22,L("Flavor"),14,"accent")
+    label(s,"art",606,132,268,22,L("Bar artwork"),14,"accent")
     styleField(s,false,322,155,268,true)
     styleField(s,true,606,155,268,true)
 end
@@ -384,7 +384,7 @@ local function device(s,d,g,inputs,records,reason)
         local extra=H.outerKeyLabel(id)
         if extra then
             label(s,"extendedCaption",322,241,414,20,extra,15)
-            label(s,"extendedWarning",322,261,414,18,a.extendedWarning,12,gold)
+            label(s,"extendedWarning",322,261,414,18,a.extendedWarning,12,"accent")
             status(s,"extendedKeys",748,243,g.extendedKeys,a.toggleExtended,a.extendedWarning)
             rule(s,"extendedKeys",322,283,552)
             labelY=289
@@ -408,8 +408,8 @@ end
 local function addBar(s,g)
     local e=H.editor
     heading(s,false,L("Add bar"))
-    label(s,"hint",322,133,552,48,L("Assign a modifier layer to show this bar on the HUD."),15,muted)
-    label(s,"route",322,194,552,31,L("Resting layer"),16,gold)
+    label(s,"hint",322,133,552,48,L("Assign a modifier layer to show this bar on the HUD."),15,"muted")
+    label(s,"route",322,194,552,31,L("Resting layer"),16,"accent")
     for i,n in ipairs(order) do
         local owner=H.barIndexForLayer(g,n)
         button(s,"layer"..n,322+284*((i-1)%2),232+math.floor((i-1)/2)*55,268,49,H.layers[n].name,n~=1 and function()
@@ -442,10 +442,10 @@ function H.settingsBrand(parent)
     local home=CreateFrame("Button",nil,parent)
     position(home,parent,14,9,214,36)
     ui.image(home,"AddonIcon.tga",20,1,34,34)
-    home.arrow=text(home,0,0,17,36,"<",16,gold,"CENTER")
-    local name=text(home,59,0,155,36,"ChocolateBars",17,cream,nil,true)
-    home:SetScript("OnEnter",function() name:SetTextColor(unpack(gold)) end)
-    home:SetScript("OnLeave",function() name:SetTextColor(unpack(cream)) end)
+    home.arrow=text(home,0,0,17,36,"<",16,"accent","CENTER")
+    local name=text(home,59,0,155,36,"ChocolateBars",17,"ink",nil,true)
+    home:SetScript("OnEnter",function() ui.paint(name,"SetTextColor","accent") end)
+    home:SetScript("OnLeave",function() ui.paint(name,"SetTextColor","ink") end)
     return home
 end
 

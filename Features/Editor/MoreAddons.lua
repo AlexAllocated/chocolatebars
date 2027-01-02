@@ -10,8 +10,10 @@ function H.openMoreAddons()
         local function create(kind,parent,template) return CreateFrame(kind,nil,parent,template) end
         local play,stop
         local name="ChocolateBarsAddonPortfolio"
+        local window=CreateFrame("Frame",name,UIParent)
+        local escape=CreateFrame("Frame",name.."Escape",window)
         catalog=Lib.NewPortfolioWindow(UIParent,{
-            window=CreateFrame("Frame",name,UIParent),
+            window=window,escape=escape,reduceMotion=InCombatLockdown,
             create=create,host="chocolatebars",locale=H.locale,media=Lib.portfolioMedia,
             title=L("More Addons by Chev"),loaded=L("Loaded"),copy=L("Copy CurseForge URL"),
             hint=L("Select the link, then press Ctrl+C or Command+C to copy it."),
@@ -22,7 +24,7 @@ function H.openMoreAddons()
         play,stop=Lib.PortfolioCinema(catalog,{
             create=create,screen=UIParent,locale=H.locale,questPath=H.ui.media.."QuestTogether\\",
         })
-        table.insert(UISpecialFrames,name)
+        table.insert(UISpecialFrames,name.."Escape")
     end
     catalog:Open()
     return catalog

@@ -2353,6 +2353,96 @@ H.localizedPatchNotes = {
 }},
 },
 },
+["1.21.5"] = {
+["enUS"] = {
+["version"] = "1.21.5",
+["welcome"] = "Explore all three addons in full screen, with a new look for settings and videos.",
+["sections"] = {{
+["title"] = "A first look at ChocolateBars",
+["items"] = {"New players see a short introduction before choosing a preset. Close it to skip. It won’t play automatically if you already use ChocolateBars.", "To watch it anytime, open More Addons by Chev in settings and select ChocolateBars in the new fullscreen view.", "Your global flavor now colors settings and the video player. Bar previews keep their own flavors."},
+}},
+},
+["deDE"] = {
+["version"] = "1.21.5",
+["welcome"] = "Entdecke alle drei Addons im Vollbild und den neuen Look der Einstellungen und Videos.",
+["sections"] = {{
+["title"] = "Ein erster Blick auf ChocolateBars",
+["items"] = {"Neue Spieler sehen vor der Auswahl einer Vorlage eine kurze Einführung. Schließe das Video, um es zu überspringen. Wenn du ChocolateBars schon nutzt, startet es nicht automatisch.", "Öffne in den Einstellungen „Weitere Addons von Chev“ und wähle in der neuen Vollbildansicht ChocolateBars aus, um das Video jederzeit anzusehen.", "Deine globale Geschmacksrichtung färbt jetzt auch die Einstellungen und den Videoplayer. In der Vorschau behalten die Leisten ihre eigenen Farben."},
+}},
+},
+["esES"] = {
+["version"] = "1.21.5",
+["welcome"] = "Explora los tres addons a pantalla completa y descubre el nuevo diseño de los ajustes y los vídeos.",
+["sections"] = {{
+["title"] = "Descubre ChocolateBars",
+["items"] = {"Los nuevos jugadores verán una breve introducción antes de elegir un ajuste preestablecido. Ciérrala para saltártela. Si ya usas ChocolateBars, no se reproducirá automáticamente.", "Para verla cuando quieras, abre «Más addons de Chev» en los ajustes y elige ChocolateBars en la nueva vista a pantalla completa.", "El sabor global ahora da color a los ajustes y al reproductor de vídeo. Cada barra conserva su sabor en la vista previa."},
+}},
+},
+["esMX"] = {
+["version"] = "1.21.5",
+["welcome"] = "Explora los tres addons en pantalla completa y descubre la nueva apariencia de la configuración y los videos.",
+["sections"] = {{
+["title"] = "Conoce ChocolateBars",
+["items"] = {"Los jugadores nuevos verán una breve introducción antes de elegir una configuración predefinida. Ciérrala para omitirla. Si ya usas ChocolateBars, no se reproducirá automáticamente.", "Para verla cuando quieras, abre «Más addons de Chev» en la configuración y elige ChocolateBars en la nueva vista de pantalla completa.", "El sabor global ahora le da color a la configuración y al reproductor de video. Cada barra conserva su sabor en la vista previa."},
+}},
+},
+["frFR"] = {
+["version"] = "1.21.5",
+["welcome"] = "Explorez les trois addons en plein écran et découvrez le nouveau style des réglages et des vidéos.",
+["sections"] = {{
+["title"] = "Découvrir ChocolateBars",
+["items"] = {"Les nouveaux joueurs voient une courte présentation avant de choisir un préréglage. Fermez la vidéo pour la passer. Si vous utilisez déjà ChocolateBars, elle ne démarre pas automatiquement.", "Pour la revoir à tout moment, ouvrez « Autres addons de Chev » dans les réglages et choisissez ChocolateBars dans la nouvelle vue plein écran.", "La saveur globale colore désormais les réglages et le lecteur vidéo. Chaque barre conserve sa saveur dans l’aperçu."},
+}},
+},
+["itIT"] = {
+["version"] = "1.21.5",
+["welcome"] = "Esplora i tre addon a schermo intero e scopri il nuovo look delle impostazioni e dei video.",
+["sections"] = {{
+["title"] = "Scopri ChocolateBars",
+["items"] = {"Prima di scegliere una preimpostazione, i nuovi giocatori vedono una breve introduzione. Chiudila per saltarla. Se usi già ChocolateBars, il video non parte automaticamente.", "Per guardarlo quando vuoi, apri «Altri addon di Chev» nelle impostazioni e scegli ChocolateBars nella nuova vista a schermo intero.", "Il gusto globale ora colora anche le impostazioni e il lettore video. Nell’anteprima ogni barra mantiene il proprio gusto."},
+}},
+},
+["koKR"] = {
+["version"] = "1.21.5",
+["welcome"] = "세 애드온을 전체 화면으로 둘러보고 설정과 동영상의 새 모습을 확인하세요.",
+["sections"] = {{
+["title"] = "ChocolateBars 둘러보기",
+["items"] = {"처음 사용하는 분께는 프리셋 선택 전에 짧은 소개 영상을 보여 드립니다. 창을 닫으면 건너뜁니다. 기존 사용자에게는 자동으로 재생되지 않습니다.", "언제든 설정에서 ‘Chev의 다른 애드온’을 열고 새 전체 화면에서 ChocolateBars를 선택해 영상을 보세요.", "이제 전체 맛 설정이 설정 창과 동영상 플레이어 색상에도 적용됩니다. 미리 보기에서는 각 바의 맛이 유지됩니다."},
+}},
+},
+["ptBR"] = {
+["version"] = "1.21.5",
+["welcome"] = "Explore os três addons em tela cheia e confira o novo visual das configurações e dos vídeos.",
+["sections"] = {{
+["title"] = "Conheça o ChocolateBars",
+["items"] = {"Quem usa o addon pela primeira vez vê uma breve apresentação antes de escolher uma predefinição. Feche o vídeo para pular. Se você já usa o ChocolateBars, ele não começa automaticamente.", "Para assistir quando quiser, abra “Mais addons do Chev” nas configurações e escolha ChocolateBars na nova tela cheia.", "O sabor global agora dá cor às configurações e ao reprodutor de vídeo. Na prévia, cada barra mantém seu próprio sabor."},
+}},
+},
+["ruRU"] = {
+["version"] = "1.21.5",
+["welcome"] = "Посмотрите все три аддона в полноэкранном режиме и оцените новое оформление настроек и видео.",
+["sections"] = {{
+["title"] = "Знакомство с ChocolateBars",
+["items"] = {"Перед выбором готового набора настроек новые игроки увидят короткий ролик. Закройте его, чтобы пропустить. Если вы уже пользуетесь ChocolateBars, ролик не запустится сам.", "Чтобы посмотреть ролик в любое время, откройте в настройках «Другие аддоны Chev» и выберите ChocolateBars в новом полноэкранном режиме.", "Теперь общий вкус задаёт цвета настроек и видеоплеера. В окне предпросмотра каждая панель сохраняет свой вкус."},
+}},
+},
+["zhCN"] = {
+["version"] = "1.21.5",
+["welcome"] = "全屏浏览三款插件，看看设置界面和视频播放器的新外观。",
+["sections"] = {{
+["title"] = "初识 ChocolateBars",
+["items"] = {"首次使用时，选择预设前会播放一段简短的介绍视频。关闭即可跳过。老用户不会自动播放。", "想随时观看，可在设置中打开“Chev 的更多插件”，然后在新的全屏界面中选择 ChocolateBars。", "设置窗口和视频播放器现在会跟随全局口味配色。预览中的每个动作条仍保留自己的口味。"},
+}},
+},
+["zhTW"] = {
+["version"] = "1.21.5",
+["welcome"] = "全螢幕瀏覽三款插件，看看設定介面和影片播放器的新外觀。",
+["sections"] = {{
+["title"] = "認識 ChocolateBars",
+["items"] = {"首次使用時，選擇預設組合前會播放一段簡短的介紹影片。關閉即可跳過。既有使用者不會自動播放。", "想隨時觀看，可在設定中開啟「Chev 的其他插件」，然後在新的全螢幕介面中選擇 ChocolateBars。", "設定視窗和影片播放器現在會套用全域口味的配色。預覽中的每個快捷列仍保留各自的口味。"},
+}},
+},
+},
 ["1.3.10"] = {
 ["enUS"] = {
 ["version"] = "1.3.10",

@@ -40,6 +40,12 @@ local function write(values)
     for layer=1,#H.layers do H.setButtonChoice(nil,"labelColor",values[layer] or nil,layer) end
 end
 
+-- Capture once, after migration and before either saved scope gains defaults.
+local intro
+function H.captureStyleIntro(account,character)
+    intro=H.LibChev.NewAccountIntro(account,character)
+end
+
 local function pending()
     return H.db and H.db.appearanceWelcomePending==true
 end
@@ -90,6 +96,24 @@ H.registerFeature({
             if automatic and H.waitForQuestTogetherSetup() then return false end
             if window and window:IsShown() then window:Raise(); return true end
             if automatic and (not H:CanPresentReleaseNotes() or H.editor.panel:IsShown()) then return false end
+            if intro and intro.player then
+                if automatic then return true end
+                intro:Close()
+            end
+            if automatic and intro and not intro.attempted then
+                local started,err=intro:Start({
+                    screen=UIParent,locale=H.locale,
+                    create=function(kind,parent,template) return CreateFrame(kind,nil,parent,template) end,
+                    newWindow=function(parent)
+                        local name="ChocolateBarsIntroduction"
+                        local frame=CreateFrame("Frame",name,parent)
+                        table.insert(UISpecialFrames,name)
+                        return frame
+                    end,
+                },H.wakeStyleWelcome)
+                if started then return true end
+                if err then H.debug:Append(tostring(err),"LIFECYCLE") end
+            end
             if not window then window=H.createStylePresets(chooser) end
             window:Present(chooser:Begin(window,H.db))
             return true
@@ -99,12 +123,13 @@ H.registerFeature({
             if not chooser:Welcome(window) then f:After("welcome",.5,attempt) end
         end
         function H.suspendStylePresets()
+            if intro then intro:Close() end
             f:Cancel("welcome")
             if window then window:Hide() end
         end
         function H.wakeStyleWelcome()
             if not H.hasLoggedIn then H.suspendStylePresets()
-            elseif pending() then f:After("welcome",.3,attempt) end
+            elseif pending() and not (intro and intro.player) and not InCombatLockdown() then f:After("welcome",.3,attempt) end
         end
         f:Own(function()
             H.suspendStylePresets()

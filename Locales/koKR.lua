@@ -2,6 +2,7 @@ local _,H=...
 if H.locale~="koKR" then return end
 
 H.strings={
+    ["To replay the introduction, open More Addons by Chev in settings and select ChocolateBars."]="소개 영상을 다시 보려면 설정에서 ‘Chev의 다른 애드온’을 열고 ChocolateBars 항목을 선택하세요.",
     ["If another addon uses /cb, open settings with /chocolatebars instead."]="다른 애드온이 /cb 명령을 사용하면 /chocolatebars 명령으로 설정을 여세요.",
     ["Show spell rank badges"]="주문 레벨 표시",
     ["Show the rank on spells with multiple learned ranks. Hiding badges keeps rank tooltips, scrolling and the right-click menu."]="여러 레벨을 배운 주문에 레벨을 표시합니다. 숨겨도 레벨 툴팁, 스크롤 변경, 우클릭 메뉴는 계속 사용할 수 있습니다.",

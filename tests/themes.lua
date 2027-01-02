@@ -90,6 +90,10 @@ for i,palette in ipairs(ui.themeOrder) do
     click(row)
     assert(H.db.theme==palette.id and ui.palette==palette and flavor.caption:GetText()==palette.name)
     assert(H.live==activeSnapshot and env.overrides.F.target==binding and not H.pending and held.depressed)
+    sameColor(E.rail.tint,palette.deep)
+    sameColor(E.paper.tint,palette.panel)
+    sameColor(flavor.finish.tint,palette.line)
+    sameColor(E.choose.finish.tint,palette.primary)
     sameColor(E.inspector.backdropColor,palette.deep)
     sameColor(E.keyTitle.textColor,palette.accent)
     sameColor(E.choose.caption.textColor,palette.onPrimary)
@@ -251,4 +255,4 @@ for _,palette in ipairs(ui.themeOrder) do
         assert(restored.theme==palette.id and (restored.barArtwork=="wrapped")==wrapped and ui.palette==palette)
     end
 end
-print("Passed twenty-five chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")
+print("Passed all 26 chocolate flavors, both wrappers on every device, saved settings migration, live combat switches, loose caps, native spell colors and label contrast.")

@@ -24,6 +24,27 @@ end
 assert(e.globalTab.selected and e.globalPages.appearance:IsVisible())
 click(e.deviceTab)
 assert(e.page=="device" and s.stage:IsVisible() and e.body:IsVisible() and e.deviceTab.selected)
+-- A live flavor change repaints existing studio controls, even during hover.
+local originalFlavor=H.sharedFlavor()
+local function matches(c,role)
+    for i=1,3 do assert(c[i]==H.ui.palette[role][i],role) end
+end
+local button=s.buttons.flavor
+for _,palette in ipairs(H.ui.themeOrder) do
+    button.scripts.OnEnter(button)
+    H.selectTheme(palette.id)
+    matches(button.bg.tint,"hover")
+    button.scripts.OnLeave(button)
+    matches(button.bg.tint,"line")
+    matches(button.mark.tint,"accent")
+    matches(button.hint.textColor,"muted")
+    matches(s.labels.title.textColor,"ink")
+    matches(s.labels.flavor.textColor,"accent")
+    matches(s.rules.title.color,"line")
+    matches(s.buttons.keys.bg.tint,"primary")
+    matches(s.buttons.keys.caption.textColor,"onPrimary")
+end
+H.selectTheme(originalFlavor)
 local id=H.db.layout
 local original=H.current().name
 choose("change","Naga / MMO 12")

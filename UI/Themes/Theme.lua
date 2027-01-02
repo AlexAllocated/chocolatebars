@@ -16,9 +16,21 @@ function ui.rect(parent,x,y,w,h,color,layer)
     t:SetPoint("TOPLEFT",x,-y); t:SetSize(w,h); ui.paint(t,"SetColorTexture",color)
     return t
 end
+-- Relief and glyph masks are neutral. Register their tint with the same
+-- live palette as the window text, including pooled and hidden controls.
+local finishes={
+    Cabinet="line",Head="surface",Rail="deep",Panel="panel",Stage="line",
+    Choice="hover",Chosen="accent",Active="accent",Gold="primary",Field="line",Dark="line",
+}
+function ui.studioTexture(t,kind)
+    t:SetTexture(ui.media.."Studio"..kind..".blp")
+    ui.paint(t,"SetVertexColor",finishes[kind] or "accent")
+end
 function ui.image(parent,name,x,y,w,h,layer)
     local t=parent:CreateTexture(nil,layer or "ARTWORK")
-    t:SetPoint("TOPLEFT",x,-y); t:SetSize(w,h); t:SetTexture(ui.media..name)
+    t:SetPoint("TOPLEFT",x,-y); t:SetSize(w,h)
+    local kind=name:match("^Studio(%a+)%.blp$")
+    if kind then ui.studioTexture(t,kind) else t:SetTexture(ui.media..name) end
     return t
 end
 function ui.text(parent,x,y,w,h,size,color,text,align)
@@ -153,10 +165,8 @@ function ui.flavorAction(button,glyph)
     glyph:SetJustifyH("CENTER")
     glyph:SetJustifyV("MIDDLE")
     local function paint(hover)
-        if roll then glyph:SetTextColor(1,hover and .96 or .79,hover and .80 or .39)
-        elseif marked then glyph:SetTextColor(1,hover and .63 or .34,hover and .70 or .46)
-        elseif hover then glyph:SetTextColor(1,.71,.75)
-        else glyph:SetTextColor(1,.89,.74,.82) end
+        local role=roll and "accent" or marked and "secondary" or "muted"
+        ui.paint(glyph,"SetTextColor",hover and "ink" or role)
     end
     button:SetScript("OnEnter",function() paint(true) end)
     button:SetScript("OnLeave",function() paint(false) end)
@@ -226,7 +236,7 @@ function ui.button(parent,x,y,w,h,title,fn,style,help)
         if not navigation then self.edge:Hide() end
         local primary=style=="primary"
         local finish=primary and "Gold" or active and "Chosen" or style=="dropdown" and "Field" or "Dark"
-        self.finish:SetTexture(ui.media.."Studio"..finish..".blp")
+        ui.studioTexture(self.finish,finish)
         self.finish:SetAlpha(navigation and (active and .38 or 0) or style=="quiet" and .62 or 1)
         if not navigation then self.bg:SetAlpha(0) end
         local bg=primary and "primary" or active and "selected" or style=="quiet" and "quiet" or "surface"
