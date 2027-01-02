@@ -1,6 +1,11 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.21.5", entries={
+        "New players see a short introduction before choosing a preset. Close it to skip. It won’t play automatically if you already use ChocolateBars.",
+        "To watch it anytime, open More Addons by Chev in settings and select ChocolateBars in the new fullscreen view.",
+        "Your global flavor now colors settings and the video player. Bar previews keep their own flavors.",
+    }},
     {version="1.21.4", entries={
         "If another addon uses /cb, open settings with /chocolatebars instead.",
         "Open More Addons by Chev in settings. Gary’s off-screen reply in the QuestTogether video now leaves Fern’s mouth still.",

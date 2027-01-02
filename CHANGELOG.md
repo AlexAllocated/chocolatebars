@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.21.5
 
 - New players see a short introduction before choosing a preset. Close it to skip. It won’t play automatically if you already use ChocolateBars.
 - To watch it anytime, open More Addons by Chev in settings and select ChocolateBars in the new fullscreen view.
