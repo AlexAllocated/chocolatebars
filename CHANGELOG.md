@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.21.4
 
 - If another addon uses /cb, open settings with /chocolatebars instead.
 - Open More Addons by Chev in settings. Gary’s off-screen reply in the QuestTogether video now leaves Fern’s mouth still.

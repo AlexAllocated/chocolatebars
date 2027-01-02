@@ -1,6 +1,10 @@
 -- Generated from CHANGELOG.md by scripts/bump_version.py.
 local _, H = ...
 H.releaseNotes = {
+    {version="1.21.4", entries={
+        "If another addon uses /cb, open settings with /chocolatebars instead.",
+        "Open More Addons by Chev in settings. Gary’s off-screen reply in the QuestTogether video now leaves Fern’s mouth still.",
+    }},
     {version="1.21.3", entries={
         "The active bar now glows silver to match the foil on Peanut Butter Cups.",
         "Open More Addons by Chev and press Play on the QuestTogether card to watch a 91-second introduction. You can watch without installing QuestTogether.",
